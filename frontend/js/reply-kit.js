@@ -332,7 +332,7 @@
     host.className = "ask-chart reply-timeline";
     const labels = event.labels || [];
     const rows = (event.points || []).map((n, i) => ({ label: labels[i] ?? String(i), value: Number(n) || 0 }));
-    ensureModule("askHistory").then(() => drawAskChart(host, { kind: "line", by: event.by, title: event.title || "Notes over time", rows, total: rows.reduce((sum, row) => sum + row.value, 0) }));
+    ensureModule("askHistory").then(() => drawAskChart(host, { kind: "line", by: event.by, title: event.title || "Notes over time", statsDoor: true, rows, total: rows.reduce((sum, row) => sum + row.value, 0) }));
     return host;
   }
 

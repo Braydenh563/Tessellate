@@ -61,7 +61,7 @@ MORE_TOPICS: list[dict] = [
             "(the app keeps the note the link would make), and no thanks drops it. "
             "A story over many notes tells the ones it read and says so at the end (That tells five of the twelve; ask for a month or a tag to see the rest). "
             "A counting question in Ask (how many notes per category this month) also gets "
-            "a chart from your notes, with its numbers and Save as PNG. In Find anything, a "
+            "a chart from your notes, with its numbers, Save as PNG and Statistics, which opens every count of your notebook. In Find anything, a "
             "question (\"when does my passport expire?\") gets a one-line answer from your "
             "notes above the results, with a button to open the note."
         ),
@@ -545,7 +545,8 @@ MORE_TOPICS: list[dict] = [
             "statistics, or Statistics in the command palette (Ctrl+K). Ask "
             "\"notebook stats\" or type /stats in Chat, Ask or the popup agent and "
             "the answer carries the figures as cards with small charts, and Open "
-            "Statistics in their head. Private and binned notes are not counted."
+            "Statistics in their head; \"can I see more statistics\" does the same, and a chart of your notes in Chat has a Statistics button too. "
+            "Private and binned notes are not counted."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },

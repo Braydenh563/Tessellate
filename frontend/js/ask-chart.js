@@ -383,7 +383,7 @@
       //: (`backgroundWriteFailed`), and the answer above it stands alone.
     }).catch(backgroundWriteFailed);
     if (!isCurrent()) return;
-    drawAskChart(host, answer && answer.chart);
+    drawAskChart(host, answer?.chart && { ...answer.chart, statsDoor: true });
   }
 
   //: The drawing alone, from a chart object: the Ask box's fetched one above,
@@ -416,7 +416,11 @@
       askChartPng(host.querySelector(".ask-chart-svg"), chart.title).catch((error) => toast(error.message, true))
     );
     save.classList.add("quiet");
-    head.append(title, total, ...(svg ? [save] : []));
+    //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
+    //: "can I see more statistics? can there be a button for it?"); never on Statistics itself.
+    const door = chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
+    door.forEach((button) => button.classList.add("quiet", "ask-chart-stats"));
+    head.append(title, total, ...door, ...(svg ? [save] : []));
     host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.interactive && chart.onPick ? [askChartChips(chart)] : []), askChartTable(chart));
     host.classList.remove("hidden");
     if (!svg) return;
@@ -653,7 +657,7 @@ drawAskChart.inChat = (holder, chart) => {
   const host = document.createElement("div");
   host.className = "ask-chart";
   holder.appendChild(host);
-  drawAskChart(host, chart);
+  drawAskChart(host, { ...chart, statsDoor: true });
 };
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

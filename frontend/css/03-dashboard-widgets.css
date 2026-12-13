@@ -5197,6 +5197,11 @@ button.answer-figure-open {
   margin-left: auto;
 }
 
+/* Statistics and Save as PNG sit together at the end, not split by the free room. */
+.ask-chart-head > button + button {
+  margin-left: 0;
+}
+
 .ask-chart-svg {
   display: block;
   width: 100%;
