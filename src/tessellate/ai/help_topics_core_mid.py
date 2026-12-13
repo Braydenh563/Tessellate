@@ -516,6 +516,8 @@ MID_TOPICS: list[dict] = [
         "id": "code-files",
         "keywords": (
             "code",
+            "code editor",
+            "code file",
             "coding",
             "programming",
             "python",

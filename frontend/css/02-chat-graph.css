@@ -3993,13 +3993,25 @@ mark.lightbox-hit {
   gap: var(--space-3);
   padding: var(--space-1) var(--space-3) var(--space-1);
 }
-/* The matched words (INBOX 76) take the meta line's shape: one line, cut
-   with an ellipsis, never a second row. */
-.citation-peek-meta,
+/* The matched words (INBOX 76): one line, cut with an ellipsis, never a
+   second row. */
 .citation-peek-terms {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The facts wrap rather than lose their end: "Document · made 21 Oct ·
+   edited 9 No" was cut, and the button beside them broke onto two lines
+   (the owner, 2026-12-13). The button keeps its one line; the facts take
+   what is left. */
+.citation-peek-meta {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.citation-peek-foot button {
+  flex: none;
   white-space: nowrap;
 }
 /* Why a source was chosen (WORLD_CLASS_PLAN I6, row 6): a verdict line and

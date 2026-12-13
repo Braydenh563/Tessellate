@@ -1344,7 +1344,8 @@ MORE_TOPICS.append({
         "Ask where something is, in Ask or Chat: \"where is the bin\", \"I can't find dark mode\", \"how do I get to backups\". "
         "The answer says where it lives and gives a Show me link that opens it and rings the control, as a row of Tools and "
         "features does. When two places could be meant, each has its own link. Any row of Tools and features, any Settings "
-        "section and any tab can be found this way, typos and all."
+        "section and any tab can be found this way, typos and all. A short question that is a tool's name, such as "
+        "\"code editor\", keeps the notes and documents that mention it and ends with a Show me link to that tool."
     ),
 })
 TOPIC_META["find-a-place"] = {"title": "Finding where something is", "path": "Notes tab, Ask your notebook"}

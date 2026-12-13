@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_degrade, chat_extra, chat_held, chat_layout, chat_service_parts, chat_turn_kind
+from tessellate.api import chat_degrade, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
@@ -289,7 +289,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
     )
     prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
-    return prepared
+    return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
 
 
 def _offered_open(req: _StreamRequest) -> bool:

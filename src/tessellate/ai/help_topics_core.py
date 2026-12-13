@@ -87,7 +87,7 @@ HELP_TOPICS: list[dict] = [
             "answers from your notes as they were on a day you pick. Its AI switch "
             "picks who answers: off, the answer is marked Composer, from your notes, quoted from your "
             "notes' own sentences with no AI, and it is the answer when no model runs, "
-            "in Ask and in Chat. "
+            "in Ask and in Chat; press the badge to read how. "
             "They also see your tab and last actions, locally. "
             "Sums, conversions (at the dated rates named), the time and days "
             'until a date are worked out, model or not; "what did I do last '

@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, grounding, persona_answer, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -245,6 +245,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _with_words_only(text, prepared, result, req.session)
     text = _with_lapsed(text, current, result, req)
     text = _in_persona(req, result, text, missed=missed)
+    #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).
+    text, link = feature_link.with_link(req.question, text, follow)
     events: list = [*chat_web.nothing_found_meta(prepared, missed), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
@@ -258,7 +260,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
             events.append({"type": "related", "items": related})
     elif suggested or asks:
         events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [*asks, *suggested][:4]}})
-    return events
+    return feature_link.offer_events(events, link)
 
 
 def _said_none_or_missed(result: dict) -> tuple[bool, bool]:

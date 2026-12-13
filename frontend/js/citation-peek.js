@@ -73,6 +73,9 @@
       return;
     }
     closeCitationPeek();
+    //: A source from another table, a document cited by number (the owner, 2026-12-13: "A note", a blank
+    //: body and "Open note"), is read by its address first, as a link's peek reads it; its number stays.
+    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph }, { pinned }), () => {});
     const entry = source.entry || allEntries.find((e) => e.id === source.noteId) || null;
     //: A clipped list row (INBOX 1525) cannot place a passage by offset: the whole note is fetched, then the peek opens.
     if (entry?.content_truncated) return void fullEntry(entry.id).then((whole) => openCitationPeek(link, { ...source, entry: whole }, { pinned }), () => {});
@@ -319,6 +322,12 @@
     return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
   }
 
+  //: A read address as the peek's own fields: its tile, title, words, facts and door.
+  function kindPeekFields(said) {
+    const [glyph, what, category] = KIND_PEEK[said.kind];
+    return { glyph, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open };
+  }
+
   //: Wires one reply link. `open` is a note link's own door; without it the address picks the card.
   function linkPeek(link, open = null) {
     if (link.dataset.peek) return;
@@ -337,9 +346,9 @@
       }
       const said = await (read ||= kindPeekSource(href, name()).catch(() => null));
       if (!said || !link.isConnected || (!press && document.activeElement !== link && !link.matches(":hover"))) return;
-      const [glyph, what, category] = KIND_PEEK[said.kind];
-      openCitationPeek(link, { number: "", glyph, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open }, { pinned: press });
-      if (citationPeekState.link === link) citationPeekState.panel?.setAttribute("aria-label", `Preview of ${name() || `the ${what}`}`);
+      const fields = kindPeekFields(said);
+      openCitationPeek(link, { number: "", ...fields }, { pinned: press });
+      if (citationPeekState.link === link) citationPeekState.panel?.setAttribute("aria-label", `Preview of ${name() || `the ${fields.what}`}`);
     };
     //: A phone has no hover: the first press shows the card, as a mark's press does; a second press, or
     //: the card's Open button, goes there.

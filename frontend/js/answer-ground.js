@@ -451,13 +451,30 @@
   //: on the `title` even when the visible text is complete, and the visible text
   //: is as short as the fact allows: "answered by" spent about 100px of a 356px
   //: column saying what a chip beside the words "AI answer" already says.
-  function setAnsweredBy(text, full) {
-    const chip = $("answered-by");
+  //:
+  //: **A badge no model wrote opens its explanation** (the owner, 2026-12-13:
+  //: "the ask tab composer badge isnt clickable for the tooltip like the
+  //: composer badges on the chat"). With a `kind` (reply-kit.js
+  //: `REPLY_BY_WHAT`) the chip is remade as a button and handed to
+  //: `ReplyKit.replyByBadge`, Chat's own builder, so the panel and the hover
+  //: are the same code; a model's name or "asked <time>" goes back to a plain
+  //: span. Remade rather than rewired: a panel is wired once per trigger.
+  function setAnsweredBy(text, full, kind = "") {
+    let chip = $("answered-by");
+    if (kind || chip.tagName === "BUTTON") {
+      document.getElementById(chip.getAttribute("aria-controls"))?.remove();
+      const next = document.createElement(kind ? "button" : "span");
+      next.id = "answered-by";
+      next.className = "chip item-label answer-model";
+      chip.replaceWith(next);
+      chip = next;
+    }
     chip.textContent = text;
     //: Removed rather than emptied: an empty `title` is still a title, and a
     //: tooltip that opens blank reads as a broken one.
     if (full) chip.title = full;
     else chip.removeAttribute("title");
+    if (kind) ensureModule("replyKit").then(() => chip.isConnected && window.ReplyKit.replyByBadge(chip, kind, text)).catch(() => {});
   }
 
   //: Whether every row has its number (or is a linked row, which says Linked).

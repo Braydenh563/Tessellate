@@ -95,6 +95,7 @@ ALIASES: dict[str, str] = {
     "chat-export": "export a chat, download a chat, export chat",
     "chat-attach": "attach to chat, attach a file to a message",
     "doc-new": "new document, write a document, long document, documents",
+    "doc-code": "code editor, code file, code files, new code file, write code, coding",
     "doc-history": "version history, versions, document history, earlier versions",
     "doc-export": "export a document, print a document, pdf export",
     "doc-word-goal": "word count, word goal",
@@ -183,6 +184,8 @@ _STOP = frozenset("a an and the my your of to in on for with it its is are do do
 #: gap under the best at which a second row is also a fair reading (a tie,
 #: asked about with a choice rather than guessed).
 MIN_SCORE = 0.5
+#: A phrase of the place's own, said whole (its name or an alias).
+EXACT = 2.0
 TIE_GAP = 0.12
 
 
@@ -338,7 +341,7 @@ def _asked_stems(words: str) -> list[str]:
 def _score(asked: list[str], wanted: frozenset, row: tuple) -> float:
     _place, strong, weak, phrases, home = row
     if wanted in phrases:
-        return 2.0
+        return EXACT
     score = sum(1.0 if s in strong else 0.6 if s in home else 0.34 if s in weak else 0.0 for s in asked) / len(asked)
     #: A phrase holding all the words and little else is nearer than a row
     #: that holds them across its phrases.

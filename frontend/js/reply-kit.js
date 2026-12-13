@@ -1059,24 +1059,30 @@
     chip.className = "chip item-label answer-model reply-by";
     chipWords(chip, said[0]);
     chip.title = said[1];
-    if (kind) {
-      const panel = replyByHelpPanel(kind);
-      chip.type = "button";
-      chip.classList.add("chip-interactive");
-      chip.setAttribute("data-help-for", panel.id);
-      chip.setAttribute("aria-controls", panel.id);
-      chip.setAttribute("aria-expanded", "false");
-      chip.setAttribute("aria-label", `${said[0]}, written without an AI model. About this badge`);
-      head.appendChild(chip);
-      //: Inside the head, not after it: a hidden panel between the head and the
-      //: steps broke `.msg-role:has(+ .agent-steps)`, so the bubble grew 2.4px
-      //: each time the open panel moved out to <body> (the owner, 2026-10-27).
-      head.appendChild(panel);
-      wireHelpPopover(chip, panel);
-      replyByHover(chip, panel);
-      return;
-    }
     head.appendChild(chip);
+    if (kind) replyByBadge(chip, kind, said[0]);
+  }
+
+  //: **The badge that explains itself, built once** (the owner, 2026-12-13:
+  //: "the ask tab composer badge isnt clickable for the tooltip like the
+  //: composer badges on the chat"). `chip` is a `<button>` already in its
+  //: head: Chat's from `replyByline`, Ask's `#answered-by` from
+  //: `setAnsweredBy` (answer-ground.js). Its panel goes right after it, inside
+  //: the head, not after it: a hidden panel between the head and the steps
+  //: broke `.msg-role:has(+ .agent-steps)`, so the bubble grew 2.4px each time
+  //: the open panel moved out to <body> (the owner, 2026-10-27).
+  function replyByBadge(chip, kind, words) {
+    const panel = replyByHelpPanel(kind);
+    chip.type = "button";
+    chip.classList.add("chip-interactive", "reply-by");
+    chip.setAttribute("data-help-for", panel.id);
+    chip.setAttribute("aria-controls", panel.id);
+    chip.setAttribute("aria-expanded", "false");
+    chip.setAttribute("aria-label", `${words}, written without an AI model. About this badge`);
+    chip.after(panel);
+    wireHelpPopover(chip, panel);
+    replyByHover(chip, panel);
+    return panel;
   }
 
   // --- a composed reply arrives ----------------------------------------------------
@@ -1181,20 +1187,28 @@
 
   function replyNotePreviews(answers) {
     const ids = [];
+    const docs = [];
     const names = new Map();
     for (const answer of answers) {
       for (const link of answer.querySelectorAll('a[href^="#/"]:not(.reply-panel a)')) {
         const id = replyNoteId(link);
-        if (!id) { openCitationPeek.forLink(link); continue; }
+        if (!id) {
+          const doc = Kit.replyDocId(link);
+          if (doc && !docs.includes(doc)) docs.push(doc), names.set(`d${doc}`, link.textContent.trim());
+          openCitationPeek.forLink(link);
+          continue;
+        }
         if (!ids.includes(id)) ids.push(id);
         if (!names.has(id)) names.set(id, link.textContent.trim());
         replyPeekLink(link, id);
       }
     }
     const last = answers[answers.length - 1];
-    if (!ids.length || ids.length > REPLY_NOTE_CARDS || last.querySelector(":scope > .reply-notes")) return;
-    const { panel } = replyPanelShell("reply-notes", ids.length === 1 ? "The note" : `${ids.length} notes`, "ph:note");
+    const count = ids.length + docs.length;
+    if (!count || count > REPLY_NOTE_CARDS || last.querySelector(":scope > .reply-notes")) return;
+    const { panel } = replyPanelShell("reply-notes", Kit.replyCardsHead(ids.length, docs.length), docs.length && !ids.length ? "ph:file-text" : "ph:note");
     for (const id of ids) panel.appendChild(replyNoteCard(id, names.get(id)));
+    for (const id of docs) panel.appendChild(Kit.replyDocCard(id, names.get(`d${id}`)));
     last.appendChild(panel);
   }
 
@@ -1206,54 +1220,46 @@
     });
   }
 
-  //: The note as the document embed's card: a tile, its title, one facts line
-  //: (where it is filed, when, how long) and its first words; the whole card
-  //: is the one button that opens it.
-  function replyNoteCard(id, name) {
-    const entry = replyNoteEntry(id);
-    const content = entry?.content || "";
+  //: One card, the document embed's (`.embed-card`): a tile, its title, one
+  //: facts line (what it is, where it is filed, when, how long) and its first
+  //: words; the whole card is the one button that opens it.
+  function replyCard({ glyph, tip, title: name, facts: said, opening, open }) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "embed-card reply-note-card";
-    card.title = "Open this note";
+    card.title = tip;
     const tile = document.createElement("span");
     tile.className = "embed-card-tile";
     tile.setAttribute("aria-hidden", "true");
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-note";
-    tile.appendChild(glyph);
+    tile.appendChild(Object.assign(document.createElement("i"), { className: `ph ${glyph}` }));
     const text = document.createElement("span");
     text.className = "embed-card-text";
-    const title = document.createElement("span");
-    title.className = "embed-card-title";
-    //: The title is the note's first line, the preview what follows it.
-    const [head, ...rest] = content.trim().split("\n");
-    title.textContent = content ? noteLabel({ content: head }, 60) : name || "A note";
-    const facts = document.createElement("span");
-    facts.className = "embed-card-meta";
-    //: The server's count is over the whole note; a clipped list row holds its first 300 characters.
-    const words = entry?.word_count ?? (content ? wordCount(plainText(content)) : 0);
-    facts.textContent = [
-      "Note",
-      entry?.category,
-      entry?.created_at ? relativeTime(entry.created_at) : "",
-      words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : "",
-    ].filter(Boolean).join(" · ");
+    const title = Object.assign(document.createElement("span"), { className: "embed-card-title", textContent: name });
+    const facts = Object.assign(document.createElement("span"), { className: "embed-card-meta", textContent: said.filter(Boolean).join(" · ") });
     text.append(title, facts);
-    //: A one-line note cut short in the title is read in full under it.
-    const opening = (rest.length ? plainText(rest.join("\n")) : title.textContent.endsWith("…") ? plainText(content) : "").trim();
-    if (opening) {
-      const preview = document.createElement("span");
-      preview.className = "embed-card-preview";
-      preview.textContent = clipText(opening, 180);
-      text.appendChild(preview);
-    }
+    if (opening) text.appendChild(Object.assign(document.createElement("span"), { className: "embed-card-preview", textContent: clipText(opening, 180) }));
     const go = document.createElement("i");
     go.className = "ph ph-arrow-square-out embed-card-go";
     go.setAttribute("aria-hidden", "true");
     card.append(tile, text, go);
-    card.addEventListener("click", () => openNoteAtPassage(id, ""));
+    card.addEventListener("click", open);
     return card;
+  }
+
+  //: The note's card: its title is its first line, the preview what follows it.
+  function replyNoteCard(id, name) {
+    const entry = replyNoteEntry(id);
+    const content = entry?.content || "";
+    const [head, ...rest] = content.trim().split("\n");
+    const title = content ? noteLabel({ content: head }, 60) : name || "A note";
+    //: The server's count is over the whole note; a clipped list row holds its first 300 characters.
+    const words = entry?.word_count ?? (content ? wordCount(plainText(content)) : 0);
+    //: A one-line note cut short in the title is read in full under it.
+    const opening = (rest.length ? plainText(rest.join("\n")) : title.endsWith("…") ? plainText(content) : "").trim();
+    return replyCard({
+      glyph: "ph-note", tip: "Open this note", title, opening, open: () => openNoteAtPassage(id, ""),
+      facts: ["Note", entry?.category, entry?.created_at ? relativeTime(entry.created_at) : "", words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : ""],
+    });
   }
 
   //: **One queue for every composer** (`composerQueue`, palette.js; INBOX 1321 for
@@ -1307,6 +1313,6 @@
       })
     );
   };
-  Object.assign(Kit, { REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
+  Object.assign(Kit, { replyByBadge, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

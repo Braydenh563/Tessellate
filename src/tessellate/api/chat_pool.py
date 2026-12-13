@@ -511,6 +511,39 @@ def _raw_results(session: Session, found: _Found, notes: list[dict] | None = Non
     return rows + _source_boards(session, found, notes or [])
 
 
+#: A grounding row's kinds that are rows of the notes table (a board and a map are too).
+_NOTE_ROW_KINDS = (None, "", "note", "board", "map")
+
+
+def named_rows(session: Session, events: list | None) -> list:
+    """The notes an answer the app wrote itself names (its grounding rows), as
+    Ask's Matching records. "notes with a table" hid the column (the owner,
+    2026-12-13): the app's own reader answered, so no search ran and nothing was
+    listed beside an answer that named two. Never a private or deleted note; a
+    document's row has another table's id."""
+    from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
+
+    found = [e for e in (notes_repo.find(session, i) for i in _grounded_note_ids(events))
+             if e is not None and not e.is_deleted and not e.is_private]
+    return list(to_out_bulk(session, found)) if found else []
+
+
+def _grounded_note_ids(events: list | None) -> list[int]:
+    """The note ids of an answer's grounding rows, once each, in order."""
+    rows = [row for event in events or [] if isinstance(event, dict) and event.get("type") == "grounding"
+            for row in event.get("sentences") or [] if isinstance(row, dict)]
+    ids = (row.get("note_id") for row in rows if row.get("kind") in _NOTE_ROW_KINDS)
+    return list(dict.fromkeys(i for i in ids if isinstance(i, int)))
+
+
+def name_records(prepared: dict, session: Session, early: list | None) -> dict:
+    """When the app's own reader answered, nothing was searched, so the notes
+    the answer names are its records, under the mode "named"."""
+    if early is not None and not prepared["raw_results"] and (named := named_rows(session, early)):
+        prepared.update(raw_results=named, search_mode="named")
+    return prepared
+
+
 def _source_boards(session: Session, found: _Found, notes: list[dict]) -> list:
     """The maps and boards the answer read, as rows of `raw_results` so Ask draws
     each as a map or board card with an open link (L112, the owner's taken
