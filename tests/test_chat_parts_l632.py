@@ -83,6 +83,8 @@ WHOLE = [
     "compare rent in October and what it is in January",
     "how many notes do I have",
     "show me the last 12 notes I wrote",
+    #: A piece with no ask word of its own says how to answer the one before (L-chat-629: the run table's columns).
+    "what runs have I done? date distance and time",
 ]
 
 

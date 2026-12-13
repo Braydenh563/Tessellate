@@ -8,32 +8,26 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 11 | 0 | 0 | 0 | 11 |
+| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 6 | 0 | 0 | 0 | 6 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 2 | 0 | 0 | 2 | 2 |
-| all | 0 | 17 | 0 | 0 | 4 | 17 |
+| all | 0 | 9 | 0 | 0 | 4 | 9 |
 
 ## graph
-- [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
 
 ## chat
 - [ ] **L-chat-494** `chat` open, M: Composer audit 25 (med, missing): The Also panel ("Elsewhere in your notebook:") never says why an item is there, and stored link reasons are never spoken. `related` items carry kind, id and label only on all 59 answers that had the panel; 3 links have reasons. The panel also shows on date lists (Gym plan after "notes from last month"). Fix: Each related item carries a reason (the link's own reason, shared tag, same person, same date) and the panel shows it; no panel when the answer is a date or count list. From deep audit Composer 2026-12-12 row 25. Evidence: 59 panels, 0 reasons **Note (lane A3, 2026-12-12):** not started; the panel is drawn by `frontend/js/reply-kit.js` ("Elsewhere in your notebook:") from the stream's `related` items. Recommendation: carry `reason` on each related item from `links.reason`, else "shares tag X" / "same day", rendered by reply-kit.js beside the label; suppress `related` when shape is a date or count list. One lane, tests first.
 - [ ] **L-chat-495** `chat` open, M: Composer audit 26 (med, ai): Model on, the composer's mistakes are handed over as facts the model must not change. The prompt for "what is on 15 December" holds "<<<data app facts>>> ... - [my uni days this week are Tuesday and Thursday](#/notes/14)" under "Never change, add or drop a number, a date or a name"; "summarise my week" is answered by the composer alone with a model connected (answered_by null). Search-style questions are better with the model: "when are my exams" and "what is my budget" hand the right note first. Fix: Decision 75 needs the composer's facts to be right first (rows 3, 4); for the shapes the composer answers alone, pass the cited notes as well so the model can correct a wrong item. From deep audit Composer 2026-12-12 row 26. Evidence: 19 questions, fake transport; prompt dump **Note (lane A3, 2026-12-12):** not started. Recommendation: in the model-on prompt for shapes the composer answers alone, append the cited notes' text (bounded by the prompt budget) under the app facts with the rule "an app fact a note contradicts is dropped"; route "summarise my week" to the model when one is connected. Needs a real-model check (`pytest -m evals`).
 - [ ] **L-chat-498** `chat` open, M: Composer audit 29 (med, bug): Money. "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." (a budget, no $; the $84 note is missed). "how much is my rent" -> "Rent $1,520." with unrelated budget lines; the "$420 a week from January" note is missed. "how much more is that" repeats "Rent $1,520." ("$40 more than now" is in the notes). Flights $1,240 are missing from "$2,235 spent" and "The laptop $1,899" has a stray article. "how much money do I have left after rent" lists lines and no sum. Fix: Spent, budgeted and planned are three kinds and the answer says which; the amount nearest the asked noun wins; sums are shown when asked. From deep audit Composer 2026-12-12 row 29. Evidence: 9 of 14 money questions (the known money_1030 test is not counted) **Note (lane A3, 2026-12-12):** reproduced on a 5-note corpus via /chat/stream: "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." because `composer_label.answer` runs before `composer_money.answer` in `composer_digest._exact_lookup` (money is never called for it); "how much is my rent" -> budget lines (money.answer returns False on views [Monthly budget, New flat]); "how much did the trip cost" lists, where "spent on the trip" sums $2,235. Left: (1) in `_exact_lookup` call `composer_money.answer` first when `_total_asked(q)` is set (composer_digest is 2 lines over its 1770 cap on hub-next, so the hub frees lines first); (2) a budget line (note titled or tagged budget, no spend verb) is `budgeted`, said as such, never the answer to "spend"; (3) "how much did X cost" routes as "spend on X". Recommendation: take (1) to (3) as one money lane after the digest cap is met.
-- [ ] **L-chat-636** `chat` open, S: Boards as a query source on the L-chat-631 engine (composer_sources.py): list boards by date, kind and item count; reminders arrive with L-chat-630. From L-chat-631 leftover.
 - [ ] **L-chat-637** `chat` open, M: Composer follow-on rests of 621 to 623: 'why' after a list, 'and the flights?' restates both Japan facts, 'what else' after cloud computing stops at three notes (Serverless unsaid), 'compare my two runs' takes the Serverless note as a run. From audit lane A5 probes 2026-12-13. Evidence: probe chains on tests/_seed_composer_1212.py
-- [ ] **L-chat-638** `chat` open, S: Answer layouts: the notebook statistics tiles panel is not kept with the saved turn (conversation_drawn.panels_field keeps timeline and layout only). From L-chat-633 split.
-- [ ] **L-chat-639** `chat` open, M: Answer layouts: let lane P's model answers and split multi-part answers fill the layouts (lane Q's records rows already do through chat_layout._records). From L-chat-633 split.
-- [ ] **L-chat-640** `chat` open, S: Answer layouts: wire the timeline and record kinds to answers (a date question as a timeline, one note's facts as a record); answer_layout.py builds both, no answer sends them yet. From L-chat-633 split.
-- [ ] **L-chat-641** `chat` open, S: Answer layouts: a last-N-notes answer lists the notes in words and again as cards; shorten the words to a one-line lead when the cards draw. From L-chat-633 split.
-- [ ] **L-chat-642** `chat` open, M: Runs on the shared reader: the engine words a run filter awkwardly ("runs over 10 km" says "One run about 10 km with over 10 km"), and "how long was my last run" and "tell me about my runs" still go to older readers (the second names an earlier run, the third quotes a Serverless note). From L-chat-629 lane R, 2026-12-13.
-- [ ] **L-chat-643** `chat` open, S: Lane Q's records reader takes "what do my notes mentioning Lisbon say" and "what notes contain a checklist" (tests/test_composer_cfix_1031.py, tests/test_composer_slots_1029b.py), and "how many notes in each category", "sum up my biology notes" and "games notes" (tests/test_model_writes_facts_1027.py, test_composer_1028.py, test_composer_overview_787.py) fail on claude/audit-lane-q itself. From L-chat-629 lane R, 2026-12-13.
+- [ ] **L-chat-644** `chat` open, M: "What do I spend on rent a month" and "how much do I spend on rent" say "Rent in October comes to $1,200." (the money rows reader, a month group) where the test wants the standing rate "rent $1,200 a month"; fails on claude/hub-next before lane K. From lane K, 2026-12-13. Evidence: tests/test_composer_cfix_1031.py::test_a_spend_ask_reads_a_standing_amount_as_a_rate (2 params), composer_money_rows.py:33 _BY_MONTH, :136 _claimed
+- [ ] **L-chat-645** `chat` open, M: "What runs have I done? date distance and time" is split at the "?" into two asks: the answer gets a "**What runs have I done?**" heading and "Not sure what you mean by date distance and time ... something else?" after the rows; a fragment of column words is no ask. Fails serially on claude/hub-next. From lane K, 2026-12-13. Evidence: tests/test_run_query_l629.py::test_every_run_with_the_named_columns[what runs have I done? date distance and time], composer_long.py units
 
 ## whiteboard
 
@@ -42,9 +36,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-463** `ui-modernisation` open, S: A moved native dialog renders under the page after it is reopened non-modal. From audit lane S sweep 2026-12-13. Evidence: panel-movable.js panelModalSync ~918: a dragged space-delete dialog reopens non-modal, position absolute, z-index auto; elementFromPoint at its centre returns dash-find-text
 - [ ] **L-ui-modernisation-464** `ui-modernisation` open, S: Chat dock and graph fullscreen dock ignore the Glass opacity slider. From audit lane H2 2026-12-13. Evidence: chat dock alpha 0.55 and graph fullscreen dock alpha 1 at glass opacity 5% (measured computed alpha)
-- [ ] **L-ui-modernisation-465** `ui-modernisation` open, S: Boot CSS over its gzip cap on hub-next. From audit lane H2 2026-12-13. Evidence: tests/test_boot_budget.py: hub-next alone is 150875 vs cap 150800
 
 ## timeline
 

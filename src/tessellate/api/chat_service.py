@@ -440,7 +440,7 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
 
 
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
-    yield from _unsaid_greeting(req, prepared, t)
+    yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
     yield from _trim_answer(t)
     yield from _check_model_prose(req, prepared, t)
     grounding, grounding_event = _ground_final(req, prepared, t)
@@ -451,7 +451,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
         _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
     #: A model that wrote a counted answer's words still gets its panel and its layout
     #: (INBOX 1300 C06, L-chat-633; decision 75: the panel assists, the model leads).
-    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds) + chat_layout.layout_events(req.session, prepared, t.answer_text))
+    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds) + prepared["layout_events"])
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})

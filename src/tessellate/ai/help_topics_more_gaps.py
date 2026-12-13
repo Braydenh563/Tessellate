@@ -219,12 +219,13 @@ GAPS_META["ask-decisions"] = {"title": "Asking for records and decisions", "path
 #: L-chat-633: reply-layout.js, answer layouts under a chat answer.
 GAPS_TOPICS.append({
     "id": "answer-layouts",
-    "keywords": ("answer layout", "show my notes as cards", "notes as a table", "last 12 notes", "longest notes", "cool layout"),
+    "keywords": ("answer layout", "notes as a timeline", "a note as a record", "show my notes as cards", "notes as a table", "last 12 notes", "longest notes", "cool layout"),
     "body": (
         "A chat answer that lists notes or figures draws them under its words, with a model or without: "
         "Show me the last 12 notes I wrote draws them as cards, and each card opens its note; "
         "What are my longest notes draws a table, its figures at the end of each row, "
-        "with Copy and CSV in the table's bar. The words above say the same, and a reopened chat draws it again. Two asks in one message each get theirs."
+        "with Copy and CSV in the table's bar; What did I write between 1 and 10 December draws a timeline of those notes by day; naming one note, as in Show me the Project sync note, draws its facts. "
+        "A list of notes the cards already show comes down to a one-line lead. The words say the same with or without a model, the statistics tiles and every layout come back when you reopen the chat, and two asks in one message each get theirs."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })

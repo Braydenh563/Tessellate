@@ -42,8 +42,17 @@ _ASKS = re.compile(
 #: Questions another reader answers: two notes side by side, a reminder, a note to write.
 _NOT_MINE = re.compile(
     r"\b(?:compare|vs\.?|versus|against|remind|reminder|note that|write|plan|goal|goals|should i|tell me about|know about|summar\w*)\b"
-    r"|\bhow (?:long|far|much|often)\b|\bhow many (?:times|runs)\b", re.I)
+    r"|\bhow (?:long|far|much|often)\b|\bhow many (?:times|runs)\b"
+    #: Notes asked for: "my running notes", "notes tagged running", "the newest on running" (the newest note leads).
+    r"|\b(?:running|jogging|parkrun|run)\s+notes?\b|\bnotes?\s+(?:tagged|in|about|on)\b|\b(?:latest|newest|most recent)\s+(?:on|about)\b", re.I)
 
+#: "how long was my last run" asks the time of one run, and "tell me about my runs" the runs themselves: this reader's, not the
+#: doings' or the notes' (L-chat-642), though "how long" and "tell me about" are another reader's elsewhere.
+_HOW_LONG = re.compile(r"\bhow long (?:was|is|were)\b.{0,25}?\b(?:my|the)\s+(?:first|last|latest|most recent|longest|shortest|fastest|slowest)\s+(?:\w+\s+)?run\b", re.I)
+_TELL = re.compile(r"\btell me about (?:all )?(?:my|the) runs\b", re.I)
+
+#: Runs a "tell me about my runs" needs before it reads as a log, not as the story of a note or two.
+_LOG = 3
 _TABLE = re.compile(r"\b(?:table|tabular|grid|spreadsheet|columns)\b", re.I)
 _ORDERS = (
     (re.compile(r"\b(?:newest|latest|most recent|recent)\s+first\b|\breverse\b|\bnewest to oldest\b", re.I), "newest first"),
@@ -93,6 +102,8 @@ class Query:
     order: str = "oldest first"
     columns: list[str] = field(default_factory=lambda: ["date", "distance", "time"])
     table: bool = False
+    #: "how long was my last run": the one run said by its time.
+    how_long: bool = False
 
 
 #: "Fastest 5k", "best time for 5 km", "half marathon PB": a superlative over a distance is about runs.
@@ -102,6 +113,8 @@ _BEST = re.compile(r"\b(?:fastest|quickest|slowest|best|pb|personal best)\b", re
 def asks_runs(question: str) -> bool:
     """True when `question` asks about the runs as records."""
     text = question or ""
+    if _HOW_LONG.search(text) or _TELL.search(text):
+        return True
     if _NOT_MINE.search(text) or not _ASKS.search(text):
         return False
     if _ABOUT.search(text):
@@ -182,7 +195,7 @@ def _read_kind(query: Query, question: str) -> None:
 
 def read(question: str, now: datetime) -> Query:
     """`question` read into a `Query` over the runs."""
-    query = Query(table=bool(_TABLE.search(question)))
+    query = Query(table=bool(_TABLE.search(question)), how_long=bool(_HOW_LONG.search(question)))
     _read_window(query, question, now)
     _read_distance(query, question)
     _read_kind(query, question)
@@ -273,6 +286,8 @@ def _months(runs: list[Run], query: Query, today: date) -> str:
 def _one(run: Run, kind: str, query: Query, today: date) -> str:
     """The one run a superlative or first or last picks, in the house line
     "1 November: 10 km in 58 minutes (5:48 a km)" (`composer_tally`), and why it was picked."""
+    if query.how_long and run.time and kind not in ("fastest", "slowest"):
+        return f"You ran {run.distance} on {_day_words(run.day, today)} in {run.time}, your {kind} run."
     line = f"{_day_words(run.day, today)}: {run.distance}" + (f" in {run.time}" if run.time else "")
     within = f" {query.window}" if query.window else ""
     if kind in ("fastest", "slowest") and query.label:
@@ -322,7 +337,8 @@ def answer(entries, question: str, now: datetime) -> str | None:  # noqa: ANN001
     if not asks_runs(question):
         return None
     runs = all_runs(entries)
-    if not runs:
+    #: "tell me about my runs" over one or two notes is those notes' story (the notes' reader), over a log it is the rows.
+    if not runs or (_TELL.search(question) and len(runs) < _LOG):
         return None
     return say(runs, read(question, now), now.date())
 

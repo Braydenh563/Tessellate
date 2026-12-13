@@ -4913,13 +4913,6 @@ button.answer-figure-open {
   justify-content: space-between;
 }
 
-/* The shortcut rows are ruled rows, so the divider is their separation: the
-   6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
-   for the unruled overlay list) stacked on the rule and the row's own
-   padding, 56px a row where 49 reads the same. */
-#settings-modal .shortcut-list li {
-  margin-bottom: 0;
-}
 
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */

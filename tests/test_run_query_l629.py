@@ -131,7 +131,8 @@ def test_a_model_up_is_handed_the_same_rows(ai_client, fake_ollama, session, mon
 @pytest.mark.parametrize(("question", "lead", "first"), [
     ("my runs sorted by distance", "Seven runs, by km:", "- 18 October (1:58:40) [**21.1km**]"),
     ("the 3 longest runs", "The three runs with the most km:", "- 18 October (1:58:40) [**21.1km**]"),
-    ("total distance of my runs in November", "The total km of two runs in November is 10.", None),
+    #: The engine's sum sentence moved to "N things, with X in total" (L-chat-631, 8912eaf6); the sum is still the engine's.
+    ("total distance of my runs in November", "Two runs in November, with 10 km in total.", None),
 ])
 def test_the_shared_reader_takes_the_clauses_only_it_reads(ask, question, lead, first):
     """Runs are a source of the shared query reader (`ai/run_source.py`): a sort, a limit or a sum
@@ -140,3 +141,21 @@ def test_the_shared_reader_takes_the_clauses_only_it_reads(ask, question, lead, 
     assert said.startswith(lead), said
     assert first is None or said.split("\n")[2].startswith(first), said
     assert "Bath" not in said and "Sam" not in said
+
+
+@pytest.mark.parametrize("question", [
+    "what is the newest on running", "what's the latest on running", "list my running notes", "show me notes tagged running",
+    "list my notes in running", "show me all my running notes",
+])
+def test_a_notes_ask_about_running_is_not_the_runs_table(question):
+    #: "Running notes" and "the latest on running" ask for notes (the newest note leads, audit 1031); only the runs are the table's.
+    from tessellate.ai import run_query
+
+    assert not run_query.asks_runs(question), question
+
+
+@pytest.mark.parametrize("question", ["list my runs", "show my runs newest first", "my fastest run", "list my runs with their notes"])
+def test_a_runs_ask_is_still_the_runs_table(question):
+    from tessellate.ai import run_query
+
+    assert run_query.asks_runs(question), question
