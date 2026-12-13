@@ -65,36 +65,63 @@
       tab.dataset.docId = String(id);
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("aria-keyshortcuts", "Delete");
       tab.tabIndex = active ? 0 : -1;
-      tab.textContent = labelOf(id);
-      tab.title = tab.textContent;
+      const name = document.createElement("span");
+      name.className = "doc-tab-name";
+      //: Each tab closes itself: the x is the pointer's way, Delete on the
+      //: focused tab the keyboard's (a button here would be one control
+      //: inside another, or a child the tablist may not own).
+      const x = document.createElement("span");
+      x.className = "doc-tab-x";
+      x.setAttribute("aria-hidden", "true");
+      const glyph = document.createElement("i");
+      glyph.className = "ph ph-x";
+      x.appendChild(glyph);
+      tab.append(name, x);
+      nameTab(tab, labelOf(id));
       strip.appendChild(tab);
     }
   }
 
+  function nameTab(tab, label) {
+    tab.querySelector(".doc-tab-name").textContent = label;
+    tab.title = label;
+    tab.querySelector(".doc-tab-x").title = `Close ${label}`;
+  }
+
   //: Closing the open tab goes to its neighbour (the one to the left, else the
-  //: right); closing another just drops it. The last code file left is not
-  //: closable here: the dock's Documents button is the way back.
+  //: right), whose `openDocument` saves the one you leave first; closing
+  //: another just drops it, and the open file stays. The last tab left is
+  //: not closable here: the strip hides at one, and the dock's Documents
+  //: button is the way back. Focus stays in the strip, on the open tab.
   function docTabsClose(id) {
     const ids = read();
     const at = ids.indexOf(id);
     if (at < 0 || ids.length < 2) return;
+    const hadFocus = $("doc-tabs").contains(document.activeElement);
     ids.splice(at, 1);
     write(ids);
-    if (currentDoc && currentDoc.id === id) openDocument(ids[Math.max(0, at - 1)]);
-    else docTabsRender();
+    const done = currentDoc && currentDoc.id === id ? openDocument(ids[Math.max(0, at - 1)]) : docTabsRender();
+    if (hadFocus) Promise.resolve(done).then(() => $("doc-tabs").querySelector('.doc-tab[aria-selected="true"]')?.focus());
   }
 
   function onStripClick(event) {
     const tab = event.target.closest?.(".doc-tab");
     if (!tab) return;
     const id = Number(tab.dataset.docId);
+    if (event.target.closest?.(".doc-tab-x")) return docTabsClose(id);
     if (currentDoc && currentDoc.id !== id) openDocument(id);
   }
 
   //: Arrow keys move along the strip and open the tab they land on, the
-  //: tablist pattern the other strips follow.
+  //: tablist pattern the other strips follow; Delete closes the focused tab.
   function onStripKey(event) {
+    const focused = event.target.closest?.(".doc-tab");
+    if (event.key === "Delete" && focused) {
+      event.preventDefault();
+      return docTabsClose(Number(focused.dataset.docId));
+    }
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;
     const tabs = [...$("doc-tabs").querySelectorAll(".doc-tab")];
@@ -120,14 +147,10 @@
     strip.addEventListener("click", onStripClick);
     strip.addEventListener("keydown", onStripKey);
     strip.addEventListener("auxclick", onStripAux);
-    $("doc-tab-end")?.addEventListener("click", () => currentDoc && docTabsClose(currentDoc.id));
     //: A rename shows on its tab as it is typed.
     $("doc-title")?.addEventListener("input", () => {
       const tab = strip.querySelector(`.doc-tab[aria-selected="true"]`);
-      if (tab && currentDoc) {
-        tab.textContent = labelOf(currentDoc.id);
-        tab.title = tab.textContent;
-      }
+      if (tab && currentDoc) nameTab(tab, labelOf(currentDoc.id));
     });
   }
 

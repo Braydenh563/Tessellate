@@ -1,7 +1,7 @@
-// D52 (audit 1028): the code editor's open files as a tab strip
+// D52 (audit 1028): the editor's open files as a tab strip
 // (documents-tabs.js). Opens three code files and a prose one, and measures
-// when the strip shows, what a click, the Close button and a middle-click do,
-// and the strip's box at desktop and phone widths.
+// when the strip shows, what a click, a tab's x, Delete and a middle-click do,
+// the x's box against its label, and the strip at desktop and phone widths.
 const { boot } = require("./lib.js");
 let bad = 0;
 const ok = (n, c, d) => {
@@ -46,6 +46,13 @@ const ok = (n, c, d) => {
       return {
         hidden: row.classList.contains("hidden"),
         labels: tabs.map((t) => t.textContent),
+        //: The x's box, its opacity, and the gap to its own label (negative is an overlap).
+        xs: tabs.map((t) => {
+          const x = t.querySelector(".doc-tab-x").getBoundingClientRect();
+          const n = t.querySelector(".doc-tab-name");
+          const nr = n.getBoundingClientRect();
+          return { w: Math.round(x.width), h: Math.round(x.height), gap: Math.round(x.left - nr.right), op: getComputedStyle(t.querySelector(".doc-tab-x")).opacity, cut: n.scrollWidth > n.clientWidth, ellipsis: getComputedStyle(n).textOverflow };
+        }),
         selected: tabs.filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.textContent),
         cur: currentDoc && currentDoc.id,
         h: Math.round(r.height),
@@ -71,6 +78,20 @@ const ok = (n, c, d) => {
   console.log(`  strip ${s.w}x${s.h}, tab widths ${s.tabW}, tab heights ${s.tabH}, strip scroll ${s.stripScroll}/${s.stripClient}, page overflow ${s.pageOverflow}`);
   ok("a long name is cut at 14rem (224px)", Math.max(...s.tabW) <= 226);
   ok("no horizontal page overflow", s.pageOverflow <= 0);
+  console.log(`  x boxes ${JSON.stringify(s.xs)}`);
+  ok("every x is at least 24px square", s.xs.every((x) => x.w >= 24 && x.h >= 24));
+  ok("no x overlaps its label", s.xs.every((x) => x.gap >= 0));
+  ok("the long name is cut with an ellipsis", s.xs[2].cut && s.xs[2].ellipsis === "ellipsis");
+  ok("the x shows on the open tab only at rest", s.xs[2].op === "1" && s.xs[0].op === "0" && s.xs[1].op === "0", s.xs.map((x) => x.op).join());
+  await page.hover('#doc-tabs .doc-tab:has-text("beta.js")');
+  await page.waitForTimeout(400);
+  s = await state();
+  ok("pointing at a tab shows its x", s.xs[1].op === "1");
+  await page.click('#doc-tabs .doc-tab:has-text("beta.js") .doc-tab-x');
+  await page.waitForTimeout(1200);
+  s = await state();
+  ok("the x on another tab closes it and the open file stays", s.cur === ids.c && s.labels.join("|") === `alpha.py|${s.labels[1]}` && !s.labels.includes("beta.js"), `${s.labels.join("|")} cur ${s.cur}`);
+  await open(ids.b);
   await dismiss();
   await page.click('#doc-tabs .doc-tab:has-text("alpha.py")');
   await page.waitForTimeout(1500);
@@ -81,16 +102,23 @@ const ok = (n, c, d) => {
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(1500);
   s = await state();
-  ok("ArrowRight opens the next tab", s.cur === ids.b, String(s.cur));
-  await page.click("#doc-tab-end");
+  ok("ArrowRight opens the next tab", s.cur === ids.c, String(s.cur));
+  await page.click('#doc-tabs .doc-tab[aria-selected="true"] .doc-tab-x');
   await page.waitForTimeout(1500);
   s = await state();
-  ok("Close file drops the open tab and opens its neighbour", s.labels.length === 2 && s.cur === ids.a && !s.labels.includes("beta.js"), `${s.labels.join("|")} cur ${s.cur}`);
-  await page.click('#doc-tabs .doc-tab:has-text("a-very-long")', { button: "middle" });
+  ok("the open tab's x drops it and opens its neighbour", s.labels.join("|") === "alpha.py|beta.js" && s.cur === ids.a, `${s.labels.join("|")} cur ${s.cur}`);
+  await open(ids.c);
+  await page.focus('#doc-tabs .doc-tab[aria-selected="true"]');
+  await page.keyboard.press("Delete");
+  await page.waitForTimeout(1500);
+  s = await state();
+  const focusInStrip = await page.evaluate(() => document.activeElement?.getAttribute("aria-selected") === "true");
+  ok("Delete on the focused tab closes it, focus stays on the open tab", s.cur === ids.b && s.labels.join("|") === "alpha.py|beta.js" && focusInStrip, `${s.labels.join("|")} cur ${s.cur} focus ${focusInStrip}`);
+  await page.click('#doc-tabs .doc-tab:has-text("alpha.py")', { button: "middle" });
   await page.waitForTimeout(800);
   s = await state();
-  ok("middle-click closes another tab; one left hides the strip", s.hidden && s.cur === ids.a, `${s.labels.join("|")} hidden ${s.hidden}`);
-  await open(ids.b);
+  ok("middle-click closes another tab; one left hides the strip", s.hidden && s.cur === ids.b, `${s.labels.join("|")} hidden ${s.hidden}`);
+  await open(ids.a);
   await open(ids.p);
   s = await state();
   ok("a prose document hides the strip", s.hidden);

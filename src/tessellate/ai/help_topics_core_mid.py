@@ -574,6 +574,7 @@ MID_TOPICS: list[dict] = [
             "file tabs",
             "open files",
             "open code files",
+            "close tab",
             "close file",
             "switch file",
             "several files",
@@ -584,9 +585,10 @@ MID_TOPICS: list[dict] = [
             "Code files you open stay as tabs above the editor once two are open "
             "(up to eight, kept in this browser only). Click a tab, or use the "
             "left and right arrows on one, to switch; the file you leave is saved "
-            "first and reopens where you were. Close file ends the open tab and "
-            "shows its neighbour, and a middle-click closes any tab. A prose "
-            "document never shows the strip."
+            "first and reopens where you were. The x on a tab closes it (it shows "
+            "on the open tab and when you point at one), as do Delete on a "
+            "focused tab and a middle-click; closing the open tab shows its "
+            "neighbour. A prose document never shows the strip."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
