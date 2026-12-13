@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9769, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4205, tests 29352, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9769, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14362, test files 4205, tests 29352, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9769)
 
@@ -17295,7 +17295,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14361)
+## Backend modules (14362)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -27161,47 +27161,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_boards` | src/tessellate/api/chat_extra.py:134 |
 | `_changes_of_mind` | src/tessellate/api/chat_extra.py:105 |
-| `_cites_event` | src/tessellate/api/chat_extra.py:367 |
+| `_cites_event` | src/tessellate/api/chat_extra.py:365 |
 | `_documents` | src/tessellate/api/chat_extra.py:127 |
 | `_documents_made` | src/tessellate/api/chat_extra.py:49 |
 | `_documents_of` | src/tessellate/api/chat_extra.py:60 |
-| `_early_events` | src/tessellate/api/chat_extra.py:253 |
-| `_extra_events` | src/tessellate/api/chat_extra.py:347 |
+| `_early_events` | src/tessellate/api/chat_extra.py:251 |
+| `_extra_events` | src/tessellate/api/chat_extra.py:345 |
 | `_goals` | src/tessellate/api/chat_extra.py:76 |
 | `_links` | src/tessellate/api/chat_extra.py:121 |
-| `_near` | src/tessellate/api/chat_extra.py:148 |
+| `_near` | src/tessellate/api/chat_extra.py:146 |
 | `_notes` | src/tessellate/api/chat_extra.py:34 |
 | `_older_open` | src/tessellate/api/chat_extra.py:38 |
 | `_reminders` | src/tessellate/api/chat_extra.py:83 |
 | `_shaped` | src/tessellate/api/chat_extra.py:29 |
-| `_summary_goes_elsewhere` | src/tessellate/api/chat_extra.py:336 |
+| `_summary_goes_elsewhere` | src/tessellate/api/chat_extra.py:334 |
 | `_tags` | src/tessellate/api/chat_extra.py:67 |
-| `_titled` | src/tessellate/api/chat_extra.py:307 |
-| `_to_open` | src/tessellate/api/chat_extra.py:316 |
-| `_turn_label` | src/tessellate/api/chat_extra.py:647 |
-| `casual_greeting` | src/tessellate/api/chat_extra.py:418 |
-| `events` | src/tessellate/api/chat_extra.py:280 |
-| `facts_events` | src/tessellate/api/chat_extra.py:441 |
-| `figures_events` | src/tessellate/api/chat_extra.py:507 |
-| `goal_events` | src/tessellate/api/chat_extra.py:448 |
-| `hello_events` | src/tessellate/api/chat_extra.py:398 |
-| `language_events` | src/tessellate/api/chat_extra.py:591 |
-| `mentioning` | src/tessellate/api/chat_extra.py:630 |
-| `money_events` | src/tessellate/api/chat_extra.py:464 |
-| `name_events` | src/tessellate/api/chat_extra.py:490 |
-| `note_bearing` | src/tessellate/api/chat_extra.py:520 |
-| `notebook_events` | src/tessellate/api/chat_extra.py:202 |
-| `notes_instead` | src/tessellate/api/chat_extra.py:656 |
-| `open_events` | src/tessellate/api/chat_extra.py:325 |
-| `read_events` | src/tessellate/api/chat_extra.py:475 |
-| `record_events` | src/tessellate/api/chat_extra.py:162 |
-| `remark_facts` | src/tessellate/api/chat_extra.py:434 |
-| `reminder_events` | src/tessellate/api/chat_extra.py:375 |
-| `saved_joke` | src/tessellate/api/chat_extra.py:612 |
-| `slot_reply` | src/tessellate/api/chat_extra.py:662 |
-| `starter_leads` | src/tessellate/api/chat_extra.py:233 |
-| `talk_events` | src/tessellate/api/chat_extra.py:537 |
-| `welcome_line` | src/tessellate/api/chat_extra.py:564 |
+| `_titled` | src/tessellate/api/chat_extra.py:305 |
+| `_to_open` | src/tessellate/api/chat_extra.py:314 |
+| `_turn_label` | src/tessellate/api/chat_extra.py:645 |
+| `casual_greeting` | src/tessellate/api/chat_extra.py:416 |
+| `events` | src/tessellate/api/chat_extra.py:278 |
+| `facts_events` | src/tessellate/api/chat_extra.py:439 |
+| `figures_events` | src/tessellate/api/chat_extra.py:505 |
+| `goal_events` | src/tessellate/api/chat_extra.py:446 |
+| `hello_events` | src/tessellate/api/chat_extra.py:396 |
+| `language_events` | src/tessellate/api/chat_extra.py:589 |
+| `mentioning` | src/tessellate/api/chat_extra.py:628 |
+| `money_events` | src/tessellate/api/chat_extra.py:462 |
+| `name_events` | src/tessellate/api/chat_extra.py:488 |
+| `note_bearing` | src/tessellate/api/chat_extra.py:518 |
+| `notebook_events` | src/tessellate/api/chat_extra.py:200 |
+| `notes_instead` | src/tessellate/api/chat_extra.py:654 |
+| `open_events` | src/tessellate/api/chat_extra.py:323 |
+| `read_events` | src/tessellate/api/chat_extra.py:473 |
+| `record_events` | src/tessellate/api/chat_extra.py:160 |
+| `remark_facts` | src/tessellate/api/chat_extra.py:432 |
+| `reminder_events` | src/tessellate/api/chat_extra.py:373 |
+| `saved_joke` | src/tessellate/api/chat_extra.py:610 |
+| `slot_reply` | src/tessellate/api/chat_extra.py:660 |
+| `starter_leads` | src/tessellate/api/chat_extra.py:231 |
+| `talk_events` | src/tessellate/api/chat_extra.py:535 |
+| `welcome_line` | src/tessellate/api/chat_extra.py:562 |
 
 ### src/tessellate/api/chat_held.py (19)
 
@@ -27608,22 +27608,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_activity` | src/tessellate/api/chat_service_retrieve.py:125 |
-| `_attached_then` | src/tessellate/api/chat_service_retrieve.py:308 |
-| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:135 |
-| `_context_note` | src/tessellate/api/chat_service_retrieve.py:262 |
-| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:324 |
+| `_activity` | src/tessellate/api/chat_service_retrieve.py:123 |
+| `_attached_then` | src/tessellate/api/chat_service_retrieve.py:306 |
+| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:133 |
+| `_context_note` | src/tessellate/api/chat_service_retrieve.py:260 |
+| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:322 |
 | `_cs` | src/tessellate/api/chat_service_retrieve.py:36 |
 | `_from_records` | src/tessellate/api/chat_service_retrieve.py:95 |
-| `_local_day` | src/tessellate/api/chat_service_retrieve.py:255 |
-| `_placed` | src/tessellate/api/chat_service_retrieve.py:246 |
-| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:160 |
+| `_local_day` | src/tessellate/api/chat_service_retrieve.py:253 |
+| `_placed` | src/tessellate/api/chat_service_retrieve.py:244 |
+| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:158 |
 | `_resolve_plan` | src/tessellate/api/chat_service_retrieve.py:42 |
-| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:204 |
-| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:354 |
-| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:220 |
+| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:202 |
+| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:352 |
+| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:218 |
 | `_runs` | src/tessellate/api/chat_service_retrieve.py:108 |
-| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:173 |
+| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:171 |
 | `_worked_out` | src/tessellate/api/chat_service_retrieve.py:71 |
 
 ### src/tessellate/api/chat_service_slash.py (2)
@@ -35716,17 +35716,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `restore_attachment` | src/tessellate/repo/uploads.py:103 |
 | `restore_upload` | src/tessellate/repo/uploads.py:119 |
 
-### src/tessellate/repo/visible_notes.py (7)
+### src/tessellate/repo/visible_notes.py (8)
 
 | Name | File:line |
 |---|---|
 | `_visible` | src/tessellate/repo/visible_notes.py:19 |
+| `all_rows` | src/tessellate/repo/visible_notes.py:44 |
 | `by_ids` | src/tessellate/repo/visible_notes.py:34 |
-| `content_of` | src/tessellate/repo/visible_notes.py:44 |
+| `content_of` | src/tessellate/repo/visible_notes.py:52 |
 | `holding` | src/tessellate/repo/visible_notes.py:23 |
-| `matching` | src/tessellate/repo/visible_notes.py:57 |
+| `matching` | src/tessellate/repo/visible_notes.py:65 |
 | `recent` | src/tessellate/repo/visible_notes.py:39 |
-| `written` | src/tessellate/repo/visible_notes.py:51 |
+| `written` | src/tessellate/repo/visible_notes.py:59 |
 
 ### src/tessellate/repo/vision.py (6)
 

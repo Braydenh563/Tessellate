@@ -109,15 +109,13 @@ def _runs(session: Session, question: str):
     """**The runs in the notes as rows of a table** (L-chat-629, `ai/run_query`):
     a list, a table, a count, the fastest, a total, read the same with a model
     up (it is handed the rows as facts) or down."""
-    from sqlalchemy import select
-
     from tessellate.ai import run_query
     from tessellate.ai.stat_answer import StatAnswer
-    from tessellate.core.database import Entry
+    from tessellate.repo import visible_notes
 
     if not run_query.asks_runs(question):
         return None
-    notes = session.scalars(select(Entry).where(Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
+    notes = visible_notes.all_rows(session)
     said = run_query.answer(notes, question, user_now(deps.get_config()))
     return StatAnswer("runs", said) if said else None
 

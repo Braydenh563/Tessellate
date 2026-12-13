@@ -133,14 +133,12 @@ def _documents(session: Session) -> list[dict]:
 
 def _boards(session: Session) -> list[dict]:
     """Every board and mind map that is not private, with how many cards, sketches and objects it holds (L-chat-636)."""
-    from sqlalchemy import select
-
     from tessellate.ai import activity
-    from tessellate.core.database import Entry
+    from tessellate.repo import visible_notes
     from tessellate.repo import whiteboard as whiteboard_repo
 
     nodes, sketches, objects, _links_, _touched = whiteboard_repo.board_stats(session)
-    rows = session.scalars(select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
+    rows = visible_notes.all_rows(session, boards=True)
     return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": e.created_at, "updated_at": e.updated_at,  # noqa: SLF001
              "items": nodes.get(e.id, 0) + sketches.get(e.id, 0) + objects.get(e.id, 0)} for e in rows]
 
