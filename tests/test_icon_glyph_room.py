@@ -1,4 +1,6 @@
-"""A lone icon is drawn in a box wider than its glyph (the owner, 2026-12-13:
+"""Source text: the clip is a Windows raster fault this sandbox cannot draw, so these hold the CSS rule and the font metrics.
+
+A lone icon is drawn in a box wider than its glyph (the owner, 2026-12-13:
 "the icons are cut off", the Timeline's view switch on Windows).
 
 The glyph box was exactly `1em` (15.625px against a 15.64px em), so a clip or
@@ -16,7 +18,7 @@ from pathlib import Path
 
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 PHOSPHOR = Path(__file__).resolve().parents[1] / "frontend" / "vendor" / "phosphor"
-ROOT_RULE = ":is(button, summary):is(.icon-only, .icon-button) > .ph"
+ROOT_RULE = ":is(.icon-only, .icon-button) > i.ph"
 
 
 def _rules():
@@ -34,11 +36,10 @@ def test_an_icon_only_glyph_has_room_and_keeps_its_footprint() -> None:
     hits = [body for _, sel, body in _rules() if sel == ROOT_RULE]
     assert len(hits) == 1, "the icon-only glyph box rule is missing or declared twice"
     decl = {k.strip(): v for k, v in (d.split(":", 1) for d in hits[0].split(";") if ":" in d)}
-    box = _em(decl["inline-size"])
     margin = _em(decl["margin-inline"])
-    assert box > 1.0, "the glyph box must be wider than the glyph's em"
-    assert abs(box + 2 * margin - 1.0) < 1e-9, "the margins must give back what the box adds"
-    assert decl["text-align"].strip() == "center"
+    pad = _em(decl["padding-inline"])
+    assert pad > 0, "the glyph box must be wider than the glyph's em"
+    assert abs(margin + pad) < 1e-9, "the margins must give back what the padding adds"
 
 
 def test_nothing_clips_the_glyph_of_an_icon_only_button() -> None:
