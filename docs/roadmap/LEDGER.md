@@ -8,8 +8,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,10 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 3 | 0 | 0 | 3 | 3 |
+| all | 0 | 1 | 0 | 0 | 3 | 1 |
 
 ## graph
-- [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
 
 ## chat
 
