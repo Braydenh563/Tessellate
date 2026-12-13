@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14459, test files 4230, tests 29509, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14459, test files 4230, tests 29510, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9784)
 
@@ -1032,12 +1032,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dockArrangeSlot` | frontend/js/phone-dock-folding.js:32 |
 | `dockShown` | frontend/js/phone-dock-folding.js:122 |
 | `dockTight` | frontend/js/phone-dock-folding.js:129 |
-| `fitDock` | frontend/js/phone-dock-folding.js:320 |
+| `fitDock` | frontend/js/phone-dock-folding.js:324 |
 | `foldDockActions` | frontend/js/phone-dock-folding.js:195 |
 | `foldDockArrange` | frontend/js/phone-dock-folding.js:140 |
 | `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:87 |
 | `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:55 |
-| `initDockFolding` | frontend/js/phone-dock-folding.js:341 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:347 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:75 |
 
 ### frontend/js/phone-shell.js (40)
@@ -36504,7 +36504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29509)
+## Tests (29510)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39779,7 +39779,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_code.py | 17 |
-| tests/test_resize_phase_396.py | 6 |
+| tests/test_resize_phase_396.py | 7 |
 | tests/test_restart_everywhere.py | 7 |
 | tests/test_restart_via_launcher_968.py | 5 |
 | tests/test_restore_drain_1031.py | 7 |

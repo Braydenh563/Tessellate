@@ -341,3 +341,30 @@ def test_the_listeners_moved_in_401_are_jobs_in_the_phase() -> None:
     # Only the desk companion's own page (no prefs.js there) keeps a listener of its own.
     left = [p.name for p in sorted((ROOT / "frontend" / "js").glob("*.js")) if 'window.addEventListener("resize"' in p.read_text(encoding="utf-8")]
     assert left == ["desk-companion.js", "prefs.js"], left
+
+
+ECHO_HARNESS = r"""
+const calls = [];
+const dockTight = () => { calls.push("tight"); return true; };
+const foldDockArrange = (d, f) => calls.push("arrange:" + f);
+const foldDockActions = (d, f) => calls.push("actions:" + f);
+const fits = new Function("dockTight", "foldDockArrange", "foldDockActions", SRC + "; return { fitDock, dockFits };")(dockTight, foldDockArrange, foldDockActions);
+const d = { offsetParent: {}, clientWidth: 684, querySelector() { return null; } };
+fits.fitDock(d);
+const out = { same: fits.dockFits.plan(d, 684), other: fits.dockFits.plan(d, 690) };
+fits.dockFits.apply(d, 2);
+out.at = fits.dockFits.records.get(d).at;
+console.log(JSON.stringify(out));
+"""
+
+
+@needs_node
+def test_a_width_a_full_fit_just_settled_is_not_fitted_again() -> None:
+    """L-general-535: the fit depends on the width alone, and the Graph dock was fitted twice at 684px (67 and
+    71ms at 4x), the second an echo of its own fold. A deeper fold by `apply` forgets the width."""
+    script = "const SRC = " + json.dumps(_dock_source()) + ";\n" + ECHO_HARNESS
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout)
+    assert got["same"] == "none" and got["other"] != "none"
+    assert got["at"] is None
