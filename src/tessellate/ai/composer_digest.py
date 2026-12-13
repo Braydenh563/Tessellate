@@ -212,12 +212,14 @@ _CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but
 
 
 _LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
+_DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|this|tomorrow|today)[a-z]*\b)", re.I)
 
 
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
     #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
-    if _WHEN_ASK.get() and _LABELLED.fullmatch(lead.label or "") and not set(lead.label.lower().split()) & set(clean(question).lower().split()):
+    #: Only a body that opens on its day: "Flights booked for 10 March" has its own subject (L-chat-613).
+    if _WHEN_ASK.get() and _LABELLED.fullmatch(lead.label or "") and _DAY_FIRST.match(body) and not set(lead.label.lower().split()) & set(clean(question).lower().split()):
         body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
@@ -559,6 +561,10 @@ class _MoneyCue:
 
 
 _MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
+#: "how much did I deadlift", "how much do I sleep": a measure of something done, not money; the lead is the
+#: sentence holding a figure, never the goals' "$5,000" (L-chat-612).
+_DONE_HOW_MUCH = lazy_compile(r"\bhow much (?:did|do|does|have|can|could) (?:i|you|we) (?!(?:spend|spent|pay|paid|save|saved|earn|earned|owe|cost|charge|lend|lent|borrow|give|gave|make|made|get|got)\b)[a-z]+\b(?!.*\b(?:on|for)\b)", re.I)
+_MEASURE = re.compile(r"\d")
 
 
 #: "how long do I bake it": the lead is the sentence that holds a length of time (audit 1031 C16).
@@ -574,7 +580,7 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     """What the leading sentence should say: the kind's own cue, the work for
     "what does Priya do", the place for a where."""
     if kind != "when" and _MONEY_ASK.search(asked):
-        return _MoneyCue()
+        return _MEASURE if _DONE_HOW_MUCH.search(asked) else _MoneyCue()
     if _HOW_LONG.match(asked):
         return _DURATION
     if kind in _SINGLE_CUES:
@@ -965,7 +971,8 @@ def _begin(question: str, asked: str, notes: list[dict], today: date, voice: str
     views = [v for v in (composer.read_note(n, i) for i, n in enumerate(composer._distinct_ids(notes or []))) if v]
     if not views:
         return []
-    _NAMES.set(_capitalised_inside(views))
+    #: A capital the asker wrote inside the question ("the Japan trip") is a name too (L-chat-613).
+    _NAMES.set(_capitalised_inside(views) | {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)", question or "") if w != "I"})
     _TODAY.set(today)
     _set_timing(question)
     _VOICE.set(voice if voice in VOICES else "natural")

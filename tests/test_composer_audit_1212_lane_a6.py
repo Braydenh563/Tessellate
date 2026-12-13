@@ -41,3 +41,13 @@ def test_a_meeting_decisions_are_read_from_its_note(client, session, monkeypatch
     said = _ask(client, session, monkeypatch, "what did we decide in the project sync")
     assert "I found no earlier chat" not in said, said
     assert "Launch moves to 15 January" in said and "Export moves to January" in said, said
+
+
+def test_how_much_of_a_lift_is_the_lift_not_money(client, session, monkeypatch):
+    """L-chat-612: "how much did I deadlift" is a weight, never the goals' savings line."""
+    said = _ask(client, session, monkeypatch, "how much did I deadlift")
+    assert "$5,000" not in said and "Japan" not in said, said
+    assert "110kg" in said, said
+
+
+def test_flights_are_said_with_their_day_not_glued_to_a_title(client, session, monkeypatch):
