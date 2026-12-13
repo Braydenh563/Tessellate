@@ -497,6 +497,14 @@ def picked(session: Session, typed: str, now: datetime) -> str | None:
     return f"{lead}\n\n- {_name(kind, pick['id'], pick['title'])}"
 
 
+def not_a_list(typed: str) -> bool:
+    """"A random board" (one picked) or "notes with a table" (a content filter, `composer_holding`): never the
+    records list of the kind named."""
+    from tessellate.ai import composer_holding
+
+    return random_asked(typed) or composer_holding.asked(typed) is not None
+
+
 def random_asked(typed: str) -> bool:
     """True for "a random board": the records reader leaves it to `picked` (it would list every board)."""
     return bool(_RANDOM.match(" ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split())))
@@ -569,6 +577,11 @@ def _all_hits(session: Session, query: str) -> list:
 def listed(session: Session, typed: str, now: datetime, titled: bool = False, *, finds: bool = True) -> list[dict] | None:
     """The kinds' own answers, the same with a model or none (decision 75): a count or list of a kind, a random
     pick, everything about a subject, a find."""
+    from tessellate.ai import composer_holding
+
+    #: "notes with a table": what the notes hold, before "documents" reads as the list of a kind (lane NT).
+    if (holding := composer_holding.answer(session, typed)) is not None:
+        return holding
     today = now.date()
     for said in (inventory(session, typed, today), picked(session, typed, now), about(session, typed)):
         if said is not None:

@@ -178,8 +178,10 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
     if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question):
         return None
-    if composer_kinds.random_asked(question):
-        return None  # "a random board" is one board picked (`composer_kinds.picked`, lane P), not the board list
+    #: "a random board" is one board picked (`composer_kinds.picked`, lane P), and "documents with a table" what they
+    #: hold (`composer_holding`, lane NT): neither is the kind's list.
+    if composer_kinds.not_a_list(question):
+        return None
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
