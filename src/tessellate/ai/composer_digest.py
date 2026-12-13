@@ -215,12 +215,17 @@ _LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
 _DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|this|tomorrow|today)[a-z]*\b)", re.I)
 
 
-def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
-    body = _with_its_name(lead)
-    #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
-    #: Only a body that opens on its day: "Flights booked for 10 March" has its own subject (L-chat-613).
+def _labelled_when(lead: Fact, body: str, question: str) -> str:
+    """"when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
+
+    Only a body that opens on its day: "Flights booked for 10 March" has its own subject (L-chat-613)."""
     if _WHEN_ASK.get() and _LABELLED.fullmatch(lead.label or "") and _DAY_FIRST.match(body) and not set(lead.label.lower().split()) & set(clean(question).lower().split()):
-        body = f"{lead.label} on {body}"
+        return f"{lead.label} on {body}"
+    return body
+
+
+def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
+    body = _labelled_when(lead, _with_its_name(lead), question)
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):

@@ -792,6 +792,11 @@ def _clause(body: str, frame: str, i: int, first: bool) -> str:
     return _clause_of_frame(body, frame, i, first)
 
 
+def _ahead_of(view) -> bool:  # noqa: ANN001
+    """"Japan trip: ... Flights booked for 10 March" is a trip ahead, never "At the Japan trip on 15 September" (L-chat-613)."""
+    return view is not None and recognise_questions.set_for_later(str(view.note.get("content") or ""))
+
+
 def _prose_opening(label: str, named: str, written: date | None, today: date | None, filed: bool = False, view=None) -> tuple[str, str]:  # noqa: ANN001
     """How a heading-labelled paragraph opens: (frame, opening words)."""
     if not _TIMED.get():
@@ -799,8 +804,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    #: "Japan trip: ... Flights booked for 10 March" is a trip ahead, never "At the Japan trip on 15 September" (L-chat-613).
-    if _DID.search(label) and not (view is not None and recognise_questions.set_for_later(str(view.note.get("content") or ""))):
+    if _DID.search(label) and not _ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")
