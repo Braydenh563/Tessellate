@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat, model on: a list the composer read out of the notes (a dated reading, an activity review) goes to the model as a draft beside the notes it read, with "leave out any draft line a note contradicts", never as facts it must not change; counts and filed lists stay exact facts. "Summarise my week" is written by the model (it asks no figure), with the week's notes in its prompt. Fake transport only: real-model answers unverified (L-chat-495)
 - Chat: the Also panel ("Elsewhere in your notebook:") says why each item is there, beside its chip: the link's own stored reason, else a shared tag, a person both name, the same day, or the note it is linked to; a document, chat or reminder says the word of the question it holds. A date list or a count list carries no panel (L-chat-494)
 - Glass: the chat dock and the fullscreen map's dock follow the Glass opacity slider (alpha 0.55 to 0.165 at the minimum, a 30% floor) (L-ui-modernisation-464)
 - Audit lane W: fixes for the day's merge breaks: Settings `data-ids` regenerated, the run reader on the shared clock, the activity and composer_notes import cycle broken, four Settings selectors out of the universal CSS bucket, the Notes views Guide lead a full sentence.
