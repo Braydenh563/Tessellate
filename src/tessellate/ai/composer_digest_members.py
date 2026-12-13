@@ -22,7 +22,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import _dictionary, _verb_led
 from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _on_subject,
+    _on_subject, a_list,
 )
 
 
@@ -606,3 +606,14 @@ def leading_category(views: list) -> str:
     counter's accident, not the notes' subject (L-chat-654)."""
     ranked = Counter(str(v.note.get("category") or "") for v in views).most_common(2)
     return "" if len(ranked) > 1 and ranked[0][1] == ranked[1][1] else ranked[0][0]
+
+
+def only_one_line(question: str) -> str:
+    """The "only note" closing, or "". With several notes read the Sources footer counts them all, so
+    "your only note on it" contradicted it (the owner, 2026-12-13): it then says one of those read."""
+    from tessellate.ai.composer_digest_lines import asks_for_a_topic
+
+    views = _VIEWS.get()
+    if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
+        return ""
+    return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."

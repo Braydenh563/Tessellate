@@ -156,6 +156,16 @@ def _day_chips(frame: dict, title: str, today: str) -> list[str]:
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
 
+_LIST_LINE = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
+
+
+def _is_a_list(body: str) -> bool:
+    """A note that is mostly list items (a checklist) is no single "it" to ask who or what it costs of
+    (the owner, 2026-12-13: a checklist answer offered "Who is it with?" and "How much does it cost?")."""
+    lines = [line for line in body.splitlines()[1:] if line.strip()]
+    return len(lines) >= 3 and sum(bool(_LIST_LINE.match(line)) for line in lines) * 2 >= len(lines)
+
+
 WEEK_CHIP = "What else is on that week?"
 
 
@@ -176,7 +186,7 @@ def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> l
         return []
     body, asked, person = str(shown[0].get("content") or ""), str(frame.get("ask") or ""), str(frame.get("person") or "")
     out = _person_chips(person, body, text) if person else []
-    out += _fact_chips(body, text, asked) if len(shown) == 1 or not person else []
+    out += _fact_chips(body, text, asked) if (len(shown) == 1 or not person) and not _is_a_list(body) else []
     return out + _day_chips(frame, composer_frame.note_title(shown[0]) if composer_frame.title_line(body) else "", today) + _rows_chips(shown, text)
 
 

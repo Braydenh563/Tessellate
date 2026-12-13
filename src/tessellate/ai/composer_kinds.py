@@ -378,6 +378,8 @@ _INVENTORY = tuple(
         rf"^(?:all )?(?:of )?my {_KIND_WORDS}(?P<more>)",
         rf"^how many {_KIND_WORDS}(?: {_HAVE})?(?P<more> and (?:what are they|which (?:are they|ones)|list them|name them))?",
         rf"^(?:list|show(?: me)?|give me|name|find) (?:all )?(?:of )?(?:my |the )?{_KIND_WORDS}(?: (?:that )?i(?:'ve| have)? (?:made|uploaded|added|saved|created|recorded))?(?P<more>)",
+        #: "files", "the images": the kind alone, typed bare (the owner, 2026-12-13: "files" quoted a note on a file dialogue).
+        rf"^(?P<bare>)(?:all )?(?:the )?{_KIND_WORDS}(?P<more>)",
     )
 )
 #: The kinds whose listing is answered here; the rest have readers of their own (`activity.boards`, notebook_stats).
@@ -394,11 +396,18 @@ _COUNTS = re.compile(
 _INVENTORY_SHOWN = 12
 
 
-def _asked_kind(text: str, today: date) -> tuple[str, tuple | None, bool] | None:
-    """(kind, the time window or None, dated) of an inventory question, or None when it is not one."""
+def _inventory_match(text: str) -> re.Match | None:
+    """The inventory pattern `text` matches; a bare kind only as the whole message ("files about tax" is a
+    find, "photos from the trip" a note)."""
     m = next((found for pattern in _INVENTORY if (found := pattern.match(text))), None)
-    if not m:
+    return None if m is None or ("bare" in m.re.groupindex and (m.group("tail") or "").strip()) else m
+
+
+def _asked_kind(text: str, today: date) -> tuple[str, tuple | None, bool, bool] | None:
+    """(kind, the time window or None, dated, typed bare) of an inventory question, or None when it is not one."""
+    if (m := _inventory_match(text)) is None:
         return None
+    bare = "bare" in m.re.groupindex
     kind = _kind_said(m.group("kind"))
     tail = (m.group("tail") or "").strip()
     dated = bool(_DATED.search(tail))
@@ -409,7 +418,7 @@ def _asked_kind(text: str, today: date) -> tuple[str, tuple | None, bool] | None
         return None
     if kind not in _LISTED_HERE and not (window or m.group("more") or dated):
         return None
-    return kind, window, dated
+    return kind, window, dated, bare
 
 
 def _in_window(rows: list[dict], window: tuple, today: date) -> tuple[list[dict], str]:
@@ -420,15 +429,34 @@ def _in_window(rows: list[dict], window: tuple, today: date) -> tuple[list[dict]
     return [r for r in rows if r["made"] and lo <= _aware(r["made"]) < hi], " " + _window_phrase(phrase, start, end)
 
 
+def _library_besides(session: Session, kind: str) -> str:
+    """" Your library also holds one note, three documents and one board.": what a bare kind word leaves out, counted."""
+    parts = []
+    for other in ("note", "document", "board", "map", "image", "file", "recording"):
+        if other == kind:
+            continue
+        n = _notes_count(session) if other == "note" else len(rows_of(session, other))
+        if n:
+            parts.append(f"{activity._n(n)} {_WORD[other]}{'s' if n != 1 else ''}")
+    return f" Your library also holds {_say_list(parts)}." if parts else ""
+
+
 def inventory(session: Session, typed: str, today: date) -> str | None:
     """"What files have I uploaded", "how many images do I have", "how many boards did I make this month",
     "what boards do I have and how many": the things of a kind, counted and named."""
-    text = " ".join(str(typed or "").lower().replace("?", " ").split())
+    text = " ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split())
     if (several := counts(session, text)) is not None:
         return several
     if (asked := _asked_kind(text, today)) is None:
         return None
-    kind, window, dated = asked
+    kind, window, dated, bare = asked
+    if bare:
+        return _listing(session, kind, today, also_images=False) + _library_besides(session, kind)
+    return _listing(session, kind, today, window, dated)
+
+
+def _listing(session: Session, kind: str, today: date, window: tuple | None = None, dated: bool = False, also_images: bool = True) -> str:
+    """The things of `kind`, counted and named with links, in a window when one was asked."""
     rows = rows_of(session, kind)
     word = _WORD[kind]
     when = ""
@@ -443,7 +471,7 @@ def inventory(session: Session, typed: str, today: date) -> str | None:
     line = f"{lead}: {_say_list(names)}."
     if len(rows) > _INVENTORY_SHOWN:
         line += f" The Library lists the other {activity._n(len(rows) - _INVENTORY_SHOWN)}."
-    if kind == "file" and not window and (pictures := len(rows_of(session, "image"))):
+    if kind == "file" and not window and also_images and (pictures := len(rows_of(session, "image"))):
         line += f" You also have {activity._n(pictures)} image{'s' if pictures != 1 else ''}."
     return line
 

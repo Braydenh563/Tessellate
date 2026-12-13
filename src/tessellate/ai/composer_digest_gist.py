@@ -166,10 +166,20 @@ def _named_as(view: composer.NoteView, body: str) -> str:
 def _listed(facts: list[Fact]) -> str:
     #: "and one more" names nothing; a single item left over is said (R3-13).
     shown = facts[:GIST_ITEMS + 1] if len(facts) == GIST_ITEMS + 1 else facts[:GIST_ITEMS]
-    items = [_fragment(f.body.rstrip("."), _NAMES.get()) for f in shown]
+    items = [_fragment(_plain_item(f.body), _NAMES.get()) for f in shown]
     if len(facts) > len(shown):
         items.append(f"{realise.count_word(len(facts) - len(shown))} more")
+    #: Items with their own "and" or comma, run together, read as one (the owner, 2026-12-13): semicolons part them.
+    if len(items) > 1 and any("," in i or " and " in i for i in items):
+        return "; ".join(items[:-1]) + "; and " + items[-1]
     return realise.join_items(items)
+
+
+def _plain_item(body: str) -> str:
+    """An item by its first clause, a bracketed aside left out: "Drag a PDF onto the window; the import toast
+    says it was filed" is "Drag a PDF onto the window" (the owner, 2026-12-13). The person's words, fewer."""
+    first = re.sub(r"\s*\([^()]*\)", "", body).split(";")[0].strip().rstrip(".")
+    return first or body.rstrip(".")
 
 
 @dataclass
@@ -382,3 +392,11 @@ def _gists(members: list, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     for view in members:
         out += _gist(view, by_note.get(view.id, []))
     return out
+
+
+def a_list(view, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
+    """A note that is a list, said as its count and first items in plain words, never quoted whole with an
+    "Also:" run under it (the owner, 2026-12-13: a checklist "was a little hard to read")."""
+    items = [f for f in facts if f.view is view and f.sentence.kind in ("item", "task")]
+    prose = [s for s in view.sentences if s.kind not in ("item", "task", "title", "heading")]
+    return _list_gist(view, items) if len(items) >= 4 and len(prose) <= 1 else []

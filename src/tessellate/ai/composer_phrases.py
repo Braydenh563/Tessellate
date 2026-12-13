@@ -275,7 +275,7 @@ PHRASES: dict[str, str] = {
     "picture_text_lead": "a picture with the words ",
     "next_tag_b": "?",
     "next_latest_a": "What is the latest on ",
-    "feature_offer": "\n\nThe app has a tool for that too. ",
+    "feature_offer": "\n\nThe app has a tool for that too. It is in Help under “{topic}”. ",
     "next_when_a": "When did I write about ",
 }
 

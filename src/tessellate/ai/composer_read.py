@@ -26,17 +26,13 @@ from tessellate.core.lazyre import lazy_compile
 #: was cut. Long enough for almost every sentence a person writes in a note.
 MAX_QUOTE_CHARS = 280
 
-
 #: A note with no heading is named by its first words, as the Sources panel
 #: names it: the person's words, and enough of them to recognise the note.
 UNTITLED_WORDS = 6
 
-
 # --- the notes, as sentences ---------------------------------------------------
 
-
 _WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-
 
 _MONTH_INDEX = {name.lower(): i + 1 for i, name in enumerate(_MONTHS)}
 
@@ -139,6 +135,8 @@ _HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
 #: open task answered "did I" with "Yes").
 #: A line indented under a list item, carrying on its words.
 _CONTINUES = lazy_compile(r"^(?:\t| {2,})\S")
+#: An item that stops mid-thought on a join or a comma ("hub-finish-ui and").
+_LEFT_OPEN = lazy_compile(r"(?:,|\b(?:and|or|but|nor|the|a|an|of|to|in|on|at|for|with|from|by|after|before|than|as|that|which|who|is|are|was|were))\s*$", re.I)
 
 
 _ITEM = lazy_compile(r"^(\s*(?:[-*+]|\d{1,3}[.)])\s+|\s*(?=\[[ xX]\]\s))(\[[ xX]\]\s+)?")
@@ -554,9 +552,11 @@ def _wrap_item(view: NoteView, content: str, line_start: int, line: str, item_op
     """A list item wrapped onto an indented line ("- hub-finish-ui and" /
     "  O47-merge-wip are in main") is one item, not an item and a sentence cut
     at the wrap (INBOX 1602). True when `line` was taken into the item."""
-    if not _CONTINUES.match(line) or _ITEM.match(line):
-        return False
     at, first, kind, done = item_open
+    #: Or wrapped with no indent, its words so far ending on a join or an open bracket (the owner, 2026-12-13).
+    said = content[first:line_start].rstrip()
+    if _ITEM.match(line) or not (_CONTINUES.match(line) or (line.strip() and (said.count("(") > said.count(")") or _LEFT_OPEN.search(said)))):
+        return False
     joined = _unit(view, content, first, line_start + len(line.rstrip("\r\n")), kind, done)
     if joined and at < len(view.sentences):
         joined.depth = view.sentences[at].depth
