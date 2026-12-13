@@ -8,7 +8,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
     composer_aliases,
-    composer_ask,
+    composer_ask, composer_digest_cues,
     composer_frame, composer_naming,
     composer_overview, composer_quote,
     composer_read, composer_stale,
@@ -792,11 +792,6 @@ def _clause(body: str, frame: str, i: int, first: bool) -> str:
     return _clause_of_frame(body, frame, i, first)
 
 
-def _ahead_of(view) -> bool:  # noqa: ANN001
-    """"Japan trip: ... Flights booked for 10 March" is a trip ahead, never "At the Japan trip on 15 September" (L-chat-613)."""
-    return view is not None and recognise_questions.set_for_later(str(view.note.get("content") or ""))
-
-
 def _prose_opening(label: str, named: str, written: date | None, today: date | None, filed: bool = False, view=None) -> tuple[str, str]:  # noqa: ANN001
     """How a heading-labelled paragraph opens: (frame, opening words)."""
     if not _TIMED.get():
@@ -804,7 +799,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    if _DID.search(label) and not _ahead_of(view):
+    if _DID.search(label) and not composer_digest_cues.ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")

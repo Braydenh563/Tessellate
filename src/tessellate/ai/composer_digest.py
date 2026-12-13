@@ -41,7 +41,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_nth, composer
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import recognise as recogniser, recognise_questions
+from tessellate.ai import composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -211,21 +211,8 @@ def _with_its_name(lead: Fact) -> str:
 _CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but|in|on|at|of|by|from|so)\b", re.I)
 
 
-_LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
-_DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|this|tomorrow|today)[a-z]*\b)", re.I)
-
-
-def _labelled_when(lead: Fact, body: str, question: str) -> str:
-    """"when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
-
-    Only a body that opens on its day: "Flights booked for 10 March" has its own subject (L-chat-613)."""
-    if _WHEN_ASK.get() and _LABELLED.fullmatch(lead.label or "") and _DAY_FIRST.match(body) and not set(lead.label.lower().split()) & set(clean(question).lower().split()):
-        return f"{lead.label} on {body}"
-    return body
-
-
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
-    body = _labelled_when(lead, _with_its_name(lead), question)
+    body = composer_digest_cues.labelled_when(lead.label if _WHEN_ASK.get() else None, _with_its_name(lead), clean(question))
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):
@@ -566,10 +553,6 @@ class _MoneyCue:
 
 
 _MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
-#: "how much did I deadlift", "how much do I sleep": a measure of something done, not money; the lead is the
-#: sentence holding a figure, never the goals' "$5,000" (L-chat-612).
-_DONE_HOW_MUCH = lazy_compile(r"\bhow much (?:did|do|does|have|can|could) (?:i|you|we) (?!(?:spend|spent|pay|paid|save|saved|earn|earned|owe|cost|charge|lend|lent|borrow|give|gave|make|made|get|got)\b)[a-z]+\b(?!.*\b(?:on|for)\b)", re.I)
-_MEASURE = re.compile(r"\d")
 
 
 #: "how long do I bake it": the lead is the sentence that holds a length of time (audit 1031 C16).
@@ -585,7 +568,7 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     """What the leading sentence should say: the kind's own cue, the work for
     "what does Priya do", the place for a where."""
     if kind != "when" and _MONEY_ASK.search(asked):
-        return _MEASURE if _DONE_HOW_MUCH.search(asked) else _MoneyCue()
+        return composer_digest_cues.MEASURE if composer_digest_cues.DONE_HOW_MUCH.search(asked) else _MoneyCue()
     if _HOW_LONG.match(asked):
         return _DURATION
     if kind in _SINGLE_CUES:
@@ -976,8 +959,7 @@ def _begin(question: str, asked: str, notes: list[dict], today: date, voice: str
     views = [v for v in (composer.read_note(n, i) for i, n in enumerate(composer._distinct_ids(notes or []))) if v]
     if not views:
         return []
-    #: A capital the asker wrote inside the question ("the Japan trip") is a name too (L-chat-613).
-    _NAMES.set(_capitalised_inside(views) | {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)", question or "") if w != "I"})
+    _NAMES.set(_capitalised_inside(views) | composer_digest_cues.asked_names(question))
     _TODAY.set(today)
     _set_timing(question)
     _VOICE.set(voice if voice in VOICES else "natural")
