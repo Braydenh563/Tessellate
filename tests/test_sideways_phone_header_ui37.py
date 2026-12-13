@@ -24,4 +24,7 @@ def test_the_bar_below_940_spaces_its_items_like_the_band_below_820() -> None:
     responsive = (CSS / "10-responsive.css").read_text(encoding="utf-8")
     below_820 = _header_gap(responsive, "@media (min-width: 600px) and (max-width: 819.98px) {")
     assert below_820 == "var(--space-2)"
-    assert _header_gap(tokens, "@media (max-width: 940px) {") == below_820
+    #: The 940 band now sits a step under the band below 820: at `--space-2` the
+    #: strip still wrapped at 820 to 845 (lane WL measured, 2026-12-13); the
+    #: sideways phone's one row at 844x390 holds a fortiori.
+    assert _header_gap(tokens, "@media (max-width: 940px) {") == "var(--space-1)"

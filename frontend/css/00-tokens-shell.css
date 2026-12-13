@@ -1392,7 +1392,8 @@ header#top-bar h1 {
   /* **A sideways phone keeps one row** (L-ui-modernisation-37): the band
      below 820 already spaces the bar at `--space-2`. At `--space-4` a phone
      at 844x390 needed 824.2px of 820, so the tabs wrapped and the header was
-     108 of 390 tall; at `--space-2` it is 56. */
+     108 of 390 tall; at `--space-2` it is 56. A step closer, `--space-1`,
+     keeps one row at 820 to 845 too (lane WL, 2026-12-13). */
   header#top-bar {
     gap: var(--space-1);
   }
@@ -1403,8 +1404,8 @@ header#top-bar h1 {
      own once measured not to fit (`syncTabOverflowFade`), which at 823 doubled
      the bar to 100px: the switcher still carried its name (63px as its icon
      alone, 134 with it) and the tabs their larger padding. Together these buy
-     the 111px it was short; the name stays the button's accessible name and
-     the menu's first row, as it already is below 820. */
+     the 111px it was short. The name now hides from 1100 down (lane WL), so
+     this band only tightens the gap above. */
 }
 @media (max-width: 599.98px) {
   header#top-bar h1 {
