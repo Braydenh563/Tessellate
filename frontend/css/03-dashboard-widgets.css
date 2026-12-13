@@ -2236,8 +2236,8 @@ header#top-bar select,
   margin-bottom: 0.1rem;
 }
 
-/* Show more on a very long note: the card stops at a token height and the text scrolls in it, so Show less stays in reach (L-general-467). */
-#entry-list .entry-content:not(.entry-clamped) {
+/* An opened long note stops at a token height and scrolls in its card (L-general-467); short notes are not scrollers (test). */
+#entry-list .entry-content.entry-long:not(.entry-clamped) {
   max-height: 70dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
