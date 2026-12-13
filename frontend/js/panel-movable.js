@@ -618,17 +618,16 @@
     panelAdopt(panel);
     const st = panelSt(panel);
     if (st.skip) return;
-    let rect = panel.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const hh = head.offsetHeight;
-    const inset = panelInset();
-    const safe = panelSafe(vw, vh, panel);
-    //: With the push on, a side dock is laid against the window's own edge: the
-    //: sidebar and the rail beside it are pushed over with the rest of the app.
-    const pushing = panelPushOn() && panelPinned(panel);
-    const dockSafe = panelSafe(vw, vh, panel, "", true);
-    const sideSafe = { left: panelSafe(vw, vh, panel, pushing ? "left" : "", true), right: panelSafe(vw, vh, panel, pushing ? "right" : "", true) };
+    //: **A press reads nothing; the first move does** (lag log: `input 408ms pointerdown on div.nm-viewer-head`).
+    let rect = null, hh = 0, inset = 0, safe = null, dockSafe = null, sideSafe = null;
+    const ready = () => {
+      if (rect) return;
+      rect = panel.getBoundingClientRect(); hh = head.offsetHeight; inset = panelInset(); safe = panelSafe(vw, vh, panel);
+      const pushing = panelPushOn() && panelPinned(panel); dockSafe = panelSafe(vw, vh, panel, "", true);
+      sideSafe = { left: panelSafe(vw, vh, panel, pushing ? "left" : "", true), right: panelSafe(vw, vh, panel, pushing ? "right" : "", true) };
+    };
     let moved = 0;
     let x0 = e.clientX;
     let y0 = e.clientY;
@@ -639,6 +638,7 @@
     panel.classList.add("panel-moving");
     head.setPointerCapture(e.pointerId);
     const move = (ev) => {
+      ready();
       if (st.dock) {
         //: Off the edge: back to the size it had, under the pointer (the one
         //: layout read of a drag, and only for a docked panel).
@@ -682,7 +682,7 @@
       if (ev.type === "pointerup" && moved > 4) zone = panelZoneFor(panel, panelSnapZone(ev.clientX, ev.clientY, vw, vh));
       if (zone) panelShowZone(null);
       if (zone && ev.type === "pointerup") panelDock(panel, st, zone);
-      panelSave(panel);
+      if (moved || zone) panelSave(panel); else st.rim = null; // nothing moved: no save (it reads every panel's box)
       if (moved > 4) {
         //: A drag is not a click on the head: swallow the one that follows.
         const eat = (c) => { c.stopPropagation(); c.preventDefault(); };

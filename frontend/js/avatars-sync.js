@@ -194,11 +194,20 @@
       const r = el.getBoundingClientRect();
       return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
     });
+    //: **A press far from it asks no box** (the owner's lag log, `input 408ms pointerdown`: this listener read every part's
+    //: box on every press anywhere, a layout flush of whatever the page had just written): from where it stands (`nmb`),
+    //: a press beyond the drawing's reach (19px left, 26 right, 47 below its handle, rounded up) is not on it. Walking,
+    //: riding or unplaced, `nmb` is not where it is drawn, and the boxes are read as before.
+    const far = (x, y) => {
+      if (!Number.isFinite(nmb.x) || !Number.isFinite(nmb.y) || nmb.ride || [nmb.anim, nmb.hopAnim, nmb.glideAnim].some((a) => a && a.playState !== "idle" && a.playState !== "finished")) return false;
+      const sc = nmb.scale || 1;
+      return x < nmb.x - 40 || y < nmb.y - 40 || x > nmb.x + K.NMB_W * sc + 40 || y > nmb.y + K.NMB_H * sc + 70;
+    };
     document.addEventListener("pointerdown", (event) => {
       arm = null;
       swallow = false;
       const buddy = document.getElementById("nm-buddy");
-      if (!buddy || event.button !== 0 || event.target?.closest?.("#nm-buddy") || !drawn(buddy, event.clientX, event.clientY)) return;
+      if (!buddy || event.button !== 0 || event.target?.closest?.("#nm-buddy") || far(event.clientX, event.clientY) || !drawn(buddy, event.clientX, event.clientY)) return;
       arm = { id: event.pointerId, x: event.clientX, y: event.clientY };
     }, true);
     document.addEventListener("pointermove", (event) => {

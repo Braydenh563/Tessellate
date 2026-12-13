@@ -41,9 +41,15 @@
   .panel-movable-on:is([data-rim="nw"], [data-rim="se"]) {
     cursor: nwse-resize;
   }
+  /* user-select inherits, so setting it on the whole panel restyled every
+     descendant at the press (measured 245ms against 90ms for the cursor at
+     4x throttle on the 990-element companion viewer); the press already
+     cancels the browser's selection start, so only the head carries it. */
   .panel-moving,
   .panel-moving .panel-drag-head {
     cursor: grabbing;
+  }
+  .panel-moving .panel-drag-head {
     user-select: none;
   }
   /* **The grip has its own corner and never sits on a control** (INBOX 1454,
