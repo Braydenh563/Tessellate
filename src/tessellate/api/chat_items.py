@@ -286,12 +286,12 @@ def rows_from_refs(session: Session, refs: list) -> dict[str, EntryOut]:
 
 def _extra_again(session: Session, kind: str, source: str, ref_id: str) -> EntryOut | None:
     from tessellate.core import deps
-    from tessellate.core.database import Space
+    from tessellate.repo import spaces as spaces_repo
     from tessellate.search import extras
 
     name = ref_id
     if kind == "space":
-        space = session.get(Space, ref_id)
+        space = spaces_repo.find(session, ref_id)
         name = space.name if space is not None else ""
     hits = extras.find(session, deps.get_config(), name, [kind]) if name else []
     return next((_extra_row(hit) for hit in hits if hit["source"] == source and str(hit["id"]) == ref_id), None)
