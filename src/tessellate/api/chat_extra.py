@@ -167,8 +167,13 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
     if res is None or not res.text:
         return None
     result = engine.published(res)
+    #: The notes it linked frame the next turn ("when did I write that", L-chat-635).
+    from tessellate.ai import composer_dialogue
+
+    frame = composer_dialogue.turn_frame(question, {"text": res.text}, pool or [], now.date())
     #: The same block the model's `query_records` call draws (L-chat-634), so the layout is the same model or none.
-    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, res.text)]
+    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, res.text),
+            *([{"type": "frame", "frame": frame}] if frame else [])]
 
 
 tool_records.use_reader(record_events)  # the model's `query_records` reads what this reads (L-chat-634)

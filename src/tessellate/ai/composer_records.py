@@ -77,6 +77,8 @@ _TAIL = re.compile(
     r"\bfrom\b|\bonly\b|\bplease\b|\bin (?:my |the )?notes\b|\bso far\b|\bever\b|\bin order\b|\bchronological\w*\b|\bdid i\b|\bhave i\b|\bi (?:made|took|have|wrote)\b|"
     r"\bby\b|\bper\b|\bgrouped\b|\btagged\b|\bcontaining\b|\bthat (?:mention|contain|say)\w*\b|\blimit\b|\bskip\w*\b|\bbiggest\b|\blongest\b|\bshortest\b).*$", re.I)
 _FILLER = re.compile(r"^(?:my|our)\s+", re.I)
+#: "the database decision": a subject named before the kind's noun (L-chat-635), never an order word.
+_NAMED = re.compile(r"\b(?P<s>the (?!(?:first|last|latest|newest|oldest|earliest|most|only|same|final|next|previous|other)\b)[a-z][\w' -]{1,30}?) (?:decision|choice)\b", re.I)
 
 _NUMBER_WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
@@ -240,7 +242,7 @@ def columns(text: str, words: dict[str, tuple[str, ...]]) -> tuple[str, ...]:
 
 def subject(text: str, kind: re.Pattern[str]) -> str:
     """The thing asked about: the words after "about" (or "on", "for"), up to the query's own words."""
-    found = _ABOUT.search(kind.sub(" ", text))
+    found = _ABOUT.search(kind.sub(" ", text)) or _NAMED.search(text)
     if not found:
         return ""
     said = _TAIL.sub("", found.group("s")).strip(" ?.!")

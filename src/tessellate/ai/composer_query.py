@@ -392,6 +392,7 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch) -> R
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or (src.say and (q.structured or q.count))):
+    if not (q.exacting or (src.say and (q.structured or q.count or q.subject))):
         return None
-    return run(q, by_name, fetch, today)
+    res = run(q, by_name, fetch, today)
+    return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle

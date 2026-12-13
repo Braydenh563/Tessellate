@@ -280,7 +280,23 @@ def rows(fetch: composer_records.Fetch, _today: date) -> list[dict]:
              "_note": d.note.get("id"), "_link": _link(d)} for t in threads(fetch.notes()) for d in t]
 
 
+def _settled(q: composer_records.Query, notes: list[dict], today: date) -> str | None:
+    """A plain question on a subject whose decision changed: the latest, what it replaced, and where that was (L-chat-635).
+    Asked by the decision's own subject ("the reporting service") the supersede reader answers (L-chat-485); this one
+    answers the subject only its notes name ("the database", from a note titled Database choice)."""
+    rows = matching(q, notes)
+    if not rows or not rows[-1].replaced or _terms(q.subject) <= _terms(rows[-1].subject):
+        return None
+    d = rows[-1]
+    before = next(b for b in reversed(rows[:-1]) if b.by or b is rows[-2])
+    rest = f" ({d.rest})" if d.rest else ""
+    return (f"The latest decision about {q.subject}: {d.said}, which replaced {d.replaced} on {_when(d, today)}{rest} {_link(d)}.\n\n"
+            f"Before that, on {_when(before, today)}: {before.said} {_link(before)}.")
+
+
 def _say(q: composer_records.Query, fetch: composer_records.Fetch, today: date) -> str | None:
+    if not (q.structured or q.count):
+        return _settled(q, fetch.notes(), today) if q.subject else None
     return said(q, fetch.notes(), today)
 
 
