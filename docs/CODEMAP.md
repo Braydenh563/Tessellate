@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9731, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14061, test files 4171, tests 29118, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9731, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14086, test files 4172, tests 29125, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9731)
 
@@ -17250,7 +17250,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14061)
+## Backend modules (14086)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24655,23 +24655,52 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `kind` | src/tessellate/ai/review_words.py:26 |
 
-### src/tessellate/ai/run_records.py (13)
+### src/tessellate/ai/run_query.py (23)
 
 | Name | File:line |
 |---|---|
-| `Run` | src/tessellate/ai/run_records.py:37 |
-| `_day` | src/tessellate/ai/run_records.py:108 |
-| `_distance` | src/tessellate/ai/run_records.py:90 |
-| `_duration` | src/tessellate/ai/run_records.py:95 |
-| `_is_run` | src/tessellate/ai/run_records.py:134 |
-| `_place` | src/tessellate/ai/run_records.py:123 |
-| `_running_note` | src/tessellate/ai/run_records.py:85 |
-| `_tags` | src/tessellate/ai/run_records.py:76 |
+| `Query` | src/tessellate/ai/run_query.py:83 |
+| `_cell` | src/tessellate/ai/run_query.py:218 |
+| `_count` | src/tessellate/ai/run_query.py:249 |
+| `_day_words` | src/tessellate/ai/run_query.py:115 |
+| `_kept` | src/tessellate/ai/run_query.py:197 |
+| `_km` | src/tessellate/ai/run_query.py:253 |
+| `_month_words` | src/tessellate/ai/run_query.py:111 |
+| `_months` | src/tessellate/ai/run_query.py:262 |
+| `_one` | src/tessellate/ai/run_query.py:272 |
+| `_pick` | src/tessellate/ai/run_query.py:286 |
+| `_read_columns` | src/tessellate/ai/run_query.py:163 |
+| `_read_distance` | src/tessellate/ai/run_query.py:150 |
+| `_read_kind` | src/tessellate/ai/run_query.py:171 |
+| `_read_window` | src/tessellate/ai/run_query.py:142 |
+| `_rows` | src/tessellate/ai/run_query.py:236 |
+| `_runs_word` | src/tessellate/ai/run_query.py:232 |
+| `_total` | src/tessellate/ai/run_query.py:257 |
+| `_window_words` | src/tessellate/ai/run_query.py:119 |
+| `_windows` | src/tessellate/ai/run_query.py:130 |
+| `answer` | src/tessellate/ai/run_query.py:318 |
+| `asks_runs` | src/tessellate/ai/run_query.py:101 |
+| `read` | src/tessellate/ai/run_query.py:182 |
+| `say` | src/tessellate/ai/run_query.py:299 |
+
+### src/tessellate/ai/run_records.py (14)
+
+| Name | File:line |
+|---|---|
+| `Run` | src/tessellate/ai/run_records.py:39 |
+| `_day` | src/tessellate/ai/run_records.py:110 |
+| `_distance` | src/tessellate/ai/run_records.py:92 |
+| `_duration` | src/tessellate/ai/run_records.py:97 |
+| `_is_run` | src/tessellate/ai/run_records.py:136 |
+| `_place` | src/tessellate/ai/run_records.py:125 |
+| `_run_in` | src/tessellate/ai/run_records.py:145 |
+| `_running_note` | src/tessellate/ai/run_records.py:87 |
+| `_tags` | src/tessellate/ai/run_records.py:78 |
 | `_with_note` | src/tessellate/ai/run_records.py:175 |
 | `all_runs` | src/tessellate/ai/run_records.py:179 |
-| `pace_words` | src/tessellate/ai/run_records.py:60 |
-| `runs_of` | src/tessellate/ai/run_records.py:143 |
-| `time_words` | src/tessellate/ai/run_records.py:68 |
+| `pace_words` | src/tessellate/ai/run_records.py:62 |
+| `runs_of` | src/tessellate/ai/run_records.py:161 |
+| `time_words` | src/tessellate/ai/run_records.py:70 |
 
 ### src/tessellate/ai/sampling.py (5)
 
@@ -27168,45 +27197,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_app_said` | src/tessellate/api/chat_service_offline.py:145 |
 | `_call_events` | src/tessellate/api/chat_service_offline.py:127 |
 | `_capability_response` | src/tessellate/api/chat_service_offline.py:40 |
-| `_changed_line` | src/tessellate/api/chat_service_offline.py:277 |
-| `_conversational_messages` | src/tessellate/api/chat_service_offline.py:333 |
+| `_changed_line` | src/tessellate/api/chat_service_offline.py:278 |
+| `_conversational_messages` | src/tessellate/api/chat_service_offline.py:334 |
 | `_cs` | src/tessellate/api/chat_service_offline.py:34 |
-| `_exact_events` | src/tessellate/api/chat_service_offline.py:182 |
-| `_fact_events` | src/tessellate/api/chat_service_offline.py:203 |
+| `_exact_events` | src/tessellate/api/chat_service_offline.py:183 |
+| `_fact_events` | src/tessellate/api/chat_service_offline.py:204 |
 | `_hello_reply` | src/tessellate/api/chat_service_offline.py:60 |
 | `_joke_reply` | src/tessellate/api/chat_service_offline.py:74 |
-| `_no_notes_answer` | src/tessellate/api/chat_service_offline.py:396 |
-| `_no_notes_events` | src/tessellate/api/chat_service_offline.py:379 |
-| `_no_notes_line` | src/tessellate/api/chat_service_offline.py:237 |
-| `_personal_unsearched` | src/tessellate/api/chat_service_offline.py:358 |
+| `_no_notes_answer` | src/tessellate/api/chat_service_offline.py:397 |
+| `_no_notes_events` | src/tessellate/api/chat_service_offline.py:380 |
+| `_no_notes_line` | src/tessellate/api/chat_service_offline.py:238 |
+| `_personal_unsearched` | src/tessellate/api/chat_service_offline.py:359 |
 | `_repair_reply` | src/tessellate/api/chat_service_offline.py:116 |
-| `_small_talk_events` | src/tessellate/api/chat_service_offline.py:299 |
+| `_small_talk_events` | src/tessellate/api/chat_service_offline.py:300 |
 | `_social_reply` | src/tessellate/api/chat_service_offline.py:81 |
-| `_stats_events` | src/tessellate/api/chat_service_offline.py:167 |
-| `_unplaced_events` | src/tessellate/api/chat_service_offline.py:369 |
+| `_stats_events` | src/tessellate/api/chat_service_offline.py:168 |
+| `_unplaced_events` | src/tessellate/api/chat_service_offline.py:370 |
 | `_welcome` | src/tessellate/api/chat_service_offline.py:47 |
-| `_with_lapsed` | src/tessellate/api/chat_service_offline.py:285 |
-| `_with_older` | src/tessellate/api/chat_service_offline.py:264 |
+| `_with_lapsed` | src/tessellate/api/chat_service_offline.py:286 |
+| `_with_older` | src/tessellate/api/chat_service_offline.py:265 |
 
-### src/tessellate/api/chat_service_retrieve.py (16)
+### src/tessellate/api/chat_service_retrieve.py (17)
 
 | Name | File:line |
 |---|---|
-| `_activity` | src/tessellate/api/chat_service_retrieve.py:108 |
-| `_attached_then` | src/tessellate/api/chat_service_retrieve.py:291 |
-| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:118 |
-| `_context_note` | src/tessellate/api/chat_service_retrieve.py:245 |
-| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:307 |
+| `_activity` | src/tessellate/api/chat_service_retrieve.py:125 |
+| `_attached_then` | src/tessellate/api/chat_service_retrieve.py:308 |
+| `_computed_answer` | src/tessellate/api/chat_service_retrieve.py:135 |
+| `_context_note` | src/tessellate/api/chat_service_retrieve.py:262 |
+| `_context_notes` | src/tessellate/api/chat_service_retrieve.py:324 |
 | `_cs` | src/tessellate/api/chat_service_retrieve.py:36 |
 | `_from_records` | src/tessellate/api/chat_service_retrieve.py:95 |
-| `_local_day` | src/tessellate/api/chat_service_retrieve.py:238 |
-| `_placed` | src/tessellate/api/chat_service_retrieve.py:229 |
-| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:143 |
+| `_local_day` | src/tessellate/api/chat_service_retrieve.py:255 |
+| `_placed` | src/tessellate/api/chat_service_retrieve.py:246 |
+| `_recall_window` | src/tessellate/api/chat_service_retrieve.py:160 |
 | `_resolve_plan` | src/tessellate/api/chat_service_retrieve.py:42 |
-| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:187 |
-| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:337 |
-| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:203 |
-| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:156 |
+| `_retrieve_for` | src/tessellate/api/chat_service_retrieve.py:204 |
+| `_retrieve_ranked` | src/tessellate/api/chat_service_retrieve.py:354 |
+| `_rewind_as_of` | src/tessellate/api/chat_service_retrieve.py:220 |
+| `_runs` | src/tessellate/api/chat_service_retrieve.py:108 |
+| `_search_notes` | src/tessellate/api/chat_service_retrieve.py:173 |
 | `_worked_out` | src/tessellate/api/chat_service_retrieve.py:71 |
 
 ### src/tessellate/api/chat_service_slash.py (2)
@@ -35940,7 +35970,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29118)
+## Tests (29125)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39199,6 +39229,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_run_debugger.py | 17 |
 | tests/test_run_job_heartbeat_d38.py | 2 |
 | tests/test_run_protocol.py | 18 |
+| tests/test_run_query_l629.py | 7 |
 | tests/test_run_records_l629.py | 6 |
 | tests/test_run_sandbox.py | 18 |
 | tests/test_run_skill.py | 41 |

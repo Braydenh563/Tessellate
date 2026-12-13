@@ -19,7 +19,7 @@ def test_a_run_sentence_gives_distance_time_place_and_note():
     (run,) = run_records.runs_of(_note("Ran 5km in 27:40 along the river. Knee fine."))
     assert (run.metres, run.distance, run.seconds, run.time) == (5000, "5km", 1660, "27:40")
     assert (run.place, run.note, run.day) == ("the river", "Knee fine.", date(2026, 11, 20))
-    assert run_records.pace_words(run.pace) == "5:32 per km"
+    assert run_records.pace_words(run.pace) == "5:32 a km"
 
 
 def test_a_log_note_gives_one_run_per_line_on_its_own_day():
@@ -36,7 +36,7 @@ def test_hours_miles_and_minutes_are_read():
 
 
 def test_a_pace_or_a_clock_is_no_run_time():
-    (run,) = run_records.runs_of(_note("Morning run: 8k at 7:30 am, pace 5:38/km"))
+    (run,) = run_records.runs_of(_note("Ran 8k at 7:30 am, pace 5:38/km"))
     assert run.time is None
     assert stopwatch_times("pace 5:38/km, 5:40 per km, at 7:30, 7:30am") == []
 

@@ -412,26 +412,11 @@ def figures_events(session: Session, typed: str, history: list[dict], today, ope
     from tessellate.ai import composer_checklist, composer_figures, composer_openlinks
 
     try:
-        said = runs_answer(session, typed) or composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids)) or composer_checklist.finished(session, typed)
+        said = composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids)) or composer_checklist.finished(session, typed)
     except Exception:  # noqa: BLE001  # the ordinary readers answer
         log.exception("chat: the figures reader failed")
         return None
     return [{"type": "answer", "delta": said}] if said else None
-
-
-def runs_answer(session: Session, typed: str) -> str | None:
-    """The runs in the notes as rows of a table (`ai/run_query`, L-chat-629): a list, a count, the fastest."""
-    from sqlalchemy import select
-
-    from tessellate.ai import run_query
-    from tessellate.core import deps
-    from tessellate.core.database import Entry
-    from tessellate.core.config import user_now
-
-    if not run_query.asks_runs(typed):
-        return None
-    notes = session.scalars(select(Entry).where(Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
-    return run_query.answer(notes, typed, user_now(deps.get_config()))
 
 
 def note_bearing(session: Session, topic: str) -> tuple[int, str] | None:

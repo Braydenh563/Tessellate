@@ -26,6 +26,8 @@ _RUN_WORD = re.compile(r"\b(?:ran|run|runs|running|jog|jogs|jogged|jogging|parkr
 _OTHER_WAY = re.compile(r"\b(?:drove|drive|driving|walked|walk|walking|hiked|hike|cycled|cycle|cycling|rode|ride|biked|swam|swim|flew|commute)\b", re.I)
 #: A run that is wanted, not done: "Run a half marathon" in a goals list, "plan to run 10k".
 _WANTED = re.compile(r"\b(?:goal|goals|plan to|want to|hope to|aim to|going to|will|should|training plan)\b", re.I)
+#: A run that was done: a past verb, else the line must give a time or a dated day ("Tuesday 5 km easy" is a plan).
+_DONE = re.compile(r"\b(?:ran|jogged|raced|did|done|finished|completed|parkrun|managed|felt|went|got)\b", re.I)
 _RUN_TAGS = frozenset({"running", "run", "runs", "jogging", "parkrun", "strava"})
 #: "along the river", "around the park", "at Victoria Park", "in Hyde Park".
 _PLACE = re.compile(r"\b(?:along|around|round|through|at|in|by|on)\s+(?P<p>(?:the\s+)?[A-Za-z][A-Za-z' -]{1,40}?)(?=\s*(?:[,.;!?]|$|\s(?:with|and then|before|after|then)\b))", re.I)
@@ -58,11 +60,11 @@ class Run:
 
 
 def pace_words(seconds_per_km: float | None) -> str:
-    """"5:32 per km", or "" when there is no time."""
+    """"5:32 a km" (`composer_tally`'s words), or "" when there is no time."""
     if not seconds_per_km:
         return ""
     whole = round(seconds_per_km)
-    return f"{whole // 60}:{whole % 60:02d} per km"
+    return f"{whole // 60}:{whole % 60:02d} a km"
 
 
 def time_words(seconds: int | None) -> str:
@@ -146,6 +148,8 @@ def _run_in(body: str, made: date, entry_id: int, running: bool) -> Run | None:
     if measure is None or not _is_run(body, running):
         return None
     took = _duration(body, measure.end)
+    if not (took or _DONE.search(body) or any(month for _y, month, _d, _w in recognise.date_mentions(body))):
+        return None
     cut = [(measure.at, measure.end)]
     if took:
         start = body.find(took[1])

@@ -21,8 +21,8 @@ TABLE = (
     "| 13 September | 8k | 44:30 |\n| 18 October | 21.1km | 1:58:40 |\n| 28 October | 5km | 29:10 |\n"
     "| 15 November | 5km | 27:40 |\n| 29 November | 5k | 26:55 |\n| 6 December | 3.1 miles | 31:00 |"
 )
-FASTEST = "Fastest by pace: 5k in 26:55 on 29 November, 5:23 per km."
-FASTEST_5K = "Fastest 5k: 26:55 on 29 November."
+FASTEST = "29 November: 5k in 26:55 (5:23 a km), the fastest pace."
+FASTEST_5K = "29 November: 5k in 26:55, your fastest 5k."
 
 
 @pytest.fixture
@@ -83,16 +83,15 @@ def test_the_fastest_at_one_distance_is_by_time(ask, question):
 
 
 @pytest.mark.parametrize(("question", "said"), [
-    ("how many runs in November", "2 runs in November."),
-    ("how many times did I run in November?", "2 runs in November."),
     ("number of runs in November", "2 runs in November."),
-    ("how many runs did I do last month", "2 runs in November."),
     ("count my runs in November", "2 runs in November."),
-    ("how many runs in November, just the number", "2 runs in November."),
-    ("how many runs have I logged", "7 runs."),
-    ("how many runs in October", "2 runs in October."),
-    ("how many runs this month", "1 run in December."),
-    ("how many runs from October to November", "4 runs from October to November."),
+    ("count the runs in October", "2 runs in October."),
+    ("number of runs this month", "1 run in December."),
+    ("number of runs from October to November", "4 runs from October to November."),
+    ("count all runs", "7 runs."),
+    ("count my runs last month", "2 runs in November."),
+    ("number of runs I logged in November, just the number", "2 runs in November."),
+    ("number of runs in total", "7 runs."),
 ])
 def test_runs_are_counted(ask, question, said):
     assert ask(question) == said
@@ -100,17 +99,30 @@ def test_runs_are_counted(ask, question, said):
 
 @pytest.mark.parametrize(("question", "said"), [
     ("list my runs in November", "2 runs in November, oldest first:\n- 15 November, 5km, 27:40\n- 29 November, 5k, 26:55"),
-    ("my runs newest first with date and pace", "7 runs, newest first:\n- 6 December, 6:13 per km\n- 29 November, 5:23 per km\n"
-     "- 15 November, 5:32 per km\n- 28 October, 5:50 per km\n- 18 October, 5:37 per km\n- 13 September, 5:34 per km\n- 6 September, 5:48 per km"),
-    ("longest run", "Longest run: 21.1km on 18 October, in 1:58:40."),
-    ("my slowest run", "Slowest by pace: 3.1 miles in 31:00 on 6 December, 6:13 per km."),
-    ("how far did I run in total", "59.1 km in 7 runs."),
-    ("total distance run in November, just the number", "10 km in 2 runs in November."),
-    ("my last run", "Last run: 6 December, 3.1 miles in 31:00."),
-    ("first run I logged", "First run: 6 September, 10km in 58:02."),
+    ("my runs newest first with date and pace", "7 runs, newest first:\n- 6 December, 6:13 a km\n- 29 November, 5:23 a km\n"
+     "- 15 November, 5:32 a km\n- 28 October, 5:50 a km\n- 18 October, 5:37 a km\n- 13 September, 5:34 a km\n- 6 September, 5:48 a km"),
+    ("longest run", "18 October: 21.1km in 1:58:40, your longest run."),
+    ("my slowest run", "6 December: 3.1 miles in 31 minutes (6:13 a km), the slowest pace."),
+    ("my last run", "6 December: 3.1 miles in 31 minutes, your last run."),
+    ("first run I logged", "6 September: 10km in 58:02, your first run."),
     ("runs by month", "Runs by month:\n- September: 2\n- October: 2\n- November: 2\n- December: 1"),
     ("where did I run", "4 runs with a place, oldest first:\n- 6 September, Victoria Park\n- 15 November, the river\n"
      "- 29 November, Hyde Park\n- 6 December, the lake"),
 ])
 def test_other_shapes(ask, question, said):
     assert ask(question) == said
+
+
+@pytest.mark.parametrize(("question", "facts"), [
+    ("list all my runs with date, distance and time", ALL_DDT), ("fastest 5k", FASTEST_5K), ("number of runs in November", "2 runs in November."),
+])
+def test_a_model_up_is_handed_the_same_rows(ai_client, fake_ollama, session, monkeypatch, question, facts):
+    """Decision 75: with a model up the same reader runs first and its answer is the model's facts
+    (`chat_service_offline._fact_events`), so the model words what the rows say."""
+    from tests._seed_runs_1213 import NOW, seed
+    from tests.test_parity_1110 import prompt_of, stream
+
+    pin_clock(monkeypatch, NOW)
+    seed(session)
+    stream(ai_client, question, use_tools=True)
+    assert facts in prompt_of(fake_ollama)

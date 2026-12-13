@@ -28,12 +28,20 @@ _ABOUT = re.compile(
     r"|\brun\b(?!\s+(?:the|a|an|this|that|it|tests?|skills?|scripts?|jobs?|code|commands?|backup|update|my\s+(?:\w+\s+)?(?:skill|script|job|tests?))\b)",
     re.I,
 )
-#: A question or a request over the records, not a run being told ("I ran 5k today").
+#: A question over the runs as records: a list, a table, an order, a superlative, a month count, the
+#: first or last run, the total distance. "How often", "how many times", "how far" and "how much did
+#: I run" are the doings reader's (`composer_doings`, audit 1030 Z23), "what do I know about running"
+#: the notes'; a run being told ("I ran 5k today") is no question.
 _ASKS = re.compile(
-    r"\?|\b(?:list|show|table|how|what|which|when|where|fastest|quickest|slowest|longest|furthest|shortest|first|last|latest|"
-    r"best|pb|total|count|number|all|every|give|put|make|sorted|newest|oldest|by month|per month)\b", re.I)
+    r"\b(?:list|lists|show|table|tabular|columns?|sorted|sort|order|newest|oldest|fastest|quickest|slowest|longest|furthest|"
+    r"farthest|shortest|best|pb|personal best|by month|per month|each month|monthly)\b"
+    r"|\b(?:my|the|your)\s+(?:first|last|latest|most recent|newest|oldest)\s+(?:\w+\s+)?run\b|\bfirst run I\b"
+    r"|\b(?:all|every|which|what|my)\s+(?:of\s+my\s+)?runs\b|\bevery run\b|\bwhere (?:did|have) I (?:run|ran|been running)\b"
+    r"|\bnumber of runs\b|\bcount (?:my|the|all)\s+runs\b", re.I)
 #: Questions another reader answers: two notes side by side, a reminder, a note to write.
-_NOT_MINE = re.compile(r"\b(?:compare|vs\.?|versus|against|remind|reminder|note that|write|plan|goal|goals|should i)\b", re.I)
+_NOT_MINE = re.compile(
+    r"\b(?:compare|vs\.?|versus|against|remind|reminder|note that|write|plan|goal|goals|should i|tell me about|know about|summar\w*)\b"
+    r"|\bhow (?:long|far|much|often)\b|\bhow many (?:times|runs)\b", re.I)
 
 _TABLE = re.compile(r"\b(?:table|tabular|grid|spreadsheet|columns)\b", re.I)
 _ORDERS = (
@@ -55,9 +63,9 @@ _COLUMNS = (
 _HEADINGS = {"date": "Date", "distance": "Distance", "time": "Time", "pace": "Pace", "place": "Place", "note": "Note"}
 #: (kind, pattern), first match wins: what of the runs is asked for.
 _KINDS = (
-    ("count", re.compile(r"\bhow many\b|\bnumber of\b|\bcount\b", re.I)),
+    ("count", re.compile(r"\bnumber of runs\b|\bcount\b", re.I)),
     ("months", re.compile(r"\b(?:by|per|each|every|a)\s+month\b|\bmonthly\b", re.I)),
-    ("total", re.compile(r"\bhow far\b|\btotal\b|\bin all\b|\baltogether\b", re.I)),
+    ("total", re.compile(r"\btotal distance\b|\bdistance in total\b", re.I)),
     ("fastest", re.compile(r"\b(?:fastest|quickest|best|pb|personal best)\b", re.I)),
     ("slowest", re.compile(r"\b(?:slowest|worst)\b", re.I)),
     ("longest", re.compile(r"\b(?:longest|furthest|farthest)\b", re.I)),
@@ -262,16 +270,17 @@ def _months(runs: list[Run], query: Query, today: date) -> str:
 
 
 def _one(run: Run, kind: str, query: Query, today: date) -> str:
-    """The one run a superlative or first or last picks, said with what was asked."""
-    day, took = _day_words(run.day, today), time_words(run.seconds)
+    """The one run a superlative or first or last picks, in the house line
+    "1 November: 10 km in 58 minutes (5:48 a km)" (`composer_tally`), and why it was picked."""
+    line = f"{_day_words(run.day, today)}: {run.distance}" + (f" in {run.time}" if run.time else "")
     within = f" {query.window}" if query.window else ""
     if kind in ("fastest", "slowest") and query.label:
-        return f"{kind.capitalize()} {query.label}{within}: {took} on {day}."
+        return f"{line}, your {kind} {query.label}{within}."
     if kind in ("fastest", "slowest"):
-        return f"{kind.capitalize()} by pace{within}: {run.distance} in {took} on {day}, {pace_words(run.pace)}."
+        return f"{line} ({pace_words(run.pace)}), the {kind} pace{within}."
     if kind in ("longest", "shortest"):
-        return f"{kind.capitalize()} run{within}: {run.distance} on {day}" + (f", in {took}." if took else ".")
-    return f"{kind.capitalize()} run{within}: {day}, {run.distance}" + (f" in {took}." if took else ".")
+        return f"{line}, your {kind} run{within}."
+    return f"{line}, your {kind} run{within}."
 
 
 def _pick(runs: list[Run], kind: str) -> Run | None:
