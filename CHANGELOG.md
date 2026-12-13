@@ -182,6 +182,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: after a big map settles the camera moves once, not three to five times: on a costly map the settle's fit is the balance's one instant move, and a camera nudged under 1% keeps its names instead of reseating and fading them; 8 s after settle at 4x CPU on 2,000 notes, camera moves 3-5 -> 1, fade frames 6-10 -> 2-4, long-task time 3.7-4.8 -> 2.8-3.8 s (L-graph-82).
 - Graph: building a 2,000 note map after it loads runs in short steps under 70 ms instead of one 240 to 290 ms stall, and a map with saved positions is fitted to them before it shows (L-graph-80, L-graph-84).
 - Graph: on a big slow map a name fade now lands in two frames instead of dragging over about fourteen full redraws; 8 s after the open settles at 4x CPU on 2,000 notes, fade frames 14-16 -> 8-10 and long-task time 5.1-5.7 -> 4.0-4.5 s (L-graph-82, partly).
 - Graph: the hover warm's eight rest-layer bands share one seating of the names instead of seating them in every band; at 4x CPU on 2,000 notes a band's seating is 1 ms instead of 19 to 25 ms (median) and a band's frame 12 to 17 ms instead of 33 to 43 (L-graph-83).
