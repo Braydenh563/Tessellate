@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import phrasing
+from tessellate.ai import phrasing, recognise_questions
 
 _END = r"[\s?.!]*$"
 
@@ -220,7 +220,7 @@ _DAYWORD = re.compile(r"^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|
 def _amounts(answer: str) -> list[tuple[str, str, float]]:
     """The labelled figures that are amounts (money, a percentage or a unit) with unlike values: a
     count of reps or a date is not something "Which is higher?" weighs (L-chat-492)."""
-    found = [p for p in _pairs(answer) if re.search(r"[£$€%]|\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b", p[1]) and not _DAYWORD.match(p[0])]
+    found = [p for p in _pairs(answer) if recognise_questions.names_an_amount(p[1]) and not _DAYWORD.match(p[0])]
     return found if len({p[2] for p in found}) >= 2 else []
 
 
