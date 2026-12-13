@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Lane LG: the launch work held for the first unlock (search model, housekeeping, resumed jobs) also waits until no request has been in flight for 1 s (at most 12 s), so a slow machine's boot burst is not served beside it; the lag log's slow-request rows say queued/server/read time, and a row keeps 32 fields so the version and build are no longer cut off.
 - Lane LG (owner's Windows lag log): the desktop launcher's localhost check dials the IPv4 loopback the name resolves to (Windows lists ::1 first, the server binds 127.0.0.1 only, and a refused ::1 connect there takes about 2 s), so startup no longer waits 2 s and falls back to 127.0.0.1.
 - Audit lane G1: CI red fixed on hub-next: two silent excepts log their way out, `query_records` has a family, a said result, a gold row and an access sentence, the library template is back under its cap (10 long comments joined onto one line each, 297,534 bytes, cap lowered from 299,381), and the vocatives test follows the merged follow-up strip line.
 - Audit lane F1: the recording peek and the Ask surface's eight kind peeks measured in the running app at 1440 and 390, light and dark: all open, inside the window, nothing clipped (L-chat-648); the proactive remark test now expects the note's own words inside the quote marks (L-chat-649); the old red list at 8db500b8f re-run, 11 of 13 files pass, two composer files left to lane X as L-chat-650 (L-general-530).

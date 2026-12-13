@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4219, tests 29435, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9778, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14446, test files 4219, tests 29441, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9777)
+## Frontend functions (9778)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6980,14 +6980,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openImprove` | frontend/js/improve-panel.js:4 |
 | `runImprove` | frontend/js/improve-panel.js:45 |
 
-### frontend/js/lag-watch.js (26)
+### frontend/js/lag-watch.js (27)
 
 | Name | File:line |
 |---|---|
 | `lagApi` | frontend/js/lag-watch.js:128 |
 | `lagApiWho` | frontend/js/lag-watch.js:144 |
 | `lagBuddy` | frontend/js/lag-watch.js:74 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:548 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:561 |
 | `lagFile` | frontend/js/lag-watch.js:91 |
 | `lagFlush` | frontend/js/lag-watch.js:209 |
 | `lagFrame` | frontend/js/lag-watch.js:218 |
@@ -6996,20 +6996,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `lagInputExtension` | frontend/js/lag-watch.js:257 |
 | `lagIsExtension` | frontend/js/lag-watch.js:87 |
 | `lagNote` | frontend/js/lag-watch.js:150 |
-| `lagNoteError` | frontend/js/lag-watch.js:535 |
-| `lagObserve` | frontend/js/lag-watch.js:295 |
-| `lagRafClose` | frontend/js/lag-watch.js:359 |
-| `lagRafInstall` | frontend/js/lag-watch.js:378 |
-| `lagRafOwner` | frontend/js/lag-watch.js:318 |
-| `lagRafTop` | frontend/js/lag-watch.js:352 |
+| `lagNoteError` | frontend/js/lag-watch.js:548 |
+| `lagObserve` | frontend/js/lag-watch.js:308 |
+| `lagRafClose` | frontend/js/lag-watch.js:372 |
+| `lagRafInstall` | frontend/js/lag-watch.js:391 |
+| `lagRafOwner` | frontend/js/lag-watch.js:331 |
+| `lagRafTop` | frontend/js/lag-watch.js:365 |
 | `lagRequest` | frontend/js/lag-watch.js:282 |
+| `lagRequestSplit` | frontend/js/lag-watch.js:299 |
 | `lagScriptCause` | frontend/js/lag-watch.js:97 |
-| `lagSnapshot` | frontend/js/lag-watch.js:566 |
-| `lagStackOwner` | frontend/js/lag-watch.js:302 |
-| `lagStart` | frontend/js/lag-watch.js:601 |
+| `lagSnapshot` | frontend/js/lag-watch.js:579 |
+| `lagStackOwner` | frontend/js/lag-watch.js:315 |
+| `lagStart` | frontend/js/lag-watch.js:614 |
 | `lagTarget` | frontend/js/lag-watch.js:64 |
 | `lagView` | frontend/js/lag-watch.js:57 |
-| `lagWireSettings` | frontend/js/lag-watch.js:588 |
+| `lagWireSettings` | frontend/js/lag-watch.js:601 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -17303,7 +17304,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14444)
+## Backend modules (14446)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17319,57 +17320,57 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_attach_desk_companion` | src/tessellate/__main__.py:1263 |
-| `_boot_and_swap` | src/tessellate/__main__.py:655 |
-| `_bring_forward` | src/tessellate/__main__.py:833 |
-| `_capture` | src/tessellate/__main__.py:1716 |
-| `_claim_notebook` | src/tessellate/__main__.py:633 |
-| `_close_to_tray` | src/tessellate/__main__.py:1233 |
-| `_desktop_close_to_tray` | src/tessellate/__main__.py:1065 |
-| `_desktop_console` | src/tessellate/__main__.py:960 |
-| `_desktop_port` | src/tessellate/__main__.py:577 |
-| `_desktop_preflight` | src/tessellate/__main__.py:916 |
-| `_desktop_window` | src/tessellate/__main__.py:994 |
-| `_ensure_std_streams` | src/tessellate/__main__.py:237 |
-| `_existing_instance` | src/tessellate/__main__.py:840 |
-| `_focus_window` | src/tessellate/__main__.py:756 |
-| `_get_console_hwnd` | src/tessellate/__main__.py:789 |
-| `_hand_off_to_running` | src/tessellate/__main__.py:854 |
-| `_lan_logs_to_terminal` | src/tessellate/__main__.py:353 |
+| `_attach_desk_companion` | src/tessellate/__main__.py:1270 |
+| `_boot_and_swap` | src/tessellate/__main__.py:662 |
+| `_bring_forward` | src/tessellate/__main__.py:840 |
+| `_capture` | src/tessellate/__main__.py:1723 |
+| `_claim_notebook` | src/tessellate/__main__.py:640 |
+| `_close_to_tray` | src/tessellate/__main__.py:1240 |
+| `_desktop_close_to_tray` | src/tessellate/__main__.py:1072 |
+| `_desktop_console` | src/tessellate/__main__.py:967 |
+| `_desktop_port` | src/tessellate/__main__.py:584 |
+| `_desktop_preflight` | src/tessellate/__main__.py:923 |
+| `_desktop_window` | src/tessellate/__main__.py:1001 |
+| `_ensure_std_streams` | src/tessellate/__main__.py:244 |
+| `_existing_instance` | src/tessellate/__main__.py:847 |
+| `_focus_window` | src/tessellate/__main__.py:763 |
+| `_get_console_hwnd` | src/tessellate/__main__.py:796 |
+| `_hand_off_to_running` | src/tessellate/__main__.py:861 |
+| `_lan_logs_to_terminal` | src/tessellate/__main__.py:360 |
 | `_localhost_works` | src/tessellate/__main__.py:115 |
-| `_mark_start_step_done` | src/tessellate/__main__.py:503 |
-| `_open_window_onto` | src/tessellate/__main__.py:886 |
-| `_port_from_env` | src/tessellate/__main__.py:192 |
-| `_port_holder` | src/tessellate/__main__.py:519 |
-| `_push_status_to_window` | src/tessellate/__main__.py:486 |
-| `_quit_from_app` | src/tessellate/__main__.py:1206 |
-| `_reassert_window_state` | src/tessellate/__main__.py:737 |
-| `_replace_process` | src/tessellate/__main__.py:807 |
-| `_run_desktop` | src/tessellate/__main__.py:1099 |
-| `_run_server` | src/tessellate/__main__.py:264 |
-| `_run_server_holding_lock` | src/tessellate/__main__.py:1852 |
-| `_run_tray_loop` | src/tessellate/__main__.py:1702 |
-| `_serve_with_lan` | src/tessellate/__main__.py:364 |
-| `_serves_this_notebook` | src/tessellate/__main__.py:560 |
-| `_start_reminder_notifier` | src/tessellate/__main__.py:1304 |
-| `_start_tray` | src/tessellate/__main__.py:1636 |
-| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:421 |
-| `_track_window_state` | src/tessellate/__main__.py:712 |
-| `_tray_go` | src/tessellate/__main__.py:1413 |
-| `_tray_image` | src/tessellate/__main__.py:1340 |
-| `_tray_menu_items` | src/tessellate/__main__.py:1559 |
-| `_tray_new_note` | src/tessellate/__main__.py:1526 |
-| `_tray_open` | src/tessellate/__main__.py:1368 |
-| `_tray_quit` | src/tessellate/__main__.py:1505 |
-| `_tray_restart` | src/tessellate/__main__.py:1480 |
-| `_tray_toggle_console` | src/tessellate/__main__.py:1376 |
-| `_tray_view_logs` | src/tessellate/__main__.py:1460 |
-| `_wait_for_server` | src/tessellate/__main__.py:457 |
-| `_wait_for_server_with_progress` | src/tessellate/__main__.py:605 |
-| `_window_url` | src/tessellate/__main__.py:170 |
-| `main` | src/tessellate/__main__.py:1734 |
+| `_mark_start_step_done` | src/tessellate/__main__.py:510 |
+| `_open_window_onto` | src/tessellate/__main__.py:893 |
+| `_port_from_env` | src/tessellate/__main__.py:199 |
+| `_port_holder` | src/tessellate/__main__.py:526 |
+| `_push_status_to_window` | src/tessellate/__main__.py:493 |
+| `_quit_from_app` | src/tessellate/__main__.py:1213 |
+| `_reassert_window_state` | src/tessellate/__main__.py:744 |
+| `_replace_process` | src/tessellate/__main__.py:814 |
+| `_run_desktop` | src/tessellate/__main__.py:1106 |
+| `_run_server` | src/tessellate/__main__.py:271 |
+| `_run_server_holding_lock` | src/tessellate/__main__.py:1859 |
+| `_run_tray_loop` | src/tessellate/__main__.py:1709 |
+| `_serve_with_lan` | src/tessellate/__main__.py:371 |
+| `_serves_this_notebook` | src/tessellate/__main__.py:567 |
+| `_start_reminder_notifier` | src/tessellate/__main__.py:1311 |
+| `_start_tray` | src/tessellate/__main__.py:1643 |
+| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:428 |
+| `_track_window_state` | src/tessellate/__main__.py:719 |
+| `_tray_go` | src/tessellate/__main__.py:1420 |
+| `_tray_image` | src/tessellate/__main__.py:1347 |
+| `_tray_menu_items` | src/tessellate/__main__.py:1566 |
+| `_tray_new_note` | src/tessellate/__main__.py:1533 |
+| `_tray_open` | src/tessellate/__main__.py:1375 |
+| `_tray_quit` | src/tessellate/__main__.py:1512 |
+| `_tray_restart` | src/tessellate/__main__.py:1487 |
+| `_tray_toggle_console` | src/tessellate/__main__.py:1383 |
+| `_tray_view_logs` | src/tessellate/__main__.py:1467 |
+| `_wait_for_server` | src/tessellate/__main__.py:464 |
+| `_wait_for_server_with_progress` | src/tessellate/__main__.py:612 |
+| `_window_url` | src/tessellate/__main__.py:177 |
+| `main` | src/tessellate/__main__.py:1741 |
 | `restart_app` | src/tessellate/__main__.py:64 |
-| `window_host` | src/tessellate/__main__.py:150 |
+| `window_host` | src/tessellate/__main__.py:157 |
 
 ### src/tessellate/ai/act_registry.py (13)
 
@@ -30940,16 +30941,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `track` | src/tessellate/core/activity.py:237 |
 | `tracked_stream` | src/tessellate/core/activity.py:357 |
 
-### src/tessellate/core/afterunlock.py (6)
+### src/tessellate/core/afterunlock.py (8)
 
 | Name | File:line |
 |---|---|
-| `_run_all` | src/tessellate/core/afterunlock.py:87 |
-| `arm` | src/tessellate/core/afterunlock.py:38 |
-| `armed` | src/tessellate/core/afterunlock.py:58 |
-| `defer` | src/tessellate/core/afterunlock.py:64 |
-| `disarm` | src/tessellate/core/afterunlock.py:48 |
-| `fire` | src/tessellate/core/afterunlock.py:74 |
+| `_busy` | src/tessellate/core/afterunlock.py:96 |
+| `_run_all` | src/tessellate/core/afterunlock.py:120 |
+| `_wait_for_quiet` | src/tessellate/core/afterunlock.py:104 |
+| `arm` | src/tessellate/core/afterunlock.py:47 |
+| `armed` | src/tessellate/core/afterunlock.py:67 |
+| `defer` | src/tessellate/core/afterunlock.py:73 |
+| `disarm` | src/tessellate/core/afterunlock.py:57 |
+| `fire` | src/tessellate/core/afterunlock.py:83 |
 
 ### src/tessellate/core/atomic_io.py (3)
 
@@ -32151,11 +32154,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `append` | src/tessellate/core/lagwatch.py:48 |
-| `clean` | src/tessellate/core/lagwatch.py:34 |
-| `clear` | src/tessellate/core/lagwatch.py:77 |
-| `log_path` | src/tessellate/core/lagwatch.py:30 |
-| `recent` | src/tessellate/core/lagwatch.py:61 |
+| `append` | src/tessellate/core/lagwatch.py:51 |
+| `clean` | src/tessellate/core/lagwatch.py:35 |
+| `clear` | src/tessellate/core/lagwatch.py:80 |
+| `log_path` | src/tessellate/core/lagwatch.py:31 |
+| `recent` | src/tessellate/core/lagwatch.py:64 |
 
 ### src/tessellate/core/lancert.py (22)
 
@@ -36476,7 +36479,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29435)
+## Tests (29441)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36510,7 +36513,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_add_column_sites_1031.py | 3 |
 | tests/test_address_g7_1110.py | 12 |
 | tests/test_address_names.py | 9 |
-| tests/test_afterunlock.py | 5 |
+| tests/test_afterunlock.py | 7 |
 | tests/test_afterunlock_disarm.py | 1 |
 | tests/test_agenda_today_l467.py | 8 |
 | tests/test_agent_change_diff_276.py | 6 |
@@ -37766,7 +37769,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_devibe_help_targets.py | 1 |
 | tests/test_devibecode_polish_1129.py | 4 |
 | tests/test_device_sizes.py | 11 |
-| tests/test_diag_report.py | 14 |
+| tests/test_diag_report.py | 15 |
 | tests/test_diagnostics_1430.py | 9 |
 | tests/test_diagram_1107.py | 12 |
 | tests/test_diagram_1107b.py | 11 |
@@ -38709,7 +38712,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_layout_reads_1766.py | 9 |
 | tests/test_lag_layout_reads_map_drag.py | 7 |
 | tests/test_lag_ledger_702_to_708.py | 5 |
-| tests/test_lag_log.py | 6 |
+| tests/test_lag_log.py | 7 |
 | tests/test_lag_map_branch_pickup.py | 1 |
 | tests/test_lag_map_grammar_repaint.py | 1 |
 | tests/test_lag_models_status_1662.py | 5 |
@@ -39288,7 +39291,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_opener_toggles.py | 3 |
 | tests/test_optional_sign_in.py | 24 |
 | tests/test_orient_script.py | 2 |
-| tests/test_origin_handoff.py | 16 |
+| tests/test_origin_handoff.py | 18 |
 | tests/test_origin_null_everywhere.py | 7 |
 | tests/test_orphan_links.py | 3 |
 | tests/test_other_device_limits.py | 17 |

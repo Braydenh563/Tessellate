@@ -29,6 +29,15 @@ logger = logging.getLogger("tessellate.afterunlock")
 #: How long after the token the after-unlock work waits, so the answer, the
 #: browser's first burst of requests and the first paint go through first.
 SETTLE_SECONDS = 1.5
+#: **Then it waits for the burst to end** (lane LG, the owner's Windows log:
+#: `/utilities/units` 3115 ms and `/models/status` 4556 ms at boot, both cheap
+#: here). A slower machine's first burst outlasts a fixed 1.5 s, so the search
+#: model's load and the housekeeping landed on it. The work starts once no
+#: request has held a session for `QUIET_SECONDS`, and at the latest after
+#: `QUIET_CAP_SECONDS`, so a page that polls cannot hold it off for ever.
+QUIET_SECONDS = 1.0
+QUIET_CAP_SECONDS = 12.0
+QUIET_POLL_SECONDS = 0.1
 
 _lock = threading.Lock()
 _state = {"armed": False, "fired": False}
@@ -84,8 +93,33 @@ def fire() -> None:
         jobs.thread("after-unlock", lambda: _run_all(work))
 
 
+def _busy() -> int:
+    """Requests holding a session now (`deps.requests_in_flight`). Imported here:
+    this module stays a leaf at import time."""
+    from tessellate.core import deps
+
+    return deps.requests_in_flight()
+
+
+def _wait_for_quiet() -> None:
+    start = time.monotonic()
+    quiet_since = start
+    while time.monotonic() - start < QUIET_CAP_SECONDS:
+        now = time.monotonic()
+        try:
+            busy = _busy()
+        except Exception:  # noqa: BLE001  # no count to read: the settle alone stands
+            return
+        if busy:
+            quiet_since = now
+        elif now - quiet_since >= QUIET_SECONDS:
+            return
+        time.sleep(QUIET_POLL_SECONDS)
+
+
 def _run_all(work: list[tuple[str, Callable[[], None]]]) -> None:
     time.sleep(SETTLE_SECONDS)
+    _wait_for_quiet()
     for name, run in work:
         try:
             run()

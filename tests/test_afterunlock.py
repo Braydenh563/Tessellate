@@ -15,6 +15,7 @@ from tessellate.core import afterunlock
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch):
     monkeypatch.setattr(afterunlock, "SETTLE_SECONDS", 0)
+    monkeypatch.setattr(afterunlock, "QUIET_SECONDS", 0)
     monkeypatch.setattr(afterunlock, "_state", {"armed": False, "fired": False})
     monkeypatch.setattr(afterunlock, "_pending", [])
 
@@ -71,3 +72,35 @@ def test_every_token_issue_releases_the_work_and_the_launch_holds_it():
     for held in ('afterunlock.defer("search-warmup"', 'afterunlock.defer("resume-jobs"', 'afterunlock.defer("maintenance"'):
         assert held in app, held
     assert "afterunlock.arm(_has_password())" in app
+
+
+def test_the_work_waits_for_the_boot_burst_to_end(monkeypatch):
+    """Lane LG (the owner's Windows log: `/utilities/units` 3115 ms and
+    `/models/status` 4556 ms at boot): a slow machine's burst outlasts the
+    fixed settle, so the held work also waits until no request is in flight."""
+    monkeypatch.setattr(afterunlock, "QUIET_SECONDS", 0.05)
+    monkeypatch.setattr(afterunlock, "QUIET_POLL_SECONDS", 0.01)
+    polls = []
+
+    def busy():
+        polls.append(1)
+        return 2 if len(polls) <= 5 else 0
+
+    monkeypatch.setattr(afterunlock, "_busy", busy)
+    afterunlock.arm()
+    seen, done = [], threading.Event()
+    afterunlock.defer("a", lambda: (seen.append(len(polls)), done.set()))
+    afterunlock.fire()
+    assert done.wait(2) and seen[0] > 5
+
+
+def test_a_page_that_never_goes_quiet_does_not_hold_the_work_for_ever(monkeypatch):
+    monkeypatch.setattr(afterunlock, "QUIET_SECONDS", 10)
+    monkeypatch.setattr(afterunlock, "QUIET_CAP_SECONDS", 0.1)
+    monkeypatch.setattr(afterunlock, "QUIET_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(afterunlock, "_busy", lambda: 1)
+    afterunlock.arm()
+    done = threading.Event()
+    afterunlock.defer("a", done.set)
+    afterunlock.fire()
+    assert done.wait(2)

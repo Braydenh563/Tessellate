@@ -195,7 +195,7 @@
     event.t = now;
     if (cause) {
       //: An input's split (L264).
-      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/after the handlers ${event.wait_ms}/${event.run_ms}/${event.after_ms}ms)` : ""}`]);
+      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/after the handlers ${event.wait_ms}/${event.run_ms}/${event.after_ms}ms)` : ""}${event.server_ms >= 0 ? ` (queued/server/read ${event.queued_ms}/${event.server_ms}/${event.read_ms}ms)` : ""}`]);
       LAG.byCause.set(`${kind}|${cause}`, event);
       if (LAG.byCause.size > 40) LAG.byCause.delete(LAG.byCause.keys().next().value);
     } else {
@@ -289,7 +289,20 @@
     //: painted the plain `/insights/day` (INBOX 1848 c read one as the other).
     const url = new URL(e.name, location.href);
     const names = [...new Set(url.searchParams.keys())].join("&");
-    lagNote("request", e.duration, names ? `${url.pathname}?${names}` : url.pathname);
+    lagNote("request", e.duration, names ? `${url.pathname}?${names}` : url.pathname, lagRequestSplit(e));
+  }
+
+  //: **Where a slow request's time went** (lane LG, the owner's Windows log: `request 3115ms
+  //: /utilities/units`, a handler that answers in milliseconds here). `queued` is the browser's
+  //: own wait for a connection (six to a host), `server` the wait for the first byte, `read` the
+  //: body; a request with no timing detail says nothing rather than zeros.
+  function lagRequestSplit(e) {
+    if (!(e.requestStart > 0) || !(e.responseStart > 0)) return {};
+    return {
+      queued_ms: Math.round(e.requestStart - e.startTime),
+      server_ms: Math.round(e.responseStart - e.requestStart),
+      read_ms: Math.round(Math.max(0, e.responseEnd - e.responseStart)),
+    };
   }
 
   function lagObserve(type, handle, options = {}) {
