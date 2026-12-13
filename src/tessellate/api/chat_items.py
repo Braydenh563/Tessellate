@@ -17,6 +17,7 @@ row has in the pool (`chat_pool._document_row`), its kind and index source kept.
 
 from __future__ import annotations
 
+import logging
 import re
 import zlib
 from datetime import datetime
@@ -156,6 +157,7 @@ def _by_meaning(session: Session, question: str, have: set) -> Matched:
         vector = search_manager.query_vector(embeddings, question)
         floor, _margin = search_manager.configured_thresholds()
     except Exception:  # noqa: BLE001  # a model failure leaves the words-only list
+        logging.getLogger(__name__).debug("records by meaning: no embedding, words only", exc_info=True)
         return []
     if vector is None or not float(np.linalg.norm(vector)):
         return []

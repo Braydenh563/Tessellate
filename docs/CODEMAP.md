@@ -27533,26 +27533,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_asked_here` | src/tessellate/api/chat_items.py:119 |
-| `_by_meaning` | src/tessellate/api/chat_items.py:145 |
-| `_extra_again` | src/tessellate/api/chat_items.py:292 |
-| `_extra_row` | src/tessellate/api/chat_items.py:247 |
-| `_flat` | src/tessellate/api/chat_items.py:100 |
-| `_holding` | src/tessellate/api/chat_items.py:104 |
-| `_item_vectors` | src/tessellate/api/chat_items.py:175 |
-| `_row` | src/tessellate/api/chat_items.py:66 |
-| `_rows` | src/tessellate/api/chat_items.py:84 |
-| `document_rows` | src/tessellate/api/chat_items.py:90 |
-| `extra_rows` | src/tessellate/api/chat_items.py:259 |
-| `holds_every` | src/tessellate/api/chat_items.py:60 |
-| `matched` | src/tessellate/api/chat_items.py:128 |
-| `notes_of` | src/tessellate/api/chat_items.py:194 |
-| `ref` | src/tessellate/api/chat_items.py:270 |
-| `rows_from_refs` | src/tessellate/api/chat_items.py:278 |
-| `rows_of` | src/tessellate/api/chat_items.py:189 |
-| `said_by` | src/tessellate/api/chat_items.py:114 |
-| `sourced` | src/tessellate/api/chat_items.py:213 |
-| `with_empty_boards` | src/tessellate/api/chat_items.py:226 |
+| `_asked_here` | src/tessellate/api/chat_items.py:120 |
+| `_by_meaning` | src/tessellate/api/chat_items.py:146 |
+| `_extra_again` | src/tessellate/api/chat_items.py:294 |
+| `_extra_row` | src/tessellate/api/chat_items.py:249 |
+| `_flat` | src/tessellate/api/chat_items.py:101 |
+| `_holding` | src/tessellate/api/chat_items.py:105 |
+| `_item_vectors` | src/tessellate/api/chat_items.py:177 |
+| `_row` | src/tessellate/api/chat_items.py:67 |
+| `_rows` | src/tessellate/api/chat_items.py:85 |
+| `document_rows` | src/tessellate/api/chat_items.py:91 |
+| `extra_rows` | src/tessellate/api/chat_items.py:261 |
+| `holds_every` | src/tessellate/api/chat_items.py:61 |
+| `matched` | src/tessellate/api/chat_items.py:129 |
+| `notes_of` | src/tessellate/api/chat_items.py:196 |
+| `ref` | src/tessellate/api/chat_items.py:272 |
+| `rows_from_refs` | src/tessellate/api/chat_items.py:280 |
+| `rows_of` | src/tessellate/api/chat_items.py:191 |
+| `said_by` | src/tessellate/api/chat_items.py:115 |
+| `sourced` | src/tessellate/api/chat_items.py:215 |
+| `with_empty_boards` | src/tessellate/api/chat_items.py:228 |
 
 ### src/tessellate/api/chat_layout.py (23)
 
