@@ -3271,6 +3271,26 @@ summary.icon-button {
   vertical-align: 0;
   margin-inline-end: 0;
 }
+/* **A lone glyph is drawn in a box wider than the glyph, never exactly as wide.**
+   Reported: "the icons are cut off" (the Timeline's view switch: the table and
+   calendar glyphs looked sliced on their right side, the list glyph whole), on
+   Windows at a fractional device scale. The glyph box was `1em` wide by the
+   layout's own rounding (15.625px against a 15.64px em), so a paint clip,
+   cull rect or layer snapped to that box has nothing to spare: table ink ends
+   at 0.906em and its right overhang is 1/1024em past the advance. The font is
+   sound (every glyph's ink sits inside its advance and the head box; fontTools)
+   and Linux Chromium never clipped at 1.25, 1.5, 1.75 or zoom 67 to 125%
+   (scratchpad sweep, ink within 1px), so the Windows raster is not reproduced
+   here: this gives it room instead. The box is 1.15em and the equal negative
+   margins hand 0.075em back each side, so the layout footprint stays 1em and no
+   button or row moves; `text-align: center` keeps the glyph where it was. The
+   selector is (0,2,1) because `.status-item > .ph-lead` (07, later, (0,2,0))
+   zeroes the end margin on the status bar's arrows and moved one by 0.5px. */
+:is(button, summary):is(.icon-only, .icon-button) > .ph {
+  inline-size: 1.15em;
+  margin-inline: -0.075em;
+  text-align: center;
+}
 .icon-only > span,
 .icon-button > span {
   display: inline-flex;

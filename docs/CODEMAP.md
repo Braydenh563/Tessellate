@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4205, tests 29353, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4206, tests 29356, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9768)
 
@@ -16072,7 +16072,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | assistant message layout | frontend/css/05-sidebars-themes.css:4324 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2999 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18244 |
-| back / forward through pages | frontend/css/00-tokens-shell.css:3302 |
+| back / forward through pages | frontend/css/00-tokens-shell.css:3322 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2791 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:90 |
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:9699 |
@@ -16084,7 +16084,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:246 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1367 |
 | board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19376 |
-| boot splash | frontend/css/00-tokens-shell.css:3324 |
+| boot splash | frontend/css/00-tokens-shell.css:3344 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1327 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2877 |
 | chat dock density pass (§37C) | frontend/css/04-chat-dock-appearance.css:1339 |
@@ -16193,7 +16193,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15917 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5003 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2253 |
-| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3479 |
+| one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3499 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1802 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2180 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10682 |
@@ -16397,7 +16397,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
 | File | Lines |
 |---|---|
-| frontend/css/00-tokens-shell.css | 3509 |
+| frontend/css/00-tokens-shell.css | 3529 |
 | frontend/css/01-forms-settings.css | 6753 |
 | frontend/css/02-chat-graph.css | 5500 |
 | frontend/css/03-dashboard-widgets.css | 5279 |
@@ -36359,7 +36359,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29353)
+## Tests (29356)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38446,6 +38446,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_howto_lead_l229.py | 3 |
 | tests/test_icon_buttons_are_named_s40.py | 1 |
 | tests/test_icon_conventions.py | 18 |
+| tests/test_icon_glyph_room.py | 3 |
 | tests/test_icon_label_align.py | 7 |
 | tests/test_icon_label_gap.py | 2 |
 | tests/test_icon_names.py | 2 |
