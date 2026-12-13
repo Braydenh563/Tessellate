@@ -87,7 +87,13 @@ def test_the_time_and_the_menu_wrap_together_on_every_pointer():
     # pulled-back button 4px off the left edge. The time reserves the button
     # plus that gap, and the wrapper is out of the box tree for mouse and touch.
     phone = sheets(*FORMER_10)
-    room = "calc(var(--target-min) + var(--space-5))"
+    # fontmatrix system (DejaVu Sans) at 390: the room counted --space-5 while
+    # the line's column gap is --space-6, 3.2px more, so the pair needed room the
+    # line lacked and the menu wrapped alone to x -17. The room is read from the
+    # gap's own rule so the two cannot drift apart again.
+    gap = re.search(r"\.entry-meta\.note-meta \{\s*column-gap: (var\(--space-\d\));", sheets("03-dashboard-widgets.css"))
+    assert gap, "the note line's column-gap rule moved"
+    room = f"calc(var(--target-min) + {gap.group(1)})"
     assert f"#entry-list > li .entry-meta > .entry-date {{\n    margin-inline-end: {room};" in phone
     assert f"margin-left: calc(-1 * ({room[5:-1]}));" in phone
     assert "#entry-list > li .entry-meta-end {\n    display: contents;" in phone
