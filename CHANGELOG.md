@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Header tabs from 600 to 820px show their icons: the unchosen tabs had both caption and icon hidden, so the strip was empty boxes beside the chosen one (owner, 800px). Below 820 the sidebar sheet stands off the header and status bar by the page insets, 8px like the main card, in place of 0 (Chat, Notes, Documents).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 

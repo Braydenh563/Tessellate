@@ -10003,8 +10003,10 @@ header#top-bar {
        x = -5). The rail and the content's clearance below both take the
        wider of the two. */
     position: fixed;
-    top: var(--header-h);
-    bottom: var(--status-bar-h);
+    /* The page's own insets, so the rail stands off the header and the
+       status bar by the gap the main card beside it keeps (owner, 2026-12-13). */
+    top: calc(var(--header-h) + var(--page-top));
+    bottom: calc(var(--status-bar-h) + var(--page-bottom));
     left: 0;
     /* Wide enough for a conversation title, never more than most of a phone:
        a sheet that covers the whole window is a page, and a page needs a way
@@ -10588,7 +10590,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   #sidebar,
   #chat-sidebar,
   #doc-sidebar {
-    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--page-bottom));
   }
 }
 /* **The third option, which is the one the app already uses one band up.**
