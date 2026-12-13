@@ -8,25 +8,21 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 0 | 0 | 0 | 3 |
-| graph | 0 | 1 | 0 | 0 | 0 | 1 |
+| graph | 0 | 4 | 0 | 0 | 0 | 4 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 6 | 0 | 0 | 4 | 6 |
+| world-class | 0 | 0 | 0 | 0 | 1 | 0 |
+| general | 0 | 8 | 0 | 0 | 2 | 8 |
+| all | 0 | 15 | 0 | 0 | 3 | 15 |
 
 ## graph
 - [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
 - [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
 - [ ] **L-graph-88** `graph` open, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium
-| world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 7 | 0 | 0 | 2 | 7 |
-| all | 0 | 11 | 0 | 0 | 3 | 11 |
 
 ## graph
 - [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
@@ -50,7 +46,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
-- [ ] **L-general-534** `general` open, M: Companion follow observer callback reads boxes after same-frame writes: batch its reads before writes. From owner Windows lag log v0.8.0, ResizeObserverCallback 76ms. Evidence: frontend/js/avatars-travel.js:14, nmbFollow.observer 20-110ms, forced layout up to 75ms at 4x
+- [ ] **L-general-543** `general` open, M: Companion follow observer callback reads boxes after same-frame writes: batch its reads before writes. From owner Windows lag log v0.8.0, ResizeObserverCallback 76ms. Evidence: frontend/js/avatars-travel.js:14, nmbFollow.observer 20-110ms, forced layout up to 75ms at 4x
 - [ ] **L-general-535** `general` open, M: Resize bursts cost 0.4 to 2.1 s of long tasks per surface at 4x: cheapen sizeDashWidgets, fitDock and graph resize. From resize sweep 2026-12-13 (4x CPU, 500 notes, 1440 to 720). Evidence: frontend/js/dashboard.js:858 sizeDashWidgets getPropertyValue 680 ms; phone-dock-folding.js:320 fitDock 225 ms notes, 140 ms graph; graph bundle getBoundingClientRect 368 ms and gcLayerBand drawImage 252 ms; shell-reminders.js:221 tabContentWidth 68 ms
 - [ ] **L-general-537** `general` open, S: Theme toggle: find the owner's forced read (not reproduced) and drop the second whole-page restyle that removing theme-switching costs. From lane LG, owner 0.8.0 log: settings.js toggleTheme 98ms (forced layout 84ms). Evidence: 4x, tracetype.js MODE=theme on dashboard, notes, chat, graph: no forced flush in toggleTheme here; each toggle restyles 1,645 elements twice (100 ms, then 92 ms two frames later when theme-switching leaves the root); graph's gcSeatLabels ctx.font takes the first (115 ms)
 - [ ] **L-general-538** `general` open, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet
