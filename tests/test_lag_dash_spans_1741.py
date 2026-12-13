@@ -22,7 +22,7 @@ def _body(head: str) -> str:
 def test_the_observer_does_not_size_behind_the_veil() -> None:
     body = _body("function watchDashWidgets(")
     # Sized in the observer's own callback since L-world-class-620 (no frame hop), still not while the grid is veiled.
-    assert 'if (!grid.classList.contains("dash-filling")) sizeDashWidgets();' in body
+    assert 'grid.classList.contains("dash-filling") ? null : sizeDashWidgets.read()' in body
     assert "requestAnimationFrame" not in body
 
 

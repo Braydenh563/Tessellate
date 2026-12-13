@@ -150,3 +150,18 @@ def test_b24_the_palette_asks_for_three_words_and_sends_the_sentence_to_chat():
     body = palette[palette.index("function paletteTypedActRows") : palette.index("async function paletteStartAct")]
     assert "/read/act?q=" in body and "split(/\\s+/).length < 3" in body and "}, 250)" in body
     assert "sendChatMessage(text)" in body and "...paletteTypedActRows(lowered)" in palette
+
+
+def test_the_welcome_is_fitted_where_the_layout_is_clean() -> None:
+    """L-general-540: `renderChatEmptyState` read the pane's height right after drawing the
+    welcome, which forced the Chat page's layout inside the arrival (26ms on a first visit at
+    4x). The welcome is fitted in the shared observer's first report on it (prefs.js
+    `observeSize`), once: the job lets the box go as it runs."""
+    chat = frontend_text("chat.js")
+    render = chat[chat.index("function renderChatEmptyState(") :]
+    render = render[: render.index("\n}\n")]
+    drawn = render[render.index("renderEmblem(emblem, 52") :]
+    assert "observeSize(empty, fitted)" in drawn
+    assert "observeSize.stop(empty, fitted)" in drawn
+    assert drawn.index("observeSize(empty, fitted)") < drawn.index("new ResizeObserver(")
+    assert "\n  fitChatEmpty();" not in drawn

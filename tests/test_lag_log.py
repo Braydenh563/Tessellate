@@ -37,6 +37,15 @@ def test_a_report_is_one_line_and_bounded(tmp_path):
     assert all(len(key) <= 40 for key in row)
 
 
+def test_a_slow_request_keeps_its_split_and_the_version(client, app_state):
+    """Lane LG: a request row carries queued/server/read and the server's context
+    still reaches the file (24 fields cut the version off an input or request)."""
+    event = {f"f{i}": i for i in range(17)} | {"kind": "request", "ms": 3115, "cause": "/utilities/units", "queued_ms": 2800, "server_ms": 250, "read_ms": 65}
+    assert client.post("/logs/lag", json={"events": [event]}).status_code == 201
+    row = client.get("/logs/lag").json()[-1]
+    assert row["server_ms"] == 250 and row["queued_ms"] == 2800 and "v" in row and "build" in row
+
+
 def test_the_file_rolls_rather_than_grows(tmp_path, monkeypatch):
     monkeypatch.setattr(lagwatch, "MAX_BYTES", 300)
     for _ in range(10):

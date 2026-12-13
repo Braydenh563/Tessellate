@@ -113,3 +113,19 @@ def test_the_look_is_written_on_what_reads_it_and_does_not_inherit() -> None:
     for rule in reading:
         head = rule.split("{")[0]
         assert any(r.split(" ")[-1] in head for r in readers), f"a reader outside the list: {head.strip()}"
+
+
+def test_the_focused_tab_button_takes_its_tab_stop_on_a_clean_page() -> None:
+    """L-general-541: the pressed button still held focus at the write, and the page settled its
+    style inside the click (2 to 7ms of every press at 4x). The other buttons are written in the
+    press; the focused one two frames on, at the companion's clean point, after `focusTabPage`
+    has moved the focus to the page (so the write settles nothing)."""
+    reveal = _fn(NAV, "revealTab")
+    assert "if (button !== focused) button.tabIndex = active ? 0 : -1;" in reveal
+    assert "revealTab.tabStop(focused)" in reveal
+    tabs = frontend_text("navigation-tabs.js")
+    stop = tabs[tabs.index("revealTab.tabStop = ") :]
+    stop = stop[: stop.index("\n};\n")]
+    assert "afterFrames(" in stop and "nmb.afterClean(" in stop
+    # Read when it runs: a second press in between leaves the stop where that press put it.
+    assert 'button.classList.contains("active") ? 0 : -1' in stop

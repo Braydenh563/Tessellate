@@ -19,6 +19,12 @@ def _fn(name: str) -> str:
     return DASH[start : DASH.index("\n}\n", start) + 3]
 
 
+def _read() -> str:
+    """`sizeDashWidgets.read = function ...};` (the reads of a sizing; the function itself places)."""
+    start = DASH.index("sizeDashWidgets.read = function")
+    return DASH[start : DASH.index("\n};\n", start) + 4]
+
+
 def test_each_card_is_placed_in_a_kept_column() -> None:
     body = _fn("sizeDashWidgets")
     assert "card.style.gridColumn = " in body and "card.style.gridRowStart = " in body
@@ -86,6 +92,7 @@ def test_columns_are_the_same_whatever_loads_first_or_how_tall() -> None:
     script = (
         _fn("sizeDashWidgetSpan")
         + _fn("sizeDashWidgets")
+        + _read()
         + """
 sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();

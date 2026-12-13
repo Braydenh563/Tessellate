@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9786, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14479, test files 4233, tests 29527, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9787, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14481, test files 4235, tests 29546, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9786)
+## Frontend functions (9787)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -413,29 +413,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:573 |
+| `applyCompression` | frontend/js/chat.js:577 |
 | `atlasSuggestion` | frontend/js/chat.js:249 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
 | `chatEmptySettle` | frontend/js/chat.js:271 |
 | `chatModeLine` | frontend/js/chat.js:290 |
 | `chatOpenActTarget` | frontend/js/chat.js:201 |
-| `chatTranscriptText` | frontend/js/chat.js:504 |
-| `clearChatEmptyState` | frontend/js/chat.js:419 |
+| `chatTranscriptText` | frontend/js/chat.js:508 |
+| `clearChatEmptyState` | frontend/js/chat.js:423 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:533 |
-| `compressSizeText` | frontend/js/chat.js:554 |
+| `compressChatContext` | frontend/js/chat.js:537 |
+| `compressSizeText` | frontend/js/chat.js:558 |
 | `copyDone` | frontend/js/chat.js:147 |
 | `copyToClipboard` | frontend/js/chat.js:154 |
 | `copyViaTextarea` | frontend/js/chat.js:106 |
 | `flashCopied` | frontend/js/chat.js:127 |
-| `mountChatActionsMenu` | frontend/js/chat.js:448 |
+| `mountChatActionsMenu` | frontend/js/chat.js:452 |
 | `regenerateFromBubble` | frontend/js/chat.js:237 |
 | `regenerateLastAnswer` | frontend/js/chat.js:242 |
 | `renderChatEmptyState` | frontend/js/chat.js:303 |
-| `renderCompressionState` | frontend/js/chat.js:586 |
+| `renderCompressionState` | frontend/js/chat.js:590 |
 | `replyOpenNow` | frontend/js/chat.js:192 |
-| `showCompressReview` | frontend/js/chat.js:561 |
+| `showCompressReview` | frontend/js/chat.js:565 |
 | `syncChatModeLine` | frontend/js/chat.js:295 |
 
 ### frontend/js/chat-model-panel.js (9)
@@ -781,7 +781,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `askReloadAnswer` | frontend/js/navigation-tabs.js:426 |
 | `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:379 |
 | `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:398 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:440 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:452 |
 | `stripMarkdownPreview` | frontend/js/navigation-tabs.js:325 |
 | `switchTab` | frontend/js/navigation-tabs.js:4 |
 | `tabPlaceholder` | frontend/js/navigation-tabs.js:261 |
@@ -1032,12 +1032,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dockArrangeSlot` | frontend/js/phone-dock-folding.js:32 |
 | `dockShown` | frontend/js/phone-dock-folding.js:122 |
 | `dockTight` | frontend/js/phone-dock-folding.js:129 |
-| `fitDock` | frontend/js/phone-dock-folding.js:320 |
+| `fitDock` | frontend/js/phone-dock-folding.js:324 |
 | `foldDockActions` | frontend/js/phone-dock-folding.js:195 |
 | `foldDockArrange` | frontend/js/phone-dock-folding.js:140 |
 | `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:87 |
 | `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:55 |
-| `initDockFolding` | frontend/js/phone-dock-folding.js:341 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:347 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:75 |
 
 ### frontend/js/phone-shell.js (40)
@@ -1295,83 +1295,83 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDashDensity` | frontend/js/dashboard.js:1324 |
+| `applyDashDensity` | frontend/js/dashboard.js:1340 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:312 |
-| `closeFeatures` | frontend/js/dashboard.js:1645 |
-| `dashContinueNote` | frontend/js/dashboard.js:1473 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1540 |
-| `dashDensity` | frontend/js/dashboard.js:1192 |
-| `dashDensityChosen` | frontend/js/dashboard.js:1198 |
+| `closeFeatures` | frontend/js/dashboard.js:1661 |
+| `dashContinueNote` | frontend/js/dashboard.js:1489 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1556 |
+| `dashDensity` | frontend/js/dashboard.js:1208 |
+| `dashDensityChosen` | frontend/js/dashboard.js:1214 |
 | `dashEntries` | frontend/js/dashboard.js:474 |
 | `dashGlanceFacts` | frontend/js/dashboard.js:616 |
-| `dashGridShape` | frontend/js/dashboard.js:1871 |
+| `dashGridShape` | frontend/js/dashboard.js:1887 |
 | `dashLayout` | frontend/js/dashboard.js:167 |
 | `dashLineDraw` | frontend/js/dashboard.js:488 |
-| `dashMarkMenu` | frontend/js/dashboard.js:1292 |
+| `dashMarkMenu` | frontend/js/dashboard.js:1308 |
 | `dashMeetingWhen` | frontend/js/dashboard.js:716 |
-| `dashMoreItems` | frontend/js/dashboard.js:1499 |
+| `dashMoreItems` | frontend/js/dashboard.js:1515 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:292 |
-| `dashboardMarkSeed` | frontend/js/dashboard.js:1228 |
+| `dashboardMarkSeed` | frontend/js/dashboard.js:1244 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:260 |
-| `featureRow` | frontend/js/dashboard.js:1657 |
-| `featuresPaint` | frontend/js/dashboard.js:1675 |
+| `featureRow` | frontend/js/dashboard.js:1673 |
+| `featuresPaint` | frontend/js/dashboard.js:1691 |
 | `fetchDashGraph` | frontend/js/dashboard.js:452 |
 | `fetchDashStats` | frontend/js/dashboard.js:426 |
 | `greetingBlock` | frontend/js/dashboard.js:251 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:299 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1781 |
-| `noteSkillRun` | frontend/js/dashboard.js:1056 |
-| `openAskFromDashboard` | frontend/js/dashboard.js:960 |
-| `openFeatures` | frontend/js/dashboard.js:1630 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1797 |
+| `noteSkillRun` | frontend/js/dashboard.js:1072 |
+| `openAskFromDashboard` | frontend/js/dashboard.js:976 |
+| `openFeatures` | frontend/js/dashboard.js:1646 |
 | `paintDashClock` | frontend/js/dashboard.js:392 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1254 |
-| `paintDashFace` | frontend/js/dashboard.js:1241 |
-| `quickLinkButton` | frontend/js/dashboard.js:1392 |
-| `quickTintColours` | frontend/js/dashboard.js:1386 |
-| `quickTintKey` | frontend/js/dashboard.js:1375 |
-| `quickTints` | frontend/js/dashboard.js:1442 |
-| `recentSkillLinks` | frontend/js/dashboard.js:1127 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1270 |
+| `paintDashFace` | frontend/js/dashboard.js:1257 |
+| `quickLinkButton` | frontend/js/dashboard.js:1408 |
+| `quickTintColours` | frontend/js/dashboard.js:1402 |
+| `quickTintKey` | frontend/js/dashboard.js:1391 |
+| `quickTints` | frontend/js/dashboard.js:1458 |
+| `recentSkillLinks` | frontend/js/dashboard.js:1143 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:335 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1844 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1860 |
 | `renderDashGlance` | frontend/js/dashboard.js:733 |
-| `renderDashMore` | frontend/js/dashboard.js:1600 |
+| `renderDashMore` | frontend/js/dashboard.js:1616 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:490 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:569 |
-| `renderFeatures` | frontend/js/dashboard.js:1709 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1763 |
+| `renderFeatures` | frontend/js/dashboard.js:1725 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1779 |
 | `renderNameNudge` | frontend/js/dashboard.js:798 |
 | `saveDashLayout` | frontend/js/dashboard.js:204 |
-| `saveQuickAccess` | frontend/js/dashboard.js:1430 |
-| `saveQuickTints` | frontend/js/dashboard.js:1447 |
-| `sizeDashWidgetSpan` | frontend/js/dashboard.js:854 |
-| `sizeDashWidgets` | frontend/js/dashboard.js:858 |
-| `skillRunTimes` | frontend/js/dashboard.js:1047 |
+| `saveQuickAccess` | frontend/js/dashboard.js:1446 |
+| `saveQuickTints` | frontend/js/dashboard.js:1463 |
+| `sizeDashWidgetSpan` | frontend/js/dashboard.js:857 |
+| `sizeDashWidgets` | frontend/js/dashboard.js:862 |
+| `skillRunTimes` | frontend/js/dashboard.js:1063 |
 | `startDashClock` | frontend/js/dashboard.js:365 |
 | `stopDashClock` | frontend/js/dashboard.js:360 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:225 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:233 |
-| `watchDashWidgets` | frontend/js/dashboard.js:922 |
-| `wireDashDensity` | frontend/js/dashboard.js:1360 |
+| `watchDashWidgets` | frontend/js/dashboard.js:933 |
+| `wireDashDensity` | frontend/js/dashboard.js:1376 |
 | `withDisplayName` | frontend/js/dashboard.js:275 |
-| `withoutLeadingEmoji` | frontend/js/dashboard.js:1113 |
+| `withoutLeadingEmoji` | frontend/js/dashboard.js:1129 |
 
 ### frontend/js/dashboard-widgets.js (13)
 
 | Name | File:line |
 |---|---|
 | `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:331 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:386 |
-| `dashStatsButton` | frontend/js/dashboard-widgets.js:704 |
-| `dashStreak` | frontend/js/dashboard-widgets.js:692 |
-| `dashWidgetRow` | frontend/js/dashboard-widgets.js:450 |
-| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:424 |
-| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:562 |
-| `moveDashWidget` | frontend/js/dashboard-widgets.js:431 |
-| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:663 |
-| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:591 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:387 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:703 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:691 |
+| `dashWidgetRow` | frontend/js/dashboard-widgets.js:449 |
+| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:423 |
+| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:561 |
+| `moveDashWidget` | frontend/js/dashboard-widgets.js:430 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:662 |
+| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:590 |
 | `renderDashboard` | frontend/js/dashboard-widgets.js:29 |
-| `renderStreakWidget` | frontend/js/dashboard-widgets.js:710 |
-| `stopArt` | frontend/js/dashboard-widgets.js:660 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:709 |
+| `stopArt` | frontend/js/dashboard-widgets.js:659 |
 
 ### frontend/js/dashboard-cards.js (22)
 
@@ -1458,8 +1458,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `agentCurrentTab` | frontend/js/palette-boot.js:56 |
 | `agentOpenSubject` | frontend/js/palette-boot.js:74 |
-| `composerQueue` | frontend/js/palette-boot.js:126 |
-| `paletteLater` | frontend/js/palette-boot.js:154 |
+| `composerQueue` | frontend/js/palette-boot.js:132 |
+| `paletteLater` | frontend/js/palette-boot.js:160 |
 
 ### frontend/js/settings.js (56)
 
@@ -3348,10 +3348,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dashBoardThumb` | frontend/js/dash-boards.js:137 |
+| `dashBoardThumb` | frontend/js/dash-boards.js:141 |
 | `dashMapFeature` | frontend/js/dash-boards.js:31 |
 | `dashMapFeatureHeight` | frontend/js/dash-boards.js:21 |
-| `dashRenderBoards` | frontend/js/dash-boards.js:62 |
+| `dashRenderBoards` | frontend/js/dash-boards.js:66 |
 
 ### frontend/js/dash-day.js (6)
 
@@ -6989,14 +6989,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openImprove` | frontend/js/improve-panel.js:4 |
 | `runImprove` | frontend/js/improve-panel.js:45 |
 
-### frontend/js/lag-watch.js (26)
+### frontend/js/lag-watch.js (27)
 
 | Name | File:line |
 |---|---|
 | `lagApi` | frontend/js/lag-watch.js:128 |
 | `lagApiWho` | frontend/js/lag-watch.js:144 |
 | `lagBuddy` | frontend/js/lag-watch.js:74 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:548 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:561 |
 | `lagFile` | frontend/js/lag-watch.js:91 |
 | `lagFlush` | frontend/js/lag-watch.js:209 |
 | `lagFrame` | frontend/js/lag-watch.js:218 |
@@ -7005,20 +7005,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `lagInputExtension` | frontend/js/lag-watch.js:257 |
 | `lagIsExtension` | frontend/js/lag-watch.js:87 |
 | `lagNote` | frontend/js/lag-watch.js:150 |
-| `lagNoteError` | frontend/js/lag-watch.js:535 |
-| `lagObserve` | frontend/js/lag-watch.js:295 |
-| `lagRafClose` | frontend/js/lag-watch.js:359 |
-| `lagRafInstall` | frontend/js/lag-watch.js:378 |
-| `lagRafOwner` | frontend/js/lag-watch.js:318 |
-| `lagRafTop` | frontend/js/lag-watch.js:352 |
+| `lagNoteError` | frontend/js/lag-watch.js:548 |
+| `lagObserve` | frontend/js/lag-watch.js:308 |
+| `lagRafClose` | frontend/js/lag-watch.js:372 |
+| `lagRafInstall` | frontend/js/lag-watch.js:391 |
+| `lagRafOwner` | frontend/js/lag-watch.js:331 |
+| `lagRafTop` | frontend/js/lag-watch.js:365 |
 | `lagRequest` | frontend/js/lag-watch.js:282 |
+| `lagRequestSplit` | frontend/js/lag-watch.js:299 |
 | `lagScriptCause` | frontend/js/lag-watch.js:97 |
-| `lagSnapshot` | frontend/js/lag-watch.js:566 |
-| `lagStackOwner` | frontend/js/lag-watch.js:302 |
-| `lagStart` | frontend/js/lag-watch.js:601 |
+| `lagSnapshot` | frontend/js/lag-watch.js:579 |
+| `lagStackOwner` | frontend/js/lag-watch.js:315 |
+| `lagStart` | frontend/js/lag-watch.js:614 |
 | `lagTarget` | frontend/js/lag-watch.js:64 |
 | `lagView` | frontend/js/lag-watch.js:57 |
-| `lagWireSettings` | frontend/js/lag-watch.js:588 |
+| `lagWireSettings` | frontend/js/lag-watch.js:601 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -16477,7 +16478,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/nav-history-lazy.css | 169 |
 | frontend/css/objmove-lazy.css | 186 |
 | frontend/css/offline-split-lazy.css | 71 |
-| frontend/css/panel-movable-lazy.css | 226 |
+| frontend/css/panel-movable-lazy.css | 232 |
 | frontend/css/plain-head-lazy.css | 17 |
 | frontend/css/popup-anatomy-lazy.css | 185 |
 | frontend/css/questions-lazy.css | 103 |
@@ -17313,7 +17314,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14479)
+## Backend modules (14481)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17329,57 +17330,57 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_attach_desk_companion` | src/tessellate/__main__.py:1267 |
-| `_boot_and_swap` | src/tessellate/__main__.py:655 |
-| `_bring_forward` | src/tessellate/__main__.py:833 |
-| `_capture` | src/tessellate/__main__.py:1720 |
-| `_claim_notebook` | src/tessellate/__main__.py:633 |
-| `_close_to_tray` | src/tessellate/__main__.py:1237 |
-| `_desktop_close_to_tray` | src/tessellate/__main__.py:1069 |
-| `_desktop_console` | src/tessellate/__main__.py:961 |
-| `_desktop_port` | src/tessellate/__main__.py:577 |
-| `_desktop_preflight` | src/tessellate/__main__.py:917 |
-| `_desktop_window` | src/tessellate/__main__.py:995 |
-| `_ensure_std_streams` | src/tessellate/__main__.py:237 |
-| `_existing_instance` | src/tessellate/__main__.py:840 |
-| `_focus_window` | src/tessellate/__main__.py:756 |
-| `_get_console_hwnd` | src/tessellate/__main__.py:789 |
-| `_hand_off_to_running` | src/tessellate/__main__.py:854 |
-| `_lan_logs_to_terminal` | src/tessellate/__main__.py:353 |
+| `_attach_desk_companion` | src/tessellate/__main__.py:1270 |
+| `_boot_and_swap` | src/tessellate/__main__.py:658 |
+| `_bring_forward` | src/tessellate/__main__.py:836 |
+| `_capture` | src/tessellate/__main__.py:1723 |
+| `_claim_notebook` | src/tessellate/__main__.py:636 |
+| `_close_to_tray` | src/tessellate/__main__.py:1240 |
+| `_desktop_close_to_tray` | src/tessellate/__main__.py:1072 |
+| `_desktop_console` | src/tessellate/__main__.py:964 |
+| `_desktop_port` | src/tessellate/__main__.py:580 |
+| `_desktop_preflight` | src/tessellate/__main__.py:920 |
+| `_desktop_window` | src/tessellate/__main__.py:998 |
+| `_ensure_std_streams` | src/tessellate/__main__.py:240 |
+| `_existing_instance` | src/tessellate/__main__.py:843 |
+| `_focus_window` | src/tessellate/__main__.py:759 |
+| `_get_console_hwnd` | src/tessellate/__main__.py:792 |
+| `_hand_off_to_running` | src/tessellate/__main__.py:857 |
+| `_lan_logs_to_terminal` | src/tessellate/__main__.py:356 |
 | `_localhost_works` | src/tessellate/__main__.py:115 |
-| `_mark_start_step_done` | src/tessellate/__main__.py:503 |
-| `_open_window_onto` | src/tessellate/__main__.py:886 |
-| `_port_from_env` | src/tessellate/__main__.py:192 |
-| `_port_holder` | src/tessellate/__main__.py:519 |
-| `_push_status_to_window` | src/tessellate/__main__.py:486 |
-| `_quit_from_app` | src/tessellate/__main__.py:1210 |
-| `_reassert_window_state` | src/tessellate/__main__.py:737 |
-| `_replace_process` | src/tessellate/__main__.py:807 |
-| `_run_desktop` | src/tessellate/__main__.py:1103 |
-| `_run_server` | src/tessellate/__main__.py:264 |
-| `_run_server_holding_lock` | src/tessellate/__main__.py:1856 |
-| `_run_tray_loop` | src/tessellate/__main__.py:1706 |
-| `_serve_with_lan` | src/tessellate/__main__.py:364 |
-| `_serves_this_notebook` | src/tessellate/__main__.py:560 |
-| `_start_reminder_notifier` | src/tessellate/__main__.py:1308 |
-| `_start_tray` | src/tessellate/__main__.py:1640 |
-| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:421 |
-| `_track_window_state` | src/tessellate/__main__.py:712 |
-| `_tray_go` | src/tessellate/__main__.py:1417 |
-| `_tray_image` | src/tessellate/__main__.py:1344 |
-| `_tray_menu_items` | src/tessellate/__main__.py:1563 |
-| `_tray_new_note` | src/tessellate/__main__.py:1530 |
-| `_tray_open` | src/tessellate/__main__.py:1372 |
-| `_tray_quit` | src/tessellate/__main__.py:1509 |
-| `_tray_restart` | src/tessellate/__main__.py:1484 |
-| `_tray_toggle_console` | src/tessellate/__main__.py:1380 |
-| `_tray_view_logs` | src/tessellate/__main__.py:1464 |
-| `_wait_for_server` | src/tessellate/__main__.py:457 |
-| `_wait_for_server_with_progress` | src/tessellate/__main__.py:605 |
-| `_window_url` | src/tessellate/__main__.py:170 |
-| `main` | src/tessellate/__main__.py:1738 |
+| `_mark_start_step_done` | src/tessellate/__main__.py:506 |
+| `_open_window_onto` | src/tessellate/__main__.py:889 |
+| `_port_from_env` | src/tessellate/__main__.py:195 |
+| `_port_holder` | src/tessellate/__main__.py:522 |
+| `_push_status_to_window` | src/tessellate/__main__.py:489 |
+| `_quit_from_app` | src/tessellate/__main__.py:1213 |
+| `_reassert_window_state` | src/tessellate/__main__.py:740 |
+| `_replace_process` | src/tessellate/__main__.py:810 |
+| `_run_desktop` | src/tessellate/__main__.py:1106 |
+| `_run_server` | src/tessellate/__main__.py:267 |
+| `_run_server_holding_lock` | src/tessellate/__main__.py:1859 |
+| `_run_tray_loop` | src/tessellate/__main__.py:1709 |
+| `_serve_with_lan` | src/tessellate/__main__.py:367 |
+| `_serves_this_notebook` | src/tessellate/__main__.py:563 |
+| `_start_reminder_notifier` | src/tessellate/__main__.py:1311 |
+| `_start_tray` | src/tessellate/__main__.py:1643 |
+| `_stop_lingering_worker_threads` | src/tessellate/__main__.py:424 |
+| `_track_window_state` | src/tessellate/__main__.py:715 |
+| `_tray_go` | src/tessellate/__main__.py:1420 |
+| `_tray_image` | src/tessellate/__main__.py:1347 |
+| `_tray_menu_items` | src/tessellate/__main__.py:1566 |
+| `_tray_new_note` | src/tessellate/__main__.py:1533 |
+| `_tray_open` | src/tessellate/__main__.py:1375 |
+| `_tray_quit` | src/tessellate/__main__.py:1512 |
+| `_tray_restart` | src/tessellate/__main__.py:1487 |
+| `_tray_toggle_console` | src/tessellate/__main__.py:1383 |
+| `_tray_view_logs` | src/tessellate/__main__.py:1467 |
+| `_wait_for_server` | src/tessellate/__main__.py:460 |
+| `_wait_for_server_with_progress` | src/tessellate/__main__.py:608 |
+| `_window_url` | src/tessellate/__main__.py:173 |
+| `main` | src/tessellate/__main__.py:1741 |
 | `restart_app` | src/tessellate/__main__.py:64 |
-| `window_host` | src/tessellate/__main__.py:150 |
+| `window_host` | src/tessellate/__main__.py:153 |
 
 ### src/tessellate/ai/act_registry.py (13)
 
@@ -30987,16 +30988,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `track` | src/tessellate/core/activity.py:237 |
 | `tracked_stream` | src/tessellate/core/activity.py:357 |
 
-### src/tessellate/core/afterunlock.py (6)
+### src/tessellate/core/afterunlock.py (8)
 
 | Name | File:line |
 |---|---|
-| `_run_all` | src/tessellate/core/afterunlock.py:87 |
-| `arm` | src/tessellate/core/afterunlock.py:38 |
-| `armed` | src/tessellate/core/afterunlock.py:58 |
-| `defer` | src/tessellate/core/afterunlock.py:64 |
-| `disarm` | src/tessellate/core/afterunlock.py:48 |
-| `fire` | src/tessellate/core/afterunlock.py:74 |
+| `_busy` | src/tessellate/core/afterunlock.py:96 |
+| `_run_all` | src/tessellate/core/afterunlock.py:120 |
+| `_wait_for_quiet` | src/tessellate/core/afterunlock.py:104 |
+| `arm` | src/tessellate/core/afterunlock.py:47 |
+| `armed` | src/tessellate/core/afterunlock.py:67 |
+| `defer` | src/tessellate/core/afterunlock.py:73 |
+| `disarm` | src/tessellate/core/afterunlock.py:57 |
+| `fire` | src/tessellate/core/afterunlock.py:83 |
 
 ### src/tessellate/core/atomic_io.py (3)
 
@@ -32198,11 +32201,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `append` | src/tessellate/core/lagwatch.py:48 |
-| `clean` | src/tessellate/core/lagwatch.py:34 |
-| `clear` | src/tessellate/core/lagwatch.py:77 |
-| `log_path` | src/tessellate/core/lagwatch.py:30 |
-| `recent` | src/tessellate/core/lagwatch.py:61 |
+| `append` | src/tessellate/core/lagwatch.py:51 |
+| `clean` | src/tessellate/core/lagwatch.py:35 |
+| `clear` | src/tessellate/core/lagwatch.py:80 |
+| `log_path` | src/tessellate/core/lagwatch.py:31 |
+| `recent` | src/tessellate/core/lagwatch.py:64 |
 
 ### src/tessellate/core/lancert.py (22)
 
@@ -36531,7 +36534,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29527)
+## Tests (29546)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36567,7 +36570,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_add_column_sites_1031.py | 3 |
 | tests/test_address_g7_1110.py | 12 |
 | tests/test_address_names.py | 9 |
-| tests/test_afterunlock.py | 5 |
+| tests/test_afterunlock.py | 7 |
 | tests/test_afterunlock_disarm.py | 1 |
 | tests/test_agenda_today_l467.py | 8 |
 | tests/test_agent_change_diff_276.py | 6 |
@@ -37096,7 +37099,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_recall_kinds_l132.py | 1 |
 | tests/test_chat_recount_b.py | 18 |
 | tests/test_chat_recount_l125.py | 3 |
-| tests/test_chat_recount_l144.py | 11 |
+| tests/test_chat_recount_l144.py | 12 |
 | tests/test_chat_regenerate_as_e60.py | 4 |
 | tests/test_chat_reload_address_1212.py | 2 |
 | tests/test_chat_reload_by_1693.py | 3 |
@@ -37750,6 +37753,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dash_more_preview_l84.py | 1 |
 | tests/test_dash_one_category_pie_l_ui_267.py | 2 |
 | tests/test_dash_pie_179.py | 4 |
+| tests/test_dash_shared_observer.py | 3 |
 | tests/test_dash_stay_put.py | 5 |
 | tests/test_dash_widget_fit.py | 4 |
 | tests/test_dash_widget_markdown_178.py | 2 |
@@ -37828,7 +37832,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_devibe_help_targets.py | 1 |
 | tests/test_devibecode_polish_1129.py | 4 |
 | tests/test_device_sizes.py | 11 |
-| tests/test_diag_report.py | 14 |
+| tests/test_diag_report.py | 15 |
 | tests/test_diagnostics_1430.py | 9 |
 | tests/test_diagram_1107.py | 12 |
 | tests/test_diagram_1107b.py | 11 |
@@ -38588,7 +38592,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_guide_titles_l195.py | 5 |
 | tests/test_guide_what_is_keyword_l_chat_1.py | 2 |
 | tests/test_guide_wordlist_vc15.py | 4 |
-| tests/test_handler_lag_static.py | 26 |
+| tests/test_handler_lag_static.py | 27 |
 | tests/test_hardware_profile.py | 15 |
 | tests/test_harness_audit_1206.py | 18 |
 | tests/test_harness_evals.py | 3 |
@@ -38765,9 +38769,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_extension_404.py | 5 |
 | tests/test_lag_follow_announce_1591.py | 2 |
 | tests/test_lag_follow_idle_1741.py | 4 |
-| tests/test_lag_forced_layout_1560.py | 7 |
+| tests/test_lag_forced_layout_1560.py | 8 |
 | tests/test_lag_forced_layout_1575.py | 4 |
 | tests/test_lag_forced_layout_1591.py | 5 |
+| tests/test_lag_graph_lg.py | 5 |
 | tests/test_lag_has_library_1716.py | 4 |
 | tests/test_lag_icon_picker_1726.py | 7 |
 | tests/test_lag_idle_cause_240.py | 5 |
@@ -38775,7 +38780,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_layout_reads_1766.py | 9 |
 | tests/test_lag_layout_reads_map_drag.py | 7 |
 | tests/test_lag_ledger_702_to_708.py | 5 |
-| tests/test_lag_log.py | 6 |
+| tests/test_lag_log.py | 7 |
 | tests/test_lag_map_branch_pickup.py | 1 |
 | tests/test_lag_map_grammar_repaint.py | 1 |
 | tests/test_lag_models_status_1662.py | 5 |
@@ -39354,7 +39359,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_opener_toggles.py | 3 |
 | tests/test_optional_sign_in.py | 24 |
 | tests/test_orient_script.py | 2 |
-| tests/test_origin_handoff.py | 16 |
+| tests/test_origin_handoff.py | 18 |
 | tests/test_origin_null_everywhere.py | 7 |
 | tests/test_orphan_links.py | 3 |
 | tests/test_other_device_limits.py | 17 |
@@ -39808,7 +39813,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_code.py | 17 |
-| tests/test_resize_phase_396.py | 6 |
+| tests/test_resize_phase_396.py | 8 |
 | tests/test_restart_everywhere.py | 7 |
 | tests/test_restart_via_launcher_968.py | 5 |
 | tests/test_restore_drain_1031.py | 7 |
@@ -41196,12 +41201,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:47 |
+| Needs hardware | docs/roadmap/LEDGER.md:59 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:43 |
+| Owner calls | docs/roadmap/LEDGER.md:55 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -41383,7 +41388,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:53 |
+| Plan session briefs | docs/roadmap/LEDGER.md:65 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -41444,26 +41449,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4120 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:69 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:153 |
-| documents | docs/roadmap/LEDGER.md:29 |
-| documents | docs/roadmap/LEDGER.md:93 |
-| general | docs/roadmap/LEDGER.md:40 |
+| chat | docs/roadmap/LEDGER.md:27 |
+| chat | docs/roadmap/LEDGER.md:81 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:165 |
+| documents | docs/roadmap/LEDGER.md:32 |
+| documents | docs/roadmap/LEDGER.md:105 |
+| general | docs/roadmap/LEDGER.md:45 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:57 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:165 |
+| graph | docs/roadmap/LEDGER.md:69 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:177 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:31 |
-| mindmap | docs/roadmap/LEDGER.md:105 |
-| timeline | docs/roadmap/LEDGER.md:35 |
-| timeline | docs/roadmap/LEDGER.md:129 |
-| ui-modernisation | docs/roadmap/LEDGER.md:33 |
-| ui-modernisation | docs/roadmap/LEDGER.md:117 |
-| whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:81 |
-| world-class | docs/roadmap/LEDGER.md:37 |
-| world-class | docs/roadmap/LEDGER.md:141 |
+| mindmap | docs/roadmap/LEDGER.md:35 |
+| mindmap | docs/roadmap/LEDGER.md:117 |
+| timeline | docs/roadmap/LEDGER.md:40 |
+| timeline | docs/roadmap/LEDGER.md:141 |
+| ui-modernisation | docs/roadmap/LEDGER.md:37 |
+| ui-modernisation | docs/roadmap/LEDGER.md:129 |
+| whiteboard | docs/roadmap/LEDGER.md:30 |
+| whiteboard | docs/roadmap/LEDGER.md:93 |
+| world-class | docs/roadmap/LEDGER.md:42 |
+| world-class | docs/roadmap/LEDGER.md:153 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |
