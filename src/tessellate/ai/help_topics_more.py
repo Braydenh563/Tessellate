@@ -111,7 +111,7 @@ MORE_TOPICS: list[dict] = [
             "preview lists the files first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "
             "The four import groups (Import markdown, Import a document, Import "
-            "from another app, Web clipper) are folded: press a heading to open it, and the ? beside it opens it too. "
+            "from another app, Web clipper) are folded: press a heading to open it, and the ? at its right end opens it too. "
             "To keep a file whole as a document you can edit instead, open "
             "Library, Documents, the more menu, Import a file as a document. "
             "Backups: Back up now, and how many to keep; one is also taken "
@@ -330,8 +330,10 @@ MORE_TOPICS: list[dict] = [
             "the one you are reading is marked as you scroll; press On this page "
             "above them to fold that list away, and each section remembers it. On a phone the "
             "section picker holds the same groups under the section you are in. "
-            "A section with several folded groups has Expand all at the top of "
-            "its page (Collapse all once every group is open)."
+            "A section with three or more groups folds each one: press a heading, or its ? "
+            "at the right end, to open it. Those sections have a row of jump buttons "
+            "under the title that stays in view (icons on a phone; hold one for its name). "
+            "Expand all sits at the top (Collapse all once every group is open)."
         ),
         "badge": {"label": "General", "section": "general"},
     },

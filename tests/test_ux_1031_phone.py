@@ -28,6 +28,20 @@ FITS_AT_390 = {
     "tasks-tabs",
     "tools-tabs",
     "appearance-tabs",
+    # Every other Settings pane's jump row (2026-12-13): glyphs only at 390, one 44px row of at most eight, measured on Data and Appearance.
+    "models-tabs",
+    "searchindex-tabs",
+    "personas-tabs",
+    "learned-tabs",
+    "shortcuts-tabs",
+    "preferences-tabs",
+    "general-tabs",
+    "websearch-tabs",
+    "data-tabs",
+    "account-tabs",
+    "privacy-tabs",
+    "help-tabs",
+    "about-tabs",
 }
 
 

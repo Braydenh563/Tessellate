@@ -3,6 +3,16 @@
           <!-- Models -->
           <section class="settings-section" id="settings-models">
           <template data-surface="settings-models">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="models-tabs" aria-label="Models sections">
+              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i>Backend</button>
+              <button type="button" data-target='[data-fold-key="models-chat-model"]'><i class="ph ph-chat-circle-text pop-tab-glyph ph-lead" aria-hidden="true"></i>Chat model</button>
+              <button type="button" data-target='[data-fold-key="models-model-per-feature"]'><i class="ph ph-list-bullets pop-tab-glyph ph-lead" aria-hidden="true"></i>Per feature</button>
+              <button type="button" data-target='[data-fold-key="models-advanced-response-settings"]'><i class="ph ph-sliders pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
+              <button type="button" data-target='[data-fold-key="models-installed-models"]'><i class="ph ph-hard-drives pop-tab-glyph ph-lead" aria-hidden="true"></i>Installed</button>
+              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i>Test</button>
+              <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested</button>
+            </nav>
             <p id="ollama-status" class="status is-checking">Checking the models…</p>
             <!-- The shape of what is coming while the first status is on its
                  way (`renderSettings`: showSkeletons / clearSkeletons). -->
@@ -28,15 +38,17 @@
                  this is the setting you need most when nothing is reachable,
                  and hiding it whenever the backend is down would mean the one
                  control that could fix the problem is the one you can't get to. -->
-            <div id="backend-config" class="settings-group">
-              <div class="row help-head">
-                <h3>Model backend</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="backend-help" aria-controls="backend-help" aria-expanded="false"
                   title="About model backends" aria-label="About model backends">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details id="backend-config" class="settings-group settings-fold" data-fold-key="models-model-backend" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Model backend</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="backend-help" role="dialog" aria-label="About model backends">
                 <p>
                   Ollama powers the chat answers and auto-filing. Install it from
@@ -95,10 +107,11 @@
                    backend address is the one setting that can change that, so
                    it is the one setting that warns. -->
               <p id="llm-privacy-warning" class="status error hidden"></p>
+            </details>
             </div>
 
-            <div id="models-config" class="hidden settings-group">
-              <h3>Chat model</h3>
+            <details id="models-config" class="hidden settings-group settings-fold" data-fold-key="models-chat-model">
+              <summary><h3 class="inline-h3">Chat model</h3></summary>
               <p class="muted">Answers your questions, and switches instantly.</p>
               <div class="row">
                 <select id="chat-model-select" aria-label="Model used for chat" title="Model used for chat"></select>
@@ -287,13 +300,19 @@
                   Settings, Packages.
                 </p>
               </div>
-            </div>
+            </details>
 
             <!-- **Outside #models-config** (WORLD_CLASS_PLAN 20, built):
                  with no model server answering, #models-config is hidden whole,
                  and an override set earlier could be neither seen nor cleared.
                  The list and its reset need only the saved settings. -->
-            <div id="feature-models-config" class="settings-group">
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="feature-models-help" aria-controls="feature-models-help" aria-expanded="false"
+                  title="About a model per feature" aria-label="About a model per feature">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details id="feature-models-config" class="settings-group settings-fold" data-fold-key="models-model-per-feature">
               <!-- **A model per feature**, asked for directly: "allow the user
                    to alter the model they use for that specific feature if they
                    wish such as for the write with ai area, the chat tab and
@@ -310,14 +329,10 @@
                    `feature_models`, which the server resolves, so a row can say
                    "inherited" and name what it inherits without the frontend
                    having to know which role each feature falls back to. -->
-              <div class="row help-head">
-                <h3>Model per feature</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="feature-models-help" aria-controls="feature-models-help" aria-expanded="false"
-                  title="About a model per feature" aria-label="About a model per feature">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-              </div>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Model per feature</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Each of these runs on the model it inherits until you give it one of its own.</p>
               <div id="feature-models-list" class="feature-models"></div>
               <div class="row">
@@ -344,6 +359,7 @@
                   says how many it will clear.
                 </p>
               </div>
+            </details>
             </div>
 
             <!-- Advanced response settings. Asked for directly: expose top-k,
@@ -365,7 +381,7 @@
                 title="About these settings" aria-label="About these settings">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
-            <details id="sampling-box" class="settings-group">
+            <details id="sampling-box" class="settings-group settings-fold" data-fold-key="models-advanced-response-settings">
               <summary>
                 <div class="row help-head">
                   <h3 class="inline-h3">Advanced response settings</h3>
@@ -391,23 +407,25 @@
               <p id="sampling-note" class="muted text-sm"></p>
             </details>
             </div>
-            <div id="installed-box" class="hidden settings-group">
-              <h3>Installed models</h3>
+            <details id="installed-box" class="hidden settings-group settings-fold" data-fold-key="models-installed-models">
+              <summary><h3 class="inline-h3">Installed models</h3></summary>
               <p class="muted">Each model's menu puts it to use or removes it to free up disk; one in use says for what.</p>
               <div id="installed-list" class="model-grid"></div>
-            </div>
+            </details>
             <!-- The model bench (WORLD_CLASS_PLAN I8, H3): ai/bench.py runs the
                  installed models on the person's own notes, model-bench.js
                  (lazy) fills this group. -->
-            <div id="bench-box" class="hidden settings-group">
-              <div class="row help-head">
-                <h3>Test my models</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="bench-help" aria-controls="bench-help" aria-expanded="false"
                   title="About the model bench" aria-label="About the model bench">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details id="bench-box" class="hidden settings-group settings-fold" data-fold-key="models-test-my-models">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Test my models</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Runs your installed models on your own notes and recommends one.</p>
               <div class="help-body hidden" id="bench-help" role="dialog" aria-label="About the model bench">
                 <p>
@@ -435,21 +453,24 @@
               <p class="status job-line" role="status" data-job-line="model-bench"></p>
               <p id="bench-status" class="status" role="status" aria-live="polite"></p>
               <ul id="bench-results" class="bench-results"></ul>
+            </details>
             </div>
             <!-- Suggested downloads as model cards (INBOX 444): grouped by what
                  the model is for, one starting pick per group, each card saying
                  what it needs and whether it fits this computer, with its own
                  progress and Cancel. Built by `renderSuggested`
                  (settings-models.js, loaded on the first open of Settings). -->
-            <div id="suggested-box" class="hidden settings-group">
-              <div class="row help-head">
-                <h3>Suggested downloads</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="suggested-help" aria-controls="suggested-help" aria-expanded="false"
                   title="About these downloads" aria-label="About these downloads">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details id="suggested-box" class="hidden settings-group settings-fold" data-fold-key="models-suggested-downloads">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Suggested downloads</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p id="suggested-offline" class="notice hidden" role="note"></p>
               <div class="row suggested-hardware-row">
                 <p id="suggested-hardware" class="muted">Models Ollama can download for you.</p>
@@ -505,6 +526,7 @@
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
                 <div id="custom-model-cards" class="model-grid"></div>
               </div>
+            </details>
             </div>
           </template>
           </section>
@@ -516,6 +538,13 @@
                scratchpad/ui-sweeps/settingsia.js. -->
           <section class="settings-section hidden" id="settings-searchindex">
           <template data-surface="settings-searchindex">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="searchindex-tabs" aria-label="Search index sections">
+              <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Index</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Relevance</button>
+              <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency</button>
+            </nav>
             <p id="search-engine-health" class="status"></p>
             <!-- WORLD_CLASS_PLAN section 21 rows 1 and 2: DESIGN.md's notice
                  recipe (an icon, one line, the warn tone), not an error line. -->
@@ -540,15 +569,17 @@
                  wasn't running: including the built-in option, which needs
                  no Ollama at all. So the one setting you could always change
                  was the one you could never reach (user-reported). -->
-            <div id="search-engine-config" class="settings-group" data-this-computer>
-              <div class="row help-head">
-                <h3>Search engine</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="search-engine-help" aria-controls="search-engine-help" aria-expanded="false"
                   title="About the search engine" aria-label="About the search engine">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details id="search-engine-config" class="settings-group settings-fold" data-this-computer data-fold-key="searchindex-search-engine" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Search engine</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="search-engine-help" role="dialog" aria-label="About the search engine">
                 <p>
                   Pick a dedicated <strong>embedding</strong> model (e.g.
@@ -691,6 +722,7 @@
                 <button id="embed-pull-go" type="button" class="small ghost">Pull</button>
               </div>
               <p id="embed-pull-status" class="muted small" role="status"></p>
+            </details>
             </div>
             <!-- Not `hidden` any more: this used to appear only *while* a
                  re-index ran, and the only thing that could start one was
@@ -698,15 +730,17 @@
                  It is a real section now, see `POST /models/reindex` and
                  `renderReindex` in ai-tools.js, which swaps the button for the
                  progress bar while a job is going. -->
-            <div id="reindex-box" class="settings-group">
-              <div class="row help-head">
-                <h3>Search index</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="reindex-help" aria-controls="reindex-help" aria-expanded="false"
                   title="About the search index" aria-label="About the search index">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details id="reindex-box" class="settings-group settings-fold" data-fold-key="searchindex-search-index">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Search index</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="reindex-help" role="dialog" aria-label="About the search index">
                 <p>
                   Rebuilds both halves of search: the word index that finds
@@ -733,30 +767,26 @@
                    was ready; it has no button, so this is its only home. -->
               <p class="status job-line" role="status" data-job-line="reindex"></p>
               <p class="status job-line" role="status" data-job-line="embeddings-backfill"></p>
+            </details>
             </div>
-            <div class="settings-group">
+            <div class="fold-help-wrap">
+              <button type="button" id="search-relevance-help" data-help-for="search-relevance-intro" class="icon-only ghost small graph-help-toggle fold-help"
+                  aria-expanded="false" aria-controls="search-relevance-intro"
+                  title="Minimum similarity: a semantic match below this score is dropped, however few results that leaves. Above-average margin: on top of that floor, a note also has to beat the rest of this search's own results by this many standard deviations, the app's own defence against a model that scores everything in a narrow band, so a flat floor alone lets unrelated notes through. Raise either number for fewer, more confident results; lower them if search feels too strict. Reset to default undoes both."
+                  aria-label="What do these numbers mean?">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group flash-target settings-fold" id="search-relevance-group" data-fold-key="searchindex-search-relevance">
             <!-- Asked for directly, after a live report of an unrelated note
                  scoring 57% "similar", see search_manager.py's own comment
                  on why a flat floor isn't enough for the current embedding
                  model. Exposed rather than left as a code constant so a
                  notebook whose real behaviour still looks off has a lever
                  without a code change. -->
-            <div id="search-relevance-group" class="flash-target">
-              <div class="row help-head">
-                <h3>Search relevance</h3>
-                <!-- Same pattern as #draft-help/#graph-help-toggle: the
-                     button's own `title` is a real hover tooltip, and a
-                     click opens the same text as a panel. Reachable from
-                     here, and jumped to (scrolled + flashed) from the
-                     Dashboard, Ask sub-tab and Chat via
-                     openSettingsModal("searchindex", "search-relevance-group"). -->
-                <button type="button" id="search-relevance-help" data-help-for="search-relevance-intro" class="icon-only ghost small graph-help-toggle"
-                  aria-expanded="false" aria-controls="search-relevance-intro"
-                  title="Minimum similarity: a semantic match below this score is dropped, however few results that leaves. Above-average margin: on top of that floor, a note also has to beat the rest of this search's own results by this many standard deviations, the app's own defence against a model that scores everything in a narrow band, so a flat floor alone lets unrelated notes through. Raise either number for fewer, more confident results; lower them if search feels too strict. Reset to default undoes both."
-                  aria-label="What do these numbers mean?">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-              </div>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Search relevance</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="search-relevance-intro" role="dialog" aria-label="What do these numbers mean?">
   <p>Minimum similarity: a semantic match below this score is
                 dropped, however few results that leaves. Above-average
@@ -780,20 +810,22 @@
               <div class="row">
                 <button id="pref-search-reset" class="ghost small" type="button">Reset to default</button>
               </div>
-            </div>
+            </details>
             </div>
             <!-- Decision 43 (L519): the currency table the calculator and Chat
                  answer with, dated and set by hand, never fetched. Filled and
                  saved by `loadCurrencyRates` / `saveCurrencyRates` (settings.js). -->
-            <div id="currency-rates-group" class="settings-group flash-target">
-              <div class="row help-head">
-                <h3>Currency rates</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="currency-rates-help" aria-controls="currency-rates-help" aria-expanded="false"
                   title="About currency rates" aria-label="About currency rates">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details id="currency-rates-group" class="settings-group flash-target settings-fold" data-fold-key="searchindex-currency-rates">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Currency rates</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="currency-rates-help" role="dialog" aria-label="About currency rates">
                 <p>
                   Currency answers in Chat and the calculator use this table,
@@ -813,6 +845,7 @@
                 <button id="currency-rates-reset" class="ghost small" type="button">Use the built-in table</button>
               </div>
               <p id="currency-rates-status" class="status" role="status"></p>
+            </details>
             </div>
           </template>
           </section>
@@ -820,6 +853,13 @@
           <!-- Personas: who the AI is when it answers -->
           <section class="settings-section hidden" id="settings-personas">
           <template data-surface="settings-personas">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
+              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Style</button>
+              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Greeting</button>
+              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
+              <button type="button" data-target='[data-fold-key="personas-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
+            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-personas">
               <div class="dock-identity"><h3>Personas</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -844,8 +884,8 @@
               </p>
             </div>
             <ul id="persona-list" class="entry-list"></ul>
-            <div class="settings-group">
-            <h3>Answer style</h3>
+            <details class="settings-group settings-fold" data-fold-key="personas-answer-style" open>
+            <summary><h3 class="inline-h3">Answer style</h3></summary>
             <p class="muted">How Atlas words its answers, whichever persona is active. With no model, Concise answers with the first note and Detailed names more notes.</p>
               <!-- A labelled row like every other field in this pane: the
                    select sat alone under its heading, off the pane's
@@ -976,9 +1016,9 @@
                   the fewer and closer the lines it adds.
                 </p>
               </div>
-            </div>
-            <div class="settings-group">
-            <h3>Dashboard greeting</h3>
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="personas-dashboard-greeting">
+            <summary><h3 class="inline-h3">Dashboard greeting</h3></summary>
             <p class="muted">
               Give the dashboard's welcome message its own persona, independent
               of whichever one is active in Chat and search.
@@ -996,9 +1036,9 @@
               </button>
               <span id="dashboard-greeting-status" class="status"></span>
             </div>
-            </div>
-            <div class="settings-group">
-            <h3>Add your own</h3>
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="personas-add-your-own">
+            <summary><h3 class="inline-h3">Add your own</h3></summary>
             <input id="persona-name" aria-label="Persona name" type="text" maxlength="40" placeholder="Name (e.g. Pirate)">
             <textarea id="persona-prompt" rows="2" maxlength="2000" aria-label="Persona system prompt"
               placeholder="System prompt, e.g. You are a cheerful pirate captain."></textarea>
@@ -1007,15 +1047,15 @@
               <button id="persona-add" class="small">Add persona</button>
               <span id="persona-status" class="status"></span>
             </div>
-            </div>
-            <div class="settings-group">
-            <h3>Share</h3>
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="personas-share">
+            <summary><h3 class="inline-h3">Share</h3></summary>
             <div class="row">
               <button id="persona-export" class="ghost small">Export JSON</button>
               <button id="persona-import" class="ghost small">Import JSON</button>
               <input id="persona-import-file" aria-label="Import a persona from a JSON file" title="Import a persona from a JSON file" type="file" accept=".json" class="hidden">
             </div>
-            </div>
+            </details>
           </template>
           </section>
 
@@ -1177,14 +1217,14 @@
               <span id="skill-status" class="status"></span>
             </div>
             </details>
-            <div class="settings-group" id="skill-share">
-            <h3>Share</h3>
+            <details class="settings-group settings-fold" id="skill-share" data-fold-key="skills-share">
+            <summary><h3 class="inline-h3">Share</h3></summary>
             <div class="row">
               <button id="skill-export" class="ghost small">Export JSON</button>
               <button id="skill-import" class="ghost small">Import JSON</button>
               <input id="skill-import-file" aria-label="Import a skill from a JSON file" title="Import a skill from a JSON file" type="file" accept=".json" class="hidden">
             </div>
-            </div>
+            </details>
           </template>
           </section>
 
@@ -1331,6 +1371,12 @@
                second is by recognising it beside the first. -->
           <section class="settings-section hidden" id="settings-learned">
           <template data-surface="settings-learned">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
+              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>May run</button>
+              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Worked out</button>
+              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All at once</button>
+            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-learned">
               <div class="dock-identity"><h3>What it learned</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -1353,7 +1399,7 @@
                  count it flagged; the lines of a running check come up in the
                  job line. Drawn by settings-controls.js (`learnedCheckShow`). -->
             <p class="status job-line" role="status" data-job-line="learned-audit"></p>
-            <div class="settings-group hidden" id="learned-check-result">
+            <div class="settings-group hidden" id="learned-check-result" data-fold-exempt="a status result with no title">
               <p class="status" id="learned-check-summary" role="status"></p>
               <ul id="learned-check-list" class="entry-list"></ul>
               <div class="row">
@@ -1394,8 +1440,8 @@
               </p>
             </div>
 
-            <div class="settings-group" id="learned-switches-group">
-              <h3>What may run</h3>
+            <details class="settings-group settings-fold" id="learned-switches-group" data-fold-key="learned-what-may-run" open>
+              <summary><h3 class="inline-h3">What may run</h3></summary>
               <p class="muted">Each of these reads your notes in the background. Off means it computes nothing and shows nothing.</p>
               <p class="status hidden" id="learned-paused-banner" role="status"></p>
               <div id="learned-switches"></div>
@@ -1409,10 +1455,10 @@
                 <span class="muted" id="learned-run-note"></span>
               </div>
               <p class="status job-line" role="status" data-job-line="night-shift"></p>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <h3>What it worked out</h3>
+            <details class="settings-group settings-fold" data-fold-key="learned-what-it-worked-out">
+              <summary><h3 class="inline-h3">What it worked out</h3></summary>
               <p class="muted">One row per thing derived, newest first.</p>
               <div class="row align-center">
                 <label for="learned-kind" class="visually-hidden">Kind</label>
@@ -1443,16 +1489,16 @@
                 <span class="muted" id="learned-count"></span>
                 <button type="button" id="learned-next" class="ghost small">Older</button>
               </div>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <h3>All of it at once</h3>
+            <details class="settings-group settings-fold" data-fold-key="learned-all-of-it-at-once">
+              <summary><h3 class="inline-h3">All of it at once</h3></summary>
               <p class="muted">Read it outside the app, or throw it away. Your notes are never touched by either.</p>
               <div class="row">
                 <button type="button" id="learned-export" class="ghost small">Export what it learned</button>
                 <button type="button" id="learned-forget" class="ghost small danger">Forget everything learned</button>
               </div>
-            </div>
+            </details>
           </template>
           </section>
 
@@ -1468,16 +1514,18 @@
               <button type="button" data-target="#tools-allowed-group"><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Allowed</button>
               <button type="button" data-target="#mcp-config-group"><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Other apps</button>
             </nav>
-            <div class="settings-group" id="tools-offered-group">
-              <div class="row help-head">
-                <h3>How many are offered at once</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="tool-focus-help" aria-controls="tool-focus-help"
                   aria-expanded="false" title="Why this matters"
                   aria-label="Why this matters">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="tools-offered-group" data-fold-key="tools-how-many-are-offered-at-once" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">How many are offered at once</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Sending only the tools a message needs leaves more room for your notes.</p>
               <div class="help-body hidden" id="tool-focus-help" role="dialog" aria-label="Why this matters">
                 <p>
@@ -1499,22 +1547,25 @@
                   Atlas ever misses a tool you asked for</span>
               </label>
               <p id="tool-focus-status" class="status" role="status"></p>
+            </details>
             </div>
             <!-- The other half of the same idea, one level down: which tools a
                  *step* of a skill is offered. The backend has had this since
                  the skills reform's Phase B (`small_model_mode` on
                  /preferences) with no control anywhere, so the answer was
                  whatever auto decided. -->
-            <div class="settings-group" data-pane-key="tools-small">
-              <div class="row help-head">
-                <h3>Small model mode</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="small-model-mode-help" aria-controls="small-model-mode-help"
                   aria-expanded="false" title="Why this matters"
                   aria-label="Why this matters">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-pane-key="tools-small" data-fold-key="tools-small-model-mode">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Small model mode</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Offers a small model one tool at a time instead of the whole set.</p>
               <div class="help-body hidden" id="small-model-mode-help" role="dialog" aria-label="Why this matters">
                 <p>
@@ -1542,20 +1593,23 @@
                 </select>
               </div>
               <p id="small-model-mode-status" class="status" role="status"></p>
+            </details>
             </div>
             <!-- What one skill run may spend before it stops and hands back
                  what it has (Brief 13). Every turn inside a run is bounded
                  already; the run as a whole was not. -->
-            <div class="settings-group" id="tools-budget-group">
-              <div class="row help-head">
-                <h3>Run budget</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="run-budget-help" aria-controls="run-budget-help"
                   aria-expanded="false" title="Why this matters"
                   aria-label="Why this matters">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="tools-budget-group" data-fold-key="tools-run-budget">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Run budget</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">What one skill run may spend before it stops and reports.</p>
               <div class="help-body hidden" id="run-budget-help" role="dialog" aria-label="Why this matters">
                 <p>
@@ -1593,9 +1647,10 @@
                   min="0" step="10" aria-label="Run budget in seconds">
               </div>
               <p id="run-budget-status" class="status" role="status"></p>
+            </details>
             </div>
-            <div class="settings-group" id="tools-allowed-group">
-              <h3>Which ones it may use</h3>
+            <details class="settings-group settings-fold" id="tools-allowed-group" data-fold-key="tools-which-ones-it-may-use">
+              <summary><h3 class="inline-h3">Which ones it may use</h3></summary>
               <p class="muted">Turn one off and Atlas is never offered it.</p>
               <!-- **A filter, because there are fifty-one of these.** Measured
                    in the first audit of Settings: this section is 5,708px
@@ -1612,19 +1667,21 @@
               </div>
               <ul id="tool-list" class="entry-list"></ul>
               <p id="tool-filter-empty" class="muted empty-line hidden">No tool matches that.</p>
-            </div>
+            </details>
             <!-- An outside client (Claude Desktop and others) can use these
                  same tools over MCP; the snippet is what its config file takes. -->
-            <div class="settings-group" id="mcp-config-group">
-              <div class="row help-head">
-                <h3>Use these tools from another app</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="mcp-config-help" aria-controls="mcp-config-help"
                   aria-expanded="false" title="What is MCP"
                   aria-label="What is MCP">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="mcp-config-group" data-fold-key="tools-use-these-tools-from-another-app">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Use these tools from another app</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Paste this into an MCP client's settings to let it read this notebook. The snippet carries a token the tool server checks.</p>
               <div class="help-body hidden" id="mcp-config-help" role="dialog" aria-label="What is MCP">
                 <p>
@@ -1722,6 +1779,7 @@
               <!-- OAuth sign-ins waiting for this computer's approval (routes_mcp_oauth.py). -->
               <p id="mcp-oauth-head" class="muted hidden">Waiting to sign in. Approve gives the app the notes and changes chosen above.</p>
               <ul id="mcp-oauth-list" class="entry-list" aria-label="Waiting to sign in"></ul>
+            </details>
             </div>
           </template>
           </section>
@@ -1736,6 +1794,9 @@
               <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Type</button>
               <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects</button>
               <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Faces</button>
+              <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Background</button>
+              <button type="button" data-target='[data-fold-key="appearance-statusbar"]'><i class="ph ph-rows pop-tab-glyph ph-lead" aria-hidden="true"></i>Status bar</button>
+              <button type="button" data-target='[data-fold-key="appearance-advanced"]'><i class="ph ph-gear-six pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
             </nav>
 
             <!-- ---------- Curated themes ---------- -->
@@ -2866,6 +2927,13 @@
 
           <section class="settings-section hidden" id="settings-shortcuts">
           <template data-surface="settings-shortcuts">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="shortcuts-tabs" aria-label="Shortcuts sections">
+              <button type="button" data-target='[data-fold-key="shortcuts-yours"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Yours</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-always"]'><i class="ph ph-push-pin pop-tab-glyph ph-lead" aria-hidden="true"></i>Always</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-jump"]'><i class="ph ph-arrow-bend-down-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Jump</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-capture-from-anywhere"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Capture</button>
+            </nav>
             <details class="settings-group settings-fold" data-fold-key="shortcuts-yours" open>
               <summary><h3 class="inline-h3">Your shortcuts</h3></summary>
               <p class="muted">
@@ -2945,15 +3013,17 @@
                  command `memorymap --capture` (__main__.py) opens capture.html
                  on the running app; usage-ledger.js fills the exact command
                  for this install from GET /capture/command. -->
-            <div class="settings-group" id="capture-anywhere-box">
-              <div class="row help-head">
-                <h3>Capture from anywhere</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="capture-anywhere-help" aria-controls="capture-anywhere-help" aria-expanded="false"
                   title="About capturing from anywhere" aria-label="About capturing from anywhere">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="capture-anywhere-box" data-fold-key="shortcuts-capture-from-anywhere">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Capture from anywhere</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Give this command a key in your system's keyboard settings to capture a note over any app.</p>
               <div class="help-body hidden" id="capture-anywhere-help" role="dialog" aria-label="About capturing from anywhere">
                 <p>
@@ -2970,6 +3040,7 @@
                 <code id="capture-command" class="capture-command">tessellate --capture</code>
                 <button id="capture-command-copy" class="ghost small" type="button"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
               </div>
+            </details>
             </div>
           </template>
           </section>
@@ -2977,6 +3048,12 @@
           <!-- Profile -->
           <section class="settings-section hidden" id="settings-preferences">
           <template data-surface="settings-preferences">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="preferences-tabs" aria-label="Preferences sections">
+              <button type="button" data-target='[data-fold-key="preferences-your-look"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Look</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-name"]'><i class="ph ph-user pop-tab-glyph ph-lead" aria-hidden="true"></i>Name</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-profile-data"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Profile data</button>
+            </nav>
             <!-- The profile's head: the person's mark (`nameMark` seeded by
                  `userMarkSeed`, the same mark the chat's own bubbles wear),
                  the name, and one line. Redrawn as the name is typed, so the
@@ -2988,8 +3065,8 @@
                 <p class="muted">Stays on this computer. Your mark is drawn from your name.</p>
               </div>
             </div>
-            <div class="settings-group profile-look" id="profile-look">
-              <h3>Your look</h3>
+            <details class="settings-group profile-look settings-fold" id="profile-look" data-fold-key="preferences-your-look" open>
+              <summary><h3 class="inline-h3">Your look</h3></summary>
               <p class="muted">Drawn from your name. Shuffle keeps what the name says and the parts you chose, and redraws the rest.</p>
               <div class="row">
                 <button type="button" class="ghost small" id="profile-look-shuffle">
@@ -3007,7 +3084,7 @@
               <p class="muted text-sm">
                 <button type="button" class="linklike" data-goto-section="appearance" data-goto-target="avatar-motion-row">Animation, the corner companion and the dashboard mark are in Appearance</button>
               </p>
-            </div>
+            </details>
             <!-- INBOX 263: "there is no visual indications that the
                  preferences settings are the only settings that dont save
                  automatically." Every other section writes on change, so
@@ -3015,8 +3092,8 @@
                  and loses what they typed. Said once at the top, before
                  anything is typed, and again on the button itself once
                  something is (`markPrefsDirty`). -->
-            <div class="settings-group">
-              <h3>Your name</h3>
+            <details class="settings-group settings-fold" data-fold-key="preferences-your-name">
+              <summary><h3 class="inline-h3">Your name</h3></summary>
               <div class="row">
                 <label for="pref-display-name" class="muted">Shown in the greeting and on your mark</label>
                 <input id="pref-display-name" type="text" maxlength="60"
@@ -3047,17 +3124,17 @@
                 <span id="prefs-status" class="status" role="status"></span>
                 <span id="prefs-unsaved" class="muted hidden" role="status">Saving…</span>
               </div>
-            </div>
+            </details>
 
             <!-- Asked for (INBOX 74): the destructive action in its own group,
                  not beside Save. -->
-            <div class="settings-group">
-              <h3>Your profile data</h3>
+            <details class="settings-group settings-fold" data-fold-key="preferences-your-profile-data">
+              <summary><h3 class="inline-h3">Your profile data</h3></summary>
               <p class="muted">Turn the About me switch off above or delete the text here: answers just get less personal.</p>
               <div class="row">
                 <button id="profile-delete" class="ghost small">Delete my profile data</button>
               </div>
-            </div>
+            </details>
           </template>
           </section>
           <!-- INBOX 424 (l): the notebook's own behaviour (the bin, chat
@@ -3068,8 +3145,18 @@
                linked to Web search is gone, since Web search is in the nav. -->
           <section class="settings-section hidden" id="settings-general">
           <template data-surface="settings-general">
-            <div class="settings-group">
-              <h3>Bin</h3>
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="general-tabs" aria-label="General sections">
+              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin</button>
+              <button type="button" data-target='[data-fold-key="general-notifications"]'><i class="ph ph-bell pop-tab-glyph ph-lead" aria-hidden="true"></i>Notifications</button>
+              <button type="button" data-target='[data-fold-key="general-search"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search</button>
+              <button type="button" data-target='[data-fold-key="general-microphone"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Microphone</button>
+              <button type="button" data-target='[data-fold-key="general-read-aloud"]'><i class="ph ph-speaker-high pop-tab-glyph ph-lead" aria-hidden="true"></i>Read aloud</button>
+              <button type="button" data-target='[data-fold-key="general-simple-mode"]'><i class="ph ph-toggle-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Simple mode</button>
+              <button type="button" data-target='[data-fold-key="general-what-you-use"]'><i class="ph ph-chart-bar pop-tab-glyph ph-lead" aria-hidden="true"></i>Usage</button>
+            </nav>
+            <details class="settings-group settings-fold" data-fold-key="general-bin" open>
+              <summary><h3 class="inline-h3">Bin</h3></summary>
               <div class="row">
                 <label for="pref-bin-days" class="muted">Auto-clear the bin after</label>
                 <input id="pref-bin-days" type="number" min="1" max="365">
@@ -3151,16 +3238,18 @@
                    was the one unit too long for the row, and it wrapped onto a
                    line of its own under the input. -->
               <p class="muted text-sm">0 keeps every chat. Pinned chats are never deleted, however old they are.</p>
-            </div>
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Notifications</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            </details>
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="notifications-help" aria-controls="notifications-help" aria-expanded="false"
                   title="About muting notifications" aria-label="About muting notifications">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="general-notifications">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Notifications</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <label class="check-row">
                 <input type="checkbox" id="pref-notif-mute-except-reminders">
                 <span>Mute notifications except reminders</span>
@@ -3218,18 +3307,21 @@
                 <span>Autocorrect as I type</span>
               </label>
               <p class="muted">Fixes clear typos in notes, chat, reminders and titles; Backspace puts it back. Never in code, links, tags or search.</p>
+            </details>
             </div>
             <!-- Search (Brief 86, CHAT_PLAN decision 69): the one switch for
                  every box's suggestions; kept on this device like simple mode. -->
-            <div class="settings-group" id="search-suggest-box">
-              <div class="row help-head">
-                <h3>Search</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="search-suggest-help" aria-controls="search-suggest-help" aria-expanded="false"
                   title="About search suggestions" aria-label="About search suggestions">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="search-suggest-box" data-fold-key="general-search">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Search</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <label class="setting-check">
                 <input type="checkbox" id="pref-search-suggest">
                 <span>Suggest as you type in search, chat and note boxes</span>
@@ -3248,26 +3340,29 @@
                   every box at once.
                 </p>
               </div>
+            </details>
             </div>
             <!-- The microphone (UI_MODERNISATION V2): the same controls as the
                  recorder's Microphone fold, drawn by meetings.js
                  `micControlsInto` when this section first opens. -->
-            <div class="settings-group" id="mic-settings">
-              <h3>Microphone</h3>
+            <details class="settings-group settings-fold" id="mic-settings" data-fold-key="general-microphone">
+              <summary><h3 class="inline-h3">Microphone</h3></summary>
               <p class="muted">Which input records and how it is cleaned up, for dictation, voice notes, meetings and live captions.</p>
               <div id="mic-settings-controls"></div>
-            </div>
+            </details>
             <!-- Read aloud's speed (audit 1028 E71): remembered on this device and read by
                  `speakText` (media.js) each time a message is read. The help recipe is `data-help-for`. -->
-            <div class="settings-group" id="read-aloud-box">
-              <div class="row help-head">
-                <h3>Read aloud</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="read-aloud-help" aria-controls="read-aloud-help" aria-expanded="false"
                   title="About read aloud" aria-label="About read aloud">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="read-aloud-box" data-fold-key="general-read-aloud">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Read aloud</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="row space-between setting-row">
                 <label for="pref-read-aloud-voice">Voice</label>
                 <select id="pref-read-aloud-voice" class="small-select">
@@ -3301,19 +3396,22 @@
                   documents; Automatic follows the page's language.
                 </p>
               </div>
+            </details>
             </div>
             <!-- Simple mode and the usage ledger (WORLD_CLASS_PLAN H9, row 27):
                  usage-ledger.js (lazy) wires both; theme-boot.js applies
                  simple mode before first paint. -->
-            <div class="settings-group" id="simple-mode-box">
-              <div class="row help-head">
-                <h3>Simple mode</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="simple-mode-help" aria-controls="simple-mode-help" aria-expanded="false"
                   title="About simple mode" aria-label="About simple mode">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="simple-mode-box" data-fold-key="general-simple-mode">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Simple mode</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <label class="setting-check">
                 <input type="checkbox" id="pref-simple-mode">
                 <span>Show only Dashboard, Notes, Chat and Library</span>
@@ -3327,16 +3425,19 @@
                   and reminders still ring. Remembered on this device.
                 </p>
               </div>
+            </details>
             </div>
-            <div class="settings-group" id="usage-box">
-              <div class="row help-head">
-                <h3>What you use</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="usage-help" aria-controls="usage-help" aria-expanded="false"
                   title="About what you use" aria-label="About what you use">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="usage-box" data-fold-key="general-what-you-use">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">What you use</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Counted on this computer only, never sent anywhere.</p>
               <div class="help-body hidden" id="usage-help" role="dialog" aria-label="About what you use">
                 <p>
@@ -3353,6 +3454,7 @@
               <div class="row gap">
                 <button id="usage-clear" class="ghost small" type="button"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i> Clear the counts</button>
               </div>
+            </details>
             </div>
           </template>
           </section>
@@ -3362,6 +3464,12 @@
                machine, and the error messages point people here by name. -->
           <section class="settings-section hidden" id="settings-websearch">
           <template data-surface="settings-websearch">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
+              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Web search</button>
+              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
+              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>SearXNG</button>
+            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-websearch">
               <div class="dock-identity"><h3>Web search</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -3392,8 +3500,8 @@
               <p>The full model is in docs/PRIVACY.md.</p>
             </div>
 
-            <div class="settings-group">
-            <h3>Let Atlas search the web</h3>
+            <details class="settings-group settings-fold" data-fold-key="websearch-let-atlas-search-the-web" open>
+            <summary><h3 class="inline-h3">Let Atlas search the web</h3></summary>
             <label class="check-row">
               <input type="checkbox" id="pref-web-search">
               <span>Allow web search when I ask for it</span>
@@ -3404,24 +3512,26 @@
             </label>
             <p class="muted">Kept on this computer only, never sent anywhere.
               <button type="button" class="ghost small" id="web-store-clear">Clear kept pages</button></p>
-            </div>
+            </details>
 
-            <div class="settings-group">
-            <h3>Which engine answers</h3>
+            <details class="settings-group settings-fold" data-fold-key="websearch-which-engine-answers">
+            <summary><h3 class="inline-h3">Which engine answers</h3></summary>
             <div id="search-provider-picker" class="provider-picker"
               role="radiogroup" aria-label="Web search engine"></div>
             <p id="search-provider-status" class="status" role="status"></p>
-            </div>
+            </details>
 
-            <div class="settings-group" data-this-computer>
-            <div class="row help-head">
-              <h3>Your SearXNG instance</h3>
-              <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                 data-help-for="searxng-help" aria-controls="searxng-help" aria-expanded="false"
                 title="About SearXNG" aria-label="About SearXNG">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
-            </div>
+            <details class="settings-group settings-fold" data-this-computer data-fold-key="websearch-your-searxng-instance">
+            <summary><div class="row help-head">
+                <h3 class="inline-h3">Your SearXNG instance</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
             <div class="row field-row">
               <label for="pref-searxng" class="muted">Address</label>
               <input id="pref-searxng" type="text" maxlength="200"
@@ -3530,6 +3640,7 @@
               </p>
             </details>
             </div>
+            </details>
             </div>
           </template>
           </section>
@@ -3541,21 +3652,25 @@
               <button type="button" data-target="#tasks-live-group"><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running<span class="pop-count" id="tasks-count">0</span></button>
               <button type="button" data-target="#job-runs-group"><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Last runs</button>
               <button type="button" data-target="#tasks-ai-group"><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Background AI</button>
+              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery</button>
+              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit</button>
             </nav>
             <!-- Boxed like the settings-groups below it (§ reported: a live
                  task card visually blended into "Autonomous Background AI"
                  underneath, with nothing to show where one ended and the
                  other began). Its own group makes the running-now list read
                  as status, not as another setting. -->
-            <div class="settings-group" id="tasks-live-group">
-              <div class="row help-head">
-                <h3>Running now</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="tasks-live-help" aria-controls="tasks-live-help" aria-expanded="false"
                   title="About running jobs" aria-label="About running jobs">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="tasks-live-group" data-fold-key="tasks-running-now" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Running now</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">What the app is doing in the background right now.</p>
               <div class="help-body hidden" id="tasks-live-help" role="dialog" aria-label="About running jobs">
                 <p>
@@ -3584,6 +3699,7 @@
                 <ul id="task-history" class="entry-list"></ul>
                 <button id="task-history-clear" class="ghost small">Clear this list</button>
               </div>
+            </details>
             </div>
 
             <!-- When each kind of job last ran and how it went (INBOX 438).
@@ -3591,15 +3707,17 @@
                  notebook, so it still answers after a restart: the question
                  is usually "did last night's backup work?". The rows are
                  built by renderJobOverview() in settings.js. -->
-            <div class="settings-group" id="job-runs-group">
-              <div class="row help-head">
-                <h3>Background jobs</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="job-runs-help" aria-controls="job-runs-help" aria-expanded="false"
                   title="About background jobs" aria-label="About background jobs">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="job-runs-group" data-fold-key="tasks-background-jobs">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Background jobs</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">When each job last ran, and whether it worked.</p>
               <div class="help-body hidden" id="job-runs-help" role="dialog" aria-label="About background jobs">
                 <p>
@@ -3616,17 +3734,20 @@
                 </p>
               </div>
               <ul id="job-runs-list" class="entry-list"></ul>
+            </details>
             </div>
 
-            <div class="settings-group" id="tasks-ai-group">
-              <div class="row help-head">
-                <h3>Autonomous background AI</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="autonomous-ai-help" aria-controls="autonomous-ai-help" aria-expanded="false"
                   title="About autonomous background AI" aria-label="About autonomous background AI">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="tasks-ai-group" data-fold-key="tasks-autonomous-background-ai">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Autonomous background AI</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Let the agent optimize your notes on its own, in the background.</p>
               <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI">
                 <p>
@@ -3810,17 +3931,20 @@
                   </div>
                 </div>
               </div>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Battery-efficient mode</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="battery-mode-help" aria-controls="battery-mode-help" aria-expanded="false"
                   title="About battery-efficient mode" aria-label="About battery-efficient mode">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="tasks-battery-efficient-mode">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Battery-efficient mode</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Pause background AI tasks, heavy graph work and the moving artwork to save power.</p>
               <div class="help-body hidden" id="battery-mode-help" role="dialog" aria-label="About battery-efficient mode">
                 <p>
@@ -3838,17 +3962,20 @@
                 <input type="checkbox" id="pref-battery-mode">
                 <span>Enable battery-efficient mode</span>
               </label>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Quit Tessellate</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="quit-help" aria-controls="quit-help" aria-expanded="false"
                   title="About quitting" aria-label="About quitting">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="tasks-quit-tessellate">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Quit Tessellate</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Stops the app and its server properly.</p>
               <div class="help-body hidden" id="quit-help" role="dialog" aria-label="About quitting">
                 <p>
@@ -3858,6 +3985,7 @@
                 </p>
               </div>
               <button id="app-quit" data-this-computer="hide" class="ghost small"><i class="ph ph-power ph-lead" aria-hidden="true"></i> Quit the app</button>
+            </details>
             </div>
           </template>
           </section>
@@ -3865,15 +3993,28 @@
           <!-- Data: markdown + backups join the exports -->
           <section class="settings-section hidden" id="settings-data">
           <template data-surface="settings-data">
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Export your data</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="data-tabs" aria-label="Data sections">
+              <button type="button" data-target='[data-fold-key="data-export-your-data"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Export</button>
+              <button type="button" data-target='[data-fold-key="data-your-settings"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Settings</button>
+              <button type="button" data-target='[data-fold-key="data-sync-between-computers"]'><i class="ph ph-arrows-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Sync</button>
+              <button type="button" data-target='[data-fold-key="data-restore-a-full-backup"]'><i class="ph ph-arrow-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Restore</button>
+              <button type="button" data-target='[data-fold-key="import-markdown"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import</button>
+              <button type="button" data-target='[data-fold-key="data-backups"]'><i class="ph ph-archive pop-tab-glyph ph-lead" aria-hidden="true"></i>Backups</button>
+              <button type="button" data-target='[data-fold-key="data-clear-and-forget"]'><i class="ph ph-eraser pop-tab-glyph ph-lead" aria-hidden="true"></i>Clear</button>
+              <button type="button" data-target='[data-fold-key="data-recent-changes"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Recent</button>
+            </nav>
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="export-help" aria-controls="export-help" aria-expanded="false"
                   title="About exports" aria-label="About exports">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="data-export-your-data" open>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Export your data</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <!-- The line under the head, as every settings group has it, and
                    the help keeps only what the line does not say (INBOX 437
                    (4): the help repeated the line word for word). The four
@@ -3952,19 +4093,22 @@
               </div>
               <p class="muted empty-line" id="exports-empty">Nothing exported yet.</p>
               <ul id="exports-list" class="exports-list"></ul>
+            </details>
             </div>
 
             <!-- WORLD_CLASS_PLAN 25f: the settings as one file, out and back in.
                  Drawn and wired by settings-rows.js (lazy, with Settings). -->
-            <div class="settings-group" id="settings-file-group">
-              <div class="row help-head">
-                <h3>Your settings</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="settings-file-help" aria-controls="settings-file-help" aria-expanded="false"
                   title="About the settings file" aria-label="About the settings file">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="settings-file-group" data-fold-key="data-your-settings">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Your settings</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Every setting as one file, to keep or to bring into another install. Your notes are not in it.</p>
               <div class="help-body hidden" id="settings-file-help" role="dialog" aria-label="About the settings file">
                 <p>
@@ -3993,20 +4137,23 @@
                   aria-hidden="true" tabindex="-1" aria-label="Choose a settings file" title="Choose a settings file">
               </div>
               <p id="settings-file-status" class="status" role="status"></p>
+            </details>
             </div>
 
             <!-- WORLD_CLASS_PLAN B6: sync between computers, two ways in and one apply
                  path (decision 14). Wired by settings-rows.js (lazy, with Settings);
                  the folder's sheet is sync-folder.js. -->
-            <div class="settings-group" id="sync-group">
-              <div class="row help-head">
-                <h3>Sync between computers</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="sync-help" aria-controls="sync-help" aria-expanded="false"
                   title="About sync" aria-label="About sync">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="sync-group" data-fold-key="data-sync-between-computers">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Sync between computers</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Brings the notes, documents, boards and files changed on another computer into this notebook.</p>
               <div class="help-body hidden" id="sync-help" role="dialog" aria-label="About sync">
                 <p>
@@ -4072,17 +4219,20 @@
                 </button>
               </div>
               <p id="sync-status" class="status" role="status"></p>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Tidy up duplicates</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="duplicates-help" aria-controls="duplicates-help" aria-expanded="false"
                   title="About finding duplicates" aria-label="About finding duplicates">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="data-tidy-up-duplicates">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Tidy up duplicates</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Finds notes that say much the same thing, by comparing their words.</p>
               <div class="help-body hidden" id="duplicates-help" role="dialog" aria-label="About finding duplicates">
                 <p>
@@ -4102,17 +4252,20 @@
               <p id="duplicate-status" class="status" role="status"></p>
               <p class="status job-line" role="status" data-job-line="duplicate-scan"></p>
               <div id="duplicate-groups"></div>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Restore a full backup</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="restore-bundle-help" aria-controls="restore-bundle-help" aria-expanded="false"
                   title="About restoring a full backup" aria-label="About restoring a full backup">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="data-restore-a-full-backup">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Restore a full backup</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Replaces this notebook with the one in a full backup file, a .zip or a sealed .mmenc.</p>
               <div class="help-body hidden" id="restore-bundle-help" role="dialog" aria-label="About restoring a full backup">
                 <p>
@@ -4134,6 +4287,7 @@
                   aria-label="Password the backup was sealed with">
               </div>
               <p id="restore-bundle-status" class="status" role="status"></p>
+            </details>
             </div>
 
             <!-- The four imports are folds on the settings-fold recipe
@@ -4307,15 +4461,17 @@
             </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Backups</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="backups-help" aria-controls="backups-help" aria-expanded="false"
                   title="About backups" aria-label="About backups">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="data-backups">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Backups</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <!-- How much room is left, said before a save is the thing
                    that says it (INBOX 266, item 6). Filled by
                    renderBackupRetention() from GET /storage and hidden
@@ -4385,21 +4541,24 @@
                   backup below.
                 </p>
               </div>
+            </details>
             </div>
 
             <!-- INBOX 487 ("should there be a way to clear the cache??").
                  Not destructive, so no confirm: it drops only the app's own
                  cached files (the service worker, Cache Storage, the
                  server's compressed copies), never the notebook. -->
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>App cache</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="app-cache-help" aria-controls="app-cache-help" aria-expanded="false"
                   title="About the app cache" aria-label="About the app cache">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="data-app-cache">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">App cache</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Reloads the app with fresh files. Your notes and settings are not touched.</p>
               <div class="help-body hidden" id="app-cache-help" role="dialog" aria-label="About the app cache">
                 <p>
@@ -4412,6 +4571,7 @@
               <div class="row">
                 <button id="clear-app-cache" class="ghost small" type="button"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> Clear app cache</button>
               </div>
+            </details>
             </div>
 
             <!-- Brief 86 (b), the owner 2026-10-11: "should the user be able to
@@ -4419,15 +4579,17 @@
                  places and clear other things". Each row says what it removes
                  and how much (settings-data.js fills the counts); each clear
                  is undoable from its toast and from Recent changes below. -->
-            <div class="settings-group" id="clear-box">
-              <div class="row help-head">
-                <h3>Clear and forget</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="clear-help" aria-controls="clear-help" aria-expanded="false"
                   title="About clearing" aria-label="About clearing">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="clear-box" data-fold-key="data-clear-and-forget">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Clear and forget</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">None of these touch your notes. Each can be undone for ten seconds, and from Recent changes below.</p>
               <div class="help-body hidden" id="clear-help" role="dialog" aria-label="About clearing">
                 <p>
@@ -4474,19 +4636,22 @@
               </div>
               <button id="dismissed-toggle" class="ghost small disclosure-row hidden" type="button" aria-expanded="false" aria-controls="dismissed-list">Review them one by one</button>
               <ul class="entry-list recent-changes hidden" id="dismissed-list" aria-label="Dismissed suggestions"></ul>
+            </details>
             </div>
 
             <!-- Brief 86 (c): every Settings change is kept (twenty), with its
                  way back. settings-history.js fills the list. -->
-            <div class="settings-group" id="recent-changes-box">
-              <div class="row help-head">
-                <h3>Recent changes</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="recent-changes-help" aria-controls="recent-changes-help" aria-expanded="false"
                   title="About recent changes" aria-label="About recent changes">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="recent-changes-box" data-fold-key="data-recent-changes">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Recent changes</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">The last twenty things you changed or cleared here, each with its Undo.</p>
               <div class="help-body hidden" id="recent-changes-help" role="dialog" aria-label="About recent changes">
                 <p>
@@ -4498,6 +4663,7 @@
                 </p>
               </div>
               <ul class="entry-list recent-changes" id="recent-changes-list" aria-label="Recent changes"></ul>
+            </details>
             </div>
           </template>
           </section>
@@ -4506,6 +4672,17 @@
           <!-- Account & security: the one place credentials are managed. -->
           <section class="settings-section hidden" id="settings-account">
           <template data-surface="settings-account">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="account-tabs" aria-label="Account sections">
+              <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>Notebook</button>
+              <button type="button" data-target='[data-fold-key="account-signing-in"]'><i class="ph ph-sign-in pop-tab-glyph ph-lead" aria-hidden="true"></i>Signing in</button>
+              <button type="button" data-target='[data-fold-key="account-other-devices"]'><i class="ph ph-devices pop-tab-glyph ph-lead" aria-hidden="true"></i>Devices</button>
+              <button type="button" data-target='[data-fold-key="account-change-your-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Password</button>
+              <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-dots-three-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN</button>
+              <button type="button" data-target='[data-fold-key="account-re-encrypt-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Encryption</button>
+              <button type="button" data-target='[data-fold-key="account-sessions"]'><i class="ph ph-clock pop-tab-glyph ph-lead" aria-hidden="true"></i>Sessions</button>
+              <button type="button" data-target='[data-fold-key="account-recovery-key"]'><i class="ph ph-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Recovery</button>
+            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-account">
               <div class="dock-identity"><h3>Account &amp; security</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -4524,20 +4701,22 @@
               </p>
             </div>
 
-            <div class="settings-group">
-              <h3>This notebook</h3>
+            <details class="settings-group settings-fold" data-fold-key="account-this-notebook" open>
+              <summary><h3 class="inline-h3">This notebook</h3></summary>
               <ul class="entry-list account-facts" id="account-facts"></ul>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Signing in</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="sign-in-help" aria-controls="sign-in-help" aria-expanded="false"
                   title="About signing in" aria-label="About signing in">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-signing-in">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Signing in</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="sign-in-help" role="dialog" aria-label="About signing in">
                 <p>
                   Turned off, the app opens on this computer without asking.
@@ -4554,6 +4733,7 @@
                   <small class="muted">Private notes and other devices always ask.</small>
                 </span>
               </label>
+            </details>
             </div>
 
             <!-- LAN mode (WORLD_CLASS_PLAN section 12, Brief 15): shown only
@@ -4561,15 +4741,17 @@
                  launcher. `GET`/`POST /auth/lan-access`; on asks for the
                  password through askPasswordPrompt, off asks for nothing.
                  Wired in settings-panes.js (`renderLanAccess`). -->
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3 data-synonyms="phone phones tablet lan wifi">Other devices</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="lan-help" aria-controls="lan-help" aria-expanded="false"
                   title="About other devices" aria-label="About other devices">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-other-devices">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3" data-synonyms="phone phones tablet lan wifi">Other devices</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <div class="help-body hidden" id="lan-help" role="dialog" aria-label="About other devices">
                 <p>
                   Off, only this computer can open the app: nothing on your
@@ -4772,21 +4954,24 @@
                   </p>
                 </div>
               </div>
+            </details>
             </div>
 
             <!-- A name instead of localhost, and a domain behind a reverse proxy
                  (the owner, "customise the domain name"). `POST /auth/address-names`;
                  a new domain asks for the password. Wired in settings-controls.js
                  (`renderAddressNames`). -->
-            <div class="settings-group" id="account-names-group">
-              <div class="row help-head">
-                <h3 data-synonyms="domain name localhost host address proxy">Address names</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="address-names-help" aria-controls="address-names-help" aria-expanded="false"
                   title="About address names" aria-label="About address names">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="account-names-group" data-fold-key="account-address-names">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3" data-synonyms="domain name localhost host address proxy">Address names</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">A short name for this computer, and the domain a reverse proxy uses.</p>
               <div class="help-body hidden" id="address-names-help" role="dialog" aria-label="About address names">
                 <p>
@@ -4822,17 +5007,20 @@
                 <button id="account-names-save" class="ghost small" type="button">Save names</button>
                 <span id="account-names-status" class="status" role="status"></span>
               </div>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Change your password</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="change-password-help" aria-controls="change-password-help" aria-expanded="false"
                   title="Why your current password is asked for" aria-label="Why your current password is asked for">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-change-your-password">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Change your password</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Private notes move across to the new password automatically.</p>
               <div class="help-body hidden" id="change-password-help" role="dialog" aria-label="Why your current password is asked for">
                 <p>
@@ -4855,20 +5043,23 @@
                 <button id="account-change">Change password</button>
                 <span id="account-status" class="status" role="status"></span>
               </div>
+            </details>
             </div>
 
             <!-- Owner, 2026-10-12: an optional PIN for this computer only, kept
                  by the OS (core/pinstore.py), never in the notebook. Wired in
                  settings-controls.js; drawn by `renderPinSettings`. -->
-            <div class="settings-group" id="account-pin-group">
-              <div class="row help-head">
-                <h3>PIN for this computer</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="pin-help" aria-controls="pin-help" aria-expanded="false"
                   title="About the PIN" aria-label="About the PIN">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="account-pin-group" data-fold-key="account-pin-for-this-computer">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">PIN for this computer</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted" id="account-pin-state">Unlock on this computer with a few digits instead of your password.</p>
               <div class="help-body hidden" id="pin-help" role="dialog" aria-label="About the PIN">
                 <p>
@@ -4898,19 +5089,22 @@
                 <button id="account-pin-forget" class="ghost hidden" type="button">Forget PIN</button>
                 <span id="account-pin-status" class="status" role="status"></span>
               </div>
+            </details>
             </div>
 
             <!-- WORLD_CLASS_PLAN, Placed 2026-09-09 (261): the vault re-key had
                  a route (`POST /auth/rotate-vault-key`) and no way to press it. -->
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Re-encrypt private notes</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="rekey-help" aria-controls="rekey-help" aria-expanded="false"
                   title="When to re-encrypt" aria-label="When to re-encrypt">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-re-encrypt-private-notes">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Re-encrypt private notes</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">A new key for every private note, so an old backup or copy can't open today's.</p>
               <div class="help-body hidden" id="rekey-help" role="dialog" aria-label="When to re-encrypt">
                 <p>
@@ -4928,17 +5122,20 @@
                 <button id="account-rekey" class="ghost" type="button">Re-encrypt private notes</button>
                 <span id="account-rekey-status" class="status" role="status"></span>
               </div>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Sessions</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="sessions-help" aria-controls="sessions-help" aria-expanded="false"
                   title="About sessions" aria-label="About sessions">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-sessions">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Sessions</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Changing your password ends every other session.</p>
               <ul id="account-sessions" class="entry-list"></ul>
               <p id="account-sessions-note" class="muted"></p>
@@ -4996,20 +5193,23 @@
                 <button id="account-lock-all" class="ghost small">
                   <i class="ph ph-lock ph-lead" aria-hidden="true"></i> Lock everywhere now</button>
               </div>
+            </details>
             </div>
 
             <!-- INBOX 663: the recovery key, made or replaced here
                  (`POST /auth/recovery-key`, the password asked on the lock
                  card in prompt mode). Wired in settings-controls.js. -->
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>Recovery key</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="recovery-key-help" aria-controls="recovery-key-help" aria-expanded="false"
                   title="About the recovery key" aria-label="About the recovery key">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-recovery-key">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Recovery key</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted" id="account-recovery-state">Sets a new password if you forget yours, with private notes kept.</p>
               <div class="help-body hidden" id="recovery-key-help" role="dialog" aria-label="About the recovery key">
                 <p>
@@ -5029,17 +5229,20 @@
                 <button id="account-recovery-make" class="ghost" type="button">Make a recovery key</button>
                 <span id="account-recovery-status" class="status" role="status"></span>
               </div>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <div class="row help-head">
-                <h3>If you forget your password</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="forgot-password-help" aria-controls="forgot-password-help" aria-expanded="false"
                   title="What a reset keeps and loses" aria-label="What a reset keeps and loses">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" data-fold-key="account-if-you-forget-your-password">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">If you forget your password</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">Use "Forgot your password?" on the lock screen, on this computer.</p>
               <div class="help-body hidden" id="forgot-password-help" role="dialog" aria-label="What a reset keeps and loses">
                 <p>
@@ -5059,6 +5262,7 @@
                 </p>
                 <pre class="code-block"><code>python -m tessellate --reset-password</code></pre>
               </div>
+            </details>
             </div>
           </template>
           </section>
@@ -5070,6 +5274,12 @@
                behave. Filled by `renderPrivacyReceipt` in settings-panes.js. -->
           <section class="settings-section hidden" id="settings-privacy">
           <template data-surface="settings-privacy">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
+              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Model</button>
+              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Access</button>
+              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>Reach out</button>
+            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-privacy">
               <div class="dock-identity"><h3>Where your data went</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -5099,7 +5309,7 @@
 
             <p id="privacy-verdict" class="notice" role="status"></p>
 
-            <div class="settings-group">
+            <div class="settings-group" data-fold-exempt="a segmented control sits in the head">
               <div class="row align-center privacy-range-row">
                 <h3 class="flush">Destinations</h3>
                 <div class="seg" id="privacy-range" role="group" aria-label="Which record to show">
@@ -5112,23 +5322,23 @@
               <p id="privacy-empty" class="muted empty-line hidden">Nothing has left this computer.</p>
             </div>
 
-            <div class="settings-group">
-              <h3>Your model</h3>
+            <details class="settings-group settings-fold" data-fold-key="privacy-your-model" open>
+              <summary><h3 class="inline-h3">Your model</h3></summary>
               <p id="privacy-model"></p>
               <p class="muted library-file-meta" id="privacy-model-meta"></p>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <h3>Who can open this app</h3>
+            <details class="settings-group settings-fold" data-fold-key="privacy-who-can-open-this-app">
+              <summary><h3 class="inline-h3">Who can open this app</h3></summary>
               <p id="privacy-listening"></p>
               <div id="privacy-lan-addresses" class="lan-addresses hidden"></div>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <h3>What can reach out</h3>
+            <details class="settings-group settings-fold" data-fold-key="privacy-what-can-reach-out">
+              <summary><h3 class="inline-h3">What can reach out</h3></summary>
               <p class="muted">The only switches that let the app itself connect past this computer.</p>
               <ul id="privacy-switches" class="entry-list account-facts privacy-switches"></ul>
-            </div>
+            </details>
 
             <div class="row">
               <button type="button" id="privacy-refresh" class="ghost small">
@@ -5297,6 +5507,11 @@
           <!-- Help guide (learnability): a feature reference + re-run the tour -->
           <section class="settings-section hidden" id="settings-help">
           <template data-surface="settings-help">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="help-tabs" aria-label="Help sections">
+              <button type="button" data-target='[data-fold-key="help-welcome-and-tours"]'><i class="ph ph-path pop-tab-glyph ph-lead" aria-hidden="true"></i>Tours</button>
+              <button type="button" data-target='[data-fold-key="help-credits"]'><i class="ph ph-heart pop-tab-glyph ph-lead" aria-hidden="true"></i>Credits</button>
+            </nav>
             <!-- Redesigned (the owner, with a screenshot of this head: "areas
                  like this in the settings need a redesign"). The section's
                  own title already says Help, and under it sat a second head,
@@ -5307,8 +5522,8 @@
                  since both are "show me again", then the topics. The tour
                  buttons are still built by tour.js from TOUR_SECTIONS
                  (DESIGN.md, "A guided tour step"). -->
-            <div class="settings-group tour-replay">
-              <h3>Welcome and tours</h3>
+            <details class="settings-group tour-replay settings-fold" data-fold-key="help-welcome-and-tours" open>
+              <summary><h3 class="inline-h3">Welcome and tours</h3></summary>
               <p class="muted">See the welcome again, bring back the first steps, or take the guided tour of the whole app or one part of it.</p>
               <div class="row wrap tour-replay-row">
                 <button id="tour-start-btn" class="small" type="button">Start the tour</button>
@@ -5318,7 +5533,7 @@
               <!-- One row per part of the app, its name over what it covers
                    (INBOX 804: it was a wall of fourteen bordered buttons). -->
               <ul id="tour-replay-buttons" class="tour-replay-buttons" aria-label="Tour one part of the app"></ul>
-            </div>
+            </details>
             <!-- INBOX 520: Help is searchable; the field sits under the welcome and
                  tours group and above the topics it filters (INBOX 871). Every word of the query must
                  appear in a topic's title, keywords, text or place; the rest
@@ -5360,7 +5575,7 @@
                  from anywhere else. What is left is the way in, and three
                  questions to start with, which is what the page actually owed
                  the reader. -->
-            <div class="settings-group atlas-row">
+            <div class="settings-group atlas-row" data-fold-exempt="one row: a heading beside its action">
               <div class="row space-between">
                 <div class="row help-head">
                   <h4 class="flush setting-subhead"><i class="ph ph-compass ph-lead" aria-hidden="true"></i> Ask Atlas</h4>
@@ -5398,13 +5613,22 @@
 
           <section class="settings-section hidden" id="settings-about">
           <template data-surface="settings-about">
+            <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <nav class="tabs-line popup-kinds pane-tabs" id="about-tabs" aria-label="About sections">
+              <button type="button" data-target='[data-fold-key="about-running-copies"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Copies</button>
+              <button type="button" data-target='[data-fold-key="about-health"]'><i class="ph ph-heartbeat pop-tab-glyph ph-lead" aria-hidden="true"></i>Health</button>
+              <button type="button" data-target='[data-fold-key="about-maintenance"]'><i class="ph ph-wrench pop-tab-glyph ph-lead" aria-hidden="true"></i>Maintenance</button>
+              <button type="button" data-target='[data-fold-key="about-updates"]'><i class="ph ph-arrow-circle-up pop-tab-glyph ph-lead" aria-hidden="true"></i>Updates</button>
+              <button type="button" data-target='[data-fold-key="about-get-oriented"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Orient</button>
+              <button type="button" data-target='[data-fold-key="about-keyboard-shortcuts"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Keys</button>
+            </nav>
             <!-- Redesigned into the same boxed `.settings-group` shape every
                  other section here uses (Preferences, Appearance, Data): 
                  reported directly: About read as a flat, undifferentiated
                  wall of text next to those. Nothing below changed what it
                  does; each group is the same controls, just grouped by the
                  question it answers. -->
-            <div class="settings-group about-hero">
+            <div class="settings-group about-hero" data-fold-exempt="the About hero, no heading to fold under">
               <div id="about-emblem" class="emblem" aria-hidden="true"></div>
               <h3>Tessellate</h3>
               <p class="muted about-lead">
@@ -5472,8 +5696,8 @@
                  computer, each with Shut down. Filled by
                  `renderRunningCopies` (settings-health.js) when this pane
                  opens; hidden on a device that is not this computer. -->
-            <div class="settings-group hidden" id="running-copies-group">
-              <h3>Running copies</h3>
+            <details class="settings-group hidden settings-fold" id="running-copies-group" data-fold-key="about-running-copies" open>
+              <summary><h3 class="inline-h3">Running copies</h3></summary>
               <div class="row help-head">
                 <span class="muted" id="running-copies-note">Other copies of Tessellate running on this computer.</span>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -5495,10 +5719,10 @@
                 </p>
               </div>
               <div id="running-copies-list" aria-live="polite"></div>
-            </div>
+            </details>
 
-            <div class="settings-group" id="health-group">
-              <h3>Health</h3>
+            <details class="settings-group settings-fold" id="health-group" data-fold-key="about-health">
+              <summary><h3 class="inline-h3">Health</h3></summary>
               <p class="muted" id="health-checked">How the notebook is, each line with when it was true.</p>
               <div class="setting-row">
                 <div class="setting-label">
@@ -5590,7 +5814,7 @@
                 </div>
                 <span class="setting-control muted" id="health-last-error">, </span>
               </div>
-            </div>
+            </details>
 
             <!-- The launcher's actions from here (core/maintenance.py,
                  core/doctor.py, api/routes_maintenance.py). The owner,
@@ -5599,15 +5823,17 @@
                  tools and uninstall. Every route is this computer only: on
                  a phone the buttons are off and the status line says why.
                  Wired in settings-controls.js (`renderMaintenance`). -->
-            <div class="settings-group" id="maintenance-group">
-              <div class="row help-head">
-                <h3>Maintenance</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="maintenance-help" aria-controls="maintenance-help" aria-expanded="false"
                   title="About maintenance" aria-label="About maintenance">
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
-              </div>
+            <details class="settings-group settings-fold" id="maintenance-group" data-fold-key="about-maintenance">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Maintenance</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
               <p class="muted">The launcher's checks and repairs, run on this computer.</p>
               <div class="help-body hidden" id="maintenance-help" role="dialog" aria-label="About maintenance">
                 <p>
@@ -5642,10 +5868,11 @@
               </div>
               <p class="status" id="maintenance-status" role="status"></p>
               <div class="hidden" id="maintenance-doctor-rows" aria-label="Checks on this computer"></div>
+            </details>
             </div>
 
-            <div class="settings-group">
-              <h3>Updates</h3>
+            <details class="settings-group settings-fold" data-fold-key="about-updates">
+              <summary><h3 class="inline-h3">Updates</h3></summary>
               <!-- Off by default (core/config.py's update_check_enabled): 
                    "100% offline" in the hero box above has to stay true
                    until this is switched on by hand, the same reasoning
@@ -5837,10 +6064,10 @@
                 <summary class="about-whats-new">What's new</summary>
                 <div id="changelog-body" class="changelog-body"></div>
               </details>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <h3>Get oriented</h3>
+            <details class="settings-group settings-fold" data-fold-key="about-get-oriented">
+              <summary><h3 class="inline-h3">Get oriented</h3></summary>
               <div class="row settings-row-spaced-6">
                 <button id="about-take-tour" class="ghost small" type="button"><i class="ph ph-compass ph-lead" aria-hidden="true"></i> Take tour again</button>
                 <!-- The Help page's own topics are one click further in than
@@ -5849,10 +6076,10 @@
                      other instead of one being a whole nav click away. -->
                 <button type="button" class="ghost small" data-goto-section="help"><i class="ph ph-question ph-lead" aria-hidden="true"></i> Open help &amp; guide</button>
               </div>
-            </div>
+            </details>
 
-            <div class="settings-group">
-              <h3>Keyboard shortcuts</h3>
+            <details class="settings-group settings-fold" data-fold-key="about-keyboard-shortcuts">
+              <summary><h3 class="inline-h3">Keyboard shortcuts</h3></summary>
               <!-- This used to be a second, static list. Someone looking for
                    "how do I change a shortcut?" naturally opens Settings, so the
                    one place they look was the one place it couldn't be done. -->
@@ -5863,7 +6090,7 @@
               <div class="row">
                 <button id="about-shortcuts" class="ghost small" type="button"><i class="ph ph-keyboard ph-lead" aria-hidden="true"></i> Change keyboard shortcuts</button>
               </div>
-            </div>
+            </details>
           </template>
           </section>
 

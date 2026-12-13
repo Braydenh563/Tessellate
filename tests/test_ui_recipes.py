@@ -2560,19 +2560,108 @@ def test_a_folded_group_of_settings_is_the_shared_disclosure_recipe() -> None:
 GRIP_CLASSES = ("wb-rotate-handle-stem", "wb-sketch-rotate-handle")
 
 
-def test_a_fold_head_with_a_help_is_as_wide_as_its_words_and_the_help() -> None:
-    """A fold head's '?' is drawn over the summary's `.fold-help-slot`, right
-    after the words (DESIGN.md, "A help '?'"). On a full-width head whose words
-    end near the middle, the '?' covered the head's own centre: CI's touch.js at
-    390 in DejaVu Sans found "Status bar" (194,718) and "Web clipper" (194,707)
-    hit by their own '?'. Such a head is as wide as its words and the '?'."""
-    found = []
+def test_a_fold_head_with_a_help_is_full_width_with_its_help_at_the_end() -> None:
+    """The owner, 2026-12-13: "these arent 100% width like the others" (the heads
+    of Import a document, Import from another app and Web clipper measured 214,
+    253 and 164px against 724 for Import markdown at 1440). They had been made
+    `fit-content` because the '?' sat right after the words and, on a full-width
+    head, covered the head's centre (CI's touch.js at 390). The '?' is drawn over
+    the summary's `.fold-help-slot`, so the slot is pushed to the head's end and
+    no fold head is ever `fit-content`."""
+    slot_rules = []
     for path in CSS:
         for sel, body in _css_rules(path.read_text(encoding="utf-8")):
-            if ".fold-help-wrap > details > summary" in sel and ".fold-help-slot" in sel:
-                found.append((path.name, body))
-    assert found, "no rule sizes a fold head that carries a '?' (settings-controls-lazy.css)"
-    assert any(re.search(r"(?<![-\w])width:\s*fit-content", b) and "max-width: 100%" in b for _, b in found), found
+            if ".fold-help-wrap > details > summary" in sel and "width: fit-content" in body:
+                raise AssertionError(f"{path.name}: a fold head is as wide as its words again: {sel}")
+            if sel.strip().endswith(".fold-help-slot") and ".fold-help-wrap > details > summary" in sel:
+                slot_rules.append((path.name, body))
+    assert any("margin-inline-start: auto" in body for _, body in slot_rules), slot_rules
+    assert {name for name, _ in slot_rules} >= {"settings-controls-lazy.css", "appearance-panel-lazy.css"}
+
+
+#: The pane rule (DESIGN.md, "A group of settings folded away"): a pane with this many
+#: `.settings-group`s or more folds every one and has a jump row.
+FOLD_PANE_MIN_GROUPS = 3
+JUMP_ROW_MAX_TABS = 8
+FOLD_EXEMPT_MAX = 5
+
+
+def _settings_panes() -> dict[str, str]:
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    panes = {}
+    for m in re.finditer(r'<section class="settings-section[^"]*" id="(settings-[a-z]+)">(.*?)</section>', html, flags=re.S):
+        panes[m.group(1)] = m.group(2)
+    return panes
+
+
+def _top_level_groups(pane: str) -> list[str]:
+    """The opening tag of each `.settings-group` that is not inside another one."""
+    tags = []
+    depth_end = -1
+    for m in re.finditer(r"<(div|details)\b[^>]*\bclass=\"[^\"]*\bsettings-group\b[^\"]*\"[^>]*>", pane):
+        if m.start() < depth_end:
+            continue
+        tags.append(m.group(0))
+        depth_end = m.end()
+        # Groups are not nested in the markup today; a nested one would be counted as a group of its own.
+    return tags
+
+
+def test_a_settings_pane_with_three_groups_folds_every_one() -> None:
+    """The owner, 2026-12-13: "why are some sections collapsible and others
+    arent". One rule: a pane with three or more groups folds all of them, the
+    first open (`data-fold-key`); a group with no heading of its own to fold
+    under says why in `data-fold-exempt`, and there are few of those."""
+    panes = _settings_panes()
+    assert len(panes) >= 17
+    exempt = 0
+    keys: list[str] = []
+    for name, body in panes.items():
+        groups = _top_level_groups(body)
+        keys += re.findall(r'<details[^>]*data-fold-key="([^"]+)"', body)
+        if len(groups) < FOLD_PANE_MIN_GROUPS:
+            assert not any(g.startswith("<details") for g in groups) or name == "settings-extras", (
+                f"{name} folds {len(groups)} group(s): fewer than {FOLD_PANE_MIN_GROUPS} do not"
+            )
+            continue
+        for tag in groups:
+            if "data-fold-exempt=" in tag:
+                exempt += 1
+                continue
+            assert tag.startswith("<details") and "settings-fold" in tag and "data-fold-key=" in tag, (
+                f"{name}: a group of a {len(groups)}-group pane does not fold: {tag[:120]}"
+            )
+        assert re.search(r"<details[^>]*settings-fold[^>]*\sopen>", body), f"{name}: no group is open"
+    assert exempt <= FOLD_EXEMPT_MAX, f"{exempt} exempt groups: the rule is one, not a list"
+    assert len(keys) == len(set(keys)), "a fold key is used twice"
+
+
+def test_every_folding_settings_pane_has_a_jump_row() -> None:
+    """The owner, 2026-12-13: "why do some settings have quick nav bars at the
+    top and others dont?" Every pane the rule above folds has the one
+    `.pane-tabs` recipe: a tab per group, at most eight, each naming a fold
+    that exists; it sticks under the pane's dock and a jump stops below both."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    for name, body in _settings_panes().items():
+        groups = _top_level_groups(body)
+        navs = re.findall(r'<nav class="tabs-line popup-kinds pane-tabs[^"]*" id="([a-z-]+)"[^>]*>(.*?)</nav>', body, flags=re.S)
+        if len(groups) < FOLD_PANE_MIN_GROUPS:
+            assert not navs, f"{name} has a jump row but fewer than {FOLD_PANE_MIN_GROUPS} groups"
+            continue
+        assert len(navs) == 1, f"{name} has {len(navs)} jump rows"
+        folds = [g for g in groups if "data-fold-exempt=" not in g]
+        tabs = re.findall(r"<button[^>]*data-target=(['\"])(.*?)\1", navs[0][1])
+        assert min(len(folds), JUMP_ROW_MAX_TABS) == len(tabs) or (len(folds) > JUMP_ROW_MAX_TABS and len(tabs) == JUMP_ROW_MAX_TABS), (
+            f"{name}: {len(tabs)} tabs for {len(folds)} groups"
+        )
+        for _quote, target in tabs:
+            assert target in body.replace("'", '"') or target.replace('"', "'") in body, f"{name}: {target} is not in the pane"
+    css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
+    assert "position: sticky" in rule and "top: var(--pane-dock-h" in rule and "var(--modal-bg-opaque)" in rule
+    assert "scroll-margin-top: calc(var(--pane-stick-h" in css
+    panes_js = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
+    assert '"--pane-dock-h"' in panes_js and '"--pane-stick-h"' in panes_js
 
 
 def test_every_inverse_scaled_grip_sets_its_own_anchor():
@@ -6932,10 +7021,12 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
     navs = re.findall(r'<nav class="tabs-line popup-kinds pane-tabs(?: [a-z-]+)*" id="([a-z-]+)"[^>]*>(.*?)</nav>', html, flags=re.S)
     #: Tools and Appearance joined with L771 (the owner 2026-11-12: keep one
     #: pane each, add the jump row Skills has).
-    assert {name for name, _ in navs} == {"skills-tabs", "tasks-tabs", "tools-tabs", "appearance-tabs"}
+    #: Every pane of three groups or more has one now (the row at "A Settings pane's jump row", checked by
+    #: `test_every_folding_settings_pane_has_a_jump_row`); this test is about the tabs' own anatomy.
+    assert {"skills-tabs", "tasks-tabs", "tools-tabs", "appearance-tabs"} <= {name for name, _ in navs}
     for name, inner in navs:
         buttons = re.findall(r"<button[^>]*data-target=(['\"])(.*?)\1[^>]*>(.*?)</button>", inner, flags=re.S)
-        assert 3 <= len(buttons) <= 5, name
+        assert 2 <= len(buttons) <= JUMP_ROW_MAX_TABS, name
         for _quote, target, body in buttons:
             assert 'class="ph ph-' in body and "pop-tab-glyph" in body, f"{name}: a tab without a glyph"
             if target.startswith("#"):
@@ -8885,6 +8976,10 @@ def test_a_help_button_sits_right_after_its_words() -> None:
             if re.search(r"margin-(?:left|inline-start):\s*auto|margin:[^;]*\sauto\s*;", body):
                 for one in sel.split(","):
                     one = one.strip()
+                    #: A fold head's slot is the one exception (the owner, 2026-12-13: every fold head is
+                    #: full width, its '?' at the head's end), held by its own test above.
+                    if one.endswith(".fold-help-slot"):
+                        continue
                     if re.search(r"help", one.split()[-1]) and one not in HELP_PUSHED_RIGHT:
                         pushed.append(f"{path.name}: {one}")
     assert not pushed, f"a '?' sits after its words, never pushed right: {pushed}"
