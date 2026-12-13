@@ -57,7 +57,6 @@ from tessellate.ai.composer_digest_lines import (
     _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
     _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
     _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _week_written, _yes_no,
-    asks_for_a_topic,
 )
 from tessellate.ai.composer_digest_members import (
     _WHEN_DID,
@@ -66,8 +65,8 @@ from tessellate.ai.composer_digest_members import (
     _missing,
     _offer,
     _pool,
-    _scored_members,
     _subject,
+    a_list, only_one_line,
 )
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
 from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views
@@ -491,10 +490,10 @@ def _single_close(out: _Out, kind: str, rest: list[Fact], members, question: str
         out.closing.append(_vary("mixed").format(score=score.group(1)))
     #: One note chosen from a topic many notes carry is not "the only note"
     #: (second eye F10): the closing counts the notes that hold the topic.
-    if len(members) == 1 and kind in ("fact", "opinion") and asks_for_a_topic(question) and len(_scored_members(_subject(question), _VIEWS.get())) <= 1:
+    if len(members) == 1 and kind in ("fact", "opinion") and (only := only_one_line(question)):
         word = _reviewed_word(question, members) if kind == "opinion" else ""
         noun = f"{word} review" if word else "note"
-        out.lines.append(PHRASES["only_note"] if noun == "note" else PHRASES["only_kind"].format(noun=noun))
+        out.lines.append(only if noun == "note" else PHRASES["only_kind"].format(noun=noun))
 
 
 _TASKY = lazy_compile(r"\b(?:to-?do|tasks?|checklist|left|open|unfinished)\b", re.I)
@@ -1204,12 +1203,14 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
     many = kind in ("overview", "likes") and len(members) >= 2
     if many:
         _overview(out, asked, members, facts, today, kind)
+    elif kind in ("overview", "likes") and (listed := a_list(members[0], facts)):
+        out.lines.append(said := listed[0].body.rstrip(".") + ".")
+        out.rows.append(_row(said, listed[0]))
     elif kind in ("overview", "likes") and (told := _narrate(out, members[0], facts, today)):
         #: One note with an event: told as what happened, then the rest.
         _lines(out, [f for f in facts if f.sentence.key not in told], 2)
         #: Not after one note of several that hold the topic (L-chat-332: "your only note on it" after a list).
-        if asks_for_a_topic(asked) and len(_scored_members(_subject(asked), _VIEWS.get())) <= 1:
-            out.lines.append(PHRASES["only_note"])
+        out.lines.extend(filter(None, [only_one_line(asked)]))
     elif kind in ("overview", "likes"):
         _single(out, "fact", asked, members, facts, today)
     else:
