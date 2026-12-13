@@ -572,6 +572,7 @@
       more.className = "entry-more";
       const sayMore = () => (li.classList.contains("meeting-open") ? "Show the glance" : "Show the whole note");
       more.textContent = sayMore();
+      more.say = () => (more.textContent = sayMore());
       rowOn(more, "click", () => {
         const open = li.classList.toggle("meeting-open");
         if (open) expandedNotes.add(entry.id);
@@ -1111,28 +1112,15 @@
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
-    // "Why this result" is its own line under the note, not another chip in
-    // the meta lane. Measured: in the compact rows view that lane is a
-    // `fit-content(26rem)` track with `overflow-x: auto`, and a chip naming
-    // two signals pushed the date and the actions strip out of the visible
-    // box (57 to 84px past its right edge, `scratchpad/ui-sweeps/searchwhy.js`),
-    // which is the exact crowding `.entry-meta`'s own comment says that track
-    // was rebuilt to stop. A row of its own also says what it is: a reason for
-    // this note being in *this* list, which appears with a query and goes with
-    // it, rather than a permanent fact about the note like its category.
-    const why = whyThisResultChip(entry);
-    if (why) {
-      const line = document.createElement("div");
-      line.className = "entry-why";
-      line.appendChild(why);
-      li.appendChild(line);
-    }
-    //: The review queue's three answers (WORLD_CLASS_PLAN section 17, row 1),
-    //: a line of their own for the reason "why this result" is: they belong to
-    //: the `is:review` list and go with it, rather than sit on every card.
-    if (options.actions && !entry.is_board && entryNeedsReview(entry) && parseNoteQuery(noteSearch || "").flags.includes("review")) {
-      li.appendChild(noteReviewActions(entry));
-    }
+    searchLines(li, entry, options, meta);
+    //: **A row is handed back for the next query** (L-general-509): what a query draws in it is drawn again.
+    li.repaint = () => {
+      li.classList.toggle("row-enter", Boolean(rowEnterIds?.size && !rowEnterIds.has(String(entry.id))));
+      fillContent();
+      if (glance) li.classList.toggle("meeting-open", expandedNotes.has(entry.id) || searchHighlightTerms(entry.id).length > 0);
+      li.querySelector(":scope > .entry-more")?.say?.();
+      searchLines(li, entry, options, meta);
+    };
 
     // A note's own files, as attachment cards (INBOX 440 (2)). Before `meta`
     // (the category/date/pin/actions footer), not after, reported directly: a
@@ -1487,6 +1475,16 @@
       notesSpanMemo = { list: allEntries, many: allEntries.some((e) => e.workspace_id && e.workspace_id !== first) };
     }
     return notesSpanMemo.many;
+  }
+
+  //: "Why this result" is a line of its own under the meta lane, not a chip in it: a chip naming two signals pushed the
+  //: date and actions 57 to 84px out of the rows view's lane (`scratchpad/ui-sweeps/searchwhy.js`). With it the review
+  //: queue's answers (WORLD_CLASS_PLAN section 17), which go with `is:review`. Drawn again for a reused row (`li.repaint`).
+  function searchLines(li, entry, options, meta) {
+    for (const old of li.querySelectorAll(":scope > .entry-why, :scope > .entry-review")) old.remove();
+    const lines = [whyThisResultChip(entry)].filter(Boolean).map((why) => Object.assign(document.createElement("div"), { className: "entry-why" }).appendChild(why).parentNode);
+    if (options.actions && !entry.is_board && entryNeedsReview(entry) && parseNoteQuery(noteSearch || "").flags.includes("review")) lines.push(noteReviewActions(entry));
+    meta.after(...lines);
   }
 
   // The words worth highlighting in a result, operators aren't text to find.
