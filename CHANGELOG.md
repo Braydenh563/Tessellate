@@ -150,6 +150,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: on a big slow map a name fade now lands in two frames instead of dragging over about fourteen full redraws; 8 s after the open settles at 4x CPU on 2,000 notes, fade frames 14-16 -> 8-10 and long-task time 5.1-5.7 -> 4.0-4.5 s (L-graph-82, partly).
 - Graph: the hover warm's eight rest-layer bands share one seating of the names instead of seating them in every band; at 4x CPU on 2,000 notes a band's seating is 1 ms instead of 19 to 25 ms (median) and a band's frame 12 to 17 ms instead of 33 to 43 (L-graph-83).
 - Settings: the "On this page" button has room either side of its words under the hover tint (6.4px each side at 1440; the head stays one line, 36px).
 - Graph: the hidden first frame, drawn only to fit the map to its names, no longer paints, so opening a 2,000 note map spends about half as long before it shows (L-graph-81).

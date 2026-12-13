@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9734, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14053, test files 4174, tests 29126, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9734, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14053, test files 4175, tests 29129, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9734)
 
@@ -6209,42 +6209,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcAimNodes` | frontend/js/graph-canvas-motion.js:522 |
+| `gcAimNodes` | frontend/js/graph-canvas-motion.js:526 |
 | `gcAutoFitTurnedOn` | frontend/js/graph-canvas-motion.js:191 |
 | `gcBalanceFit` | frontend/js/graph-canvas-motion.js:25 |
 | `gcBornAlpha` | frontend/js/graph-canvas-motion.js:254 |
-| `gcCameraStill` | frontend/js/graph-canvas-motion.js:641 |
-| `gcCoolGap` | frontend/js/graph-canvas-motion.js:561 |
-| `gcCooling` | frontend/js/graph-canvas-motion.js:542 |
+| `gcCameraStill` | frontend/js/graph-canvas-motion.js:645 |
+| `gcCoolGap` | frontend/js/graph-canvas-motion.js:565 |
+| `gcCooling` | frontend/js/graph-canvas-motion.js:546 |
 | `gcDotR` | frontend/js/graph-canvas-motion.js:380 |
 | `gcDotScale` | frontend/js/graph-canvas-motion.js:374 |
-| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:583 |
+| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:587 |
 | `gcDrawLeaving` | frontend/js/graph-canvas-motion.js:320 |
 | `gcDrawLeavingLines` | frontend/js/graph-canvas-motion.js:310 |
-| `gcDrawTick` | frontend/js/graph-canvas-motion.js:552 |
+| `gcDrawTick` | frontend/js/graph-canvas-motion.js:556 |
 | `gcEaseOut` | frontend/js/graph-canvas-motion.js:345 |
 | `gcFadeStep` | frontend/js/graph-canvas-motion.js:446 |
 | `gcFadeToward` | frontend/js/graph-canvas-motion.js:433 |
 | `gcFitInsets` | frontend/js/graph-canvas-motion.js:145 |
-| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:610 |
-| `gcGlideStep` | frontend/js/graph-canvas-motion.js:591 |
+| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:614 |
+| `gcGlideStep` | frontend/js/graph-canvas-motion.js:595 |
 | `gcHoverChanged` | frontend/js/graph-canvas-motion.js:353 |
 | `gcHoverGrow` | frontend/js/graph-canvas-motion.js:384 |
 | `gcHoverStep` | frontend/js/graph-canvas-motion.js:392 |
 | `gcLitAlpha` | frontend/js/graph-canvas-motion.js:439 |
 | `gcMarkLeaving` | frontend/js/graph-canvas-motion.js:274 |
-| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:483 |
+| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:487 |
 | `gcOverlayBoxes` | frontend/js/graph-canvas-motion.js:117 |
 | `gcRefitForPanels` | frontend/js/graph-canvas-motion.js:183 |
-| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:663 |
-| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:693 |
+| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:667 |
+| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:697 |
 | `gcSmooth` | frontend/js/graph-canvas-motion.js:428 |
-| `gcTabHidden` | frontend/js/graph-canvas-motion.js:632 |
-| `gcTickDraw` | frontend/js/graph-canvas-motion.js:566 |
-| `gcTickSettles` | frontend/js/graph-canvas-motion.js:549 |
-| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:487 |
+| `gcTabHidden` | frontend/js/graph-canvas-motion.js:636 |
+| `gcTickDraw` | frontend/js/graph-canvas-motion.js:570 |
+| `gcTickSettles` | frontend/js/graph-canvas-motion.js:553 |
+| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:491 |
 | `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:206 |
-| `gcUnframed` | frontend/js/graph-canvas-motion.js:659 |
+| `gcUnframed` | frontend/js/graph-canvas-motion.js:663 |
 
 ### frontend/js/graph-canvas-overlays.js (22)
 
@@ -35935,7 +35935,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29126)
+## Tests (29129)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37788,6 +37788,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_edge_contrast_38.py | 3 |
 | tests/test_graph_empty_filtered.py | 4 |
 | tests/test_graph_encoded_off_loop.py | 2 |
+| tests/test_graph_fade_land_lgraph82.py | 3 |
 | tests/test_graph_feel_100.py | 14 |
 | tests/test_graph_feel_775.py | 14 |
 | tests/test_graph_first_frame.py | 6 |
