@@ -188,16 +188,20 @@ def _number(v: float) -> str:
     return f"{int(v):,}" if float(v).is_integer() else f"{v:,.2f}".rstrip("0").rstrip(".")
 
 
+def _said_time(value: datetime, today: date) -> str:
+    """A time column (a reminder's due) says its day and clock: "today at 4pm", "Friday 18 December at 9am"."""
+    gap = (value.date() - today).days
+    day = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(gap) or realise.say_day(value.date(), today)
+    return f"{day} at {clock_words.clock_time(value)}"
+
+
 def _cell(row: dict, key: str, src: Source, today: date) -> str:
     value = row.get(key)
     kind = src.columns[key].type if key in src.columns else "list" if isinstance(value, list) else "text"
     if key == src.link and row.get("_link"):
         return str(row["_link"])
     if kind == "time" and isinstance(value, datetime):
-        #: A time column (a reminder's due) says its day and clock: "today at 4pm", "Friday 18 December at 9am".
-        gap = (value.date() - today).days
-        day = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(gap) or realise.say_day(value.date(), today)
-        return f"{day} at {clock_words.clock_time(value)}"
+        return _said_time(value, today)
     if kind == "date":
         d = _day(value)
         return realise.say_day(d, today, weekday=False) if d else ""
