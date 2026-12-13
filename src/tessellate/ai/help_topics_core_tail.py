@@ -1965,4 +1965,16 @@ TAIL_TOPICS.extend(
         },
     ]
 )
+#: L-chat-629: runs asked about like a database (its title is in help_topics_more.TOPIC_META).
+TAIL_TOPICS.append({
+    "id": "ask-runs",
+    "keywords": ("my runs", "list my runs", "runs as a table", "fastest run", "fastest 5k", "number of runs", "runs by month", "where did i run", "longest run"),
+    "body": (
+        "Ask Chat about your runs in any wording and it answers from every run your notes hold, with or without a model: "
+        "a list or a table with the columns you name (date, distance, time, pace, place), oldest or newest first, in a period, "
+        "the number of runs, runs by month, where you ran, the first, last, longest, fastest or slowest, sorted, filtered or added up. "
+        "Fastest compares pace, or time at one distance (fastest 5k). A run is a line with a distance that you ran, jogged or raced; drives, walks and plans are not runs."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
 TAIL_TOPICS.extend(TAIL_LATE_TOPICS)

@@ -11,7 +11,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
+from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools import tool_records
@@ -158,9 +158,13 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
         return pool
 
     fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
-                                                  links=lambda: _links(session), meaning=_near(session))
+                                                  links=lambda: _links(session), meaning=_near(session),
+                                                  runs=lambda: run_query.rows(notes()))
     try:
-        res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch)
+        sources = composer_extra.composer_sources.SOURCES
+        if run_query.owns(question, composer_extra.composer_records.parse(question, now.date(), sources), now):
+            return None  # the run's own words answer it, model or none (`chat_service_retrieve._runs`, L-chat-629)
+        res = engine.answer(question, now.date(), sources, fetch)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the records reader failed")
         return None
