@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_frame, when as when_words
+from tessellate.ai import when as when_words
 
 
 #: "Summarise my week", "recap last week", "sum up the month": a request for a
@@ -60,12 +60,3 @@ def length_wish(text: str) -> tuple[str, str, str]:
     after = next((w for w in _WISH_AFTER if core.lower().endswith(w)), "")
     return text[: len(before)], core[: len(core) - len(after)], core[len(core) - len(after):] if after else ""
 
-
-def note_name(content: str) -> str:
-    """A note's name as the feed says it: its title, or its first words in quotes. A one-line note with no
-    title of its own is named as the note peek names it, by its first sentence, never six words that run its
-    body into the name (“Uni is done!! :D Just finished…”)."""
-    name = composer_frame.name_of({"content": content or ""})
-    if name.startswith("“") and len([ln for ln in (content or "").splitlines() if ln.strip()]) == 1:
-        return composer_frame.note_title(content) or name
-    return name

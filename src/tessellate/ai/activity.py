@@ -26,7 +26,6 @@ from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
-from tessellate.ai import activity_recap
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
 #: The person is asking about their own doings.
@@ -221,7 +220,8 @@ def _entry_kind(entry) -> str:  # noqa: ANN001
 
 def _note_name(content: str) -> str:
     """A note's name as every surface says it (R9-15): its title, or its first words in quotes."""
-    return activity_recap.note_name(content)
+    from tessellate.ai import composer_frame
+    return composer_frame.feed_name(content)
 
 
 def _link(kind: str, ident: int, title: str) -> str:

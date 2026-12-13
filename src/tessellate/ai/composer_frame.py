@@ -789,3 +789,12 @@ def reasons(question: str, notes: list[dict], mode: str = "") -> dict[str, str]:
         rel = "" if base.startswith(("Linked", "Two links")) else _relation(note, notes[:n], by_id, common)
         out[str(note["id"])] = f"{base}, and {rel}" if rel else base
     return out
+
+
+def feed_name(content: str) -> str:
+    """A note's name in the activity feed: its title, or its first words in quotes; a one-line untitled note by
+    its first sentence, as the peek names it (lane FT), never six words running its body into the name."""
+    name = name_of({"content": content or ""})
+    if name.startswith("“") and len([ln for ln in (content or "").splitlines() if ln.strip()]) == 1:
+        return note_title(content) or name
+    return name
