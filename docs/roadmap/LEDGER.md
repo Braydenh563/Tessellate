@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 0 | 0 | 0 | 2 | 0 |
-| all | 0 | 4 | 0 | 0 | 4 | 4 |
+| general | 0 | 1 | 0 | 0 | 2 | 1 |
+| all | 0 | 5 | 0 | 0 | 4 | 5 |
 
 ## graph
 - [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
@@ -42,6 +42,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
+- [ ] **L-general-534** `general` open, S: foldhelp.js is stale: it calls settings-sections.js locals as globals, so it throws before its forced-scale check; read the key by name and place through a hook the module exposes. From audit-lane-ci1, 2026-12-13. Evidence: scratchpad/ui-sweeps/foldhelp.js:96 and :115, ReferenceError on SETTINGS_FOLDS_KEY then placeFoldHelp (both local to settings-sections.js now); its first half measures 0px off at 1440 in Inter and DejaVu
 
 ## Owner calls
 
