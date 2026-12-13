@@ -160,7 +160,6 @@ let mapBoardIndexCache = null;
 //: seconds moved here, onto the thing it was really protecting, which is the
 //: index rather than the response.
 let mapBoardIndexAt = 0;
-const MAP_BOARD_INDEX_MS = 8000;
 //: The walk in flight, if there is one. The eight seconds above only help a
 //: caller that arrives after an earlier one has *finished*, and at boot they
 //: do not arrive like that: the note list and the agent panel both ask within
@@ -178,7 +177,7 @@ let mapBoardIndexWalk = null;
 //: returns early while it is set). A walk already in flight is still joined
 //: rather than doubled.
 function loadMapBoardIndex(force = false) {
-  if (!force && mapBoardIndexCache && Date.now() - mapBoardIndexAt < MAP_BOARD_INDEX_MS) {
+  if (!force && mapBoardIndexCache && Date.now() - mapBoardIndexAt < 8000) {
     return Promise.resolve(mapBoardIndexCache);
   }
   if (mapBoardIndexWalk) return mapBoardIndexWalk;
@@ -519,7 +518,6 @@ function askAtlasAboutThing(kind, name) {
 
 //: UX-10: only the Notes list's stop card lends its controls to Tab (27
 //: notes were 281 stops); tests/test_entry_list_keys_in_fields.py.
-const ENTRY_CARD_CONTROLS = 'button, a[href], summary, input[type="checkbox"], [tabindex="0"]';
 function entryCardControls(li, on) {
   for (const write of entryCardControlWrites(li, on)) write();
 }
@@ -529,7 +527,7 @@ function entryCardControls(li, on) {
 function entryCardControlWrites(li, on) {
   if (li.querySelector("textarea, .cm-editor")) on = true;
   const writes = [];
-  for (const el of li.querySelectorAll(ENTRY_CARD_CONTROLS)) {
+  for (const el of li.querySelectorAll('button, a[href], summary, input[type="checkbox"], [tabindex="0"]')) {
     if (on && el.dataset.rovingOff !== undefined) {
       const was = el.dataset.rovingOff;
       writes.push(() => {
@@ -573,3 +571,24 @@ function makeUnlinkAccessible(span) {
   });
 }
 
+//: **What a collapsed Notes row shows in place of a table, a code block and a picture** (the owner,
+//: 2026-12-13: "I cant even see the images in this collapsed view", and a live table ran a row tall).
+//: Called by `renderNoteText` for a card's own text. A block gets a one-line brief ("Table, 3 columns")
+//: before it and the first picture a small copy leading the text; both are drawn only by the row
+//: (`.entry-md-brief`, `.entry-row-thumb`, 01-forms-settings.css), so a card is unchanged.
+function noteRowGlance(content) {
+  if (!content.classList.contains("entry-content")) return;
+  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
+    const table = block.querySelector("table");
+    const brief = document.createElement("span");
+    brief.className = "entry-md-brief";
+    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
+    glyph.setAttribute("aria-hidden", "true");
+    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
+    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
+    block.before(brief);
+  }
+  const first = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
+  if (!first) return;
+  content.prepend(Object.assign(document.createElement("img"), { src: first.currentSrc || first.src, alt: "", loading: "lazy", className: "entry-row-thumb" }));
+}

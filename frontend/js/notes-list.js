@@ -1618,7 +1618,7 @@ function renderNoteText(element, text, terms, prose = (s) => s) {
     buffer.push(line);
     i++;
   }
-  flush();
+  flush(); noteRowGlance(element);
 }
 
 // The inline half: [[wiki links]], emphasis, and search-term highlighting.

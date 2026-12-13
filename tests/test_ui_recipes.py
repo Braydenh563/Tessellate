@@ -8941,3 +8941,21 @@ def test_a_cited_item_is_the_item_card_recipe() -> None:
     assert "!important" not in css
     assert "minmax(min(100%, 15rem), 1fr)" in css and ".reply-items.is-single" in css
     assert not re.search(r"\d+px", css.replace("1px solid", "")), "spacing and radius are tokens"
+
+
+def test_connection_tallies_are_quiet_outline_chips_with_singular_words_and_collapsed_rows_stay_one_line() -> None:
+    """Owner, 2026-12-13: the Connections badges were heavy blue boxes ("1 documents"), and a
+    collapsed Notes row drew a whole table and no picture. The tally is `.chip-quiet` (outline,
+    no fill), words with a singular are pairs, and a collapsed row swaps a block for its brief."""
+    js = (ROOT / "frontend" / "js" / "connections.js").read_text(encoding="utf-8")
+    css = "".join(p.read_text(encoding="utf-8") for p in CSS) + (ROOT / "frontend" / "css" / "connections-lazy.css").read_text(encoding="utf-8")
+    assert 'chip.className = "chip chip-quiet"' in js
+    assert '["document", "documents"]' in js and '"documents"]' not in js.replace('["document", "documents"]', "")
+    assert 'class="chip chip-quiet" id="notes-rail-count"' in index_html_text()
+    quiet = css[css.index(".chip.chip-quiet {") :].split("}", 1)[0]
+    assert "background: transparent" in quiet and "border-radius: var(--radius-sm)" in quiet
+    assert "min-height: var(--control-h-hit)" in quiet and "!important" not in quiet
+    assert "#entry-list.is-rows li:not(.row-expanded) .entry-more" in css, "the id rule that shows Show more must lose in a row"
+    assert ".entry-list.is-rows li:not(.row-expanded) .entry-md-block" in css
+    assert "inline-size: var(--control-h-dense)" in css and "object-fit: cover" in css
+    assert "function noteRowGlance" in (ROOT / "frontend" / "js" / "note-cards.js").read_text(encoding="utf-8")

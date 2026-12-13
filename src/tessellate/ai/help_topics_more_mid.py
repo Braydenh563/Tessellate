@@ -521,7 +521,7 @@ MID_TOPICS.extend(
                 "Notes has three views, Rows, Cards (one column of whole notes, the default) and Gallery: as many columns as fit "
                 "a card 17rem wide (one on a phone), newest at the top left, a reply thread in its parent's column, arrow keys across and down. "
                 "A table or a code block is drawn the way a document draws it, with its Copy button, and a code block "
-                "that names its language is coloured; a search does not mark words inside one. A picture from the web is not loaded, "
+                "that names its language is coloured; a search does not mark words inside one; in Rows each is one short line (Table, 3 columns) and a note's first picture is a small square before its words. A picture from the web is not loaded, "
                 "because this notebook works offline: the card says so and links to it, to open in a new tab. "
                 "A [[link]] to a note that does not exist has a Create chip beside it, which offers to make the note "
                 "or a document of that name. Esc leaves link mode (Link to another) and takes its notice down. "
