@@ -39,7 +39,7 @@ CARD_CHECKS = 4
 FIGURE_LINES = 3
 CELL_CHARS = 40
 
-_OWN = r"/(?:media|files)/[^)\s]{1,500}"
+_OWN = r"/(?:media|files)/[^)\s\"'<>\\]{1,500}"
 _IMAGE = re.compile(rf"!\[([^\]\n]{{0,200}})\]\(({_OWN})\)")
 _FILE = re.compile(rf"(?<!!)\[([^\]\n]{{1,200}})\]\(({_OWN})\)")
 _FENCE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")

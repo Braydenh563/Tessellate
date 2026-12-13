@@ -1,0 +1,141 @@
+/* reply-items-lazy.css: the cited-item cards under an answer (reply-items.js),
+   lazy with the replyKit bundle. A card is the reply panel's own surface, one
+   step in: border, radius and spacing are the tokens the panel uses. Several
+   cards make a grid that drops to one column at phone width; one card sits
+   inline at its own width. */
+
+.reply-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.reply-items.is-single {
+  grid-template-columns: minmax(0, 24rem);
+}
+
+.reply-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.reply-item-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  margin-top: auto;
+  font-size: var(--text-sm);
+}
+
+.reply-item-kind {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.reply-item-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.reply-item-more {
+  font-size: var(--text-xs);
+}
+
+.reply-item-open {
+  margin-inline-start: auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The table's first rows: its own scroll box, so a wide table never widens the answer. */
+.reply-item-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.reply-item-table {
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  min-width: 100%;
+}
+
+.reply-item-table th,
+.reply-item-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  white-space: nowrap;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reply-item-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+}
+
+.reply-item-blank,
+.reply-item-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+  font-size: var(--text-sm);
+}
+
+.reply-item-file-icon {
+  font-size: var(--text-lg);
+}
+
+.reply-item-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reply-item-figure {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.reply-item-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.reply-item-checks .is-done {
+  color: var(--muted);
+  text-decoration: line-through;
+}

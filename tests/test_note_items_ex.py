@@ -222,3 +222,63 @@ def test_cited_notes_give_cards_for_the_kind_asked_or_quoted(notebook):
     quoted = ci.cited(session, [ids["budget"]], "what did I spend in March", "In March rent was 1250 and food was 365.")
     assert [c["anchor"] for c in quoted["items"]] == ["table-1"]
     assert ci.cited(session, [ids["plain"]], "what's in my groceries", "Milk and bread.") is None
+
+
+# The chat stream, model off and on (decision 75) -------------------------------
+
+def _stream(question: str) -> list[dict]:
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from tessellate.api.app import create_app
+
+    with TestClient(create_app()).stream("POST", "/chat/stream", json={"question": question, "history": [], "use_tools": False}) as response:
+        return [json.loads(line) for line in response.iter_lines() if line.strip()]
+
+
+def _panels(events: list[dict]) -> list[dict]:
+    return [e for e in events if e.get("type") == "panel" and e.get("panel") == "items"]
+
+
+def test_the_composer_answers_with_the_same_cards_in_the_chat_stream(notebook):
+    _, ids = notebook
+    events = _stream("show me my tables")
+    said = "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
+    assert "two tables" in _plain(said)
+    [cards] = _panels(events)
+    assert [(c["note_id"], c["anchor"]) for c in cards["items"]] == [(ids["budget"], "table-1"), (ids["budget"], "table-2")]
+
+
+def test_a_model_up_gets_the_same_cards_under_its_words(notebook):
+    from tessellate.core import deps
+    from tests.fakes import FakeOllama
+
+    _, ids = notebook
+    model = FakeOllama(running=True)
+    model.librarian_reply = "You have two tables, both in Budget 2026."
+    deps.override_ai(ollama=model)
+    events = _stream("show me my tables")
+    [cards] = _panels(events)
+    assert [(c["note_id"], c["anchor"]) for c in cards["items"]] == [(ids["budget"], "table-1"), (ids["budget"], "table-2")]
+
+
+def test_a_cited_note_s_table_gets_its_card_when_the_answer_quotes_it(notebook):
+    from tessellate.api import chat_extra
+
+    session, ids = notebook
+    grounding = [{"note_id": ids["budget"]}, {"note_id": ids["plain"]}]
+    [cards] = chat_extra.item_cards(session, grounding, "what did I budget for rent", "In January rent was 1200 and food 340.", set())
+    assert {c["note_id"] for c in cards["items"]} == {ids["budget"]}
+    assert chat_extra.item_cards(session, grounding, "what did I budget", "Rent is 1200.", {"panel"}) == []
+
+
+def test_a_saved_turn_keeps_its_cards_rebuilt_and_never_a_remote_address():
+    from tessellate.api.conversation_drawn import panels_field
+
+    card = ci.card(ci.extract(BUDGET)[0], 4, "Budget 2026")
+    picture = {"kind": "image", "note_id": 4, "label": "Image 1", "src": "https://example.com/cat.png", "evil": "<script>"}
+    [kept] = panels_field([{"type": "panel", "panel": "items", "items": [card, picture, {"kind": "video", "note_id": 4}]}])["panels"]
+    assert [c["kind"] for c in kept["items"]] == ["table", "image"]
+    assert kept["items"][0]["rows"] == card["rows"] and kept["items"][0]["row_count"] == 4
+    assert kept["items"][1]["src"] == "" and "evil" not in kept["items"][1]
