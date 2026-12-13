@@ -142,7 +142,7 @@ dialog[data-panel-moved]::backdrop {
    needs: its two fixed zones are 801px wide) read them, eased with the motion token (instant with interface animations
    off, `--ui-base` is 0s there) and not at all under reduced motion. */
 @media (min-width: 600px) and (pointer: fine) {
-  #app-main > * {
+  #app-main > :where(.tab-page) {
     margin-inline: var(--dock-push-left, 0px) var(--dock-push-right, 0px);
     /* A page's edge really is a box changing size with its content in it:
        a transform would slide the page under the docked panel instead of
@@ -150,7 +150,7 @@ dialog[data-panel-moved]::backdrop {
     transition: margin-inline var(--ui-base) var(--ease-out);
   }
 }
-:where(:root[data-motion="reduced"]) #app-main > * {
+:where(:root[data-motion="reduced"]) #app-main > :where(.tab-page) {
   transition: none;
 }
 
