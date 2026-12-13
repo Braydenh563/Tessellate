@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.ai import composer_subject
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 from tessellate.entry import manager
 from tests.test_chat_degrades import FAILURES, _Failing, _final
@@ -37,7 +38,8 @@ def test_every_failure_leaves_the_composed_answer(ai_client, fake_ollama, sessio
         monkeypatch.setattr(deps, "get_ollama", lambda stream=stream: _Failing(fake_ollama, stream))
         out = _ask(ai_client, row["question"], notes_only=True, use_tools=False, answer_from="ai")
         final = _final(out)
-        assert row["composed"] in final, (failure, final)
+        #: L-chat-482 says a subjectless note line back with its "you" ("Ran 5 km" is "You ran 5 km"); either is the composed answer.
+        assert any(said in final for said in (row["composed"], composer_subject.give_subject(row["composed"]))), (failure, final)
         assert (MODEL_UNBACKED_NOTE if failure == "unsupported" else MODEL_STOPPED_NOTE) in final, (failure, final)
         assert "Lisbon" not in final and "2019" not in final, (failure, final)
         assert final.strip() not in (MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE), (failure, final)

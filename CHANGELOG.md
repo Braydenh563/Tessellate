@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: "my next two reminders" lists the soonest still to come; "how much do I spend on rent" and "rent a month" read the rate a note states; "where does book club meet" with a failed model keeps the composed answer under the stopped line; "what are my runs" is the overview again; a run said as "5k" is measured by the recogniser.
 - Chat: "my running notes", "notes tagged running" and "the newest on running" are notes asks again, not the runs table; the long-input route test keeps to its temp data dir.
 - Chat: a period recap's lead leaves out ideas, labels ("Pros:") and weighing ("Thinking about whether ..."), and the week review's standouts quote the note's own words, never the reworded "You ran ...".
 - Chat: a message of several asks ("what are my notebook statistics and can you show me the last 12 notes I wrote", "show my reminders and list my goals") is answered ask by ask, in order, each as if asked alone under the person's words for it, with one merged sources, grounding and why; "salt and pepper", "pros and cons" and "Raj and Dana" stay one ask; up to five parts (L-chat-632; before, 4 of 6 two-part messages on the 1212 notebook answered one part).

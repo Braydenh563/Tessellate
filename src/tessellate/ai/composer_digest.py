@@ -1049,7 +1049,9 @@ def exact(question: str, notes: list[dict], *, today: date | None = None) -> dic
     no closing, offer or chips."""
     today = today or composer.user_today()
     asked = composer_ask.what_is(clean(question))
-    if _kind_if_mine(asked) is None or composer._lead_act_verb(question):  # noqa: SLF001
+    #: A quoted span is the note's words, not a figure: with a model up it reads the notes, and a model that
+    #: fails leaves the composed answer under the stopped line (handoff_1010, L-chat-483's span).
+    if _kind_if_mine(asked) is None or composer._lead_act_verb(question) or composer_span.quotes(question):  # noqa: SLF001
         return None
     views, _ = _scope(question, asked, notes, today, "natural", 0, None)
     out = _Out()

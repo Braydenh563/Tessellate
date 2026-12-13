@@ -49,6 +49,13 @@ def answer(out, question: str, views: list) -> bool:  # noqa: ANN001
     return False
 
 
+def quotes(question: str) -> bool:
+    """Whether `question` asks a slot answered by quoting the note ("where does book club meet", "is Jonas
+    moving"), not one a figure settles: not `composer_digest.exact`'s, so a model reads the notes for it."""
+    q = " ".join(re.sub(r"[?!.]+$", "", (question or "").strip().lower()).split())
+    return bool(_WHERE.match(q) or _IS_DOING.match(q))
+
+
 def now_and_then(question: str) -> bool:
     """Whether `question` sets an amount now against a month's ("compare rent now and rent in January")."""
     return bool(_NOW_THEN.match(" ".join(re.sub(r"[?!.]+$", "", (question or "").strip().lower()).split())))
