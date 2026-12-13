@@ -513,8 +513,9 @@ select optgroup {
      the card's content box by only a few pixels, so the extra 1rem left the
      "New" button stranded a full toggle's width short of it, reading as a
      control floating in the middle of the header rather than one grouped with
-     the toggle. Toggle plus one small gap is the whole reserve. */
-  --sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-2));
+     the toggle. Toggle plus one small gap is the whole reserve (space-3:
+     space-2 left New chat 3.2px off it). */
+  --sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));
   /* **Fluid, not stepped.** Reported directly: "the margins around edges of
      the ui on the pages and the floating panels currently lose a lot of
      space… the ui needs to seemlessly adapt and perfect itself on any
@@ -2997,9 +2998,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
        arriving from a different direction. */
     grid-template-rows: minmax(0, 1fr);
   }
-  .layout>* {
-    min-width: 0;
-  }
+  /* `.layout>*`'s `min-width: 0` is the rule above this block's, at every width. */
 }
 /* --- the glass card -------------------------------------------------------- */
 /* Frosted cards over the animated background only: see the note inside

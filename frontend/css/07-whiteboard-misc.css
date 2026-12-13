@@ -6878,7 +6878,7 @@ body.library-media-selecting
   right: 0.5rem;
   margin: 0;
   padding: var(--space-1);
-  gap: 0;
+  gap: var(--space-1);
 }
 .wb-topbar {
   margin: 0;
@@ -9618,6 +9618,15 @@ summary > .ph-lead,
     margin-left: 0;
     background: none;
     opacity: 1;
+  }
+  /* The time keeps the ⋯'s room and the ⋯ steps back into it, so the two wrap
+     together: on its own the ⋯ wrapped alone under a full line (spacing.js,
+     a fresh notebook's suggested tag at 390). */
+  #entry-list > li .entry-meta > .entry-date {
+    margin-inline-end: var(--target-min);
+  }
+  #entry-list > li .entry-meta-end > .entry-actions {
+    margin-left: calc(-1 * var(--target-min));
   }
 }
 

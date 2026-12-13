@@ -64,6 +64,15 @@ distribution that was already in the file, which is why adopting it moved 311
 values by no more than 0.1rem each. It is deliberately denser at the small end,
 because that is where interface spacing actually lives.
 
+**The floor between neighbours is `--space-1`** (lane W, the owner
+2026-12-13: "a lot of ui gap and spacing issues"). Two controls side by side
+keep at least that between them; only a joined group (a segmented well, a split
+button, a tab bar) meets edge to edge. A hanging ghost button's negative inline
+margin is for the first control on a row only: one after a sibling would eat
+the row's gap. A hover or active fill keeps inline padding round its words, and
+an icon-only button never sits alone on a wrapped line. `scratchpad/ui-sweeps/spacing.js`
+measures all four at 1440, 1920 and 390 with touch, and fails above zero.
+
 ### Type: `--text-xs` … `--text-display`
 
 ```
