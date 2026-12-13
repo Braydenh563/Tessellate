@@ -713,8 +713,9 @@
     if (!s.paintMode) {
       //: Nothing but the hover is left moving: the next frame can be composed,
       //: from the hover this one showed.
-      s.sceneStale = busy;
-      if (!busy) GC.gcSceneWarm(s);
+      //: A hidden frame (`unseen`, L-graph-81) is no base for a composed one: its camera is the fit's guess.
+      s.sceneStale = busy || f.unseen;
+      if (!s.sceneStale) GC.gcSceneWarm(s);
       s.dimA = hl.hovering || hl.searching ? 1 : 0;
       s.overCentres = new Map(hl.hovering ? [[s.hoveredId, 1]] : []);
     }
