@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9782, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14445, test files 4222, tests 29448, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9782, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14453, test files 4222, tests 29459, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9782)
 
@@ -17308,7 +17308,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14445)
+## Backend modules (14453)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17324,17 +17324,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_attach_desk_companion` | src/tessellate/__main__.py:1263 |
+| `_attach_desk_companion` | src/tessellate/__main__.py:1267 |
 | `_boot_and_swap` | src/tessellate/__main__.py:655 |
 | `_bring_forward` | src/tessellate/__main__.py:833 |
-| `_capture` | src/tessellate/__main__.py:1716 |
+| `_capture` | src/tessellate/__main__.py:1720 |
 | `_claim_notebook` | src/tessellate/__main__.py:633 |
-| `_close_to_tray` | src/tessellate/__main__.py:1233 |
-| `_desktop_close_to_tray` | src/tessellate/__main__.py:1065 |
-| `_desktop_console` | src/tessellate/__main__.py:960 |
+| `_close_to_tray` | src/tessellate/__main__.py:1237 |
+| `_desktop_close_to_tray` | src/tessellate/__main__.py:1069 |
+| `_desktop_console` | src/tessellate/__main__.py:961 |
 | `_desktop_port` | src/tessellate/__main__.py:577 |
-| `_desktop_preflight` | src/tessellate/__main__.py:916 |
-| `_desktop_window` | src/tessellate/__main__.py:994 |
+| `_desktop_preflight` | src/tessellate/__main__.py:917 |
+| `_desktop_window` | src/tessellate/__main__.py:995 |
 | `_ensure_std_streams` | src/tessellate/__main__.py:237 |
 | `_existing_instance` | src/tessellate/__main__.py:840 |
 | `_focus_window` | src/tessellate/__main__.py:756 |
@@ -17347,32 +17347,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_port_from_env` | src/tessellate/__main__.py:192 |
 | `_port_holder` | src/tessellate/__main__.py:519 |
 | `_push_status_to_window` | src/tessellate/__main__.py:486 |
-| `_quit_from_app` | src/tessellate/__main__.py:1206 |
+| `_quit_from_app` | src/tessellate/__main__.py:1210 |
 | `_reassert_window_state` | src/tessellate/__main__.py:737 |
 | `_replace_process` | src/tessellate/__main__.py:807 |
-| `_run_desktop` | src/tessellate/__main__.py:1099 |
+| `_run_desktop` | src/tessellate/__main__.py:1103 |
 | `_run_server` | src/tessellate/__main__.py:264 |
-| `_run_server_holding_lock` | src/tessellate/__main__.py:1852 |
-| `_run_tray_loop` | src/tessellate/__main__.py:1702 |
+| `_run_server_holding_lock` | src/tessellate/__main__.py:1856 |
+| `_run_tray_loop` | src/tessellate/__main__.py:1706 |
 | `_serve_with_lan` | src/tessellate/__main__.py:364 |
 | `_serves_this_notebook` | src/tessellate/__main__.py:560 |
-| `_start_reminder_notifier` | src/tessellate/__main__.py:1304 |
-| `_start_tray` | src/tessellate/__main__.py:1636 |
+| `_start_reminder_notifier` | src/tessellate/__main__.py:1308 |
+| `_start_tray` | src/tessellate/__main__.py:1640 |
 | `_stop_lingering_worker_threads` | src/tessellate/__main__.py:421 |
 | `_track_window_state` | src/tessellate/__main__.py:712 |
-| `_tray_go` | src/tessellate/__main__.py:1413 |
-| `_tray_image` | src/tessellate/__main__.py:1340 |
-| `_tray_menu_items` | src/tessellate/__main__.py:1559 |
-| `_tray_new_note` | src/tessellate/__main__.py:1526 |
-| `_tray_open` | src/tessellate/__main__.py:1368 |
-| `_tray_quit` | src/tessellate/__main__.py:1505 |
-| `_tray_restart` | src/tessellate/__main__.py:1480 |
-| `_tray_toggle_console` | src/tessellate/__main__.py:1376 |
-| `_tray_view_logs` | src/tessellate/__main__.py:1460 |
+| `_tray_go` | src/tessellate/__main__.py:1417 |
+| `_tray_image` | src/tessellate/__main__.py:1344 |
+| `_tray_menu_items` | src/tessellate/__main__.py:1563 |
+| `_tray_new_note` | src/tessellate/__main__.py:1530 |
+| `_tray_open` | src/tessellate/__main__.py:1372 |
+| `_tray_quit` | src/tessellate/__main__.py:1509 |
+| `_tray_restart` | src/tessellate/__main__.py:1484 |
+| `_tray_toggle_console` | src/tessellate/__main__.py:1380 |
+| `_tray_view_logs` | src/tessellate/__main__.py:1464 |
 | `_wait_for_server` | src/tessellate/__main__.py:457 |
 | `_wait_for_server_with_progress` | src/tessellate/__main__.py:605 |
 | `_window_url` | src/tessellate/__main__.py:170 |
-| `main` | src/tessellate/__main__.py:1734 |
+| `main` | src/tessellate/__main__.py:1738 |
 | `restart_app` | src/tessellate/__main__.py:64 |
 | `window_host` | src/tessellate/__main__.py:150 |
 
@@ -23020,9 +23020,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1326 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1320 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1484 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1328 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1322 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1486 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -33951,15 +33951,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_sniffed` | src/tessellate/core/webimage.py:45 |
 | `fetch_image` | src/tessellate/core/webimage.py:78 |
 
-### src/tessellate/core/window_fit.py (5)
+### src/tessellate/core/window_fit.py (13)
 
 | Name | File:line |
 |---|---|
-| `_dotnet` | src/tessellate/core/window_fit.py:73 |
-| `fit_min_size` | src/tessellate/core/window_fit.py:81 |
-| `follow` | src/tessellate/core/window_fit.py:121 |
-| `min_size_physical` | src/tessellate/core/window_fit.py:35 |
-| `monitor_work` | src/tessellate/core/window_fit.py:56 |
+| `SnapWatch` | src/tessellate/core/window_fit.py:165 |
+| `_dotnet` | src/tessellate/core/window_fit.py:136 |
+| `_is_normal` | src/tessellate/core/window_fit.py:152 |
+| `_scale` | src/tessellate/core/window_fit.py:87 |
+| `_user32` | src/tessellate/core/window_fit.py:144 |
+| `_wh` | src/tessellate/core/window_fit.py:160 |
+| `first_bounds` | src/tessellate/core/window_fit.py:95 |
+| `follow` | src/tessellate/core/window_fit.py:390 |
+| `min_size_physical` | src/tessellate/core/window_fit.py:71 |
+| `monitor_work` | src/tessellate/core/window_fit.py:119 |
+| `oversized` | src/tessellate/core/window_fit.py:111 |
+| `start` | src/tessellate/core/window_fit.py:354 |
+| `wrap_calls` | src/tessellate/core/window_fit.py:337 |
 
 ### src/tessellate/core/window_hook.py (4)
 
@@ -36482,7 +36490,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29448)
+## Tests (29459)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40661,7 +40669,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wiki_links_headings.py | 4 |
 | tests/test_wiki_picker_ranking.py | 4 |
 | tests/test_window_cites_l372.py | 4 |
-| tests/test_window_fit.py | 8 |
+| tests/test_window_fit.py | 19 |
 | tests/test_window_followup_251.py | 1 |
 | tests/test_window_report.py | 10 |
 | tests/test_window_rows.py | 8 |
@@ -41389,7 +41397,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:154 |
 | documents | docs/roadmap/LEDGER.md:30 |
 | documents | docs/roadmap/LEDGER.md:94 |
-| general | docs/roadmap/LEDGER.md:42 |
+| general | docs/roadmap/LEDGER.md:41 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:58 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:166 |
