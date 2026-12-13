@@ -88,3 +88,53 @@ def test_the_lead_is_kept_only_for_a_plain_list_the_cards_cover():
     assert chat_layout.lead(cards, said + "\n\nThat is all of them.") is None
     assert chat_layout.lead(answer_layout.tiles("t", [{"label": "a", "value": 1}]), said) is None
     assert chat_layout.lead(None, said) is None
+
+
+# --- L-chat-640: a date question as a timeline, one note's facts as a record -----------------------------
+
+from tests import _seed_composer_1212 as seeded  # noqa: E402
+
+
+@pytest.fixture()
+def notebook(session, monkeypatch):
+    pin_clock(monkeypatch, seeded.NOW)
+    return seeded.seed(session)
+
+
+def _one(out: dict) -> dict:
+    [block] = [p["layout"] for p in out.get("panel", []) if p["panel"] == "layout"]
+    return block
+
+
+def test_a_date_window_is_a_timeline_of_the_notes_it_names_by_day(client, notebook):
+    block = _one(_ask(client, "what did I write between 1 and 10 december", use_tools=False))
+    assert block["kind"] == "timeline" and block["title"] == "6 notes"
+    days = [i["at"] for i in block["items"]]
+    assert days == sorted(days) and days[0] == "2026-12-01" and days[-1] == "2026-12-10"
+    assert notebook["Project sync"] in [i["id"] for i in block["items"]]
+    assert all(isinstance(i["id"], int) and i["label"] for i in block["items"])
+
+
+def test_a_named_note_is_a_record_of_its_facts(client, notebook):
+    block = _one(_ask(client, "show me the project sync note", use_tools=False))
+    assert block["kind"] == "record" and block["title"] == "Project sync" and block["id"] == notebook["Project sync"]
+    fields = {f["label"]: f["value"] for f in block["fields"]}
+    assert fields["Written"] == "9 December 2026" and fields["Category"] == "Work" and fields["Tags"] == "meetings"
+    assert isinstance(fields["Words"], int) and fields["Words"] > 5
+
+
+@pytest.mark.parametrize("question", ["what did I write between 1 and 10 december", "show me the project sync note"])
+def test_the_timeline_and_the_record_are_the_same_with_a_model_on(client, notebook, fake_ollama, question):
+    off = _ask(client, question, use_tools=False)
+    on = _ask(client, question, use_tools=False, notes_only=False)
+    assert _one(on) == _one(off)
+
+
+def test_one_note_or_a_question_without_a_window_carries_neither(client, notebook):
+    assert [p["panel"] for p in _ask(client, "when is the dentist", use_tools=False).get("panel", [])] == []
+    assert [p["panel"] for p in _ask(client, "what did I write on 20 november", use_tools=False).get("panel", [])] == []
+
+
+def test_a_note_open_in_the_page_is_asked_about_not_drawn_as_a_record(client, notebook):
+    out = _ask(client, "what is in this note", use_tools=False, open_note_id=notebook["Project sync"])
+    assert "record" not in [p["layout"]["kind"] for p in out.get("panel", []) if p["panel"] == "layout"]

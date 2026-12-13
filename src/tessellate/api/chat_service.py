@@ -442,7 +442,7 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
 def _lead_for_cards(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     """The answer's layout, read from its full words; when it is the note cards of a list said in words too, the
     words come down to their lead line (L-chat-641), before grounding reads them, as the greeting trim does."""
-    t.layout = chat_layout.layout_events(req.session, prepared, t.answer_text)
+    t.layout = chat_layout.layout_events(req.session, prepared, t.answer_text, named=req.body.open_note_id not in req.body.note_ids)  # an open note is asked about, not named
     drawn = t.layout or chat_layout.sent(prepared)
     short = chat_layout.lead(drawn[0]["layout"] if drawn else None, t.answer_text)
     if short:

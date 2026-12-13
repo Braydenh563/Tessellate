@@ -54,20 +54,56 @@ def _cards(session: Session, answer_text: str) -> dict | None:
     return _cards_of(session, [int(n) for n in _NOTE_LINK.findall(answer_text or "")])
 
 
-def _cards_of(session: Session, note_ids: list[int]) -> dict | None:
-    from tessellate.ai.study import title_of  # composer_frame.note_title's reader, outside the composer boundary
+def _outs(session: Session, note_ids: list[int]) -> list:
+    """The notes a block names, as the notes list reads them: public, present, in the given order."""
     from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
     from tessellate.repo import notes as notes_repo
 
     ids = list(dict.fromkeys(note_ids))[: answer_layout.MAX_ITEMS]
     entries = [e for e in (notes_repo.find(session, i) for i in ids) if e is not None and not e.is_deleted and not e.is_private]
-    if len(entries) < _AT_LEAST:
+    return to_out_bulk(session, entries) if entries else []
+
+
+def _name(out) -> str:  # noqa: ANN001
+    from tessellate.ai.study import title_of  # composer_frame.note_title's reader, outside the composer boundary
+
+    return out.title or title_of(out.content or "").rstrip(":").rstrip() or "A note"
+
+
+def _cards_of(session: Session, note_ids: list[int]) -> dict | None:
+    outs = _outs(session, note_ids)
+    if len(outs) < _AT_LEAST:
         return None
     items = []
-    for out in to_out_bulk(session, entries):
+    for out in outs:
         _, _, body = (out.content or "").strip().partition("\n")
-        items.append({"id": out.id, "title": out.title or title_of(out.content or "").rstrip(":").rstrip() or "A note", "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
+        items.append({"id": out.id, "title": _name(out), "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
     return answer_layout.cards(f"{len(items)} notes", items)
+
+
+def _noted(prepared: dict) -> list[int]:
+    """The ids of the notes the turn read, in its order (not a document, a file or a board)."""
+    return [n["id"] for n in prepared.get("notes") or [] if isinstance(n, dict) and isinstance(n.get("id"), int) and not n.get("kind")]
+
+
+def _timeline(session: Session, prepared: dict) -> dict | None:
+    """The notes a date question's window holds, by the day each was written, oldest first as time runs."""
+    outs = sorted(_outs(session, _noted(prepared)), key=lambda o: o.created_at)
+    if len(outs) < _AT_LEAST:
+        return None
+    return answer_layout.timeline(f"{len(outs)} notes", [{"at": o.created_at.date().isoformat(), "label": _name(o), "id": o.id} for o in outs])
+
+
+def _record(session: Session, prepared: dict) -> dict | None:
+    """The facts of the one note a question named: when it was written, where it is filed, how long it is."""
+    outs = _outs(session, _noted(prepared))
+    if len(outs) != 1:
+        return None
+    out = outs[0]
+    words = out.word_count or len(_WORD.findall(out.content or ""))
+    facts = [("Written", out.created_at.strftime("%-d %B %Y")), ("Category", "" if out.category == "Uncategorised" else out.category),
+             ("Tags", ", ".join(out.tags or [])), ("Words", words)]
+    return answer_layout.record(_name(out), [{"label": k, "value": v} for k, v in facts if v], out.id)
 
 
 def _result(prepared: dict) -> tuple[dict, str] | None:
@@ -109,8 +145,8 @@ def _row_id(row: dict) -> dict:
     return {"id": row["_note"]} if isinstance(row.get("_note"), int) else {}
 
 
-def layout_for(session: Session, prepared: dict, answer_text: str) -> dict | None:
-    """The block this answer carries, or None."""
+def layout_for(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> dict | None:
+    """The block this answer carries, or None. `named`: the person's words named the note (it was not attached by hand)."""
     if not answer_text:
         return None
     if found := _result(prepared):
@@ -119,14 +155,17 @@ def layout_for(session: Session, prepared: dict, answer_text: str) -> dict | Non
     stats = prepared.get("stats")
     if isinstance(stats, dict) and (block := _table(stats)):
         return block
-    if str(prepared.get("search_mode") or "").endswith("recent"):
+    mode = str(prepared.get("search_mode") or "")
+    if mode.endswith("recent"):
         return _cards(session, answer_text)
-    return None
+    if mode == "window":
+        return _timeline(session, prepared)
+    return _record(session, prepared) if mode == "attached" and named else None
 
 
-def layout_events(session: Session, prepared: dict, answer_text: str) -> list[dict]:
+def layout_events(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> list[dict]:
     """The stream's `panel` event for the block, sent as the turn settles."""
-    block = answer_layout.clean(layout_for(session, prepared, answer_text))
+    block = answer_layout.clean(layout_for(session, prepared, answer_text, named=named))
     return [answer_layout.event(block)] if block else []
 
 
