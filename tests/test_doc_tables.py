@@ -436,7 +436,7 @@ def test_read_view_table_is_set_like_prose_and_counts_rows_plainly() -> None:
     assert "font: inherit" in rule and "width: auto" in rule and "max-width: 100%" in rule
     assert "#doc-preview .md-table-block .md-table:has(thead th:nth-child(3)) {\n  width: 100%;" in css
     markdown = (ROOT / "frontend" / "js" / "table-block.js").read_text(encoding="utf-8")
-    assert 'table · header and ${nounCount(bodyRows.length, "row")}' in markdown and "table · header only" in markdown
+    assert 'Table · header and ${nounCount(bodyRows.length, "row")}' in markdown and "Table · header only" in markdown
 
 
 def test_list_markers_do_not_inherit_the_hanging_indent() -> None:

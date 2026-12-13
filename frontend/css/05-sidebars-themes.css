@@ -2798,6 +2798,17 @@ body.resizing-sidebar {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
+/* **A table is not code** (the owner, 2026-12-13): it shares `.code-block`
+   for the bar, not for `.code-block`'s monospace face (01-forms-settings.css),
+   so its cells are in the reading face and its label is a sentence, not the
+   uppercase tag a language name wears. */
+.code-block.md-table-block {
+  font-family: inherit;
+}
+.md-table-block > .code-bar .code-lang {
+  text-transform: none;
+  letter-spacing: normal;
+}
 /* In full view the bar is the panel's title row: it sits still while the
    table scrolls under it. */
 .md-table-block.is-full > .code-bar {
@@ -2818,7 +2829,16 @@ body.resizing-sidebar {
    a confirm opened from inside it, which then opened behind it. */
 .md-table-block.is-full {
   position: fixed;
-  inset: 4vh 4vw;
+  /* **Sized to its table, inset like every dialog** (the owner, 2026-12-13:
+     a three-row table filled the top quarter of a panel the window's height,
+     138px of table in 809 at 1440x900). Centred, `--space-8` from the window
+     (DESIGN.md, a popup window), as tall as its rows and no taller than the
+     window, where its own body scrolls. */
+  inset: 0;
+  margin: auto;
+  width: calc(100vw - 2 * var(--space-8));
+  height: fit-content;
+  max-height: calc(100dvh - 2 * var(--space-8));
   z-index: calc(var(--layer-sheet) + 2);
   display: flex;
   flex-direction: column;
@@ -2828,15 +2848,21 @@ body.resizing-sidebar {
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
-.md-table-block.is-full::before {
-  content: "";
+/* **The dim is the panel's sibling, not its `::before`** (the owner,
+   2026-12-13, light theme: the body read (148, 149, 154) under a white
+   panel). A child at `z-index: -1` paints inside its parent's stacking
+   context, over the parent's background, so the scrim lay on the panel's
+   own surface: grey in light, near-invisible in dark. One layer under the
+   panel; a press on it closes the view, as on a dialog's scrim. */
+.md-table-scrim {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: calc(var(--layer-sheet) + 1);
   background: var(--scrim);
 }
 .md-table-block.is-full > .md-table-wrap {
   flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   margin: 0;
   padding: var(--space-3);

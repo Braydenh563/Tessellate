@@ -23,7 +23,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   bar.className = "code-bar";
   const label = document.createElement("span");
   label.className = "code-lang";
-  label.textContent = bodyRows.length ? `table · header and ${nounCount(bodyRows.length, "row")}` : "table · header only";
+  label.textContent = bodyRows.length ? `Table · header and ${nounCount(bodyRows.length, "row")}` : "Table · header only";
   //: The label gives way to the actions in a narrow bubble (it ellipsises), so its title says all of it.
   label.title = label.textContent;
   const cells = (row) => headers.map((_, c) => (row[c] || "").trim());
@@ -200,6 +200,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
       //: button that appears to do nothing because the explicit widths win.
       clearTableSizes();
       block.dataset.tableView = on ? "fit" : "actual";
+      if (block.classList.contains("is-full")) requestAnimationFrame(syncScrollStop);
     },
     () => !block.classList.contains("is-full")
   );
@@ -225,6 +226,16 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   //: it was on the way out; `placeholder` is what keeps its place in the
   //: answer, since the surrounding prose has no other mark for it.
   let placeholder = null;
+  //: The dim behind the panel, its own element: as the panel's `::before` it
+  //: painted over the panel's surface (the owner, 2026-12-13; the CSS says why).
+  let scrim = null;
+  //: **The ring belongs on a control** (the owner, 2026-12-13: a 2px ring round
+  //: the whole body). The scroll box is a tab stop so a keyboard can scroll it
+  //: (axe scrollable-region-focusable); in full view a table that fits has
+  //: nothing to scroll, so Tab goes from the close to the page's next control.
+  const syncScrollStop = () => {
+    scroller.tabIndex = scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth ? 0 : -1;
+  };
   //: **A panel with no visible way out is a panel people hard-refresh out of**
   //: (INBOX 239, the owner: "I opened up the table full view but there was no
   //: way to close it so I had to hard refresh the app"). Two things were true
@@ -264,6 +275,11 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     //: view puts them straight back.
     removeGrips();
     stripTableSizes();
+    scrim?.remove();
+    scrim = null;
+    window.removeEventListener("resize", syncScrollStop);
+    //: A bubble's table scrolls sideways whenever it is wider than the bubble.
+    scroller.tabIndex = 0;
     setTableView(bubbleView());
     if (placeholder && placeholder.parentNode) {
       placeholder.replaceWith(block);
@@ -285,6 +301,14 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     if (event.key === "Escape") {
       event.preventDefault();
       leave();
+    } else if (event.key === "Tab") {
+      //: The panel holds the focus like a dialog: Tab past its last control
+      //: went to `<body>` under the scrim (the 2026-12-13 sweep, at 1440 and 390).
+      const stops = [...block.querySelectorAll('button, [tabindex="0"]')].filter((el) => el.getClientRects().length);
+      const at = stops.indexOf(document.activeElement);
+      const next = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === stops.length - 1 || at < 0 ? 0 : at + 1;
+      event.preventDefault();
+      stops[next]?.focus();
     }
   };
   full.addEventListener("click", () => {
@@ -296,6 +320,10 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     placeholder = document.createComment("table in full view");
     block.replaceWith(placeholder);
     document.body.appendChild(block);
+    scrim = document.createElement("div");
+    scrim.className = "md-table-scrim";
+    scrim.addEventListener("click", () => leave());
+    block.before(scrim);
     block.classList.add("is-full");
     //: Fit is full view's default (INBOX 179) and actual size is the bubble's,
     //: so the state is set on the way in rather than carried across.
@@ -308,6 +336,8 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     //: lands on the way out first.
     close.focus();
     document.addEventListener("keydown", onKey, true);
+    requestAnimationFrame(syncScrollStop);
+    window.addEventListener("resize", syncScrollStop);
   });
   //: **One Copy button and a ⋯ for the rest** (INBOX 188, the owner: "the
   //: table button option rendering needs to be fixed or refined, especially
