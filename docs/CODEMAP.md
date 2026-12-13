@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14563, test files 4248, tests 29653, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9800, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14563, test files 4249, tests 29657, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
-## Frontend functions (9799)
+## Frontend functions (9800)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -393,15 +393,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:442 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:83 |
 
-### frontend/js/capture-ask.js (10)
+### frontend/js/capture-ask.js (11)
 
 | Name | File:line |
 |---|---|
 | `announce` | frontend/js/capture-ask.js:210 |
+| `answerLead` | frontend/js/capture-ask.js:294 |
 | `captureNeedsWords` | frontend/js/capture-ask.js:150 |
-| `holdPictureTokens` | frontend/js/capture-ask.js:288 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:346 |
-| `loadTemplates` | frontend/js/capture-ask.js:468 |
+| `holdPictureTokens` | frontend/js/capture-ask.js:301 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:359 |
+| `loadTemplates` | frontend/js/capture-ask.js:481 |
 | `noteSurfaceIfAny` | frontend/js/capture-ask.js:111 |
 | `noteTemplateText` | frontend/js/capture-ask.js:95 |
 | `pictureItems` | frontend/js/capture-ask.js:268 |
@@ -16157,7 +16158,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5867 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2444 |
 | forms | frontend/css/01-forms-settings.css:228 |
-| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5383 |
+| glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5390 |
 | glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:8025 |
 | graph minimap | frontend/css/02-chat-graph.css:3598 |
 | graph polish | frontend/css/03-dashboard-widgets.css:3747 |
@@ -16309,7 +16310,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the bottom docks | frontend/css/07-whiteboard-misc.css:9662 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6629 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1423 |
-| the chat sidebar on a phone | frontend/css/02-chat-graph.css:4974 |
+| the chat sidebar on a phone | frontend/css/02-chat-graph.css:4981 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1585 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3897 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8188 |
@@ -16356,7 +16357,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the live action line | frontend/css/02-chat-graph.css:4216 |
 | the lock screen | frontend/css/07-whiteboard-misc.css:15379 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:822 |
-| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:4996 |
+| the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5003 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12497 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8413 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19408 |
@@ -16424,7 +16425,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:383 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1452 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5435 |
-| what the answering model is | frontend/css/02-chat-graph.css:4793 |
+| what the answering model is | frontend/css/02-chat-graph.css:4800 |
 | what the phone block assumed, and the sheet undoes | frontend/css/07-whiteboard-misc.css:10195 |
 | whiteboard fixes (§41) | frontend/css/07-whiteboard-misc.css:1568 |
 | whiteboard objects: images and text boxes, neither tied to a note | frontend/css/07-whiteboard-misc.css:1 |
@@ -16436,7 +16437,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |---|---|
 | frontend/css/00-tokens-shell.css | 3480 |
 | frontend/css/01-forms-settings.css | 6752 |
-| frontend/css/02-chat-graph.css | 5494 |
+| frontend/css/02-chat-graph.css | 5501 |
 | frontend/css/03-dashboard-widgets.css | 5284 |
 | frontend/css/04-chat-dock-appearance.css | 6738 |
 | frontend/css/05-sidebars-themes.css | 6137 |
@@ -36649,7 +36650,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29653)
+## Tests (29657)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36731,6 +36732,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_foot_disclosure_1696.py | 2 |
 | tests/test_answer_layout_633.py | 11 |
 | tests/test_answer_layout_lane_l.py | 13 |
+| tests/test_answer_lead_657.py | 4 |
 | tests/test_answer_length_l161.py | 6 |
 | tests/test_answer_never_folded.py | 16 |
 | tests/test_answer_not_right_e59.py | 8 |
@@ -41329,12 +41331,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:49 |
+| Needs hardware | docs/roadmap/LEDGER.md:48 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:45 |
+| Owner calls | docs/roadmap/LEDGER.md:44 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -41516,7 +41518,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:59 |
+| Plan session briefs | docs/roadmap/LEDGER.md:58 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -41578,25 +41580,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:75 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:159 |
-| documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:99 |
-| general | docs/roadmap/LEDGER.md:43 |
+| chat | docs/roadmap/LEDGER.md:74 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:158 |
+| documents | docs/roadmap/LEDGER.md:29 |
+| documents | docs/roadmap/LEDGER.md:98 |
+| general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:63 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:171 |
+| graph | docs/roadmap/LEDGER.md:62 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:170 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:111 |
-| timeline | docs/roadmap/LEDGER.md:38 |
-| timeline | docs/roadmap/LEDGER.md:135 |
-| ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:123 |
-| whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:87 |
-| world-class | docs/roadmap/LEDGER.md:40 |
-| world-class | docs/roadmap/LEDGER.md:147 |
+| mindmap | docs/roadmap/LEDGER.md:32 |
+| mindmap | docs/roadmap/LEDGER.md:110 |
+| timeline | docs/roadmap/LEDGER.md:37 |
+| timeline | docs/roadmap/LEDGER.md:134 |
+| ui-modernisation | docs/roadmap/LEDGER.md:34 |
+| ui-modernisation | docs/roadmap/LEDGER.md:122 |
+| whiteboard | docs/roadmap/LEDGER.md:27 |
+| whiteboard | docs/roadmap/LEDGER.md:86 |
+| world-class | docs/roadmap/LEDGER.md:39 |
+| world-class | docs/roadmap/LEDGER.md:146 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |

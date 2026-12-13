@@ -48,7 +48,7 @@ def test_every_answer_render_goes_through_it():
     assert not re.search(r"renderMarkdown\((node|step)\.body, (step\.(text|raw)|markdown)\)", agent)
     assert agent.count("answerLead(") == 3
     assert "answerLead(version.text)" in (JS / "chat-turn.js").read_text(encoding="utf-8")
-    assert "answerLead(text).replace(PICTURE_TOKEN" in (JS / "capture-ask.js").read_text(encoding="utf-8")
+    assert "latest = answerLead(text);" in (JS / "capture-ask.js").read_text(encoding="utf-8")
 
 
 def test_an_empty_answer_block_takes_no_room_but_the_streaming_one_keeps_its_caret():

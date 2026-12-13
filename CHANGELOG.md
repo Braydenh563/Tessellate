@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat answer card (lane AB, L-chat-657): the settled gap from the persona header to the first line measures 6px (card padding) at 600, 950 and 1600px across six question shapes, so no band reproduced there; two real ones in the render path are closed: an answer opening with a blank line and a zero-width character drew an empty first paragraph (66px against 36px for the same text), and an empty answer block kept its 13px of padding.
 - Notes at 390, system font (lane FM): the time's room beside the ⋯ counted the gap as `--space-5` (12.8px) while the note line's column gap is `--space-6` (16px), so the pair needed 3.2px the line did not have and the ⋯ wrapped alone to x -17 on a card whose third tag wrapped (fontmatrix system, DejaVu Sans, 390, light and dark); the room now uses the gap's own token, off-screen ⋯ 1 to 0.
 - The Windows startup splash wears the default look (Quiet) instead of the old navy colours, so it matches the loading window that follows it.
 - On a phone the sidebar sheet opens flush with the screen edge again; the page gap added for wider windows had pushed it 13px in.

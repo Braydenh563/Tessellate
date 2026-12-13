@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 1 | 0 | 0 | 1 | 1 |
+| chat | 0 | 0 | 0 | 0 | 1 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 0 | 0 | 0 | 5 | 0 |
-| all | 0 | 2 | 0 | 0 | 9 | 2 |
+| all | 0 | 1 | 0 | 0 | 9 | 1 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
-- [ ] **L-chat-657** `chat` open, M: Answer card: empty band above the first line under the persona header (owner screenshot); suspect pre-wrap on .bubble-answer with a stray text node or a zero-width first paragraph. From lane WL, owner report 2026-12-13. Evidence: frontend/css/02-chat-graph.css:113, white-space: pre-wrap; not reproduced at 950 with Atlas or a custom persona, 1 or 7 notes, live or reloaded
 
 ## whiteboard
 

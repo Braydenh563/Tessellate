@@ -299,7 +299,7 @@ function answerLead(text) {
   return nl < 0 ? s.replace(/^[​-‏⁠﻿]+/, "") : s.slice(nl + 1);
 }
 function holdPictureTokens(text) {
-  const clean = answerLead(text).replace(PICTURE_TOKEN, "");
+  const clean = String(text ?? "").replace(PICTURE_TOKEN, "");
   const tail = clean.match(/\[[^\]\n]{0,14}$/);
   return tail && "[picture 9.9]".startsWith(tail[0].toLowerCase().replace(/\d+/g, "9")) ? clean.slice(0, tail.index) : clean;
 }
@@ -399,7 +399,7 @@ function liveMarkdownRenderer(box, afterPaint = null) {
   };
 
   const render = (text) => {
-    latest = text;
+    latest = answerLead(text);
     if (timer) return;
     const wait = Math.max(0, gap - (performance.now() - lastRun));
     timer = setTimeout(flush, wait);
