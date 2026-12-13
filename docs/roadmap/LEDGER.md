@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 7 | 0 | 0 | 4 | 7 |
+| world-class | 0 | 0 | 0 | 0 | 1 | 0 |
+| general | 0 | 2 | 0 | 0 | 2 | 2 |
+| all | 0 | 6 | 0 | 0 | 3 | 6 |
 
 ## graph
 - [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
@@ -39,11 +39,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
-- [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
 - [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
-- [ ] **L-general-534** `general` open, M: Windows snap resets the main window (reopens L861: min size and first size scaled twice). From owner 2026-12-13, BACKLOG L861. Evidence: src/tessellate/core/window_fit.py, min 1680x2000 asked at 200% on a 2560x1504 screen
 - [ ] **L-general-535** `general` open, M: Resize bursts cost 0.4 to 2.1 s of long tasks per surface at 4x: cheapen sizeDashWidgets, fitDock and graph resize. From resize sweep 2026-12-13 (4x CPU, 500 notes, 1440 to 720). Evidence: frontend/js/dashboard.js:858 sizeDashWidgets getPropertyValue 680 ms; phone-dock-folding.js:320 fitDock 225 ms notes, 140 ms graph; graph bundle getBoundingClientRect 368 ms and gcLayerBand drawImage 252 ms; shell-reminders.js:221 tabContentWidth 68 ms
 
 ## Owner calls
