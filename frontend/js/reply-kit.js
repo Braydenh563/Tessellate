@@ -26,10 +26,10 @@
   };
 
   function renderReplyPanel(holder, event) {
-    const build = REPLY_PANELS[event?.panel];
+    const build = REPLY_PANELS[event?.panel] || Kit.panels?.[event?.panel];
     if (!holder || !build) return null;
     const panel = build(event);
-    holder.appendChild(panel);
+    if (panel) holder.appendChild(panel);
     return panel;
   }
 
@@ -1325,6 +1325,6 @@
       })
     );
   };
-  Object.assign(Kit, { REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork });
+  Object.assign(Kit, { REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

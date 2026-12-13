@@ -7377,7 +7377,8 @@ def test_a_dialog_foot_has_one_bordered_secondary_and_its_third_action_is_quiet(
     kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     for want in ('"ghost small disclosure-row calc-log-toggle"', '"ghost quiet small calc-again"', 'clear.classList.add("quiet")', 'change.classList.add("quiet")'):
         assert want in kit, want
-    assert kit.count('"ghost quiet small reply-panel-open"') == 2
+    #: Statistics, Calculator and an answer layout's record (reply-layout.js, L-chat-633): each panel's way on is quiet.
+    assert kit.count('"ghost quiet small reply-panel-open"') == 3
 
 
 def test_a_radical_leaves_room_between_the_sign_and_the_radicand() -> None:
@@ -8801,3 +8802,19 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
     assert "group % cols" in notes
     for text in (notes, library):
         assert "CARD_MIN_REM * " in text
+
+
+def test_an_answer_layout_is_the_recipe() -> None:
+    """L-chat-633: data an answer shows under its words is one `panel: "layout"` block, made by
+    `answer_layout.event` and drawn by `replyLayoutPanel` in the reply panel's shell; no other file
+    stamps a reply panel by hand or sends a layout event of its own."""
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    index = design[design.index("## The recipe index") :]
+    assert "**An answer layout**" in index and "`replyLayoutPanel`" in index
+    for path in JS:
+        if path.name != "reply-kit.js":
+            assert 'className = "reply-panel' not in path.read_text(encoding="utf-8"), path.name
+    for path in (ROOT / "src" / "tessellate").rglob("*.py"):
+        if path.name != "answer_layout.py":
+            assert '"panel": "layout"' not in path.read_text(encoding="utf-8"), path.name
+    assert "Kit.replyPanelShell(" in frontend_text("reply-layout.js")
