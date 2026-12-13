@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 8 | 0 | 0 | 2 | 8 |
-| all | 0 | 14 | 0 | 0 | 3 | 14 |
+| general | 0 | 7 | 0 | 0 | 2 | 7 |
+| all | 0 | 13 | 0 | 0 | 3 | 13 |
 
 ## graph
 - [ ] **L-graph-88** `graph` open, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium
@@ -43,7 +43,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
-- [ ] **L-general-537** `general` open, S: Theme toggle: find the owner's forced read (not reproduced) and drop the second whole-page restyle that removing theme-switching costs. From lane LG, owner 0.8.0 log: settings.js toggleTheme 98ms (forced layout 84ms). Evidence: 4x, tracetype.js MODE=theme on dashboard, notes, chat, graph: no forced flush in toggleTheme here; each toggle restyles 1,645 elements twice (100 ms, then 92 ms two frames later when theme-switching leaves the root); graph's gcSeatLabels ctx.font takes the first (115 ms)
 - [ ] **L-general-538** `general` open, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet
 - [ ] **L-general-539** `general` open, M: Atlas flat.styleOf reads getComputedStyle per element in a loop: batch the reads. From lane LG dashboard. Evidence: atlas-flat.js styleOf, 23 forced style recalcs, 27ms trace at 4x
 - [ ] **L-general-542** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads

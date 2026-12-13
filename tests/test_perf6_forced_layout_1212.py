@@ -1,4 +1,6 @@
-"""L-general-500 to 503: four forced layouts from the 2026-12-12 perf audit, pinned by shape.
+"""Source text: forced layouts and style passes are timing, not DOM state, so the shapes that avoid them are pinned.
+
+L-general-500 to 503: four forced layouts from the 2026-12-12 perf audit, pinned by shape.
 
 Measured at 4x CPU on 200 notes (long-animation-frame, forcedStyleAndLayoutDuration per script):
 the theme toggle forced 148, 227 and 50 ms from a `getComputedStyle` flush, and closing the finder
@@ -8,6 +10,8 @@ L-general-435/440), and the help popover's reads now all come before its writes.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 from tests._app_js import frontend_text
 
@@ -33,7 +37,18 @@ def test_theme_repaint_does_not_flush_style_in_the_click() -> None:
     body = _body(frontend_text("settings.js"), "function repaintThemeAtOnce(")
     code = "\n".join(line for line in body.splitlines() if not line.strip().startswith("//"))
     assert "getComputedStyle" not in code
-    assert "theme-switching" in body, "transitions stay suppressed by the class"
+    # L-general-537: the transitions are finished between that frame's style pass and its paint
+    # (a ResizeObserver callback), not suppressed by a root class whose removal restyled every
+    # element a second time two frames later.
+    assert "theme-switching" not in code
+    # The transitions are read in the shared observer's report, where style is clean, then finished.
+    assert code.index("read: () => document.getAnimations()") < code.index("observeSize(document.documentElement, job)")
+    assert "CSSTransition" in code and "a.finish()" in code
+
+
+def test_no_root_class_suppresses_every_transition() -> None:
+    css = "".join(p.read_text() for p in (Path(__file__).resolve().parents[1] / "frontend" / "css").glob("*.css"))
+    assert "theme-switching" not in css
 
 
 def test_closing_the_finder_does_not_focus_in_the_closing_frame() -> None:

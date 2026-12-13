@@ -1238,7 +1238,7 @@ IMPORTANT_LEFT = 9
 #: count moves, up or down, fails, so a pattern cannot widen or go stale unseen.
 #: Everything else is the residual IMPORTANT_LEFT counts, and that only falls.
 IMPORTANT_ALLOWED = [
-    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion|theme-switching", 50,
+    ("motion switches", r"data-motion=|data-progress-motion|data-ui-motion|data-buddy-motion", 49,
      "a motion switch has to beat every element's own animation and transition, whatever its specificity"),
     ("atlas pause", r"data-atlas-lite|data-atlas-hidden|atl-off|atl-calm|atl-lit|#nm-buddy\.nmb-away|#nm-buddy\.nm-buddy-dragging", 6,
      "the pause switches of the figure's loops (class and root flags) must beat the loops' own play-state and animation"),
