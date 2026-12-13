@@ -351,10 +351,11 @@ function syncFeatureModelSelects() {
     //: install check reads "unknown" as installed, so a disconnected app still
     //: said "Inherited: llama3.2" under the no-model banner (the owner: "if an
     //: ai model isnt connected, it shouldnt show a model being used right??").
-    //: "Default (off)": the banner beside it already says no model is
-    //: connected, and saying it twice was noise (audit 1030 Y18).
+    //: "Model: off": the banner beside it already says why (audit 1030
+    //: Y18), and the word "Model" says what the control is; "Default (off)"
+    //: read as an unnamed setting in the chat strip (the owner, lane CB).
     const inherited = modelStatus?.ollama_running === false
-      ? "Default (off)"
+      ? "Model: off"
       : `Inherited: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
     fillModelSelect(
       select,
