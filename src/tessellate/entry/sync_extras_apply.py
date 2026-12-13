@@ -266,6 +266,8 @@ class Apply:
         if created:
             board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
                           workspace_id=_space(self.session, item.get("space")))
+            #: The day it was made on the other computer, not the day it arrived (a missing stamp keeps now).
+            board.created_at = _when(item.get("created_at")) or board.created_at
             self.session.add(board)
             self.session.flush()
         self._write_board(board, item, *opened)

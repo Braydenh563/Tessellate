@@ -156,6 +156,23 @@ def test_a_board_comes_over_with_its_cards_shapes_and_connector_joined_to_the_ne
     assert pull(b)["applied"] == 0 and pull(a)["applied"] == 0
 
 
+def test_a_board_keeps_the_day_it_was_made_on_the_other_computer_and_the_hash_ignores_it(pair):
+    a, b, pull = pair
+    note = a.write("Tulips by the fence", 1)
+    board = _board(a, note, 2)
+    made = datetime(2026, 3, 4, 9, 30)
+    board.created_at = made
+    a.session.commit()
+    assert pull(b)["error"] == ""
+    arrived, *_ = _canvas(b)
+    assert arrived.created_at.replace(tzinfo=None) == made
+    names = sync_extras.names_for
+    state = sync_extras.board_state(a.session, board, names(a.session, a.dir, a.device))
+    other = dict(state, created_at="2020-01-01T00:00:00")
+    assert sync_extras.item_hash(state) == sync_extras.item_hash(other)
+    assert pull(b)["applied"] == 0 and pull(a)["applied"] == 0
+
+
 def test_a_card_moved_on_one_and_a_drawing_removed_on_the_other_both_arrive(pair):
     a, b, pull = pair
     note = a.write("Tulips", 1)
