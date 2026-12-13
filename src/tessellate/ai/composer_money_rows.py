@@ -26,12 +26,14 @@ _CHANGE = re.compile(r"\b(?:chang\w*|gone (?:up|down)|go(?:ne)? (?:up|down)|went
 _AVERAGE = re.compile(r"\b(?:average|mean|typical(?:ly)?)\b", re.I)
 #: "How many hours did I spend on the deck" counts time, not money (tests/test_composer_measures_1030.py).
 _COUNT = re.compile(r"^(?:and )?how many\b(?! (?:hours?|hrs?|minutes?|mins?|days?|weeks?|years?|km|kilomet\w*|miles?|met(?:re|er)s?|steps?|kg|kilos?|calories)\b)", re.I)
-_TOTAL = re.compile(r"\b(?:total|altogether|in all|sum|add(?:s)? up|come(?:s)? to)\b|^how much (?:did|have|do) (?:i|we) (?:spen[dt]|pa(?:id|y))\b|^how much went on\b", re.I)
+#: "How much do I spend on rent" asks the rate a note states ("rent $1,200 a month", C30), not a sum; "did" and "have" sum.
+_TOTAL = re.compile(r"\b(?:total|altogether|in all|sum|add(?:s)? up|come(?:s)? to)\b|^how much (?:did|have) (?:i|we) (?:spen[dt]|pa(?:id|y))\b|^how much went on\b", re.I)
 _MOST = re.compile(r"\b(?:biggest|largest|highest|most expensive|priciest|cost(?:s|ed)? the most|top)\b", re.I)
 _LEAST = re.compile(r"\b(?:smallest|cheapest|lowest|least expensive|cost(?:s|ed)? the least)\b", re.I)
 #: "list my November amounts", "show every grocery amount", "all my expenses": a list asked of the rows (a "groceries list" is a note's, not this).
 _LIST = re.compile(r"^(?:list|show(?: me)?|give me)\b|\b(?:every|all(?: of)? (?:my|the))\b.*\b(?:amounts?|expenses?|spending|costs?|figures|payments?)\b", re.I)
-_BY_MONTH = re.compile(r"\b(?:by|each|every|per|a) month\b|\bmonthly\b|\bmonth[- ]by[- ]month\b", re.I)
+#: "By month", "each month": a listing; "rent a month" is a rate, not a listing (C30).
+_BY_MONTH = re.compile(r"\b(?:by|each|every|per) month\b|\bmonthly\b|\bmonth[- ]by[- ]month\b", re.I)
 _TABLE = re.compile(r"\b(?:table|tabulate|columns?|grid)\b", re.I)
 _NUMBER_ONLY = re.compile(r"\b(?:just|only) (?:the )?(?:number|figure|total|amount|sum)\b|\b(?:number|figure) only\b", re.I)
 _BUDGET = re.compile(r"\bbudgets?\b", re.I)

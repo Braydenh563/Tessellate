@@ -41,6 +41,14 @@ def recent(session: Session, *, limit: int) -> list:
     return session.execute(select(Entry.id, Entry.content).where(*_visible()).order_by(Entry.id.desc()).limit(limit)).all()
 
 
+def all_rows(session: Session, *, boards: bool | None = None) -> list[Entry]:
+    """Every visible entry (runs read their notes, L-chat-629); `boards` True keeps boards only (L-chat-636)."""
+    query = select(Entry).where(*_visible())
+    if boards is not None:
+        query = query.where(Entry.is_board == boards)  # noqa: E712
+    return list(session.scalars(query).all())
+
+
 def content_of(session: Session, note_id: int) -> str | None:
     """The text of one visible note (not a board either: the note tools' floor), or None."""
     return session.scalar(

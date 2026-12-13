@@ -41,7 +41,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_nth, composer
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import composer_digest_cues, recognise as recogniser, recognise_questions
+from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -943,6 +943,8 @@ def all_said(question: str, notes: list[dict], *, today: date | None = None, voi
     _TODAY.set(today)
     _VOICE.set(voice if voice in VOICES else "natural")
     _set_timing(question)
+    if beside := composer_digest_chips.filed_beside(asked, members, views):
+        return beside
     out = _Out()
     line = PHRASES["all_said"].format(topic=_topic(asked, members), count=_count(len(members)), span=_span(members, today))
     out.lines.append(line)
@@ -962,7 +964,8 @@ def _begin(question: str, asked: str, notes: list[dict], today: date, voice: str
     views = [v for v in (composer.read_note(n, i) for i, n in enumerate(composer._distinct_ids(notes or []))) if v]
     if not views:
         return []
-    _NAMES.set(_capitalised_inside(views) | composer_digest_cues.asked_names(question))
+    written = {w for v in views for s in v.sentences for w in re.findall(r"\b[A-Z][\w'-]*", s.text)}
+    _NAMES.set(_capitalised_inside(views) | composer_digest_cues.asked_names(question) | composer_digest_cues.agreed_names(question, written))
     _TODAY.set(today)
     _set_timing(question)
     _VOICE.set(voice if voice in VOICES else "natural")
@@ -1049,7 +1052,9 @@ def exact(question: str, notes: list[dict], *, today: date | None = None) -> dic
     no closing, offer or chips."""
     today = today or composer.user_today()
     asked = composer_ask.what_is(clean(question))
-    if _kind_if_mine(asked) is None or composer._lead_act_verb(question):  # noqa: SLF001
+    #: A quoted span is the note's words, not a figure: with a model up it reads the notes, and a model that
+    #: fails leaves the composed answer under the stopped line (handoff_1010, L-chat-483's span).
+    if _kind_if_mine(asked) is None or composer._lead_act_verb(question) or composer_span.quotes(question):  # noqa: SLF001
         return None
     views, _ = _scope(question, asked, notes, today, "natural", 0, None)
     out = _Out()

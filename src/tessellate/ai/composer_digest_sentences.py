@@ -51,6 +51,7 @@ _BASE = {
     "stands_for_seen": "{abbr} looks like {phrase}: {name}‹, written on {day},› names it in full.",
     "uses": "You use {abbr} in {count}‹, the last on {day}›.",
     "all_said": "That's all your notes say on {topic} so far: {count}‹, {span}›.",
+    "filed_more": "Beyond {topic} itself, your notes tagged {tag} hold {count} more:",
     "tie": "{Topic} also comes up in {category}: {count} on something else.",
     "tie_chip": "What have I saved about {topic} in {category}?",
     #: A line the person pinned as true (B32): said as their word.
@@ -1213,3 +1214,13 @@ def _clause_list(said: str) -> str:
 
 
 _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)
+
+
+def asked_part(held: list[Fact], about: set[str], subject: set[str]) -> list[Fact]:
+    """A note named by one subject word and asked for another ("the flights" of the Japan trip note):
+    the sentences that hold the other word, never the whole trip (L-chat-637)."""
+    other = [st for st in subject if not composer._holds(st, about)]
+    if not other or len(other) == len(subject):
+        return held
+    said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in other)]
+    return said or held

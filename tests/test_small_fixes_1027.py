@@ -24,9 +24,11 @@ def test_the_popup_agent_has_a_send_button_that_takes_enters_path():
 
 def test_the_graph_fold_chevron_stops_a_gap_short_of_the_help_button():
     css = (ROOT / "frontend/css/graph-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#graph-options .graph-fold-wrap > details > summary"):]
+    #: L-ui-modernisation-460 moved the '?' from the summary's end to a slot right after its label, so the
+    #: chevron at the end no longer meets it; the gap is now the slot holding the button's full width.
+    rule = css[css.index("#graph-options .graph-fold-wrap .fold-help-slot {"):]
     rule = rule[: rule.index("}")]
-    assert "max(var(--control-h), var(--target-min)) + var(--space-" in rule
+    assert "width: max(var(--control-h), var(--target-min));" in rule
 
 
 def test_the_first_answer_ticks_get_started_even_after_leaving_for_the_dashboard():

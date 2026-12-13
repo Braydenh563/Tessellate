@@ -58,7 +58,8 @@ def test_presses_on_the_slide_are_stopped_by_one_capture_gate_on_the_host():
     assert 'classList.contains("wb-presenting")' in gate
     assert '.closest?.(".whiteboard-container")' in gate  # the bar and its menus keep their own presses
     assert "event.stopPropagation()" in gate and "event.preventDefault()" in gate
-    assert "addEventListener(type, wbViewOnlyGate, true)" in JS
+    #: The passive lint (test_wheel_touch_passive) needs an options object for touchstart; capture is unchanged.
+    assert "addEventListener(type, wbViewOnlyGate, { capture: true," in JS
 
 
 def test_the_board_edit_keys_do_nothing_while_presenting():

@@ -49,6 +49,13 @@ def answer(out, question: str, views: list) -> bool:  # noqa: ANN001
     return False
 
 
+def quotes(question: str) -> bool:
+    """Whether `question` asks a slot answered by quoting the note ("where does book club meet", "is Jonas
+    moving"), not one a figure settles: not `composer_digest.exact`'s, so a model reads the notes for it."""
+    q = " ".join(re.sub(r"[?!.]+$", "", (question or "").strip().lower()).split())
+    return bool(_WHERE.match(q) or _IS_DOING.match(q))
+
+
 def now_and_then(question: str) -> bool:
     """Whether `question` sets an amount now against a month's ("compare rent now and rent in January")."""
     return bool(_NOW_THEN.match(" ".join(re.sub(r"[?!.]+$", "", (question or "").strip().lower()).split())))
@@ -193,7 +200,7 @@ _PAIR_LEAD = lazy_compile(
     r"^(?:compare|what(?:'s| is| are)? (?:changed|different|the differences?) between|(?:the )?differences? between) (?:the |my )?two "
 )
 
-_PAIR_TAIL = lazy_compile(r"^how (?:do|does) (?:the |my )?two (.+?) (?:differ|compare)$")
+_PAIR_TAIL = lazy_compile(r"^(?:how (?:do|does) (?:the |my )?two (.+?) (?:differ|compare)|(?:show me )?(?:the |my )?two (.+?) side by side)$")
 
 
 def pair_subject(q: str) -> str | None:
@@ -201,7 +208,7 @@ def pair_subject(q: str) -> str | None:
     said = " ".join(q.lower().split())
     #: "how do my two voice memo ideas differ" is the same pair asked the other way round (L-chat-562).
     if tail := _PAIR_TAIL.match(said):
-        return tail.group(1)
+        return tail.group(1) or tail.group(2)
     lead = _PAIR_LEAD.match(said)
     if not lead:
         return None

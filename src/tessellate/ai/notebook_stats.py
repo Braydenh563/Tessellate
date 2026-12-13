@@ -1443,7 +1443,7 @@ _FIRST_RULES = (
     (lambda t: _asks(t, r"duplicat|same text|written twice|copies of"), _duplicates),
     (
         lambda t: _asks(t, _COUNT, r"\bnotes?\b")
-        and re.search(r"\b(?:per|by|in each|for each|across)\s+(?:categor(?:y|ies)|folders?|spaces?)", t),
+        and re.search(r"\b(?:per|by|in each|in every|for each|for every|across)\s+(?:categor(?:y|ies)|folders?|spaces?)", t),
         _notes_per_category,
     ),
 )

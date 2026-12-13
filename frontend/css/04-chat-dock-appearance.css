@@ -2149,7 +2149,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   /* A stack row's control can be tall (a list, a block of cards) and keeps
      its flex row and its top: the name's line is one control tall with the
      words centred in it, so they share the control's first line. */
-  .setting-row-stack > .setting-label > :first-child {
+  .setting-row-stack > .setting-label > :where(span):first-child {
     display: flex;
     align-items: center;
     min-height: var(--control-h-lg);
@@ -6609,7 +6609,8 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 
 :root:not([data-glass="off"]) .chat-dock {
-  background: color-mix(in srgb, var(--modal-bg-opaque) 55%, transparent);
+  /* Follows the Glass opacity slider from its 55% ceiling to a floor of 30% of that (L-ui-modernisation-464). */
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
   border-color: var(--glass-border);
   box-shadow: var(--glass-rim);
   backdrop-filter: var(--glass-filter);
