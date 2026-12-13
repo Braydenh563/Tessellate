@@ -35,7 +35,6 @@ with its owner named in the entry.
 
 ## Open items
 
-- 2026-12-13 (owner, verbatim): "this dropdown doesnt work, when clciked on it adds scrollbars to the popup then collapses again". Screenshot: the "Delete this space?" dialog, "Its contents" dropdown "Move everything to Default space". Recommendation: the shared select list opens in the top layer over the dialog; an empty space skips the choice. Owner: audit lane S.
 - 2026-12-07 ~16:50Z (owner, verbatim): "add that tge ask, chat anbd agent need to be able to answer to and comply to absolutely everyth exact and detailed and specific request for absolutely every scenario." Recommendation: the bar for L-chat-381 to 392 and the anything eval (tests/_anything_eval.py), widened with exact, detailed and compound requests per family; done when every surface passes every question.
 - 2026-12-07 (owner): persona voices diverse and deep for any name or prompt, every typo and odd spelling tolerated, the app's word lists reused, "just as diverse as the avatar procedural generation". Paused WIP: worktree-agent-ae9a254f1de530307.
 - 2026-12-07 (owner): "personas should also be obvious on dashboard greetings as well". With the persona WIP above.
