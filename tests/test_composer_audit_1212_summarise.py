@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import review_happened
+#: The module moved inside the composer (tests/test_composer_boundary.py); what it says is unchanged.
+from tessellate.ai import composer_happened as review_happened
 from tests._clock import pin_clock
 from tests._seed_composer_1212 import NOW, seed
 from tests.test_chat_quiz_route_l283 import _chat

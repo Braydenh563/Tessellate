@@ -526,8 +526,8 @@ for (const type of ["pointerover", "focusin"]) {
   //: Chat's first press runs these three bundles and their sheets inside the click (L-ui-modernisation-391): the pointer's way there starts them.
   warmOnFirst(type, "#tab-btn-chat", () => (["chatList", "skills", "chatTurn"].forEach(ensureModule), ["/js/chat-order.js", "/js/chat-folders.js"].forEach((file) => lazyScript(file))));
   //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
-  //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
-  warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));
+  //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU), then its first mount, which waits for an idle slot (L-general-465).
+  warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()).then((CM) => CM && window.mountNoteSurface?.warm()));
 }
 //: **The Diagram builder's doors warm Mermaid** (L-ui-modernisation-345, hub decision 2026-12-06): the dialog paints in about 30 ms,
 //: then Mermaid's first compile in the drawing frame was one 105 to 181 ms task. Its doors (Ctrl+K, the "/" menus, Quick access, the

@@ -17,9 +17,9 @@ import re
 from tessellate.ai import composer_frame, realise
 from tessellate.core.lazyre import lazy_compile
 
-#: "read me the chickpea curry recipe", "show me my goals", "what does my project sync note say".
-_READ = lazy_compile(
-    r"^(?:(?:can you |please )?(?:read|show)(?: me| out| back)?|what does|what's in|what is in) (?:my |the )?(.+?)(?: say)?$")
+#: "read me the chickpea curry recipe", "show me my goals". "what is in the Sara note" keeps its own reading: it asks what
+#: the note holds, not for it back whole.
+_READ = lazy_compile(r"^(?:can you |please )?(?:read|show)(?: me| out| back)? (?:my |the )?(.+?)$")
 #: Words that name the kind of note, not which one ("recipe", "note").
 _KIND = frozenset({"note", "notes", "recipe", "list", "page", "again", "please", "back", "out"})
 #: "what was decided in the project sync", "what did we decide at the project sync".
@@ -83,6 +83,8 @@ def _blocks(content: str) -> list[list[str]]:
 
 
 def _read(out, subject: str, views: list) -> bool:  # noqa: ANN001
+    if subject.split()[-1] == "note":
+        return False  # "read the Sara note" is a note named by its word, said in its own voice (L-chat-481 keeps it)
     got = _named(subject, views)
     if got is None:
         return False

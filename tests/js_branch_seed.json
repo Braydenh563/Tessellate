@@ -77,7 +77,7 @@
  "whiteboard-items.js::wbPaintObject": 63,
  "whiteboard-library.js::arrow": 103,
  "whiteboard-map-tidy.js::wbMapLayoutPositions": 61,
- "whiteboard-menus-keys.js::wbMenusKeydownPart3": 95,
+ "whiteboard-menus-keys.js::wbMenusKeydownPart3": 90,
  "whiteboard-menus-keys.js::wbMenusKeydownPart4": 97,
  "whiteboard-menus.js::wbMenusKeydownPart2": 63,
  "whiteboard-render.js::initWhiteboard": 86,

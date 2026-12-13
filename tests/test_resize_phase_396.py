@@ -225,6 +225,61 @@ def test_a_folded_dock_is_not_unfolded_to_be_measured_when_its_fits_say_what_it_
     assert got["unrecorded"] == ["tight:false"]
 
 
+SWAP_HARNESS = r"""
+const calls = [];
+let tight = [];
+const dockTight = () => { const t = tight.length ? tight.shift() : false; calls.push("tight:" + t); return t; };
+const foldDockArrange = (d, f) => calls.push("arrange:" + f);
+const foldDockActions = (d, f) => calls.push("actions:" + f);
+const fits = new Function("dockTight", "foldDockArrange", "foldDockActions", SRC + "; return { fitDock, dockFits };")(dockTight, foldDockArrange, foldDockActions);
+const d = { offsetParent: {}, clientWidth: 500, querySelector() { return fits.dockFits.records.get(this)?.level ? {} : null; } };
+const step = (tights, fn) => { calls.length = 0; tight = tights; fn(); return calls.slice(); };
+const known = () => fits.dockFits.apply(d, fits.dockFits.plan(d, 500));
+const out = {};
+// "All notes": tight unfolded, fits with the arrange zone folded.
+out.first = step([true, true, false], () => fits.fitDock(d));
+// The title takes a search count: content never seen, so the full fit learns it.
+out.toCount = step([], () => fits.dockFits.swap(d, "all", "count"));
+out.countFit = step([true, true, false], known);
+// The search cleared: "All notes" is back, it fits as it stands, and its record says level 1: nothing to do.
+out.back = step([false], () => fits.dockFits.swap(d, "count", "all"));
+out.backPlan = step([], known);
+// Back to a count whose record is kept, but the row is tight as it stands: dropped, the full fit.
+out.tightBack = step([true], () => fits.dockFits.swap(d, "all", "count"));
+out.tightPlan = step([true, true, false], known);
+// A zone moved that the key does not see (the same key): dropped, with nothing read.
+out.same = step([], () => fits.dockFits.swap(d, "count", "count"));
+out.samePlan = fits.dockFits.records.has(d);
+// At most eight contents are kept per dock.
+for (let i = 0; i < 20; i++) { tight = [false]; fits.fitDock(d); fits.dockFits.swap(d, "k" + i, "k" + (i + 1)); }
+out.kept = fits.dockFits.kept.get(d).size;
+console.log(JSON.stringify(out));
+"""
+
+
+@needs_node
+def test_a_dock_takes_back_what_it_learnt_for_content_it_shows_again() -> None:
+    """L-general-509: Notes' title zone carries the search count ("All notes" to "All notes: 160 of 205"), and
+    a zone moving with the dock's width the same dropped the record, so each type and each clear was a full fit
+    (67 ms over 3 calls at 4x). The record is kept per content, keyed by the widths of the zones that do not flex."""
+    script = "const SRC = " + json.dumps(_dock_source()) + ";\n" + SWAP_HARNESS
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=False)
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout)
+    unfold = ["arrange:false", "actions:false"]
+    assert got["first"] == ["tight:true", *unfold, "tight:true", "arrange:true", "tight:false"]
+    assert got["toCount"] == []
+    assert got["countFit"] == ["tight:true", *unfold, "tight:true", "arrange:true", "tight:false"]
+    assert got["back"] == ["tight:false"] and got["backPlan"] == []
+    assert got["tightBack"] == ["tight:true"] and got["tightPlan"][:3] == ["tight:true", *unfold]
+    assert got["same"] == [] and got["samePlan"] is False
+    assert got["kept"] == 8
+    fold = frontend_text("phone-dock-folding.js")
+    read = fold[fold.index("read: (entries) => {") : fold.index("write: (plan) => {")]
+    assert "dockFits.swap(owner, from, contentKey(owner));" in read
+    assert "dockFits.records.delete(owner)" not in read
+
+
 def test_the_listeners_moved_in_399_are_jobs_in_the_phase() -> None:
     sidebar = frontend_text("sidebar-resize.js")
     # The 120ms timer is gone: the refit is a write in the frame after the resize, with no layout read of its own.
