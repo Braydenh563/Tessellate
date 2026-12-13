@@ -11,7 +11,7 @@ import re
 from collections.abc import Iterator
 
 
-from tessellate.ai import composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
+from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_dialogue, composer_study, composer_talk
 from tessellate.ai import (
     acts,
@@ -505,6 +505,19 @@ def _note_tool_read(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
             #: Not composed from them either: the Ask box's "Composed from
             #: your notes" label is for a quoted answer (INBOX 801).
             prepared["notes"] = []
+
+
+def _own_window(req: _StreamRequest) -> bool:
+    """"What did I do today" is its own question: not a follow-on to the answer before, and not that answer's note
+    attached, which listed the note instead of the day's recap (L-chat-653)."""
+    return activity.read(req.question or "", user_now(deps.get_config()).date()) is not None
+
+
+def _charted(req: _StreamRequest):  # noqa: ANN202
+    """The chart a question asks for, when the turn has no skill, picture or attached note to answer first."""
+    if req.skill or req.images_raw or req.body.note_ids or req.body.document_ids:
+        return None
+    return composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
 
 
 def _follow_up(req: _StreamRequest):
