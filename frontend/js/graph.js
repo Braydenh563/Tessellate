@@ -1359,11 +1359,8 @@ function openGraphControlsSheet(opener) {
   });
 }
 
-//: **A fold's '?' sits right after its label** (L-ui-modernisation-460, DESIGN.md "A help '?'").
-//: The '?' is the wrapper's first child (a button inside a summary is a control inside a control),
-//: and the summary keeps an empty `.fold-help-slot` after its label; this lays the button over the
-//: slot, as `placeFoldHelp` does in Settings. The wrapper's computed width is its layout width, so
-//: dividing the rects by the ratio undoes any scale the sheet is rising with.
+//: **A fold's '?' sits right after its label** (L-ui-modernisation-460, DESIGN.md "A help '?'"): the '?' (the wrapper's first child; a button in a summary is a control in a control)
+//: is laid over the summary's empty `.fold-help-slot`, as `placeFoldHelp` does in Settings. Dividing by layout width undoes the scale the sheet rises with.
 function placeGraphFoldHelp(wrap) {
   const help = wrap.querySelector(":scope > .graph-help-toggle");
   const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
@@ -1379,14 +1376,7 @@ function wireGraphFoldHelps() {
   const wraps = document.querySelectorAll("#graph-options .graph-fold-wrap");
   if (!wraps.length || typeof ResizeObserver !== "function") return;
   const observer = new ResizeObserver((entries) => {
-    const seen = new Set();
-    for (const entry of entries) {
-      const wrap = entry.target.closest(".graph-fold-wrap");
-      if (wrap && !seen.has(wrap)) {
-        seen.add(wrap);
-        placeGraphFoldHelp(wrap);
-      }
-    }
+    for (const wrap of new Set(entries.map((entry) => entry.target.closest(".graph-fold-wrap")))) if (wrap) placeGraphFoldHelp(wrap);
   });
   for (const wrap of wraps) {
     observer.observe(wrap);

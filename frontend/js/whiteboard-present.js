@@ -451,8 +451,9 @@
     event.stopPropagation();
     if (event.type !== "touchstart" && event.cancelable) event.preventDefault();
   }
+  //: touchstart only stops propagation (cancelling it would kill the pinch), so it alone is passive.
   for (const type of WB_VIEW_ONLY_EVENTS) {
-    document.getElementById("library-view-whiteboard")?.addEventListener(type, wbViewOnlyGate, true);
+    document.getElementById("library-view-whiteboard")?.addEventListener(type, wbViewOnlyGate, { capture: true, passive: type === "touchstart" });
   }
 
   //: **A soft ring on what the pointer or Tab is on** (the same report: "maybe on hover a soft border can

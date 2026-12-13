@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 7 | 0 | 0 | 0 | 7 |
+| chat | 0 | 4 | 0 | 0 | 0 | 4 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 8 | 0 | 0 | 4 | 8 |
+| all | 0 | 5 | 0 | 0 | 4 | 5 |
 
 ## graph
 
@@ -26,9 +26,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-495** `chat` open, M: Composer audit 26 (med, ai): Model on, the composer's mistakes are handed over as facts the model must not change. The prompt for "what is on 15 December" holds "<<<data app facts>>> ... - [my uni days this week are Tuesday and Thursday](#/notes/14)" under "Never change, add or drop a number, a date or a name"; "summarise my week" is answered by the composer alone with a model connected (answered_by null). Search-style questions are better with the model: "when are my exams" and "what is my budget" hand the right note first. Fix: Decision 75 needs the composer's facts to be right first (rows 3, 4); for the shapes the composer answers alone, pass the cited notes as well so the model can correct a wrong item. From deep audit Composer 2026-12-12 row 26. Evidence: 19 questions, fake transport; prompt dump **Note (lane A3, 2026-12-12):** not started. Recommendation: in the model-on prompt for shapes the composer answers alone, append the cited notes' text (bounded by the prompt budget) under the app facts with the rule "an app fact a note contradicts is dropped"; route "summarise my week" to the model when one is connected. Needs a real-model check (`pytest -m evals`).
 - [ ] **L-chat-498** `chat` open, M: Composer audit 29 (med, bug): Money. "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." (a budget, no $; the $84 note is missed). "how much is my rent" -> "Rent $1,520." with unrelated budget lines; the "$420 a week from January" note is missed. "how much more is that" repeats "Rent $1,520." ("$40 more than now" is in the notes). Flights $1,240 are missing from "$2,235 spent" and "The laptop $1,899" has a stray article. "how much money do I have left after rent" lists lines and no sum. Fix: Spent, budgeted and planned are three kinds and the answer says which; the amount nearest the asked noun wins; sums are shown when asked. From deep audit Composer 2026-12-12 row 29. Evidence: 9 of 14 money questions (the known money_1030 test is not counted) **Note (lane A3, 2026-12-12):** reproduced on a 5-note corpus via /chat/stream: "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." because `composer_label.answer` runs before `composer_money.answer` in `composer_digest._exact_lookup` (money is never called for it); "how much is my rent" -> budget lines (money.answer returns False on views [Monthly budget, New flat]); "how much did the trip cost" lists, where "spent on the trip" sums $2,235. Left: (1) in `_exact_lookup` call `composer_money.answer` first when `_total_asked(q)` is set (composer_digest is 2 lines over its 1770 cap on hub-next, so the hub frees lines first); (2) a budget line (note titled or tagged budget, no spend verb) is `budgeted`, said as such, never the answer to "spend"; (3) "how much did X cost" routes as "spend on X". Recommendation: take (1) to (3) as one money lane after the digest cap is met.
 - [ ] **L-chat-637** `chat` open, M: Composer follow-on rests of 621 to 623: 'why' after a list, 'and the flights?' restates both Japan facts, 'what else' after cloud computing stops at three notes (Serverless unsaid), 'compare my two runs' takes the Serverless note as a run. From audit lane A5 probes 2026-12-13. Evidence: probe chains on tests/_seed_composer_1212.py
-- [ ] **L-chat-644** `chat` open, M: "What do I spend on rent a month" and "how much do I spend on rent" say "Rent in October comes to $1,200." (the money rows reader, a month group) where the test wants the standing rate "rent $1,200 a month"; fails on claude/hub-next before lane K. From lane K, 2026-12-13. Evidence: tests/test_composer_cfix_1031.py::test_a_spend_ask_reads_a_standing_amount_as_a_rate (2 params), composer_money_rows.py:33 _BY_MONTH, :136 _claimed
-- [ ] **L-chat-645** `chat` open, M: "What runs have I done? date distance and time" is split at the "?" into two asks: the answer gets a "**What runs have I done?**" heading and "Not sure what you mean by date distance and time ... something else?" after the rows; a fragment of column words is no ask. Fails serially on claude/hub-next. From lane K, 2026-12-13. Evidence: tests/test_run_query_l629.py::test_every_run_with_the_named_columns[what runs have I done? date distance and time], composer_long.py units
-- [ ] **L-chat-647** `chat` open, S: One-reader ratchet is red on composer_figures.py (a file other than the recogniser reads dates or units); route it through the recogniser, never widen the lint. From lane K, 2026-12-13. Evidence: tests/test_one_reader.py::test_no_file_but_the_recogniser_reads_dates_or_units fails on src/tessellate/ai/composer_figures.py on claude/hub-next
 
 ## whiteboard
 
