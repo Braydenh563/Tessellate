@@ -127,7 +127,7 @@
  "settings-panes.js::resize-observer": 1,
  "settings-sections.js::resize-observer": 1,
  "settings-wiring.js::mutation-observer": 1,
- "settings.js::raf": 4,
+ "settings.js::raf": 2,
  "sheets-selects.js::mutation-observer": 2,
  "sheets-selects.js::raf": 2,
  "shell-reminders.js::mutation-observer": 2,

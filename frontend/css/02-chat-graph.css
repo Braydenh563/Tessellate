@@ -2681,9 +2681,6 @@ kbd {
 .menu-item.menu-danger {
   color: var(--error);
 }
-.menu-item.menu-danger:hover,
-.menu-item.menu-danger:is(:focus-visible, :has(:focus-visible)) {
-}
 /* A kebab item that names a real action but can't do it right now (e.g. the
    gallery's "Read text (Tesseract OCR)" with the tesseract binary missing), 
    muted rather than natively `disabled`, so its own title tooltip and click
@@ -3115,9 +3112,6 @@ mark.lightbox-hit {
 }
 .lightbox .lightbox-actions button.ghost.icon-only:not(.menu-item) {
   border-color: transparent;
-}
-.lightbox .lightbox-actions button.ghost:not(.menu-item):hover,
-.lightbox .lightbox-actions button.ghost:not(.menu-item):focus-visible {
 }
 
 /* --- the lightbox on a phone (INBOX 430) ------------------------------------

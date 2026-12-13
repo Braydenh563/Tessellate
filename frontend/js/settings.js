@@ -473,7 +473,7 @@ function renderLogErrorBadge() {
 //: work measured 10.9ms against 7.4ms with it off, and the canvas is visibly
 //: absent while it is rebuilt, which is the "takes a bit to load" half.
 //:
-//: So: the colours are applied with transitions suppressed, which makes the
+//: So: the colours are applied and their transitions finished before the first paint, which makes the
 //: switch a single frame, and the canvas work is moved off the click to the
 //: frame after the new colours have painted. Both rebuilds are coalesced, so
 //: pressing the toggle five times rebuilds the art once rather than five
@@ -481,19 +481,22 @@ function renderLogErrorBadge() {
 let themeArtTimer = 0;
 
 function repaintThemeAtOnce(apply) {
-  const root = document.documentElement;
-  root.classList.add("theme-switching");
   apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
-  //: No read here (L-general-502: a getComputedStyle flush was 50 to 227 ms forced at 4x): the
-  //: class and the new values are written in the same task, so the first style pass sees both and
-  //: no transition starts from the old values.
-  //: Two frames: one for the browser to paint the new colours, one to be sure
-  //: that paint has happened before transitions are allowed back. Removing it
-  //: in the first frame re-arms them against values that have not landed yet,
-  //: which is the same cross-fade with extra steps.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => root.classList.remove("theme-switching"));
-  });
+  //: No read here (L-general-502: a getComputedStyle flush was 50 to 227 ms forced at 4x). The new
+  //: values start their transitions in the next frame's style pass; a ResizeObserver's
+  //: report runs after that pass and before the paint, so the transitions are finished there and
+  //: the frame paints the new colours in one step. L-general-537: this replaced a `theme-switching`
+  //: class on the root (`* { transition: none }`) whose removal two frames later restyled every
+  //: element a second time (1,645 elements, 92 ms at 4x); finishing touches only the few that
+  //: transition.
+  const job = {
+    read: () => document.getAnimations().filter((a) => a instanceof CSSTransition),
+    write(started) {
+      observeSize.stop(document.documentElement, job);
+      for (const a of started) a.finish();
+    },
+  };
+  observeSize(document.documentElement, job); // the shared observer (prefs.js): its report is that moment
 }
 
 function scheduleThemeArt() {

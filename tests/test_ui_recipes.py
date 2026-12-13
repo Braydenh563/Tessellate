@@ -5663,11 +5663,13 @@ def test_every_button_answers_hover_with_the_same_quiet_box() -> None:
     The tokens an icon's hover paints are no longer nulled, and no icon selector's
     hover is a colour change alone."""
     forms = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    assert not re.search(r":is\(button, summary\):is\(\.icon-only[^{]*\{[^}]*--hover-veil: transparent", forms), (
+    #: `button:is(...)` and `summary:is(...)` may stand apart: a type keeps the rule out of
+    #: the universal bucket (L-ui-modernisation-465); the shared fill is the same rule.
+    assert not re.search(r"(?::is\(button, summary\)|button|summary):is\(\.icon-only[^{]*\{[^}]*--hover-veil: transparent", forms), (
         "an icon button's hover tokens are nulled again: that is the glyph-only grammar the owner retired"
     )
     assert not re.search(r":is\(\.icon-only, \.icon-button[^)]*\):is\(:hover, :focus-visible\) \{\s*--ink: var\(--accent-text\)", forms)
-    assert re.search(r":is\(button, summary\):is\(\.icon-only, \.icon-button[^{]*\{\s*--ghost-btn-bg: var\(--hover-veil\)", forms), (
+    assert re.search(r"(?::is\(button, summary\)|button):is\(\.icon-only, \.icon-button[^{]*\{\s*--ghost-btn-bg: var\(--hover-veil\)", forms), (
         "borderless buttons share one fill, the veil (the bell and 'All spaces' measured 0.12 and 0.07 side by side)"
     )
     assert re.search(

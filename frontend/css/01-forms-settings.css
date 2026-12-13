@@ -725,8 +725,10 @@ input:is([type="date"], [type="time"], [type="datetime-local"]):focus-within {
    chip: measured 0.12 on the bell and 0.07 on "All spaces" side by side);
    a bordered tonal button keeps `--ghost-btn-bg` with its edge.
    `test_ui_recipes.py` holds this, and `scratchpad/ui-sweeps/hoverbox.js`
-   counts the treatments. */
-:is(button, summary):is(.icon-only, .icon-button, .sidebar-collapse-toggle) {
+   counts the treatments. Two selectors, each led by its element: a compound of two
+   `:is()` lists was tried on every element of the page (L-ui-modernisation-465). */
+button:is(.icon-only, .icon-button, .sidebar-collapse-toggle),
+summary:is(.icon-only, .icon-button, .sidebar-collapse-toggle) {
   --ghost-btn-bg: var(--hover-veil);
 }
 :is(button, summary):is(.icon-only, .icon-button)[aria-expanded="true"] {
