@@ -766,6 +766,33 @@
     return cmSurface(view, noteSurfaceMeta(host));
   }
 
+  //: **The first mount, rehearsed at idle** (L-general-465): a note's first edit took 1.7 to 2.3 s at 4x CPU whatever its
+  //: length, the first view (the engine's sheets, its first compile, the box's style) and not the note. The Edit button's
+  //: intent warm (lazy-entries.js) asks this once the engine is in, and the next idle slot runs it: one view with the edit
+  //: form's extensions over a few lines, off screen and laid out, then gone (its grammar timer goes with it). Not once a
+  //: note box has mounted, which paid the same.
+  function warmNoteSurface() {
+    if (warmNoteSurface.done) return;
+    warmNoteSurface.done = true;
+    window.requestIdleCallback?.(() => warmNoteSurface.run(window.CM6));
+  }
+  warmNoteSurface.run = (CM) => {
+    if (!CM || docCmBroken || noteSurfaceViews.live.size) return;
+    const shell = document.createElement("div");
+    shell.className = "note-composer note-edit-surface";
+    shell.inert = true;
+    Object.assign(shell.style, { position: "fixed", left: "-10000px", top: "0", width: "40rem", visibility: "hidden" });
+    const wrap = shell.appendChild(document.createElement("div"));
+    wrap.className = "note-surface note-surface-inline";
+    const host = wrap.appendChild(document.createElement("textarea"));
+    document.body.appendChild(shell);
+    const extensions = noteSurfaceExtensions(CM, host, { ...NOTE_SURFACE_DEFAULTS, ...NOTE_SURFACES["entry-edit-content"] });
+    const view = new CM.view.EditorView({ state: CM.state.EditorState.create({ doc: "# A\n\n- b **c** [[d]]", extensions }), parent: wrap });
+    view.dom.getBoundingClientRect();
+    view.destroy();
+    shell.remove();
+  };
+
   //: One delegated listener for every note box in the app, including the three
   //: that are built in script when a card opens. `focusin` rather than `focus`
   //: because it bubbles, and the focus is handed to the view the moment it
@@ -790,6 +817,8 @@
   //: The toolbar (documents-toolbar.js, loaded next) reads the colour menu through this.
   mdRunFormat.toolbar = { MD_COLOURS, mdColourEdit };
   Object.assign(window, { docCodeSideFrom, docSurfaceInput, MD_RUN, MD_RUN_FONTS, mdRunParse, mdRunFormat, mdRunNode, wireMdFormatShortcuts, NOTE_SURFACES, setNoteSurfaceSource, mountNoteSurface });
+  //: A property, not a new global (the scope ratchet's cap).
+  mountNoteSurface.warm = warmNoteSurface;
 
   $("doc-code-snippets-open")?.addEventListener("click", () => docCodeSideFrom("snippets"));
 

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Notes: once the pointer has reached a note's Edit button and the engine is in, the edit form's editor is mounted once off screen in an idle slot and taken down, so the first open does not pay the first view (4x CPU, a 4 s hover, interleaved: first open median 1,289 ms over 7 runs to 1,154 over 8, worst long task 401 to 465 ms to 293 to 405). L-general-465.
 - Notes: a search that changes the title's count no longer drops what the dock learnt about its folds; it files it by content and takes it back when the content returns, so clearing a search and searching again skip the full fit (two type-and-clear rounds at 4x CPU: full fits 5 to 7, 104 to 151 ms, to 2, 19 to 37 ms, both on the first count seen). L-general-509.
 - Guide: 'what does Evidence show', 'how do I regenerate an answer', 'what is Ask' and 'what is agent mode' lead with their own topic and line (not Enter sends, Troubleshooting or the Notes AI switch); 'what is timer' answers the Clock, and the no-model badge and uninstall steps are named; a lint asks every control name in the manual-parity list three ways (L-chat-560).
 - Activity: a model call made on a background thread (dashboard greeting, day lines, board title, board changes) now carries the request or run that started it, so its row names the action and says you started it, not the stock app line; `jobs.thread` copies the cause across (L-chat-559).

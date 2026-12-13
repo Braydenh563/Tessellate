@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9722, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14008, test files 4158, tests 29058, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9723, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14008, test files 4158, tests 29059, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9722)
+## Frontend functions (9723)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5794,7 +5794,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ask` | frontend/js/documents-warm.js:21 |
 | `preload` | frontend/js/documents-warm.js:28 |
 
-### frontend/js/documents-wiring.js (18)
+### frontend/js/documents-wiring.js (19)
 
 | Name | File:line |
 |---|---|
@@ -5815,6 +5815,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteSurfaceUpdate` | frontend/js/documents-wiring.js:465 |
 | `openDocPhoneInsert` | frontend/js/documents-wiring.js:170 |
 | `setNoteSurfaceSource` | frontend/js/documents-wiring.js:457 |
+| `warmNoteSurface` | frontend/js/documents-wiring.js:774 |
 | `wireMdFormatShortcuts` | frontend/js/documents-wiring.js:135 |
 
 ### frontend/js/documents-word.js (18)
@@ -35843,7 +35844,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29058)
+## Tests (29059)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39714,7 +39715,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wait_helper_772.py | 3 |
 | tests/test_waiting_cards.py | 4 |
 | tests/test_warm12_1101.py | 10 |
-| tests/test_warm_no_bundle_pull.py | 6 |
+| tests/test_warm_no_bundle_pull.py | 7 |
 | tests/test_warm_reads_l169.py | 3 |
 | tests/test_warm_timer_955.py | 1 |
 | tests/test_watched_run_after_reload_l514.py | 2 |
