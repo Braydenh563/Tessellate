@@ -387,16 +387,22 @@ def _left_to_others(question: str, q: Query, src: Source, *, asked: bool = False
     kind of note."""
     if src.name != "notes":
         return False
-    words = re.findall(r"[a-z0-9']+", question.lower())
-    before = [words[i - 1] for i, w in enumerate(words) if i and w in src.noun]
-    if any(not (w.isdigit() or w in _BEFORE_NOUN) for w in before) or _KIND_TABLE.search(question):
+    if _unplaced(question, src) or _KIND_TABLE.search(question):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
     recent = None if asked else note_recency.recency(question)
     if recent is not None and recent.said_count and not laid_out:
         return True  # "my 3 oldest notes", "my 2 newest notes about baking": the recency reader's counted list
-    shaped = bool(q.limit or q.offset or q.sort or laid_out)
+    return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)
+
+
+def _nothing_added(q: Query) -> bool:
+    """An ask with nothing a query adds: a subject, a tag, category or word filter, or a bare "notes"."""
     plain_filter = bool(q.where) and all(w.op in ("=", "like", "starts", "ends") and w.column in ("", "tags", "category") for w in q.where)
-    if not shaped and (plain_filter or q.subject):
-        return True
-    return not (shaped or q.where or q.subject or q.order or q.pick or q.count or q.period or q.only or q.source)
+    return plain_filter or bool(q.subject) or not (q.where or q.order or q.pick or q.count or q.period or q.only or q.source)
+
+
+def _unplaced(question: str, src: Source) -> bool:
+    """A word before the source's noun the reader cannot place: "baking" in "my 2 latest baking notes"."""
+    words = re.findall(r"[a-z0-9']+", question.lower())
+    return any(not (words[i - 1].isdigit() or words[i - 1] in _BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)

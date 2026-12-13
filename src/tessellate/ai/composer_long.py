@@ -508,16 +508,21 @@ def asked_parts(question: str) -> list[str]:
     text = " ".join((question or "").split())
     if not text or _SHAPE_RULES[0][1].search(text):
         return [text]
+    pieces = _pieces(text)
+    if len(pieces) < 2 or not _OPENS_ASK.match(pieces[0]) or not all(_own_ask(p) for p in pieces):
+        return [text]
+    return pieces
+
+
+def _pieces(text: str) -> list[str]:
+    """The message cut at its breaks and its "and"s, each less its joiner; one piece when an "or" offers
+    another window of the ask before it."""
     pieces: list[str] = []
     for chunk in _PART_BREAK.split(text):
         pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
     if any(_OR_ELSE.match(p.strip(" ,;")) for p in pieces[1:]):
         return [text]
-    pieces = [unfilled(_LEADING.sub("", p.strip(" ,;")).strip(" ,;")) for p in pieces]
-    pieces = [p for p in pieces if p]
-    if len(pieces) < 2 or not _OPENS_ASK.match(pieces[0]) or not all(_own_ask(p) for p in pieces):
-        return [text]
-    return pieces
+    return [p for p in (unfilled(_LEADING.sub("", p.strip(" ,;")).strip(" ,;")) for p in pieces) if p]
 
 
 def split_parts(question: str) -> list[str]:
