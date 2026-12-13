@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 4 | 0 | 1 | 0 | 4 |
+| graph | 0 | 3 | 0 | 1 | 0 | 3 |
 | chat | 0 | 27 | 0 | 0 | 0 | 27 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 35 | 0 | 1 | 2 | 35 |
+| all | 0 | 34 | 0 | 1 | 2 | 34 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
 - [ ] **L-graph-81** `graph` open, M: The graph's first draw frame takes 200 to 240 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: first draw frame 200-240 ms: gcDraw 91-115 (edges, node paint) plus canvas raster and commit 90-120 ms.
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
-- [ ] **L-graph-83** `graph` open, S: The graph's rest layer band paint seats labels in one go. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: the hover-warm rest layer band paints still seat labels in one go: 18-41 ms per band, about 7 long tasks of 50-195 ms.
 
 ## chat
 - [ ] **L-chat-478** `chat` open, L: Composer audit 9 (high, ai): Broken sentences from clause surgery. "Wednesday 9 December, you need to send the Q4 report draft to Dana by, from your note Standup notes." (6 answers; "by Wednesday" replaced by a hoisted date, "by" left). "I found no amounts spent on will Japan in your notes." "Your Exam timetable note has a cloud computing: 24 November, 9am and Hall B." "By December, you noted that prices you spent $84 on groceries" "Three kyoto, from your list of 15 October:" "You wrote that what if voice memos were summarised each week ..." "You fall to the level of your systems.\"." "Your notes do not say a temperature for about lasagne." "On 14 August, you mentioned that what your notes leave out is ... of your double degree, however." Fix: A sentence is either quoted whole or rebuilt from typed slots; no template takes a raw clause. Add a realiser check (dangling preposition before a comma or stop, article before a colon label, "that what/if", doubled stop, stray quote mark) that falls back to the plain quote when it fails. From deep audit Composer 2026-12-12 row 9. Evidence: 6 + 1 + 2 + 1 + 1 + 1 + 1 + 1 + 1; composer_money.py:581, composer_slots.py:129 and :454 **Note:** Not started 1212 (compb): L effort (realiser check plus eight templates); needs its own session.

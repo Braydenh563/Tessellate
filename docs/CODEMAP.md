@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9732, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14048, test files 4171, tests 29113, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9733, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14048, test files 4172, tests 29116, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9732)
+## Frontend functions (9733)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6145,27 +6145,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTooltipMatches` | frontend/js/graph-canvas-card.js:363 |
 | `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:482 |
 
-### frontend/js/graph-canvas-frame-more.js (18)
+### frontend/js/graph-canvas-frame-more.js (19)
 
 | Name | File:line |
 |---|---|
 | `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:23 |
 | `gcDegreeOrder` | frontend/js/graph-canvas-frame-more.js:10 |
 | `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:171 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:622 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:641 |
 | `gcDrawnOrder` | frontend/js/graph-canvas-frame-more.js:18 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:686 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:705 |
 | `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:232 |
 | `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:294 |
 | `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:266 |
 | `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:103 |
 | `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:424 |
-| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:607 |
-| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:598 |
-| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:548 |
-| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:561 |
+| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:626 |
+| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:617 |
+| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:549 |
+| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:567 |
+| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:580 |
 | `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:515 |
-| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:576 |
+| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:595 |
 | `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:524 |
 
 ### frontend/js/graph-canvas-frame.js (9)
@@ -35923,7 +35924,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29113)
+## Tests (29116)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37865,6 +37866,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_release_step.py | 1 |
 | tests/test_graph_reload_line_1029.py | 2 |
 | tests/test_graph_rest_bands_l16.py | 3 |
+| tests/test_graph_rest_seat_lgraph83.py | 3 |
 | tests/test_graph_restore_holds.py | 2 |
 | tests/test_graph_search_1029.py | 6 |
 | tests/test_graph_search_keys_1029.py | 6 |
@@ -40526,12 +40528,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:82 |
+| Needs hardware | docs/roadmap/LEDGER.md:81 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:77 |
+| Owner calls | docs/roadmap/LEDGER.md:76 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -40713,7 +40715,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:87 |
+| Plan session briefs | docs/roadmap/LEDGER.md:86 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -40774,26 +40776,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4120 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:103 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:187 |
-| documents | docs/roadmap/LEDGER.md:59 |
-| documents | docs/roadmap/LEDGER.md:127 |
-| general | docs/roadmap/LEDGER.md:71 |
+| chat | docs/roadmap/LEDGER.md:27 |
+| chat | docs/roadmap/LEDGER.md:102 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:186 |
+| documents | docs/roadmap/LEDGER.md:58 |
+| documents | docs/roadmap/LEDGER.md:126 |
+| general | docs/roadmap/LEDGER.md:70 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:91 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:199 |
+| graph | docs/roadmap/LEDGER.md:90 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:198 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:61 |
-| mindmap | docs/roadmap/LEDGER.md:139 |
-| timeline | docs/roadmap/LEDGER.md:65 |
-| timeline | docs/roadmap/LEDGER.md:163 |
-| ui-modernisation | docs/roadmap/LEDGER.md:63 |
-| ui-modernisation | docs/roadmap/LEDGER.md:151 |
-| whiteboard | docs/roadmap/LEDGER.md:57 |
-| whiteboard | docs/roadmap/LEDGER.md:115 |
-| world-class | docs/roadmap/LEDGER.md:67 |
-| world-class | docs/roadmap/LEDGER.md:175 |
+| mindmap | docs/roadmap/LEDGER.md:60 |
+| mindmap | docs/roadmap/LEDGER.md:138 |
+| timeline | docs/roadmap/LEDGER.md:64 |
+| timeline | docs/roadmap/LEDGER.md:162 |
+| ui-modernisation | docs/roadmap/LEDGER.md:62 |
+| ui-modernisation | docs/roadmap/LEDGER.md:150 |
+| whiteboard | docs/roadmap/LEDGER.md:56 |
+| whiteboard | docs/roadmap/LEDGER.md:114 |
+| world-class | docs/roadmap/LEDGER.md:66 |
+| world-class | docs/roadmap/LEDGER.md:174 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |
