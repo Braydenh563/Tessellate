@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9722, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14023, test files 4163, tests 29077, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9729, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14023, test files 4164, tests 29079, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9722)
+## Frontend functions (9729)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6144,21 +6144,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTooltipMatches` | frontend/js/graph-canvas-card.js:363 |
 | `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:482 |
 
-### frontend/js/graph-canvas-frame-more.js (11)
+### frontend/js/graph-canvas-frame-more.js (18)
 
 | Name | File:line |
 |---|---|
 | `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:23 |
 | `gcDegreeOrder` | frontend/js/graph-canvas-frame-more.js:10 |
 | `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:171 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:504 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:622 |
 | `gcDrawnOrder` | frontend/js/graph-canvas-frame-more.js:18 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:568 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:686 |
 | `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:232 |
 | `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:294 |
 | `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:266 |
 | `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:103 |
 | `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:424 |
+| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:607 |
+| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:598 |
+| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:548 |
+| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:561 |
+| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:515 |
+| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:576 |
+| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:524 |
 
 ### frontend/js/graph-canvas-frame.js (8)
 
@@ -6447,7 +6454,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcMs` | frontend/js/graph-canvas.js:380 |
 | `gcNodeSprite` | frontend/js/graph-canvas.js:1220 |
 | `gcPaintCore` | frontend/js/graph-canvas.js:1198 |
-| `gcPlaceLabels` | frontend/js/graph-canvas.js:548 |
+| `gcPlaceLabels` | frontend/js/graph-canvas.js:551 |
 | `gcPlacePill` | frontend/js/graph-canvas.js:864 |
 | `gcPruneSimilarity` | frontend/js/graph-canvas.js:491 |
 | `gcRadius` | frontend/js/graph-canvas.js:266 |
@@ -35873,7 +35880,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29077)
+## Tests (29079)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37812,6 +37819,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_search_1029.py | 6 |
 | tests/test_graph_search_keys_1029.py | 6 |
 | tests/test_graph_search_list_901.py | 2 |
+| tests/test_graph_seat_slices_l67.py | 2 |
 | tests/test_graph_settles.py | 3 |
 | tests/test_graph_shape_refit.py | 1 |
 | tests/test_graph_shared_read_lgraph58.py | 3 |

@@ -459,15 +459,6 @@
       ctx.lineWidth = 3 / k;
       ctx.strokeStyle = GC.s.gcTokens.card;
       ctx.fillStyle = GC.s.gcTokens.ink;
-      const items = gcLabelItems(f, labelled, drawn, book, size, beside);
-      //: The dots a label may not cover: every note drawn this frame, at the
-      //: size it is drawn (hover growth included).
-      const discs = drawn.map((node) => ({
-        id: node.id,
-        x: node.x,
-        y: node.y,
-        r: gcDotR(node, s),
-      }));
       // `paint-order: stroke` on `.graph-label`, the halo goes down first so a
       // label stays legible over an edge or another node.
       //: Not while the layout is still moving (or a dot is being dragged):
@@ -479,7 +470,8 @@
       //: a map cheap to draw: rebuilt per tick it was a fifth of each tick's
       //: draw at 2,000 notes (audit 1029 row 35).
       const costly = s.layoutRunning && gcTickSnaps(s);
-      const lines = over || s.tree || s.dragNode || costly || s.alpha > 0.03 ? null : gcLineGrid(s, curvedLinks);
+      //: Decided here, built by the seating (`gcSeatStep`): on a sliced map the first build is a slice of its own.
+      const lineless = Boolean(over || s.tree || s.dragNode || costly || s.alpha > 0.03);
       // The canvas itself, a few pixels in: a name is never cut by its edge
       // (INBOX 693, labels "cut by the viewport"; `gcPlaceLabels`).
       const inset = 4 / k;
@@ -493,12 +485,138 @@
       //: (INBOX 1744: dot names ran under the hover card).
       GC.gcHoverCardFrame(s);
       const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
-      const placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, blocked, frame, f.candCap, GC.gcLabelFar);
-      placedLabels = placed;
-      book.labelBoxes = placed;
-      book.labelsDrawn = placed.length;
+      const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
+      if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
+      gcSeatStep(job, job.slice.pause);
+      placedLabels = job.placed;
+      book.labelBoxes = placedLabels;
+      book.labelsDrawn = placedLabels.length;
+      //: A scene seating made in the frame (a drag) is kept as a finished one, and one still in slices,
+      //: made from older inputs, is dropped.
+      if (!over && !s.paintMode && s.size === "full") {
+        s.seatJob = null;
+        s.seatKept = { sig: gcSeatSig(job), nodes: s.nodes, k, at: job.at, placed: placedLabels, wanted: book.labelsWanted, priority: book.labelsPriority };
+      }
     }
     return { book, placedLabels };
+  }
+
+  //: **Label seating in slices on a map dear to draw** (L-graph-67: 2,000 notes at 4x CPU seated every
+  //: name inside the frame, 118 to 150 ms on the first frame and 16 to 64 ms on each of the twenty after
+  //: it, most of them a fade or a fit glide over an unchanged seating). There the seating runs between
+  //: frames in slices of `GC_SEAT_SLICE_MS`, and each frame draws the last finished seating, moved with
+  //: its dots; when a seating finishes the map is drawn again, and a frame whose inputs (`gcSeatSig`)
+  //: are those of the kept seating starts none. A seating cut into slices is the seating the frame would
+  //: have made (`gcPlaceLabels`' `slice`), so the map at rest is named exactly as before. A fit's balance
+  //: check waits for the seating it reads (`gcSeatPending`); a hover, the keyboard, a drag, a layer and a pane seat in the frame.
+  const GC_SEAT_SLICE_MS = 16;
+  const GC_SEAT_SLICE_NODES = 1000;
+
+  function gcSeatSlices(f) {
+    const { s } = f;
+    //: A name pointed at, or the keyboard's, is drawn in the frame that asks for it.
+    if (f.over || s.size !== "full" || s.dragNode || s.paintMode || s.hoveredId != null || gcKeyboardId(s) != null) return false;
+    return gcTickSnaps(s) || s.nodes.length >= GC_SEAT_SLICE_NODES;
+  }
+
+  //: One step of a seating: the label boxes, then the dots and the line grid, then the placing,
+  //: which resumes from `job.slice`. True when the seating is done (`job.placed`).
+  function gcSeatStep(job, pause) {
+    const { f, s } = job;
+    if (!job.items) {
+      job.items = gcLabelItems(f, job.labelled, job.drawn, job.book, job.size, job.beside);
+      job.at = new Map(job.labelled.map((node) => [node.id, [node.x, node.y]]));
+      if (pause()) return false;
+    }
+    if (!job.discs) {
+      //: The dots a label may not cover: every note drawn this frame, at the
+      //: size it is drawn (hover growth included).
+      job.discs = job.drawn.map((node) => ({ id: node.id, x: node.x, y: node.y, r: gcDotR(node, s) }));
+      if (pause()) return false;
+    }
+    if (job.lines === undefined) {
+      job.lines = job.lineless ? null : gcLineGrid(s, job.curvedLinks);
+      if (pause()) return false;
+    }
+    const { items, discs, lines } = job;
+    job.placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, job.blocked, job.frame, f.candCap, GC.gcLabelFar, job.slice);
+    return Boolean(job.placed);
+  }
+
+  //: What a seating is made from, as one string: the camera, the canvas, every drawn dot's place and
+  //: size, which notes are queued and which are asked for, what no name may cover, and the line switch.
+  function gcSeatSig(job) {
+    const { f, s, labelled, drawn, blocked } = job;
+    const { k, t, hl } = f;
+    let sum = 0;
+    for (const node of drawn) if (Number.isFinite(node.x)) sum += node.x * 1.618 + node.y * 0.577 + gcDotR(node, s) * 0.31;
+    const asked = [s.hoveredId, gcKeyboardId(s), hl.current, f.focusId, f.candCap, f.candIds?.size, f.labelZoom, s.dotZoomed];
+    const hits = hl.active ? labelled.map((node) => (hl.searchOk(node) ? 1 : 0)).join("") : "";
+    const walls = blocked.map((b) => `${b.left},${b.top},${b.right},${b.bottom}`).join(";");
+    return [k, t.x, t.y, s.dims.w, s.dims.h, job.beside, job.lineless, job.curvedLinks, s.timeCutoff, GC.s.gcTokens.font, sum, drawn.length, asked.join(), hits, walls, labelled.map((node) => node.id).join()].join("|");
+  }
+
+  //: The frame's names on a sliced map: the kept seating when nothing it was made from has moved, else
+  //: that seating carried along with its dots (and scaled with the zoom) while a new one is made.
+  function gcSeatSliced(job) {
+    const { s, book } = job;
+    const sig = gcSeatSig(job);
+    const kept = s.seatKept;
+    const same = kept && kept.nodes === s.nodes && kept.sig === sig;
+    if (!same && (!s.seatJob || s.seatJob.nodes !== s.nodes)) gcSeatStart(job, sig);
+    if (!kept) return [];
+    const placed = same ? kept.placed : gcSeatMoved(kept, s, job.f.k);
+    book.labelsWanted = kept.wanted;
+    book.labelsPriority = kept.priority;
+    book.labelBoxes = placed;
+    book.labelsDrawn = placed.length;
+    return placed;
+  }
+
+  function gcSeatStart(job, sig) {
+    const { s } = job;
+    job.sig = sig;
+    job.nodes = s.nodes;
+    job.book = {};
+    s.seatJob = job;
+    const run = () => {
+      if (s.seatJob !== job) return;
+      const end = performance.now() + GC_SEAT_SLICE_MS;
+      if (!gcSeatStep(job, () => performance.now() > end)) {
+        setTimeout(run, 0);
+        return;
+      }
+      s.seatJob = null;
+      s.seatKept = { sig, nodes: job.nodes, k: job.f.k, at: job.at, placed: job.placed, wanted: job.book.labelsWanted, priority: job.book.labelsPriority };
+      gcRequestDraw(s);
+    };
+    setTimeout(run, 0);
+  }
+
+  //: Whether a fit's balance check waits for the seating in slices: for one seating only, so a layout
+  //: still moving (each frame a new seating) is balanced on the last finished one, as the frame's own was.
+  function gcSeatPending(s) {
+    const job = s.seatJob;
+    const wait = Boolean(job) && (!s.fitWait || s.fitWait === job);
+    s.fitWait = wait ? job : null;
+    return wait;
+  }
+
+  //: The kept seating moved with its dots: each box keeps its offset from its own dot, scaled by the
+  //: zoom it was seated at over the zoom now, so a name stays its size on screen and beside its dot.
+  function gcSeatMoved(kept, s, k) {
+    const scale = kept.k / k;
+    const out = [];
+    for (const box of kept.placed) {
+      const node = s.byId.get(box.id);
+      const at = kept.at.get(box.id);
+      if (!node || !at || !Number.isFinite(node.x)) continue;
+      const mx = (v) => node.x + (v - at[0]) * scale;
+      const my = (v) => node.y + (v - at[1]) * scale;
+      const lead = box.lead ? box.lead.map((v, i) => (i % 2 ? my(v) : mx(v))) : box.lead;
+      out.push({ ...box, x: mx(box.x), y: my(box.y), left: mx(box.left), right: mx(box.right), top: my(box.top), bottom: my(box.bottom), lead });
+    }
+    return out;
   }
 
   function gcDrawScorePills(f, drawn, book) {
@@ -642,5 +760,5 @@
     }
   }
 
-  Object.assign(GC, { gcAddLandmarkLabels, gcDrawRings, gcDrawScorePills, gcFrameEnd, gcLabelRooms, gcPaintNodes, gcSeatLabels });
+  Object.assign(GC, { gcAddLandmarkLabels, gcDrawRings, gcDrawScorePills, gcFrameEnd, gcLabelRooms, gcPaintNodes, gcSeatLabels, gcSeatPending });
 })();

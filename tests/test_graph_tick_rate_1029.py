@@ -75,7 +75,8 @@ def test_the_tick_handler_snaps_and_the_frame_measures_full_draws() -> None:
     assert "const gcTickSettles = (s) => gcTickSnaps(s) || gcCooling(s);" in CANVAS
     assert "s.layoutRunning = message.running !== false;" in handler
     assert "const costly = s.layoutRunning && gcTickSnaps(s);" in CANVAS
-    assert "s.dragNode || costly || s.alpha > 0.03 ? null : gcLineGrid(" in CANVAS
+    # L-graph-67: decided in the frame, built by the seating step (a slice of its own on a sliced map).
+    assert "s.dragNode || costly || s.alpha > 0.03);" in CANVAS and "job.lineless ? null : gcLineGrid(" in CANVAS
     assert re.search(r'message\.type === "end"\) \{\s*gcOnWorkerEnd\(s\);', CANVAS)  # L14: the end branch's body
     assert re.search(r"function gcOnWorkerEnd\(s\) \{\n\s*s\.layoutRunning = false;", CANVAS)
     request = _function(CANVAS, "gcRequestDraw")
