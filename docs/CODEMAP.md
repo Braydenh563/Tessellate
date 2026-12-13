@@ -16426,7 +16426,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 636 |
 | frontend/css/agent-runs-lazy.css | 223 |
 | frontend/css/answer-foot-lazy.css | 299 |
-| frontend/css/appearance-panel-lazy.css | 365 |
+| frontend/css/appearance-panel-lazy.css | 369 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
 | frontend/css/atlas-lazy.css | 1446 |
@@ -27358,9 +27358,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `layout_events` | src/tessellate/api/chat_layout.py:193 |
 | `layout_for` | src/tessellate/api/chat_layout.py:173 |
 | `lead` | src/tessellate/api/chat_layout.py:202 |
-| `records_events` | src/tessellate/api/chat_layout.py:226 |
+| `records_events` | src/tessellate/api/chat_layout.py:227 |
 | `sent` | src/tessellate/api/chat_layout.py:123 |
-| `settle` | src/tessellate/api/chat_layout.py:232 |
+| `settle` | src/tessellate/api/chat_layout.py:233 |
 
 ### src/tessellate/api/chat_meta.py (3)
 
