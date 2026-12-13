@@ -195,7 +195,8 @@ def test_the_latest_on_baking_is_the_loaf_not_the_starter(ask, question):
 
 @pytest.mark.parametrize("question", ["what's the latest on running", "what is the newest on running", "what's the most recent update on running"])
 def test_the_latest_on_running_is_the_newest_run(ask, question):
-    assert "Felt really good" in _lead(ask(question)), question
+    #: L-chat-482 says the note back in the reader's words ("you felt really good"): the newest run still leads.
+    assert "felt really good" in _lead(ask(question)).lower(), question
 
 
 @pytest.mark.parametrize("question", ["what's the latest on Priya", "what is the newest on Priya", "what's the latest about Priya"])

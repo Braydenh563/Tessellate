@@ -4,8 +4,10 @@ arithmetic cannot see, so those are read as text. Notes' Cards view is a gallery
 
 The owner, 2026-12-12: "should there be a new notes view which is more
 masonry??", then "like the library view or smth ... a more gallery view
-instead of stacked vertically". Decided: no third view; Cards becomes the
-gallery. The column count is the list's own width against `CARD_MIN_REM`, the
+instead of stacked vertically". Decided then: no third view; Cards becomes the
+gallery. Remade by the owner 2026-12-13: "the new notes layout changed from the
+other note view, I wanted it as an additional view". So Cards is one column
+again, the default, and the gallery is a third view (`gallery`). The column count is the list's own width against `CARD_MIN_REM`, the
 cards are dealt row-major (group g to column g mod n, so the newest is top
 left and reading runs left to right, the Library's "Cards in reading order"),
 a reply thread is one group in its parent's column, and a card's column
@@ -199,3 +201,19 @@ def test_the_arrow_keys_walk_the_gallery_across_and_down_a_column():
     assert '"ArrowLeft"' in gate and '"ArrowRight"' in gate and '#entry-list > li' in gate
     branch = handler[handler.index("noteWindow.masonry?.colOf(current)"):]
     assert "[col, 0].includes(noteWindow.masonry.colOf(items[at]))" in branch[: branch.index("\n    }\n")]
+
+
+def test_the_gallery_is_a_third_view_and_cards_stays_one_column():
+    """The owner 2026-12-13: "I wanted it as an additional view". Source text: the switcher's buttons, the stored
+    choice and which view asks the packer for columns; masonry414.js measures Cards at one column."""
+    view = (JS / "notes-list-view.js").read_text(encoding="utf-8")
+    # Cards stays the default for a profile that never touched the toggle, and a stored gallery is kept.
+    assert '["rows", "gallery"].includes(prefs.get("notesViewMode", null)) ? prefs.get("notesViewMode", null) : "cards"' in view
+    assert 'notesViewMode = ["rows", "gallery"].includes(mode) ? mode : "cards";' in view
+    late = LATE.read_text(encoding="utf-8")
+    assert 'notesViewMode === "gallery" ? state.fit : 1' in late
+    assert 'notesViewMode === "cards" ? state.fit' not in late
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    seg = html[html.index('class="seg notes-view-toggle"'):]
+    seg = seg[:seg.index("</div>")]
+    assert seg.index('id="notes-view-rows"') < seg.index('id="notes-view-cards"') < seg.index('id="notes-view-gallery"')

@@ -13,7 +13,12 @@ class: a plugin asks for its measure on a document, selection or focus change
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
+
+import pytest
 
 from tests._app_js import JS_DIR
 
@@ -122,6 +127,12 @@ def test_no_plugin_read_or_write_requests_a_measure():
     assert not bad, "\n".join(bad)
 
 
+def test_no_plugin_read_or_write_dispatches():
+    """L-documents-227: a dispatch from inside the loop is a whole update whose geometry flags ask again."""
+    bad = [f"{f}: {kind}() dispatches" for f, kind, body in _plugin_methods() if kind in ("read", "write") and re.search(r"\.dispatch\(", body)]
+    assert not bad, "\n".join(bad)
+
+
 def test_the_helper_is_one_request_per_frame():
     src = "\n".join(p.read_text(encoding="utf-8") for p in JS_DIR.glob("documents*.js"))
     m = re.search(r"function docMeasureNextFrame\([^)]*\) \{", src)
@@ -129,3 +140,56 @@ def test_the_helper_is_one_request_per_frame():
     body = src[m.end() : m.end() + 600]
     assert "requestAnimationFrame" in body and "requestMeasure" in body
     assert "measureFrame" in body, "the pending frame must be remembered so a second call is a no-op"
+
+
+_WATCH_DRIVER = r"""
+const vm = require('vm'), fs = require('fs');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const start = src.indexOf('function docMeasureNextFrame(');
+const end = src.indexOf('\nfunction docStickyScroll(');
+const notes = [];
+const ctx = vm.createContext({ performance, notes, window: {}, requestAnimationFrame: () => 1 });
+ctx.window.lagNote = (kind, ms, cause) => notes.push({ kind, cause });
+vm.runInContext(src.slice(start, end), ctx);
+const out = vm.runInContext(`
+  class DocStickyScroll {}
+  const plugin = new DocStickyScroll();
+  const asked = [];
+  const view = {
+    measureRequests: [],
+    requestMeasure(spec) { asked.push(spec); },
+    measure() { for (let i = 0; i < Number(passes); i += 1) this.requestMeasure({ key: plugin, read() {}, write() {} }); },
+  };
+  docMeasureNextFrame.watch(view);
+  docMeasureNextFrame.watch(view);
+  view.measure();
+  view.requestMeasure({ key: plugin, read() {}, write() {} });
+  ({ asked: asked.length, notes })
+`, Object.assign(ctx, { passes: process.argv[2] }));
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize(("passes", "noted"), [(6, True), (2, False)])
+def test_a_plugin_that_keeps_the_measure_loop_going_is_named_in_the_lag_log(passes, noted):
+    """L-documents-227: "Measure loop restarted more than 5 times" named nobody; the code view's
+    measure is watched, and a plugin that asks for a measure inside it five times or more is a
+    lag log row by its class name. Every request still reaches CodeMirror."""
+    path = JS_DIR / "documents-code-tools.js"
+    got = subprocess.run(["node", "-e", _WATCH_DRIVER, str(path), str(passes)], capture_output=True, text=True, timeout=60)
+    assert got.returncode == 0, got.stderr[-1500:]
+    out = json.loads(got.stdout)
+    assert out["asked"] == passes + 1, out
+    if noted:
+        assert len(out["notes"]) == 1 and out["notes"][0]["kind"] == "measure", out
+        assert "DocStickyScroll" in out["notes"][0]["cause"], out
+    else:
+        assert out["notes"] == [], out
+
+
+def test_the_code_view_mounts_the_watch_and_the_plugins_have_names():
+    code = (JS_DIR / "documents-code.js").read_text(encoding="utf-8")
+    assert "docMeasureNextFrame.plugin(CM)" in code
+    tools = (JS_DIR / "documents-code-tools.js").read_text(encoding="utf-8")
+    assert "class DocStickyScroll {" in tools

@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -127,7 +127,7 @@ def _next_questions(question: str, shape: str, terms: list[str], views: list[Not
 # --- a spoken reference, read against the turn before ----------------------------------
 
 _MORE = lazy_compile(
-    r"^\s*(?:tell me more|more|go on|continue|keep going|say more|what else|anything else|and|more please|"
+    r"^\s*(?:(?:and |so )?(?:tell me more|more|go on|continue|keep going|say more|what else(?: (?:is there|do i have))?|anything else|is there (?:any)?more)|and|more please|"
     r"more about (?:that|it|this|those)|(?:and |what about |what are )?the (?:others|rest|other ones))[\s?.]*$",
     re.I,
 )
@@ -198,7 +198,7 @@ _SWAP = lazy_compile(
 _MEANT = lazy_compile(r"^\s*did you mean\s+[“\"']?(\S.*)$", re.I)
 
 
-_BARE = lazy_compile(r"^\s*(?:(?:and|but|so|ok|okay)[, ]+)?(why|when|where|who|how come|how many|how much|how|since when)[\s?.!]*$", re.I)
+_BARE = lazy_compile(r"^\s*(?:(?:and|but|so|ok|okay)[, ]+)?(why|when|where|who|how come|how many|how much|how heavy|how far|how|since when)[\s?.!]*$", re.I)
 
 
 _BOLD = lazy_compile(r"\*\*(.+?)\*\*")
@@ -359,7 +359,8 @@ def _follow_one_repaired(question: str, standing: list[dict]) -> FollowOn | None
 #: launch one") lean on the question before, which stays the one the next
 #: terse turn leans on: "why?" after "longer" asks about the subject, not
 #: about "longer".
-_RESTATES = frozenset({"window", "subject", "entity", "pronoun", "did_you_mean", "ordinal", "part", "bound"})
+#: A bare measure ("how heavy" after "how heavy is my squat") is the slot question again, said whole (L-chat-562).
+_RESTATES = frozenset({"window", "subject", "entity", "pronoun", "did_you_mean", "ordinal", "part", "bound", "how heavy", "how far"})
 
 
 def _standing(turns: list[dict]) -> list[dict]:
@@ -396,15 +397,25 @@ def _follow_more(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     return FollowOn(previous, previous, said, "more")
 
 
+#: "- Goals for this year, 2 January": a note listed by its plain title and day.
+def _follow_first(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    asked = composer_follow_rank.follow_first(text, str(last.get("answer") or ""), _named_notes)
+    return FollowOn(asked, previous, "", "compare", stands=previous) if asked else _NOT_THIS
+
+
 def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     ordinal = _ORDINAL.search(text)
     if not ordinal:
         return _NOT_THIS
-    names = _named_notes(str(last.get("answer") or ""))
+    names = _named_notes(str(last.get("answer") or "")) or composer_follow_rank.one_listed(str(last.get("answer") or ""))
     index = _ORDINALS[ordinal.group(1).lower()]
     if names and (index == -1 or index < len(names)):
         resolved = text[: ordinal.start()] + f"“{names[index]}”" + text[ordinal.end():]
         return FollowOn(resolved, previous, "", "ordinal")
+    #: One note listed ("what are my goals"): "the second one" is its second item (L-chat-621).
+    if len(names) == 1 and index > 0:
+        word = ordinal.group(1).lower()
+        return FollowOn(f"what is the {word} item in {names[0]}", previous, "", "ordinal")
     #: No list to count in: "when was the last one" may still lean on the subject.
     return _NOT_THIS
 
@@ -496,41 +507,11 @@ def _follow_bare(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     subject = previous[article.start():start] + subject if article else subject
     word = bare.group(1).lower()
     word = "why" if word == "how come" else word
+    #: "how heavy" after "how heavy is my squat": the span opens on the asked word, which is not the subject (L-chat-562).
+    subject = re.sub(rf"^{re.escape(word.split()[-1])}\s+(?:is|are|was|were)\s+", "", subject, flags=re.I)
     verb = {"why": "", "how": "do I", "how many": "", "how much": "is", "since when": ""}.get(word, "is")
     resolved = " ".join(w for w in (word.capitalize(), verb, subject) if w) + "?"
     return FollowOn(resolved, previous, "", word)
-
-
-def _swap_in_shape(previous: str, other: str, subject: str, entity: bool) -> FollowOn:
-    """The previous question with its subject swapped for `other`, when the
-    question has a shape of its own."""
-    start = previous.lower().find(subject.lower())
-    before = previous[:start]
-    if re.search(r"\b(the|my|a|an)\s+$", before, re.I):
-        #: "and kyoto?" after "how much is the budget" is "how much is kyoto", not "the kyoto".
-        bare = " " not in other.strip() and not entity
-        other = re.sub(r"^(the|my|a|an)\s+", "", other, flags=re.I)
-        before = re.sub(r"\b(?:the|a|an)\s+$", "", before, flags=re.I) if bare else before
-    resolved = before + other + previous[start + len(subject):]
-    return FollowOn(resolved, previous, "", "entity" if entity else "subject", fallback=f"what do my notes say about {other}?")
-
-
-def _swap_plain_what(previous: str, other: str, subject: str, entity: bool) -> FollowOn:
-    #: A plain "what" asked again of something else ("what did I do
-    #: at the gym", then "what about running?"): the subject's phrase
-    #: (its preposition and article too) gives way to the new one.
-    start = previous.lower().find(subject.lower())
-    lead_in = re.search(r"(?:\b(?:at|in|on|for|about|with|of|to)\s+)?(?:\b(?:the|my|a|an)\s+)?$", previous[:start], re.I)
-    head = previous[: lead_in.start() if lead_in else start].rstrip()
-    tail = previous[start + len(subject):]
-    kind = "entity" if entity else "subject"
-    if re.search(r"\b(?:is|are|was|were|'s)$", head, re.I):
-        #: "What is the launch plan?" then "what about the boiler?":
-        #: not "what is the boiler", which asks something else.
-        return FollowOn(f"What do my notes say about {other}?", previous, "", kind)
-    bare_other = re.sub(r"^(the|my|a|an)\s+", "", other, flags=re.I)
-    joined = f"with {other}" if entity else f"about {bare_other}"
-    return FollowOn(f"{head} {joined}{tail}", previous, "", kind)
 
 
 #: A question that asked for an act ("remind me about it a week before") is not asked again of
@@ -569,10 +550,12 @@ def _swap_reading(text: str, previous: str) -> Any:
     #: new subject; "what about X" after a plain "what" is its own
     #: question, and stands as typed.
     entity = bool(re.fullmatch(r"(?:[A-Z][\w'-]*)(?: [A-Z][\w'-]*)*", other))
+    kind = "entity" if entity else "subject"
     if other and subject and classify(previous) not in ("what", "recent") and subject_terms(other):
-        return _swap_in_shape(previous, other, subject, entity)
+        resolved = composer_swap.in_shape(previous, other, subject, entity)
+        return FollowOn(resolved, previous, "", kind, fallback=f"what do my notes say about {other}?")
     if other and subject and subject_terms(other):
-        return _swap_plain_what(previous, other, subject, entity)
+        return FollowOn(composer_swap.plain_what(previous, other, subject, entity), previous, "", kind)
     return None
 
 
@@ -679,7 +662,16 @@ def _follow_pronoun(text: str, previous: str, last: dict, turns: list[dict]) -> 
     #: A bare "that" keeps the old bare subject; the newer slot and person
     #: follow-ons read with the article ("how much does the Lisbon trip cost").
     named = (article.group(0).strip() + " " if article and kind != "bare" else "") + subject
+    #: "where does he climb" after "where does Jonas climb": he is the name the subject holds,
+    #: not the whole span "Jonas climb" (L-chat-562).
+    named = (_name_in(subject) if kind in ("person", "person_thing") else "") or named
     return _pronoun_read(text, kind, named, previous, source if kind == "property" else "")
+
+
+def _name_in(subject: str) -> str:
+    """The capitalised name a subject span holds ("Jonas" in "Jonas climb"), or ""."""
+    found = re.search(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)?\b", subject)
+    return found.group(0) if found else ""
 
 
 def _pronoun_read(text: str, kind: str, named: str, previous: str, stands: str, ids: tuple = ()) -> FollowOn:
@@ -830,7 +822,8 @@ def _follow_other(text: str, previous: str, last: dict, turns: list[dict]) -> An
 
 
 #: "and the flights", "also the hotel?": a part of the thing the turn before named, with no verb.
-_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:the\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
+_HELD_PART = lazy_compile(r"^(?:(?:what|how) about\s+)?(?:(?:the|my|our)\s+)?(?P<part>(?!(?:it|that|this|them|those|these|else|more)\b)[a-z][a-z'-]{3,})\s*[?.!]?\s*$")
+_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:(?:the|my|our)\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
 
 
 def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -839,8 +832,11 @@ def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     plain lower-case noun phrase after a capitalised subject: "and the Tokyo
     trip" names its own subject and is the swap reader's."""
     got = _AND_PART.match(text.strip())
-    if not got:
+    #: "what about the flights", "flights?": a part when the answer before named it, else a swap (L-chat-637).
+    held = _HELD_PART.match(text.strip())
+    if not got and not (held and re.search(rf"\b{held.group('part')}\b", str(last.get("answer") or ""), re.I)):
         return _NOT_THIS
+    got = got or held
     source = _carried_source(previous, turns)
     subject = _asked_span(source, subject_terms(source))
     if not subject or not any(w[:1].isupper() for w in subject.split()):
@@ -883,7 +879,7 @@ def _follow_now(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
 
 _FOLLOW_READERS = (
     _follow_shift, _follow_more, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
-    _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_now, _follow_pronoun, _follow_slot,
+    _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_first, _follow_now, _follow_pronoun, _follow_slot,
 )
 
 
@@ -891,6 +887,8 @@ def _follow_one(question: str, turns: list[dict]) -> FollowOn | None:
     last = turns[-1]
     previous = str(last.get("question") or "").strip()
     text = (question or "").strip()
+    if composer_follow_rank.app_verb(text):
+        return None
     for reader in _FOLLOW_READERS:
         got = reader(text, previous, last, turns)
         if got is not _NOT_THIS:

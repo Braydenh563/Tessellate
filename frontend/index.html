@@ -831,6 +831,7 @@
           in different words still comes back. Each result says which of the
           two found it. A note you open from a result has your words marked.
         </p>
+        <p>Point at a result to see its handle, then drag it onto the chat, a board, a document or the tray.</p>
         <p>To run a command or go to a place, the command palette (Ctrl+K) is quicker.</p>
         <p>
           Narrow it with operators, alone or together:
@@ -1490,13 +1491,14 @@
              first steps as a ticked menu, reachable after the card is hidden. -->
         <span id="dash-start" class="dash-customise dash-start"></span>
         <span id="dash-customise" class="dash-customise"></span>
-        <!-- The '?' every other tab's dock ends with (WORLD_CLASS_PLAN A8):
-             the `data-help-for` recipe, markup only, before the menu. -->
+        <!-- The dashboard's '?' (the `data-help-for` recipe): the dock has no
+             visible name for it to follow, so it stays in the action run
+             (DESIGN.md "A help '?'"). -->
         <button type="button" id="dash-help-toggle" class="icon-only ghost small graph-help-toggle"
           data-help-for="dash-help" aria-controls="dash-help" aria-expanded="false"
           title="About the dashboard" aria-label="About the dashboard"><i class="ph ph-question" aria-hidden="true"></i></button>
         <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard">
-          <p>Today at a glance: your recent notes, reminders and widgets. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. First steps lists the three steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
+          <p>Today at a glance: your recent notes, reminders and widgets. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. First steps lists the three steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
         </div>
         <span id="dash-more" class="dock-more dash-more"></span>
       </div>
@@ -1958,6 +1960,11 @@ Link to another note with [[its first few words]]."></textarea>
             aria-label="Writing room controls">
             <div class="dock-identity">
               <h2 id="writing-room-heading">Writing room</h2>
+              <button type="button" id="draft-help" class="icon-only ghost small graph-help-toggle"
+                data-help-for="draft-help-body" aria-controls="draft-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-actions">
               <!-- Which model writes it: the Writing room row of
@@ -1975,14 +1982,6 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
               <button id="draft-undo" class="ghost small" type="button" disabled
                 title="Nothing to undo yet"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
-              <!-- The `data-help-for` recipe, markup only, replacing the
-                   hand-wired `initHelpToggle` pair this used to be: same
-                   round '?', same popover, one implementation. -->
-              <button type="button" id="draft-help" class="icon-only ghost small graph-help-toggle"
-                data-help-for="draft-help-body" aria-controls="draft-help-body"
-                aria-expanded="false" title="What is this?" aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
               <details class="doc-dock-menu dock-menu dock-more" id="draft-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
@@ -2048,22 +2047,7 @@ Link to another note with [[its first few words]]."></textarea>
                Draft is pressed. Built in app.js from one table so the chips and
                what they do cannot drift apart. -->
           <div class="draft-quickstarts" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
-          <!-- **Four rows across two columns, and the same row means the same
-               thing in both.** Measured before this at 1440x900: the two
-               boxes were 189.2 and 330.3px tall (`rows="7"` against
-               `rows="14"`, neither a decision), the left column ended 107px
-               above the right one with nothing in the gap, the instruction
-               input sat between Undo and Draft it, and the row under the
-               draft held a primary button, two `.ghost.small` ones and a text
-               input, four weights and a field among buttons.
-
-               Now: a label, the box, one optional field, one line of actions,
-               in that order down both columns. The boxes are what stretches
-               (`flex: 1` inside columns a grid row makes the same height), so
-               there is no dead space to leave under either of them; the two
-               optional fields, the AI instruction and the note's tags, sit on
-               the same line as each other; and the two footers hold one
-               family each. -->
+          <!-- **Four rows across two columns, the same row meaning the same in both** (a label, the box, one optional field, one line of actions); the boxes stretch (`flex: 1`), so neither leaves dead space. -->
           <div class="draft-columns">
             <div class="draft-column">
               <div class="row space-between draft-column-head">
@@ -2271,7 +2255,7 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Browse every question you've asked and its answer">
                 <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> History<span id="ask-history-badge" class="chip hidden"></span></button>
               <button id="new-chat-btn" class="ghost small hidden"
-                title="Clear this conversation and start fresh">New chat</button>
+                title="Clear this answer and its follow-ups and start fresh">Start over</button>
             </span>
           </div>
           <div class="help-body hidden" id="ask-source-help" role="dialog" aria-label="About AI answers">
@@ -2512,6 +2496,11 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="questions" data-dock-more="questions-more-menu" role="toolbar" aria-label="Questions controls">
             <div class="dock-identity">
               <h2 id="questions-heading">Questions</h2>
+              <button type="button" id="questions-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="questions-help-body" aria-controls="questions-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-arrange">
               <!-- **A list of values, not a pill well** (INBOX 665, the owner on
@@ -2530,11 +2519,6 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask about these</button>
               <button id="questions-refresh" class="ghost small" type="button" data-fold-narrow
                 title="Read your notes for questions now"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">Read notes now</span></button>
-              <button type="button" id="questions-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="questions-help-body" aria-controls="questions-help-body"
-                aria-expanded="false" title="What is this?" aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
             </div>
           </div>
           <div class="help-body hidden" id="questions-help-body" role="dialog" aria-label="What is this?">
@@ -2560,6 +2544,11 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="goals" data-dock-more="goals-more-menu" role="toolbar" aria-label="Goals controls">
             <div class="dock-identity">
               <h2 id="goals-heading">Goals</h2>
+              <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="goals-help-body" aria-controls="goals-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-arrange">
               <select id="goals-show" aria-label="Which goals to show" title="Which goals to show">
@@ -2582,11 +2571,6 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Add a goal with steps and a progress bar"><i class="ph ph-target ph-lead" aria-hidden="true"></i> New goal</button>
               <button id="goals-new-list" class="ghost small" type="button" data-fold-narrow
                 title="Add a list to cross things off"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> <span class="dock-word">New list</span></button>
-              <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="goals-help-body" aria-controls="goals-help-body"
-                aria-expanded="false" title="What is this?" aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
             </div>
           </div>
           <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?">
@@ -2631,6 +2615,11 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="notes" role="toolbar" aria-label="Notes controls">
             <div class="dock-identity">
               <h2 id="entries-heading" class="entries-heading"><span id="entries-heading-label">All notes</span></h2>
+              <button id="search-help" data-help-for="search-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
+                aria-expanded="false" aria-controls="search-help-hint"
+                title="What can I type here?" aria-label="What can I type here?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-group dock-find">
               <div class="search-field dock-search">
@@ -2670,16 +2659,13 @@ Link to another note with [[its first few words]]."></textarea>
                 <button type="button" id="notes-view-rows" class="active icon-only"
                   title="Compact rows: more notes on screen" aria-label="Show notes as compact rows"><i class="ph ph-rows" aria-hidden="true"></i></button>
                 <button type="button" id="notes-view-cards"
-                  title="Cards: a gallery of whole notes, in columns on a wide window" aria-label="Show notes as cards" class="icon-only"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
+                  title="Cards, a full preview of each note" aria-label="Show notes as cards" class="icon-only"><i class="ph ph-cards" aria-hidden="true"></i></button>
+                <button type="button" id="notes-view-gallery"
+                  title="Gallery: whole notes in columns on a wide window" aria-label="Show notes as a gallery" class="icon-only"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
               </div>
             </div>
             <div class="dock-actions">
               <button id="select-btn" class="ghost small" aria-pressed="false" data-fold-narrow title="Select several notes to move, tag, or delete together"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> <span class="dock-word">Select</span></button>
-              <button id="search-help" data-help-for="search-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
-                aria-expanded="false" aria-controls="search-help-hint"
-                title="What can I type here?" aria-label="What can I type here?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
               <!-- Tidy (INBOX 691): rule-based reviews of links, tags, notes
                    and reminders, no AI needed (tidy.js, lazy). One glyph in
                    the icon run, because the row has no width for a word: at
@@ -2691,21 +2677,7 @@ Link to another note with [[its first few words]]."></textarea>
               <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
-                  <!-- **Moved out of the view segment, where it was a verb in a
-                       row of view options.** Found by the segment rule in
-                       tests/test_dock_grammar.py: the segment held three cells
-                       and only two of them were views, so the third had neither
-                       an icon in the markup (`updateExpandAllButton` fills its
-                       label at runtime) nor any business being there. A segment
-                       means "the same list drawn differently"; "Expand all" is
-                       something you do to the list.
-
-                       In the kebab rather than beside Select, because the row
-                       is already at eight visible controls against the plan's
-                       ceiling of seven, and this is rule 5's exact case: a verb
-                       used sometimes. `updateExpandAllButton` still hides it
-                       outside rows view and still writes both its label and its
-                       icon, so nothing about app.js changes. -->
+                  <!-- **Out of the view segment** (tests/test_dock_grammar.py: it is a verb, not a view): a kebab item, shown by `updateExpandAllButton` in rows view only. -->
                   <!-- Reload lives here rather than as a ninth control in the
                        row: at the desktop window's 1200px the row wrapped with it
                        in (owner, "all notes topbar wraps ... at 100% zoom"). -->
@@ -3114,11 +3086,11 @@ Link to another note with [[its first few words]]."></textarea>
               <button id="chat-compress" class="ghost small icon-only"
                 aria-label="Compress the earlier messages"
                 title="Compress: summarise the earlier messages, so the model keeps the gist instead of losing the start of a long chat"><i class="ph ph-arrows-in" aria-hidden="true"></i></button>
-              <!-- **Help where every other dock keeps it** (INBOX 479): refresh,
-                   help, more. It lived in the empty conversation's corner
-                   (INBOX 236 took it out of the middle) and went the moment a
-                   chat had a message; every other tab's dock ends with its
-                   '?'. The words name the persona: `renderChatEmptyState`. -->
+              <!-- **Help in the dock** (INBOX 479): it lived in the empty
+                   conversation's corner and went the moment a chat had a
+                   message. It explains the chat, not the conversation's name
+                   in the title, so it stays in the action run (DESIGN.md "A
+                   help '?'"). The words name the persona: `renderChatEmptyState`. -->
               <button type="button" id="chat-help-toggle" class="icon-only ghost small graph-help-toggle"
                 data-help-for="chat-help" aria-controls="chat-help" aria-expanded="false"
                 title="About this chat" aria-label="About this chat"><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -3467,6 +3439,11 @@ Link to another note with [[its first few words]]."></textarea>
                      in: the Chat tab row of Settings, Models, the same
                      preference read and written through the same call, so the
                      two cannot disagree. Filled by `syncFeatureModelSelects`. -->
+                <!-- Who answers and how long (the owner, 2026-12-13: "quick
+                     button dropdown to select a persona or response style??"):
+                     one pill, the persona's mark, its name and the length,
+                     opening a menu of both. Drawn by `chatVoicePill`. -->
+                <span id="chat-voice-slot" class="chat-voice-slot"></span>
                 <select id="chat-feature-model" class="small-select feature-model-select"
                   aria-label="Model for the Chat tab"
                   title="The model that answers here, the same choice as the Chat tab row in Settings, Models"><option value="">Inherited</option></select>
@@ -3499,35 +3476,23 @@ Link to another note with [[its first few words]]."></textarea>
                     aria-label="Agent mode"><i class="ph ph-strategy ph-lead" aria-hidden="true"></i> Agent<span class="chat-mode-long"> mode</span></button>
                 </div>
 
-              <!-- How the answer comes out: who is speaking, and how hard they
-                   work at it (§37C density pass). These change far less often
-                   than the mode/web/plan group beside them, so they live
-                   behind a disclosure instead of a permanently-drawn row, 
-                   the same instinct as the note picker, just for a settings
-                   pair rather than a list. Filled from /chat/modes so the
-                   list can't drift from what the server actually does. -->
+              <!-- The state the persona and length pill writes, and the rest of
+                   the app reads (the request, the greeting, Regenerate as):
+                   out of sight, filled from /chat/modes and the personas. -->
+              <div id="chat-voice-state" hidden>
+                <select id="response-mode-select" class="small-select" aria-label="Answer length"></select>
+                <select id="persona-select" class="small-select" aria-label="Persona"></select>
+              </div>
+              <!-- What is left of how it answers, changed far less often:
+                   a private chat, the persona's instructions, search tuning. -->
               <div class="chat-dock-more">
                 <button id="chat-dock-more-btn" class="ghost small icon-only" type="button"
                   aria-haspopup="dialog" aria-expanded="false"
                   aria-controls="chat-dock-more-panel"
-                  aria-label="Settings"
-                  title="Answer length and persona"><i class="ph ph-gear" aria-hidden="true"></i></button>
+                  aria-label="More chat settings"
+                  title="Private chat, the persona's instructions and search sensitivity"><i class="ph ph-gear" aria-hidden="true"></i></button>
                 <div id="chat-dock-more-panel" class="chat-dock-more-panel hidden"
                   role="dialog" aria-label="How it answers">
-                  <label class="chat-dock-more-row">
-                    <span class="muted">Length</span>
-                    <select id="response-mode-select" class="small-select"
-                      aria-label="Answer length"
-                      title="How much effort to spend on the answer. Quick is short and literal; detailed is longer and slower."></select>
-                  </label>
-                  <label class="chat-dock-more-row">
-                    <span class="muted">Persona</span>
-                    <span class="persona-picker">
-                      <span id="persona-select-mark" class="persona-mark" aria-hidden="true"></span>
-                      <select id="persona-select" class="small-select" aria-label="Persona"
-                        data-needs-model="A persona is a prompt for a model, so it changes nothing until one is connected"></select>
-                    </span>
-                  </label>
                   <!-- A chat that is not kept (INBOX 1481): chat-private.js. -->
                   <button id="chat-private-toggle" class="ghost small" type="button" aria-pressed="false"
                     title="A private chat is not saved, and nothing in it is remembered or learned. The answers still come from your notes."><i class="ph ph-ghost ph-lead" aria-hidden="true"></i> Private chat</button>
@@ -4203,8 +4168,8 @@ Link to another note with [[its first few words]]."></textarea>
             place, and again to let it go.
           </p>
           <ul class="muted">
-            <li><strong>Hover a note</strong> to see its dates, links and tags;
-              click it to edit.</li>
+            <li><strong>Hover a note</strong> to see its dates, links and tags
+              (move onto the card to use it); click it to edit.</li>
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
               Double-click empty space to add a note there; its Private button seals it.</li>
             <li><strong>Trace</strong> shows how any two notes connect.</li>
@@ -4428,7 +4393,7 @@ Link to another note with [[its first few words]]."></textarea>
  control and the one head of eight that held one; it is the
  section's last row now, a menu row like the panel's other
  actions (Trace, Legend, Suggest links, Reset). -->
-            <summary><span class="muted dock-menu-label" id="graph-physics-label">Physics</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-physics-label">Physics</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-physics-help" role="dialog" aria-label="What the Physics controls do">
               <p>These shape the Force layout. Gravity and Spread also shape Tree and Radial, and Spread the Arc; under Map of meaning, Treemap and Tessellation they are dimmed.</p>
               <ul>
@@ -4492,7 +4457,7 @@ Link to another note with [[its first few words]]."></textarea>
             data-help-for="graph-show-help" aria-controls="graph-show-help" aria-expanded="false"
             title="What these add to the map" aria-label="What these add to the map"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details class="dock-menu-section settings-fold graph-options-fold" id="graph-toggle-group">
-            <summary><span class="muted dock-menu-label" id="graph-show-label">Show</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-show-label">Show</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-show-help" role="dialog"
               aria-label="What these add to the map">
               <p>
@@ -4576,7 +4541,7 @@ Link to another note with [[its first few words]]."></textarea>
             data-help-for="graph-display-help" aria-controls="graph-display-help" aria-expanded="false"
             title="What the Display controls do" aria-label="What the Display controls do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details class="dock-menu-section settings-fold graph-options-fold" id="graph-display">
-            <summary><span class="muted dock-menu-label" id="graph-display-label">Display</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-display-label">Display</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-display-help" role="dialog" aria-label="What the Display controls do">
               <p>These change how the map is drawn, never what is on it.</p>
               <ul>
@@ -4641,7 +4606,7 @@ Link to another note with [[its first few words]]."></textarea>
             data-help-for="graph-filter-help" aria-controls="graph-filter-help" aria-expanded="false"
             title="What the Filter chips do" aria-label="What the Filter chips do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details class="dock-menu-section settings-fold graph-options-fold" id="graph-filter-section">
-            <summary><span class="muted dock-menu-label" id="graph-filter-label">Filter</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-filter-label">Filter</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-filter-help" role="dialog" aria-label="What the Filter chips do">
               <p>Kinds of link: each chip is one kind of line on the map. Press it to hide that kind, and press it again to bring it back.</p>
               <p>Properties: each chip is a value some of your notes carry. Press it to light those notes and dim the rest; the lit chip is outlined, and pressing it again clears the light.</p>
@@ -4657,7 +4622,7 @@ Link to another note with [[its first few words]]."></textarea>
             data-help-for="graph-time-help" aria-controls="graph-time-help" aria-expanded="false"
             title="What the Time filter does" aria-label="What the Time filter does"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details class="dock-menu-section settings-fold graph-options-fold graph-temporal" id="graph-temporal">
-            <summary><span class="muted dock-menu-label" id="graph-time-heading">Time</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-time-heading">Time</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-time-help" role="dialog" aria-label="What the Time filter does">
               <p>The slider hides every note made after the date it points at, so the map shows your notebook as it was then. All the way right shows everything.</p>
               <p>Play moves the slider forward from the start, so the notes appear in the order you made them.</p>
@@ -4697,7 +4662,7 @@ Link to another note with [[its first few words]]."></textarea>
             data-help-for="graph-groups-help" aria-controls="graph-groups-help" aria-expanded="false"
             title="What Groups do" aria-label="What Groups do"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details class="dock-menu-section settings-fold graph-options-fold" id="graph-groups-section">
-            <summary><span class="muted dock-menu-label" id="graph-groups-label">Groups</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-groups-label">Groups</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-groups-help" role="dialog" aria-label="What Groups do">
               <p>Type some words and press Add: every note that matches them takes one colour, and the group is listed in the legend. A note you write later that matches joins the group by itself.</p>
               <p>A group's colour wins over the Colour setting for its notes. Press the x beside a group to remove it; the notes go back to their usual colour.</p>
@@ -4724,7 +4689,7 @@ Link to another note with [[its first few words]]."></textarea>
             title="What the Minimap does" aria-label="What the Minimap does"><i class="ph ph-question" aria-hidden="true"></i></button>
             <details class="dock-menu-section settings-fold graph-options-fold"
             id="graph-minimap-section">
-            <summary><span class="muted dock-menu-label" id="graph-minimap-label">Minimap</span></summary>
+            <summary><span class="muted dock-menu-label" id="graph-minimap-label">Minimap</span><span class="fold-help-slot" aria-hidden="true"></span></summary>
             <div class="help-body hidden" id="graph-minimap-help" role="dialog" aria-label="What the Minimap does">
               <p>The minimap is a small picture of the whole map in one corner, with a box for the part you are looking at. Click or drag on it to move the view.</p>
               <p>Position picks the corner, or Off hides it. Size makes it small or large. Its fold button shrinks it to one button, and a fit keeps nodes clear of it.</p>
@@ -5064,6 +5029,7 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
           <ul id="doc-list" data-holds-notebook class="doc-list"></ul>
           <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press New.</p>
+          <div id="doc-load-failed" class="empty-state hidden"></div>
           <button id="doc-browse-all" class="ghost small conv-browse-all" type="button"
             title="Search, sort and manage every document"><i class="ph ph-books ph-lead" aria-hidden="true"></i> All in Library <i class="ph ph-arrow-right ph-trail" aria-hidden="true"></i></button>
         </div>
@@ -6248,6 +6214,9 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="dock" data-dock-name="reminders" role="toolbar" aria-label="Reminder list controls">
         <div class="dock-identity">
           <h2>Your reminders</h2>
+          <button type="button" id="reminders-help-toggle" class="icon-only ghost small graph-help-toggle"
+            data-help-for="reminders-help" aria-controls="reminders-help" aria-expanded="false"
+            title="About reminders" aria-label="About reminders"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-arrange">
           <div class="seg seg-compact" id="reminder-view-toggle" role="group" aria-label="List, or the calendar">
@@ -6260,11 +6229,6 @@ Link to another note with [[its first few words]]."></textarea>
                shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
             title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
-          <!-- The '?' every other tab's dock ends with (WORLD_CLASS_PLAN A8):
-               the `data-help-for` recipe, after the actions and before the menu. -->
-          <button type="button" id="reminders-help-toggle" class="icon-only ghost small graph-help-toggle"
-            data-help-for="reminders-help" aria-controls="reminders-help" aria-expanded="false"
-            title="About reminders" aria-label="About reminders"><i class="ph ph-question" aria-hidden="true"></i></button>
           <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders">
             <p>Reminders are grouped as overdue, today and upcoming. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Write one in plain words: the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words), and Enter adds it; with no time it asks for one. A repeat can be every weekday, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or use Quick set. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu also opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
           </div>
@@ -6374,23 +6338,13 @@ Link to another note with [[its first few words]]."></textarea>
 
     <div id="library-view-documents" class="library-view-section">
       <section class="card library-controls glass">
-          <!-- The Library dock (UI_MODERNISATION_PLAN.md Phase 8, surface 2).
-               Measured before: a head row with a filled New document and a
-               refresh, then a toolbar of sixteen controls at three heights, 
-               two switches, a segmented sort AND a sort select saying the
-               same thing (the select was `hidden`, and the custom dropdown
-               that dresses every select drew it anyway), a view segment and
-               a page-size select. The four zones every dock shares:
-                 identity: the title
-                 find: search, then one Filter menu (Semantic, Include bin)
-                 arrange: one sort select, one view segment
-                 actions: New document, refresh, more (items per page)
-               The chip row below stays: it is the visible filter. Every id
-               is unchanged, so library.js needs no wiring beyond dropping the
-               segmented sort's own click loop. -->
+          <!-- The Library dock (UI_MODERNISATION_PLAN.md Phase 8, surface 2). Measured before: a head row with a filled New document and a refresh, then a toolbar of sixteen controls at three heights, two switches, a segmented sort AND a sort select saying the same thing (the select was `hidden`, and the custom dropdown that dresses every select drew it anyway), a view segment and a page-size select. The four zones every dock shares: identity: the title find: search, then one Filter menu (Semantic, Include bin) arrange: one sort select, one view segment actions: New document, refresh, more (items per page) The chip row below stays: it is the visible filter. Every id is unchanged, so library.js needs no wiring beyond dropping the segmented sort's own click loop. -->
           <div class="dock" data-dock-name="library" role="toolbar" aria-label="Library controls">
             <div class="dock-identity">
               <h2>Library</h2>
+              <button type="button" id="library-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="library-help" aria-controls="library-help" aria-expanded="false"
+                title="About the library" aria-label="About the library"><i class="ph ph-question" aria-hidden="true"></i></button>
             </div>
             <div class="dock-group dock-find">
               <div class="search-field dock-search">
@@ -6430,9 +6384,6 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="dock-actions">
               <button id="library-refresh" class="ghost small icon-only" type="button"
                 title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-              <button type="button" id="library-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="library-help" aria-controls="library-help" aria-expanded="false"
-                title="About the library" aria-label="About the library"><i class="ph ph-question" aria-hidden="true"></i></button>
               <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library">
                 <p>Everything you have made, in one list: notes, documents, chats, images and files. The chips below narrow it to one kind, Filter can match by meaning or include the bin, and ticking a card lets you act on several at once. The Highlights chip lists every passage you marked in a note, with the note it is in. The Activity chip is the log of what you and Atlas did, and it can be exported as a spreadsheet.</p>
               </div>
@@ -6538,6 +6489,9 @@ Link to another note with [[its first few words]]."></textarea>
           aria-label="Document list controls">
           <div class="dock-identity">
             <h2>Documents</h2>
+            <button type="button" id="library-docs-help-toggle" class="icon-only ghost small graph-help-toggle"
+              data-help-for="library-docs-help" aria-controls="library-docs-help" aria-expanded="false"
+              title="About documents" aria-label="About documents"><i class="ph ph-question" aria-hidden="true"></i></button>
           </div>
           <div class="dock-group dock-find">
             <div class="search-field dock-search">
@@ -6576,9 +6530,6 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock-actions">
             <button id="library-docs-refresh" class="ghost small icon-only" type="button" data-fold-narrow
               title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <button type="button" id="library-docs-help-toggle" class="icon-only ghost small graph-help-toggle"
-              data-help-for="library-docs-help" aria-controls="library-docs-help" aria-expanded="false"
-              title="About documents" aria-label="About documents"><i class="ph ph-question" aria-hidden="true"></i></button>
             <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents">
               <p>A document is a longer piece of writing with its own editor, outline and history. Each card shows its first lines on a small page, or the first picture in the document as its cover. Open one to keep writing. Import a file, in the more menu, turns a Word file, PDF, spreadsheet, Markdown or code file into a document you can edit. The property menu narrows the list to documents that carry a given front matter value, and the more menu sets how many show per page.</p>
               <p>Today, beside New document, opens the document named for today, or starts it from the Daily template.</p>
@@ -6664,29 +6615,17 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="skills-split">
         <div class="tab-main">
           <section id="library-skills-section" class="card glass">
-          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: a head
-               row with the title and two buttons, and the skills search box
-               built by `renderSkillsDashboard` and appended a card and a
-               half further down the page, which made Skills the one Library
-               sub-tab whose search was not in its head row.
-
-               The zones every Library head now uses:
-                 identity: the title
-                 find:     search
-                 actions:  New skill, then help
-               There is no arrange zone: a skill library has no sort control
-               and inventing one to fill a slot is the opposite of this
-               phase. The zones a surface has appear in order; the ones it
-               does not have simply are not there.
-
-               `#skills-search` is now in the markup and library.js finds it
-               rather than creating it. It keeps its id and its class, so the
-               `.skills-search` rule and `renderSkillCards(search.value)`
-               still mean what they meant. -->
+          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: a head row with the title and two buttons, and the skills search box built by `renderSkillsDashboard` and appended a card and a half further down the page, which made Skills the one Library sub-tab whose search was not in its head row.  The zones every Library head now uses: identity: the title find:     search actions:  New skill, then help There is no arrange zone: a skill library has no sort control and inventing one to fill a slot is the opposite of this phase. The zones a surface has appear in order; the ones it does not have simply are not there.  `#skills-search` is now in the markup and library.js finds it rather than creating it. It keeps its id and its class, so the `.skills-search` rule and `renderSkillCards(search.value)` still mean what they meant. -->
           <div class="dock" data-dock-name="library-skills" data-dock-more="skills-more-menu" role="toolbar"
             aria-label="Skill library controls">
             <div class="dock-identity">
               <h2>Skills</h2>
+              <button type="button" id="skills-help" data-help-for="skills-intro" class="icon-only ghost small graph-help-toggle"
+                aria-expanded="false" aria-controls="skills-intro"
+                title="Manage the capabilities of your AI agent. Enable, configure, and review execution logs."
+                aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-group dock-find">
               <div class="search-field dock-search">
@@ -6720,12 +6659,6 @@ Link to another note with [[its first few words]]."></textarea>
               </select>
             </div>
             <div class="dock-actions">
-              <button type="button" id="skills-help" data-help-for="skills-intro" class="icon-only ghost small graph-help-toggle"
-                aria-expanded="false" aria-controls="skills-intro"
-                title="Manage the capabilities of your AI agent. Enable, configure, and review execution logs."
-                aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
               <button id="skills-add-new" class="small" type="button"
                 title="Write a new skill"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New skill</button>
             </div>
@@ -6767,22 +6700,7 @@ Link to another note with [[its first few words]]."></textarea>
          `#wb-canvas-view` below. -->
     <div id="wb-boards-landing">
       <section class="card glass">
-        <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: eleven
-             controls in a `.row.space-between` whose only structure was the
-             order they were written in: search, sort, the Cards/Rows switch,
-             two create buttons, refresh and "?" all as siblings of the title.
-             The same four zones every Library head now uses:
-               identity: the title
-               find:     search (the Maps/Boards/All chips below stay: they
-                         are the visible filter, the Everything sub-tab's own
-                         recipe)
-               arrange:  one sort select, one view segment
-               actions:  New (whiteboard or mind map), then refresh and help
-             Ids are unchanged, so whiteboard.js needs no rewiring.
-
-             "Mind map" is a row of the New menu, one step from the dock and
-             named in it: a mind map reachable only by opening the board dialog
-             and changing a control inside it is one nobody finds. -->
+        <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: eleven controls in a `.row.space-between` whose only structure was the order they were written in: search, sort, the Cards/Rows switch, two create buttons, refresh and "?" all as siblings of the title. The same four zones every Library head now uses: identity: the title find:     search (the Maps/Boards/All chips below stay: they are the visible filter, the Everything sub-tab's own recipe) arrange:  one sort select, one view segment actions:  New (whiteboard or mind map), then refresh and help Ids are unchanged, so whiteboard.js needs no rewiring.  "Mind map" is a row of the New menu, one step from the dock and named in it: a mind map reachable only by opening the board dialog and changing a control inside it is one nobody finds. -->
         <div class="dock" data-dock-name="library-boards" role="toolbar"
           aria-label="Boards &amp; maps controls">
           <div class="dock-identity">
@@ -6792,6 +6710,12 @@ Link to another note with [[its first few words]]."></textarea>
                  tree on, and stops being so now that a map is a first-class
                  kind with its own filter chip two lines below this heading. -->
             <h2>Boards &amp; maps</h2>
+            <button type="button" id="wb-boards-help" data-help-for="wb-boards-intro" class="icon-only ghost small graph-help-toggle"
+              aria-expanded="false" aria-controls="wb-boards-intro"
+              title="Every board and mind map you have made. Pick one to open it, or start a new whiteboard or mind map from New."
+              aria-label="What is this?">
+              <i class="ph ph-question" aria-hidden="true"></i>
+            </button>
           </div>
           <div class="dock-group dock-find">
             <!-- Parity with the Documents subtab's own search box (reported:
@@ -6848,31 +6772,7 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map"
               title="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map">
             <button id="library-boards-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload" data-fold-narrow><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <button type="button" id="wb-boards-help" data-help-for="wb-boards-intro" class="icon-only ghost small graph-help-toggle"
-              aria-expanded="false" aria-controls="wb-boards-intro"
-              title="Every board and mind map you have made. Pick one to open it, or start a new whiteboard or mind map from New."
-              aria-label="What is this?">
-              <i class="ph ph-question" aria-hidden="true"></i>
-            </button>
-            <!-- **The ⋯ this dock never had**, and the two things it holds.
-                 The owner: "the ui at the top of the boards and maps subtab
-                 dock is broken and miss wrapped. remember responsive design!"
-                 Measured: the actions zone was 730px of six labelled buttons,
-                 which sits on one row at 1440 and drops to a row of its own at
-                 1024 and 820. `Map from notes…` and `Import outline…` are the
-                 two secondary ways to start a map (New board and New mind map
-                 are the two primary ones), which is rule 5's case exactly: a
-                 verb used sometimes lives in the menu.
-
-                 It also gives `foldDockArrange` (phone-shell.js) the destination it
-                 looks for, `:scope > .dock-actions > .dock-more >
-                 .dock-menu-list`. Without one this dock was the only Phase 8
-                 dock that could not fold its arrange zone below 1100, so the
-                 sort select and the view switch stayed in the row at every
-                 width while every other dock's folded away.
-
-                 Last in the zone: the grammar's utility order is refresh,
-                 help, more (`tests/test_dock_grammar.py`). -->
+            <!-- **The ⋯ this dock never had**, and the two things it holds. The owner: "the ui at the top of the boards and maps subtab dock is broken and miss wrapped. remember responsive design!" Measured: the actions zone was 730px of six labelled buttons, which sits on one row at 1440 and drops to a row of its own at 1024 and 820. `Map from notes…` and `Import outline…` are the two secondary ways to start a map (New board and New mind map are the two primary ones), which is rule 5's case exactly: a verb used sometimes lives in the menu.  It also gives `foldDockArrange` (phone-shell.js) the destination it looks for, `:scope > .dock-actions > .dock-more > .dock-menu-list`. Without one this dock was the only Phase 8 dock that could not fold its arrange zone below 1100, so the sort select and the view switch stayed in the row at every width while every other dock's folded away.  Last in the zone: the grammar's utility order is refresh, help, more (`tests/test_dock_grammar.py`). -->
             <details class="doc-dock-menu dock-menu dock-more" id="library-boards-more">
               <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
               <div class="doc-dock-menu-list dock-menu-list">
@@ -7245,20 +7145,7 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="How the board looks and which panels are open" aria-haspopup="true" aria-expanded="false" aria-controls="wb-view-menu"><i class="ph ph-eye wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">View</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
           <div id="wb-view-menu" class="wb-board-menu wb-menu-two-col hidden" role="menu" aria-label="View">
-            <!-- **Two columns, groups parted by a hairline** (the map's View menu
-                 measured 785px, 20 rows under four printed heads; a board's
-                 706px; the mapviewmenu sweep's ceiling is 450). What is open
-                 and how you look at it on the left (Panels, Zoom), the ground
-                 and the map on the right (Canvas, Map); one column below 600.
-                 The history: INBOX 793, the owner: "the
-                 view and board dropdown menus ... need a bit of a redesign").
-                 It was two columns of rows with mixed shapes (a switch, a
-                 select, a button, a key) and a Panels group printed twice.
-                 Now Panels (what is open: switches), Canvas (the ground you
-                 draw on: background, grid, snap, sticky corners) and Zoom
-                 (rows with their keys right-aligned), every row one height
-                 and one inset, an icon leading each. A map's own group sits
-                 under Canvas and is hidden on a whiteboard. -->
+            <!-- **Two columns, groups parted by a hairline** (the map's View menu measured 785px, 20 rows under four printed heads; a board's 706px; the mapviewmenu sweep's ceiling is 450). What is open and how you look at it on the left (Panels, Zoom), the ground and the map on the right (Canvas, Map); one column below 600. The history: INBOX 793, the owner: "the view and board dropdown menus ... need a bit of a redesign"). It was two columns of rows with mixed shapes (a switch, a select, a button, a key) and a Panels group printed twice. Now Panels (what is open: switches), Canvas (the ground you draw on: background, grid, snap, sticky corners) and Zoom (rows with their keys right-aligned), every row one height and one inset, an icon leading each. A map's own group sits under Canvas and is hidden on a whiteboard. -->
             <div class="wb-menu-col">
             <div class="wb-menu-section" role="group" aria-label="Panels">
               <div class="wb-menu-row" id="wb-workspaces" title="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Workspaces</span></div>
@@ -7452,49 +7339,8 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
       <div class="wb-tool-group" id="wb-tool-group" role="toolbar" aria-label="Whiteboard tools">
-      <!-- **Seven labelled sections, not forty-two loose icons.**
-
-           Asked for directly: "finish the whiteboard panels and tools
-           interface complete redesign and restructure." Measured before
-           touching anything: this panel holds 42 controls, and it had exactly
-           one group and zero labels, 42 icons in a row when docked to the
-           bottom (882px, 63% of the canvas width, two wrapped rows), or 42
-           icons in a column when docked to the side (592px tall, 18 rows).
-           Neither is a design; both are an inventory. The board panel beside
-           it has used `.wb-panel-group` + `.wb-panel-group-label` ("Look",
-           "Board") the whole time, so this is that pattern arriving here
-           rather than an eighth way of grouping controls in this app.
-
-           The sections are inside `#wb-tool-group` on purpose: its click
-           listener is delegated on that element, so every `[data-tool]`
-           button keeps working through the new wrappers with no JS change at
-           all. That is also why the order could be rearranged, eraser and
-           bucket moved up beside the pen, delete/undo/redo down to the end, 
-           without touching a single handler.
-
-           The `.header-divider` spans that used to separate a few of these
-           are gone: a label says what a group *is*, which a rule never
-           could. -->
-      <!-- **Select and Hand are peers, and Select is home.**
-           Asked for directly, twice: "an easier and more intuitive way to
-           switch between selecting objects and panning", then "be inspired
-           from other whiteboard applications... fix the ease of transition
-           between the select and pan tools."
-
-           They were a Pan button plus a *dropdown* holding Select and Lasso.
-           Even granting that a plain click on that dropdown's face picks the
-           tool it shows, the two halves of the single most-used switch on a
-           whiteboard did not look like one choice: one was a button, the
-           other was a menu, and which tool the menu was currently offering
-           depended on what you last picked out of it.
-
-           Every whiteboard people already know (Figma, FigJam, Miro,
-           Excalidraw, tldraw) puts select and hand side by side as equal,
-           always-visible, single-click buttons, and opens in select. So does
-           this now: three peers, one click each, and the shortcuts they
-           already had. Panning never needed the button anyway: held space and
-           the middle mouse button pan from *any* tool (`wbZoomFilter`), which
-           is the same convention and is what makes select-by-default safe. -->
+      <!-- **Seven labelled sections, not forty-two loose icons.**  Asked for directly: "finish the whiteboard panels and tools interface complete redesign and restructure." Measured before touching anything: this panel holds 42 controls, and it had exactly one group and zero labels, 42 icons in a row when docked to the bottom (882px, 63% of the canvas width, two wrapped rows), or 42 icons in a column when docked to the side (592px tall, 18 rows). Neither is a design; both are an inventory. The board panel beside it has used `.wb-panel-group` + `.wb-panel-group-label` ("Look", "Board") the whole time, so this is that pattern arriving here rather than an eighth way of grouping controls in this app.  The sections are inside `#wb-tool-group` on purpose: its click listener is delegated on that element, so every `[data-tool]` button keeps working through the new wrappers with no JS change at all. That is also why the order could be rearranged, eraser and bucket moved up beside the pen, delete/undo/redo down to the end, without touching a single handler.  The `.header-divider` spans that used to separate a few of these are gone: a label says what a group *is*, which a rule never could. -->
+      <!-- **Select and Hand are peers, and Select is home.** Asked for directly, twice: "an easier and more intuitive way to switch between selecting objects and panning", then "be inspired from other whiteboard applications... fix the ease of transition between the select and pan tools."  They were a Pan button plus a *dropdown* holding Select and Lasso. Even granting that a plain click on that dropdown's face picks the tool it shows, the two halves of the single most-used switch on a whiteboard did not look like one choice: one was a button, the other was a menu, and which tool the menu was currently offering depended on what you last picked out of it.  Every whiteboard people already know (Figma, FigJam, Miro, Excalidraw, tldraw) puts select and hand side by side as equal, always-visible, single-click buttons, and opens in select. So does this now: three peers, one click each, and the shortcuts they already had. Panning never needed the button anyway: held space and the middle mouse button pan from *any* tool (`wbZoomFilter`), which is the same convention and is what makes select-by-default safe. -->
       <div class="wb-tool-section" role="group" aria-label="Select and move">
         <span class="wb-tool-section-label" title="Pick things up, or pan the board">Move</span>
         <div class="wb-tool-section-row">
@@ -7797,24 +7643,7 @@ Link to another note with [[its first few words]]."></textarea>
         </button>
         </div>
       </div>
-      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1).
-           Reported as §2 item 2: "the colour of the ink you are about to draw
-           is not visible anywhere on the strip." It was only ever in the
-           properties drawer, which is shut by default and is a different
-           surface from the tool you are holding, so the rail could show a pen
-           as active and say nothing at all about what that pen would draw.
-
-           A real `<input type="color">`, not a button that forwards a click
-           to one: the native picker is the only colour picker this app has,
-           and Chromium shows no picker for a control that is not rendered, so
-           a swatch that clicked an input inside a shut panel would open
-           nothing. It is the drawing colour outright since Phase 2 removed
-           the properties drawer that used to hold a second copy of it, and it
-           carries no key of its own: it is the pen's colour, not a tool.
-
-           `data-wb-surface="board"` for the same reason the pen and the
-           shapes carry it: a map's colours are the branch colour and the node
-           fill, both of which the map's own strip and rings already own. -->
+      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1). Reported as §2 item 2: "the colour of the ink you are about to draw is not visible anywhere on the strip." It was only ever in the properties drawer, which is shut by default and is a different surface from the tool you are holding, so the rail could show a pen as active and say nothing at all about what that pen would draw.  A real `<input type="color">`, not a button that forwards a click to one: the native picker is the only colour picker this app has, and Chromium shows no picker for a control that is not rendered, so a swatch that clicked an input inside a shut panel would open nothing. It is the drawing colour outright since Phase 2 removed the properties drawer that used to hold a second copy of it, and it carries no key of its own: it is the pen's colour, not a tool.  `data-wb-surface="board"` for the same reason the pen and the shapes carry it: a map's colours are the branch colour and the node fill, both of which the map's own strip and rings already own. -->
       <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Ink">
         <span class="wb-tool-section-label" title="The colour the pen, the shapes and the lines draw with">Ink</span>
         <div class="wb-tool-section-row">
@@ -7863,6 +7692,7 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-study-show" class="accent small hidden" title="Draw what is under this branch (Enter)">Show</button>
       <button type="button" id="wb-study-knew" class="ghost small hidden" title="You recalled it: on to the next branch">Knew it</button>
       <button type="button" id="wb-study-missed" class="ghost small hidden" title="Marked for next time: on to the next branch">Not yet</button>
+      <button type="button" id="wb-present-ring" class="ghost small icon-only" aria-pressed="true" title="Outline what the pointer is on (O)" aria-label="Outline what the pointer is on"><i class="ph ph-frame-corners" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-fold" class="ghost small icon-only" title="Hide the bar (H)" aria-label="Hide the bar" aria-controls="wb-present-bar" aria-expanded="true"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
       <button type="button" id="wb-present-end" class="ghost small icon-only" title="End the presentation (Esc)" aria-label="End the presentation"><i class="ph ph-x" aria-hidden="true"></i></button>
     </div>
@@ -8418,29 +8248,7 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-map-reset" class="ghost small icon-only" title="Back to the branch: drop this topic's own colour, size, weight, alignment, shape, icon, link and the look of the line into it" aria-label="Reset this topic to its branch"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
 
-    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3 and §12.5, Coggle's
-         own idiom): the controls appear on the thing you selected, not only in
-         a bar at the top. Right-click a topic, or hold it on a touch screen.
-
-         **Six slots, each of which says what it is** (INBOX 200: "how the item
-         radials are used is confusing and doesnt feel clean"). It was eight
-         icon-only circles, which is a memory test: the icons were the only
-         clue and the tooltip arrived a second late, over the slot it was
-         describing. Each slot is a pill with its own word now, and the ring
-         holds only the six things you do to *this topic from here* (§12.5's
-         one-place-per-action rule). Tidy this branch, copy it, add a reference
-         child, cut it free and reset it moved to the node's own menu, behind
-         More; how a topic and its line *look* is the strip's, and how the map
-         is laid out is the dock's.
-
-         A fixed slot width, because the ring is placed with `left`/`top` from
-         its radius (07-whiteboard-misc.css says why `translate` is refused
-         here) and half the slot's own width has to come off that offset for
-         the pill's centre to land on the ring.
-
-         Alt held turns the two add slots into the two remove slots, which is
-         Coggle's gesture; the slots re-label themselves, word and icon, while
-         it is held, so it is not a secret. -->
+    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3 and §12.5, Coggle's own idiom): the controls appear on the thing you selected, not only in a bar at the top. Right-click a topic, or hold it on a touch screen.  **Six slots, each of which says what it is** (INBOX 200: "how the item radials are used is confusing and doesnt feel clean"). It was eight icon-only circles, which is a memory test: the icons were the only clue and the tooltip arrived a second late, over the slot it was describing. Each slot is a pill with its own word now, and the ring holds only the six things you do to *this topic from here* (§12.5's one-place-per-action rule). Tidy this branch, copy it, add a reference child, cut it free and reset it moved to the node's own menu, behind More; how a topic and its line *look* is the strip's, and how the map is laid out is the dock's.  A fixed slot width, because the ring is placed with `left`/`top` from its radius (07-whiteboard-misc.css says why `translate` is refused here) and half the slot's own width has to come off that offset for the pill's centre to land on the ring.  Alt held turns the two add slots into the two remove slots, which is Coggle's gesture; the slots re-label themselves, word and icon, while it is held, so it is not a secret. -->
     <div id="wb-map-radial" class="wb-map-radial hidden" role="toolbar" aria-label="What you can do with this topic">
       <button type="button" id="wb-radial-child" class="ghost small wb-map-radial-slot" title="Add a branch off this topic (Tab). Hold Alt to remove the branch instead" aria-label="Add child: a branch off this topic (Tab)"><span class="wb-map-radial-face"><i class="ph ph-arrow-elbow-down-right" aria-hidden="true"></i><span class="wb-map-radial-name">Add child</span></span></button>
       <button type="button" id="wb-radial-sibling" class="ghost small wb-map-radial-slot" title="Add a topic beside this one (Enter). Hold Alt to remove this topic and keep its branch" aria-label="Add beside: a topic beside this one (Enter)"><span class="wb-map-radial-face"><i class="ph ph-arrow-down" aria-hidden="true"></i><span class="wb-map-radial-name">Add beside</span></span></button>
@@ -9138,6 +8946,12 @@ Link to another note with [[its first few words]]."></textarea>
         aria-label="Gallery controls">
         <div class="dock-identity">
           <h2 id="library-media-title">Images</h2>
+          <button type="button" id="library-images-help" data-help-for="library-images-intro" class="icon-only ghost small graph-help-toggle"
+            aria-expanded="false" aria-controls="library-images-intro"
+            title="Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own &quot;Attach from Library&quot; action."
+            aria-label="What is this?">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
         </div>
         <div class="dock-group dock-find">
           <!-- Filters client-side against each image's filename and its OCR
@@ -9150,20 +8964,7 @@ Link to another note with [[its first few words]]."></textarea>
               placeholder="Search filenames, captions and text found in files"
               aria-label="Search the images">
           </div>
-          <!-- **Files is a reading list now, so it filters by whether a thing
-               has been read.** Asked for directly: "because the ocr worspace
-               exists, redesign the files library subtab and its capabilities."
-               The workspace is where a document gets read; the only question
-               this list could not answer was which ones already had been, so
-               every scan looked identical to every other and the way to find out
-               was to open each one.
-
-               Files only: an image is not "unread" in any sense a person
-               means, so `setLibraryMediaKind` hides this on the Images tab
-               rather than offering a filter that would divide pictures by
-               whether OCR happened to have run on them. A filter narrows what
-               is shown, so it sits in `find` beside search rather than in
-               `arrange` with sort. -->
+          <!-- **Files is a reading list now, so it filters by whether a thing has been read.** Asked for directly: "because the ocr worspace exists, redesign the files library subtab and its capabilities." The workspace is where a document gets read; the only question this list could not answer was which ones already had been, so every scan looked identical to every other and the way to find out was to open each one.  Files only: an image is not "unread" in any sense a person means, so `setLibraryMediaKind` hides this on the Images tab rather than offering a filter that would divide pictures by whether OCR happened to have run on them. A filter narrows what is shown, so it sits in `find` beside search rather than in `arrange` with sort. -->
           <select id="library-media-read" class="hidden"
             aria-label="Filter by whether it has been read"
             title="Filter by whether it has been read">
@@ -9213,12 +9014,6 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="dock-actions">
           <input id="library-images-upload-input" aria-label="Choose images or PDFs to upload" title="Choose images or PDFs to upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon,application/pdf" multiple class="hidden">
           <button id="library-images-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-          <button type="button" id="library-images-help" data-help-for="library-images-intro" class="icon-only ghost small graph-help-toggle"
-            aria-expanded="false" aria-controls="library-images-intro"
-            title="Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own &quot;Attach from Library&quot; action."
-            aria-label="What is this?">
-            <i class="ph ph-question" aria-hidden="true"></i>
-          </button>
           <!-- The overflow the other Library docks already have, so
                `foldDockArrange` (phone-shell.js) has somewhere to put sort and view
                below 1100 (pass2.md finding 14: at 390 this dock was three
@@ -9273,6 +9068,9 @@ Link to another note with [[its first few words]]."></textarea>
         aria-label="Saved bookmark controls">
         <div class="dock-identity">
           <h2>Bookmarks</h2>
+          <button type="button" id="bookmark-help-toggle" class="icon-only ghost small graph-help-toggle"
+            data-help-for="bookmark-help" aria-controls="bookmark-help" aria-expanded="false"
+            title="About bookmarks" aria-label="About bookmarks"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
@@ -9298,9 +9096,6 @@ Link to another note with [[its first few words]]."></textarea>
           </select>
         </div>
         <div class="dock-actions">
-          <button type="button" id="bookmark-help-toggle" class="icon-only ghost small graph-help-toggle"
-            data-help-for="bookmark-help" aria-controls="bookmark-help" aria-expanded="false"
-            title="About bookmarks" aria-label="About bookmarks"><i class="ph ph-question" aria-hidden="true"></i></button>
           <div class="help-body hidden" id="bookmark-help" role="dialog" aria-label="About bookmarks">
             <p>Links to websites you visit often, kept in the notebook instead of the browser. Add one, sort the shelf, view it as a list or cards, and file bookmarks in folders: drag a bookmark onto a folder, onto another bookmark or onto All, drag a folder onto another to nest it (one level), and double-click a folder to rename it. Icon and colour is in a bookmark's menu and in a folder's. Duplicates appears when the same address is saved twice. Import bookmarks file (from your browser's export) and Export bookmarks are in the more menu.</p>
           </div>
@@ -9383,6 +9178,9 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="dock" data-dock-name="library-recordings" role="toolbar" aria-label="Recording controls">
         <div class="dock-identity">
           <h2>Recordings</h2>
+          <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="recordings-help" aria-controls="recordings-help" aria-expanded="false"
+            title="About recordings" aria-label="About recordings"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
@@ -9398,9 +9196,6 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="recordings-import" class="small ghost" type="button" title="Keep an audio file from this computer as a recording">
             <i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Import audio</button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
-          <button type="button" class="icon-only ghost small graph-help-toggle"
-            data-help-for="recordings-help" aria-controls="recordings-help" aria-expanded="false"
-            title="About recordings" aria-label="About recordings"><i class="ph ph-question" aria-hidden="true"></i></button>
           <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings">
             <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 10 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
             <p>Play at 0.5 to 2x; press or drag the waveform to jump, the line on it and the time beside it say where you are. Press M or the pin to mark the playhead with an optional comment (M or Marker while recording marks the moment too); each mark under the player plays from its time and opens the transcript at that line. Download audio in the ⋯ saves the file. Trim keeps a part as a new recording; the original stays until you empty the bin. Delete puts a recording in the bin. Transcribe in the ⋯ runs in the background: the card shows how far it is with a Stop, and a notification says when it is done. Once transcribed, Transcript lists its lines with their times: press one to play from that moment, and the ⋯ menu downloads them as subtitles (SRT or VTT). With the Speakers bundle installed (Settings, Packages), the transcript labels who speaks, by voice, as Speaker 1, Speaker 2 and so on, all on this computer; Label speakers by voice does it for a transcript you already have, and Rename a speaker gives a label a name that stays for that recording. Without it, and with the local AI on, each turn is labelled with who spoke, read from what was said (Name the speakers does it again). Kept as the browser recorded it (webm or ogg), or wav after a trim.</p>
@@ -9428,6 +9223,10 @@ Link to another note with [[its first few words]]."></textarea>
         aria-label="Contents controls">
         <div class="dock-identity">
           <h2>Contents</h2>
+          <button id="contents-help" data-help-for="contents-intro" class="ghost small icon-only graph-help-toggle" type="button"
+            aria-expanded="false" aria-controls="contents-intro"
+            title="An index of your notebook, grouped by category, tag, month or the folder of an imported vault. Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab."
+            aria-label="What is this page?"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
@@ -9453,10 +9252,6 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="contents-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
           <!-- Directly requested: "make the text at the top of the contents page
                one of those tooltip '?' buttons". -->
-          <button id="contents-help" data-help-for="contents-intro" class="ghost small icon-only graph-help-toggle" type="button"
-            aria-expanded="false" aria-controls="contents-intro"
-            title="An index of your notebook, grouped by category, tag, month or the folder of an imported vault. Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab."
-            aria-label="What is this page?"><i class="ph ph-question" aria-hidden="true"></i></button>
           <!-- Expand all and Collapse all sit in the ⋯, the verb used
                sometimes; `foldDockArrange` (phone-shell.js) also looks for
                this menu to fold the Group by select into below 1100. -->
@@ -9558,14 +9353,14 @@ Link to another note with [[its first few words]]."></textarea>
     <div class="dock-identity">
       <span class="recording-dock-dot" aria-hidden="true"></span>
       <h2 id="recording-dock-title">Recording</h2>
+      <button type="button" id="recording-dock-help-toggle" class="icon-only ghost small graph-help-toggle"
+        data-help-for="recording-dock-help" aria-controls="recording-dock-help" aria-expanded="false"
+        title="About this bar" aria-label="About this bar"><i class="ph ph-question" aria-hidden="true"></i></button>
       <span id="recording-dock-time" class="dock-chip" role="timer">0:00</span>
     </div>
     <div class="dock-actions">
       <button type="button" id="recording-dock-open" class="ghost small" title="Show the recorder"><i class="ph ph-arrows-out-simple ph-lead" aria-hidden="true"></i> Open</button>
       <button type="button" id="recording-dock-pause" class="ghost small" title="Pause the recording"><i class="ph ph-pause ph-lead" aria-hidden="true"></i> Pause</button>
-      <button type="button" id="recording-dock-help-toggle" class="icon-only ghost small graph-help-toggle"
-        data-help-for="recording-dock-help" aria-controls="recording-dock-help" aria-expanded="false"
-        title="About this bar" aria-label="About this bar"><i class="ph ph-question" aria-hidden="true"></i></button>
       <div class="help-body hidden" id="recording-dock-help" role="dialog" aria-label="About this bar">
         <p>The recorder keeps recording while its dialog is closed, and this bar shows the clock. Open brings the recorder back, Pause holds the recording and Resume carries on, and Stop ends it: the audio is kept in Library, Recordings and transcribed on this computer when the Voice notes add-on is installed.</p>
       </div>
@@ -9579,6 +9374,9 @@ Link to another note with [[its first few words]]."></textarea>
   <div id="captions-dock" class="dock captions-dock hidden" data-dock-name="captions" role="region" aria-label="Live captions">
     <div class="dock-identity">
       <h2>Live captions</h2>
+      <button type="button" id="captions-help-toggle" class="icon-only ghost small graph-help-toggle"
+        data-help-for="captions-help" aria-controls="captions-help" aria-expanded="false"
+        title="About live captions" aria-label="About live captions"><i class="ph ph-question" aria-hidden="true"></i></button>
       <span id="captions-meta" class="dock-chip"></span>
     </div>
     <div class="captions-lines" aria-live="polite">
@@ -9590,9 +9388,6 @@ Link to another note with [[its first few words]]."></textarea>
     <div class="dock-actions">
       <button type="button" id="captions-translate" class="ghost small hidden" aria-pressed="false" title="Show each finished line in Spanish too, translated on this computer"><i class="ph ph-translate ph-lead" aria-hidden="true"></i> Translate</button>
       <button type="button" id="captions-copy" class="ghost small" title="Copy everything said so far" disabled><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
-      <button type="button" id="captions-help-toggle" class="icon-only ghost small graph-help-toggle"
-        data-help-for="captions-help" aria-controls="captions-help" aria-expanded="false"
-        title="About live captions" aria-label="About live captions"><i class="ph ph-question" aria-hidden="true"></i></button>
       <div class="help-body hidden" id="captions-help" role="dialog" aria-label="About live captions">
         <p>Live captions write what the microphone hears as you go, on this computer: the audio goes to a small speech engine that runs here, never to the internet. The line at the bottom is still being written and settles after a pause; the three above it are done. Stop saves everything said as a note tagged captions, and Copy takes it without stopping. Translate, when the offline translator is installed (Settings, Packages), writes each finished line in Spanish under the captions; the note keeps what was said. With Keep the audio of live captions on (Settings, General, Microphone), Stop also keeps the audio in Library, Recordings, with these lines as its transcript. Start and stop them from the command palette, Live captions. They need Live captions, installed in one click from Settings, Packages (about 32 MB); the first caption starts it.</p>
       </div>
@@ -10180,7 +9975,7 @@ Link to another note with [[its first few words]]."></textarea>
           <script type="text/x-surface" id="settings-body-template" data-surface="settings"
             data-nests="settings-models settings-searchindex settings-personas settings-skills settings-templates settings-memory settings-learned settings-tools settings-appearance settings-extras settings-shortcuts settings-preferences settings-general settings-websearch settings-tasks settings-data settings-account settings-privacy settings-logs settings-help settings-about"
             data-src="/surfaces/settings.html?v=0.8.0"
-            data-ids="settings-models ollama-status xn-needle xn-localllm models-skeleton ollama-help backend-config backend-help llm-provider-select llm-base-url llm-provider-apply llm-provider-note local-only-wrap local-only-ai hide-offline-notice-wrap pref-hide-offline-notice llm-provider-status llm-privacy-warning models-config chat-model-select chat-model-apply chat-model-stop chat-model-note ask-answerer-row ask-answerer-select ask-answerer-help model-spec model-spec-health model-context-row model-context-window model-context-note model-context-help utility-model-select utility-model-apply utility-model-note pref-smart-model-routing pref-pick-model-by-task pick-model-by-task-help utility-model-help vision-model-select vision-model-apply vision-model-note vision-model-help ocr-model-select ocr-model-apply ocr-model-note ocr-model-help feature-models-config feature-models-list feature-models-reset feature-models-reset-note feature-models-help sampling-box sampling-help sampling-model sampling-rows sampling-reset sampling-note installed-box installed-list bench-box bench-help bench-models bench-run bench-stop bench-status bench-results suggested-box suggested-offline suggested-hardware suggested-hardware-edit suggested-hardware-form hardware-ram hardware-vram hardware-reset hardware-cancel suggested-help suggested-hide-wrap suggested-hide-big suggested-list custom-download custom-model-name custom-model-check custom-model-note custom-model-cards settings-searchindex search-engine-health xn-semantic embedding-error embedding-error-fix-row embedding-error-fix embedding-error-fix-status search-engine-config search-engine-help builtin-model-name builtin-embed-note pref-semantic-auto-install semantic-auto-install-label semantic-auto-install-hint semantic-auto-install-help embedding-model-select embedding-apply embedding-ollama-note embedding-offline-note embed-choices embed-choices-status embed-choices-cache embed-found embed-found-empty embed-legacy-box embed-legacy embed-pull-name embed-pull-go embed-pull-status reindex-box reindex-help reindex-progress reindex-label reindex-stale reindex-blurb reindex-start search-relevance-group search-relevance-help search-relevance-intro pref-search-min-sim pref-search-z-margin pref-search-reset currency-rates-group currency-rates-help currency-rates-date currency-rates-text currency-rates-save currency-rates-reset currency-rates-status settings-personas personas-help persona-list pref-style pref-answer-length answer-length-help pref-personas-off personas-off-help pref-personal-wording personal-wording-help pref-voice pref-voice-sample composer-voice-help pref-insight composer-insight-help dashboard-persona-mark dashboard-persona-select dashboard-greeting-regenerate dashboard-greeting-status persona-name persona-prompt persona-placeholder-hint persona-add persona-status persona-export persona-import persona-import-file settings-skills skills-tabs skills-count settings-skills-help skill-list skill-folder-line skill-add-fold skill-name skill-description skill-prompt skill-steps skill-inputs skill-tools-help skill-tool-list skill-verify-help skill-verify-tool skill-verify-expect skill-verify-value skill-verify-untagged skill-add skill-cancel skill-status skill-share skill-export skill-import skill-import-file settings-templates templates-help template-list template-name template-description template-body template-add template-draft template-cancel template-status settings-memory memory-help memory-budget memory-new memory-add memory-status memory-list memory-empty settings-learned learned-check pref-learned-audit learned-from-you learned-check-result learned-check-summary learned-check-list learned-check-undo learned-help learned-switches-group learned-paused-banner learned-switches learned-run-now learned-run-note learned-kind learned-search learned-status learned-selectbar learned-selected-count learned-bulk-reset learned-bulk-delete learned-bulk-done learned-list learned-empty learned-pager learned-prev learned-count learned-next learned-export learned-forget settings-tools tools-tabs tools-offered-group tool-focus-help tool-focus-auto tool-focus-status small-model-mode-help small-model-mode small-model-mode-status tools-budget-group run-budget-help run-budget-tokens run-budget-seconds run-budget-status tools-allowed-group tool-filter tool-count tool-list tool-filter-empty mcp-config-group mcp-config-help pref-mcp-writes mcp-config-snippet mcp-config-note mcp-config-copy mcp-skill-row mcp-skill-copy mcp-skill-toggle mcp-skill-snippet mcp-client-name mcp-client-create mcp-client-cats mcp-client-tags mcp-client-writes mcp-client-made mcp-client-snippet mcp-client-copy mcp-client-list mcp-oauth-head mcp-oauth-list settings-appearance appearance-tabs themes-help theme-presets theme-surprise theme-override-note custom-themes custom-theme-name custom-theme-save look-export look-import look-import-file theme-reset theme-clear-overrides palette-grid look-surprise theme-seg accent-swatches accent-custom accent-custom-clear accent-preview accent-offer accent-offer-text accent-offer-use accent-offer-dot accent-offer-label page-bg-custom page-bg-clear harmony-base harmony-kind harmony-apply harmony-note fontsize-seg font-seg density-seg read-leading-row read-leading read-measure-row read-measure radius-slider radius-value zoom-out zoom-slider zoom-in zoom-value zoom-reset border-style-seg shadow-intensity shadow-intensity-value motion-help perf-mode-row perf-mode-hint perf-mode glass-row glass-toggle page-wash-row page-wash-toggle glass-sheen-row glass-sheen-toggle glass-controls-row glass-controls-toggle glass-sheen-strength-row glass-sheen-strength glass-sheen-strength-value glass-blur-row glass-blur glass-blur-value glass-opacity-row glass-opacity glass-opacity-value glass-opacity-help contrast-toggle progress-motion-row progress-motion-hint progress-motion pref-show-thinking-words motion-row motion-seg ui-motion-row ui-motion-toggle reply-motion-row reply-motion-toggle panel-push-row panel-push-toggle panel-restore-row panel-restore-toggle avatar-motion-row avatar-motion avatar-follow-row avatar-follow avatar-buddy-row avatar-buddy avatar-buddy-recall avatar-buddy-make avatar-buddy-make-text avatar-buddy-make-go avatar-buddy-size-row avatar-buddy-size avatar-buddy-actions-row avatar-buddy-actions avatar-buddy-motion-row avatar-buddy-motion-why avatar-buddy-motion avatar-buddy-rest-row avatar-buddy-rest avatar-buddy-rest-help avatar-buddy-showy-row avatar-buddy-showy desktop-companion-row pref-desktop-companion desktop-companion-help avatar-buddy-presets-fold avatar-buddy-presets avatar-buddy-preset-name avatar-buddy-preset-save avatar-buddy-activities-fold avatar-buddy-activities avatar-buddy-custom avatar-buddy-name avatar-buddy-shuffle avatar-buddy-parts atlas-style-row atlas-style assistant-avatar-row assistant-avatar atlas-look-row atlas-look face-look-row face-look dash-mark-row dash-mark bg-art-toggle bg-style-row bg-style-hint bg-art-style bg-motion-row bg-motion-hint bg-motion bg-intensity-row bg-intensity bg-intensity-value statusbar-help status-bar-items status-bar-clock-toggle custom-css-help custom-css custom-css-apply custom-css-clear custom-css-status appearance-reset settings-extras packages-help extras-bundles extras-selectbar extras-selected-count extras-bulk-install extras-bulk-reinstall extras-bulk-remove extras-bulk-done extras-list extras-status extras-log-wrap extras-log voice-model-wrap voice-model-select voice-model-state voice-model-note voice-model-remove voice-skip-silence-row voice-skip-silence voice-language-row voice-language-select voice-vocabulary packages-embed-pointer packages-embed-link settings-shortcuts shortcut-list-settings shortcut-status-settings pref-single-keys shortcuts-reset-settings always-available-help capture-anywhere-box capture-anywhere-help capture-command capture-command-copy settings-preferences profile-avatar profile-head-name profile-look profile-look-shuffle profile-look-reset profile-look-parts pref-display-name pref-profile-enabled pref-profile pref-profile-count prefs-save prefs-status prefs-unsaved profile-delete settings-general pref-bin-days pref-week-start pref-date-order pref-time-format pref-birthday pref-season-hemisphere pref-holiday-region-row pref-holiday-region holiday-region-help pref-before-includes-day pref-chat-retention pref-notif-mute-except-reminders settings-notif-help notifications-help pref-writing-style pref-smart-punctuation pref-link-offers pref-link-ignored-row pref-link-ignored-count pref-link-ignored-reset pref-check-link-text pref-autocorrect search-suggest-box pref-search-suggest search-suggest-help mic-settings mic-settings-controls read-aloud-box pref-read-aloud-voice pref-read-aloud-voice-name pref-read-aloud-rate read-aloud-help simple-mode-box pref-simple-mode simple-mode-help usage-box usage-help usage-most usage-unused usage-clear settings-websearch websearch-help pref-web-search pref-web-store web-store-clear search-provider-picker search-provider-status pref-searxng searxng-detect searxng-status searxng-help searxng-host-state searxng-host-help searxng-backend searxng-port searxng-start searxng-stop searxng-reinstall searxng-host-status searxng-autostart searxng-install-progress searxng-install-line searxng-output-fold searxng-output settings-tasks tasks-tabs tasks-count tasks-live-group tasks-live-help task-list tasks-empty task-history-box task-history task-history-clear job-runs-group job-runs-help job-runs-list tasks-ai-group autonomous-ai-help pref-autonomous-tasks settings-manage-categories settings-manage-tags pref-filing-style-name pref-filing-style pref-ai-first-filing pref-auto-file-sensitive pref-ask-when-unsure pref-background-filing pref-warm-search-model pref-filing-wait pref-filing-wait-reset pref-auto-caption-images pref-auto-read-image-text autonomous-settings-panel pref-auto-tag pref-auto-link pref-auto-dedupe pref-auto-stale-review pref-auto-capture pref-autonomous-interval pref-autonomous-model autonomous-trigger autonomous-review autonomous-review-title autonomous-review-list autonomous-review-clear autonomous-review-undo-all battery-mode-help pref-battery-mode quit-help app-quit settings-data export-help export-json export-csv export-md export-folder export-backup-zip export-backup-password open-exports-row open-exports-folder export-save-dir-row pref-export-dir pref-export-dir-reset export-save-dir-status exports-recent exports-refresh exports-empty exports-list settings-file-group settings-file-help settings-file-export settings-file-import settings-file-input settings-file-status sync-group sync-help sync-pair-row sync-address sync-password sync-pair sync-paired-row sync-paired sync-unpair sync-now sync-reset sync-folder-open sync-status duplicates-help find-duplicates duplicate-threshold duplicate-threshold-value duplicate-status duplicate-groups restore-bundle-help restore-bundle-file restore-bundle restore-bundle-password restore-bundle-status import-md-files import-md import-md-folder import-md-folder-btn import-md-status import-dir-path import-dir import-dir-status xn-documents import-document-file import-document import-document-status import-document-help import-app-box import-app-help import-notion-file import-notion import-obsidian-file import-obsidian import-evernote-file import-evernote import-apple-file import-apple import-memorymap-file import-memorymap import-app-status web-clip-box web-clip-help web-clip-bookmarklet web-clip-copy web-clip-try web-clip-status storage-space-notice integrity-notice backup-now backup-status backup-schedule backup-list backup-retention-row backup-retention backup-retention-status backup-copy-row pref-backup-copy-dir pref-backup-copy-clear backups-help app-cache-help clear-app-cache clear-box clear-help clear-recents-what clear-recents clear-previews-what clear-previews clear-guide-what clear-guide clear-dismissed-what clear-dismissed dismissed-toggle dismissed-list recent-changes-box recent-changes-help recent-changes-list settings-account account-help account-facts sign-in-help account-password-on-open lan-help account-allow-lan account-lan-state account-lan-held account-lan-held-text account-lan-allow-here account-lan-addresses account-lan-firewall account-lan-firewall-command account-lan-firewall-copy account-lan-trust account-lan-ask account-lan-any account-lan-plain account-lan-handshakes account-lan-pending-wrap account-lan-pending account-lan-devices-help account-lan-devices account-lan-networks account-lan-untrusted-wrap account-lan-untrusted account-lan-restart account-lan-cert account-lan-fingerprint account-lan-cert-names account-lan-cert-expiry account-lan-authority account-lan-download account-lan-regenerate lan-trust-help account-names-group address-names-help account-local-name account-local-name-suffix account-local-name-env account-domains account-domains-env account-names-save account-names-status change-password-help account-current account-new account-confirm account-change account-status account-pin-group account-pin-state pin-help account-pin-fields account-pin-new account-pin-confirm account-pin-set account-pin-forget account-pin-status rekey-help account-rekey account-rekey-status account-sessions account-sessions-note sessions-help account-idle-ttl account-private-idle lock-notices-row lock-notices-toggle new-notes-private-row pref-new-notes-private account-make-all-private account-make-all-status account-lock-all account-recovery-state recovery-key-help account-recovery-make account-recovery-status forgot-password-help settings-privacy privacy-help privacy-covers privacy-verdict privacy-range privacy-range-note privacy-destinations privacy-empty privacy-model privacy-model-meta privacy-listening privacy-lan-addresses privacy-switches privacy-refresh settings-logs log-live log-filter log-view-toggle logs-refresh logs-help-toggle logs-help logs-more-menu log-source log-level log-requests log-follow-label log-follow logs-email-bundle logs-diag-copy logs-diag-save logs-sampler logs-copy logs-clear logs-bundle log-terminal-hint logs-dropped log-list log-terminal logs-empty logs-empty-title logs-empty-text logs-empty-clear logs-filtered-out settings-help tour-start-btn show-guide-btn show-get-started-btn tour-replay-buttons help-search help-search-status help-open-manual help-topics help-empty atlas-open atlas-row-help atlas-row-starters credits-fold credits-list settings-about about-emblem about-facts about-version about-address about-build about-started about-data about-motion about-github about-copy-details about-restart-row about-restart about-force-reload about-install-row about-install about-install-note about-install-help running-copies-group running-copies-note running-copies-help running-copies-list health-group health-checked health-last-backup health-data-dir health-integrity-check health-integrity health-db-size storage-bar storage-legend media-orphans-row media-orphans-line media-orphans-delete health-counts health-jobs health-search health-latency health-last-error maintenance-group maintenance-help maintenance-actions maintenance-doctor maintenance-reinstall maintenance-logs maintenance-shortcut maintenance-uninstall maintenance-reinstall-row maintenance-reinstall-note maintenance-restart maintenance-reinstall-cancel maintenance-status maintenance-doctor-rows pref-update-check pref-update-bar update-check-row update-check-now update-apply-now update-check-status pref-auto-update pref-update-channel-main pref-update-beta update-channel-help update-version-row update-show-versions update-version-select update-install-version update-version-status desktop-console-row pref-show-console desktop-console-hint desktop-tray-row pref-close-to-tray desktop-tray-hint desktop-advanced-fold pref-new-window-on-launch changelog-fold changelog-body about-take-tour about-shortcuts"></script>
+            data-ids="settings-models ollama-status xn-needle xn-localllm models-skeleton ollama-help backend-config backend-help llm-provider-select llm-base-url llm-provider-apply llm-provider-note local-only-wrap local-only-ai hide-offline-notice-wrap pref-hide-offline-notice llm-provider-status llm-privacy-warning models-config chat-model-select chat-model-apply chat-model-stop chat-model-note ask-answerer-row ask-answerer-select ask-answerer-help model-spec model-spec-health model-context-row model-context-window model-context-note model-context-help utility-model-select utility-model-apply utility-model-note pref-smart-model-routing pref-pick-model-by-task pick-model-by-task-help utility-model-help vision-model-select vision-model-apply vision-model-note vision-model-help ocr-model-select ocr-model-apply ocr-model-note ocr-model-help feature-models-config feature-models-list feature-models-reset feature-models-reset-note feature-models-help sampling-box sampling-help sampling-model sampling-rows sampling-reset sampling-note installed-box installed-list bench-box bench-help bench-models bench-run bench-stop bench-status bench-results suggested-box suggested-offline suggested-hardware suggested-hardware-edit suggested-hardware-form hardware-ram hardware-vram hardware-reset hardware-cancel suggested-help suggested-hide-wrap suggested-hide-big suggested-list custom-download custom-model-name custom-model-check custom-model-note custom-model-cards settings-searchindex search-engine-health xn-semantic embedding-error embedding-error-fix-row embedding-error-fix embedding-error-fix-status search-engine-config search-engine-help builtin-model-name builtin-embed-note pref-semantic-auto-install semantic-auto-install-label semantic-auto-install-hint semantic-auto-install-help embedding-model-select embedding-apply embedding-ollama-note embedding-offline-note embed-choices embed-choices-status embed-choices-cache embed-found embed-found-empty embed-legacy-box embed-legacy embed-pull-name embed-pull-go embed-pull-status reindex-box reindex-help reindex-progress reindex-label reindex-stale reindex-blurb reindex-start search-relevance-group search-relevance-help search-relevance-intro pref-search-min-sim pref-search-z-margin pref-search-reset currency-rates-group currency-rates-help currency-rates-date currency-rates-text currency-rates-save currency-rates-reset currency-rates-status settings-personas personas-help persona-list pref-style pref-answer-length answer-length-help pref-personas-off personas-off-help pref-personal-wording personal-wording-help pref-voice pref-voice-sample composer-voice-help pref-insight composer-insight-help dashboard-persona-mark dashboard-persona-select dashboard-greeting-regenerate dashboard-greeting-status persona-name persona-prompt persona-placeholder-hint persona-add persona-status persona-export persona-import persona-import-file settings-skills skills-tabs skills-count settings-skills-help skill-list skill-folder-line skill-add-fold skill-name skill-description skill-prompt skill-steps skill-inputs skill-tools-help skill-tool-list skill-verify-help skill-verify-tool skill-verify-expect skill-verify-value skill-verify-untagged skill-add skill-cancel skill-status skill-share skill-export skill-import skill-import-file settings-templates templates-help template-list template-name template-description template-body template-add template-draft template-cancel template-status settings-memory memory-help memory-budget memory-new memory-add memory-status memory-list memory-empty settings-learned learned-check pref-learned-audit learned-from-you learned-check-result learned-check-summary learned-check-list learned-check-undo learned-help learned-switches-group learned-paused-banner learned-switches learned-run-now learned-run-note learned-kind learned-search learned-status learned-selectbar learned-selected-count learned-bulk-reset learned-bulk-delete learned-bulk-done learned-list learned-empty learned-pager learned-prev learned-count learned-next learned-export learned-forget settings-tools tools-tabs tools-offered-group tool-focus-help tool-focus-auto tool-focus-status small-model-mode-help small-model-mode small-model-mode-status tools-budget-group run-budget-help run-budget-tokens run-budget-seconds run-budget-status tools-allowed-group tool-filter tool-count tool-list tool-filter-empty mcp-config-group mcp-config-help pref-mcp-writes mcp-config-snippet mcp-config-note mcp-config-copy mcp-skill-row mcp-skill-copy mcp-skill-toggle mcp-skill-snippet mcp-client-name mcp-client-create mcp-client-cats mcp-client-tags mcp-client-writes mcp-client-made mcp-client-snippet mcp-client-copy mcp-client-list mcp-oauth-head mcp-oauth-list settings-appearance appearance-tabs themes-help theme-presets theme-surprise theme-override-note custom-themes custom-theme-name custom-theme-save look-export look-import look-import-file theme-reset theme-clear-overrides palette-grid look-surprise theme-seg accent-swatches accent-custom accent-custom-clear accent-preview accent-offer accent-offer-text accent-offer-use accent-offer-dot accent-offer-label page-bg-custom page-bg-clear harmony-base harmony-kind harmony-apply harmony-note fontsize-seg font-seg density-seg read-leading-row read-leading read-measure-row read-measure radius-slider radius-value zoom-out zoom-slider zoom-in zoom-value zoom-reset border-style-seg shadow-intensity shadow-intensity-value motion-help perf-mode-row perf-mode-hint perf-mode glass-row glass-toggle page-wash-row page-wash-toggle glass-sheen-row glass-sheen-toggle glass-controls-row glass-controls-toggle glass-sheen-strength-row glass-sheen-strength glass-sheen-strength-value glass-blur-row glass-blur glass-blur-value glass-opacity-row glass-opacity glass-opacity-value glass-opacity-help contrast-toggle progress-motion-row progress-motion-hint progress-motion pref-show-thinking-words motion-row motion-seg ui-motion-row ui-motion-toggle reply-motion-row reply-motion-toggle panel-push-row panel-push-toggle panel-restore-row panel-restore-toggle avatar-motion-row avatar-motion avatar-follow-row avatar-follow avatar-buddy-row avatar-buddy avatar-buddy-recall avatar-buddy-make avatar-buddy-make-text avatar-buddy-make-go avatar-buddy-size-row avatar-buddy-size avatar-buddy-actions-row avatar-buddy-actions avatar-buddy-motion-row avatar-buddy-motion-why avatar-buddy-motion avatar-buddy-rest-row avatar-buddy-rest avatar-buddy-rest-help avatar-buddy-showy-row avatar-buddy-showy desktop-companion-row pref-desktop-companion desktop-companion-help avatar-buddy-presets-fold avatar-buddy-presets avatar-buddy-preset-name avatar-buddy-preset-save avatar-buddy-activities-fold avatar-buddy-activities avatar-buddy-custom avatar-buddy-name avatar-buddy-shuffle avatar-buddy-parts atlas-style-row atlas-style assistant-avatar-row assistant-avatar atlas-look-row atlas-look face-look-row face-look dash-mark-row dash-mark bg-art-toggle bg-style-row bg-style-hint bg-art-style bg-motion-row bg-motion-hint bg-motion bg-intensity-row bg-intensity bg-intensity-value statusbar-help status-bar-items status-bar-clock-toggle custom-css-help custom-css custom-css-apply custom-css-clear custom-css-status appearance-reset settings-extras packages-help extras-bundles extras-selectbar extras-selected-count extras-bulk-install extras-bulk-reinstall extras-bulk-remove extras-bulk-done extras-list extras-status extras-log-wrap extras-log voice-model-wrap voice-model-select voice-model-state voice-model-note voice-model-remove voice-skip-silence-row voice-skip-silence voice-language-row voice-language-select voice-vocabulary packages-embed-pointer packages-embed-link settings-shortcuts shortcut-list-settings shortcut-status-settings pref-single-keys shortcuts-reset-settings always-available-help capture-anywhere-box capture-anywhere-help capture-command capture-command-copy settings-preferences profile-avatar profile-head-name profile-look profile-look-shuffle profile-look-reset profile-look-parts pref-display-name pref-profile-enabled pref-profile pref-profile-count prefs-save prefs-status prefs-unsaved profile-delete settings-general pref-bin-days pref-week-start pref-date-order pref-time-format pref-birthday pref-season-hemisphere pref-holiday-region-row pref-holiday-region holiday-region-help pref-before-includes-day pref-chat-retention pref-notif-mute-except-reminders settings-notif-help notifications-help pref-writing-style pref-smart-punctuation pref-link-offers pref-link-ignored-row pref-link-ignored-count pref-link-ignored-reset pref-check-link-text pref-autocorrect search-suggest-box pref-search-suggest search-suggest-help mic-settings mic-settings-controls read-aloud-box pref-read-aloud-voice pref-read-aloud-voice-name pref-read-aloud-rate read-aloud-help simple-mode-box pref-simple-mode simple-mode-help usage-box usage-help usage-most usage-unused usage-clear settings-websearch websearch-help pref-web-search pref-web-store web-store-clear search-provider-picker search-provider-status pref-searxng searxng-detect searxng-status searxng-help searxng-host-state searxng-host-help searxng-backend searxng-port searxng-start searxng-stop searxng-reinstall searxng-host-status searxng-autostart searxng-install-progress searxng-install-line searxng-output-fold searxng-output settings-tasks tasks-tabs tasks-count tasks-live-group tasks-live-help task-list tasks-empty task-history-box task-history task-history-clear job-runs-group job-runs-help job-runs-list tasks-ai-group autonomous-ai-help pref-autonomous-tasks settings-manage-categories settings-manage-tags pref-filing-style-name pref-filing-style pref-ai-first-filing pref-auto-file-sensitive pref-ask-when-unsure pref-background-filing pref-warm-search-model pref-filing-wait pref-filing-wait-reset pref-auto-caption-images pref-auto-read-image-text autonomous-settings-panel pref-auto-tag pref-auto-link pref-auto-dedupe pref-auto-stale-review pref-auto-capture pref-autonomous-interval pref-autonomous-model autonomous-trigger autonomous-review autonomous-review-title autonomous-review-list autonomous-review-clear autonomous-review-undo-all battery-mode-help pref-battery-mode quit-help app-quit settings-data export-help export-json export-csv export-md export-folder export-backup-zip export-backup-password open-exports-row open-exports-folder export-save-dir-row pref-export-dir pref-export-dir-reset export-save-dir-status exports-recent exports-refresh exports-empty exports-list settings-file-group settings-file-help settings-file-export settings-file-import settings-file-input settings-file-status sync-group sync-help sync-pair-row sync-address sync-password sync-pair sync-paired-row sync-paired sync-unpair sync-now sync-reset sync-folder-open sync-status duplicates-help find-duplicates duplicate-threshold duplicate-threshold-value duplicate-status duplicate-groups restore-bundle-help restore-bundle-file restore-bundle restore-bundle-password restore-bundle-status import-md-files import-md import-md-folder import-md-folder-btn import-md-status import-dir-path import-dir import-dir-status xn-documents import-document-file import-document import-document-status import-document-help import-app-box import-app-help import-notion-file import-notion import-obsidian-file import-obsidian import-evernote-file import-evernote import-apple-file import-apple import-memorymap-file import-memorymap import-app-status web-clip-box web-clip-help web-clip-bookmarklet web-clip-copy web-clip-try web-clip-status storage-space-notice integrity-notice backup-now backup-status backup-schedule backup-list backup-retention-row backup-retention backup-retention-status backup-copy-row pref-backup-copy-dir pref-backup-copy-clear backups-help app-cache-help clear-app-cache clear-box clear-help clear-recents-what clear-recents clear-previews-what clear-previews clear-guide-what clear-guide clear-dismissed-what clear-dismissed dismissed-toggle dismissed-list recent-changes-box recent-changes-help recent-changes-list settings-account account-help account-facts sign-in-help account-password-on-open lan-help account-allow-lan account-lan-state account-lan-held account-lan-held-text account-lan-allow-here account-lan-addresses account-lan-firewall account-lan-firewall-command account-lan-firewall-copy account-lan-trust account-lan-ask account-lan-any account-lan-plain account-lan-handshakes account-lan-pending-wrap account-lan-pending account-lan-devices-help account-lan-devices account-lan-networks account-lan-untrusted-wrap account-lan-untrusted account-lan-restart account-lan-cert account-lan-fingerprint account-lan-cert-names account-lan-cert-expiry account-lan-authority account-lan-download account-lan-regenerate lan-trust-help account-names-group address-names-help account-local-name account-local-name-suffix account-local-name-env account-domains account-domains-env account-names-save account-names-status change-password-help account-current account-new account-confirm account-change account-status account-pin-group account-pin-state pin-help account-pin-fields account-pin-new account-pin-confirm account-pin-set account-pin-forget account-pin-status rekey-help account-rekey account-rekey-status account-sessions account-sessions-note sessions-help account-idle-ttl account-private-idle lock-notices-row lock-notices-toggle new-notes-private-row pref-new-notes-private account-make-all-private account-make-all-status account-lock-all account-recovery-state recovery-key-help account-recovery-make account-recovery-status forgot-password-help settings-privacy privacy-help privacy-covers privacy-verdict privacy-range privacy-range-note privacy-destinations privacy-empty privacy-model privacy-model-meta privacy-listening privacy-lan-addresses privacy-switches privacy-refresh settings-logs logs-help-toggle log-live log-filter log-view-toggle logs-refresh logs-help logs-more-menu log-source log-level log-requests log-follow-label log-follow logs-email-bundle logs-diag-copy logs-diag-save logs-sampler logs-copy logs-clear logs-bundle log-terminal-hint logs-dropped log-list log-terminal logs-empty logs-empty-title logs-empty-text logs-empty-clear logs-filtered-out settings-help tour-start-btn show-guide-btn show-get-started-btn tour-replay-buttons help-search help-search-status help-open-manual help-topics help-empty atlas-open atlas-row-help atlas-row-starters credits-fold credits-list settings-about about-emblem about-facts about-version about-address about-build about-started about-data about-motion about-github about-copy-details about-restart-row about-restart about-force-reload about-install-row about-install about-install-note about-install-help running-copies-group running-copies-note running-copies-help running-copies-list health-group health-checked health-last-backup health-data-dir health-integrity-check health-integrity health-db-size storage-bar storage-legend media-orphans-row media-orphans-line media-orphans-delete health-counts health-jobs health-search health-latency health-last-error maintenance-group maintenance-help maintenance-actions maintenance-doctor maintenance-reinstall maintenance-logs maintenance-shortcut maintenance-uninstall maintenance-reinstall-row maintenance-reinstall-note maintenance-restart maintenance-reinstall-cancel maintenance-status maintenance-doctor-rows pref-update-check pref-update-bar update-check-row update-check-now update-apply-now update-check-status pref-auto-update pref-update-channel-main pref-update-beta update-channel-help update-version-row update-show-versions update-version-select update-install-version update-version-status desktop-console-row pref-show-console desktop-console-hint desktop-tray-row pref-close-to-tray desktop-tray-hint desktop-advanced-fold pref-new-window-on-launch changelog-fold changelog-body about-take-tour about-shortcuts"></script>
         </div>
       </div>
     </div>
@@ -10890,7 +10685,6 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/status-banners.js?v=0.8.0"></script>
   <script src="/js/status-bar.js?v=0.8.0"></script>
   <script src="/js/ai-tools.js?v=0.8.0"></script>
-  <script src="/js/phone-settings-jump.js?v=0.8.0"></script>
   <script src="/js/phone-dock-folding.js?v=0.8.0"></script>
   <script src="/js/phone-shell.js?v=0.8.0"></script>
   <script src="/js/wiring.js?v=0.8.0"></script>

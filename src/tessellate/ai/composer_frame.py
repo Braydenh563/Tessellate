@@ -472,7 +472,8 @@ def note_title(content: object, *, size: int = 80) -> str:
     "Untitled" says so itself."""
     from tessellate.ai import study
 
-    return study.title_of(content.get("content") if isinstance(content, dict) else content, size=size)
+    #: "Ice Breakers:" over its list is named "Ice Breakers": a label's colon is not part of a name (L-chat-481).
+    return study.title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
 
 
 def note_label(note: dict) -> str:

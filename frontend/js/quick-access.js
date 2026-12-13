@@ -9,7 +9,7 @@
 // The view is the row itself with a ⋯ menu beside each tile (Move left, Move
 // right, Remove: the keyboard's route to reordering, which is also what a
 // phone uses) and the tiles draggable on a pointer, using the dashboard
-// widgets' own `dashDragOverCard`. A tile's own press is switched off while
+// widgets' old `dashDragOverCard`, kept below. A tile's own press is switched off while
 // editing: a tile that opens a feature when you meant to arrange it is the
 // mistake this mode exists to avoid.
 //
@@ -19,6 +19,28 @@
 // already a tile checked and first, in order.
 
 (() => {
+//: The tile row reorders by this (a row, one line; moved from dashboard.js, its only caller); the widgets' grid has `renderDashboard.dragOver`.
+function dashDragOverCard(e, card, dragged, grid) {
+  //: **Decided by where the pointer is on the target, not by order.**
+  //: The old rule moved the card on every dragover by index alone, so
+  //: once the grid reflowed under the pointer the next dragover moved it
+  //: back: two cards swapping places over and over. Now: before or
+  //: after the target by which half of it the pointer is over (the x
+  //: half on the same row, the y half otherwise), nothing when the card
+  //: is already in that place, and a short pause after each move while
+  //: the grid settles.
+  const now = performance.now();
+  if (now < dashDragLockUntil) return;
+  const r = card.getBoundingClientRect();
+  const d = dragged.getBoundingClientRect();
+  const sameRow = Math.abs(r.top - d.top) < r.height / 2;
+  const before = sameRow ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
+  const ref = before ? card : card.nextSibling;
+  if (ref === dragged || ref === dragged.nextSibling) return;
+  grid.insertBefore(dragged, ref);
+  dashDragLockUntil = now + 220;
+}
+
   function quickAccessLeave() {
     quickEditing = false;
     renderQuickLinks();

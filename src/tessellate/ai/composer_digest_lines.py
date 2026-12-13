@@ -8,8 +8,8 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
     composer_aliases,
-    composer_ask,
-    composer_frame,
+    composer_ask, composer_digest_cues,
+    composer_frame, composer_naming,
     composer_overview, composer_quote,
     composer_read, composer_stale,
     composer_story,
@@ -23,7 +23,7 @@ from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_measures import _gone_quiet, _progress
 from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
-    _starts_a_title,
+    _starts_a_title, asked_part,
     Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
     _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _DAY_NAMES, _FRAME_WORDS, _GAPS,
     _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
@@ -118,8 +118,7 @@ def _picture_shows(subject: str, caption: str, what: str) -> str:
 def _picture_fact(view: composer.NoteView, shown: list, read: list) -> Fact:
     """A picture is one fact, what it shows and the words in it, the words
     quoted as read (INBOX 787: never run into the caption)."""
-    #: A note that is mostly its picture ("League stats" and a screenshot):
-    #: the words in it are what the note says.
+    #: A note mostly its picture ("League stats" and a screenshot): its words are what it says.
     mostly = sum(1 for s in view.sentences if s.kind not in ("picture", "picture_text")) <= 1
     what = composer_threads.caption_said(shown[0].text.strip()) if shown else ""
     words = realise.join_items([f"“{r.text.strip()}”" for r in read[:3]]) if (_ASKS_WORDS.get() or not shown or mostly) else ""
@@ -146,13 +145,15 @@ def _node_split(view: composer.NoteView, sentence: composer.Sentence) -> _Split 
 
 #: "After making an initial connection, ask follow-up questions" is advice too: split, it left
 #: "After making an initial connection." (2026-12-07). "After lunch, call mum" stays a to-do.
-_CONDITION = lazy_compile(r"(?:^|,\s*)(?:(?:if|when|whenever|once|unless|in case)\b|(?:after|before|while|until)\s+\w+ing\b)[^,]*$", re.I)
+#: "To start a conversation, ask ..." is advice too (L-chat-480).
+_CONDITION = lazy_compile(r"(?:^|,\s*)(?:(?:if|when|whenever|once|unless|in case)\b|(?:after|before|while|until)\s+\w+ing\b|to\s+[a-z]+\b)[^,]*$", re.I)
 
 
 def _action_of(body: str) -> tuple[str, str]:
     """The to-do a sentence ends with, split from what it says: (action, body)."""
     acted = _ACTION.search(body)
-    if acted and acted.start(1) > 0 and _CONDITION.search(body[: acted.start()].rstrip(" ,;")):
+    #: "Listen for a detail and ask about it" is one doing, its "it" is the detail (L-chat-480).
+    if acted and acted.start(1) > 0 and (_CONDITION.search(body[: acted.start()].rstrip(" ,;")) or re.search(r"\b(?:it|them)$", acted.group(1).strip(), re.I)):
         #: "If she mentions a trip, ask what the best part was" is advice:
         #: split, it left "For example, if she mentions a trip." (INBOX 1420).
         return "", body
@@ -298,7 +299,7 @@ def _facts(view: composer.NoteView, names: set[str], subject: set[str] | None = 
             continue
         pinned = known.pinned_on(view.id, s.text) if known else None
         split = _node_split(view, s) or _split_label(_its_title(view, s.text.strip().rstrip(".!"), i))
-        if i == 0 and split.titled:
+        if i == 0 and split.titled and not view.titled:  #: a titled note's first label is that line's alone (L-chat-625)
             note_label = split.label
         out += _sentence_facts(view, s, split, note_label, subject, pinned)
     return _with_picture(out, picture)
@@ -317,7 +318,7 @@ def _with_picture(out: list[Fact], picture: Fact | None) -> list[Fact]:
     return [*out[:at], picture, *out[at:]]
 
 
-def _subject_facts(members: list[composer.NoteView], names: set[str], subject: set[str], kind: str = "overview") -> list[Fact]:
+def _subject_facts(members: list[composer.NoteView], names: set[str], subject: set[str], kind: str = "overview", asked: str | None = None) -> list[Fact]:
     """The members' facts. A note the subject is only mentioned in (not its
     title, its category or its tags) gives the sentences that mention it, not
     its opening ones: "what do I know about sourdough" does not end on a
@@ -331,7 +332,7 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
             said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
             held = said or held
-        out += held
+        out += asked_part(held, about, subject, asked)
     return out
 
 
@@ -686,7 +687,8 @@ def whole_clause(text: str, whole_ends: frozenset[str] = frozenset()) -> str:
 
 
 def _capitalised_items(said: str) -> str:
-    return "; ".join(c[:1].upper() + c[1:] for c in said.split("; "))
+    #: One sentence each, never "; Costs $220" (L-chat-489); three short clauses stay for `_clause_list`'s bullets (E63).
+    return said if _clause_list(said) else ". ".join(c[:1].upper() + c[1:].rstrip(".") for c in said.split("; "))
 
 
 def _as_the_note_began(said: str, held: list[Fact]) -> str:
@@ -796,7 +798,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    if _DID.search(label):
+    if _DID.search(label) and not composer_digest_cues.ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")
@@ -880,6 +882,9 @@ def _opened(label: str, frame: str, opening: str, first: str) -> str:
     ("“harbor standup: Mia says…” says Mia says…"): the label and what follows are the note's own line."""
     if frame == "noted" and opening.startswith("“") and first.startswith("says "):
         return f"{label.strip()}: {first.removeprefix('says ')}"
+    if frame == "noted" and opening.startswith("“") and first.startswith("has "):
+        #: A clipped quote is never the subject (L-chat-481).
+        return composer_naming.noted(label, first) or f"{opening} {first}".lstrip()
     return f"{opening} {first}".lstrip()
 
 
@@ -1190,7 +1195,8 @@ def _opening_line(members, facts: list[Fact], today: date, topic: str) -> tuple[
     the person's terms (INBOX 870): where they have got to, or how much is
     left unticked, not only how many notes."""
     opening = PHRASES["overview"].format(count=_count(composer_overview.pooled(len(members))), topic=topic, span=_span(members, today))
-    landed = next((f for f in facts if f.label == "Where you landed"), None)
+    #: The newest decision on the thread is where you landed; an older one it reversed is not (L-chat-485).
+    landed = max((f for f in facts if f.label == "Where you landed"), key=lambda f: f.view.written or date.min, default=None)
     left = [f for f in facts if f.label == "Still to do"]
     if landed:
         said = _fragment(landed.body, _NAMES.get())

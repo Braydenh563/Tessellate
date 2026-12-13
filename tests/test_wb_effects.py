@@ -98,7 +98,8 @@ def test_the_picture_fill_row_reuses_the_upload_and_clips_to_the_outline():
         assert f'id="{ident}"' in html, ident
     assert "<b>Picture fill</b>" in html
     src = frontend_text("whiteboard-effects.js")
-    assert '"/media/upload"' in src and 'body.append("board", "true")' in src
+    #: The board outbox's upload (board-only, kept on the tab offline; L-whiteboard-118).
+    assert "wbInstances.outbox.upload(file)" in src and 'form.append("board", "true")' in frontend_text("whiteboard-instances.js")
     assert '"clip-path": `url(#${clipId})`' in src and "MEDIA.test(url)" in src
 
 

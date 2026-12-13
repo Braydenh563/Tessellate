@@ -19,6 +19,12 @@
   background: transparent;
 }
 
+/* The capture form's rows each end with the form row gap; this one sits
+   between the note box and the Tags row, so it keeps it below too. */
+#capture > .note-offers {
+  margin-bottom: var(--space-4);
+}
+
 .qa-ask {
   font-size: var(--text-sm);
   color: var(--ink);

@@ -107,6 +107,15 @@ function conversationMenuItems(conversation) {
   return items;
 }
 
+//: Which sidebar row is the open chat, read from `chatConv` (a new, unsaved chat has no row, so none is marked).
+loadConversationList.current = function () {
+  for (const li of $("conversation-list").children) {
+    const open = chatConv.id !== null && li.dataset.convId === String(chatConv.id);
+    li.classList.toggle("active-conv", open);
+    li.setAttribute("aria-current", open ? "true" : "false");
+  }
+};
+
 async function loadConversationList() {
   //: Placeholders while the list is on its way, and no "no saved chats"
   //: until the answer says so (INBOX 435 (6), skeletons.js).
@@ -183,7 +192,7 @@ loadConversationList.row = function (conversation) {
   const li = document.createElement("li");
   if (conversation.id === chatConv.id) li.classList.add("active-conv");
   if (conversation.pinned) li.classList.add("pinned-conv");
-  Object.assign(li.dataset, { at: conversation.last_at, turns: conversation.turns });
+  Object.assign(li.dataset, { at: conversation.last_at, turns: conversation.turns, convId: conversation.id });
 
   //: **The whole row opens the chat, not just the words in it.** Reported:
   //: "I clicked on other chat conversations in the chat sidebar but the
@@ -398,6 +407,7 @@ async function openConversation(id, turn = null) {
   // call sites (the sidebar, the Library) so neither has to remember to.
   recordTabVisit("chat", `conv:${full.id}`, full.title || "");
   chatConv = { id: full.id, turns: [] };
+  loadConversationList.current();
   syncChatPrivate();
   chatAwaitingAgentAnswer = false; // a saved thread's own pending ask, if any, isn't answerable live
   // Not carried across conversations, and not persisted: re-deriving it is one

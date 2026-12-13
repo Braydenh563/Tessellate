@@ -9,7 +9,7 @@
 // Env: TAB (notes), CARD (selector of the panels to perch on), KIND (me,
 // atlas), OUT (json path), SHOT (png prefix), OLD=1 (turn the per-frame
 // follow of an animating panel off, for a before). Exits 1 when the companion
-// leaves its panel by more than 2px, jumps more than 45px in a frame beyond
+// leaves its panel by more than 2px (the point it touches it), jumps more than 45px in a frame beyond
 // what its panel moved, or is ever drawn at less than full opacity.
 const fs = require('fs');
 const { boot, fillLock } = require('./lib.js');
@@ -51,12 +51,16 @@ const SHOT = process.env.SHOT || '';
     nameMarkBuddyIndexReset();
     const landed = nameMarkBuddyDrop(Math.round(r.left + 360), Math.round(r.top - 74));
     nameMarkBuddyMoveTo(buddy, landed, true);
+    // The transform case moves the panel it is glued to, not the probe: a
+    // drop can seat it on a neighbour (the sweep once moved the sidebar's
+    // Uncategorised row, which `#tab-notes li` matched first).
+    if (nmb.glue) { delete card.dataset.probeCard; nmb.glue.el.dataset.probeCard = '1'; }
     const x = nmb.x;
     const y = nmb.y;
     let s = card.parentElement;
     while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
     return { x, y, cardTop: r.top, scroller: s ? (s.id || s.className) : 'window', glued: !!nmb.glue, gluedTo: nmb.glue ? nmb.glue.el.className : '', sh: s ? s.scrollHeight : 0, ch: s ? s.clientHeight : 0 };
-  }, process.env.CARD || '#tab-notes li');
+  }, process.env.CARD || '#entry-list > li');
   console.log('setup', JSON.stringify(setup));
   if (setup.error) { await browser.close(); return; }
   if (SHOT) await page.screenshot({ path: `${SHOT}-0.png`, clip: { x: setup.x - 200, y: Math.max(0, setup.y - 80), width: 460, height: 300 } });
@@ -93,10 +97,17 @@ const SHOT = process.env.SHOT || '';
     };
     const record = (t) => {
       const b = face.getBoundingClientRect();
+      // Where it touches its panel, not its corner: the figure is scaled about
+      // that point (`transform-origin: 50% var(--nmb-edge)`), so a drop fitted
+      // to a small perch (`spot.fit`, eased to 0.75) moved the corner 19.7px
+      // while its seat stayed on a card that never moved (CI, 2026-12-12).
+      const fst = getComputedStyle(face);
+      const [ox, oy] = fst.transformOrigin.split(' ').map(parseFloat);
+      const sc = Number.parseFloat(fst.scale) || 1;
       const el = nmb.glue ? nmb.glue.el : card;
       const c = el.isConnected ? el.getBoundingClientRect() : null;
       const op = Math.min(Number(getComputedStyle(buddy).opacity), Number(getComputedStyle(buddy.querySelector('.nm-buddy-char')).opacity));
-      window.__trace.push({ t: Math.round(t), x: b.left, y: b.top, cx: c ? c.left : null, cy: c ? c.top : null, op, pose: buddy.dataset.pose, gid: nmb.glue ? (nmb.glue.el.dataset.gid || (nmb.glue.el.dataset.gid = String(Math.random()).slice(2, 7))) : '', held: !!nmb.glue?.held, anim: !!(nmb.anim && nmb.anim.playState === 'running'), glued: !!nmb.glue, lost: !!nmb.glue?.lost, poof: buddy.classList.contains('nmb-poofing') });
+      window.__trace.push({ t: Math.round(t), x: b.left + ox * sc, y: b.top + oy * sc, cx: c ? c.left : null, cy: c ? c.top : null, op, pose: buddy.dataset.pose, gid: nmb.glue ? (nmb.glue.el.dataset.gid || (nmb.glue.el.dataset.gid = String(Math.random()).slice(2, 7))) : '', held: !!nmb.glue?.held, anim: !!(nmb.anim && nmb.anim.playState === 'running'), glued: !!nmb.glue, lost: !!nmb.glue?.lost, poof: buddy.classList.contains('nmb-poofing') });
     };
     requestAnimationFrame(loop);
   });

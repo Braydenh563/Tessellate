@@ -45,6 +45,13 @@ _VALIDITY = frozenset(
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
 _COLON = re.compile(r"^([^:]{3,60}):\s*(\S.*)$")
 _COPULA = re.compile(r"^(.{3,60}?)\s+(?:is|are|was|were)\s+(?:now\s+|still\s+)?(\S.*)$", re.I)
+#: "Decided to use MongoDB for the reporting service", then "Changed my mind: we use Postgres,
+#: not MongoDB, for the reporting service": a pick for a thing, which a newer pick replaces (L-chat-485).
+_DECISION = re.compile(
+    r"\b(?:decided to use|decided on|chose|picked|going with|settled on|(?:we|i) (?:now )?use)\s+(?P<v>[\w.+-]+)(?:,?\s+not\s+[\w.+-]+,?)?"
+    r"\s+for\s+(?:the\s+|my\s+|our\s+)?(?P<s>[^.,;]{3,60})",
+    re.I,
+)
 
 
 @dataclass(frozen=True)
@@ -59,11 +66,13 @@ class Replaced:
 
 def _state(sentence: str) -> tuple[frozenset, str] | None:
     """A state sentence's subject words and its value, or None."""
+    picked = _DECISION.search(sentence)
     m = _COLON.match(sentence) or _COPULA.match(sentence)
-    if not m:
+    if not (picked or m):
         return None
-    words = frozenset(w for w in query_understanding.search_terms(m.group(1)) if w not in _VALIDITY)
-    return (words, m.group(2).strip()) if words else None
+    subject, value = (picked.group("s"), picked.group("v")) if picked else (m.group(1), m.group(2))
+    words = frozenset(w for w in query_understanding.search_terms(subject) if w not in _VALIDITY)
+    return (words, value.strip()) if words else None
 
 
 def _sentences(text: str) -> list[str]:
@@ -85,7 +94,7 @@ def _kind(value: str) -> str:
 
 
 def _form(sentence: str) -> str:
-    return "colon" if _COLON.match(sentence) else "copula"
+    return "decision" if _DECISION.search(sentence) else "colon" if _COLON.match(sentence) else "copula"
 
 
 def _subjects(text: str) -> list[tuple[frozenset, str, str]]:
@@ -115,10 +124,14 @@ def _same(a: frozenset, b: frozenset) -> bool:
     return len(a & b) / len(a | b) >= 0.6
 
 
+#: "how do my two voice memo ideas differ": both are asked for, side by side, so neither replaces the other (L-chat-562).
+_SIDE_BY_SIDE = re.compile(r"\b(?:differ|differs|difference|compare|versus|vs|both|my two)\b", re.I)
+
+
 def current(question: str, notes: list[dict]) -> tuple[list[dict], list[Replaced]]:
     """`notes` with each note a newer one supersedes left out, and what was
     left out; unchanged for a question about the change or the past."""
-    if recognise_questions.says_past(question) or len(notes) < 2:
+    if recognise_questions.says_past(question) or len(notes) < 2 or _SIDE_BY_SIDE.search(question or ""):
         return notes, []
     #: Only the subject asked about: an older note says other things too, and
     #: "what are my uni days" is no reason to set aside an old note on golf.

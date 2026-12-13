@@ -102,7 +102,8 @@ def test_z17_the_notebook_itself_is_a_subject_not_a_word_to_find(ask, question):
 @pytest.mark.parametrize("question", ["how do I feel about running", "how did I feel about the run"])
 def test_z20_a_feeling_question_leads_with_the_sentence_that_says_a_feeling(ask, question):
     said = ask(question)[0]
-    assert "Felt really good" in said.split("\n")[0], said
+    #: L-chat-482 says the note back in the reader's words ("you felt really good"): the feeling still leads.
+    assert "felt really good" in said.split("\n")[0].lower(), said
 
 
 @pytest.mark.parametrize("question", ["where is the Lisbon trip", "where am I flying", "where am I staying"])

@@ -249,7 +249,12 @@
   //: it), so the row neither grows nor gives up width; at the row's end
   //: otherwise. Measured before: rows 12 to 38px taller once marked, the
   //: third child wrapping under a two-column row.
-  function settingMarkHost(rowEl) {
+  function settingMarkHost(rowEl, own) {
+    //: A bare control in a group (Auto-lock when idle) has no row: the group is its
+    //: "row", and a mark appended there was a lone reset under Lock everywhere now
+    //: (the owner, 2026-12-13). It goes on the control's own label instead.
+    const label = own?.labels?.[0];
+    if (label && rowEl === own.parentElement && !rowEl.matches(".setting-row, .row, .setting-check, .check-row, .select-shell")) return { host: label, before: null };
     const named = rowEl.querySelector(":scope > .setting-label > span:first-child");
     if (named) return { host: named, before: null };
     const words = rowEl.matches("label.setting-check") ? rowEl.querySelector(":scope > span") : null;
@@ -292,7 +297,7 @@
       event.stopPropagation();
       resetSettingRow(row);
     });
-    const place = settingMarkHost(rowEl);
+    const place = settingMarkHost(rowEl, $(row.id));
     place.host.insertBefore(button, place.before);
     //: A reset beside or inside a dropdown's shell keeps its gap from it in
     //: settings-controls-lazy.css (an inline margin here missed the inside case).
@@ -304,7 +309,7 @@
     if (mirroredUiKeys().includes(row.key)) return;
     const scope = chip("On this device", "setting-scope");
     scope.title = "Kept on this device only: another browser, computer or phone has its own";
-    const place = settingMarkHost(rowEl);
+    const place = settingMarkHost(rowEl, $(row.id));
     place.host.insertBefore(scope, place.before);
   }
 

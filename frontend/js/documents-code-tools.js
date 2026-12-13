@@ -16,11 +16,17 @@ function docCodeSymbols(CM, state, ext, at = null) {
     }
     return "";
   };
+  //: The node names the switch below reads: every other node is passed on its
+  //: name alone, which the cursor has without building a node object
+  //: (L-timeline-21: the walk over a 456,000-character file built about
+  //: 200,000 of them a pause, 40 to 62 ms at 4x; 23 to 25 with this).
+  docCodeSymbols.nodes ||= new Set(["FunctionDeclaration", "ClassDeclaration", "MethodDeclaration", "InterfaceDeclaration", "TypeAliasDeclaration", "EnumDeclaration", "VariableDeclaration", "FunctionDefinition", "ClassDefinition", "RuleSet", "MediaStatement", "KeyframesStatement", "SupportsStatement"]);
   const found = [];
   const stack = [];
   tree.iterate({
     ...(at === null ? {} : { from: at, to: at }),
     enter: (ref) => {
+      if (!docCodeSymbols.nodes.has(ref.name)) return;
       const node = ref.node;
       let label = "";
       switch (node.name) {
@@ -103,10 +109,50 @@ function docMeasureNextFrame(plugin, view, spec) {
   });
 }
 
+//: L-documents-227: CodeMirror's "Measure loop restarted more than 5 times"
+//: names nobody. The code view's measure is watched: a request made inside the
+//: loop is a restart, and five or more in one loop are a lag log row naming the
+//: plugins by their class (so the plugins here have named classes). Every
+//: request still reaches CodeMirror; this only counts.
+docMeasureNextFrame.watch = (view) => {
+  if (view.measureWatched) return;
+  view.measureWatched = true;
+  const measure = view.measure;
+  const request = view.requestMeasure;
+  let asked = null;
+  view.requestMeasure = function (spec) {
+    if (asked && spec) asked.push(spec.key?.constructor?.name || spec.read?.name || "a plugin");
+    return request.call(this, spec);
+  };
+  view.measure = function (flush) {
+    if (asked) return measure.call(this, flush);
+    asked = [];
+    const started = performance.now();
+    try {
+      return measure.call(this, flush);
+    } finally {
+      const owners = asked;
+      asked = null;
+      if (owners.length >= 5) {
+        const names = [...new Set(owners)].join(", ");
+        window.lagNote?.("measure", performance.now() - started, `CodeMirror measure asked again ${owners.length} times in one loop by ${names}`);
+      }
+    }
+  };
+};
+docMeasureNextFrame.plugin = (CM) =>
+  (docMeasureNextFrame.mounted ||= CM.view.ViewPlugin.fromClass(
+    class DocMeasureWatch {
+      constructor(view) {
+        docMeasureNextFrame.watch(view);
+      }
+    },
+  ));
+
 function docStickyScroll(CM) {
   if (docStickyCache) return docStickyCache;
   docStickyCache = CM.view.ViewPlugin.fromClass(
-    class {
+    class DocStickyScroll {
       constructor(view) {
         this.view = view;
         this.dom = document.createElement("div");

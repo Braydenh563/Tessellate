@@ -101,7 +101,8 @@ def test_413_the_empty_chat_fit_cannot_chase_its_own_resize_observer():
     fit = panes[panes.index("function fitChatEmpty()") :]
     fit = fit[: fit.index("\n}\n")]
     assert "performance.now() - (fitChatEmpty.lastFlip" not in fit  # read once into a local, below
-    assert "now2 - (fitChatEmpty.lastFlip || 0) < 500" in fit and "room + 4 < full" in fit and "room >= full + 4" in fit
+    #: ac54d9a68 renamed the local `now2` to `flipped` (`now` is the welcome's height) and tests the allowed side.
+    assert "flipped - (fitChatEmpty.lastFlip || 0) >= 500" in fit and "room + 4 < full" in fit and "room >= full + 4" in fit
     #: The benign browser notice is swallowed, never counted as a fault.
     assert "ResizeObserver loop " in (ROOT / "frontend" / "js" / "boot-guard.js").read_text(encoding="utf-8")
 

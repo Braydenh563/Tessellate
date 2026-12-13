@@ -146,24 +146,18 @@
   //: `parentId`, the one operation both Tab and Enter reduce to, differing
   //: only in which card counts as the parent.
   const wbMindMapAddCard = wbRecorded("wbMindMapAddCard", async function wbMindMapAddCard(parentId, x, y) {
-    const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: "New branch", map_topic: true, defer_filing: true }) });
-    wbPushUndo({ action: "noteMade", entryId: entry.id });
-    const nodeRes = await apiJson("/whiteboard/nodes", {
-      method: "POST",
-      body: JSON.stringify({ entry_id: entry.id, board_id: window.currentBoardId ?? null, x: wbSnap(x), y: wbSnap(y), z: 1 }),
-    });
+    //: The note, the card and the link through the board outbox: offline all three wait, drawn (L-whiteboard-118).
+    const nodeRes = await wbInstances.outbox.create("node", { board_id: window.currentBoardId ?? null, x: wbSnap(x), y: wbSnap(y), z: 1 },
+      { content: "New branch", map_topic: true, defer_filing: true });
     wbState.nodes.push(nodeRes);
-    const sketchRes = await apiJson("/whiteboard/sketches", {
-      method: "POST",
-      body: JSON.stringify({
-        data: JSON.stringify({
-          type: "link-curved",
-          sourceId: parentId,
-          targetId: nodeRes.id,
-          color: window.currentStrokeColor || "#ffffff",
-        }),
-        x: 0, y: 0, z: 1, board_id: window.currentBoardId ?? null,
+    const sketchRes = await wbInstances.outbox.create("sketch", {
+      data: JSON.stringify({
+        type: "link-curved",
+        sourceId: parentId,
+        targetId: nodeRes.id,
+        color: window.currentStrokeColor || "#ffffff",
       }),
+      x: 0, y: 0, z: 1, board_id: window.currentBoardId ?? null,
     });
     wbState.sketches.push(sketchRes);
 
@@ -171,7 +165,7 @@
     // fetched before this note existed. Without this the new branch renders
     // as a placeholder and never resolves, see the `!entry` branch in the
     // card renderer.
-    await refreshEntries([entry.id]);
+    if (nodeRes.entry_id != null) await refreshEntries([nodeRes.entry_id]); // a waiting card reads its own words
 
     const map = wbMindMapEnsureMap(parentId);
     map.parentOf.set(nodeRes.id, parentId);
@@ -198,7 +192,7 @@
     const card = wbInstances.query(`.node-card[data-id="${nodeId}"]`);
     const content = card?.querySelector(".wb-card-content");
     if (!content) return;
-    const entry = whole || allEntries.find((e) => e.id === node.entry_id);
+    const entry = whole || allEntries.find((e) => e.id === node.entry_id) || node.note; // a waiting card's note (L-whiteboard-118)
     //: A clipped row is fetched whole first and edited from what `fullEntry` returns: the editor's text is what gets saved.
     if (entry?.content_truncated) return void fullEntry(entry.id).then((read) => wbEditNodeText(nodeId, firstKey, read), (error) => toast(error.message, true));
     const original = entry?.content || "";
@@ -241,10 +235,13 @@
     const finish = async (save) => {
       if (settled) return;
       settled = true;
-      listening.abort();
+      //: **A task later, not now** (L-mindmap-33): the Enter that finishes is still bubbling, and with the
+      //: guard gone and the editor removed the board read it as Enter on the selected card and added a branch.
+      setTimeout(() => listening.abort(), 0);
       const text = box.value.trim();
       const keep = save && text ? text : original;
-      if (save && text && text !== original) {
+      if (save && text && text !== original && node.note && node.entry_id == null) node.note.content = text; // sent with its card
+      else if (save && text && text !== original) {
         try {
           await apiJson(`/entries/${node.entry_id}`, {
             method: "PUT",

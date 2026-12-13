@@ -175,6 +175,8 @@ def _pool_rows() -> list[dict]:
         row
         for row in bgpool.pending()
         if not (captioning_now and row["kind"] == "job-caption" and not row.get("queued"))
+        #: A running bench is its own "Model bench" row with Stop (L-chat-518).
+        and not (row["kind"] == "job-bench" and not row.get("queued"))
     )
     # Filing past its wait, and the launch warm-up of the filing model: the
     # queued and running filing jobs are pool rows above ("Filing a note").

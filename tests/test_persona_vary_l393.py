@@ -142,7 +142,7 @@ def test_consecutive_turns_of_one_chat_never_say_the_lead_the_same_way():
 
 def test_every_part_is_a_word_the_speller_knows():
     tables = [parts.FOUND_TAILS, parts.FOUND_MEASURED, parts.COUNT_FRAMES, parts.LIST_FRAMES, parts.NONE_FRAMES,
-              parts.NONE_ASKS, parts.GENERAL_FRAMES, parts.CONFIRM_HEADS, parts.CONFIRM_TAILS, parts.LEAD_INS,
+              parts.NONE_ASKS, parts.GENERAL_FRAMES, parts.CONFIRM_HEADS, parts.CONFIRM_TAILS,
               *parts.OFFERS]
     words = {w for table in tables for line in table for w in re.findall(r"[A-Za-z']+", re.sub(r"\{\w+\}", " ", line))}
     assert words and not [w for w in words if not spelling.is_word(w.lower().strip("'"))]

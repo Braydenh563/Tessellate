@@ -310,11 +310,13 @@ MID_TOPICS: list[dict] = [
             "greeting voice",
             "regenerate greeting",
             "thinking words",
+            "persona pill",
+            "response style",
         ),
         "body": (
             "A persona changes how Atlas talks, not what it knows: answers stay "
-            "grounded in your notes whichever one is active. Pick one in the "
-            "Chat tab; edit the built-ins or write your own in Settings, "
+            "grounded in your notes whichever one is active. Pick one from the "
+            "persona and length pill in the chat's composer bar; edit the built-ins or write your own in Settings, "
             "Personas (New persona in the pane's bar), where {ai_name} in "
             "your text becomes Atlas's name. The dashboard greeting follows the "
             "persona's words and name: with no model running, any persona greets "
@@ -671,7 +673,7 @@ MID_TOPICS: list[dict] = [
             "builds one from that note: its title in the centre, its headings and "
             "lists as branches. In Chat, an answer's Mind map this and the chat menu's "
             "Make a mind map of this chat do the same for the answer or the whole "
-            "conversation. Tab adds a child, Enter a sibling, and dragging a topic "
+            "conversation. Tab adds a child, Enter a sibling (the board's copy and join, Alt+Shift and an arrow, only says so here), and dragging a topic "
             "onto another moves its whole branch (onto Drop here to delete, at "
             "the foot, deletes the topic and its branch); let go between two of "
             "its siblings, at the line that shows, and it takes that place. Right-click a topic for the "

@@ -95,8 +95,13 @@ test("note box: Enter continues a bullet, retyping '- ' does not nest, a blank b
 test("note box: a closing fence goes back to the opening fence's indent", async ({ page }) => {
   const errors = watchErrors(page);
   const box = await openCaptureBox(page);
-  await page.keyboard.type("```");
-  await page.keyboard.press("Enter");
+  //: A typed "```" now opens the language step and closes its own block (L-documents-236), so the
+  //: opening fence arrives as a paste: a hand-typed closing fence is still the case this pins.
+  await box.evaluate((el) => {
+    el.value = "```\n";
+    el.setSelectionRange(4, 4);
+    el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
+  });
   await page.keyboard.press("Tab");
   await page.keyboard.type("code");
   await page.keyboard.press("Enter");

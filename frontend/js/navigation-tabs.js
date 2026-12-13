@@ -149,6 +149,7 @@ async function switchTab(name) {
     setGraphPhysicsEnabled(graphLayout());
     setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
     setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
+    renderGraph.visit = true; // a return to the tab keeps a settled map (L-general-505)
     drawing = renderGraph();
   }
   if (name === "timeline") openTimelineTab();
@@ -515,7 +516,7 @@ function showNotesSection(name, { focus = false } = {}) {
   paintAssistantHeads($(wanted) || document);
   //: The connections rail belongs to the list (notes-list.js): it leaves with
   //: Browse and comes back with it.
-  scheduleNotesRail();
+  scheduleNotesRail(wanted === "browse");
   // A textarea measured while its section is display:none reports
   // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
   // it only sprang open once clicked (user-reported). Re-measure now that the

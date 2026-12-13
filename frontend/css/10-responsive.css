@@ -535,7 +535,7 @@
     border-width: 0;
   }
   #top-bar .header-cluster-nav {
-    gap: 0;
+    gap: var(--space-1);
   }
   /* The status bar's own item style, at the header's height and the band's
      floor, so the two moved squares match the bell beside them. */

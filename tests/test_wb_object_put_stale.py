@@ -9,6 +9,7 @@ StaleDataError out of the commit. The server now rolls back and answers the same
 
 from __future__ import annotations
 
+import re
 from tests._app_js import frontend_text
 from pathlib import Path
 
@@ -66,7 +67,8 @@ def test_a_put_for_an_item_deleted_after_its_update_is_a_404(ai_client, monkeypa
 def test_the_client_drops_a_put_for_an_object_it_is_undoing():
     js = frontend_text("whiteboard.js")
     save = js[js.index("async function wbSaveObject(d)") :][:700]
-    assert "if (d._undoing) return;" in save
+    #: The guard now also skips a put for an item still in the offline outbox (L-whiteboard-109); undoing still returns first.
+    assert re.search(r"if \(d\._undoing(?: \|\| [^)]*\))?\) return;", save)
     undo = js[js.index("This entry means \"remove what was created\"") :][:2400]
     assert undo.index("item._undoing = true;") < undo.index('method: "DELETE"')
     assert "delete item._undoing;" in undo

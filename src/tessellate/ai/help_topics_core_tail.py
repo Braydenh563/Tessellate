@@ -165,6 +165,8 @@ TAIL_TOPICS.extend(
                 "present with a pointer",
                 "presenting keys",
                 "hide the presentation bar",
+                "present outline",
+                "highlight while presenting",
             ),
             "body": (
                 "The laser pointer turns your cursor into a dot while you present a board or a map. Press L, or the pointer button in the "
@@ -173,7 +175,10 @@ TAIL_TOPICS.extend(
                 "or spotlight), the ring's pulse (on or off, shown while the look is Ring) and the colour (from the board's colours). Your choice is kept in this browser. "
                 "With Reduce motion on, the trail is off and the look holds still. "
                 "While presenting, the arrows, Space and Page Up or Down step, Home and End jump, H folds the bar "
-                "to a small handle (kept in this browser), and the cursor hides over the slide until you move it."
+                "to a small handle (kept in this browser), and the cursor hides over the slide until you move it. "
+                "The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show. "
+                "A soft outline marks what the pointer or Tab is on; O turns the outline off or on, as does the bar's outline button, "
+                "and the choice is kept in this browser."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -706,7 +711,6 @@ TAIL_TOPICS.extend(
                 "vote dot",
                 "dots on a note",
                 "workshop",
-                "timer",
                 "workshop timer",
                 "countdown",
                 "time box",
@@ -1463,7 +1467,7 @@ TAIL_TOPICS.extend(
                 "map (Ctrl too), Shift and the arrows pan, Esc leaves. Drag a note to move it; "
                 "double-click to pin it, again to free. Hold Alt and drop one note onto another to link "
                 "them, double-click empty space to add a note (Private seals it; ? says more), hover a note for its dates, links "
-                "and properties (Esc hides the card), point at a line to light it and click it to see what it is, its reason and "
+                "and properties (move onto the card; Esc hides it), point at a line to light it and click it to see what it is, its reason and "
                 "how sure, the two notes, and for a link Edit reason, Two-way (no arrow) and Remove, and "
                 "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
@@ -1510,6 +1514,8 @@ TAIL_TOPICS.extend(
                 "outline",
                 "colour by topic",
                 "rename a topic",
+                "merge topics",
+                "list my topics",
                 "drag a topic",
                 "move a topic",
                 "topic chip",
@@ -1961,4 +1967,16 @@ TAIL_TOPICS.extend(
         },
     ]
 )
+#: L-chat-629: runs asked about like a database (its title is in help_topics_more.TOPIC_META).
+TAIL_TOPICS.append({
+    "id": "ask-runs",
+    "keywords": ("my runs", "list my runs", "runs as a table", "fastest run", "fastest 5k", "number of runs", "runs by month", "where did i run", "longest run"),
+    "body": (
+        "Ask Chat about your runs in any wording and it answers from every run your notes hold, with or without a model: "
+        "a list or a table with the columns you name (date, distance, time, pace, place), oldest or newest first, in a period, "
+        "the number of runs, runs by month, where you ran, the first, last, longest, fastest or slowest, sorted, filtered or added up. "
+        "Fastest compares pace, or time at one distance (fastest 5k). A run is a line with a distance that you ran, jogged or raced; drives, walks and plans are not runs."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
 TAIL_TOPICS.extend(TAIL_LATE_TOPICS)

@@ -538,8 +538,8 @@
     nmb.placeTimer = 0;
     const buddy = document.getElementById("nm-buddy");
     if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
-    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf); a poof (L-general-113).
-    const busy = buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing") || buddy.hasAttribute("data-board-moving")
+    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf); a poof (L-general-113). And while the size grip is held (`nmb-sizing`, as `nameMarkBuddyCheck` waits): a beat that stepped it aside mid-pull moved the figure out from under the pointer (companionlife "size drag": the whole companion went 486 to 863).
+    const busy = buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing") || buddy.hasAttribute("data-board-moving")
       || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
     if (busy || document.hidden) {
       nameMarkBuddyQueuePlace();

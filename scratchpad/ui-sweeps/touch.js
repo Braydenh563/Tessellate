@@ -278,7 +278,7 @@ const SURFACES = [
         // has reached): a control that is no longer there has nothing over it.
         if (!reached && !control.getClientRects().length) continue;
         if (!reached) {
-          covered.push(`${name(control)} at ${x},${y} hits ${firstHit}, then ${hit ? name(hit) : 'nothing'} then centred (on top: ${(hit && (hit.closest('.toast, [role=status], dialog, .modal-overlay, nav, .dock') || hit).textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50)})`);
+          covered.push(`${name(control)} at ${x},${y} hits ${firstHit}, then ${hit ? name(hit) : 'nothing'} then centred (on top: ${(hit && (hit.closest('.toast, [role=status], dialog, .modal-overlay, nav, .dock') || hit).textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50)}; the control "${(control.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}", the hit "${hit ? (hit.getAttribute('aria-label') || hit.title || hit.id || '') : ''}" in ${hit && hit.parentElement ? name(hit.parentElement) : '-'})`);
         }
       }
       return { count: controls.length, small, covered, shared };

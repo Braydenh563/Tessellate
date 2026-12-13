@@ -9,13 +9,13 @@ from tessellate.ai import composer_casing, composer_clean, composer_frame
 def test_loose_group_heading_is_a_full_sentence():
     loose = composer_frame.Group(ids=[1, 2], band="loose")
     said = composer_frame.group_line(loose, [], "cloud computing")
-    assert said == "The rest are only loosely related to cloud computing."
+    assert said == "Two more notes touch on cloud computing only loosely:"
     near = composer_frame.Group(ids=[3], band="loose", in_topic=True)
-    assert composer_frame.group_line(near, [], "social connections") == "The last note is also filed under social connections."
+    assert composer_frame.group_line(near, [], "social connections") == "One more note touches on social connections:"
 
 
 def test_the_new_heading_is_still_dropped_when_nothing_follows():
-    head = "The rest are only loosely related to cloud computing."
+    head = "Two more notes touch on cloud computing only loosely:"
     assert composer_clean.paragraphs(["A.", head]) == ["A."]
     assert composer_clean.paragraphs(["A.", head, "B."]) == ["A.", head, "B."]
 

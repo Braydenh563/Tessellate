@@ -72,7 +72,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     for a topic asked about as a whole, its notes by keyword and by tag."""
     from tessellate.ai import composer_overview
 
-    extra = _picture_notes(session, composer.subject_terms(question))
+    extra = _picture_notes(session, composer.subject_terms(question)) + _decision_notes(session, question)
     subject = composer_overview.topic(question)
     if subject:
         #: The notes filed under the subject (its category, its tag) come first:
@@ -91,6 +91,18 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     if subject and kept and len(out) > len(kept):
         kept[0]._overview_pool = (len(out), len(kept))  # noqa: SLF001  # read by `_chat_payload`
     return kept
+
+
+#: "what did I decide about the reporting service": the note that reverses a decision need not say
+#: "decide" ("Changed my mind: we use Postgres"), and the search wanted every word (L-chat-485).
+_DECISION_ASKED = re.compile(r"\b(?:decid(?:e|ed|ing)|decisions?|settled? on|cho(?:ose|se|sen)|choice)\b", re.I)
+
+
+def _decision_notes(session: Session, question: str) -> list:
+    """For a decision question, every note naming its subject, so the composer's supersede sees the newest."""
+    terms = [t for t in composer.subject_terms(question) if not _DECISION_ASKED.fullmatch(t)] if _DECISION_ASKED.search(question) else []
+    hits = search_manager.keyword_search(session, " ".join(terms), limit=OVERVIEW_LIMIT) if terms else []
+    return [e for e in hits if _holds_every(e.content, terms)]
 
 
 def _merged(session: Session, entries: list, extra: list, scope: str) -> list:
@@ -402,26 +414,19 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
         holds = lambda text: composer_money.records_amounts(text) or composer_sum.holds_amount(question, text)  # noqa: E731
     elif composer_slots.asks_state(question):
         holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
+    elif composer_intent.asks_most_named(question):
+        #: "Who do I mention most" counts over the whole notebook, never the one note that says "mention" (L-chat-470).
+        if named := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), lambda text: bool(text.strip())):
+            found.entries = named
+        return
     else:
         return
-    if recorded := _scan_notes(session, holds):
+    #: One scanner for every whole-notebook pool (`composer_money.recorded_notes`, L-chat-506).
+    if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
         found.entries = recorded
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
 
 
-def _scan_notes(session: Session, holds) -> list:  # noqa: ANN001
-    """The newest notes `holds` is true of, page by page and stopping at the
-    scan's hit cap, never at the first page (a notebook past 400 notes
-    answered "no amounts"; second eye F1)."""
-    found: list = []
-    offset = 0
-    while len(found) < composer_money.SCAN_HITS:
-        page = manager.list_entries(session, limit=composer_money.SCAN_PAGE, offset=offset)
-        found += [e for e in page if holds(e.content or "")]
-        if len(page) < composer_money.SCAN_PAGE:
-            break
-        offset += composer_money.SCAN_PAGE
-    return found[: composer_money.SCAN_HITS]
 
 
 def _composer_reads(question: str) -> bool:

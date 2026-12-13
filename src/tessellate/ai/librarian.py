@@ -495,6 +495,18 @@ FACTS_BRIEF = (
     "plain sentences. Never change, add or drop a number, a date or a name. "
     "Any list in it is shown under your reply, so do not repeat it row by row."
 )
+#: A list the composer read out of the notes is its reading, not a fact
+#: (L-chat-495): the model gets it as a draft beside the notes it came from.
+FACTS_DRAFT_BRIEF = (
+    "The app has drafted an answer from the user's notes; the draft is in the "
+    "<<<data app draft>>> block and the notes it read follow it. The notes are "
+    "the source, not the draft: keep each number, date and name as a note gives "
+    "it, and leave out any draft line a note contradicts or does not support. "
+    "Answer in a few warm, plain sentences. Any list in the draft is shown under "
+    "your reply, so do not repeat it row by row."
+)
+#: The notes' share of a draft's prompt, and each note's.
+NOTES_MAX_CHARS, NOTE_MAX_CHARS = 3_000, 800
 #: The facts' share of the prompt: the lead and the first rows of a list are
 #: what a sentence needs; the whole list is drawn under the reply anyway.
 FACTS_MAX_CHARS = 1_500
@@ -508,10 +520,12 @@ def build_facts_messages(
     history: list[dict] | None = None,
     persona_prompt: str | None = None,
     mode: str | None = None,
+    notes: list[tuple[str, str]] | None = None,
 ) -> list[dict]:
     """The prompt for a turn the app's engine has the exact answer to (a
     count, the due list, a worked sum): the persona, `FACTS_BRIEF`, and the
-    facts fenced as quoted data, cut to `FACTS_MAX_CHARS`."""
+    facts fenced as quoted data, cut to `FACTS_MAX_CHARS`. With `notes`, the
+    engine's answer is a reading of them: a draft, under `FACTS_DRAFT_BRIEF`."""
     from tessellate.ai.fence import fence
 
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
@@ -520,9 +534,17 @@ def build_facts_messages(
     said = facts.strip()
     if len(said) > FACTS_MAX_CHARS:
         said = said[:FACTS_MAX_CHARS].rsplit("\n", 1)[0].rstrip() + "\n…"
-    messages = [{"role": "system", "content": f"{persona} {FACTS_BRIEF} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"}]
+    brief, block = (FACTS_DRAFT_BRIEF, fence("app draft", said)) if notes else (FACTS_BRIEF, fence("app facts", said))
+    left = NOTES_MAX_CHARS
+    for title, text in notes or []:
+        if left <= 0:
+            break
+        body = text.strip()[: min(NOTE_MAX_CHARS, left)]
+        left -= len(body)
+        block += "\n\n" + fence("note", f"{title}\n\n{body}" if not body.startswith(title) else body)
+    messages = [{"role": "system", "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"}]
     messages.extend(history_messages(history))
-    messages.append({"role": "user", "content": f"{fence('app facts', said)}\n\nMy question: {question}"})
+    messages.append({"role": "user", "content": f"{block}\n\nMy question: {question}"})
     return messages
 
 

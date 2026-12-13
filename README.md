@@ -233,7 +233,7 @@ computer or network.
 - **A local model.** Settings, Models connects Ollama, LM Studio, llama.cpp's
   `llama-server`, Jan or vLLM. [docs/MODELS.md](docs/MODELS.md) suggests a model
   for your hardware.
-- **Agent mode.** The assistant has 96 tools to search, link, organise and act
+- **Agent mode.** The assistant has 97 tools to search, link, organise and act
   on your notebook, and 29 built-in skills (plus your own) run multi-step jobs
   as a visible checklist. A small-model mode hands a 4B model one step and one
   tool at a time.
@@ -354,7 +354,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 28,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 29,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

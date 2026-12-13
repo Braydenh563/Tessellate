@@ -17,7 +17,6 @@ const FOLDS = [
   ['skills', 'skill-verify-help'],
   ['shortcuts', 'always-available-help'],
   ['extras', 'packages-help'],
-  ['extras', 'embedding-models-help'],
 ];
 (async () => {
   for (const width of (process.env.WIDTHS || '1440,390').split(',').map(Number)) {
@@ -93,7 +92,7 @@ async function offsets() {
     const opts = { viewport: { width, height: 900 } };
     if (width < 600) { opts.hasTouch = true; opts.isMobile = true; }
     const { browser, page } = await boot(opts);
-    await page.evaluate(() => prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify({ 'appearance-advanced': true })));
+    await page.evaluate(() => prefs.set('settingsFolds', JSON.stringify({ 'appearance-advanced': true })));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2500);
     if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', 'testpassword123'); await page.click('#lock-submit'); await page.waitForTimeout(2500); }
@@ -111,15 +110,23 @@ async function offsets() {
     }
     // The entrance is a race, so force it: place every '?' while the card is
     // scaled to 0.9, then let it settle and measure (the old placement: ~60px).
-    const forced = await page.evaluate((MEASURE) => {
+    // Placement goes through the app's own path: the ResizeObserver on each
+    // wrapper (settings-sections.js wireFoldHelps), fired by a real layout
+    // resize (the wrapper is narrowed 1px and restored) while the card is scaled.
+    await page.evaluate(async () => {
+      const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
       const card = document.querySelector('#settings-modal > *, #appearance-panel');
       card.style.transition = 'none';
       card.style.scale = '0.9';
-      document.querySelectorAll('.fold-help-wrap').forEach(placeFoldHelp);
+      const wraps = [...document.querySelectorAll('.fold-help-wrap')];
+      for (const w of wraps) w.style.width = `${w.getBoundingClientRect().width / 0.9 - 1}px`;
+      await frame();
+      for (const w of wraps) w.style.width = '';
+      await frame();
       card.style.scale = '';
       card.style.transition = '';
-      return eval(`(${MEASURE})`)();
-    }, MEASURE.toString());
+    });
+    const forced = await page.evaluate(MEASURE);
     for (const [, dx, dy] of forced) worst = Math.max(worst, Math.abs(dx), Math.abs(dy));
     console.log(width, 'placed while scaled to 0.9', forced.length, 'visible, worst', worst, 'px off');
     await browser.close();

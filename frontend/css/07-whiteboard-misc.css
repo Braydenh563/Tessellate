@@ -1619,15 +1619,6 @@ html.is-farewell {
   min-width: 0;
   margin-bottom: 0;
 }
-/* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's
-   group content box is 54px: the "Remember this" label (99px, centred in an
-   88px button) overran the pane by 5px because Settings buttons are nowrap
-   on purpose, and the "Confirmed patterns" subhead by 6px (it now breaks
-   anywhere). The button may wrap here; `:not(#_)` adds one id of weight to
-   beat the long nowrap selector in 01-forms-settings.css. */
-#settings-modal .memory-add button:not(#_) {
-  white-space: normal;
-}
 /* --- the documents sidebar's vertical budget (§41) ----------------------------
    Reported as "the documents list on the side gets crushed", and it was: the
    list is `flex: 1 1 auto` with `min-height: 0`, and the outline and the help
@@ -2968,7 +2959,6 @@ dialog[data-panel-moved]::backdrop {
   --wb-range-thumb: 0.9rem;
   height: 2.25rem;
   background: transparent;
-  -webkit-appearance: none;
   appearance: none;
 }
 .whiteboard-floating-panel input[type="range"]::-webkit-slider-runnable-track,
@@ -2985,7 +2975,6 @@ dialog[data-panel-moved]::backdrop {
 }
 .whiteboard-floating-panel input[type="range"]::-webkit-slider-thumb,
 .graph-controls-body input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
   width: var(--wb-range-thumb);
   height: var(--wb-range-thumb);
@@ -3051,9 +3040,6 @@ button.setting-hint-toggle {
   height: var(--control-h-lg);
 }
 
-#settings-modal .setting-check .setting-hint-toggle {
-  margin-inline-end: calc(-1 * var(--space-3));
-}
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
   background: transparent;
@@ -3790,8 +3776,8 @@ input[type="url"]:hover:not(:focus) {
    button; naming the intent rather than the place means the next surface
    that needs its icon-only primary to look primary says so instead of
    adding a sixth exception. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary) {
+button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary),
+button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary) {
   /* A ghost, like `.ghost.icon-only` (01-forms-settings.css, the owner
      2026-09-27: the grey icon squares were half of the "silver" report):
      no fill, no edge, the glyph in the muted ink until the pointer comes. */
@@ -3804,10 +3790,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    graph's zoom buttons measured the same colour hovered as at rest. One step
    up the same tonal pair `.ghost` uses. The document toolbar paints its own
    (below), so it is left to it. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled) {
+button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
+button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
+button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled),
+button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -3817,8 +3803,8 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    order and draws the strip's menu opener as a filled pill (Capture's "More", the owner: "looks out of
    place"; at rest fill 0.10 and a 0.4 white rim beside buttons with neither). */
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool) {
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool),
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool) {
   padding: 0.25rem 0.4rem;
   background: none;
   border: 1px solid transparent;
@@ -3833,11 +3819,11 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    05-sidebars-themes.css. */
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):hover,
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):focus-visible,
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):hover,
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):hover,
 .doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   border-color: transparent;
   color: var(--ink);
@@ -3908,8 +3894,8 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    nothing: measured, the fill was still there. Matching the chain puts
    this at (0,6,1), which also keeps it above `.seg button.active`'s own
    fill, the state this control exists to show. */
-.seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool),
-.seg > button.icon-button:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool) {
+.seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool),
+.seg > button.icon-button:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
   background: transparent;
   border-color: transparent;
 }
@@ -4036,19 +4022,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 #settings-modal .settings-group > p.status:empty {
   margin: 0;
 }
-/* The panel's own vertical rhythm. "Everything is squashed together" was
-   also literally true: the card's children sat on 0.4rem margins, so a
-   heading, three paragraphs, a button strip, a checkbox and a progress bar
-   all ran together as one block with no grouping. */
-.searxng-host {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-}
-.searxng-host > * {
-  margin: 0;
-}
 
 /* ---------------------------------------------------------------------------
    The last icon-to-label gap family
@@ -4168,18 +4141,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   max-width: 68ch;
 }
 
-/* --- the 464 round: Settings groups, switch rows, the phone's chrome --------
-   1. Every Settings head is a group head (DESIGN.md "A group head in
-      Settings"). Measured before (groupheads.js, 1440): 44 heads at
-      14.7px/650 inside a `.settings-group`, and 10 at 12px/600 loose on the
-      pane (Personas' four, Templates' and Skills' last, Web search's two),
-      plus Web search's "Your SearXNG instance" at the pane title's 18.4px.
-      The markup now wraps each in a group. The SearXNG panel inside its
-      group is a row tier: a tone, not a third hairline. */
-#settings-modal .settings-group .searxng-host {
-  border-color: transparent;
-  background: var(--surface-3);
-}
 /* --- the selection tick, in the app's own language ------------------------
    **`.entry-list:not(#tool-list)` on every selector below, and this is the
    "black shadow on the tools switches" reported five times.** `#tool-list`
@@ -4236,7 +4197,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .doc-list-tick,
 .entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)) {
   appearance: none;
-  -webkit-appearance: none;
   width: var(--target-min);
   height: var(--target-min);
   min-width: var(--target-min);
@@ -6915,7 +6875,7 @@ body.library-media-selecting
   right: 0.5rem;
   margin: 0;
   padding: var(--space-1);
-  gap: 0;
+  gap: var(--space-1);
 }
 .wb-topbar {
   margin: 0;
@@ -7809,10 +7769,6 @@ body.library-media-selecting
   font-style: normal;
 }
 
-/* `.contents-head-actions` lived here: a wrapper that existed to hold the
-   Contents header's two icon buttons together and to cancel
-   `.graph-help-toggle`'s own `margin-left: auto`. `.dock-actions` does both
-   jobs for every dock, so the wrapper and its two rules are gone. */
 /* --- the HUD: a momentary readout, not a notification ----------------------
    See `hud()` in settings-panes.js. Centred rather than in the toast corner on purpose:
    this answers a key you just pressed, so it belongs where the eye already
@@ -9278,35 +9234,6 @@ input[type="file"] {
   }
 }
 
-/* **The one dock whose actions zone does not fit the "one filled control,
-   then a few icon utilities" shape Phase 8 sized `margin-left: auto` for.**
-   Owner: "the ui at the top of the boards and maps subtab dock is broken
-   and miss wrapped. remember responsive design!" This dock has four
-   full-text buttons before its icon utilities (New board, New mind map,
-   Map from notes, Import outline), 730-850px depending on width, and no
-   `.dock-more` to fold any of them into (every other `.dock` this recipe
-   serves has one, which is why none of them show this). `margin-left:
-   auto` on `.dock-actions` pins it to the row's right edge only when it
-   fits *beside* identity/find/arrange; once `.dock-find`'s own growth
-   (`flex: 1 1 14rem`, uncapped on the wrapper even though the input inside
-   it is capped at 28rem) leaves too little room, `.dock-actions` wraps
-   alone, and the auto margin still fires on that lone line, landing its
-   left edge wherever that line's leftover width happens to put it: under
-   the *middle* of row one's search box, not under anything that explains
-   why. Measured at 1700px: actions started at x=778 on a 1642px-wide dock,
-   under empty space between the search box and the sort select above it.
-   Dropping the auto margin here fixes both readings of "broken": when the
-   zone fits beside the others (1440px+ in this dock, measured), removing
-   it changes nothing, there was next to no free space for the margin to
-   consume in that case anyway. When it does not fit and wraps, the zone
-   now packs to `.dock`'s own `justify-content: flex-start` default and
-   sits flush under the dock's own left edge, the same edge the title and
-   search box above it share, rather than at a right-margin distance that
-   depends on how far `.dock-find` happened to grow on the line above. */
-[data-dock-name="library-boards"] .dock-actions {
-  margin-left: 0;
-}
-
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .chat-thread-mark {
   background: transparent;
   color: var(--muted);
@@ -9659,6 +9586,15 @@ summary > .ph-lead,
     margin-left: 0;
     background: none;
     opacity: 1;
+  }
+  /* The time keeps the ⋯'s room and the ⋯ steps back into it, so the two wrap
+     together: on its own the ⋯ wrapped alone under a full line (spacing.js,
+     a fresh notebook's suggested tag at 390). */
+  #entry-list > li .entry-meta > .entry-date {
+    margin-inline-end: var(--target-min);
+  }
+  #entry-list > li .entry-meta-end > .entry-actions {
+    margin-left: calc(-1 * var(--target-min));
   }
 }
 
@@ -10452,14 +10388,14 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    `--ghost-btn-bg` (12% ink) beside a selected one at 11% ink, the two
    halves the same grey. 07's rule meant to clear it lost to a later ground;
    restated here one step stronger, with the hover ground it was missing. */
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool) {
+:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
 
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
+:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):hover,
+:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
 @media (max-width: 599.98px) {
@@ -10916,7 +10852,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   height: var(--control-h-lg);
   min-width: var(--target-min);
   min-height: var(--target-min);
-  margin-left: auto;
   visibility: hidden;
 }
 
@@ -11550,13 +11485,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   color: var(--muted);
 }
 
-/* The '?' sits beside the title, not at the far end: `.graph-help-toggle`
-   carries `margin-left: auto` for a toolbar, which in a head with an action
-   group on the right split the free space between the two and floated the '?'
-   to the middle of the Quick note's head. */
-.dialog-head > .graph-help-toggle {
-  margin-left: 0;
-}
 /* The picker's visible face is `.select-opener`, a button, and the rail's
    tool rule (`.wb-tool-group button`: 36px, round) caught it: measured at
    36x36 with a 50% radius inside a 144x28 shell, so "Tree, sideways" showed
@@ -13284,6 +13212,15 @@ h3.wb-sidebar-title {
   font-weight: 600;
 }
 
+/* A group's name over its rows (`kebabMenu`'s `heading`). */
+.action-menu > .menu-heading {
+  flex: none;
+  padding: var(--space-3) var(--space-5) var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
 /* Danger and unavailable are colour changes on the one row, not other rows.
    Restated at 0,3,0 because the shared rule above sets `color` at 0,2,0 and
    would otherwise put the ink colour back on "Move to bin". */
@@ -14175,15 +14112,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   box-shadow: none;
 }
 
-/* --- the AI skills dock: one row where it fits (INBOX 450, 599) ----------
-   The search takes an 8rem basis and the sort is an icon picker, so the row
-   holds a 662px dock; in a dock under 700px the segment and sort take a
-   second line on purpose, measured on the dock (the logs column decides it).
-   Below 600, 10-responsive.css lays the zone out (`display: contents`). */
-.dock[data-dock-name="library-skills"] .dock-find {
-  flex: 1 1 8rem;
-}
-
 /* --- band 4: an icon-only chip is still a target (Phase 11) ---------------
    `touch.js` at 390x844, the one failure on the whole sweep before this: the
    Timeline dock's four `kind=` chips at 34.0x44.0, 33.0x44.0, 33.0x44.0 and
@@ -14325,11 +14253,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      bottom-right control (the ⋯ in the action row, INBOX 883). */
   .tab-page:has(> #graph-card > #graph-box > :is(#graph-popup, #graph-new):not(.hidden)) > .dock-fab {
     display: none;
-  }
-  /* An icon picker since INBOX 599: its square, not a stretched field. */
-  .dock[data-dock-name="library-skills"] .select-shell:has(> #skills-sort) {
-    flex: 0 0 auto;
-    min-width: 0;
   }
   .dock .dock-identity > h1,
   .dock .dock-identity > h2,
@@ -15755,12 +15678,16 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 /* INBOX 568: her right arm hangs at rest, so the wave rises from there to
    the old wave's angles less a right angle, and settles back. */
 
-/* The chat's persona picker: a native select cannot hold a picture, so the
-   chosen persona's mark stands just before it (`fillPersonaMark`). */
-.persona-picker {
-  display: inline-flex;
-  align-items: center;
+/* `chatVoicePill`: mark, words, caret. */
+.chat-dock-controls .chat-voice-pill {
   gap: var(--space-2);
+  max-width: 12rem;
+}
+
+.chat-voice-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The profile's own head: the large mark, the name, one line. The text
@@ -17273,14 +17200,36 @@ input[type="file"]:active::file-selector-button {
   display: none;
 }
 
-/* **Into the padding** (wrapzoom sweep): the 28px strip from the corner's
-   top reached 6px into the text's second line (1280: strip 242 to 270, the
-   second line's text from 264). It rises by `--space-1` into the card's top
-   padding, so it ends about where the first line does, and the float above
-   keeps what is left clear. */
-@media (hover: hover) {
+/* **Card actions take the time's place** (the owner 2026-12-13: titles
+   "pushed to the side to make room for th ebuttons in the corner"). The
+   corner strip's float left a 240px Gallery card an 80px first line. Rows'
+   recipe now: on hover or focus the time leaves and the details line ends
+   the strip's width short (a margin: `fitNoteMetas` sees no overflow into
+   padding) and folds its facts. Touch keeps its lane; under 600 the strip
+   is in the line's flow. */
+@media (hover: hover) and (min-width: 600px) {
+  /* Positioned on the card, not the line `fitNoteMetas` measures; centred
+     on the details line at any `--target-min` (44px below 820). */
+  #entry-list:not(.is-rows) > li .entry-meta-end {
+    top: auto;
+    right: var(--space-6);
+    bottom: calc(var(--space-2) - var(--space-1) / 2 + (1.75rem - var(--target-min)) / 2);
+  }
   #entry-list:not(.is-rows) > li .entry-meta-end > .entry-actions {
-    top: calc(var(--space-1) * -1);
+    position: static;
+  }
+  #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+    margin-inline-end: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2));
+  }
+  #entry-list:not(.is-rows) > li.has-wide-strip:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+    margin-inline-end: calc(5 * var(--target-min) + 4 * 0.4rem + var(--space-2));
+  }
+  /* All icons and still too wide: wrap, the phone's recipe. */
+  #entry-list:not(.is-rows) > li > .entry-meta.note-meta:not(.is-measuring) {
+    flex-wrap: wrap;
+  }
+  #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta > .entry-date {
+    display: none;
   }
 }
 
@@ -17338,9 +17287,9 @@ input[type="file"]:active::file-selector-button {
    neighbour's height and a pill, so its hover fill is not a rounded square
    (owner, 2026-10-12). The shell's own rules are in 05-sidebars-themes.css. */
 .code-actions > .menu-wrap > :is(button).kebab-opener.icon-only {
-  height: 100%;
+  height: var(--target-min);
   min-height: 0;
-  width: var(--control-h-body);
+  width: var(--target-min);
   border-radius: var(--radius-in-pill);
 }
 
@@ -17760,8 +17709,9 @@ header#top-bar[data-scrolled="1"],
   margin-block: calc(var(--space-2) - var(--space-3)) calc(var(--space-3) * -1);
 }
 
+/* The class in :not() outranks the card views' padding (1,1,1). */
 @media (hover: none) and (min-width: 600px) {
-  #entry-list > li:not(:has(textarea)) {
+  #entry-list > li:not(.list-window-sentinel, :has(textarea)) {
     padding-top: calc(var(--space-3) + var(--target-min));
   }
 }

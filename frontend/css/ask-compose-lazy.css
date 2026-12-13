@@ -243,6 +243,16 @@
 .answer-related-chip {
   overflow: visible;
 }
+/* A related chip and why it is there (L-chat-494), kept together on a wrap. */
+.answer-related-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.answer-related-why {
+  font-size: var(--text-xs);
+}
 
 @media (pointer: coarse) {
   .answer-related,

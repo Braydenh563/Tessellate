@@ -63,7 +63,7 @@ VOICE: dict[str, str] = {
     "open_quote": "“",
     "close_quote": "”",
     "open_paren": " (",
-    "close_paren": ")",
+    "close_paren": ")", "close_each": " each)",
     "and": " and ",
     "to_span": " to ",
     "on_day": ", on ",
@@ -164,6 +164,7 @@ VOICE: dict[str, str] = {
     "v_review_lead_one": "You wrote one note",
     "v_review_notes": " notes",
     "v_review_span": " in the last seven days, from ",
+    "v_review_span_week": " this week, from ",
     "v_review_most": " Most went under ",
     "v_review_then": ", then ",
     "v_review_stand": "What stands out:",
@@ -256,7 +257,10 @@ class _Voice(_Answer):
         return self
 
     def quoted(self, s: Sentence) -> _Voice:
-        return self.t("open_quote").q(s, []).t("close_quote")
+        #: Inside quote marks are the note's own words: "Ran 10 km" never "You ran 10 km" (L-chat-482's shift).
+        was, self.verbatim = self.verbatim, True
+        self.t("open_quote").q(s, []).verbatim = was
+        return self.t("close_quote")
 
     def names(self, views: list[NoteView]) -> _Voice:
         """"**A**, **B** and **C**"."""
@@ -688,16 +692,16 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
         v.t("stop")
 
 
-def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None) -> dict:
+def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None, since: date | None = None) -> dict:
     """The week in review, composed: how many notes and where they went, the
     sentence each standout note leads with, what is left unticked, and which of
-    the week's notes are linked to nothing. Markdown, every clause traced."""
-    views = _this_week(_views(notes), today)
+    the week's notes are linked to nothing; `since` is its Monday, else the last seven days."""
+    views = [w for w in _views(notes) if w.written and since <= w.written <= today] if since else _this_week(_views(notes), today)
     v = _Voice({w.id: w for w in views}, today)
     if not views:
         v.t("v_review_none")
         return v.done("week_review")
-    _review_span(v, views, today)
+    _review_span(v, views, today, "v_review_span_week" if since else "v_review_span")
     _review_rest(v, views, unlinked)
     return v.done("week_review")
 
@@ -734,7 +738,7 @@ def _review_rest(v: _Voice, views: list[NoteView], unlinked: set[int] | None) ->
         v.t("para", "v_review_loose").names(loose).t("stop")
 
 
-def _review_span(v: _Voice, views: list[NoteView], today: date) -> None:
+def _review_span(v: _Voice, views: list[NoteView], today: date, span: str = "v_review_span") -> None:
     """"You wrote three notes in the last seven days, from 30 September to today."""
     if len(views) == 1:
         v.t("v_review_lead_one")
@@ -745,7 +749,7 @@ def _review_span(v: _Voice, views: list[NoteView], today: date) -> None:
         #: "from today to today" is just today.
         v.word(" today").t("stop")
         return
-    v.t("v_review_span").m(v.day(oldest)).t("to_span").m(v.day(today)).t("stop")
+    v.t(span).m(v.day(oldest)).t("to_span").m(v.day(today)).t("stop")
 
 
 def _review_filed(v: _Voice, views: list[NoteView]) -> None:
@@ -755,11 +759,13 @@ def _review_filed(v: _Voice, views: list[NoteView]) -> None:
     if len(views) <= 2 or not cats:
         return
     v.t("v_review_most")
-    for i, (cat, n) in enumerate(cats.most_common(2)):
-        if i:
-            v.t("v_review_then")
-        first = next(w for w in views if str(w.note.get("category")) == cat)
-        v.t("bold").filed(cat, first.id).t("bold", "open_paren").m(_count_word(n)).t("close_paren")
+    #: Two at the same count are one place, not a first and a "then" (L-chat-491).
+    tied = len(top := cats.most_common(2)) == 2 and top[0][1] == top[1][1]
+    for i, (cat, n) in enumerate(top):
+        v.t("and" if tied else "v_review_then") if i else None
+        v.t("bold").filed(cat, next(w for w in views if str(w.note.get("category")) == cat).id).t("bold")
+        if not tied or i:
+            v.t("open_paren").m(_count_word(n)).t("close_each" if tied else "close_paren")
     v.t("stop")
 
 
@@ -785,10 +791,7 @@ def _review_standouts(v: _Voice, picks: list[NoteView]) -> None:
     for w in picks:
         v.t("line", "bullet")
         #: A title-less note is named by its first words (the owner's rule), which are its sentence: no second quote.
-        if w.titled:
-            v.name(w).dated(w).t("colon").quoted(lead(w))
-        else:
-            v.word(composer_frame.name_of(w.note)).dated(w)
+        v.name(w).dated(w).t("colon").quoted(lead(w)) if w.titled else v.word(composer_frame.name_of(w.note)).dated(w)
 
 
 def _review_open(v: _Voice, ordered: list[NoteView]) -> None:

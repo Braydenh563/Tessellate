@@ -166,6 +166,25 @@
     return text;
   }
 
+  //: **Help text through the server** (L-general-514): the search holds the slim topics (no text), so after the shared pause the server
+  //: names the topics whose text holds the words and each hit's search text gets them (`_helpBase` is the row's own, kept to reset).
+  const helpBodyFind = debounced(async (query) => {
+    const rows = [...document.querySelectorAll("#help-topics details[data-topic]")];
+    if (!rows.length || rows[0]._topic?.body !== undefined || helpBodyFind.last === query) return;
+    helpBodyFind.last = query;
+    const found = await apiJson(`/help/topics?slim=true&q=${encodeURIComponent(query)}`, { silent: true }).catch(() => null);
+    if (!found || $("settings-search").value.trim().toLowerCase() !== query) return;
+    const ids = new Set(found.groups.flatMap((g) => g.topics.map((t) => t.id)));
+    let added = false;
+    for (const row of rows) {
+      row._helpBase ??= row._help;
+      const hit = ids.has(row.dataset.topic) && !row._helpBase.includes(query);
+      added ||= hit && !row._help.endsWith(query);
+      row._help = hit ? `${row._helpBase} ${query}` : row._helpBase;
+    }
+    if (added) filterSettings(query);
+  });
+
   function filterSettings(term) {
     const query = term.trim().toLowerCase();
     const count = $("settings-search-count");
@@ -190,6 +209,7 @@
         if ($("settings-search").value.trim().toLowerCase() === query) filterSettings(query);
       });
     }
+    helpBodyFind(query);
     let matches = 0;
     //: Each word, or a word meaning the same thing (settings-find.js
     //: `settingQueryAlts`, once that file has loaded): "night" keeps the
@@ -233,7 +253,7 @@
     clearTimeout(filterSettings.showTimer);
     if (first && first !== currentSettingsSection) {
       filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
-        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first);
+        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first, true);
       }, 160);
     }
   }

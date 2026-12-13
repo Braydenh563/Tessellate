@@ -203,6 +203,8 @@
   /* Room for a focus ring at the scroll edge, given back by the same margin. */
   padding: var(--space-1);
   margin: calc(-1 * var(--space-1));
+  /* The panes answer to this box's width, not the window's (the side-by-side Scientific rule below). */
+  container: calc-panes / inline-size;
 }
 
 .calc-pane {
@@ -210,6 +212,7 @@
   flex-direction: column;
   gap: var(--space-3);
   grid-area: 1 / 1;
+  min-width: 0;
 }
 
 .calc-pane.is-off {
@@ -228,16 +231,19 @@
   overflow-y: auto;
 }
 
-/* **Scientific beside the digits** (INBOX 1622): the function keys in the left column and the keypad in the right, so the card is as tall as Standard's (684px, not 767) and a 1024 by 768 window needs no scroll. Below 600px the keys stack as they did. */
+/* **Scientific beside the digits** (INBOX 1622): the function keys in the left column and the keypad in the right, so the card is as tall as Standard's (684px, not 767) and a 1024 by 768 window needs no scroll. The dialog is wider for it from 600px. */
 @media (min-width: 600px) {
   .sheet-card.calc-card:has(.calc-pane.is-sci) {
     width: min(40rem, 94vw);
     max-width: min(40rem, 94vw);
   }
+}
 
+/* **Side by side only where there is room** (the owner, 2026-12-13: in the Calculator widget the two grids ran 90 to 130px past a 368 to 411px card). The panes answer to their own width, not the window's, so a dashboard card stacks the function keys over the digits and the dialog (612px of panes at its widest) and a two-column widget keep them beside each other. */
+@container calc-panes (min-width: 600px) {
   .calc-pane.is-sci {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
   }
 
@@ -317,6 +323,9 @@
 
 
 .calc-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
@@ -384,7 +393,13 @@
 }
 
 .calc-keys {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* A key's label is one line whatever the key's width ("( )" wrapped onto two in a narrow card). */
+.calc-keys > button {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 /* **One head row** (INBOX 1584, the owner: "poor design"): Standard and Scientific as the `.seg` at the start, the angle
@@ -572,6 +587,21 @@ button.ghost.disclosure-row.calc-log-toggle {
 
 .citation-peek-number:empty {
   display: none;
+}
+
+/* A linked board, document, image, file or recording peeks as a note does (lane P): its kind's glyph in
+   the number slot, and an image's own picture above its words, never wider than the card. */
+.citation-peek-number > .ph {
+  vertical-align: -0.1em;
+}
+.citation-peek-thumb {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: calc(var(--control-h-touch) * 4);
+  margin-block: var(--space-2);
+  border-radius: var(--radius-sm);
+  object-fit: contain;
 }
 
 /* **A long block, folded** (`replyFoldLong`, INBOX 1300 C08): the web
@@ -965,4 +995,72 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 .dash-widget:is([data-widget="calculator"], [data-widget="convert"]) .dash-body {
   max-height: none;
   overflow: visible;
+}
+
+/* **Answer layouts** (`replyLayoutPanel`, reply-layout.js, L-chat-633): the
+   reply panel's shell around a recipe the app already draws. A table scrolls
+   sideways in its own box and its figures sit at the end edge in tabular
+   figures; note cards fill a grid of columns at least 16rem wide (one column
+   in a phone's bubble); a timeline puts its dates in one column. */
+.reply-layout .md-table-block {
+  margin: 0;
+}
+
+.reply-layout .md-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.reply-layout .md-table th,
+.reply-layout .md-table td {
+  padding: var(--space-1) var(--space-3);
+  text-align: start;
+}
+
+.reply-layout .md-table .is-num,
+.reply-layout-record .is-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.reply-layout-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
+}
+
+.reply-layout-timeline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply-layout-timeline > li {
+  display: contents;
+}
+
+.reply-layout-when,
+.reply-layout-record dt {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.reply-layout-record {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.reply-layout-record dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.reply-layout-open {
+  text-align: start;
 }

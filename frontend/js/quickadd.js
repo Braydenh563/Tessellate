@@ -41,10 +41,7 @@
   const QA_STRIPPED = new Set(["date", "time", "datetime", "duration", "recurrence", "alert", "range"]);
   const QA_JOINT_BEFORE = /\s*\b(?:on the|on|at|by|in|for|from|every|the)\s*$/i;
   const QA_WHEN = new Set(["date", "time", "datetime", "duration"]);
-  //: Short enough that the chips land inside the 150 ms the plan sets after the
-  //: last key (CHAT_PLAN section 6), long enough that a word typed at speed
-  //: is one request rather than five.
-  const QA_WAIT_MS = 40;
+  //: The chips are read after the shared search pause (`debounced`, prefs.js), not per key: 25 characters typed at 200 ms a key were 25 requests (L-general-512).
   const qaFields = new WeakMap();
   //: `undefined` until a reading has been asked for; then the route that
   //: answered, or `null` for this page's life when none exists (Brief 65 not
@@ -197,7 +194,7 @@
     ask.setAttribute("role", "status");
     row.appendChild(ask);
     (opts.after || field).after(row);
-    state = { field, surface, opts, row, ask, text: "", reading: null, off: new Set(), on: new Set(), seq: 0, timer: 0, pending: null, asked: false };
+    state = { field, surface, opts, row, ask, text: "", reading: null, off: new Set(), on: new Set(), seq: 0, wait: null, pending: null, asked: false };
     qaFields.set(field, state);
     field.addEventListener("input", () => qaSchedule(state));
     if (field.value.trim()) qaSchedule(state);
@@ -205,13 +202,11 @@
   }
 
   function qaSchedule(state) {
-    clearTimeout(state.timer);
-    state.timer = setTimeout(() => qaStart(state), QA_WAIT_MS);
+    (state.wait ||= debounced(() => qaStart(state)))();
   }
 
   function qaStart(state) {
-    clearTimeout(state.timer);
-    state.timer = 0;
+    state.wait?.cancel();
     const pending = qaRead(state).catch(() => null).finally(() => {
       if (state.pending === pending) state.pending = null;
     });
@@ -390,7 +385,7 @@
   async function quickAddSlots(field) {
     const state = qaFields.get(field);
     if (!state) return null;
-    if (state.timer) qaStart(state);
+    if (state.wait?.waiting()) qaStart(state);
     if (state.pending) await state.pending;
     if (state.text !== field.value) await qaStart(state);
     return qaSlotsOf(state);
@@ -437,8 +432,7 @@
   function quickAddClear(field) {
     const state = qaFields.get(field);
     if (!state) return;
-    clearTimeout(state.timer);
-    state.timer = 0;
+    state.wait?.cancel();
     state.seq++;
     state.text = "";
     state.reading = null;

@@ -75,6 +75,7 @@
     container.style.cursor = "";
     toggleWhiteboardFullscreen(true);
     wbPresentLaserButton();
+    document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(wbPresentRingOn()));
     host.classList.add("wb-presenting");
     const folded = wbPresentFolded();
     wbPresentApplyFold(folded);
@@ -134,6 +135,9 @@
     wbPresent.steps = steps;
     const at = Math.max(0, Math.min(steps.length - 1, index));
     wbPresent.at = at;
+    //: The slide moves under the ring: it goes until the pointer or Tab lands again.
+    wbPresent.ringAt = null;
+    wbPresentRingAt(null);
     //: A mode's own part of the step (Build up shows its topics) before the caption and the fit.
     steps[at].enter?.();
     wbPresentCaption(at, steps);
@@ -407,6 +411,7 @@
   function wbStopPresenting() {
     if (!wbPresent) return;
     const { wasFull, camera, focus, cursor } = wbPresent;
+    wbPresentRingAt(null);
     wbPresent = null;
     wbPresentLaser(false);
     const board = wbInstances.container();
@@ -432,11 +437,132 @@
     (back ?? container)?.focus?.({ preventScroll: true });
   }
 
+  //: **The slide is a view** (the owner, 2026-12-13: "the drag buttons and the hover anchor points on the
+  //: edges still show"). One state, `.wb-presenting` on the host (presenting and a board's History), and one
+  //: capture listener per press type ahead of every board handler: a press, a double-click or a right-click on
+  //: the canvas reaches nothing, so no selection, marquee, new text box or edit menu. The sheet hides what a
+  //: stray state could still draw; the bar sits outside the canvas and keeps its own presses.
+  const WB_VIEW_ONLY_EVENTS = ["pointerdown", "mousedown", "touchstart", "click", "dblclick", "contextmenu"];
+  //: With Ctrl or Cmd: select all, undo, redo, cut, copy, paste, duplicate, group.
+  const WB_VIEW_ONLY_KEYS = new Set(["a", "z", "y", "x", "c", "v", "d", "g"]);
+  function wbViewOnlyGate(event) {
+    if (!event.currentTarget.classList.contains("wb-presenting")) return;
+    if (!event.target.closest?.(".whiteboard-container")) return;
+    event.stopPropagation();
+    if (event.type !== "touchstart" && event.cancelable) event.preventDefault();
+  }
+  //: touchstart only stops propagation (cancelling it would kill the pinch), so it alone is passive.
+  for (const type of WB_VIEW_ONLY_EVENTS) {
+    document.getElementById("library-view-whiteboard")?.addEventListener(type, wbViewOnlyGate, { capture: true, passive: type === "touchstart" });
+  }
+
+  //: **A soft ring on what the pointer or Tab is on** (the same report: "maybe on hover a soft border can
+  //: show to help draw attention ... which can be togglable"). One `.wb-present-ring` over the board, placed
+  //: on the item's drawn box, so every kind (sticky, text, shape, ink, image, topic) gets the same corner; the
+  //: frame being shown is the slide, so it never rings. On unless turned off: O or the bar's button, kept in
+  //: this browser (`prefs`, like the bar's fold).
+  const WB_PRESENT_RING_KEY = "wb-present-ring";
+  function wbPresentRingOn() {
+    return prefs.get(WB_PRESENT_RING_KEY, "1") === "1";
+  }
+
+  function wbPresentRingToggle(on = !wbPresentRingOn()) {
+    prefs.set(WB_PRESENT_RING_KEY, on ? "1" : "0");
+    document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(on));
+    if (!on) wbPresentRingAt(null);
+  }
+
+  function wbPresentRingItems() {
+    const out = wbLinkCandidates();
+    for (const o of wbState.objects || []) if (o.kind === "image" || o.kind === "diagram") out.push(["object", o]);
+    return out.filter(([kind, item]) => !wbHiddenOnBoard(kind, item));
+  }
+
+  function wbPresentRingEl(kind, item) {
+    const el = kind === "sketch" ? document.querySelector(WB_SELECTOR_BY_KIND.sketch(item.id)) : wbItemElement(kind, item.id);
+    //: A topic Build up has not shown yet is on the board but not on the slide.
+    if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === "hidden" || Number(getComputedStyle(el).opacity) < 0.1) return null;
+    return el;
+  }
+
+  function wbPresentRingAt(hit) {
+    const container = wbInstances.container();
+    let ring = container?.querySelector(":scope > .wb-present-ring");
+    const el = hit && wbPresent && wbPresentRingOn() ? wbPresentRingEl(...hit) : null;
+    if (!el) {
+      ring?.classList.remove("is-on");
+      return false;
+    }
+    if (!ring) {
+      ring = document.createElement("div");
+      ring.className = "wb-present-ring";
+      ring.setAttribute("aria-hidden", "true");
+      container.append(ring);
+    }
+    const r = el.getBoundingClientRect();
+    const c = container.getBoundingClientRect();
+    const pad = 4;
+    Object.assign(ring.style, { left: `${r.left - c.left - pad}px`, top: `${r.top - c.top - pad}px`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
+    ring.classList.add("is-on");
+    return true;
+  }
+
+  //: The smallest item under the point, so a sticky on a shape rings the sticky.
+  function wbPresentRingFollow(event) {
+    if (!wbPresent || !wbPresentRingOn() || !event.target.closest?.(".whiteboard-container")) return;
+    const [x, y] = wbClientToBoard(event.clientX, event.clientY);
+    let best = null;
+    let area = Infinity;
+    for (const [kind, item] of wbPresentRingItems()) {
+      const box = wbItemBBox(kind, item);
+      if (!box) continue;
+      const rot = wbItemRotation(kind, item);
+      const p = rot ? wbRotatePoint({ x, y }, wbBoxCenter(box), -rot) : { x, y };
+      if (p.x < box.minX || p.x > box.maxX || p.y < box.minY || p.y > box.maxY) continue;
+      const a = (box.maxX - box.minX) * (box.maxY - box.minY);
+      if (a < area) [best, area] = [[kind, item], a];
+    }
+    wbPresentRingAt(best);
+  }
+  document.getElementById("library-view-whiteboard")?.addEventListener("pointermove", wbPresentRingFollow);
+
+  //: Tab on the canvas walks the slide's items in reading order with the ring, and says each one; past the
+  //: last it leaves for the bar. The board's own walk selects, so it never runs here.
+  function wbPresentRingWalk(dir) {
+    const step = wbPresent?.steps[wbPresent.at]?.box();
+    if (!step || !wbPresentRingOn()) return false;
+    const rowOf = (box) => Math.round(box.minY / 60);
+    const items = wbPresentRingItems()
+      .map(([kind, item]) => ({ kind, item, box: wbItemBBox(kind, item) }))
+      .filter(({ kind, item, box }) => {
+        if (!box) return false;
+        const cx = (box.minX + box.maxX) / 2, cy = (box.minY + box.maxY) / 2;
+        return cx >= step.x && cx <= step.x + step.w && cy >= step.y && cy <= step.y + step.h && wbPresentRingEl(kind, item);
+      })
+      .sort((a, b) => rowOf(a.box) - rowOf(b.box) || a.box.minX - b.box.minX);
+    const at = (wbPresent.ringAt ?? (dir > 0 ? -1 : items.length)) + dir;
+    wbPresent.ringAt = at >= 0 && at < items.length ? at : null;
+    if (wbPresent.ringAt === null) {
+      wbPresentRingAt(null);
+      return false;
+    }
+    const { kind, item } = items[at];
+    wbPresentRingAt([kind, item]);
+    wbAnnounce(`${wbItemSpokenName(kind, item)}, ${at + 1} of ${items.length}`);
+    return true;
+  }
+
   //: While it runs the keys are the presentation's, ahead of the board's own
   //: (capture, on the window): an arrow walks the slides rather than nudging,
   //: and a tool letter does nothing at all rather than changing a hidden tool.
   window.addEventListener("keydown", (event) => {
     if (!wbPresent) return;
+    //: The board's edit keys do nothing on a slide (`wbViewOnlyGate`); the browser's own (Ctrl+R) keep theirs.
+    if ((event.ctrlKey || event.metaKey) && WB_VIEW_ONLY_KEYS.has(event.key.toLowerCase()) && !event.target.closest?.("input, textarea, .value-field")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     //: A number being typed in the bar's page field keeps its own keys (value-field.js).
     if (event.target.closest?.(".value-field")) return;
@@ -444,7 +570,12 @@
       ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1,
       ArrowLeft: -1, ArrowUp: -1, PageUp: -1,
     }[event.key];
-    if (event.key === "Tab") return;
+    if (event.key === "Tab") {
+      if (event.target !== wbInstances.container()) return;
+      event.stopImmediatePropagation();
+      if (wbPresentRingWalk(event.shiftKey ? -1 : 1)) event.preventDefault();
+      return;
+    }
     //: While the page picker is open its own keys rule (arrows, Home, End, Enter,
     //: Esc); the presentation's shortcuts wait, and Esc closes the menu first.
     const picker = document.querySelector(".action-menu:not(.hidden)");
@@ -475,6 +606,7 @@
     if (event.key === "Escape") wbStopPresenting();
     else if (event.key === "l" || event.key === "L") wbPresentLaser();
     else if (event.key === "h" || event.key === "H") wbPresentFold();
+    else if (event.key === "o" || event.key === "O") wbPresentRingToggle();
     else if (event.key === "Home") wbPresentShow(0);
     else if (event.key === "End") wbPresentShow(wbPresent.steps.length - 1);
     else if (step) wbPresentShow(wbPresent.at + step);
@@ -497,6 +629,7 @@
     else if (button.id === "wb-present-next") wbPresentShow(wbPresent.at + 1);
     else if (button.id === "wb-present-end") wbStopPresenting();
     else if (button.id === "wb-present-laser") wbPresentLaser();
+    else if (button.id === "wb-present-ring") wbPresentRingToggle();
     else if (button.id === "wb-study-show") wbMapStudyShow();
     else if (button.id === "wb-study-knew") wbMapStudyMark(true);
     else if (button.id === "wb-study-missed") wbMapStudyMark(false);

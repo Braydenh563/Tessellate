@@ -25,7 +25,7 @@
       //: One undo step, which a note dropped here never had: Ctrl+Z after a
       //: drop took back whatever was done before it.
       await wbRecordGesture(async () => {
-        const res = await apiJson("/whiteboard/nodes", { method: "POST", body: JSON.stringify(nodeData) });
+        const res = await wbInstances.outbox.create("node", nodeData); // offline: kept and drawn, sent when back (L-whiteboard-109)
         // If it exists in state already, replace it. Otherwise push.
         const idx = wbState.nodes.findIndex(n => n.id === res.id);
         if (idx !== -1) {
@@ -142,6 +142,7 @@
       const res = await (state || apiJson(url));
       if ((window.currentBoardId ?? null) !== requestedBoardId) return;
       wbState = res;
+      wbInstances.outbox.keep(wbState, requestedBoardId); // writes still waiting stay drawn (L-whiteboard-109)
       wbSaveMany.mark(res.objects);
       // Before the board list, and awaited: everything that draws a map node
       // reads `window.wbMapState` for the board's type and for reference

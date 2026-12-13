@@ -7,8 +7,8 @@ import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -62,25 +62,46 @@ class AskBody(BaseModel):
     actions: list[str] = Field(default_factory=list, max_length=10)
 
 
-_TOPICS_CACHE: dict[str, object] = {}
+_TOPICS_CACHE: dict[str, tuple[bytes, str]] = {}
+
+
+def _slim(topic: dict) -> dict:
+    return {k: v for k, v in topic.items() if k not in ("body", "image")}
+
+
+def _haystack(topic: dict) -> str:
+    return " ".join(str(topic[k]) for k in ("title", "lead", "find", "body", "path")).lower()
 
 
 @router.get("/topics")
-def topics(request: Request) -> Response:
+def topics(request: Request, slim: bool = False, q: str | None = Query(default=None, max_length=100)) -> Response:
     """Every help entry, grouped, for Settings, Help to list (INBOX 448): one
     source for the page and the Guide, where the page used to be a copy.
 
     The listing is fixed for the life of the process, so it is encoded once and
     answered 304 to a repeat ask (L-general-120: 445 KB, built and encoded per call)."""
-    if not _TOPICS_CACHE:
-        raw = json.dumps(help_chat.help_listing(), separators=(",", ":")).encode()
-        _TOPICS_CACHE["body"] = raw
-        _TOPICS_CACHE["tag"] = '"' + hashlib.sha1(raw).hexdigest()[:16] + '"'
-    tag = str(_TOPICS_CACHE["tag"])
+    #: `slim=true` leaves out each entry's text and picture: the Settings search lists and matches the titles, leads and keywords from
+    #: 129 KB instead of 454 KB (L-general-514); the Help pane and the Guide ask for the whole.
+    #: `q` answers the Settings search for the text the slim index leaves out: the slim records of the entries holding every word of it.
+    if q is not None:
+        terms = q.lower().split()
+        found = [
+            {"title": g["title"], "topics": [_slim(t) for t in g["topics"] if all(w in _haystack(t) for w in terms)]}
+            for g in help_chat.help_listing()["groups"]
+        ]
+        return JSONResponse({"groups": [g for g in found if g["topics"]]} if terms else {"groups": []})
+    key = "slim" if slim else "full"
+    if key not in _TOPICS_CACHE:
+        listing = help_chat.help_listing()
+        if slim:
+            listing = {"groups": [{"title": g["title"], "topics": [_slim(t) for t in g["topics"]]} for g in listing["groups"]]}
+        raw = json.dumps(listing, separators=(",", ":")).encode()
+        _TOPICS_CACHE[key] = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
+    raw, tag = _TOPICS_CACHE[key]
     headers = {"ETag": tag, "Cache-Control": "no-cache"}
     if request.headers.get("if-none-match") == tag:
         return Response(status_code=304, headers=headers)
-    return Response(content=_TOPICS_CACHE["body"], media_type="application/json", headers=headers)
+    return Response(content=raw, media_type="application/json", headers=headers)
 
 
 @router.post("/ask")

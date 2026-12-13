@@ -82,7 +82,8 @@ def test_a_phone_gives_the_title_its_own_row_and_drops_status_facts():
     counts = _js("documents-scroll-status.js").split("function renderDocCounts()")[1].split("\n  }\n")[0]
     assert 'fact("chars"' in counts and 'fact("words"' in counts and 'fact("more"' in counts
     lazy = _css("library-lazy.css")
-    assert "#doc-counts > :is(.doc-count-chars, .doc-count-more)" in lazy
+    #: f3521c9b2 split the :is() list into one selector per line to stay under the CSS bucket caps; the rule is the same.
+    assert "#doc-counts > .doc-count-chars,\n  #doc-counts > .doc-count-more," in lazy
     assert '#doc-word-goal[aria-pressed="false"] > #doc-goal-label' in lazy
 
 
