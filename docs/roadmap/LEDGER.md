@@ -23,7 +23,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
 
 ## chat
-- [ ] **L-chat-652** `chat` open, M: The every-kind 'what do I have on X' list answers before the notes' own readers, so the card and note sentences go unsaid (lane P). From audit lane X 2026-12-13. Evidence: src/tessellate/ai/composer_kinds.py:503 about(); tests/test_composer_classes_1026b.py M 'what do I have on the exam cards', P 'what do I have on round robin' red since 4bf2b821
 
 ## whiteboard
 

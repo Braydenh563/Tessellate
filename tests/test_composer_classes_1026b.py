@@ -85,7 +85,9 @@ Q_COUNTS = [
     ("how many notes are in Hobbies", r"\b2 notes in Hobbies"),
     ("how many uni notes are not linked", r"\b3 unlinked notes in Uni"),
     ("how many notes have a tag", r"no notes with a tag"),
-    ("how many boards do I have", r"\b1 board\b"),
+    #: L-chat-636 (2026-12-13) made "boards" every board, whiteboards and mind maps ("Three boards",
+    #: tests/test_lane_k_paraphrases_l636.py); the narrowed count is now asked as whiteboards.
+    ("how many whiteboards do I have", r"\b(?:1|one) whiteboard\b"),
     ("how many maps do I have", r"\b1 mind map"),
     ("how many notes did I write in the last 3 days", r"\b2 notes"),
     ("how many notes did I write in October", r"\b5 notes"),
