@@ -906,7 +906,8 @@ def _open_window_onto(port: int) -> None:
 
     width, height = window_fit.WINDOW_SIZE
     window = webview.create_window(
-        "Tessellate", url=url, width=width, height=height, min_size=window_fit.CREATE_MIN, text_select=True
+        "Tessellate", url=url, width=width, height=height, min_size=window_fit.CREATE_MIN, text_select=True,
+        shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
     )
     window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
@@ -1030,11 +1031,10 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         # Small on purpose: WinForms scales it twice at high dpi, so the real
         # smallest size is set after the first show (window_fit, L861).
         min_size=window_fit.CREATE_MIN,
-        # pywebview defaults this to False, which blocks selecting or
-        # copying any text in the window, reported directly ("can't
-        # highlight or copy text in the desktop view"). Applies to the real
-        # app once loaded; the loading page has nothing worth selecting.
+        # pywebview defaults this to False, which blocks selecting or copying text
+        # ("can't highlight or copy text in the desktop view").
         text_select=True,
+        shadow=window_fit.SHADOW,  # the frameless-only DWM margin (L-general-547)
     )
     _track_window_state(window)
     # Snap needs a smallest size that fits half the screen (L-general-433,

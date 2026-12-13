@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14561, test files 4246, tests 29636, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14563, test files 4246, tests 29642, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9799)
 
@@ -17332,7 +17332,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14561)
+## Backend modules (14563)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17355,10 +17355,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_claim_notebook` | src/tessellate/__main__.py:636 |
 | `_close_to_tray` | src/tessellate/__main__.py:1240 |
 | `_desktop_close_to_tray` | src/tessellate/__main__.py:1072 |
-| `_desktop_console` | src/tessellate/__main__.py:964 |
+| `_desktop_console` | src/tessellate/__main__.py:965 |
 | `_desktop_port` | src/tessellate/__main__.py:580 |
-| `_desktop_preflight` | src/tessellate/__main__.py:920 |
-| `_desktop_window` | src/tessellate/__main__.py:998 |
+| `_desktop_preflight` | src/tessellate/__main__.py:921 |
+| `_desktop_window` | src/tessellate/__main__.py:999 |
 | `_ensure_std_streams` | src/tessellate/__main__.py:240 |
 | `_existing_instance` | src/tessellate/__main__.py:843 |
 | `_focus_window` | src/tessellate/__main__.py:759 |
@@ -34108,23 +34108,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_sniffed` | src/tessellate/core/webimage.py:45 |
 | `fetch_image` | src/tessellate/core/webimage.py:78 |
 
-### src/tessellate/core/window_fit.py (13)
+### src/tessellate/core/window_fit.py (15)
 
 | Name | File:line |
 |---|---|
-| `SnapWatch` | src/tessellate/core/window_fit.py:167 |
-| `_dotnet` | src/tessellate/core/window_fit.py:138 |
-| `_is_normal` | src/tessellate/core/window_fit.py:154 |
-| `_scale` | src/tessellate/core/window_fit.py:89 |
-| `_user32` | src/tessellate/core/window_fit.py:146 |
-| `_wh` | src/tessellate/core/window_fit.py:162 |
-| `first_bounds` | src/tessellate/core/window_fit.py:97 |
-| `follow` | src/tessellate/core/window_fit.py:394 |
-| `min_size_physical` | src/tessellate/core/window_fit.py:73 |
-| `monitor_work` | src/tessellate/core/window_fit.py:121 |
-| `oversized` | src/tessellate/core/window_fit.py:113 |
-| `start` | src/tessellate/core/window_fit.py:357 |
-| `wrap_calls` | src/tessellate/core/window_fit.py:340 |
+| `SnapWatch` | src/tessellate/core/window_fit.py:204 |
+| `_dotnet` | src/tessellate/core/window_fit.py:175 |
+| `_is_normal` | src/tessellate/core/window_fit.py:191 |
+| `_scale` | src/tessellate/core/window_fit.py:114 |
+| `_user32` | src/tessellate/core/window_fit.py:183 |
+| `_wh` | src/tessellate/core/window_fit.py:199 |
+| `first_bounds` | src/tessellate/core/window_fit.py:122 |
+| `follow` | src/tessellate/core/window_fit.py:463 |
+| `min_size_physical` | src/tessellate/core/window_fit.py:98 |
+| `monitor_work` | src/tessellate/core/window_fit.py:158 |
+| `oversized` | src/tessellate/core/window_fit.py:150 |
+| `refit_allowed` | src/tessellate/core/window_fit.py:143 |
+| `snap_style` | src/tessellate/core/window_fit.py:138 |
+| `start` | src/tessellate/core/window_fit.py:426 |
+| `wrap_calls` | src/tessellate/core/window_fit.py:409 |
 
 ### src/tessellate/core/window_hook.py (4)
 
@@ -36647,7 +36649,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29636)
+## Tests (29642)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40850,7 +40852,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wiki_links_headings.py | 4 |
 | tests/test_wiki_picker_ranking.py | 4 |
 | tests/test_window_cites_l372.py | 4 |
-| tests/test_window_fit.py | 19 |
+| tests/test_window_fit.py | 25 |
 | tests/test_window_followup_251.py | 1 |
 | tests/test_window_report.py | 10 |
 | tests/test_window_rows.py | 8 |
@@ -41512,7 +41514,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:57 |
+| Plan session briefs | docs/roadmap/LEDGER.md:58 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -41574,25 +41576,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:73 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:157 |
+| chat | docs/roadmap/LEDGER.md:74 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:158 |
 | documents | docs/roadmap/LEDGER.md:29 |
-| documents | docs/roadmap/LEDGER.md:97 |
+| documents | docs/roadmap/LEDGER.md:98 |
 | general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:61 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:169 |
+| graph | docs/roadmap/LEDGER.md:62 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:170 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
 | mindmap | docs/roadmap/LEDGER.md:32 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
+| mindmap | docs/roadmap/LEDGER.md:110 |
 | timeline | docs/roadmap/LEDGER.md:37 |
-| timeline | docs/roadmap/LEDGER.md:133 |
+| timeline | docs/roadmap/LEDGER.md:134 |
 | ui-modernisation | docs/roadmap/LEDGER.md:34 |
-| ui-modernisation | docs/roadmap/LEDGER.md:121 |
+| ui-modernisation | docs/roadmap/LEDGER.md:122 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
-| whiteboard | docs/roadmap/LEDGER.md:85 |
+| whiteboard | docs/roadmap/LEDGER.md:86 |
 | world-class | docs/roadmap/LEDGER.md:39 |
-| world-class | docs/roadmap/LEDGER.md:145 |
+| world-class | docs/roadmap/LEDGER.md:146 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |
