@@ -100,6 +100,7 @@ TOPIC_LEADS: dict[str, str] = {
     "ask-decisions": "Ask what you decided, when, and what you chose instead.",
     "time-and-recency": "Ask about recent notes or dates and get them read the way your notes meant.",
     "notebook-questions": "Ask about the notebook itself, such as your top tags or how many notes you have.",
+    "ask-decisions": "Ask for notes, tags or decisions like a table: filtered, sorted, counted or grouped.",
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",
     "contradictions": "Find notes that disagree with each other, so you can see which one is current.",
     "skills": "One-click requests, such as a weekly summary, that Atlas carries out for you.",

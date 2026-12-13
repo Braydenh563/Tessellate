@@ -1850,13 +1850,13 @@ TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, cla
 #: L-chat-627: decisions asked about like a database.
 MORE_TOPICS.append({
     "id": "ask-decisions",
-    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings"),
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words"),
     "body": (
-        "Ask Chat about your decisions in any wording and it answers from every decision your notes hold, with or without a model: "
-        "about one subject, in a period (in December, this month), oldest or newest first, the first or last, how many times, only the ones you changed "
-        "or reversed, only from meetings, as a list or as a table with the columns you name (date, subject, choice, replaced, note). "
-        "A decision is a line under a meeting's Decisions heading or a sentence such as Decided to use, Changed my mind or Back to."
+        "Ask Chat about your notes, tags, categories, links, goals, documents and decisions like a table, in any wording, with or without a model: "
+        "filter (tagged, in a category, containing a word, more than 20 words, about a meaning), sort (sorted by words, oldest first), "
+        "pick (the last 12, the 3 longest, skip the first 2), count, total or average, group (by month, by category), add linked notes, and show it as a table with the columns you name. "
+        "Decisions also answer every time you changed your mind, the ones you reversed and the ones from meetings."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })
-TOPIC_META["ask-decisions"] = {"title": "Asking about your decisions", "path": "Chat"}
+TOPIC_META["ask-decisions"] = {"title": "Asking for records and decisions", "path": "Chat"}
