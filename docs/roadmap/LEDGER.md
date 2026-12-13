@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 0 | 0 | 0 | 5 | 0 |
-| all | 0 | 4 | 0 | 0 | 9 | 4 |
+| all | 0 | 3 | 0 | 0 | 9 | 3 |
 
 ## graph
 
@@ -35,7 +35,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-467** `ui-modernisation` open, M: Tab arrival matching: markup classes for the -count family and the > * subject rules. From L-ui-modernisation-466 close, lane UM 2026-12-13. Evidence: Still in the universal bucket at 4x over 21 arrivals: the :where([class$="-count"], ...) family (about 100 ms, needs about 130 explicit classes or a markup class; boot CSS headroom 57 bytes), the attribute half of the mono rule (split showed no win), and > * / + * subject rules (child_star group 374 to 465 ms: #app-main > *, .tab-page > *, .msg > *, .wb-empty-hint-inner > *, details.settings-fold[open] > :not(summary), .obj-armed *, #doc-preview heading + *).
 
 ## timeline
 
