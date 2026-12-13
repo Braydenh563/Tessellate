@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9811, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4260, tests 29716, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9811, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4260, tests 29717, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9811)
 
@@ -13034,7 +13034,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `account-sessions` | frontend/surfaces/settings.html:5140 |
 | `account-sessions-note` | frontend/surfaces/settings.html:5141 |
 | `account-status` | frontend/surfaces/settings.html:5044 |
-| `account-tabs` | frontend/surfaces/settings.html:4676 |
+| `account-tabs` | frontend/surfaces/settings.html:4684 |
 | `activity-count-history` | frontend/index.html:951 |
 | `activity-count-running` | frontend/index.html:949 |
 | `activity-count-runs` | frontend/index.html:950 |
@@ -14167,7 +14167,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `learned-bulk-delete` | frontend/surfaces/settings.html:1479 |
 | `learned-bulk-done` | frontend/surfaces/settings.html:1480 |
 | `learned-bulk-reset` | frontend/surfaces/settings.html:1478 |
-| `learned-check` | frontend/surfaces/settings.html:1388 |
+| `learned-check` | frontend/surfaces/settings.html:1383 |
 | `learned-check-list` | frontend/surfaces/settings.html:1404 |
 | `learned-check-result` | frontend/surfaces/settings.html:1402 |
 | `learned-check-summary` | frontend/surfaces/settings.html:1403 |
@@ -14192,7 +14192,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `learned-status` | frontend/surfaces/settings.html:1471 |
 | `learned-switches` | frontend/surfaces/settings.html:1447 |
 | `learned-switches-group` | frontend/surfaces/settings.html:1443 |
-| `learned-tabs` | frontend/surfaces/settings.html:1375 |
+| `learned-tabs` | frontend/surfaces/settings.html:1387 |
 | `library-activity-export` | frontend/index.html:6460 |
 | `library-activitybar` | frontend/index.html:6457 |
 | `library-batch-more-host` | frontend/index.html:6472 |
@@ -14677,7 +14677,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `personal-wording-help` | frontend/surfaces/settings.html:956 |
 | `personas-help` | frontend/surfaces/settings.html:876 |
 | `personas-off-help` | frontend/surfaces/settings.html:937 |
-| `personas-tabs` | frontend/surfaces/settings.html:857 |
+| `personas-tabs` | frontend/surfaces/settings.html:869 |
 | `phone-more-btn` | frontend/index.html:9379 |
 | `phone-tab-dock` | frontend/index.html:9374 |
 | `pick-model-by-task-help` | frontend/surfaces/settings.html:227 |
@@ -14783,7 +14783,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `privacy-range-note` | frontend/surfaces/settings.html:5320 |
 | `privacy-refresh` | frontend/surfaces/settings.html:5344 |
 | `privacy-switches` | frontend/surfaces/settings.html:5340 |
-| `privacy-tabs` | frontend/surfaces/settings.html:5278 |
+| `privacy-tabs` | frontend/surfaces/settings.html:5286 |
 | `privacy-verdict` | frontend/surfaces/settings.html:5310 |
 | `profile-avatar` | frontend/surfaces/settings.html:3062 |
 | `profile-delete` | frontend/surfaces/settings.html:3135 |
@@ -15884,7 +15884,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `web-stop` | frontend/index.html:3639 |
 | `web-store-clear` | frontend/surfaces/settings.html:3514 |
 | `websearch-help` | frontend/surfaces/settings.html:3482 |
-| `websearch-tabs` | frontend/surfaces/settings.html:3468 |
+| `websearch-tabs` | frontend/surfaces/settings.html:3476 |
 | `whiteboard-container` | frontend/index.html:6950 |
 | `writing-room` | frontend/index.html:1981 |
 | `writing-room-heading` | frontend/index.html:1996 |
@@ -16026,7 +16026,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:8040 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1136 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10864 |
-| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:559 |
+| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:561 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5194 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:260 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5630 |
@@ -16301,7 +16301,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:909 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5544 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:682 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:684 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19831 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1626 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1313 |
@@ -16456,7 +16456,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1962 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:985 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2798 |
-| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:383 |
+| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:385 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1452 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5436 |
 | what the answering model is | frontend/css/02-chat-graph.css:4812 |
@@ -16542,7 +16542,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 847 |
+| frontend/css/settings-controls-lazy.css | 849 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 35 |
 | frontend/css/sketch-pad.css | 793 |
@@ -36710,7 +36710,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29716)
+## Tests (29717)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40583,7 +40583,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 349 |
+| tests/test_ui_recipes.py | 350 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |

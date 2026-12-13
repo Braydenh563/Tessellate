@@ -304,8 +304,10 @@
 }
 /* Only the first control on a row hangs: one after a sibling took the -8px out of the row's
    gap, so Export JSON and Export CSV sat 1.6px apart and the persona select met Regenerate
-   greeting at 0px (spacing.js, the owner 2026-12-13: "the button's hover fill touches the select"). */
-:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+   greeting at 0px (spacing.js, the owner 2026-12-13: "the button's hover fill touches the select").
+   Any shown sibling before it, not only the next one: a hidden file input between Import files and
+   Import a folder let the second hang 1.6px from the first. */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) ~ button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 

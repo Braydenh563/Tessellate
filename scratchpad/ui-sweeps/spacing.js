@@ -113,8 +113,9 @@ const AUDIT = () => {
     return hoverCache.get(el);
   };
   const boxed = (el) => restBox(el) || hoverFill(el);
-  //: Joined on purpose: a well of segments, a split control, a tab bar's cells, a table head.
-  const JOINED = '[role="tablist"], [role="radiogroup"], .seg, .seg-multi, .split-button, .suggested-tag, .value-field, .timeline-days, .tab-bar, #phone-tab-dock, thead, .cm-editor, [role="grid"], [role="menu"], [role="listbox"]';
+  //: Joined on purpose: a well of segments, a split control, a tab bar's cells, a table head, and the
+  //: code and table bar, which is the `.seg` grammar (one tinted shell, 2px between items; cdf881fba).
+  const JOINED = '[role="tablist"], [role="radiogroup"], .seg, .seg-multi, .code-actions, .split-button, .suggested-tag, .value-field, .timeline-days, .tab-bar, #phone-tab-dock, thead, .cm-editor, [role="grid"], [role="menu"], [role="listbox"]';
   const joined = (a, b) => { for (let g = a.closest(JOINED); g; g = g.parentElement && g.parentElement.closest(JOINED)) if (g.contains(b)) return true; return false; };
   //: A text rect cut to what its overflow ancestors (up to `stop`) let show.
   const clip = (t, from, stop) => {
@@ -282,11 +283,15 @@ async function sweep(width) {
     try { await fn(); await take(view); } catch (e) { console.log(`?? ${width} ${view}: ${String(e.message).split('\n')[0].slice(0, 100)}`); }
   };
   await page.evaluate(async () => {
+    //: The document is made apart from the notes: a notebook that already had three notes (an earlier
+    //: sweep's) skipped it, and documents/dock found no document to open (CI, 2026-12-13).
+    const docs = await apiJson('/documents?q=Spacing%20doc').catch(() => []);
+    if (!(docs.items || docs).some((x) => x.title === 'Spacing doc'))
+      await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'Spacing doc', content: '# Spacing doc\n\nA paragraph.' }) }).catch(() => {});
     const have = await apiJson('/entries?limit=3').catch(() => []);
     if ((have.items || have).length >= 3) return;
     for (const c of ['Reading list for the spring term #reading', 'Meeting with the design group about the spacing pass #work', 'Bread recipe: flour, water, salt, yeast #cooking'])
       await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: c, category: 'General' }) }).catch(() => {});
-    await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'Spacing doc', content: '# Spacing doc\n\nA paragraph.' }) }).catch(() => {});
   });
   for (const t of TABS) await run(`tab/${t}`, () => page.evaluate((x) => switchTab(x), t));
   for (const s of LIBRARY) {
@@ -305,6 +310,8 @@ async function sweep(width) {
       //: where a reset once landed alone under the group's last row.
       if (s === 'account') {
         await page.waitForTimeout(400);
+        //: Every group past a pane's first is a fold (DESIGN.md); open the auto-lock one as a person would.
+        await page.evaluate(() => { const fold = document.querySelector('#account-idle-ttl')?.closest('details'); if (fold) fold.open = true; });
         await page.selectOption('#account-idle-ttl', '15');
         await page.fill('#account-private-idle', '7');
         await page.press('#account-private-idle', 'Tab');
@@ -315,7 +322,7 @@ async function sweep(width) {
   await page.evaluate(() => window.closeSettingsModal && closeSettingsModal()).catch(() => {});
   await run('documents/dock', async () => {
     await page.evaluate(async () => {
-      const docs = await apiJson('/documents'); const d = (docs.items || docs).find((x) => x.title === 'Spacing doc');
+      const docs = await apiJson('/documents?q=Spacing%20doc'); const d = (docs.items || docs).find((x) => x.title === 'Spacing doc');
       switchTab('documents'); await openDocument(d.id);
     });
     await page.waitForTimeout(800);

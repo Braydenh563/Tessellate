@@ -9007,7 +9007,9 @@ def test_neighbouring_controls_keep_the_space_1_floor() -> None:
     stable = (ROOT / "scratchpad" / "ui-sweeps" / "stable.txt").read_text(encoding="utf-8")
     assert re.search(r"^spacing \d+s", stable, flags=re.M), "spacing.js runs in CI"
     lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    assert ":not(.hidden, [hidden], script, template) + button.ghost" in lazy, "only the first control on a row hangs"
+    #: `~`, not `+`: a hidden file input between two buttons let the second hang (Import a folder, 1.6px;
+    #: spacing.js CI 2026-12-13). The intent, only the first control on a row hangs, is unchanged.
+    assert ":not(.hidden, [hidden], script, template) ~ button.ghost" in lazy, "only the first control on a row hangs"
     css = "".join(p.read_text(encoding="utf-8") for p in CSS)
     for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
         assert sel in css, sel
@@ -9066,3 +9068,16 @@ def test_a_jump_tab_whose_target_is_not_drawn_is_hidden() -> None:
     assert "observeSize(aim(tab), stick)" in panes_js
     css = (ROOT / "frontend" / "css" / "popup-anatomy-lazy.css").read_text(encoding="utf-8")
     assert ".popup-kinds > button[hidden] {\n  display: none;" in css
+
+
+def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
+    """A jump row is sticky at `top: var(--pane-dock-h)`: put before the pane's dock in the markup, it
+    stuck over the dock at scroll 0, and on a phone the dock covered its tabs (Personas, Learned, Web
+    search, Account and Privacy, measured at 390 2026-12-13: elementFromPoint on Style hit the dock)."""
+    html = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    early = []
+    for name, body in re.findall(r'<template data-surface="([^"]+)">(.*?)</template>', html, flags=re.S):
+        nav, dock = body.find("pane-tabs"), body.find('class="dock')
+        if nav >= 0 and dock >= 0 and nav < dock:
+            early.append(name)
+    assert not early, early

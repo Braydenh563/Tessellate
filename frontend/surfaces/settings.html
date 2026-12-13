@@ -854,12 +854,6 @@
           <section class="settings-section hidden" id="settings-personas">
           <template data-surface="settings-personas">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
-            <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
-              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Style</button>
-              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Greeting</button>
-              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
-              <button type="button" data-target='[data-fold-key="personas-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
-            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-personas">
               <div class="dock-identity"><h3>Personas</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -872,6 +866,12 @@
                   title="Write a new persona"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New persona</span></button>
               </div>
             </div>
+            <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
+              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Style</button>
+              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Greeting</button>
+              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
+              <button type="button" data-target='[data-fold-key="personas-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
+            </nav>
             <p class="muted">A persona is Atlas's voice; pick the active one in the Chat tab.</p>
             <div class="help-body hidden" id="personas-help" role="dialog" aria-label="About personas">
               <p>
@@ -1372,11 +1372,6 @@
           <section class="settings-section hidden" id="settings-learned">
           <template data-surface="settings-learned">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
-            <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
-              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>May run</button>
-              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Worked out</button>
-              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All at once</button>
-            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-learned">
               <div class="dock-identity"><h3>What it learned</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -1389,6 +1384,11 @@
                   title="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
               </div>
             </div>
+            <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
+              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>May run</button>
+              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Worked out</button>
+              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All at once</button>
+            </nav>
             <p class="muted">Everything Atlas worked out on its own, yours to correct, delete or switch off.</p>
             <label class="check-row" title="Each night, after Atlas has read your notes, it re-reads what it learned against them. Off: only the button runs it.">
               <input type="checkbox" id="pref-learned-audit">
@@ -3465,11 +3465,6 @@
           <section class="settings-section hidden" id="settings-websearch">
           <template data-surface="settings-websearch">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
-            <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
-              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Web search</button>
-              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
-              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>SearXNG</button>
-            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-websearch">
               <div class="dock-identity"><h3>Web search</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -3478,6 +3473,11 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
+            <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
+              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Web search</button>
+              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
+              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>SearXNG</button>
+            </nav>
             <p class="muted">The one part of Tessellate that goes online, and it is off by default.</p>
             <div class="help-body hidden" id="websearch-help" role="dialog" aria-label="About web search">
               <p>
@@ -4673,6 +4673,14 @@
           <section class="settings-section hidden" id="settings-account">
           <template data-surface="settings-account">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
+            <div class="dock settings-pane-title" data-dock-name="settings-account">
+              <div class="dock-identity"><h3>Account &amp; security</h3>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="account-help" aria-controls="account-help" aria-expanded="false"
+                  title="About accounts" aria-label="About accounts">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button></div>
+            </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="account-tabs" aria-label="Account sections">
               <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>Notebook</button>
               <button type="button" data-target='[data-fold-key="account-signing-in"]'><i class="ph ph-sign-in pop-tab-glyph ph-lead" aria-hidden="true"></i>Signing in</button>
@@ -4683,14 +4691,6 @@
               <button type="button" data-target='[data-fold-key="account-sessions"]'><i class="ph ph-clock pop-tab-glyph ph-lead" aria-hidden="true"></i>Sessions</button>
               <button type="button" data-target='[data-fold-key="account-recovery-key"]'><i class="ph ph-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Recovery</button>
             </nav>
-            <div class="dock settings-pane-title" data-dock-name="settings-account">
-              <div class="dock-identity"><h3>Account &amp; security</h3>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="account-help" aria-controls="account-help" aria-expanded="false"
-                  title="About accounts" aria-label="About accounts">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button></div>
-            </div>
             <p class="muted">Tessellate is a single-user app: one notebook, one password.</p>
             <div class="help-body hidden" id="account-help" role="dialog" aria-label="About accounts">
               <p>
@@ -5275,11 +5275,6 @@
           <section class="settings-section hidden" id="settings-privacy">
           <template data-surface="settings-privacy">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
-            <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
-              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Model</button>
-              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Access</button>
-              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>Reach out</button>
-            </nav>
             <div class="dock settings-pane-title" data-dock-name="settings-privacy">
               <div class="dock-identity"><h3>Where your data went</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -5288,6 +5283,11 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
+            <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
+              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Model</button>
+              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Access</button>
+              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>Reach out</button>
+            </nav>
             <p class="muted">Every connection this app made, recorded as it happened.</p>
             <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded">
               <p id="privacy-covers">
