@@ -1,3 +1,20 @@
+/* **A tally, not a button** (the owner, 2026-12-13: the blue badges in the
+   Connections panel "look heavy"): the panel's counts ("6 links", "3 out",
+   "1 document") are a quiet outline chip, no fill, the muted ink at weight 500,
+   one height for all of them (`--control-h-hit`) and the chip radius (`--radius-sm`; a label is not a capsule). The
+   accent tint stays for a chip that says something happened. */
+.chip.chip-quiet {
+  min-height: var(--control-h-hit);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* connections-lazy.css: the Connections sheet, moved from 07-whiteboard-misc.css (L-world-class-350) to load
    with the `connections` bundle. */
 

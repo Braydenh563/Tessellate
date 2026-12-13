@@ -2288,8 +2288,18 @@ header#top-bar select,
    it (01-forms-settings.css): the compact row view has its own tuned
    title margin and an id selector would outrank it. */
 #entry-list:not(.is-rows) .entry-title {
-  margin-bottom: 0.15rem;
+  margin-bottom: var(--space-2);
   line-height: 1.3;
+}
+
+/* A card's picture starts at its text's left edge, whatever alignment the note saved. */
+#entry-list .cm-md-figure {
+  display: block;
+  text-align: start;
+}
+
+#entry-list .cm-md-figure > :is(.thumb-wrap, .md-picture) {
+  margin-inline: 0;
 }
 
 /* A quieter "check this" flag: informative, not alarming. */

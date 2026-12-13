@@ -749,3 +749,56 @@
 #settings-modal .settings-fold > .row + label.check-row {
   margin-top: var(--space-3);
 }
+/* Settings-only rules moved out of the boot sheet (the boot budget is at its cap). */
+.settings-row-spaced-6 {
+  margin-top: var(--space-6);
+}
+.account-idle-ttl-select {
+  margin-bottom: var(--space-8);
+  max-width: 14rem;
+}
+.reindex-action {
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+.reindex-action > #reindex-blurb {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.reindex-action > #reindex-start {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.model-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+.web-clip-steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--muted);
+  display: grid;
+  gap: var(--space-1);
+}
+.custom-themes-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+.privacy-range-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.privacy-range-row > h3 {
+  margin: 0;
+}
+.import-dir-path-input {
+  flex: 1;
+}
+.privacy-row-head {
+  gap: var(--space-2);
+}

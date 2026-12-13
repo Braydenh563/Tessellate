@@ -1674,9 +1674,7 @@ input.md-task-inline:disabled,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* One line of preview, ellipsised. `-webkit-line-clamp` rather than a
-   height: the clamp is what puts the ellipsis on the *text*, and a fixed
-   height would cut a descender in half instead. */
+/* One line of preview, ellipsised by the clamp, not a height. */
 .entry-list.is-rows .entry-content {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1686,36 +1684,42 @@ input.md-task-inline:disabled,
   margin: 0;
   color: var(--muted);
 }
-/* A row is a summary, so the things that only make sense on an opened note
-   have nothing to do here: an image, a file card and a "Show more" all
-   assume the full card. Hidden rather than shrunk, a 3px-tall thumbnail is
-   worse than none, and the card view is one click away. */
-.entry-list.is-rows li:not(.row-expanded) .entry-content img,
+/* A row is a summary: images, file cards and Show more belong to the opened note. */
+.entry-list.is-rows li:not(.row-expanded) .entry-content img:not(.entry-row-thumb),
 .entry-list.is-rows li:not(.row-expanded) .att-cards,
 .entry-list.is-rows li:not(.row-expanded) .entry-links,
-.entry-list.is-rows li:not(.row-expanded) .entry-more {
+.entry-list.is-rows li:not(.row-expanded) .entry-md-block,
+.entry-list.is-rows li:not(.row-expanded) .entry-content :is(.thumb-wrap, .cm-md-caption),
+#entry-list.is-rows li:not(.row-expanded) .entry-more {
   display: none;
 }
-/* **One row opened out, inside an otherwise compact list.** Asked for: "the
-   compact cards need to be expandable to show all the note details and
-   features." Everything the row hides to stay one line, the clipped body,
-   images, file cards, link chips, Show more, comes back, by *undoing* the
-   row rules rather than by restating the card ones, so the expanded state
-   cannot drift away from what a card actually looks like. */
+/* The collapsed row's stand-ins: a table or code block's one-line brief and the first picture as a dense square. */
+.entry-row-thumb,
+.entry-md-brief {
+  display: none;
+}
+.entry-list.is-rows li:not(.row-expanded) .entry-row-thumb {
+  display: inline-block;
+  inline-size: var(--control-h-dense);
+  block-size: var(--control-h-dense);
+  margin: calc(var(--space-1) * -1) var(--space-3) calc(var(--space-1) * -1) 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  vertical-align: middle;
+}
+.entry-list.is-rows li:not(.row-expanded) .entry-md-brief {
+  display: inline;
+  margin-inline: var(--space-2);
+}
+/* Newlines fold, so a brief shares line one. */
+.entry-list.is-rows li:not(.row-expanded) .entry-content {
+  white-space: normal;
+}
+/* One row opened out: what the row hides comes back by undoing the row rules. */
 #entry-list.entry-list.is-rows li.row-expanded:not(:has(textarea)) {
   display: block;
   padding: var(--space-3) var(--space-4);
-  /* This rule's own `padding` shorthand above would otherwise win over the
-     collapsed row's `padding-left` reservation for `.row-expand` (more
-     classes in this selector, so higher specificity regardless of source
-     order): which is exactly the "moves on expand" bug restated as
-     overlap instead of displacement. Restated here so the button's gutter
-     survives expansion, matching `--space-4` for the other three sides.
-     `#entry-list` prefix: see the sibling collapsed-state rule's own
-     comment: without it, `03-dashboard-widgets.css`'s ID-selector
-     `#entry-list li { padding: 0.8rem 1rem }` won regardless of how many
-     classes this rule stacked, measured live as the actual cause of the
-     overlap this rule exists to prevent. */
+  /* Restated so the expand button's gutter survives expansion; the `#entry-list` prefix beats 03's id-selector padding. */
   padding-left: calc(var(--target-min) + var(--space-2) + var(--space-4));
 }
 .entry-list.is-rows li.row-expanded .entry-title {
@@ -2607,9 +2611,6 @@ button:not(.ghost) > .spinner {
 .settings-row-spaced {
   margin-top: var(--space-2);
 }
-.settings-row-spaced-6 {
-  margin-top: var(--space-6);
-}
 /* Sync, the paired computer's line: a certificate fingerprint is 95
    characters with no space, so it breaks anywhere rather than widening the
    Settings column at 360 px. */
@@ -2652,13 +2653,6 @@ button:not(.ghost) > .spinner {
 .exports-facts {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-.import-dir-path-input {
-  flex: 1;
-}
-.account-idle-ttl-select {
-  margin-bottom: var(--space-8);
-  max-width: 14rem;
 }
 .chip.link {
   cursor: default;
@@ -3589,11 +3583,6 @@ mark.global-find-hit.global-find-current {
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
 }
 /* The saved-themes block and the reset row are in settings-controls-lazy.css (only the Settings bundle draws them); this row rule stays here, where the cascade placed it. */
-.custom-themes-row {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-3);
-}
 /* An empty grid is not a grid. See renderCustomThemes(): its empty message is
    a paragraph, and as a grid item in a 104px track it wrapped to about one
    word per line. */
@@ -4927,20 +4916,6 @@ html.modal-open body {
    being squeezed by it, measured at 105px wide with its two-word label
    wrapped onto three lines before this, which is exactly the kind of
    out-of-proportion control this app has been told to stop shipping. */
-.reindex-action {
-  align-items: center;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
-}
-.reindex-action > #reindex-blurb {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-.reindex-action > #reindex-start {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
 /* --- the one generating animation ------------------------------------------
    Asked for directly: "the subtle glow pulse that happens around the popup
    agent chat bubble, make that a generating animation and universal across
@@ -5835,16 +5810,6 @@ select {
 #privacy-verdict {
   align-items: center;
 }
-.privacy-range-row {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-.privacy-range-row > h3 {
-  margin: 0;
-}
-.privacy-row-head {
-  gap: var(--space-2);
-}
 .privacy-host {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -6039,12 +6004,6 @@ select {
    contrast-on theme can colour it. Facts are `.library-file-meta`'s one line;
    the card's one primary action sits at its foot with a menu beside it, and
    the group's starting pick is the one filled button. */
-.model-groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  margin-top: var(--space-5);
-}
 .model-group > p {
   margin: var(--space-2) 0 var(--space-4);
   font-size: var(--text-sm);
@@ -6385,13 +6344,6 @@ select {
 
 /* The clipper's three steps (Settings, Import & export): a plain numbered list
    on the muted ink, so the order is the first thing the section says. */
-.web-clip-steps {
-  margin: 0;
-  padding-left: var(--space-5);
-  color: var(--muted);
-  display: grid;
-  gap: var(--space-1);
-}
 /* The clip window (clip.html): one card, centred, on the app's tokens. */
 .clip-page {
   min-height: 100vh;

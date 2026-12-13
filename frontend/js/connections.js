@@ -163,7 +163,7 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
 
 //: The groups for the sheet and the Notes rail (one builder, so they agree);
 //: `beforeOpen` is what leaving means; returns the rows drawn. Each group is
-//: [heading, rows, row builder], as data so none loses its keyboard handling.
+//: [heading, rows, row builder, tally word (a string, or [one, many])], as data so none loses its keyboard handling.
 function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   const groups =
     kind === "entries"
@@ -171,15 +171,15 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:arrow-up-right This note links to", data.outgoing, noteRow, "out"],
           ["ph:arrow-down-left Notes that link here", data.incoming, (l) => withContext(noteRow(l), data.backlinkContext?.get(l.id)), "in"],
           ["ph:link-break Mentioned, not linked", data.mentions, mentionRow, "unlinked"],
-          ["ph:file-text In these documents", data.documents, docRow, "documents"],
-          ["ph:squares-four On these boards and maps", data.boards, boardRow, "boards"],
-          ["ph:image Files it uses", data.files, fileRow, "files"],
-          ["ph:users People and projects it names", data.names, nameRow, "names"],
+          ["ph:file-text In these documents", data.documents, docRow, ["document", "documents"]],
+          ["ph:squares-four On these boards and maps", data.boards, boardRow, ["board", "boards"]],
+          ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
+          ["ph:users People and projects it names", data.names, nameRow, ["name", "names"]],
         ]
       : [
-          ["ph:note Notes attached", data.notes, noteRow, "notes"],
-          ["ph:bookmark-simple References", data.bookmarks, bookmarkRow, "references"],
-          ["ph:image Files it uses", data.files, fileRow, "files"],
+          ["ph:note Notes attached", data.notes, noteRow, ["note", "notes"]],
+          ["ph:bookmark-simple References", data.bookmarks, bookmarkRow, ["reference", "references"]],
+          ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
         ];
 
   function row(label, title, onOpen, sub = "") {
@@ -304,9 +304,10 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     stats.className = "connection-stats";
     for (const [heading, n, short] of counts) {
       const chip = document.createElement("span");
-      chip.className = "chip";
+      chip.className = "chip chip-quiet";
       chip.title = heading.split(" ").slice(1).join(" ");
-      setLabel(chip, `${heading.split(" ")[0]} ${n} ${short}`);
+      //: A word that has a singular is a pair: "1 document", never "1 documents".
+      setLabel(chip, `${heading.split(" ")[0]} ${n} ${Array.isArray(short) ? short[n === 1 ? 0 : 1] : short}`);
       stats.appendChild(chip);
     }
     list.prepend(stats);
