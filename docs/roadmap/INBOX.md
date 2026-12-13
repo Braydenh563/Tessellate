@@ -169,3 +169,5 @@ with its owner named in the entry.
   docks as one bar, timeline redesign, responsive design, em-dashes,
   paragraphs to popovers, security review: all placed (HANDOVER "flagged
   list") and most built.
+- 2026-12-13 (owner, verbatim): "the new notes layout changed from the other note view, I wanted it as an additional view." Recommendation: Cards back as it was (default), the gallery a third view in the same switcher (audit lane Y).
+- 2026-12-13 (owner, verbatim): "also the titles and text at the top of notes get pushed to the side to make room for th ebuttons in the corner of each note". Recommendation: corner actions overlay the card, text takes the full width (audit lane Y).
