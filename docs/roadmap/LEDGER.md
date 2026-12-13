@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 1 | 0 |
+| graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 5 | 0 | 0 | 4 | 5 |
-| all | 0 | 11 | 0 | 0 | 5 | 11 |
+| general | 0 | 0 | 0 | 0 | 4 | 0 |
+| all | 0 | 4 | 0 | 0 | 5 | 4 |
 
 ## graph
 
@@ -41,11 +41,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
-- [ ] **L-general-539** `general` open, M: Atlas flat.styleOf reads getComputedStyle per element in a loop: batch the reads. From lane LG dashboard. Evidence: atlas-flat.js styleOf, 23 forced style recalcs, 27ms trace at 4x
-- [ ] **L-general-543** `general` open, M: Resize: the RO fit job pays a second layout after the window-resize jobs' writes; graph canvas rect reads and gcLayerBand (graph agent). From L-general-535 resize probe 2026-12-13. Evidence: scratchpad/ui-sweeps/resizeburst.js STACKS=1: Notes forced 107 ms of which fitDock clientWidth 61 (second layout after the tab strip's writes), tabContentWidth 72, edgeFadeRead 33; Graph bundle getBoundingClientRect 355 ms, gcLayerBand drawImage
-- [ ] **L-general-544** `general` open, M: Companion follow observer callback reads boxes after same-frame writes: batch its reads before writes. From owner Windows lag log v0.8.0, ResizeObserverCallback 76ms. Evidence: frontend/js/avatars-travel.js:14, nmbFollow.observer 20-110ms, forced layout up to 75ms at 4x
-- [ ] **L-general-545** `general` open, S: Chat arrival: the composer's autoGrow runs three times (focus, refit, suggestions), each a write then a read: one fit at a clean point. From lane LG tabs. Evidence: settings-panes.js:468 focus listener autoGrow and refitComposer autoGrow in navigation-tabs.js:123 and loadChatSuggestions: write height then read scrollHeight, 2 to 8ms each at 4x per Chat arrival
-- [ ] **L-general-546** `general` open, S: Companion's under-point read after every Notes list redraw. From lane LG tabs. Evidence: elementsFromPoint 8.3ms per Notes cards toggle at 4x (CPU profile), avatars-state.js:58 and avatars-place.js:62 after each list redraw
 
 ## Owner calls
 

@@ -486,11 +486,7 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-<<<<<<< HEAD
-    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or topic_events(session, question) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
-=======
-    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice, persona=persona) if chat else None) or read_events(session, question, model=True)
->>>>>>> origin/claude/lane-pg
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or topic_events(session, question) or (hello_events(session, question, now=now, voice=voice, persona=persona) if chat else None) or read_events(session, question, model=True)
 
 
 def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:

@@ -12,13 +12,8 @@ from datetime import timezone
 
 from sqlalchemy.orm import Session
 
-<<<<<<< HEAD
 from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk
-=======
-from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal
 from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk
->>>>>>> origin/claude/lane-pg
 from tessellate.ai import (
     intent,
     librarian,
