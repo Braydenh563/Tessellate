@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import clock_words, composer_records, realise
+from tessellate.ai import clock_words, composer_records, note_recency, realise
 from tessellate.ai.composer_records import Fetch, Query, Source, Where
 
 #: A list answer names at most this many rows; the sentence says how many there were.
@@ -402,14 +402,52 @@ def published(res: Result) -> dict:
     }
 
 
-def answer(question: str, today: date, sources: list[Source], fetch: Fetch) -> Result | None:
-    """The question's answer when it is a query over a known source and asks what only a query answers."""
+def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, asked: bool = False) -> Result | None:
+    """The question's answer when it is a query over a known source and asks what only a query answers. `asked`:
+    the model called for a records query (`query_records`), so a counted recency list is the reader's too."""
     q = composer_records.parse(question, today, sources)
     if q is None:
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or (src.say and (q.structured or q.count or q.subject))) or (src.leaves and src.leaves(q)):
+    if not (q.exacting or (src.say and (q.structured or q.count or q.subject))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, asked=asked):
         return None
     res = run(q, by_name, fetch, today)
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
+
+
+#: Words that may stand before a source's noun and are the query's own ("my 2 latest notes", "every note").
+_BEFORE_NOUN = frozenset("""my the all every each your any which what how many latest newest oldest earliest first last recent most
+least few some these those of 's""".split()) | frozenset(composer_records._NUMBER_WORDS)
+#: "which notes have a table": the kind of note, not the answer's shape.
+_KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid)s?\b", re.I)
+
+
+def _left_to_others(question: str, q: Query, src: Source, *, asked: bool = False) -> bool:
+    """A notes ask the reader would answer short of what it says, left to the composer's own readers, which
+    read all of it (hub regressions 2026-12-13): a word before "notes" it cannot place ("my 2 latest baking
+    notes", "sum up my biology notes"), a subject or a tag, category or word filter with nothing a query adds
+    ("notes tagged baking", "how many notes are tagged work", "notes mentioning Lisbon"), a bare "notes" and
+    nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
+    kind of note."""
+    if src.name != "notes":
+        return False
+    if _unplaced(question, src) or _KIND_TABLE.search(question):
+        return True
+    laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
+    recent = None if asked else note_recency.recency(question)
+    if recent is not None and recent.said_count and not laid_out:
+        return True  # "my 3 oldest notes", "my 2 newest notes about baking": the recency reader's counted list
+    return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)
+
+
+def _nothing_added(q: Query) -> bool:
+    """An ask with nothing a query adds: a subject, a tag, category or word filter, or a bare "notes"."""
+    plain_filter = bool(q.where) and all(w.op in ("=", "like", "starts", "ends") and w.column in ("", "tags", "category") for w in q.where)
+    return plain_filter or bool(q.subject) or not (q.where or q.order or q.pick or q.count or q.period or q.only or q.source)
+
+
+def _unplaced(question: str, src: Source) -> bool:
+    """A word before the source's noun the reader cannot place: "baking" in "my 2 latest baking notes"."""
+    words = re.findall(r"[a-z0-9']+", question.lower())
+    return any(not (words[i - 1].isdigit() or words[i - 1] in _BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)
