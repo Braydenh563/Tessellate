@@ -1535,14 +1535,17 @@ header#top-bar.tabs-wrapped #tab-bar {
 .edge-fade {
   --tab-fade: 1.5rem;
 }
+#tab-bar.fade-end,
 .edge-fade.fade-end {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
   mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
 }
+#tab-bar.fade-start,
 .edge-fade.fade-start {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
   mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
 }
+#tab-bar.fade-start.fade-end,
 .edge-fade.fade-start.fade-end {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
       #000 calc(100% - var(--tab-fade)), transparent 100%);
@@ -1606,20 +1609,6 @@ button.scroll-row-arrow[hidden] {
   button.scroll-row-arrow.icon-only {
     display: none;
   }
-}
-#tab-bar.fade-end {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
-}
-#tab-bar.fade-start {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
-  mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
-}
-#tab-bar.fade-start.fade-end {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
-      #000 calc(100% - var(--tab-fade)), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
-      #000 calc(100% - var(--tab-fade)), transparent 100%);
 }
 .header-controls {
   display: flex;
@@ -3206,6 +3195,10 @@ summary.icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Not ovalled by the row (the comment below): both axes self-centred, no flex growth. */
+  align-self: center;
+  justify-self: center;
+  flex: 0 0 auto;
 }
 /* **A button holding one icon is square, whether or not anyone remembered
    the class.** Reported directly, as part of why controls "feel like just
@@ -3239,14 +3232,6 @@ summary.icon-button {
    a text label too. Every icon+label button in the app squared itself to
    the width of its own words, `chat-compress` came out 91x91, measured.
    CSS cannot see text, so the class stays the source of truth. */
-button.icon-only,
-button.icon-button,
-summary.icon-only,
-summary.icon-button {
-  align-self: center;
-  justify-self: center;
-  flex: 0 0 auto;
-}
 /* **A glyph that is the whole control is centred by layout, not by baseline.**
    Reported: "the icons the arrow buttons and in some ellipse kebab buttons are
    not centred". Measured on the status bar's own back/forward/undo/redo: the
@@ -3270,6 +3255,15 @@ summary.icon-button {
 .icon-button .ph {
   vertical-align: 0;
   margin-inline-end: 0;
+}
+/* **A lone glyph's box is wider than the glyph** (the owner: "the icons are cut
+   off", the Timeline view switch, Windows). It was exactly 1em, 15.625px. Not
+   reproduced on Linux (tests/test_icon_glyph_room.py), so this gives any clip
+   room. The negative margins keep the footprint at 1em. (0,2,1) beats
+   `.status-item > .ph-lead` (07), which zeroes the end margin. */
+:is(.icon-only, .icon-button) > i.ph {
+  margin-inline: -0.1em;
+  padding-inline: 0.1em;
 }
 .icon-only > span,
 .icon-button > span {
