@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 28 | 0 | 1 | 4 | 28 |
+| all | 0 | 27 | 0 | 1 | 4 | 27 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -54,7 +54,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-458** `ui-modernisation` open, S: A moved native dialog renders under the page after it is reopened non-modal. From audit lane S sweep 2026-12-13. Evidence: panel-movable.js panelModalSync ~918: a dragged space-delete dialog reopens non-modal, position absolute, z-index auto; elementFromPoint at its centre returns dash-find-text
 
 ## timeline
 

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Panels: a dragged dialog stays over the page where it was dropped instead of drawing under it (L-ui-modernisation-458).
 - Spaces: the delete dialog's dropdown opens over the dialog (top layer) instead of growing scrollbars and closing, a list row outside a dialog no longer starts a resize, and an empty space is deleted with one "Delete space" button (INBOX 2026-12-13).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
