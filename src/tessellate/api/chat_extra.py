@@ -82,7 +82,8 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     rows = reminder_repo.every(session, include_done=True, limit=300)
-    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority} for r in rows]
+    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+             "created_at": r.created_at, "done_at": r.done_at} for r in rows]
 
 
 _PATTERNS = re.compile(
@@ -156,7 +157,7 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
         pool = pool if pool is not None else _notes(session)
         return pool
 
-    fetch = composer_extra.composer_records.Fetch(notes=notes, goals=lambda: _goals(session), documents=lambda: _documents(session),
+    fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
                                                   links=lambda: _links(session), meaning=_near(session))
     try:
         res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch)

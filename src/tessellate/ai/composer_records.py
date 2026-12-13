@@ -94,7 +94,7 @@ _AVG = re.compile(r"\b(?:average|mean|on average|typical)\b", re.I)
 _SORT = re.compile(r"\b(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?)\s+(?:them\s+)?(?:by|on)\s+(?P<c>[\w ]{2,30}?)(?:\s+(?P<d>asc\w*|desc\w*|a to z|z to a|low(?:est)? first|high(?:est)? first|small(?:est)? first|big(?:gest)? first))?(?=$|[,.?]|\s+(?:and|as|with|in|from|then)\b)", re.I)
 _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|each|broken down by|split by)\s+(?P<g>month|year|day|week|[\w ]{2,20}?)(?=$|[,.?]|\s+(?:and|as|with|in|from|then|sorted|oldest|newest)\b)", re.I)
 _JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
-_LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|like|starting with|that start with|beginning with|ending with|that end with)\s+"
+_LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
                    r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by)\b)", re.I)
 _CMP = re.compile(rf"\b(?P<op>more than|over|above|greater than|at least|less than|under|below|fewer than|at most|exactly)\s+(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
@@ -178,6 +178,8 @@ class Query:
     agg: str = ""  # "sum", "avg", "min", "max"
     group: str = ""
     join: tuple[str, ...] = ()
+    #: The wording the query was read from, for a source's own `say` (reminders read "next" and "made first").
+    text: str = ""
 
     @property
     def structured(self) -> bool:
@@ -390,7 +392,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),
                     "where": tuple(wheres), "subject": _clean(subject_said), "meaning": bool(_MEANING.search(rest)) or bool(subject_said),
-                    "only": base.only or _only(rest, src)})
+                    "only": base.only or _only(rest, src), "text": text})
 
 
 def _clean(said: str) -> str:
