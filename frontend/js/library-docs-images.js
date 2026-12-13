@@ -368,10 +368,8 @@ onSurface("library", () => {
   });
 });
 
-// Every `/media/upload` has ever produced: note-inline images, document
-// images, and whiteboard image objects alike, since all three funnel
-// through the same upload endpoint and (asked for directly) "images can be
-// managed (delete, rename etc) in the gallery as well." A file whose bytes
+// Every `/media/upload` has ever produced (note, document and whiteboard images share
+// the endpoint): "images can be managed (delete, rename etc) in the gallery as well." A file whose bytes
 // are gone (deleted from here, or off-disk by hand) leaves a broken-image
 // glyph, same guard `libraryCard`'s own thumbnail already uses, but a
 // note or whiteboard still referencing a *deleted* url gets its own

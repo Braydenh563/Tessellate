@@ -1689,26 +1689,11 @@ input.md-task-inline:disabled,
 #entry-list.is-rows li:not(.row-expanded) .entry-more {
   display: none;
 }
-/* The collapsed row's stand-ins: a table or code block's one-line brief and the first picture as a dense square. */
+/* The collapsed row's stand-ins: a table or code block's one-line brief and the first picture as a dense
+   square, hidden until sidebar-folds-lazy.css (loaded with the Notes sidebar) shows them in rows. */
 .entry-row-thumb,
 .entry-md-brief {
   display: none;
-}
-.entry-list.is-rows li:not(.row-expanded) .entry-row-thumb {
-  display: inline-block;
-  inline-size: var(--control-h-dense);
-  block-size: var(--control-h-dense);
-  margin: calc(var(--space-1) * -1) var(--space-3) calc(var(--space-1) * -1) 0;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-  vertical-align: middle;
-  background: var(--surface-2);
-  line-height: var(--control-h-dense);
-  text-align: center;
-}
-.entry-list.is-rows li:not(.row-expanded) .entry-md-brief {
-  display: inline;
-  margin-inline: var(--space-2);
 }
 /* Newlines fold, so a brief shares line one. */
 .entry-list.is-rows li:not(.row-expanded) .entry-content {

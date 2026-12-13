@@ -64,3 +64,21 @@
     background: linear-gradient(to bottom, var(--modal-bg-opaque), transparent);
   }
 }
+
+/* The collapsed row's brief and thumb (hidden in 01-forms-settings.css): here, off the boot budget. */
+.entry-list.is-rows li:not(.row-expanded) .entry-row-thumb {
+  display: inline-block;
+  inline-size: var(--control-h-dense);
+  block-size: var(--control-h-dense);
+  margin: calc(var(--space-1) * -1) var(--space-3) calc(var(--space-1) * -1) 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  vertical-align: middle;
+  background: var(--surface-2);
+  line-height: var(--control-h-dense);
+  text-align: center;
+}
+.entry-list.is-rows li:not(.row-expanded) .entry-md-brief {
+  display: inline;
+  margin-inline: var(--space-2);
+}

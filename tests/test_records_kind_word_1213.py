@@ -1,4 +1,4 @@
-"""Source text in part: the Matching records opener is a browser script, so its lightbox path is read here; the kind pick is asserted by request. The owner, 2026-12-13, Ask with the model off: "notes with a file" answered
+"""Source text: in part, the Matching records opener is a browser script, so its lightbox path is read here; the kind pick is asserted by request. The owner, 2026-12-13, Ask with the model off: "notes with a file" answered
 "One note has a file" and Matching records listed no file, since the question's
 one word, "file", is not in "cab432_lecture_agents.pdf". A word that names a
 kind picks the kind; with no other word the newest of it are listed, not read."""
@@ -42,8 +42,9 @@ def test_a_kind_listed_alone_is_not_read_by_the_answer(session):
 def test_open_file_opens_in_the_app_viewer_not_a_window():
     """The owner, 2026-12-13: Open file on an answer's file opened /files/4 in a new window, which said
     "The app is locked". It opens in the lightbox, which reads PDFs and documents."""
-    from tests._app_js import app_js_text
+    from pathlib import Path
 
-    js = app_js_text()
+    #: reply-items.js loads with the replyKit bundle, outside app_js_text.
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/reply-items.js").read_text(encoding="utf-8")
     body = js[js.index("function itemsOpen(item)") :][:900]
     assert "openLightbox(" in body and "window.open" not in body, body

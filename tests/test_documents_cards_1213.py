@@ -46,17 +46,18 @@ def test_the_switch_sits_beside_the_sort_in_the_documents_dock() -> None:
 
 def test_one_list_of_switches_and_one_stored_choice() -> None:
     types, cards = frontend_text("library-doc-types.js"), frontend_text("library-cards.js")
-    assert 'const LIBRARY_VIEW_BUTTONS = "#library-view button, #library-boards-view button, #library-docs-view button"' in types
+    #: One selector, not a shared const: the global-scope ratchet (5834 names) has no room for one.
     # The pressed state and the click handler both read it, so a fourth switch cannot be missed by one.
-    assert "document.querySelectorAll(LIBRARY_VIEW_BUTTONS)" in types
-    assert "document.querySelectorAll(LIBRARY_VIEW_BUTTONS)" in cards
+    assert 'document.querySelectorAll("button[data-library-view]")' in types
+    assert 'document.querySelectorAll("button[data-library-view]")' in cards
+    assert index_html_text().count("data-library-view=") == 6
     assert 'prefs.get("libraryView"' not in frontend_text("boards-gallery.js")
-    assert "libraryRowsMode()" in frontend_text("boards-gallery.js")
+    assert 'libraryView(true) === "list"' in frontend_text("boards-gallery.js")
 
 
 def test_the_documents_list_follows_the_choice_with_one_class() -> None:
     types = frontend_text("library-doc-types.js")
-    assert 'getElementById("library-docs-list")?.classList.toggle("library-docs-cards", !libraryRowsMode())' in types
+    assert 'getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView(true) === "grid")' in types
     # Drawn before the rows arrive, so the list never flashes the other mode.
     docs = frontend_text("library-docs-images.js")
     assert re.search(r'showSkeletons\(list, 4, "li"\);\s+renderLibraryView\(\);', docs)

@@ -24,6 +24,8 @@ from tessellate.core import extras  # noqa: E402
 OUT = ROOT / "requirements" / "extras"
 #: The oldest Python the app supports (CI still runs 3.11); `--universal` covers every platform and later Python.
 PYTHON = "3.11"
+#: After a rerun, drop the documents lock's `soupsieve==2.x ; python_full_version < '3.11.5'` entry: every
+#: 2.x has open advisories and the fixed ones need 3.11.5 (tests/test_soupsieve_patched_1213.py).
 
 
 def main() -> None:

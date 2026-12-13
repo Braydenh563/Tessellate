@@ -11,7 +11,8 @@ from pathlib import Path
 from tests._app_js import app_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+#: The rows rules sit in the Notes lazy sheet, off the boot CSS budget.
+CSS = (ROOT / "frontend" / "css" / "sidebar-folds-lazy.css").read_text(encoding="utf-8")
 
 
 def _entry_card() -> str:

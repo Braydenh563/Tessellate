@@ -219,7 +219,7 @@ function drawLibraryBoardsGallery(listed) {
   //: a board card is already a `.library-card`, so this is the whole change:
   //: the same class the All sub-tab toggles, driven by the same preference.
   //: Rows by default on a phone, where a card is about 318 px tall and two fit a screen (L-whiteboard-102); a saved choice wins.
-  grid.classList.toggle("library-list", libraryRowsMode());
+  grid.classList.toggle("library-list", libraryView(true) === "list");
   grid.replaceChildren();
   if (!shown.length) {
     //: First-run copy only with no boards at all (L-whiteboard-99).
