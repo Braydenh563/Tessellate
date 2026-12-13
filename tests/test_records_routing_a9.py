@@ -92,3 +92,12 @@ def test_a_stats_table_never_rides_under_an_early_answer(session):
     stats = {"kind": "words", "facts": [{"id": n, "label": f"Note {n}", "count": n} for n in range(1, 6)]}
     assert chat_layout.layout_for(session, {"stats": stats}, "Five notes.") is not None
     assert chat_layout.layout_for(session, {"stats": stats, "early_events": [{"type": "answer"}]}, "Three notes.") is None
+
+
+@pytest.mark.parametrize("question", ["show every decision I made", "list each board I have"])
+def test_every_row_of_the_kind_is_a_list_not_a_grouping(question):
+    assert composer_records.parse(question, NOW.date(), composer_sources.SOURCES).group == ""
+
+
+def test_a_grouping_by_a_column_still_groups():
+    assert composer_records.parse("my boards by kind", NOW.date(), composer_sources.SOURCES).group == "kind"

@@ -329,6 +329,9 @@ def _group(text: str, src: Source) -> str:
         said = found.group("g").lower().strip()
         if said in ("month", "year", "day", "week"):
             return said
+        #: "every decision I made" names the rows themselves, never a grouping by one of their columns.
+        if said.split()[0] in src.noun:
+            continue
         col = _named(said, src.words())
         if col and src.columns[col].type in ("word", "list", "text"):
             return col

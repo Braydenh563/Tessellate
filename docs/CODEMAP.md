@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14365, test files 4206, tests 29361, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14365, test files 4206, tests 29363, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9768)
 
@@ -21052,28 +21052,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Query` | src/tessellate/ai/composer_records.py:172 |
 | `Source` | src/tessellate/ai/composer_records.py:141 |
 | `Where` | src/tessellate/ai/composer_records.py:120 |
-| `_agg` | src/tessellate/ai/composer_records.py:377 |
-| `_clean` | src/tessellate/ai/composer_records.py:446 |
-| `_compares` | src/tessellate/ai/composer_records.py:365 |
+| `_agg` | src/tessellate/ai/composer_records.py:380 |
+| `_clean` | src/tessellate/ai/composer_records.py:449 |
+| `_compares` | src/tessellate/ai/composer_records.py:368 |
 | `_extreme` | src/tessellate/ai/composer_records.py:316 |
 | `_group` | src/tessellate/ai/composer_records.py:327 |
-| `_joins` | src/tessellate/ai/composer_records.py:338 |
+| `_joins` | src/tessellate/ai/composer_records.py:341 |
 | `_limit` | src/tessellate/ai/composer_records.py:291 |
 | `_named` | src/tessellate/ai/composer_records.py:236 |
 | `_offset` | src/tessellate/ai/composer_records.py:300 |
-| `_one_by_measure` | src/tessellate/ai/composer_records.py:389 |
-| `_only` | src/tessellate/ai/composer_records.py:381 |
+| `_one_by_measure` | src/tessellate/ai/composer_records.py:392 |
+| `_only` | src/tessellate/ai/composer_records.py:384 |
 | `_order` | src/tessellate/ai/composer_records.py:226 |
-| `_ordered` | src/tessellate/ai/composer_records.py:397 |
+| `_ordered` | src/tessellate/ai/composer_records.py:400 |
 | `_period` | src/tessellate/ai/composer_records.py:217 |
 | `_pick` | src/tessellate/ai/composer_records.py:230 |
 | `_sort` | src/tessellate/ai/composer_records.py:305 |
-| `_sorting` | src/tessellate/ai/composer_records.py:405 |
-| `_subject` | src/tessellate/ai/composer_records.py:415 |
-| `_wheres` | src/tessellate/ai/composer_records.py:346 |
+| `_sorting` | src/tessellate/ai/composer_records.py:408 |
+| `_subject` | src/tessellate/ai/composer_records.py:418 |
+| `_wheres` | src/tessellate/ai/composer_records.py:349 |
 | `columns` | src/tessellate/ai/composer_records.py:245 |
 | `number` | src/tessellate/ai/composer_records.py:212 |
-| `parse` | src/tessellate/ai/composer_records.py:422 |
+| `parse` | src/tessellate/ai/composer_records.py:425 |
 | `read` | src/tessellate/ai/composer_records.py:267 |
 | `subject` | src/tessellate/ai/composer_records.py:257 |
 | `table_of` | src/tessellate/ai/composer_records.py:283 |
@@ -36363,7 +36363,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29361)
+## Tests (29363)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39524,7 +39524,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_recordings_library.py | 25 |
 | tests/test_recordings_retry_1030.py | 4 |
 | tests/test_records_a3.py | 16 |
-| tests/test_records_routing_a9.py | 9 |
+| tests/test_records_routing_a9.py | 11 |
 | tests/test_records_tool_evals.py | 1 |
 | tests/test_records_tool_l634.py | 7 |
 | tests/test_recovery_key_close_l133.py | 3 |
