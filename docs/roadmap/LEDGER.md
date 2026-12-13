@@ -8,19 +8,20 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 0 | 1 |
+| graph | 0 | 2 | 0 | 0 | 0 | 2 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 6 | 0 | 0 | 2 | 6 |
-| all | 0 | 10 | 0 | 0 | 3 | 10 |
+| general | 0 | 7 | 0 | 0 | 2 | 7 |
+| all | 0 | 13 | 0 | 0 | 3 | 13 |
 
 ## graph
 - [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
+- [ ] **L-graph-88** `graph` open, M: Graph canvas keeps drawing after Graph is left. From lane LG tabs. Evidence: graph-canvas bundle gcRequestDraw rAF 83ms (plus 10 and 11ms) on the Chat press after leaving Graph, 4x; onclick 44 to 62ms on later presses with the graph bundle loaded
 
 ## chat
 - [ ] **L-chat-652** `chat` open, M: The every-kind 'what do I have on X' list answers before the notes' own readers, so the card and note sentences go unsaid (lane P). From audit lane X 2026-12-13. Evidence: src/tessellate/ai/composer_kinds.py:503 about(); tests/test_composer_classes_1026b.py M 'what do I have on the exam cards', P 'what do I have on round robin' red since 4bf2b821
@@ -34,6 +35,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-465** `ui-modernisation` open, L: Tab arrival style cost is cascade breadth: cut the universal-bucket rules matched against every element. From lane LG tabs. Evidence: tab arrival UpdateLayoutTree 66 to 96ms at 4x for 380 to 1,057 elements (90 to 210us per element); selector stats: 213 to 256 universal-bucket rules are 50 to 55% of matching time, top single rule :where(.nm-atlas :not(:empty), ...) about 9%
 
 ## timeline
 
@@ -47,6 +49,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-539** `general` open, M: Atlas flat.styleOf reads getComputedStyle per element in a loop: batch the reads. From lane LG dashboard. Evidence: atlas-flat.js styleOf, 23 forced style recalcs, 27ms trace at 4x
 - [ ] **L-general-542** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads
 - [ ] **L-general-543** `general` open, S: Chat arrival: the composer's autoGrow runs three times (focus, refit, suggestions), each a write then a read: one fit at a clean point. From lane LG tabs. Evidence: settings-panes.js:468 focus listener autoGrow and refitComposer autoGrow in navigation-tabs.js:123 and loadChatSuggestions: write height then read scrollHeight, 2 to 8ms each at 4x per Chat arrival
+- [ ] **L-general-544** `general` open, S: Companion's under-point read after every Notes list redraw. From lane LG tabs. Evidence: elementsFromPoint 8.3ms per Notes cards toggle at 4x (CPU profile), avatars-state.js:58 and avatars-place.js:62 after each list redraw
 
 ## Owner calls
 
