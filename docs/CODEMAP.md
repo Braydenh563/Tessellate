@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13971, test files 4110, tests 28883, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13972, test files 4110, tests 28883, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9684)
 
@@ -1298,66 +1298,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDashDensity` | frontend/js/dashboard.js:1342 |
+| `applyDashDensity` | frontend/js/dashboard.js:1340 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:336 |
-| `closeFeatures` | frontend/js/dashboard.js:1663 |
-| `dashContinueNote` | frontend/js/dashboard.js:1491 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1558 |
-| `dashDensity` | frontend/js/dashboard.js:1210 |
-| `dashDensityChosen` | frontend/js/dashboard.js:1216 |
+| `closeFeatures` | frontend/js/dashboard.js:1661 |
+| `dashContinueNote` | frontend/js/dashboard.js:1489 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1556 |
+| `dashDensity` | frontend/js/dashboard.js:1208 |
+| `dashDensityChosen` | frontend/js/dashboard.js:1214 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
 | `dashEntries` | frontend/js/dashboard.js:498 |
-| `dashGlanceFacts` | frontend/js/dashboard.js:642 |
-| `dashGridShape` | frontend/js/dashboard.js:1889 |
+| `dashGlanceFacts` | frontend/js/dashboard.js:640 |
+| `dashGridShape` | frontend/js/dashboard.js:1887 |
 | `dashLayout` | frontend/js/dashboard.js:192 |
 | `dashLineDraw` | frontend/js/dashboard.js:512 |
-| `dashMarkMenu` | frontend/js/dashboard.js:1310 |
-| `dashMeetingWhen` | frontend/js/dashboard.js:742 |
-| `dashMoreItems` | frontend/js/dashboard.js:1517 |
+| `dashMarkMenu` | frontend/js/dashboard.js:1308 |
+| `dashMeetingWhen` | frontend/js/dashboard.js:740 |
+| `dashMoreItems` | frontend/js/dashboard.js:1515 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:316 |
-| `dashboardMarkSeed` | frontend/js/dashboard.js:1246 |
+| `dashboardMarkSeed` | frontend/js/dashboard.js:1244 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:284 |
-| `featureRow` | frontend/js/dashboard.js:1675 |
-| `featuresPaint` | frontend/js/dashboard.js:1693 |
+| `featureRow` | frontend/js/dashboard.js:1673 |
+| `featuresPaint` | frontend/js/dashboard.js:1691 |
 | `fetchDashGraph` | frontend/js/dashboard.js:476 |
 | `fetchDashStats` | frontend/js/dashboard.js:450 |
 | `greetingBlock` | frontend/js/dashboard.js:275 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:323 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1799 |
-| `noteSkillRun` | frontend/js/dashboard.js:1074 |
-| `openAskFromDashboard` | frontend/js/dashboard.js:978 |
-| `openFeatures` | frontend/js/dashboard.js:1648 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1797 |
+| `noteSkillRun` | frontend/js/dashboard.js:1072 |
+| `openAskFromDashboard` | frontend/js/dashboard.js:976 |
+| `openFeatures` | frontend/js/dashboard.js:1646 |
 | `paintDashClock` | frontend/js/dashboard.js:416 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1272 |
-| `paintDashFace` | frontend/js/dashboard.js:1259 |
-| `quickLinkButton` | frontend/js/dashboard.js:1410 |
-| `quickTintColours` | frontend/js/dashboard.js:1404 |
-| `quickTintKey` | frontend/js/dashboard.js:1393 |
-| `quickTints` | frontend/js/dashboard.js:1460 |
-| `recentSkillLinks` | frontend/js/dashboard.js:1145 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1270 |
+| `paintDashFace` | frontend/js/dashboard.js:1257 |
+| `quickLinkButton` | frontend/js/dashboard.js:1408 |
+| `quickTintColours` | frontend/js/dashboard.js:1402 |
+| `quickTintKey` | frontend/js/dashboard.js:1391 |
+| `quickTints` | frontend/js/dashboard.js:1458 |
+| `recentSkillLinks` | frontend/js/dashboard.js:1143 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:359 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1862 |
-| `renderDashGlance` | frontend/js/dashboard.js:759 |
-| `renderDashMore` | frontend/js/dashboard.js:1618 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1860 |
+| `renderDashGlance` | frontend/js/dashboard.js:757 |
+| `renderDashMore` | frontend/js/dashboard.js:1616 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:514 |
-| `renderDashboardGreeting` | frontend/js/dashboard.js:595 |
-| `renderFeatures` | frontend/js/dashboard.js:1727 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1781 |
-| `renderNameNudge` | frontend/js/dashboard.js:824 |
+| `renderDashboardGreeting` | frontend/js/dashboard.js:593 |
+| `renderFeatures` | frontend/js/dashboard.js:1725 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1779 |
+| `renderNameNudge` | frontend/js/dashboard.js:822 |
 | `saveDashLayout` | frontend/js/dashboard.js:228 |
-| `saveQuickAccess` | frontend/js/dashboard.js:1448 |
-| `saveQuickTints` | frontend/js/dashboard.js:1465 |
-| `sizeDashWidgetSpan` | frontend/js/dashboard.js:880 |
-| `sizeDashWidgets` | frontend/js/dashboard.js:884 |
-| `skillRunTimes` | frontend/js/dashboard.js:1065 |
+| `saveQuickAccess` | frontend/js/dashboard.js:1446 |
+| `saveQuickTints` | frontend/js/dashboard.js:1463 |
+| `sizeDashWidgetSpan` | frontend/js/dashboard.js:878 |
+| `sizeDashWidgets` | frontend/js/dashboard.js:882 |
+| `skillRunTimes` | frontend/js/dashboard.js:1063 |
 | `startDashClock` | frontend/js/dashboard.js:389 |
 | `stopDashClock` | frontend/js/dashboard.js:384 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:249 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:257 |
-| `watchDashWidgets` | frontend/js/dashboard.js:940 |
-| `wireDashDensity` | frontend/js/dashboard.js:1378 |
+| `watchDashWidgets` | frontend/js/dashboard.js:938 |
+| `wireDashDensity` | frontend/js/dashboard.js:1376 |
 | `withDisplayName` | frontend/js/dashboard.js:299 |
-| `withoutLeadingEmoji` | frontend/js/dashboard.js:1131 |
+| `withoutLeadingEmoji` | frontend/js/dashboard.js:1129 |
 
 ### frontend/js/dashboard-widgets.js (13)
 
@@ -17202,7 +17202,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13971)
+## Backend modules (13972)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26863,35 +26863,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `acts_on_listed_task` | src/tessellate/api/chat_said.py:1011 |
 | `reply_panel` | src/tessellate/api/chat_said.py:476 |
 
-### src/tessellate/api/chat_service.py (25)
+### src/tessellate/api/chat_service.py (26)
 
 | Name | File:line |
 |---|---|
-| `_address` | src/tessellate/api/chat_service.py:508 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:655 |
-| `_asked` | src/tessellate/api/chat_service.py:492 |
-| `_brief` | src/tessellate/api/chat_service.py:618 |
+| `_address` | src/tessellate/api/chat_service.py:515 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:662 |
+| `_asked` | src/tessellate/api/chat_service.py:499 |
+| `_brief` | src/tessellate/api/chat_service.py:625 |
 | `_chat_images` | src/tessellate/api/chat_service.py:206 |
 | `_check_model_prose` | src/tessellate/api/chat_service.py:372 |
 | `_choose_events` | src/tessellate/api/chat_service.py:339 |
 | `_composed_chat` | src/tessellate/api/chat_service.py:221 |
 | `_ground_final` | src/tessellate/api/chat_service.py:401 |
 | `_held_turn` | src/tessellate/api/chat_service.py:120 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:635 |
-| `_lines_for` | src/tessellate/api/chat_service.py:649 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:642 |
+| `_lines_for` | src/tessellate/api/chat_service.py:656 |
 | `_offered_open` | src/tessellate/api/chat_service.py:294 |
+| `_only_chat` | src/tessellate/api/chat_service.py:431 |
 | `_plan_turn` | src/tessellate/api/chat_service.py:310 |
 | `_prepare` | src/tessellate/api/chat_service.py:58 |
 | `_prime_model_notes` | src/tessellate/api/chat_service.py:328 |
-| `_settle_turn` | src/tessellate/api/chat_service.py:441 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:661 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:628 |
-| `_stream_lines` | src/tessellate/api/chat_service.py:464 |
+| `_settle_turn` | src/tessellate/api/chat_service.py:448 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:668 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:635 |
+| `_stream_lines` | src/tessellate/api/chat_service.py:471 |
 | `_stream_prepare` | src/tessellate/api/chat_service.py:253 |
-| `_stream_request` | src/tessellate/api/chat_service.py:531 |
-| `_unsaid_greeting` | src/tessellate/api/chat_service.py:431 |
+| `_stream_request` | src/tessellate/api/chat_service.py:538 |
+| `_unsaid_greeting` | src/tessellate/api/chat_service.py:438 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:106 |
-| `stream_lines` | src/tessellate/api/chat_service.py:592 |
+| `stream_lines` | src/tessellate/api/chat_service.py:599 |
 
 ### src/tessellate/api/chat_service_assist.py (15)
 

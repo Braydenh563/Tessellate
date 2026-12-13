@@ -150,7 +150,7 @@ def test_the_line_under_the_greeting(titled, count, back):
 def test_the_page_drops_a_stop_before_the_dot():
     js = with_pieces("dashboard.js")
     assert 'text.replace(/(?<!\\.)\\.$/, "")' in js
-    assert "bit.textContent = i ? ` · ${said}` : said;" in js
+    assert 'bit.textContent = (i ? " · " : "") + (i < bits.length - 1 ? text.replace(' in js
 
 
 # --- small talk in the persona's voice (the owner 2026-12-13: a Tired Wizard answered "hii" with "Hii.") ---
@@ -188,7 +188,7 @@ def test_every_persona_answers_small_talk_in_its_own_voice(names):
             assert not ECHO.search(said), (names, typed, said)
             assert not BAD.search(said), (names, said)
             assert not address.addressed(address.unaddressed(said)), (names, said)
-            assert "—" not in said and "!" not in said, said
+            assert "\u2014" not in said and "!" not in said, said
             # In voice: one of the persona's own parts is in it.
             own = {p for n in names for k in ("i", "a", "hello", "c", "b") for p in persona_build._parts(pv.ROLES.get(n) or pv.MOODS[n], k)}
             assert any(p in said for p in own), (names, said)

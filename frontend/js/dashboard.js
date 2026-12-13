@@ -581,9 +581,7 @@ async function renderDashSubmessage() {
       const bit = document.createElement("span");
       bit.className = "dash-sub-bit";
       bit.dataset.bit = kind;
-      //: A sentence's full stop never runs into the dot (". · Pattern", the owner 2026-12-13).
-      const said = i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text;
-      bit.textContent = i ? ` · ${said}` : said;
+      bit.textContent = (i ? " · " : "") + (i < bits.length - 1 ? text.replace(/(?<!\.)\.$/, "") : text); //: no ". · Pattern" (owner 2026-12-13)
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
