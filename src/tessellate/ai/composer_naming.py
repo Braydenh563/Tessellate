@@ -56,8 +56,12 @@ def noted(label: str, clause: str) -> str:
     80kg, bench 60kg ..." under "Gym maxes" as "you noted gym maxes: squat 80kg,
     ..."; under "Jonas", "has climbs at ..." as "Jonas climbs at ..."."""
     rest = re.sub(r"^has\s+", "", clause.strip())
-    #: Only a clause with a figure is "you noted ...: 80kg"; a plain one ("back in September ...") keeps its own telling.
-    return person_led(label, rest) or (f"you noted {_head(label)}: {rest}" if re.search(r"\d", rest) else "")
+    #: Only a clause with a figure is "you noted ...: 80kg"; a plain one ("back in September ...", "on 2 September ...")
+    #: keeps its own telling: a day's date is not a figure.
+    return person_led(label, rest) or (f"you noted {_head(label)}: {rest}" if re.search(r"\d", _DAY_LEAD.sub("", rest)) else "")
+
+
+_DAY_LEAD = lazy_compile(r"^(?:on|in the week of)\s+(?:[a-z]+day\s+)?\d{1,2}\s+[a-z]+(?:\s+\d{4})?\b", re.I)
 
 
 _LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
