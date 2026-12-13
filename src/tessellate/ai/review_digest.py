@@ -186,4 +186,7 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     asked = kind(question_noise.repair(question_noise.tidy(question or "")))
     if asked is None:
         return None
-    return notebook_stats.StatAnswer(kind="activity", text=(week if asked == "week" else day)(session, now), facts=[])
+    #: The notes the review read, by id, so a model can read them too (L-chat-495).
+    start = week_window(now.date())[0] if asked == "week" else now.date()
+    read = [{"id": n["id"]} for n in _notes(session, start, now.tzinfo or timezone.utc)]
+    return notebook_stats.StatAnswer(kind="activity", text=(week if asked == "week" else day)(session, now), facts=read)

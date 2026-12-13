@@ -1488,6 +1488,14 @@ def _topics_laid(found: dict) -> tuple[list[dict], dict, dict]:
     return named, topic_finder.topic_of(named), edits
 
 
+def topics_now(session: Session) -> list[dict]:
+    """The topics as the legend shows them, largest first: the cached found
+    topics with the renames, merges and removals laid over. Chat's topic reads
+    and acts (`chat_extra.topic_events`, `ai/topic_acts`) read this one source."""
+    found = _cached("topics", _graph_fingerprint(session), lambda: _build_topics(session))
+    return _topics_laid(found)[0]
+
+
 #: The preference holding renamed topics: `[{"ids": [...], "name": "..."}]`.
 TOPIC_NAMES_KEY = "graph_topic_names"
 

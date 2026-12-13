@@ -245,9 +245,10 @@ async function graphTopicFor(entryId) {
 
 //: A note's topic on the map: the Graph tab under the Topic colour rule, the
 //: topic's notes lit, its card open, and the camera on its notes (a note
-//: card's topic chip, `noteTopicChip`, and the panel's).
-async function showTopicInGraph(entryId) {
-  await switchTab("graph");
+//: card's topic chip, `noteTopicChip`, and the panel's). `onGraph`: the tab is
+//: already up (navigation.js restoring `#/graph/topic/<id>`, Chat's topic links).
+async function showTopicInGraph(entryId, onGraph = false) {
+  if (!onGraph) await switchTab("graph");
   const topic = await graphTopicFor(entryId);
   if (!topic) {
     toast("That note's topic is not on the graph right now: a filter or the view may be hiding it.", "info");

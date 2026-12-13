@@ -152,7 +152,8 @@ def _near(session: Session):  # noqa: ANN202
 
         try:
             found = search_manager.semantic_search(session, text, deps.get_embeddings(), limit=20)
-        except Exception:  # noqa: BLE001  # no embedder: the words alone match
+        except Exception as exc:  # noqa: BLE001  # no embedder: the words alone match
+            log.debug("meaning search unavailable (%s); the words alone match", exc)
             return None
         return [entry.id for entry, _score in found] if found else None
 
@@ -170,6 +171,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
     if (act := acts.parse(question, now)) is not None and act.get("intent") != "find":
         return None
+    if composer_kinds.random_asked(question):
+        return None  # "a random board" is one board picked (`composer_kinds.picked`, lane P), not the board list
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
@@ -257,6 +260,18 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
     except Exception:  # noqa: BLE001  # the category chips stand in
         log.exception("chat: the starter leads failed")
     return leads
+
+
+def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = True) -> list[dict] | None:
+    """A kind that is not notes listed, picked or found, with a model up: the reader the no-model turn reads
+    in `_early_events` (decision 75, lane P)."""
+    try:
+        found = composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+    except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
+        log.exception("chat: the kinds reader failed")
+        return None
+    #: Said word for word, as the records are (`chat_turn._facts_turn`): the links are the answer.
+    return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
 
 
 def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
@@ -452,7 +467,7 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or topic_events(session, question) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
 
 
 def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
@@ -469,6 +484,28 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
         log.exception("chat: the goals reader failed")
         return None
     return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def topic_events(session: Session, question: str) -> list[dict] | None:
+    """The graph's topics read ("topics?", "notes in the glaze topic", lane Q) as an answer event, or None:
+    the composer's answer with no model, the model's facts with one (decision 75 parity)."""
+    said = " ".join((question or "").split())
+    if not composer_extra.composer_topics.asks(said):
+        return None
+    try:
+        from tessellate.api import routes_graph
+        from tessellate.core.database import Entry
+        from tessellate.entry.manager_text import plain_label
+
+        topics = routes_graph.topics_now(session)
+        ids = {int(i) for t in topics for i in t.get("ids", [])}
+        rows = session.query(Entry).filter(Entry.id.in_(ids)).all() if ids else []
+        titles = {e.id: plain_label(e.content, 80) for e in rows if not e.is_private and not e.is_deleted}
+        reply = composer_extra.composer_topics.answer(said, topics, titles)
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the topics reader failed")
+        return None
+    return [{"type": "answer", "delta": reply}] if reply else None
 
 
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:

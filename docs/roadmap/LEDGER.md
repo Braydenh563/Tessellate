@@ -8,23 +8,24 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 3 | 0 | 0 | 0 | 3 |
+| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 1 | 0 | 0 | 2 | 1 |
+| general | 0 | 0 | 0 | 0 | 2 | 0 |
 | all | 0 | 4 | 0 | 0 | 4 | 4 |
 
 ## graph
+- [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
+- [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
 
 ## chat
-- [ ] **L-chat-494** `chat` open, M: Composer audit 25 (med, missing): The Also panel ("Elsewhere in your notebook:") never says why an item is there, and stored link reasons are never spoken. `related` items carry kind, id and label only on all 59 answers that had the panel; 3 links have reasons. The panel also shows on date lists (Gym plan after "notes from last month"). Fix: Each related item carries a reason (the link's own reason, shared tag, same person, same date) and the panel shows it; no panel when the answer is a date or count list. From deep audit Composer 2026-12-12 row 25. Evidence: 59 panels, 0 reasons **Note (lane A3, 2026-12-12):** not started; the panel is drawn by `frontend/js/reply-kit.js` ("Elsewhere in your notebook:") from the stream's `related` items. Recommendation: carry `reason` on each related item from `links.reason`, else "shares tag X" / "same day", rendered by reply-kit.js beside the label; suppress `related` when shape is a date or count list. One lane, tests first.
-- [ ] **L-chat-495** `chat` open, M: Composer audit 26 (med, ai): Model on, the composer's mistakes are handed over as facts the model must not change. The prompt for "what is on 15 December" holds "<<<data app facts>>> ... - [my uni days this week are Tuesday and Thursday](#/notes/14)" under "Never change, add or drop a number, a date or a name"; "summarise my week" is answered by the composer alone with a model connected (answered_by null). Search-style questions are better with the model: "when are my exams" and "what is my budget" hand the right note first. Fix: Decision 75 needs the composer's facts to be right first (rows 3, 4); for the shapes the composer answers alone, pass the cited notes as well so the model can correct a wrong item. From deep audit Composer 2026-12-12 row 26. Evidence: 19 questions, fake transport; prompt dump **Note (lane A3, 2026-12-12):** not started. Recommendation: in the model-on prompt for shapes the composer answers alone, append the cited notes' text (bounded by the prompt budget) under the app facts with the rule "an app fact a note contradicts is dropped"; route "summarise my week" to the model when one is connected. Needs a real-model check (`pytest -m evals`).
-- [ ] **L-chat-498** `chat` open, M: Composer audit 29 (med, bug): Money. "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." (a budget, no $; the $84 note is missed). "how much is my rent" -> "Rent $1,520." with unrelated budget lines; the "$420 a week from January" note is missed. "how much more is that" repeats "Rent $1,520." ("$40 more than now" is in the notes). Flights $1,240 are missing from "$2,235 spent" and "The laptop $1,899" has a stray article. "how much money do I have left after rent" lists lines and no sum. Fix: Spent, budgeted and planned are three kinds and the answer says which; the amount nearest the asked noun wins; sums are shown when asked. From deep audit Composer 2026-12-12 row 29. Evidence: 9 of 14 money questions (the known money_1030 test is not counted) **Note (lane A3, 2026-12-12):** reproduced on a 5-note corpus via /chat/stream: "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." because `composer_label.answer` runs before `composer_money.answer` in `composer_digest._exact_lookup` (money is never called for it); "how much is my rent" -> budget lines (money.answer returns False on views [Monthly budget, New flat]); "how much did the trip cost" lists, where "spent on the trip" sums $2,235. Left: (1) in `_exact_lookup` call `composer_money.answer` first when `_total_asked(q)` is set (composer_digest is 2 lines over its 1770 cap on hub-next, so the hub frees lines first); (2) a budget line (note titled or tagged budget, no spend verb) is `budgeted`, said as such, never the answer to "spend"; (3) "how much did X cost" routes as "spend on X". Recommendation: take (1) to (3) as one money lane after the digest cap is met.
+- [ ] **L-chat-650** `chat` open, S: Four composer reds left from L-general-530: classes_1357 (2), r3_1107 (2). From audit lane F1 2026-12-13. Evidence: tests/test_composer_classes_1357.py::test_the_class_holds[F-what's on my revision board?] and [F-whats on the revision board]; tests/test_composer_r3_1107.py::test_r3_13_a_fourth_item_is_named_not_counted and test_r3_25 [when is Mum birthday-Mum likes gardening]; red on hub-next 55e4e2a9e, composer answer wording, lane X's
+- [ ] **L-chat-651** `chat` open, S: The images reader lists a PDF upload as an image. From audit lane F1 2026-12-13 Ask sweep. Evidence: Ask 'what images do I have' on a data dir with one PNG and one PDF (both /media/upload direct) links the PDF as #/library/image/2, whose peek says Image, 'Open image'; the Library lists only the PNG
 
 ## whiteboard
 
@@ -41,7 +42,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
-- [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
 
 ## Owner calls
 

@@ -30,7 +30,7 @@ from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
-from tessellate.ai.doing_words import _VERB, _VERBS
+from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
 #: The person is asking about their own doings.
@@ -214,7 +214,9 @@ def _note_name(content: str) -> str:
 
 
 def _link(kind: str, ident: int, title: str) -> str:
-    path = {"note": "notes", "document": "docs", "board": "library/board", "map": "library/board"}.get(kind)
+    #: Every kind a chat answer names has an address the peek and the router read (lane P, router.js `ROUTE_OBJECTS`).
+    path = {"note": "notes", "document": "docs", "diagram": "docs", "board": "library/board", "map": "library/board",
+            "image": "library/image", "file": "library/file", "recording": "library/recording"}.get(kind)
     #: A title-less note's quoted words are not bold, as in the day lists (R9-15).
     mark = "" if title.startswith("“") else "**"
     return f"[{mark}{title}{mark}](#/{path}/{ident})" if path else f"**{title}**"

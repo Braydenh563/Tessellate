@@ -76,5 +76,15 @@
     };
   }
 
-  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer };
+  //: **What a row drags as** (the owner 2026-12-13, "why can I drag files in the find anything but nothing else"): the
+  //: `kind:id` a drop target knows (`OBJ_KINDS`, obj-ref.js), so every kind the app can take a drop of carries the one
+  //: handle the Library's cards do. A code file, a study set and a meeting are a document and a note; a snippet, a chat,
+  //: an action, a saved search and the rest have no drop, so they carry nothing.
+  const DRAG_AS = { note: "note", document: "document", diagram: "diagram", board: "board", map: "map", image: "image", file: "file", code: "document", study: "document", meeting: "note" };
+  function dragKey(hit) {
+    const kind = hit.source === "snippets" ? null : DRAG_AS[hit.kind];
+    return kind && hit.id != null ? `${kind}:${hit.id}` : null;
+  }
+
+  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey };
 })();

@@ -35,7 +35,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
-from tessellate.ai import doing_words
+from tessellate.ai import toolwords
 from tessellate.ai.composer_act_verbs import _lead_act_verb
 from tessellate.core.lazyre import lazy_compile
 
@@ -507,7 +507,7 @@ def asked_parts(question: str) -> list[str]:
     from tessellate.ai.composer_ask import _SHAPE_RULES
 
     text = " ".join((question or "").split())
-    if not text or _SHAPE_RULES[0][1].search(text) or doing_words.asks(text):
+    if not text or _SHAPE_RULES[0][1].search(text) or toolwords.asks(text):
         return [text]
     pieces = _pieces(text)
     #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.

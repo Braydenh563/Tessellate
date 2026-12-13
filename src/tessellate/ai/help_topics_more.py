@@ -185,11 +185,11 @@ MORE_TOPICS: list[dict] = [
             "Find anything (Ctrl+P, or the magnifying glass in the status bar) searches everything you keep, and actions, in one box as you type: "
             "notes, boards, mind maps, diagrams, documents, code, files, pictures by their caption or text, recordings by what was said, links, reminders, goals and chats. "
             "It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates. "
+            "Drag a result by its handle onto the chat, a board or the tray. "
             "The Notes sidebar has its own \"Search everything\" field, and Enter there opens this box with your words. Enter opens "
             "the top result (a chat opens at the turn that holds your words), the arrows move, Esc closes, and the star keeps the "
             "search as a row under Saved searches in the Notes sidebar. Sort has Best "
-            "match, Group by category, Newest first and Oldest first. Inside a note you are writing, Ctrl+F finds in that note, "
-            "Ctrl+H adds a replace field, F3 steps to the next match and Esc closes the panel. Its '?' lists "
+            "match, Group by category, Newest first and Oldest first. Its '?' lists "
             "the operators. The kind chips under the box scroll sideways when they do "
             "not fit. It lists the command "
             "palette's actions too, so \"dark\" finds Toggle light/dark, after the "
@@ -1487,17 +1487,17 @@ def _slash_commands_topic() -> dict:
     listed = " ".join(f"{usage}: {summary}" for _, usage, summary, _ in TABLE)
     return {
         "id": "slash-commands",
-        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands"),
+        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
+                     "link preview", "hover a link", "find my board", "random board"),
         "body": (
             "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
             f"{listed} Typing / opens a menu with a row for each command; one that takes words "
             "fills the box with its name and waits for them. Asking in plain words "
             "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
             "a bar for each, and /recent, /today and /made draw a small timeline of when; a day "
-            "with nothing in it says where your notes run and draws that. A note named "
-            "in any reply (Chat, Ask, the popup agent, the Guide) previews on hover "
-            "or focus, and a reply that gives one to three notes shows each as a "
-            "card under it; press a card to open the note."
+            "with nothing in it says where your notes run and draws that. \"list my diagrams\" or \"a random board\" "
+            "answer with links. A link in a reply previews on hover, focus or a press; one to three notes "
+            "also show as cards under it."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }

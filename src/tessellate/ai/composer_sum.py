@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer, composer_lists, composer_money, recognise
+from tessellate.ai import composer, composer_lists, composer_money, composer_money_kind, recognise
 
 #: The phrasings that carry the names to add; the names are cut word by word
 #: afterwards (one split, so no pattern can divide them two ways: CodeQL).
@@ -221,5 +221,6 @@ def most(out, question: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 def holds_amount(question: str, text: str) -> bool:
     """Whether a note belongs in the pool of a scoped superlative ("the
-    biggest expense in my budget"): it holds an amount, and the ask is one."""
-    return asks_most(question) and any(m[0] == "money" for m in recognise.measures(text))
+    biggest expense in my budget"): it holds an amount, and the ask is one;
+    or a note titled by what a cost or spend ask is about (L-chat-498)."""
+    return (asks_most(question) and any(m[0] == "money" for m in recognise.measures(text))) or composer_money_kind.holds(question, text)

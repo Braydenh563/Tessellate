@@ -26,7 +26,7 @@ from tessellate.ai import composer_frame, composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.entry import manager
-from tessellate.api import chat_extra, chat_recent
+from tessellate.api import chat_extra, chat_recent, chat_related
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
 from tessellate.core import clock, deps, private_turn
@@ -34,7 +34,6 @@ from tessellate.core.config import user_now
 from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import documents as documents_repo
-from tessellate.repo import relations as relations_repo
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import visible_notes
 from tessellate.core.logbuffer import safe_value
@@ -104,11 +103,14 @@ def _related_elsewhere(session: Session, question: str) -> list[dict]:
         return []
     found: list[dict] = []
 
-    def _add(rows, kind: str, label_of, id_of) -> None:
+    def _add(rows, kind: str, label_of, id_of, text_of=None) -> None:
         for row in rows:
             if len(found) >= _RELATED_LIMIT:
                 return
-            found.append({"kind": kind, "id": id_of(row), "label": label_of(row)})
+            said = f"{label_of(row)} {text_of(row) if text_of else ''}".lower()
+            word = next((w for w in words if w in said), words[0])
+            #: Why it is here (L-chat-494): the word of the question it holds.
+            found.append({"kind": kind, "id": id_of(row), "label": label_of(row), "reason": f"Mentions “{word}”"})
 
     # One query per kind, not one per (kind, word).
     #
@@ -143,12 +145,14 @@ def _related_elsewhere(session: Session, question: str) -> list[dict]:
         "document",
         lambda d: d.title or "Untitled",
         lambda d: d.id,
+        lambda d: d.content or "",
     )
     _add(
         chat_pool_repo.chats_matching(session, _any_word(Conversation.title, Conversation.messages), _RELATED_LIMIT),
         "chat",
         lambda c: c.title or "Untitled chat",
         lambda c: c.id,
+        lambda c: c.messages if isinstance(c.messages, str) else "",
     )
     _add(
         reminder_repo.matching(session, _any_word, _RELATED_LIMIT),
@@ -888,30 +892,20 @@ def _name_documents(session: Session, rows: list[dict]) -> None:
 
 
 def _linked_unless_walk(req, result) -> list:
-    """The related row, except under a walk along a traced path: it names only the path's notes."""
-    return [] if req.body.path_steps is not None else _linked_notes(req.session, result)
+    """The related row, except under a walk along a traced path (it names only
+    the path's notes) or a date or count list (L-chat-494)."""
+    if req.body.path_steps is not None or chat_related.no_panel(result):
+        return []
+    return _linked_notes(req.session, result)
 
 
 def _linked_notes(session: Session, result: dict) -> list[dict]:
-    """The notes linked to the ones an answer cited, not cited themselves
-    (INBOX 1466): the related row under a composed answer, which a model's
-    answer has no use for (it reads the notes it is given and says the rest)."""
-
+    """The notes linked to the ones an answer cited, not cited themselves (INBOX
+    1466), each with why it is there (L-chat-494): the related row under a
+    composed answer, which a model's answer has no use for."""
     cited = {nid for kind, nid in _cited_ids(result) if kind == "entry"}
-    if not cited:
-        return []
-    links = relations_repo.touching_any(session, cited)
-    found: list[int] = []
-    for pair in links:
-        for other in pair:
-            if other not in cited and other not in found:
-                found.append(other)
-    items: list[dict] = []
-    for nid in found:
-        content = visible_notes.content_of(session, nid)
-        if content is not None and len(items) < _RELATED_LIMIT:
-            items.append({"kind": "note", "id": nid, "label": _closing_name(content) or "Untitled note"})
-    return items
+    name = lambda nid: _closing_name(visible_notes.content_of(session, nid) or "") or "Untitled note"  # noqa: E731
+    return chat_related.items(session, cited, name, _RELATED_LIMIT) if cited else []
 
 
 _CHECKLIST = re.compile(r"^\s*[-*+] \[[ xX]\]", re.M)

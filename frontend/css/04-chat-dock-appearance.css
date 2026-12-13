@@ -662,6 +662,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 #chat-messages {
+  /* One centred column with the composer (`.chat-dock`, below): 54rem is the assistant's measure and a card is
+     82% of its pane, so 66rem is where that measure starts to bind. A pane wider than that is padded in
+     to it, so the scrollbar stays at the pane's edge while the cards and the user's bubbles keep to the column. */
+  padding-inline: max(0.4rem, calc((100% - 66rem) / 2));
   flex: 1 1 auto;
   /* 6rem, not 12. This is the floor the conversation is guaranteed; the dock
      above it is a strip that cannot be shrunk without cutting a control off,
@@ -896,6 +900,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    The hairline is what makes it read as one block rather than as two rows that
    happen to be adjacent. */
 .chat-dock {
+  /* The thread's column (`#chat-messages`, below) and this card are one width, centred: a pane wider than
+     66rem leaves its margin on both sides, a narrower one fills it as before. */
+  width: 100%;
+  max-width: 66rem;
+  margin-inline: auto;
   padding-top: var(--space-3);
   margin-top: var(--space-3);
   /* Declared here, not on `.chat-composer` below, so the *other* row of the

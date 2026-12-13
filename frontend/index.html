@@ -831,6 +831,7 @@
           in different words still comes back. Each result says which of the
           two found it. A note you open from a result has your words marked.
         </p>
+        <p>Point at a result to see its handle, then drag it onto the chat, a board, a document or the tray.</p>
         <p>To run a command or go to a place, the command palette (Ctrl+K) is quicker.</p>
         <p>
           Narrow it with operators, alone or together:
@@ -6344,20 +6345,7 @@ Link to another note with [[its first few words]]."></textarea>
 
     <div id="library-view-documents" class="library-view-section">
       <section class="card library-controls glass">
-          <!-- The Library dock (UI_MODERNISATION_PLAN.md Phase 8, surface 2).
-               Measured before: a head row with a filled New document and a
-               refresh, then a toolbar of sixteen controls at three heights, 
-               two switches, a segmented sort AND a sort select saying the
-               same thing (the select was `hidden`, and the custom dropdown
-               that dresses every select drew it anyway), a view segment and
-               a page-size select. The four zones every dock shares:
-                 identity: the title
-                 find: search, then one Filter menu (Semantic, Include bin)
-                 arrange: one sort select, one view segment
-                 actions: New document, refresh, more (items per page)
-               The chip row below stays: it is the visible filter. Every id
-               is unchanged, so library.js needs no wiring beyond dropping the
-               segmented sort's own click loop. -->
+          <!-- The Library dock (UI_MODERNISATION_PLAN.md Phase 8, surface 2). Measured before: a head row with a filled New document and a refresh, then a toolbar of sixteen controls at three heights, two switches, a segmented sort AND a sort select saying the same thing (the select was `hidden`, and the custom dropdown that dresses every select drew it anyway), a view segment and a page-size select. The four zones every dock shares: identity: the title find: search, then one Filter menu (Semantic, Include bin) arrange: one sort select, one view segment actions: New document, refresh, more (items per page) The chip row below stays: it is the visible filter. Every id is unchanged, so library.js needs no wiring beyond dropping the segmented sort's own click loop. -->
           <div class="dock" data-dock-name="library" role="toolbar" aria-label="Library controls">
             <div class="dock-identity">
               <h2>Library</h2>
@@ -6634,25 +6622,7 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="skills-split">
         <div class="tab-main">
           <section id="library-skills-section" class="card glass">
-          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: a head
-               row with the title and two buttons, and the skills search box
-               built by `renderSkillsDashboard` and appended a card and a
-               half further down the page, which made Skills the one Library
-               sub-tab whose search was not in its head row.
-
-               The zones every Library head now uses:
-                 identity: the title
-                 find:     search
-                 actions:  New skill, then help
-               There is no arrange zone: a skill library has no sort control
-               and inventing one to fill a slot is the opposite of this
-               phase. The zones a surface has appear in order; the ones it
-               does not have simply are not there.
-
-               `#skills-search` is now in the markup and library.js finds it
-               rather than creating it. It keeps its id and its class, so the
-               `.skills-search` rule and `renderSkillCards(search.value)`
-               still mean what they meant. -->
+          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: a head row with the title and two buttons, and the skills search box built by `renderSkillsDashboard` and appended a card and a half further down the page, which made Skills the one Library sub-tab whose search was not in its head row.  The zones every Library head now uses: identity: the title find:     search actions:  New skill, then help There is no arrange zone: a skill library has no sort control and inventing one to fill a slot is the opposite of this phase. The zones a surface has appear in order; the ones it does not have simply are not there.  `#skills-search` is now in the markup and library.js finds it rather than creating it. It keeps its id and its class, so the `.skills-search` rule and `renderSkillCards(search.value)` still mean what they meant. -->
           <div class="dock" data-dock-name="library-skills" data-dock-more="skills-more-menu" role="toolbar"
             aria-label="Skill library controls">
             <div class="dock-identity">
@@ -6737,22 +6707,7 @@ Link to another note with [[its first few words]]."></textarea>
          `#wb-canvas-view` below. -->
     <div id="wb-boards-landing">
       <section class="card glass">
-        <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: eleven
-             controls in a `.row.space-between` whose only structure was the
-             order they were written in: search, sort, the Cards/Rows switch,
-             two create buttons, refresh and "?" all as siblings of the title.
-             The same four zones every Library head now uses:
-               identity: the title
-               find:     search (the Maps/Boards/All chips below stay: they
-                         are the visible filter, the Everything sub-tab's own
-                         recipe)
-               arrange:  one sort select, one view segment
-               actions:  New (whiteboard or mind map), then refresh and help
-             Ids are unchanged, so whiteboard.js needs no rewiring.
-
-             "Mind map" is a row of the New menu, one step from the dock and
-             named in it: a mind map reachable only by opening the board dialog
-             and changing a control inside it is one nobody finds. -->
+        <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: eleven controls in a `.row.space-between` whose only structure was the order they were written in: search, sort, the Cards/Rows switch, two create buttons, refresh and "?" all as siblings of the title. The same four zones every Library head now uses: identity: the title find:     search (the Maps/Boards/All chips below stay: they are the visible filter, the Everything sub-tab's own recipe) arrange:  one sort select, one view segment actions:  New (whiteboard or mind map), then refresh and help Ids are unchanged, so whiteboard.js needs no rewiring.  "Mind map" is a row of the New menu, one step from the dock and named in it: a mind map reachable only by opening the board dialog and changing a control inside it is one nobody finds. -->
         <div class="dock" data-dock-name="library-boards" role="toolbar"
           aria-label="Boards &amp; maps controls">
           <div class="dock-identity">
@@ -6824,25 +6779,7 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map"
               title="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map">
             <button id="library-boards-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload" data-fold-narrow><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <!-- **The ⋯ this dock never had**, and the two things it holds.
-                 The owner: "the ui at the top of the boards and maps subtab
-                 dock is broken and miss wrapped. remember responsive design!"
-                 Measured: the actions zone was 730px of six labelled buttons,
-                 which sits on one row at 1440 and drops to a row of its own at
-                 1024 and 820. `Map from notes…` and `Import outline…` are the
-                 two secondary ways to start a map (New board and New mind map
-                 are the two primary ones), which is rule 5's case exactly: a
-                 verb used sometimes lives in the menu.
-
-                 It also gives `foldDockArrange` (phone-shell.js) the destination it
-                 looks for, `:scope > .dock-actions > .dock-more >
-                 .dock-menu-list`. Without one this dock was the only Phase 8
-                 dock that could not fold its arrange zone below 1100, so the
-                 sort select and the view switch stayed in the row at every
-                 width while every other dock's folded away.
-
-                 Last in the zone: the grammar's utility order is refresh,
-                 help, more (`tests/test_dock_grammar.py`). -->
+            <!-- **The ⋯ this dock never had**, and the two things it holds. The owner: "the ui at the top of the boards and maps subtab dock is broken and miss wrapped. remember responsive design!" Measured: the actions zone was 730px of six labelled buttons, which sits on one row at 1440 and drops to a row of its own at 1024 and 820. `Map from notes…` and `Import outline…` are the two secondary ways to start a map (New board and New mind map are the two primary ones), which is rule 5's case exactly: a verb used sometimes lives in the menu.  It also gives `foldDockArrange` (phone-shell.js) the destination it looks for, `:scope > .dock-actions > .dock-more > .dock-menu-list`. Without one this dock was the only Phase 8 dock that could not fold its arrange zone below 1100, so the sort select and the view switch stayed in the row at every width while every other dock's folded away.  Last in the zone: the grammar's utility order is refresh, help, more (`tests/test_dock_grammar.py`). -->
             <details class="doc-dock-menu dock-menu dock-more" id="library-boards-more">
               <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
               <div class="doc-dock-menu-list dock-menu-list">
@@ -7215,20 +7152,7 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="wb-board-menu-wrap">
           <button class="ghost small wb-menu-toggle" type="button" data-wb-menu-toggle title="How the board looks and which panels are open" aria-haspopup="true" aria-expanded="false" aria-controls="wb-view-menu"><i class="ph ph-eye wb-menu-icon" aria-hidden="true"></i><span class="wb-menu-label">View</span><i class="ph ph-caret-down wb-menu-caret" aria-hidden="true"></i></button>
           <div id="wb-view-menu" class="wb-board-menu wb-menu-two-col hidden" role="menu" aria-label="View">
-            <!-- **Two columns, groups parted by a hairline** (the map's View menu
-                 measured 785px, 20 rows under four printed heads; a board's
-                 706px; the mapviewmenu sweep's ceiling is 450). What is open
-                 and how you look at it on the left (Panels, Zoom), the ground
-                 and the map on the right (Canvas, Map); one column below 600.
-                 The history: INBOX 793, the owner: "the
-                 view and board dropdown menus ... need a bit of a redesign").
-                 It was two columns of rows with mixed shapes (a switch, a
-                 select, a button, a key) and a Panels group printed twice.
-                 Now Panels (what is open: switches), Canvas (the ground you
-                 draw on: background, grid, snap, sticky corners) and Zoom
-                 (rows with their keys right-aligned), every row one height
-                 and one inset, an icon leading each. A map's own group sits
-                 under Canvas and is hidden on a whiteboard. -->
+            <!-- **Two columns, groups parted by a hairline** (the map's View menu measured 785px, 20 rows under four printed heads; a board's 706px; the mapviewmenu sweep's ceiling is 450). What is open and how you look at it on the left (Panels, Zoom), the ground and the map on the right (Canvas, Map); one column below 600. The history: INBOX 793, the owner: "the view and board dropdown menus ... need a bit of a redesign"). It was two columns of rows with mixed shapes (a switch, a select, a button, a key) and a Panels group printed twice. Now Panels (what is open: switches), Canvas (the ground you draw on: background, grid, snap, sticky corners) and Zoom (rows with their keys right-aligned), every row one height and one inset, an icon leading each. A map's own group sits under Canvas and is hidden on a whiteboard. -->
             <div class="wb-menu-col">
             <div class="wb-menu-section" role="group" aria-label="Panels">
               <div class="wb-menu-row" id="wb-workspaces" title="Save which panels are open and switch between saved layouts"><span><i class="ph ph-layout ph-lead" aria-hidden="true"></i>Workspaces</span></div>
@@ -7422,49 +7346,8 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
       <div class="wb-tool-group" id="wb-tool-group" role="toolbar" aria-label="Whiteboard tools">
-      <!-- **Seven labelled sections, not forty-two loose icons.**
-
-           Asked for directly: "finish the whiteboard panels and tools
-           interface complete redesign and restructure." Measured before
-           touching anything: this panel holds 42 controls, and it had exactly
-           one group and zero labels, 42 icons in a row when docked to the
-           bottom (882px, 63% of the canvas width, two wrapped rows), or 42
-           icons in a column when docked to the side (592px tall, 18 rows).
-           Neither is a design; both are an inventory. The board panel beside
-           it has used `.wb-panel-group` + `.wb-panel-group-label` ("Look",
-           "Board") the whole time, so this is that pattern arriving here
-           rather than an eighth way of grouping controls in this app.
-
-           The sections are inside `#wb-tool-group` on purpose: its click
-           listener is delegated on that element, so every `[data-tool]`
-           button keeps working through the new wrappers with no JS change at
-           all. That is also why the order could be rearranged, eraser and
-           bucket moved up beside the pen, delete/undo/redo down to the end, 
-           without touching a single handler.
-
-           The `.header-divider` spans that used to separate a few of these
-           are gone: a label says what a group *is*, which a rule never
-           could. -->
-      <!-- **Select and Hand are peers, and Select is home.**
-           Asked for directly, twice: "an easier and more intuitive way to
-           switch between selecting objects and panning", then "be inspired
-           from other whiteboard applications... fix the ease of transition
-           between the select and pan tools."
-
-           They were a Pan button plus a *dropdown* holding Select and Lasso.
-           Even granting that a plain click on that dropdown's face picks the
-           tool it shows, the two halves of the single most-used switch on a
-           whiteboard did not look like one choice: one was a button, the
-           other was a menu, and which tool the menu was currently offering
-           depended on what you last picked out of it.
-
-           Every whiteboard people already know (Figma, FigJam, Miro,
-           Excalidraw, tldraw) puts select and hand side by side as equal,
-           always-visible, single-click buttons, and opens in select. So does
-           this now: three peers, one click each, and the shortcuts they
-           already had. Panning never needed the button anyway: held space and
-           the middle mouse button pan from *any* tool (`wbZoomFilter`), which
-           is the same convention and is what makes select-by-default safe. -->
+      <!-- **Seven labelled sections, not forty-two loose icons.**  Asked for directly: "finish the whiteboard panels and tools interface complete redesign and restructure." Measured before touching anything: this panel holds 42 controls, and it had exactly one group and zero labels, 42 icons in a row when docked to the bottom (882px, 63% of the canvas width, two wrapped rows), or 42 icons in a column when docked to the side (592px tall, 18 rows). Neither is a design; both are an inventory. The board panel beside it has used `.wb-panel-group` + `.wb-panel-group-label` ("Look", "Board") the whole time, so this is that pattern arriving here rather than an eighth way of grouping controls in this app.  The sections are inside `#wb-tool-group` on purpose: its click listener is delegated on that element, so every `[data-tool]` button keeps working through the new wrappers with no JS change at all. That is also why the order could be rearranged, eraser and bucket moved up beside the pen, delete/undo/redo down to the end, without touching a single handler.  The `.header-divider` spans that used to separate a few of these are gone: a label says what a group *is*, which a rule never could. -->
+      <!-- **Select and Hand are peers, and Select is home.** Asked for directly, twice: "an easier and more intuitive way to switch between selecting objects and panning", then "be inspired from other whiteboard applications... fix the ease of transition between the select and pan tools."  They were a Pan button plus a *dropdown* holding Select and Lasso. Even granting that a plain click on that dropdown's face picks the tool it shows, the two halves of the single most-used switch on a whiteboard did not look like one choice: one was a button, the other was a menu, and which tool the menu was currently offering depended on what you last picked out of it.  Every whiteboard people already know (Figma, FigJam, Miro, Excalidraw, tldraw) puts select and hand side by side as equal, always-visible, single-click buttons, and opens in select. So does this now: three peers, one click each, and the shortcuts they already had. Panning never needed the button anyway: held space and the middle mouse button pan from *any* tool (`wbZoomFilter`), which is the same convention and is what makes select-by-default safe. -->
       <div class="wb-tool-section" role="group" aria-label="Select and move">
         <span class="wb-tool-section-label" title="Pick things up, or pan the board">Move</span>
         <div class="wb-tool-section-row">
@@ -7767,24 +7650,7 @@ Link to another note with [[its first few words]]."></textarea>
         </button>
         </div>
       </div>
-      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1).
-           Reported as §2 item 2: "the colour of the ink you are about to draw
-           is not visible anywhere on the strip." It was only ever in the
-           properties drawer, which is shut by default and is a different
-           surface from the tool you are holding, so the rail could show a pen
-           as active and say nothing at all about what that pen would draw.
-
-           A real `<input type="color">`, not a button that forwards a click
-           to one: the native picker is the only colour picker this app has,
-           and Chromium shows no picker for a control that is not rendered, so
-           a swatch that clicked an input inside a shut panel would open
-           nothing. It is the drawing colour outright since Phase 2 removed
-           the properties drawer that used to hold a second copy of it, and it
-           carries no key of its own: it is the pen's colour, not a tool.
-
-           `data-wb-surface="board"` for the same reason the pen and the
-           shapes carry it: a map's colours are the branch colour and the node
-           fill, both of which the map's own strip and rings already own. -->
+      <!-- **The ink swatch, the last group** (WHITEBOARD_PLAN.md decision 1). Reported as §2 item 2: "the colour of the ink you are about to draw is not visible anywhere on the strip." It was only ever in the properties drawer, which is shut by default and is a different surface from the tool you are holding, so the rail could show a pen as active and say nothing at all about what that pen would draw.  A real `<input type="color">`, not a button that forwards a click to one: the native picker is the only colour picker this app has, and Chromium shows no picker for a control that is not rendered, so a swatch that clicked an input inside a shut panel would open nothing. It is the drawing colour outright since Phase 2 removed the properties drawer that used to hold a second copy of it, and it carries no key of its own: it is the pen's colour, not a tool.  `data-wb-surface="board"` for the same reason the pen and the shapes carry it: a map's colours are the branch colour and the node fill, both of which the map's own strip and rings already own. -->
       <div class="wb-tool-section" data-wb-surface="board" role="group" aria-label="Ink">
         <span class="wb-tool-section-label" title="The colour the pen, the shapes and the lines draw with">Ink</span>
         <div class="wb-tool-section-row">
@@ -8389,29 +8255,7 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-map-reset" class="ghost small icon-only" title="Back to the branch: drop this topic's own colour, size, weight, alignment, shape, icon, link and the look of the line into it" aria-label="Reset this topic to its branch"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
 
-    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3 and §12.5, Coggle's
-         own idiom): the controls appear on the thing you selected, not only in
-         a bar at the top. Right-click a topic, or hold it on a touch screen.
-
-         **Six slots, each of which says what it is** (INBOX 200: "how the item
-         radials are used is confusing and doesnt feel clean"). It was eight
-         icon-only circles, which is a memory test: the icons were the only
-         clue and the tooltip arrived a second late, over the slot it was
-         describing. Each slot is a pill with its own word now, and the ring
-         holds only the six things you do to *this topic from here* (§12.5's
-         one-place-per-action rule). Tidy this branch, copy it, add a reference
-         child, cut it free and reset it moved to the node's own menu, behind
-         More; how a topic and its line *look* is the strip's, and how the map
-         is laid out is the dock's.
-
-         A fixed slot width, because the ring is placed with `left`/`top` from
-         its radius (07-whiteboard-misc.css says why `translate` is refused
-         here) and half the slot's own width has to come off that offset for
-         the pill's centre to land on the ring.
-
-         Alt held turns the two add slots into the two remove slots, which is
-         Coggle's gesture; the slots re-label themselves, word and icon, while
-         it is held, so it is not a secret. -->
+    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3 and §12.5, Coggle's own idiom): the controls appear on the thing you selected, not only in a bar at the top. Right-click a topic, or hold it on a touch screen.  **Six slots, each of which says what it is** (INBOX 200: "how the item radials are used is confusing and doesnt feel clean"). It was eight icon-only circles, which is a memory test: the icons were the only clue and the tooltip arrived a second late, over the slot it was describing. Each slot is a pill with its own word now, and the ring holds only the six things you do to *this topic from here* (§12.5's one-place-per-action rule). Tidy this branch, copy it, add a reference child, cut it free and reset it moved to the node's own menu, behind More; how a topic and its line *look* is the strip's, and how the map is laid out is the dock's.  A fixed slot width, because the ring is placed with `left`/`top` from its radius (07-whiteboard-misc.css says why `translate` is refused here) and half the slot's own width has to come off that offset for the pill's centre to land on the ring.  Alt held turns the two add slots into the two remove slots, which is Coggle's gesture; the slots re-label themselves, word and icon, while it is held, so it is not a secret. -->
     <div id="wb-map-radial" class="wb-map-radial hidden" role="toolbar" aria-label="What you can do with this topic">
       <button type="button" id="wb-radial-child" class="ghost small wb-map-radial-slot" title="Add a branch off this topic (Tab). Hold Alt to remove the branch instead" aria-label="Add child: a branch off this topic (Tab)"><span class="wb-map-radial-face"><i class="ph ph-arrow-elbow-down-right" aria-hidden="true"></i><span class="wb-map-radial-name">Add child</span></span></button>
       <button type="button" id="wb-radial-sibling" class="ghost small wb-map-radial-slot" title="Add a topic beside this one (Enter). Hold Alt to remove this topic and keep its branch" aria-label="Add beside: a topic beside this one (Enter)"><span class="wb-map-radial-face"><i class="ph ph-arrow-down" aria-hidden="true"></i><span class="wb-map-radial-name">Add beside</span></span></button>
@@ -9127,20 +8971,7 @@ Link to another note with [[its first few words]]."></textarea>
               placeholder="Search filenames, captions and text found in files"
               aria-label="Search the images">
           </div>
-          <!-- **Files is a reading list now, so it filters by whether a thing
-               has been read.** Asked for directly: "because the ocr worspace
-               exists, redesign the files library subtab and its capabilities."
-               The workspace is where a document gets read; the only question
-               this list could not answer was which ones already had been, so
-               every scan looked identical to every other and the way to find out
-               was to open each one.
-
-               Files only: an image is not "unread" in any sense a person
-               means, so `setLibraryMediaKind` hides this on the Images tab
-               rather than offering a filter that would divide pictures by
-               whether OCR happened to have run on them. A filter narrows what
-               is shown, so it sits in `find` beside search rather than in
-               `arrange` with sort. -->
+          <!-- **Files is a reading list now, so it filters by whether a thing has been read.** Asked for directly: "because the ocr worspace exists, redesign the files library subtab and its capabilities." The workspace is where a document gets read; the only question this list could not answer was which ones already had been, so every scan looked identical to every other and the way to find out was to open each one.  Files only: an image is not "unread" in any sense a person means, so `setLibraryMediaKind` hides this on the Images tab rather than offering a filter that would divide pictures by whether OCR happened to have run on them. A filter narrows what is shown, so it sits in `find` beside search rather than in `arrange` with sort. -->
           <select id="library-media-read" class="hidden"
             aria-label="Filter by whether it has been read"
             title="Filter by whether it has been read">
