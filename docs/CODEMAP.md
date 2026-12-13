@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4108, tests 28867, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13988, test files 4109, tests 28886, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9684)
 
@@ -17202,7 +17202,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13957)
+## Backend modules (13988)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19825,6 +19825,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `two_windows` | src/tessellate/ai/composer_intent.py:128 |
 | `window_verb_stems` | src/tessellate/ai/composer_intent.py:251 |
 | `without_event_window` | src/tessellate/ai/composer_intent.py:275 |
+
+### src/tessellate/ai/composer_items.py (31)
+
+| Name | File:line |
+|---|---|
+| `_all_items` | src/tessellate/ai/composer_items.py:204 |
+| `_attached` | src/tessellate/ai/composer_items.py:152 |
+| `_caption` | src/tessellate/ai/composer_items.py:65 |
+| `_cells` | src/tessellate/ai/composer_items.py:52 |
+| `_checklist` | src/tessellate/ai/composer_items.py:102 |
+| `_cite` | src/tessellate/ai/composer_items.py:213 |
+| `_clean` | src/tessellate/ai/composer_items.py:269 |
+| `_figure` | src/tessellate/ai/composer_items.py:95 |
+| `_in_note` | src/tessellate/ai/composer_items.py:350 |
+| `_links` | src/tessellate/ai/composer_items.py:110 |
+| `_listing` | src/tessellate/ai/composer_items.py:304 |
+| `_mentions` | src/tessellate/ai/composer_items.py:294 |
+| `_named` | src/tessellate/ai/composer_items.py:332 |
+| `_notes` | src/tessellate/ai/composer_items.py:179 |
+| `_numbered` | src/tessellate/ai/composer_items.py:144 |
+| `_plain` | src/tessellate/ai/composer_items.py:59 |
+| `_plural` | src/tessellate/ai/composer_items.py:299 |
+| `_quoted` | src/tessellate/ai/composer_items.py:379 |
+| `_say` | src/tessellate/ai/composer_items.py:328 |
+| `_strip_properties` | src/tessellate/ai/composer_items.py:77 |
+| `_table` | src/tessellate/ai/composer_items.py:86 |
+| `_words` | src/tessellate/ai/composer_items.py:289 |
+| `answer` | src/tessellate/ai/composer_items.py:273 |
+| `asked_kinds` | src/tessellate/ai/composer_items.py:391 |
+| `card` | src/tessellate/ai/composer_items.py:189 |
+| `cited` | src/tessellate/ai/composer_items.py:396 |
+| `extract` | src/tessellate/ai/composer_items.py:116 |
+| `kind_said` | src/tessellate/ai/composer_items.py:265 |
+| `note_items` | src/tessellate/ai/composer_items.py:162 |
+| `panel` | src/tessellate/ai/composer_items.py:199 |
+| `quote_table` | src/tessellate/ai/composer_items.py:217 |
 
 ### src/tessellate/ai/composer_jokebook.py (2)
 
@@ -35723,7 +35759,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28867)
+## Tests (28886)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38299,6 +38335,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_flow_0432.py | 28 |
 | tests/test_note_form_property_block.py | 3 |
 | tests/test_note_headings_s74.py | 3 |
+| tests/test_note_items_ex.py | 19 |
 | tests/test_note_kinds_d5.py | 9 |
 | tests/test_note_language_1490.py | 12 |
 | tests/test_note_limit_client_331.py | 2 |
