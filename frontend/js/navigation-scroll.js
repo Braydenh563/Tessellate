@@ -282,8 +282,10 @@ function initScrollTopButton() {
     const target = scrollTopTargetEl();
     target?.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
     // Send focus somewhere sensible rather than leaving it on a button that
-    // is about to hide itself.
-    document.querySelector(".tab-page:not(.hidden)")?.focus();
+    // is about to hide itself. `preventScroll`: a plain focus() on the page that
+    // is the scroller (dashboard, timeline, reminders) cancels the smooth scroll
+    // just started, so the press did nothing (measured: 580 before and after).
+    document.querySelector(".tab-page:not(.hidden)")?.focus({ preventScroll: true });
   });
   document.body.appendChild(button);
 
