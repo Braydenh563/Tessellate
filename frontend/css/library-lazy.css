@@ -19635,8 +19635,8 @@ input[type="color"].wb-mixed {
    (`wbPresentRing`, O or the bar's button turns it off). One element over the
    board, placed on the item's box, so every kind gets the same corner. */
 .wb-present-ring {
+  /* No z-index: appended last in the canvas, so it paints over both layers. */
   position: absolute;
-  z-index: 5;
   border-radius: var(--radius-md);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent);
   pointer-events: none;
