@@ -145,10 +145,13 @@ def _near(session: Session):  # noqa: ANN202
     return near
 
 
-def record_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+def record_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
     mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
     The event carries the rows as `result` for the layouts (`composer_query.published`)."""
+    #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
+    if (money := money_events(session, question, now=now, bare=bare)) is not None:
+        return money
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None
 
@@ -233,7 +236,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
     return leads
 
 
-def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural") -> list[dict] | None:
+def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
+                  bare: str = "") -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
     #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
@@ -243,7 +247,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
-    if (decided := record_events(session, typed, now=now)) is not None:
+    if (decided := record_events(session, typed, now=now, bare=bare)) is not None:
         return decided
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
@@ -260,10 +264,10 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
 
 
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
-           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural") -> list[dict] | None:
+           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
-    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):
@@ -441,6 +445,17 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
         log.exception("chat: the goals reader failed")
         return None
     return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
+    """The money in the notes queried as rows ("groceries by month", "biggest expense in November", L-chat-628),
+    as an answer event, or None: the composer's answer with no model, the model's facts with one (decision 75)."""
+    try:  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+        reply = composer_extra.composer_money_rows.answer(" ".join((question or "").split()), _notes(session), now, number=bare == "count")
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the money reader failed")
+        return None
+    return [{"type": "answer", "delta": reply}] if reply else None
 
 
 def read_events(session: Session, question: str, *, model: bool = False) -> list[dict] | None:

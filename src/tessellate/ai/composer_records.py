@@ -23,11 +23,13 @@ Interface for a record source (money, runs and reminders lanes plug in here):
         text=("title", "body"),                  # columns "about X", "containing X" match (and meaning)
         flags={"open": re.compile(r"\\bopen\\b")},   # only-filters: a row passes when row[flag] is true
         rows=lambda fetch, today: [...],         # list[dict]: one dict per record, keyed by column
-        say=None)                                # optional: (query, fetch, today) -> str | None, the kind's own words
+        say=None,                                # optional: (query, fetch, today) -> str | None, the kind's own words
+        leaves=None)                             # optional: (query) -> bool, the queries the kind's own readers answer
 
 A row is a dict keyed by column: `date` values are `datetime.date`, `number` int or float, `list` a
 list of str, `text` and `word` str. Two keys are reserved: `_note` (the note id the record came from,
-for joins and meaning) and `_link` (the markdown link to it, `[**name**](#/notes/id)`).
+for joins and meaning) and `_link` (the markdown link to it, `[**name**](#/notes/id)`). A row's `_unit`
+("$", "£") is said before its number cells, which then need no header after them (money, L-chat-628).
 
 `Fetch` carries the session's data as lazy callables (`notes`, `reminders`, `goals`, `documents`,
 `links`, `boards`, `stats`, `runs`, `meaning`); a source reads only what it needs. `meaning(text)` returns
@@ -98,7 +100,7 @@ _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|each|broken down by|s
 _JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
 _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
                    r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by)\b)", re.I)
-_CMP = re.compile(rf"\b(?P<op>more than|over|above|greater than|at least|less than|under|below|fewer than|at most|exactly)\s+(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
+_CMP = re.compile(rf"\b(?P<op>more than|over|above|greater than|at least|less than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
 _FILED = re.compile(r"\b(?:in|filed (?:under|in)|from) (?:the )?(?:category|folder) (?P<c>[\w &-]{2,30}?)(?=$|[,.?]|\s+(?:as|sorted|oldest|newest|with|and|by)\b)"
                     r"|\b(?:in|filed under) (?P<c2>[\w&-]+) (?:category|folder)\b", re.I)
@@ -151,6 +153,9 @@ class Source:
     text: tuple[str, ...] = ()
     flags: dict[str, re.Pattern[str]] = field(default_factory=dict)
     say: Callable[..., str | None] | None = None
+    #: Optional: (query) -> True for the queries the kind's own readers answer, not the engine ("total spending" is
+    #: `composer_money`'s sum over the notes' sentences, L-chat-628).
+    leaves: Callable[[Query], bool] | None = None
 
     def words(self) -> dict[str, tuple[str, ...]]:
         return {k: (k, *c.words) for k, c in self.columns.items()}
@@ -377,6 +382,13 @@ def _sorting(rest: str, src: Source, limit: int | None, end: str) -> tuple[str, 
     return sort, direction
 
 
+def _subject(said: str, wheres: list[Where], rest: str) -> str:
+    """The subject, unless a like filter or a compare said it ("amounts over $200" is about nothing, L-chat-628)."""
+    if wheres and (any(w.op in ("like", "starts", "ends") for w in wheres) or any(said in m.group(0) for m in _CMP.finditer(rest))):
+        return ""
+    return said
+
+
 def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     """The question as one query over the source it names, or None when it names none."""
     text = " ".join((question or "").split())
@@ -391,7 +403,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     pick = "" if (limit or sort) else base.pick
     agg = _agg(rest)
     wheres = _wheres(rest, src)
-    subject_said = "" if wheres and any(w.op in ("like", "starts", "ends") for w in wheres) else base.subject
+    subject_said = _subject(base.subject, wheres, rest)
     listed = base.listed or bool(re.search(rf"\b{src.noun[1]}\b", rest, re.I))
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),

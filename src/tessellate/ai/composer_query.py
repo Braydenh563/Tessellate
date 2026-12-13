@@ -202,7 +202,7 @@ def _cell(row: dict, key: str, src: Source, today: date) -> str:
         d = _day(value)
         return realise.say_day(d, today, weekday=False) if d else ""
     if kind == "number" and isinstance(value, int | float):
-        return _number(value)
+        return str(row.get("_unit") or "") + _number(value)
     if isinstance(value, list):
         return ", ".join(str(v) for v in value)
     return str(value or "")
@@ -220,7 +220,8 @@ def _scope(q: Query, src: Source) -> str:
             parts.append({"like": "containing", "starts": "starting with", "ends": "ending with"}[w.op] + f" “{w.value}”")
         elif w.op in ("<", ">", "<=", ">=", "="):
             word = {"<": "under", ">": "over", "<=": "at most", ">=": "at least", "=": "exactly"}[w.op]
-            parts.append(f"with {word} {_number(float(w.value))} {header}".rstrip())  # type: ignore[arg-type]
+            said = _number(float(w.value))  # type: ignore[arg-type]
+            parts.append(f"{word} {said}" if header in src.noun else f"with {word} {said} {header}".rstrip())
     parts += ["from meetings" if q.source else "", q.period]
     return "".join(f" {p}" for p in parts if p)
 
@@ -239,20 +240,27 @@ def _header(key: str, src: Source, sources: dict[str, Source]) -> str:
     return sources[key].noun[1].capitalize() if key in sources else key.capitalize()
 
 
+def _lead_limited(q: Query, src: Source, shown: int, scope: str) -> str:
+    """The lead of "the top three ...", "my last five ...": the sort said, or the order."""
+    one, many = src.noun
+    what = src.columns[q.sort].header.lower() if q.sort and q.sort in src.columns else ""
+    if q.sort and src.columns[q.sort].type == "number":
+        if what in (one, many):  # "the three largest amounts", not "with the most amount"
+            return f"The {realise.count_word(shown)} {'largest' if q.direction == 'desc' else 'smallest'} {many if shown != 1 else one}{scope}:"
+        return f"The {realise.counted(shown, one, many)}{scope} with the {'most' if q.direction == 'desc' else 'fewest'} {what}:"
+    if q.sort:
+        return f"The first {realise.counted(shown, one, many)}{scope} by {what}:"
+    adjective = "oldest" if q.order == "oldest" else "newest"
+    if q.offset:
+        return f"{many.capitalize()} {q.offset + 1} to {q.offset + shown}{scope}, {adjective} first:"
+    return f"Your {realise.count_word(shown)} {adjective} {many if shown != 1 else one}{scope}:"
+
+
 def _lead(q: Query, src: Source, shown: int, total: int) -> str:
     one, many = src.noun
     scope = _scope(q, src)
     if q.limit:
-        what = (f"{src.columns[q.sort].header.lower()}, " if q.sort and q.sort in src.columns else "")
-        if q.sort and src.columns[q.sort].type == "number":
-            most = "most" if q.direction == "desc" else "fewest"
-            return f"The {realise.counted(shown, one, many)}{scope} with the {most} {what.rstrip(', ')}:"
-        if q.sort:
-            return f"The first {realise.counted(shown, one, many)}{scope} by {what.rstrip(', ')}:"
-        adjective = "oldest" if q.order == "oldest" else "newest"
-        if q.offset:
-            return f"{many.capitalize()} {q.offset + 1} to {q.offset + shown}{scope}, {adjective} first:"
-        return f"Your {realise.count_word(shown)} {adjective} {many if shown != 1 else one}{scope}:"
+        return _lead_limited(q, src, shown, scope)
     count = realise.counted(total, one, many)
     tail = _tail(q, src)
     more = f" (the first {shown} shown)" if shown < total else ""
@@ -279,7 +287,7 @@ def _listed(row: dict, key: str, src: Source, today: date) -> str:
     said = _cell(row, key, src, today)
     if isinstance(row.get(key), list) and key in src.columns and src.columns[key].type == "number":
         return f"{src.columns[key].header.lower()}: {said}" if said else ""  # a join that took a count's name
-    if said and key in src.columns and src.columns[key].type == "number":
+    if said and key in src.columns and src.columns[key].type == "number" and not row.get("_unit"):
         header = src.columns[key].header.lower()
         return f"{said} {header[:-1] if said == '1' and header.endswith('s') else header}"
     return said
@@ -342,7 +350,7 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
         return res
     if q.agg and (measure := _measure(q, src)):
         res.value = _aggregate(rows, q.agg, measure)
-        res.sentence = res.text = _aggregated(res.value, q, src, measure, len(rows))
+        res.sentence = res.text = _aggregated(res.value, q, src, measure, rows)
         return res
     if q.count:
         n = realise.counted(len(rows), one, many)
@@ -361,12 +369,17 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
     return res
 
 
-def _aggregated(value: float | None, q: Query, src: Source, measure: str, n: int) -> str:
-    """ "Three notes tagged books, with 11.7 words on average."; the extreme says its record's own value."""
-    counted = realise.counted(n, *src.noun)
+def _aggregated(value: float | None, q: Query, src: Source, measure: str, rows: list[dict]) -> str:
+    """ "Three notes tagged books, with 11.7 words on average."; the extreme says its record's own value.
+    A sum of money says its unit as a sentence: "The total amount of 4 expenses is $250." (L-chat-628)."""
+    header = src.columns[measure].header.lower()
+    if unit := str(rows[0].get("_unit") or "") if rows else "":
+        said = unit + _number(value) if value is not None else "nothing"
+        return f"The {_AGG_WORD[q.agg]} {header} of {realise.counted(len(rows), *src.noun)}{_scope(q, src)} is {said}."
+    counted = realise.counted(len(rows), *src.noun)
     said = _number(round(value, 1)) if value is not None else "no"
     how = {"sum": "in total", "avg": "on average", "min": "at the least", "max": "at the most"}[q.agg]
-    return f"{counted[0].upper()}{counted[1:]}{_scope(q, src)}, with {said} {src.columns[measure].header.lower()} {how}."
+    return f"{counted[0].upper()}{counted[1:]}{_scope(q, src)}, with {said} {header} {how}."
 
 
 def _plain(value: object) -> object:
@@ -392,7 +405,7 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch) -> R
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or (src.say and (q.structured or q.count or q.subject))):
+    if not (q.exacting or (src.say and (q.structured or q.count or q.subject))) or (src.leaves and src.leaves(q)):
         return None
     res = run(q, by_name, fetch, today)
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle

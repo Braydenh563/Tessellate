@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import composer_decisions, composer_frame, composer_reminder_records
+from tessellate.ai import composer_decisions, composer_frame, composer_money_records, composer_reminder_records
 from tessellate.ai.composer_records import Column, Fetch, Source
 
 C = Column
@@ -156,4 +156,4 @@ RUNS = Source(
     default=("date", "distance", "time"), label="date", link="distance", measure="distance", text=("place", "note"))
 
 
-SOURCES: list[Source] = [composer_decisions.SOURCE, composer_reminder_records.SOURCE, RUNS, GOALS, DOCUMENTS, LINKS, TAGS, CATEGORIES, NOTES]
+SOURCES: list[Source] = [composer_decisions.SOURCE, composer_reminder_records.SOURCE, composer_money_records.SOURCE, RUNS, GOALS, DOCUMENTS, LINKS, TAGS, CATEGORIES, NOTES]

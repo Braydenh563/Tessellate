@@ -242,3 +242,17 @@ GAPS_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
 })
 GAPS_META["ask-reminders"] = {"title": "Asking about your reminders", "path": "Chat"}
+
+#: L-chat-628: money asked about like a database.
+GAPS_TOPICS.append({
+    "id": "ask-money",
+    "keywords": ("my spending", "spending by month", "biggest expense", "budgets as a table", "how much has my rent changed", "total spent on", "amounts over"),
+    "body": (
+        "Ask Chat about the money in your notes in any wording and it answers from every amount they hold, with or without a model: "
+        "one category by month, a month's biggest or smallest, a total or an average, how a figure changed over time, amounts over a figure, "
+        "the top three, by category, oldest or newest first, just the number, or a table with the columns you name (month, groceries, rent). "
+        "An amount is a figure with a currency sign in a sentence, or a line such as Groceries 420 in a budget note."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
