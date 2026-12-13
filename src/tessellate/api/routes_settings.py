@@ -764,6 +764,9 @@ class DashboardLayout(BaseModel):
     # layout saved before the switch still loads; the frontend folds it into
     # `wide` and writes the list form back on the next save.
     sizes: dict[str, str] = Field(default_factory=dict)
+    # The column each card was dragged or moved to, from 0 (owner 2026-12-13: "I cant move widgets to the
+    # other row??"). Eight is past any grid's column count; a column that no longer fits falls back.
+    columns: dict[str, Annotated[int, Field(ge=0, le=7)]] = Field(default_factory=dict, max_length=DASHBOARD_LAYOUT_MAX)
 
 
 @router.get("/preferences")
