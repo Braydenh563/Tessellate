@@ -39,8 +39,9 @@ def chat(request, session, monkeypatch):
     client.post("/documents", json={"title": "Garden budget", "content": "Seeds and soil cost"})
     client.post("/documents", json={"title": "Garden flow", "content": "graph TD; A-->B", "file_type": "mmd"})
     client.post("/documents", json={"title": "garden.py", "content": "print('garden')", "file_type": "py"})
-    assert client.post("/media/upload", files={"file": ("garden.png", _png(), "image/png")}, data={"direct": "true"}).status_code == 200
-    assert client.post(f"/entries/{note['id']}/files", files={"file": ("garden-list.txt", b"rake spade", "text/plain")}).status_code == 201
+    image = client.post("/media/upload", files={"file": ("garden.png", _png(), "image/png")}, data={"direct": "true"})
+    attached = client.post(f"/entries/{note['id']}/files", files={"file": ("garden-list.txt", b"rake spade", "text/plain")})
+    assert (image.status_code, attached.status_code) == (200, 201)
     return lambda q: _chat(client, q)["text"]
 
 

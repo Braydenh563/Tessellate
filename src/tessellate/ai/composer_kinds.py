@@ -509,11 +509,7 @@ def about(session: Session, typed: str) -> str | None:
     hits = _all_hits(session, query)
     if not hits or all(h.kind == "note" for h in hits):
         return None
-    groups: dict[str, list] = {}
-    for hit in hits:
-        kind = "note" if hit.kind == "note" else _hit_kind(session, hit)
-        if kind in _ABOUT_ORDER and hit.source != "snippets":
-            groups.setdefault(kind, []).append(hit)
+    groups = _about_groups(session, hits)
     kinds = [k for k in _ABOUT_ORDER if k in groups]
     counted = [f"{activity._n(len(groups[k]))} {_WORD[k]}{'' if len(groups[k]) == 1 else 's'}" for k in kinds]
     lines = []
@@ -522,6 +518,15 @@ def about(session: Session, typed: str) -> str | None:
         noun = (_WORD[kind] if len(groups[kind]) == 1 else f"{_WORD[kind]}s").capitalize()
         lines.append(f"- {noun}: {_say_list(names)}")
     return f"About “{query}” you have {_say_list(counted)}:\n\n" + "\n".join(lines)
+
+
+def _about_groups(session: Session, hits: list) -> dict[str, list]:
+    groups: dict[str, list] = {}
+    for hit in hits:
+        kind = "note" if hit.kind == "note" else _hit_kind(session, hit)
+        if kind in _ABOUT_ORDER and hit.source != "snippets":
+            groups.setdefault(kind, []).append(hit)
+    return groups
 
 
 def _all_hits(session: Session, query: str) -> list:

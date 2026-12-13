@@ -364,6 +364,21 @@ def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict
     return found if found is not None and (not ollama_running or _quiz_said(found)) else None
 
 
+def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
+    """The app's answer when a model runs: an open act, a records question, a kind listed or found."""
+    #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
+    #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
+    now = user_now(deps.get_config()).replace(tzinfo=None)
+    if req.body.note_ids:
+        return None
+    if req.skill:  # "list my diagrams" picks the diagram skill, yet asks for the list (lane P)
+        return chat_extra.kinds_events(req.session, question, now, finds=False)
+    #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
+    #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
+    return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only))
+            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -374,17 +389,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if (quiz := _quiz_events(req, follow, ollama_running)) is not None:
         return quiz
     if not _app_answers(req, ollama_running):
-        #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
-        #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
-        now = user_now(deps.get_config()).replace(tzinfo=None)
-        if req.body.note_ids:
-            return None
-        if req.skill:  # "list my diagrams" picks the diagram skill, yet asks for the list (lane P)
-            return chat_extra.kinds_events(req.session, question, now, finds=False)
-        #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
-        #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
-        return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only))
-                or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
+        return _model_on_events(req, question)
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:

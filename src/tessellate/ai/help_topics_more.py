@@ -1487,17 +1487,17 @@ def _slash_commands_topic() -> dict:
     listed = " ".join(f"{usage}: {summary}" for _, usage, summary, _ in TABLE)
     return {
         "id": "slash-commands",
-        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands"),
+        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
+                     "link preview", "hover a link", "find my board", "random board"),
         "body": (
             "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
             f"{listed} Typing / opens a menu with a row for each command; one that takes words "
             "fills the box with its name and waits for them. Asking in plain words "
             "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
             "a bar for each, and /recent, /today and /made draw a small timeline of when; a day "
-            "with nothing in it says where your notes run and draws that. A note named "
-            "in any reply (Chat, Ask, the popup agent, the Guide) previews on hover "
-            "or focus, and a reply that gives one to three notes shows each as a "
-            "card under it; press a card to open the note."
+            "with nothing in it says where your notes run and draws that. \"list my diagrams\" or \"a random board\" "
+            "answer with links. A link in a reply previews on hover, focus or a press; one to three notes "
+            "also show as cards under it."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }

@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14370, test files 4206, tests 29358, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9772, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14372, test files 4207, tests 29364, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9768)
+## Frontend functions (9772)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -810,18 +810,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appAddressHash` | frontend/js/router.js:95 |
-| `appAddressLabel` | frontend/js/router.js:107 |
-| `appLinkMenuItem` | frontend/js/router.js:88 |
-| `copyObjectAddress` | frontend/js/router.js:74 |
-| `routeEntry` | frontend/js/router.js:117 |
-| `routeHash` | frontend/js/router.js:40 |
-| `routeHashFor` | frontend/js/router.js:67 |
-| `routerGo` | frontend/js/router.js:206 |
-| `routerOnVisit` | frontend/js/router.js:184 |
-| `routerOpen` | frontend/js/router.js:218 |
-| `routerPaintTitle` | frontend/js/router.js:167 |
-| `routerRestore` | frontend/js/router.js:246 |
+| `appAddressHash` | frontend/js/router.js:99 |
+| `appAddressLabel` | frontend/js/router.js:111 |
+| `appLinkMenuItem` | frontend/js/router.js:92 |
+| `copyObjectAddress` | frontend/js/router.js:78 |
+| `routeEntry` | frontend/js/router.js:121 |
+| `routeHash` | frontend/js/router.js:44 |
+| `routeHashFor` | frontend/js/router.js:71 |
+| `routerGo` | frontend/js/router.js:210 |
+| `routerOnVisit` | frontend/js/router.js:188 |
+| `routerOpen` | frontend/js/router.js:222 |
+| `routerPaintTitle` | frontend/js/router.js:171 |
+| `routerRestore` | frontend/js/router.js:257 |
 
 ### frontend/js/settings-panes.js (26)
 
@@ -3148,15 +3148,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chordGuideKey` | frontend/js/chord-guide.js:80 |
 | `showTabJumpHint` | frontend/js/chord-guide.js:87 |
 
-### frontend/js/citation-peek.js (7)
+### frontend/js/citation-peek.js (11)
 
 | Name | File:line |
 |---|---|
 | `citationPeekText` | frontend/js/citation-peek.js:32 |
 | `citationTitleEnd` | frontend/js/citation-peek.js:25 |
-| `closeCitationPeek` | frontend/js/citation-peek.js:147 |
-| `evidenceBlock` | frontend/js/citation-peek.js:245 |
-| `evidenceSignals` | frontend/js/citation-peek.js:223 |
+| `closeCitationPeek` | frontend/js/citation-peek.js:148 |
+| `evidenceBlock` | frontend/js/citation-peek.js:246 |
+| `evidenceSignals` | frontend/js/citation-peek.js:224 |
+| `kindLibraryItem` | frontend/js/citation-peek.js:269 |
+| `kindPeekSource` | frontend/js/citation-peek.js:282 |
+| `linkPeek` | frontend/js/citation-peek.js:308 |
+| `linkPeekOpen` | frontend/js/citation-peek.js:356 |
 | `openCitationPeek` | frontend/js/citation-peek.js:56 |
 | `scheduleCitationPeekClose` | frontend/js/citation-peek.js:13 |
 
@@ -8692,13 +8696,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyGist` | frontend/js/reply-kit.js:1132 |
 | `replyMeter` | frontend/js/reply-kit.js:165 |
 | `replyMonthName` | frontend/js/reply-kit.js:206 |
-| `replyNoteCard` | frontend/js/reply-kit.js:1230 |
+| `replyNoteCard` | frontend/js/reply-kit.js:1213 |
 | `replyNoteEntry` | frontend/js/reply-kit.js:1179 |
 | `replyNoteId` | frontend/js/reply-kit.js:1174 |
 | `replyNotePreviews` | frontend/js/reply-kit.js:1183 |
 | `replyOpenPanel` | frontend/js/reply-kit.js:269 |
 | `replyPanelShell` | frontend/js/reply-kit.js:49 |
-| `replyPeekLink` | frontend/js/reply-kit.js:1202 |
+| `replyPeekLink` | frontend/js/reply-kit.js:1203 |
 | `replyRecordCards` | frontend/js/reply-kit.js:832 |
 | `replyReveal` | frontend/js/reply-kit.js:1100 |
 | `replyRevealWanted` | frontend/js/reply-kit.js:1095 |
@@ -16465,7 +16469,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 35 |
 | frontend/css/recovery-lazy.css | 112 |
-| frontend/css/reply-kit-lazy.css | 1036 |
+| frontend/css/reply-kit-lazy.css | 1051 |
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
@@ -17294,7 +17298,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14370)
+## Backend modules (14372)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20058,12 +20062,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wants_all` | src/tessellate/ai/composer_jokes.py:29 |
 | `whole_sentences` | src/tessellate/ai/composer_jokes.py:51 |
 
-### src/tessellate/ai/composer_kinds.py (41)
+### src/tessellate/ai/composer_kinds.py (42)
 
 | Name | File:line |
 |---|---|
+| `_about_groups` | src/tessellate/ai/composer_kinds.py:523 |
 | `_address` | src/tessellate/ai/composer_kinds.py:188 |
-| `_all_hits` | src/tessellate/ai/composer_kinds.py:527 |
+| `_all_hits` | src/tessellate/ai/composer_kinds.py:532 |
 | `_asked` | src/tessellate/ai/composer_kinds.py:126 |
 | `_asked_kind` | src/tessellate/ai/composer_kinds.py:350 |
 | `_aware` | src/tessellate/ai/composer_kinds.py:272 |
@@ -20072,7 +20077,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_boards` | src/tessellate/ai/composer_kinds.py:276 |
 | `_card` | src/tessellate/ai/composer_kinds.py:113 |
 | `_documents` | src/tessellate/ai/composer_kinds.py:283 |
-| `_events` | src/tessellate/ai/composer_kinds.py:556 |
+| `_events` | src/tessellate/ai/composer_kinds.py:561 |
 | `_files` | src/tessellate/ai/composer_kinds.py:299 |
 | `_found_said` | src/tessellate/ai/composer_kinds.py:193 |
 | `_hit_kind` | src/tessellate/ai/composer_kinds.py:82 |
@@ -20096,10 +20101,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `about` | src/tessellate/ai/composer_kinds.py:501 |
 | `besides_notes` | src/tessellate/ai/composer_kinds.py:454 |
 | `counts` | src/tessellate/ai/composer_kinds.py:415 |
-| `events` | src/tessellate/ai/composer_kinds.py:547 |
+| `events` | src/tessellate/ai/composer_kinds.py:552 |
 | `find` | src/tessellate/ai/composer_kinds.py:207 |
 | `inventory` | src/tessellate/ai/composer_kinds.py:376 |
-| `listed` | src/tessellate/ai/composer_kinds.py:537 |
+| `listed` | src/tessellate/ai/composer_kinds.py:542 |
 | `picked` | src/tessellate/ai/composer_kinds.py:472 |
 | `random_asked` | src/tessellate/ai/composer_kinds.py:488 |
 | `rows_of` | src/tessellate/ai/composer_kinds.py:317 |
@@ -27534,25 +27539,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said_events` | src/tessellate/api/chat_service_composed.py:293 |
 | `varied_events` | src/tessellate/api/chat_service_composed.py:299 |
 
-### src/tessellate/api/chat_service_first.py (28)
+### src/tessellate/api/chat_service_first.py (29)
 
 | Name | File:line |
 |---|---|
 | `_act_events` | src/tessellate/api/chat_service_first.py:153 |
 | `_act_planned_events` | src/tessellate/api/chat_service_first.py:183 |
-| `_app_first_events` | src/tessellate/api/chat_service_first.py:367 |
+| `_app_first_events` | src/tessellate/api/chat_service_first.py:382 |
 | `_cs` | src/tessellate/api/chat_service_first.py:37 |
 | `_deck_review_events` | src/tessellate/api/chat_service_first.py:226 |
 | `_early_events` | src/tessellate/api/chat_service_first.py:44 |
-| `_exact_note_events` | src/tessellate/api/chat_service_first.py:459 |
+| `_exact_note_events` | src/tessellate/api/chat_service_first.py:464 |
 | `_extra_events` | src/tessellate/api/chat_service_first.py:305 |
-| `_first_events` | src/tessellate/api/chat_service_first.py:405 |
-| `_follow_up` | src/tessellate/api/chat_service_first.py:494 |
+| `_first_events` | src/tessellate/api/chat_service_first.py:410 |
+| `_follow_up` | src/tessellate/api/chat_service_first.py:499 |
 | `_forced_notes` | src/tessellate/api/chat_service_first.py:244 |
 | `_last_frame` | src/tessellate/api/chat_service_first.py:275 |
 | `_last_frame_lead` | src/tessellate/api/chat_service_first.py:281 |
+| `_model_on_events` | src/tessellate/api/chat_service_first.py:367 |
 | `_no_model_events` | src/tessellate/api/chat_service_first.py:70 |
-| `_note_tool_read` | src/tessellate/api/chat_service_first.py:470 |
+| `_note_tool_read` | src/tessellate/api/chat_service_first.py:475 |
 | `_plain_events` | src/tessellate/api/chat_service_first.py:82 |
 | `_planned_tail` | src/tessellate/api/chat_service_first.py:210 |
 | `_pre_answer_events` | src/tessellate/api/chat_service_first.py:110 |
@@ -27560,11 +27566,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_quiz_said` | src/tessellate/api/chat_service_first.py:343 |
 | `_quiz_turn` | src/tessellate/api/chat_service_first.py:351 |
 | `_soon_said` | src/tessellate/api/chat_service_first.py:330 |
-| `_spoken_act` | src/tessellate/api/chat_service_first.py:444 |
-| `_starter_events` | src/tessellate/api/chat_service_first.py:435 |
+| `_spoken_act` | src/tessellate/api/chat_service_first.py:449 |
+| `_starter_events` | src/tessellate/api/chat_service_first.py:440 |
 | `_this_note_events` | src/tessellate/api/chat_service_first.py:317 |
 | `_this_note_said` | src/tessellate/api/chat_service_first.py:287 |
-| `_tools_provider` | src/tessellate/api/chat_service_first.py:518 |
+| `_tools_provider` | src/tessellate/api/chat_service_first.py:523 |
 | `_two_acts_events` | src/tessellate/api/chat_service_first.py:134 |
 
 ### src/tessellate/api/chat_service_offline.py (22)
@@ -36368,7 +36374,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29358)
+## Tests (29364)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39603,6 +39609,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repair_ladder_surfaces_l209.py | 4 |
 | tests/test_repeated_word_cost_l364.py | 2 |
 | tests/test_reply_cards.py | 15 |
+| tests/test_reply_kind_peek_lane_p.py | 6 |
 | tests/test_reply_variety.py | 11 |
 | tests/test_repo_ask_history.py | 3 |
 | tests/test_repo_audit_notes.py | 4 |

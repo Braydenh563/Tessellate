@@ -32,6 +32,10 @@
     diagram: { tab: "documents", prefix: "doc:", path: "docs" },
     board: { tab: "library", prefix: "board:", path: "library/board" },
     map: { tab: "library", prefix: "board:", path: "library/board" },
+    //: A picture, a file and a recording the composer links (lane P); `routerOpen` opens the one item.
+    image: { tab: "library", prefix: "image:", path: "library/image" },
+    file: { tab: "library", prefix: "file:", path: "library/file" },
+    recording: { tab: "library", prefix: "recording:", path: "library/recording" },
     graph: { tab: "graph", prefix: "focus:", path: "graph/focus" },
   };
   const ROUTE_OBJECT_LIST = Object.values(ROUTE_OBJECTS);
@@ -134,8 +138,8 @@
       case "documents":
         return number(rest) ? { tab, section: `doc:${rest}` } : null;
       case "library": {
-        const board = /^board\/(\d+)$/.exec(rest);
-        if (board) return { tab, section: `board:${board[1]}` };
+        const object = /^(board|image|file|recording)\/(\d+)$/.exec(rest);
+        if (object) return { tab, section: `${object[1]}:${object[2]}` };
         return ROUTE_LIBRARY[rest] ? { tab, section: ROUTE_LIBRARY[rest] } : null;
       }
       case "graph": {
@@ -219,6 +223,13 @@
     if (!entry) return false;
     routerReplacing = true;
     try {
+      //: An item of the Library's own (an image, a file, a recording) opens as its card does, read by the peek's lookup.
+      const item = /^(image|file|recording):(\d+)$/.exec(entry.section || "");
+      if (item) {
+        await ensureModule("replyKit");
+        await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);
+        return true;
+      }
       await openHistoryEntry(entry);
     } finally {
       routerReplacing = false;
