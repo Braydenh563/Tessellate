@@ -1576,10 +1576,12 @@
 .settings-nav-groups-head button.ghost.settings-nav-fold {
   width: auto;
   gap: var(--space-1);
-  padding: 0;
+  /* Room either side of the words under the hover veil (the owner: "no gap on sides of
+     text"); the negative margins give it back, so the head's line is as wide as before. */
+  padding: 0 var(--space-2);
   /* The caret hangs in the head's gutter, so the words and Show all keep the one
      line they had (at 1440: 90 + 4 + 110px wanted 199 and wrapped the head to 72px). */
-  margin-inline-start: calc(-1 * var(--space-4));
+  margin-inline: calc(-1 * (var(--space-4) + var(--space-2))) calc(-1 * var(--space-2));
   color: inherit;
   font: inherit;
 }
