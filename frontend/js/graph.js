@@ -1364,30 +1364,23 @@ function openGraphControlsSheet(opener) {
 function placeGraphFoldHelp(wrap) {
   const help = wrap.querySelector(":scope > .graph-help-toggle");
   const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
-  if (!help || !slot || !slot.offsetParent) return;
+  if (!help || !slot || !slot.offsetParent) return null;
   const box = wrap.getBoundingClientRect();
   const at = slot.getBoundingClientRect();
   const layoutWidth = parseFloat(getComputedStyle(wrap).width);
   const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
-  help.style.top = `${(at.top - box.top) / scale}px`;
-  help.style.left = `${(at.left - box.left) / scale}px`;
-}
-function wireGraphFoldHelps() {
-  const wraps = document.querySelectorAll("#graph-options .graph-fold-wrap");
-  if (!wraps.length || typeof ResizeObserver !== "function") return;
-  const observer = new ResizeObserver((entries) => {
-    for (const wrap of new Set(entries.map((entry) => entry.target.closest(".graph-fold-wrap")))) if (wrap) placeGraphFoldHelp(wrap);
-  });
-  for (const wrap of wraps) {
-    observer.observe(wrap);
-    const summary = wrap.querySelector(":scope > details > summary");
-    if (summary) observer.observe(summary);
-  }
+  return { help, top: `${(at.top - box.top) / scale}px`, left: `${(at.left - box.left) / scale}px` };
 }
 
 //: The graph tab's controls, wired when this file loads (the tab's first open), not from a boot script.
 onSurface("graph", () => {
-  wireGraphFoldHelps();
+  //: The wrapper and its summary are watched by the app's one shared observer (`observeSize`, prefs.js), not one of this file's own.
+  for (const wrap of document.querySelectorAll("#graph-options .graph-fold-wrap")) {
+    //: Measured in the shared report's read pass, written in its write pass (`placeGraphFoldHelp` only reads).
+    const place = { read: () => placeGraphFoldHelp(wrap), write: (at) => at && Object.assign(at.help.style, { top: at.top, left: at.left }) };
+    observeSize(wrap, place);
+    observeSize(wrap.querySelector(":scope > details > summary"), place);
+  }
   //: **The concept-map door, in the tab people look for it in.** Reported: "the
   //: concept map feature is there in the graph but I have no clue how to use it,
   //: it isnt a labeled feature and is it even there actually??" It was real and

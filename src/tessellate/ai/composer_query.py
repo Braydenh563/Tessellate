@@ -26,7 +26,6 @@ from tessellate.ai.composer_records import Fetch, Query, Source, Where
 #: A list answer names at most this many rows; the sentence says how many there were.
 SHOWN = 50
 _AGG_WORD = {"sum": "total", "avg": "average", "min": "smallest", "max": "largest"}
-_ORDER_WORD = {"oldest": "oldest", "newest": "newest"}
 
 
 @dataclass
