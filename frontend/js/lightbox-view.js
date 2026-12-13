@@ -47,7 +47,12 @@
   }
 
   function openLightbox(items, startIndex = 0, opts = {}) {
+    //: One viewer at a time (the owner, 2026-12-13: a slow first open took repeat presses, each opened a
+    //: viewer over the last, the scrim darker with each, and the X closed only the top one). A newer
+    //: press is the one meant, so it replaces the open viewer.
+    if (LightboxParts.open?.overlay?.isConnected) LightboxParts.open.close?.();
   const lb = {};
+  LightboxParts.open = lb;
   lb.items = items;
   lb.syncReadingDeletes = syncReadingDeletes;
   lb.renderAltReading = renderAltReading;

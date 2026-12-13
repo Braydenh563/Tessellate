@@ -1,4 +1,4 @@
-"""A sub-tab strip keeps its opaque ground while its page is hidden (the owner, 2026-12-13).
+"""Source text: a one-frame paint gap cannot be asserted without a browser; the guard is read here and measured in Chromium (scratchpad/flicker8.js). A sub-tab strip keeps its opaque ground while its page is hidden (the owner, 2026-12-13).
 
 "when switching from library to notes tab, the subtab bar flickers": leaving a scrolled Notes page
 for Library cleared the Notes strip's `data-scrolled`, and the sync that gives it back runs a frame

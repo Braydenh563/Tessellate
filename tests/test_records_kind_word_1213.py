@@ -1,4 +1,4 @@
-"""The owner, 2026-12-13, Ask with the model off: "notes with a file" answered
+"""Source text in part: the Matching records opener is a browser script, so its lightbox path is read here; the kind pick is asserted by request. The owner, 2026-12-13, Ask with the model off: "notes with a file" answered
 "One note has a file" and Matching records listed no file, since the question's
 one word, "file", is not in "cab432_lecture_agents.pdf". A word that names a
 kind picks the kind; with no other word the newest of it are listed, not read."""

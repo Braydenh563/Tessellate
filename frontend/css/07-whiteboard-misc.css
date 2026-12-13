@@ -3434,7 +3434,7 @@ input[type="url"]:hover:not(:focus) {
   flex: 0 0 auto;
   color: var(--muted);
   /* Turns as the menu opens, not in one jump (the owner, 2026-12-13, the persona pill). */
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition: transform var(--ui-fast) var(--ease-out);
 }
 
 [aria-expanded="true"] > .select-caret {

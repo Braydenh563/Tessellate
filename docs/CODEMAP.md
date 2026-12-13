@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9819, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14616, test files 4267, tests 29767, plan headings 704, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9819, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14618, test files 4269, tests 29772, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9819)
 
@@ -110,8 +110,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `charactersLost` | frontend/js/lazy-entries.js:411 |
 | `emblemHead` | frontend/js/lazy-entries.js:419 |
 | `installCharacterStandIns` | frontend/js/lazy-entries.js:448 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:572 |
-| `lazyFiles` | frontend/js/lazy-entries.js:585 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:575 |
+| `lazyFiles` | frontend/js/lazy-entries.js:588 |
 | `lazyLoadFailed` | frontend/js/lazy-entries.js:481 |
 | `loadCharactersIdle` | frontend/js/lazy-entries.js:442 |
 | `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:469 |
@@ -399,17 +399,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `announce` | frontend/js/capture-ask.js:210 |
-| `answerLead` | frontend/js/capture-ask.js:285 |
-| `captureNeedsWords` | frontend/js/capture-ask.js:150 |
-| `holdPictureTokens` | frontend/js/capture-ask.js:293 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:350 |
-| `loadTemplates` | frontend/js/capture-ask.js:478 |
-| `noteSurfaceIfAny` | frontend/js/capture-ask.js:111 |
-| `noteTemplateText` | frontend/js/capture-ask.js:94 |
-| `pictureItems` | frontend/js/capture-ask.js:268 |
-| `stampDate` | frontend/js/capture-ask.js:87 |
-| `withTitle` | frontend/js/capture-ask.js:125 |
+| `announce` | frontend/js/capture-ask.js:200 |
+| `answerLead` | frontend/js/capture-ask.js:275 |
+| `captureNeedsWords` | frontend/js/capture-ask.js:140 |
+| `holdPictureTokens` | frontend/js/capture-ask.js:283 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:340 |
+| `loadTemplates` | frontend/js/capture-ask.js:468 |
+| `noteSurfaceIfAny` | frontend/js/capture-ask.js:101 |
+| `noteTemplateText` | frontend/js/capture-ask.js:84 |
+| `pictureItems` | frontend/js/capture-ask.js:258 |
+| `stampDate` | frontend/js/capture-ask.js:77 |
+| `withTitle` | frontend/js/capture-ask.js:115 |
 
 ### frontend/js/chat.js (25)
 
@@ -643,45 +643,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1572 |
+| `addReminder` | frontend/js/shell-reminders.js:1573 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:873 |
-| `curtainShell` | frontend/js/shell-reminders.js:1714 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1623 |
+| `clipText` | frontend/js/shell-reminders.js:874 |
+| `curtainShell` | frontend/js/shell-reminders.js:1715 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1624 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:449 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:486 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1738 |
-| `loadReminders` | frontend/js/shell-reminders.js:968 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1739 |
+| `loadReminders` | frontend/js/shell-reminders.js:969 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:564 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:639 |
-| `notePreviewText` | frontend/js/shell-reminders.js:908 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
+| `notePreviewText` | frontend/js/shell-reminders.js:909 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1519 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:671 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
-| `presetDate` | frontend/js/shell-reminders.js:1406 |
-| `previewBlocks` | frontend/js/shell-reminders.js:900 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1678 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1073 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1065 |
-| `reminderItem` | frontend/js/shell-reminders.js:1155 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1563 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1345 |
+| `presetDate` | frontend/js/shell-reminders.js:1407 |
+| `previewBlocks` | frontend/js/shell-reminders.js:901 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1679 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1540 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1387 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1528 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1382 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1074 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1066 |
+| `reminderItem` | frontend/js/shell-reminders.js:1156 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1564 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1552 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1362 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:787 |
-| `setDue` | frontend/js/shell-reminders.js:1455 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:788 |
+| `setDue` | frontend/js/shell-reminders.js:1456 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:883 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:884 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1470 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:458 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1462 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -690,12 +690,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1120 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:834 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:860 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:851 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1400 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1482 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1121 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:835 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:861 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:852 |
 
 ### frontend/js/markdown.js (34)
 
@@ -7536,9 +7536,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `codeFamilyFor` | frontend/js/lightbox-view.js:699 |
-| `codeScanner` | frontend/js/lightbox-view.js:680 |
-| `highlightCodeInto` | frontend/js/lightbox-view.js:653 |
+| `codeFamilyFor` | frontend/js/lightbox-view.js:704 |
+| `codeScanner` | frontend/js/lightbox-view.js:685 |
+| `highlightCodeInto` | frontend/js/lightbox-view.js:658 |
 | `lightboxZoomFactor` | frontend/js/lightbox-view.js:43 |
 | `openLightbox` | frontend/js/lightbox-view.js:49 |
 
@@ -16552,7 +16552,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/semantic-notice-lazy.css | 18 |
 | frontend/css/settings-controls-lazy.css | 849 |
 | frontend/css/settings-data-lazy.css | 70 |
-| frontend/css/sidebar-folds-lazy.css | 35 |
+| frontend/css/sidebar-folds-lazy.css | 66 |
 | frontend/css/sketch-pad.css | 793 |
 | frontend/css/tidy-lazy.css | 334 |
 | frontend/css/timeline-calendar-lazy.css | 333 |
@@ -17375,7 +17375,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14616)
+## Backend modules (14618)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23210,9 +23210,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1332 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1326 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1491 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1333 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1327 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1492 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -24009,84 +24009,86 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `holds` | src/tessellate/ai/notebook_recount.py:79 |
 | `recount` | src/tessellate/ai/notebook_recount.py:74 |
 
-### src/tessellate/ai/notebook_stats.py (74)
+### src/tessellate/ai/notebook_stats.py (76)
 
 | Name | File:line |
 |---|---|
 | `_answer` | src/tessellate/ai/notebook_stats.py:272 |
 | `_asks` | src/tessellate/ai/notebook_stats.py:197 |
 | `_at` | src/tessellate/ai/notebook_stats.py:518 |
-| `_board_count` | src/tessellate/ai/notebook_stats.py:621 |
-| `_busiest` | src/tessellate/ai/notebook_stats.py:702 |
+| `_board_count` | src/tessellate/ai/notebook_stats.py:632 |
+| `_busiest` | src/tessellate/ai/notebook_stats.py:713 |
 | `_category_count` | src/tessellate/ai/notebook_stats.py:491 |
-| `_common_words` | src/tessellate/ai/notebook_stats.py:1027 |
+| `_common_words` | src/tessellate/ai/notebook_stats.py:1038 |
 | `_counted` | src/tessellate/ai/notebook_stats.py:325 |
-| `_coverage` | src/tessellate/ai/notebook_stats.py:1048 |
+| `_counted_word` | src/tessellate/ai/notebook_stats.py:593 |
+| `_coverage` | src/tessellate/ai/notebook_stats.py:1059 |
 | `_coverage_as_of` | src/tessellate/ai/notebook_stats.py:242 |
-| `_coverage_parts` | src/tessellate/ai/notebook_stats.py:1035 |
+| `_coverage_parts` | src/tessellate/ai/notebook_stats.py:1046 |
 | `_despell` | src/tessellate/ai/notebook_stats.py:166 |
-| `_document_count` | src/tessellate/ai/notebook_stats.py:635 |
-| `_duplicates` | src/tessellate/ai/notebook_stats.py:855 |
-| `_empty` | src/tessellate/ai/notebook_stats.py:841 |
-| `_general_stats` | src/tessellate/ai/notebook_stats.py:1084 |
-| `_growth_keys` | src/tessellate/ai/notebook_stats.py:1175 |
-| `_has_title` | src/tessellate/ai/notebook_stats.py:810 |
-| `_held_word` | src/tessellate/ai/notebook_stats.py:586 |
-| `_left_out` | src/tessellate/ai/notebook_stats.py:1186 |
-| `_longest_notes` | src/tessellate/ai/notebook_stats.py:870 |
+| `_document_count` | src/tessellate/ai/notebook_stats.py:646 |
+| `_duplicates` | src/tessellate/ai/notebook_stats.py:866 |
+| `_empty` | src/tessellate/ai/notebook_stats.py:852 |
+| `_general_stats` | src/tessellate/ai/notebook_stats.py:1095 |
+| `_growth_keys` | src/tessellate/ai/notebook_stats.py:1186 |
+| `_has_title` | src/tessellate/ai/notebook_stats.py:821 |
+| `_held_word` | src/tessellate/ai/notebook_stats.py:599 |
+| `_left_out` | src/tessellate/ai/notebook_stats.py:1197 |
+| `_longest_notes` | src/tessellate/ai/notebook_stats.py:881 |
 | `_mention_count` | src/tessellate/ai/notebook_stats.py:556 |
-| `_mention_of` | src/tessellate/ai/notebook_stats.py:604 |
-| `_month_keys` | src/tessellate/ai/notebook_stats.py:1160 |
-| `_most_linked` | src/tessellate/ai/notebook_stats.py:644 |
+| `_mention_of` | src/tessellate/ai/notebook_stats.py:615 |
+| `_month_keys` | src/tessellate/ai/notebook_stats.py:1171 |
+| `_most_linked` | src/tessellate/ai/notebook_stats.py:655 |
 | `_named_count` | src/tessellate/ai/notebook_stats.py:523 |
-| `_names_a_thing` | src/tessellate/ai/notebook_stats.py:1448 |
+| `_names_a_thing` | src/tessellate/ai/notebook_stats.py:1459 |
 | `_narrowed_count` | src/tessellate/ai/notebook_stats.py:347 |
 | `_no_repeats` | src/tessellate/ai/notebook_stats.py:381 |
-| `_note_count` | src/tessellate/ai/notebook_stats.py:612 |
-| `_note_pass` | src/tessellate/ai/notebook_stats.py:1225 |
-| `_notebook_block` | src/tessellate/ai/notebook_stats.py:1246 |
-| `_notes_fingerprint` | src/tessellate/ai/notebook_stats.py:1209 |
+| `_note_count` | src/tessellate/ai/notebook_stats.py:623 |
+| `_note_pass` | src/tessellate/ai/notebook_stats.py:1236 |
+| `_notebook_block` | src/tessellate/ai/notebook_stats.py:1257 |
+| `_notes_fingerprint` | src/tessellate/ai/notebook_stats.py:1220 |
 | `_notes_per_category` | src/tessellate/ai/notebook_stats.py:500 |
 | `_now` | src/tessellate/ai/notebook_stats.py:258 |
-| `_orphans` | src/tessellate/ai/notebook_stats.py:678 |
+| `_orphans` | src/tessellate/ai/notebook_stats.py:689 |
 | `_plural` | src/tessellate/ai/notebook_stats.py:83 |
-| `_recent_count` | src/tessellate/ai/notebook_stats.py:759 |
-| `_reminder_block` | src/tessellate/ai/notebook_stats.py:1284 |
-| `_same_text` | src/tessellate/ai/notebook_stats.py:851 |
-| `_shortest_notes` | src/tessellate/ai/notebook_stats.py:902 |
-| `_span_words` | src/tessellate/ai/notebook_stats.py:1134 |
-| `_stale_notes` | src/tessellate/ai/notebook_stats.py:934 |
+| `_quoted_word` | src/tessellate/ai/notebook_stats.py:586 |
+| `_recent_count` | src/tessellate/ai/notebook_stats.py:770 |
+| `_reminder_block` | src/tessellate/ai/notebook_stats.py:1295 |
+| `_same_text` | src/tessellate/ai/notebook_stats.py:862 |
+| `_shortest_notes` | src/tessellate/ai/notebook_stats.py:913 |
+| `_span_words` | src/tessellate/ai/notebook_stats.py:1145 |
+| `_stale_notes` | src/tessellate/ai/notebook_stats.py:945 |
 | `_subjects_in_span` | src/tessellate/ai/notebook_stats.py:426 |
 | `_tag_count` | src/tessellate/ai/notebook_stats.py:481 |
-| `_tag_pairs` | src/tessellate/ai/notebook_stats.py:974 |
+| `_tag_pairs` | src/tessellate/ai/notebook_stats.py:985 |
 | `_tag_subjects` | src/tessellate/ai/notebook_stats.py:388 |
 | `_tags_of` | src/tessellate/ai/notebook_stats.py:75 |
-| `_title_only` | src/tessellate/ai/notebook_stats.py:835 |
+| `_title_only` | src/tessellate/ai/notebook_stats.py:846 |
 | `_top_categories` | src/tessellate/ai/notebook_stats.py:447 |
 | `_top_subjects` | src/tessellate/ai/notebook_stats.py:408 |
 | `_top_tags` | src/tessellate/ai/notebook_stats.py:432 |
 | `_total_or_window_count` | src/tessellate/ai/notebook_stats.py:303 |
 | `_transposition_of` | src/tessellate/ai/notebook_stats.py:148 |
 | `_untagged` | src/tessellate/ai/notebook_stats.py:465 |
-| `_untitled` | src/tessellate/ai/notebook_stats.py:824 |
+| `_untitled` | src/tessellate/ai/notebook_stats.py:835 |
 | `_visible` | src/tessellate/ai/notebook_stats.py:60 |
-| `_week_counts` | src/tessellate/ai/notebook_stats.py:1344 |
-| `_week_daily` | src/tessellate/ai/notebook_stats.py:1362 |
+| `_week_counts` | src/tessellate/ai/notebook_stats.py:1355 |
+| `_week_daily` | src/tessellate/ai/notebook_stats.py:1373 |
 | `_whole_notebook` | src/tessellate/ai/notebook_stats.py:358 |
-| `_window` | src/tessellate/ai/notebook_stats.py:740 |
-| `_window_words` | src/tessellate/ai/notebook_stats.py:722 |
-| `_word_count` | src/tessellate/ai/notebook_stats.py:788 |
+| `_window` | src/tessellate/ai/notebook_stats.py:751 |
+| `_window_words` | src/tessellate/ai/notebook_stats.py:733 |
+| `_word_count` | src/tessellate/ai/notebook_stats.py:799 |
 | `_word_subjects` | src/tessellate/ai/notebook_stats.py:397 |
-| `_words` | src/tessellate/ai/notebook_stats.py:1156 |
-| `_words_added_by_edits` | src/tessellate/ai/notebook_stats.py:1306 |
+| `_words` | src/tessellate/ai/notebook_stats.py:1167 |
+| `_words_added_by_edits` | src/tessellate/ai/notebook_stats.py:1317 |
 | `answer` | src/tessellate/ai/notebook_stats.py:263 |
 | `answer_chat` | src/tessellate/ai/notebook_stats.py:234 |
 | `by_order` | src/tessellate/ai/notebook_stats.py:225 |
-| `categories_in_use` | src/tessellate/ai/notebook_stats.py:1079 |
+| `categories_in_use` | src/tessellate/ai/notebook_stats.py:1090 |
 | `looks_like_a_question_about_the_notebook` | src/tessellate/ai/notebook_stats.py:201 |
-| `page` | src/tessellate/ai/notebook_stats.py:1402 |
-| `week_review` | src/tessellate/ai/notebook_stats.py:1388 |
-| `week_start` | src/tessellate/ai/notebook_stats.py:1299 |
+| `page` | src/tessellate/ai/notebook_stats.py:1413 |
+| `week_review` | src/tessellate/ai/notebook_stats.py:1399 |
+| `week_start` | src/tessellate/ai/notebook_stats.py:1310 |
 
 ### src/tessellate/ai/notebook_tasks.py (6)
 
@@ -36760,7 +36762,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29767)
+## Tests (29772)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39127,6 +39129,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_licence_shipped.py | 4 |
 | tests/test_lightbox.py | 23 |
 | tests/test_lightbox_doc_frame_l476.py | 3 |
+| tests/test_lightbox_one_1213.py | 2 |
 | tests/test_lightbox_page_field_1694.py | 5 |
 | tests/test_lightbox_pinch_1694.py | 2 |
 | tests/test_like_escaping.py | 5 |
@@ -40411,6 +40414,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_study_thin_notes_l395.py | 6 |
 | tests/test_style_scale.py | 37 |
 | tests/test_subprocess_no_window.py | 2 |
+| tests/test_subtab_flicker_1213.py | 2 |
 | tests/test_subtab_strip_surface.py | 2 |
 | tests/test_suggest_candidate_rows.py | 1 |
 | tests/test_suggest_category_draft.py | 4 |
@@ -40640,7 +40644,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 350 |
+| tests/test_ui_recipes.py | 351 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
@@ -41034,7 +41038,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (704)
+## Plan headings (705)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -41323,6 +41327,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | A. Model and backend | docs/roadmap/BACKLOG.md:2278 |
 | After KG1 to KG9 | docs/roadmap/GRAPH_PLAN.md:500 |
 | After the bugs: the parity programme (the owner, 2026-10-10) | docs/ROADMAP.md:132 |
+| Asked for by the owner, 2026-12-13 | docs/roadmap/BACKLOG.md:4509 |
 | Asked for this session, not yet built | docs/roadmap/BACKLOG.md:208 |
 | Audio in the notebook: the architecture decided 2026-09-21, built through 28.5 | docs/roadmap/WORLD_CLASS_PLAN.md:1823 |
 | Audit, 2026-09-13 night (INBOX 209: "poke holes in this application") | docs/roadmap/WORLD_CLASS_PLAN.md:759 |
@@ -41504,7 +41509,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:236 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1235 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:39 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:41 |
 | Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:3805 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:2182 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |

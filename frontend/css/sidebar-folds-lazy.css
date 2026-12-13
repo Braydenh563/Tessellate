@@ -33,3 +33,34 @@
     padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
 }
+/* Same terms as the dock's sticky rule (05-sidebars-themes.css, UX-18). */
+@media (min-width: 600px) and (min-height: 480px) {
+  /* The stuck dock's edge fade (the owner 2026-12-13: "fade content behind
+     floating panels in a linear gradient"). Notes passing under were cut hard
+     at its edges and showed as slivers in the strip's margin above it; the
+     band above fills that margin and the band below dissolves the next rows
+     into the ground. A gradient, not a blur: a blur under a sticky bar is
+     redrawn on every scrolled frame (DESIGN.md "Where the blur is allowed to
+     be"). Painted only while stuck, never hit by the pointer. Here, not in
+     05-sidebars-themes.css: the boot stylesheets are at their cap, and this
+     sheet comes with the Notes sidebar, before any scroll. */
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before,
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
+    content: "";
+    position: absolute;
+    /* A pixel wider: the cards under it share its edges, and their 1px borders
+       showed in the band above. */
+    inset-inline: -1px;
+    pointer-events: none;
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before {
+    bottom: 100%;
+    height: var(--space-4);
+    background: var(--modal-bg-opaque);
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
+    top: 100%;
+    height: var(--space-6);
+    background: linear-gradient(to bottom, var(--modal-bg-opaque), transparent);
+  }
+}

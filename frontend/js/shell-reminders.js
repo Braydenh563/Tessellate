@@ -742,9 +742,7 @@ function syncScrollEdges() {
     }
   }
   if (handled) return;
-  //: A hidden page keeps its strip's ground: its scroller keeps its place while hidden, and a strip cleared here
-  //: came back see-through for the frame before this deferred sync gave it back (the owner, 2026-12-13: "when
-  //: switching from library to notes tab, the subtab bar flickers"; measured transparent at 122ms, opaque at 135ms).
+  //: A hidden page keeps its strip's ground, or the strip came back see-through for a frame (the owner, 2026-12-13: flicker on return to Notes; 122ms clear, 135ms back).
   for (const bar of document.querySelectorAll("[data-scrolled]")) {
     if (!bar.closest(".tab-page.hidden")) bar.removeAttribute("data-scrolled");
   }

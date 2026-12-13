@@ -1,4 +1,4 @@
-"""The owner, 2026-12-13: "add more and improve the note templates and also
+"""Source text: the built-in templates are a constant in capture-ask.js shared with the server's list, read here; inserting one is a browser gesture. The owner, 2026-12-13: "add more and improve the note templates and also
 make them more impressive". The built-ins are twelve, each with a one-line
 description for the picker, short enough to be saved as an edit (2,000
 characters, `routes_settings.TemplateItem`), and a "/" menu insert fills

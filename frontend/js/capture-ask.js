@@ -17,20 +17,10 @@ const captureDocuments = new Set();
 //: The long "why staging" explanation lives on `handleFileUpload`, which is
 //: the only thing that fills this.
 //:
-//: **Declared here, ~19,000 lines before its first write, and that is the
-//: fix for a real crash.** It was originally declared next to
-//: `handleFileUpload`, near the end of the file, but `renderCaptureFiles`
-//: reads it, and the draft-restore IIFE calls that at module load time, from
-//: *earlier* in the file. `let` is hoisted into the temporal dead zone
-//: rather than initialised, so that read threw `Cannot access
-//: 'captureStagedFiles' before initialization`, which aborted the rest of
-//: app.js: `initAuth` never ran, the splash never hid, and the app sat on
-//: its loading screen forever. The boot guard added the same session caught
-//: it; without it the cause would have been a silent hang.
-//:
-//: `node --check` does not catch this: it is valid syntax and a runtime
-//: ordering fault. The lesson for anything similar: module-level state read
-//: during load must be declared above every path that runs at load.
+//: **Declared here, above every path that reads it at load, and that is the fix for a real crash.** Declared
+//: beside `handleFileUpload`, the draft-restore IIFE read it in its temporal dead zone (`let` is hoisted, not
+//: initialised): the throw aborted the app's scripts, `initAuth` never ran and the splash never hid. `node --check`
+//: cannot see it (valid syntax, a runtime ordering fault): module state read during load is declared above that.
 let captureStagedFiles = [];
 
 let captureDocumentTitles = new Map();

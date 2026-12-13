@@ -583,18 +583,29 @@ _HELD_KINDS = frozenset(
 _HELD_TIMES = frozenset("today yesterday tomorrow tonight now week weekend month year morning afternoon evening".split())
 
 
+def _quoted_word(text: str, message: str) -> str:
+    """A quoted word in an ask about notes; "" when there is none."""
+    #: 'how many notes did I write with "test"' said the total: the quotes hid the word (the owner, 2026-12-13).
+    quoted = re.search(r'["\u201c]([^"\u201d]{1,60})["\u201d]', message or "")
+    return quoted.group(1).strip() if quoted and re.search(r"\bnotes?\b", text) else ""
+
+
+def _counted_word(word: str) -> bool:
+    """True when `word` is a day, a window or a kind the app counts, not a word to look for."""
+    low = word.lower()
+    return low in _KIND_WORDS or low in _HELD_TIMES or low.rstrip("s") in _HELD_KINDS or low in _HELD_KINDS or _window(word) is not None
+
+
 def _held_word(text: str, message: str) -> str:
     """The word "how many notes have the word Lisbon?" asks for, as the person
     typed it; "" when the ask is a day, a window or a kind the app counts."""
-    #: 'how many notes did I write with "test"' said the total: the quotes hid the word (the owner, 2026-12-13).
-    quoted = re.search(r'["\u201c]([^"\u201d]{1,60})["\u201d]', message or "")
-    if quoted and quoted.group(1).strip() and re.search(r"\bnotes?\b", text):
-        return quoted.group(1).strip()
+    quoted = _quoted_word(text, message)
+    if quoted:
+        return quoted
     flat = " ".join(text.split()).rstrip(" ?.!")
     found = _HOLDING.search(flat) or _COMES_UP.match(flat)
     word = (found.group(1) or found.group(2) if found and found.re is _COMES_UP else found.group(1)) if found else ""
-    low = word.lower()
-    if not word or low in _KIND_WORDS or low in _HELD_TIMES or low.rstrip("s") in _HELD_KINDS or low in _HELD_KINDS or _window(word) is not None:
+    if not word or _counted_word(word):
         return ""
     #: The text was lowercased and spell-fixed to match; the word is said back as typed.
     typed = re.search(rf"(?<!\w){re.escape(word)}(?!\w)", message or "", re.I)

@@ -8850,6 +8850,25 @@ def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
     assert ".dgm-dock:has(> .dgm-addsplit) .dgm-more::before" in recipe and "var(--modal-bg-opaque)" in recipe
 
 
+
+def test_a_stuck_bar_fades_its_edges():
+    """The owner, 2026-12-13: notes peeked above and around the stuck Notes dock, cut hard at its edges. While
+    stuck it fills the strip's margin above it and fades the rows below into the ground, a gradient and never a
+    blur (a blur under a sticky bar is redrawn on every scrolled frame)."""
+    #: In the sheet the Notes sidebar loads (sidebar-folds-lazy.css): the boot stylesheets are at their cap.
+    css = (ROOT / "frontend" / "css" / "sidebar-folds-lazy.css").read_text(encoding="utf-8")
+    sel = '#tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]'
+    shared = css[css.index(f"{sel}::before,\n  {sel}::after {{") :]
+    shared = shared[: shared.index("}")]
+    assert "pointer-events: none;" in shared and "position: absolute;" in shared
+    below = css[css.rindex(f"{sel}::after {{\n") :]
+    below = below[: below.index("}")]
+    assert "linear-gradient(to bottom, var(--modal-bg-opaque), transparent)" in below and "top: 100%;" in below
+    above = css[css.index(f"{sel}::before {{\n") :]
+    above = above[: above.index("}")]
+    assert "bottom: 100%;" in above and "var(--modal-bg-opaque)" in above
+    assert "backdrop-filter" not in shared + below + above
+
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
 #: the layout another listener has just written. Work on a resize is a job in the one phase
 #: (prefs.js `onViewportResize`, `observeSize`); the listeners left only fall.
