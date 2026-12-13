@@ -274,10 +274,71 @@
   }
 
   async function makeOne(kind) {
-    const title = await promptDialog(kind === "goal" ? "Name the goal" : "Name the list", "", { confirmLabel: "Add" });
+    if (kind === "goal") return newGoalDialog();
+    const title = await promptDialog("Name the list", "", { confirmLabel: "Add" });
     if (!title || !title.trim()) return;
     await change(() => send("", "POST", { title: title.trim(), kind }), `add that ${kind}`);
     $("goals-list").querySelector(".goal-card .goal-add input")?.focus();
+  }
+
+  //: A goal's first steps are rows of one text field and a remove button; Enter on a filled step adds the next row, on an empty one it creates the goal.
+  function addStepRow(text = "") {
+    const row = document.createElement("div");
+    row.className = "goal-new-step";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 300;
+    input.value = text;
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", `Step ${$("goal-new-steps").children.length + 1}`);
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !input.value.trim()) return;
+      event.preventDefault();
+      addStepRow();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "icon-only ghost small";
+    remove.title = "Remove step";
+    remove.setAttribute("aria-label", "Remove step");
+    remove.innerHTML = '<i class="ph ph-x" aria-hidden="true"></i>';
+    remove.addEventListener("click", () => {
+      row.remove();
+      [...$("goal-new-steps").children].forEach((r, i) => r.querySelector("input").setAttribute("aria-label", `Step ${i + 1}`));
+      $("goal-new-add-step").focus();
+    });
+    row.append(input, remove);
+    $("goal-new-steps").appendChild(row);
+    input.focus();
+  }
+
+  //: New goal (the owner, 2026-12-13): a sheet with the name, an optional term and target day and first steps. Repeat is a list's, so it is not here.
+  function newGoalDialog() {
+    surfaceBuild("goalNew");
+    const dialog = $("goal-new-dialog");
+    const form = $("goal-new-form");
+    if (!form.dataset.wired) {
+      form.dataset.wired = "1";
+      $("goal-new-add-step").addEventListener("click", () => addStepRow());
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const title = $("goal-new-name").value.trim();
+        if (!title) {
+          $("goal-new-error").textContent = "Type a name first";
+          $("goal-new-name").focus();
+          return;
+        }
+        const items = [...$("goal-new-steps").querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean).map((text) => ({ text }));
+        dialog.close();
+        await change(() => send("", "POST", { title, kind: "goal", term: $("goal-new-term").value, target_date: $("goal-new-date").value, items }), "add that goal");
+        $("goals-list").querySelector(".goal-card .goal-add input")?.focus();
+      });
+    }
+    form.reset();
+    $("goal-new-steps").replaceChildren();
+    $("goal-new-error").textContent = "";
+    dialog.showModal();
+    $("goal-new-name").focus();
   }
 
   function initGoalsView() {

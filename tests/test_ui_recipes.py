@@ -8378,6 +8378,7 @@ POPUP_KINDS = {
     "doc-history-dialog": "panel",
     "doc-ai-history-dialog": "panel",
     "doc-word-goal-dialog": "sheet",
+    "goal-new-dialog": "sheet",
     "doc-dictionary-dialog": "sheet",
     "dash-widgets-dialog": "sheet",
     "doc-replace-dialog": "sheet",
