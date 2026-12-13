@@ -44,11 +44,14 @@ def test_the_card_fits_its_content_and_the_panes_share_one_cell() -> None:
 def test_scientific_lays_its_keys_beside_the_digits() -> None:
     """Stacked, Scientific was 767px tall and scrolled at 1024 by 768; side by side it is 669px."""
     assert 'pane.classList.toggle("is-sci", on)' in KIT
-    block = KIT_CSS.split("@media (min-width: 600px) {", 1)[1].split("\n}\n\n", 1)[0]
-    assert ".calc-pane.is-sci" in block and "grid-template-columns: 1fr 1fr" in block
+    # The beside-the-digits layout answers to the panes' own width (a dashboard card is 368 to 411px at a 1280 to 1920 window,
+    # and the viewport rule ran the pad 90 to 130px past it), so the query is a container one, not the window's.
+    assert "container: calc-panes / inline-size" in _rule(KIT_CSS, ".calc-panes")
+    block = KIT_CSS.split("@container calc-panes (min-width: 600px) {", 1)[1].split("\n}\n\n", 1)[0]
+    assert ".calc-pane.is-sci" in block and "grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)" in block
     assert re.search(r"\.calc-keys-sci \{\s*grid-column: 1;", block)
     assert re.search(r"\.calc-keys:not\(\.calc-keys-sci\) \{\s*grid-column: 2;", block)
-    assert "width: min(40rem, 94vw)" in block
+    assert "width: min(40rem, 94vw)" in KIT_CSS.split("@media (min-width: 600px) {", 1)[1].split("\n}\n\n", 1)[0]
 
 
 def test_the_figure_and_the_copy_button_share_one_centre_line() -> None:

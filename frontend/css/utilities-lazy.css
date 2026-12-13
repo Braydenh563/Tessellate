@@ -444,6 +444,33 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   max-height: min(16rem, 40dvh);
 }
 
+/* **A running clock's row fits its card** (the owner, 2026-12-13: the Stopwatch's controls ran over its text). Name, an hours-long figure and four 44px icons need about 450px on one line; a widget card is 320 to 440px, where the Stop button ran 22px past it and `.dash-body .row`'s clip hid it. Under 600px of widget the name and figure take the first line and the icons the second, four equal columns, so nothing leaves the card and no label is cut to nothing. */
+.clock-inline {
+  container: clock-inline / inline-size;
+}
+
+@container clock-inline (max-width: 599.98px) {
+  .clock-inline .clock-row-top {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .clock-inline .clock-row-top > .clock-name {
+    grid-column: 1 / 3;
+  }
+
+  .clock-inline .clock-row-top > .clock-time {
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+
+  .clock-inline .clock-row-top > button {
+    justify-self: start;
+  }
+}
+
 /* **A single clock tab as a widget** (the Stopwatch and the Alarm, INBOX 1617): no strip, and the stopwatch's time is the largest thing on it, as the Focus timer's is. */
 .clock-only .clock-time {
   font-size: var(--text-h1);
