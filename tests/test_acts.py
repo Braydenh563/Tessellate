@@ -84,6 +84,11 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
     #: The settings the app acts reach (L-chat-390).
     #: Read as the app reads them, with their defaults: Undo writes the default back, which is the same setting.
     settings = tuple(deps.get_config().get_preference(k, d) for k, d in (("spelling_variant", "auto"), ("grammar_check", True), ("autonomous_tasks_enabled", False), ("desktop_companion", False), ("active_persona", "Atlas")))
+    #: The graph topics' names and merges (lane Q), preferences the topic acts write.
+    #: Read as the app reads them: an empty edit store is no edits.
+    from tessellate.entry import topics as topic_finder
+
+    settings += (deps.get_config().get_preference("graph_topic_names", []), topic_finder.clean_edits(deps.get_config().get_preference("graph_topic_edits", {})))
     return notes, links, reminders, settings, deps.get_config().get_preference("display_name", ""), made, surfaces, chats, chat_view.read(deps.get_config())
 
 
@@ -166,6 +171,14 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
     if act.intent in ("chat_rename", "chat_pin", "chat_folder"):
         session.add(Conversation(title="Paris trip planning", messages="[]"))
         session.commit()
+    if act.intent in ("topic_rename", "topic_merge"):
+        #: The graph's topics (lane Q): three linked notes per tag make the glaze and kiln topics.
+        for word in ("glaze", "kiln"):
+            made = [client.post("/entries", json={"content": f"{word} note {i}", "tags": [word]}).json()["id"] for i in range(3)]
+            for i, a in enumerate(made):
+                for b in made[i + 1:]:
+                    client.post(f"/entries/{a}/links", json={"target_id": b})
+        session.commit()
     if act.intent == "to_reminders":
         manager.create_entry(session, "# Action items\n\n- [ ] book the venue\n- [ ] email the caterer\n")
         session.commit()
@@ -216,8 +229,8 @@ def test_the_capability_line_is_the_registry_said():
 
 def test_the_guide_topic_is_generated_from_the_registry():
     #: The chat-list sentences are in the "chat-list" topic beside the sort menu they drive (L-world-class-180).
-    #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), the goal sentences in "goals-lists" (L-chat-290) and the document-edit sentences in "documents-agent-edit" (L-chat-298), which kept chat-acts in the reply budget.
-    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates", "goals-lists", "documents-agent-edit"))
+    #: The template sentences are in the "templates" topic beside Settings, Templates (L-chat-289), the goal sentences in "goals-lists" (L-chat-290) and the document-edit sentences in "documents-agent-edit" (L-chat-298) and the topic sentences in "graph" (lane Q), which kept chat-acts in the reply budget.
+    body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] in ("chat-acts", "chat-acts-boards", "chat-list", "templates", "goals-lists", "documents-agent-edit", "graph"))
     for act in acts.ACTS.values():
         assert act.example in body
     assert help_chat.topics_for("what can chat do with no model")[0]["id"] == "chat-acts"

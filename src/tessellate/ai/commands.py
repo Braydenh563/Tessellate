@@ -355,7 +355,7 @@ def read_typed(text: str, now: datetime, locale: str | None = None) -> dict | No
     from tessellate.ai import question_noise
 
     fixes: list = []
-    fixed = question_noise.repair(question_noise.tidy(text or ""), fixed=fixes)
+    fixed = question_noise.repair(question_noise.tidy(topic_acts.topic_slips_put_right(text or "")), fixed=fixes)
     found = (read(fixed, now, locale) if fixed and fixed != text else None) or read(text, now, locale)
     #: The words an act writes are the person's own, never spell-corrected
     #: ("add oat milk to the packing list" must not write "At milk"); the
@@ -988,14 +988,10 @@ def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         return open_acts.plan(session, parsed)
     if parsed["intent"] in board_acts.INTENTS | app_acts.INTENTS:
         return (app_acts if parsed["intent"] in app_acts.INTENTS else board_acts).plan(session, parsed, _parity_helpers())
-    if parsed["intent"] in chat_acts.INTENTS:
-        return chat_acts.plan(session, parsed, _parity_helpers())
+    if owner := next((m for m in (chat_acts, goal_acts, topic_acts) if parsed["intent"] in m.INTENTS), None):
+        return owner.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in template_acts.INTENTS:
         return template_acts.plan(parsed, _parity_helpers())
-    if parsed["intent"] in goal_acts.INTENTS:
-        return goal_acts.plan(session, parsed, _parity_helpers())
-    if parsed["intent"] in topic_acts.INTENTS:
-        return topic_acts.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in doc_acts.INTENTS:
         return doc_acts.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in library_acts.INTENTS:
@@ -1412,12 +1408,10 @@ def _run_one(session: Session, name: str, args: dict, tools) -> dict:  # noqa: A
         return _bin_reminder(session, args)
     if name in task_acts.OWN_STEPS:
         return task_acts.run_step(session, name, args)
-    if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS:
-        return (app_acts if name in app_acts.OWN_STEPS else board_acts).run_step(session, name, args)
+    if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS | topic_acts.OWN_STEPS:
+        return next(m for m in (app_acts, topic_acts, board_acts) if name in m.OWN_STEPS).run_step(session, name, args)
     if name in template_acts.OWN_STEPS:
         return template_acts.run_step(name, args)
-    if name in topic_acts.OWN_STEPS:
-        return topic_acts.run_step(session, name, args)
     if name in ("set_theme", "restore_document", "drop_preference"):
         return surface_acts.run_step(session, name, args)
     if name == "set_display_name":

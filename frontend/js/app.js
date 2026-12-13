@@ -1801,7 +1801,6 @@ const LAZY_ENTRY_POINTS = {
     "openGraphControlsSheet",
     "closeGraphPopup",
     "exportGraphPng",
-    "graphOpenTopicOf",
     "openGraphNewNote",
     "placeGraphPopup",
     "renderGraph",

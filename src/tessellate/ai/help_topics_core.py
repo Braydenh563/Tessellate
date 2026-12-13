@@ -167,9 +167,8 @@ HELP_TOPICS: list[dict] = [
             "beside its note and follows it as you pan and zoom; drag its title to "
             "put it somewhere else and it stays there until you close it. A hub's lines "
             "run straight and faint until you point at it. The corner strip zooms out, "
-            "in and fits; Ctrl+Plus (or Ctrl+=) zooms in, Ctrl+- out and Ctrl+0 fits. "
-            "In Chat, ask “what topics do I have”, “notes in the X topic”, "
-            "“rename the X topic to …” or “merge the X and Y topics”: each topic named opens on the graph."
+            "in and fits; Ctrl+Plus (or Ctrl+=) zooms in, Ctrl+- out and Ctrl+0 fits. In Chat, ask “what topics do I have”, “notes in the X topic”, "
+            '"rename the glaze topic to Pottery" or "merge the glaze and kiln topics": each topic named opens on the graph.'
         ),
         "badge": {"label": "Graph", "tab": "graph"},
     },

@@ -358,21 +358,17 @@ def _name_words(text: str) -> set[str]:
     return {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in words if w not in _NAME_SKIP}
 
 
+def _topic_words(topic: dict, with_terms: bool = False) -> set[str]:
+    terms = " ".join(str(t.get("term") if isinstance(t, dict) else t) for t in topic.get("terms") or []) if with_terms else ""
+    return _name_words(f"{topic.get('name') or ''} {terms}".replace("#", " "))
+
+
 def find(found: list[dict], name: str) -> dict | None:
     """The topic a name says (Chat's topic reads and acts, lane Q): its name word
     for word, else every word said in its name, else in its name and terms."""
     wanted = " ".join(str(name or "").split()).strip(" “”\"'").lstrip("#").casefold()
-    if not wanted:
-        return None
-    exact = next((t for t in found if str(t.get("name") or "").lstrip("#").casefold() == wanted), None)
-    if exact:
-        return exact
+    exact = next((t for t in found if str(t.get("name") or "").lstrip("#").casefold() == wanted), None) if wanted else None
     words = _name_words(wanted)
-    if not words:
-        return None
-
-    def terms(topic: dict) -> str:
-        return " ".join(str(t.get("term") if isinstance(t, dict) else t) for t in topic.get("terms") or [])
-
-    by_name = [t for t in found if words <= _name_words(str(t.get("name") or "").replace("#", " "))]
-    return (by_name or [t for t in found if words <= _name_words(f"{t.get('name') or ''} {terms(t)}".replace("#", " "))] or [None])[0]
+    if exact or not words:
+        return exact
+    return next((t for t in found if words <= _topic_words(t)), None) or next((t for t in found if words <= _topic_words(t, True)), None)

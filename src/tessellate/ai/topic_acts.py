@@ -43,9 +43,31 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+topics?$", "", said, flags=re.I).strip(" “”\"'")
 
 
+def _one_off(word: str, target: str) -> bool:
+    """`word` is `target` with one letter dropped, doubled, swapped or changed."""
+    if abs(len(word) - len(target)) > 1 or word == target:
+        return False
+    cut = next((i for i, (a, b) in enumerate(zip(word, target)) if a != b), min(len(word), len(target)))
+    return word[cut + 1:] == target[cut + 1:] or word[cut:] == target[cut + 1:] or word[cut + 1:] == target[cut:] or word[:cut] + word[cut + 1:cut + 2] + word[cut] + word[cut + 2:] == target
+
+
+def topic_slips_put_right(text: str) -> str:
+    """"toic" read as "topic": the speller bends it to "toc" or "toxic", so the
+    word is put right here, before the speller sees it (tests/test_typo_routing.py)."""
+    from tessellate.ai import spelling
+
+    def put_right(word: str) -> str:
+        low = word.lower()
+        if low in ("topic", "topics") or spelling.is_word(low, strict=True):
+            return word
+        return next((t for t in ("topic", "topics") if _one_off(low, t)), word)
+
+    return re.sub(r"\b[a-z]{4,7}\b", lambda m: put_right(m[0]), text, flags=re.I)
+
+
 def read(text: str) -> dict | None:
     """The act a sentence says, or None. Every phrasing names the word "topic"."""
-    said = " ".join((text or "").split())
+    said = topic_slips_put_right(" ".join((text or "").split()))
     if not re.search(r"\btopics?\b", said, re.I):
         return None
     for pattern in _RENAME:

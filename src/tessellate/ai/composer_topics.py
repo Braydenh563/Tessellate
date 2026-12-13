@@ -126,19 +126,19 @@ def _notes_in(topic: dict, titles: dict[int, str]) -> str:
     return "\n".join([head, "", *rows, *more, *private])
 
 
+def _holding(topics: list[dict], titles: dict[int, str], stems: set[str]) -> list[tuple[dict, list[int]]]:
+    """Each topic with the readable notes whose titles hold every word said."""
+    hits = ((t, [int(i) for i in t.get("ids", []) if int(i) in titles and stems <= set(study.content_stems(titles[int(i)]))]) for t in topics)
+    return [(t, ids) for t, ids in hits if ids]
+
+
 def _search(topics: list[dict], titles: dict[int, str], query: str) -> str:
     said = _clean(query).strip(" “”\"'")
     stems = set(study.content_stems(said)) - {"topic", "note", "notes"}
     if not stems:
         return _list(topics)
     named = [t for t in topics if stems & set(study.content_stems(" ".join([_name(t), *_terms(t)])))]
-    holding: list[tuple[dict, list[int]]] = []
-    for topic in topics:
-        if topic in named:
-            continue
-        hits = [int(i) for i in topic.get("ids", []) if int(i) in titles and stems <= set(study.content_stems(titles[int(i)]))]
-        if hits:
-            holding.append((topic, hits))
+    holding = _holding([t for t in topics if t not in named], titles, stems)
     if not named and not holding:
         return f"No topic is about “{said}”, and no note in a topic is titled with it. Ask “what do I know about {said}” to search every note."
     lines = [_row(t) for t in named[:SHOWN]]

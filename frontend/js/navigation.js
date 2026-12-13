@@ -1311,11 +1311,9 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     // whatever graphFocusModeId happened to hold; set it to match this
     // history entry and render again so Focus Mode itself is part of what
     // back/forward restores, not just the tab underneath it.
-    graphFocusModeId = entry.section?.startsWith("focus:")
-      ? Number(entry.section.slice("focus:".length))
-      : null;
+    graphFocusModeId = entry.section?.startsWith("focus:") ? Number(entry.section.slice("focus:".length)) : null;
     await renderGraph();
-    if (entry.section?.startsWith("topic:")) await graphOpenTopicOf(Number(entry.section.slice("topic:".length)));
+    if (entry.section?.startsWith("topic:")) await showTopicInGraph(Number(entry.section.slice(6)), true);
   }
 }
 
