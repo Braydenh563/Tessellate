@@ -139,6 +139,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tour: the Dashboard's Widgets step lights the first widget, not the whole grid (2,684px tall at 390), so its card no longer covers its own cut-out; Customise when no widget shows (toursteps, 3 faults to 0).
 - Boards: a long, short item (a one-line text box, 300 by 50) keeps all eight grips; only an item under 96 wide and 64 high thins to its corners (canvasconventions 12b, 4 to 8 grips).
 - Graph: a visit to a map at rest keeps it (same read, same controls, layout settled): no rebuild, no restarted layout, no first-tick camera hop, one draw instead of nine (202 notes, 4x CPU: script 400 to 200 ms, blocking 300 to 150 ms; L-general-505).
+- Header tabs from 600 to 820px show their icons: the unchosen tabs had both caption and icon hidden, so the strip was empty boxes beside the chosen one (owner, 800px). Below 820 the sidebar sheet stands off the header and status bar by the page insets, 8px like the main card, in place of 0 (Chat, Notes, Documents).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 
