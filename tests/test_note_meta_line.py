@@ -81,6 +81,18 @@ def test_the_time_is_the_lines_last_fact_everywhere():
     assert "#entry-list > li .entry-meta > .entry-date {\n  margin-inline-start: auto;" in "\n".join(_css(n) for n in ("01-forms-settings.css", "05-sidebars-themes.css", "07-whiteboard-misc.css"))
 
 
+def test_the_time_and_the_menu_wrap_together_on_every_pointer():
+    # fontmatrix arial at 390: the time fit with 3px to spare, the zero-width
+    # menu item then needed the line's column gap and wrapped alone, its
+    # pulled-back button 4px off the left edge. The time reserves the button
+    # plus that gap, and the wrapper is out of the box tree for mouse and touch.
+    phone = sheets(*FORMER_10)
+    room = "calc(var(--target-min) + var(--space-5))"
+    assert f"#entry-list > li .entry-meta > .entry-date {{\n    margin-inline-end: {room};" in phone
+    assert f"margin-left: calc(-1 * ({room[5:-1]}));" in phone
+    assert "#entry-list > li .entry-meta-end {\n    display: contents;" in phone
+
+
 def test_the_low_score_sits_with_the_category():
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     assert "categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip)" in cards

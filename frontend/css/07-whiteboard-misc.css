@@ -9587,14 +9587,24 @@ summary > .ph-lead,
     background: none;
     opacity: 1;
   }
+  /* The cluster's wrapper drops out of the box tree, as it already does on
+     touch (above), so the ⋯ is the line's own flex item whatever the pointer:
+     boxed, it was a zero-width item that took a line of its own and hung
+     its pulled-back button 53px off the left edge (fontmatrix arial at 390). */
+  #entry-list > li .entry-meta-end {
+    display: contents;
+  }
   /* The time keeps the ⋯'s room and the ⋯ steps back into it, so the two wrap
      together: on its own the ⋯ wrapped alone under a full line (spacing.js,
-     a fresh notebook's suggested tag at 390). */
+     a fresh notebook's suggested tag at 390). The room is the button plus the
+     line's column gap: a flex line counts the gap before the ⋯ too, so a
+     room of the button alone left the time fitting where the pair did not
+     (fontmatrix arial at 390: the ⋯ alone on line two, x -3.8). */
   #entry-list > li .entry-meta > .entry-date {
-    margin-inline-end: var(--target-min);
+    margin-inline-end: calc(var(--target-min) + var(--space-5));
   }
   #entry-list > li .entry-meta-end > .entry-actions {
-    margin-left: calc(-1 * var(--target-min));
+    margin-left: calc(-1 * (var(--target-min) + var(--space-5)));
   }
 }
 
