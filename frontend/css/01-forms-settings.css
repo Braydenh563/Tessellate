@@ -6579,7 +6579,7 @@ select {
    the card's own `--glass-blur` over that, and both are redrawn on every
    frame the pane scrolls, because the scrolling text is inside both of
    their surfaces. Measured with glass on, wheeling Appearance in headless
-   Chromium (`scrolljump.js`, its frame p50): 83 to 100ms a frame with both,
+   Chromium (`keyscroll.js` MODE=wheel, its frame p50): 83 to 100ms a frame with both,
    50 with either one alone, 16.7 with neither (a blur moved to a static
    pseudo-element behind the text measured the same 50 to 117, so there is
    no layer trick). DESIGN.md's rule is the one this applies: blur belongs

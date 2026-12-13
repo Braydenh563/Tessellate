@@ -10,7 +10,7 @@ export with the pane never moved; a tab picked with the pointer left the
 focus on the tab strip, where ArrowDown and PageDown did nothing and Home and
 End switched tabs. And with glass on, wheeling Settings drew 83 to 100ms
 frames against 16.7 with its two blur passes gone
-(`scratchpad/ui-sweeps/scrolljump.js`).
+(`scratchpad/ui-sweeps/keyscroll.js` MODE=wheel).
 
 These hold the shapes; the sweeps measure them.
 """
