@@ -258,3 +258,12 @@ def test_an_item_found_by_meaning_alone_is_listed_not_read(carnival, client):
     _meaning_on()
     events = _ask(client, "athletics")
     assert "Sprint carnival photo" not in events["text"], events["text"]
+
+
+def test_a_found_picture_or_file_drags_as_the_table_its_id_is_in():
+    """L-general-552: an attachment and an upload can share id 1, so the drag handle follows the index source."""
+    js = frontend_text("search-kinds.js")
+    body = js[js.index("const DRAG_SOURCE = "):]
+    body = body[: body.index("\n  }\n")]
+    assert 'attachments: "file", attachment_images: "file", media_images: "image", media: null' in body
+    assert "Object.hasOwn(DRAG_SOURCE, hit.source)" in body

@@ -81,8 +81,12 @@
   //: handle the Library's cards do. A code file, a study set and a meeting are a document and a note; a snippet, a chat,
   //: an action, a saved search and the rest have no drop, so they carry nothing.
   const DRAG_AS = { note: "note", document: "document", diagram: "diagram", board: "board", map: "map", image: "image", file: "file", code: "document", study: "document", meeting: "note" };
+  //: A picture or a file drags as the table its id is in (L-general-552), as it opens (L-general-551): an attachment and an
+  //: upload can share id 1, and an upload that is no picture has no card to drop.
+  const DRAG_SOURCE = { attachments: "file", attachment_images: "file", media_images: "image", media: null };
   function dragKey(hit) {
-    const kind = hit.source === "snippets" ? null : DRAG_AS[hit.kind];
+    let kind = hit.source === "snippets" ? null : DRAG_AS[hit.kind];
+    if ((kind === "image" || kind === "file") && Object.hasOwn(DRAG_SOURCE, hit.source)) kind = DRAG_SOURCE[hit.source];
     return kind && hit.id != null ? `${kind}:${hit.id}` : null;
   }
 

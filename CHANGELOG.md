@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Find anything: a found picture or file drags as the table its id is in, so an attachment and an upload with the same id are not confused (L-general-552).
 - Ask and Chat: while the search model is on, a file, image, recording, bookmark, reminder or goal near the question in meaning is listed under Matching records ("athletics" lists a sprint carnival photo), kept by the note search's own bar; listed, not read, and words-only without the model (L-chat-666).
 - Ask and Chat: a space, saved search or template whose name (or a search's query, a template's text) holds the question is listed under Matching records and opens where Find anything opens it; an answer that found no notes keeps such matches listed (L-chat-665).
 - Ask and Chat: a saved chat or Ask turn whose words hold the question is listed under Matching records (kind Chat), never read into the answer, and never the turn the question repeats or the chat it continues (L-chat-664).
