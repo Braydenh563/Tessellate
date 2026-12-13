@@ -115,6 +115,60 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
     return "Each change of mind in your dated notes:\n\n" + "\n".join(f"- {line}" for line in lines)
 
 
+def _links(session: Session) -> list[dict]:
+    from tessellate.repo import relations as relations_repo
+
+    return [{"source": r.source_entry_id, "target": r.target_entry_id, "reason": r.reason, "created_at": r.created_at} for r in relations_repo.all_rows(session)]
+
+
+def _documents(session: Session) -> list[dict]:
+    from tessellate.repo import documents as documents_repo
+
+    return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": d.created_at, "updated_at": getattr(d, "updated_at", None),
+             "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
+
+
+def _near(session: Session):  # noqa: ANN202
+    """The ids of notes near a phrase by meaning, through the app's own meaning search (None without one)."""
+    def near(text: str) -> list[int] | None:
+        from tessellate.search import search_manager
+
+        try:
+            found = search_manager.semantic_search(session, text, deps.get_embeddings(), limit=20)
+        except Exception:  # noqa: BLE001  # no embedder: the words alone match
+            return None
+        return [entry.id for entry, _score in found] if found else None
+
+    return near
+
+
+def record_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
+    """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
+    mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
+    The event carries the rows as `result` for the layouts (`composer_query.published`)."""
+    #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
+    if (money := money_events(session, question, now=now, bare=bare)) is not None:
+        return money
+    engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+    pool = None
+
+    def notes() -> list[dict]:
+        nonlocal pool
+        pool = pool if pool is not None else _notes(session)
+        return pool
+
+    fetch = composer_extra.composer_records.Fetch(notes=notes, goals=lambda: _goals(session), documents=lambda: _documents(session),
+                                                  links=lambda: _links(session), meaning=_near(session))
+    try:
+        res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the records reader failed")
+        return None
+    if res is None or not res.text:
+        return None
+    return [{"type": "answer", "delta": res.text, "records": True, "result": engine.published(res)}]
+
+
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can
     settle: the Patterns line ("what keeps coming up"), the dated changes of
@@ -166,7 +220,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
     return leads
 
 
-def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural") -> list[dict] | None:
+def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
+                  bare: str = "") -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
     #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
@@ -176,6 +231,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    if (decided := record_events(session, typed, now=now, bare=bare)) is not None:
+        return decided
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388).
@@ -194,7 +251,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
            follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
-    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):
@@ -205,7 +262,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
         return read
     pool = _notes(session)
     ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool),
-              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice, bare=bare,
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
               documents_made=_documents_made(session), documents_of=_documents_of(session))
     said = _extra_events(ctx)
     if said and opened:
@@ -355,7 +412,7 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or money_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
 
 
 def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
@@ -374,17 +431,15 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
     return [{"type": "answer", "delta": reply.text}] if reply else None
 
 
-def money_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
     """The money in the notes queried as rows ("groceries by month", "biggest expense in November", L-chat-628),
     as an answer event, or None: the composer's answer with no model, the model's facts with one (decision 75)."""
-    from tessellate.ai.composer_study import Ctx
-
     try:  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
-        reply = composer_extra.composer_money_rows.answer(Ctx(question=" ".join((question or "").split()), notes=_notes(session), now=now))
+        reply = composer_extra.composer_money_rows.answer(" ".join((question or "").split()), _notes(session), now, number=bare == "count")
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the money reader failed")
         return None
-    return [{"type": "answer", "delta": reply.text}] if reply else None
+    return [{"type": "answer", "delta": reply}] if reply else None
 
 
 def read_events(session: Session, question: str, *, model: bool = False) -> list[dict] | None:

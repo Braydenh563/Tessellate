@@ -12,12 +12,11 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_subject, realise
+from tessellate.ai import composer_subject, realise, recognise
 from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
 
 _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going with|changed (?:my|our) mind|moves? to|moved to)\b", re.I)
-_AMOUNT = lazy_compile(r"[$£€]\s?\d|\b\d+(?:[.,]\d+)?\s?(?:kg|km|miles?|hours?|minutes?|mins?|%)(?!\w)", re.I)
 _CAPITAL = lazy_compile(r"\b[A-Z][a-z]{2,}\b")
 _SPLIT = lazy_compile(r"(?<=[.!?])\s+|\n+")
 _MARK = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
@@ -48,7 +47,8 @@ def _sentences(content: str) -> list[str]:
 
 def _telling(sentence: str) -> bool:
     """Whether a sentence says something that happened: a decision, an amount, a person."""
-    if _DECIDED.search(sentence) or _AMOUNT.search(sentence):
+    #: Amounts are read by the recogniser (tests/test_one_reader.py).
+    if _DECIDED.search(sentence) or recognise.measures(sentence):
         return True
     #: A name in a clause, not a label ("Standup notes" is a note's name line).
     words = _CAPITAL.findall(sentence)

@@ -78,8 +78,6 @@ class Ctx:
     goals: list[dict] = field(default_factory=list)
     ask: bool = False
     prefer_numbers: bool = True
-    #: The shape "just the number" or "in one line" asked, taken off the question (`answer_brevity.bare`): "count", "line", "plain" or "".
-    bare: str = ""
     voice: str = "natural"
     #: The documents made on the days asked about, `(first, last) -> rows`
     #: shaped as notes (`kind: "document"`), read only by a list by date

@@ -590,7 +590,7 @@ def _facts_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> bool:
     its own check, which reads the negative (`fact_check.says_nothing_found`,
     `chat_said._miss_events`). With tools (the popup agent, Chat's Agent
     mode) the agent has that turn and can search."""
-    if not t.ollama_running or t.composed or req.skill:
+    if not t.ollama_running or t.composed or req.skill or any(e.get("records") for e in prepared.get("early_events") or []):  # records: word for word (L-chat-627)
         return False
     if _asks_change(req.question or "") or (prepared["intent"] == intent.ACT and not prepared.get("tool_read")):
         #: "save my first note" read as the first-note count: a request to do

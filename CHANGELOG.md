@@ -6,6 +6,16 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: money in your notes is records you can query in your own wording: "groceries by month", "biggest expense in November", "how much has my rent changed", "budgets as a table with month, groceries and eating out", "my three biggest expenses", "amounts over $200", just the number, model or none (L-chat-628).
+- Chat: decisions are records you can query in your own wording: "every time I changed my mind about the reporting service", "how many times", "all my decisions in December, oldest first", "as a table with date and choice", "my first decision", "which ones I reversed", "from meetings only"; the same answer with the model on (`ai/composer_decisions.py`, `ai/composer_records.py`; L-chat-627).
+- Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
+- Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
+- Composer: "what is Lena doing" says "Lena is to update the roadmap and email the beta testers.", tasks read as tasks (L-chat-614).
+- Composer: "when are my flights" says "Flights booked for 10 March" without gluing "Japan trip on" to it, and "how long is my Japan trip" says "You noted a Japan trip: Tokyo 4 nights, ...", a trip booked ahead never said as one been on (L-chat-613).
+- Composer: "how much did I lift" reads the lift ("New deadlift PR ... 110kg"), not a money note ("Save $5,000 for Japan") (L-chat-612).
+- Composer: "what was the database decision" and "what did we decide in the project sync" read the notes (MongoDB for the reporting service; the sync's two decisions), never "I found no earlier chat" (L-chat-611).
+- Composer: "what did I tell Priya" over "I told Priya I would send the slides by Friday." says "You told Priya you would send the slides by Friday 20 November.": a deadline stays where the note put it, never fronted as the day it was said (L-chat-610).
+- Composer: the week listing in detail says a headed note as its lines, without "##" or bullet marks, and a title-less note that ends in a stop gets no second one (L-chat-624).
 - Notes: once the pointer has reached a note's Edit button and the engine is in, the edit form's editor is mounted once off screen in an idle slot and taken down, so the first open does not pay the first view (4x CPU, a 4 s hover, interleaved: first open median 1,289 ms over 7 runs to 1,154 over 8, worst long task 401 to 465 ms to 293 to 405). L-general-465.
 - Notes: a search that changes the title's count no longer drops what the dock learnt about its folds; it files it by content and takes it back when the content returns, so clearing a search and searching again skip the full fit (two type-and-clear rounds at 4x CPU: full fits 5 to 7, 104 to 151 ms, to 2, 19 to 37 ms, both on the first count seen). L-general-509.
 - Chat follow-ons: "shorter", "longer" and "as bullet points" after "summarise my week" restyle the week (the bullets keep their header line), "when did I write that" after "are you sure" keeps the note before, and a turn under four words after an answer is never sent to the world (L-chat-479, in part; the rest is L-chat-621 to 623).

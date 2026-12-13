@@ -304,4 +304,6 @@ TOPIC_LEADS: dict[str, str] = {
     "logs": "See what went wrong and gather it into a bundle to report a problem.",
     "troubleshooting": "What to try when Atlas does not answer or something else stops working.",
     "credits": "The open-source libraries and data the app is built on, with their licences.",
+    "ask-decisions": "Ask about your decisions in any wording: by subject, by date, or as a table.",
+    "ask-money": "Ask about the money in your notes in any wording: by month, biggest, or as a table.",
 }

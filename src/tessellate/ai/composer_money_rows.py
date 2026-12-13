@@ -20,7 +20,6 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from tessellate.ai import composer_money_records as money_records, realise, recognise
-from tessellate.ai.composer_study import Ctx, Reply
 
 _MONEY = re.compile(r"\b(?:expenses?|spen[dt]|spending|amounts?|costs?|cost|budgets?|money|paid|payments?|bills?|figures)\b|\bwent on\b|\bexpensive\b", re.I)
 _CHANGE = re.compile(r"\b(?:chang\w*|gone (?:up|down)|go(?:ne)? (?:up|down)|went (?:up|down)|ris(?:e|en)|rose|increase\w*|decrease\w*|over time|history)\b|^what has my .+ been\b", re.I)
@@ -132,6 +131,11 @@ def _lines_only(rows: list, named: list[str], first: date | None, last: date | N
     return bool(kept) and all(r.line or r.kind in ("rate", "change") for r in kept)
 
 
+def _claimed(text: str, op: str, order: tuple | None, rows: list, named: list, window: tuple) -> bool:
+    """A total, a most or a least over sentences is `composer_money`'s; these rows claim it only as lines."""
+    return op not in _SINGLE or bool(order) or bool(_BY_MONTH.search(text) or _TABLE.search(text)) or _lines_only(rows, named, *window)
+
+
 def read(question: str, rows: list, now: datetime) -> Ask | None:
     """The query a question asks of the money rows, or None when it is not one."""
     text = " ".join(question.split()).rstrip("?.! ")
@@ -144,7 +148,7 @@ def read(question: str, rows: list, now: datetime) -> Ask | None:
     if not op and not order:
         return None
     first, last = _window(text, now, rows)
-    if op in _SINGLE and not order and not (_BY_MONTH.search(text) or _TABLE.search(text)) and not _lines_only(rows, named, first, last):
+    if not _claimed(text, op, order, rows, named, (first, last)):
         return None
     ask = Ask(named, first, last, bool(_BUDGET.search(text)), op or "list", bool(_BY_MONTH.search(text)), bool(_TABLE.search(text)),
               bool(_NUMBER_ONLY.search(text)), _columns(text, cats), order)
@@ -154,17 +158,10 @@ def read(question: str, rows: list, now: datetime) -> Ask | None:
 
 
 def _rows(rows: list, ask: Ask) -> list:
-    """The rows the filter keeps, one per month, category and figure (a rate and a budget saying the same $1,800 are one)."""
-    seen, kept = set(), []
-    for row in sorted(rows, key=lambda r: (r.month, r.kind == "rate")):
-        key = (row.month, row.category, row.amount)
-        if key in seen or (ask.cats and row.category not in ask.cats) or (ask.budgets and row.kind != "budget" and any(r.kind == "budget" for r in rows)):
-            continue
-        if (ask.first and row.month < ask.first.replace(day=1)) or (ask.last and row.month > ask.last):
-            continue
-        seen.add(key)
-        kept.append(row)
-    return kept
+    """The records the filter keeps (`money_records.records`: each month, category and figure once)."""
+    budgets = ask.budgets and any(r.kind == "budget" for r in rows)
+    return [row for row in rows if not ((ask.cats and row.category not in ask.cats) or (budgets and row.kind != "budget")
+                                        or (ask.first and row.month < ask.first.replace(day=1)) or (ask.last and row.month > ask.last))]
 
 
 def _money(value: float, sign: str) -> str:
@@ -198,18 +195,25 @@ def _what(ask: Ask, rows: list) -> str:
     return realise.join_items(cats) if len(cats) < 4 else "your amounts"
 
 
+def _pivot(ask: Ask, rows: list, sign: str, today: date) -> tuple[list, list]:
+    """A month a row, a category a column."""
+    cats = ask.cats or sorted({r.category for r in rows})
+    grid = _by_month(rows)
+    months = sorted(grid, reverse=bool(ask.order and ask.order[1]))
+    head = ["Month", *[c[:1].upper() + c[1:] for c in cats]]
+    return head, [[_month(m, today, True), *[_money(grid[m][c], sign) if c in grid[m] else "" for c in cats]] for m in months]
+
+
+def _flat(ask: Ask, rows: list, sign: str, today: date) -> tuple[list, list]:
+    """A record a row, in the columns asked."""
+    cols = ask.columns or ["month", "category", "amount"]
+    cell = {"month": lambda r: _month(r.month, today, True), "category": lambda r: r.category, "amount": lambda r: _money(r.amount, sign), "note": _link}
+    return [c[:1].upper() + c[1:] for c in cols], [[cell[c](r) for c in cols] for r in _sorted(rows, ask)]
+
+
 def _table(ask: Ask, rows: list, sign: str, today: date) -> str:
-    if ask.by_month or any(c not in ("month", "category", "amount", "note") for c in ask.columns):
-        cats = ask.cats or sorted({r.category for r in rows})
-        grid = _by_month(rows)
-        months = sorted(grid, reverse=bool(ask.order and ask.order[1]))
-        head = ["Month", *[c[:1].upper() + c[1:] for c in cats]]
-        body = [[_month(m, today, True), *[_money(grid[m][c], sign) if c in grid[m] else "" for c in cats]] for m in months]
-    else:
-        cols = ask.columns or ["month", "category", "amount"]
-        head = [c[:1].upper() + c[1:] for c in cols]
-        cell = {"month": lambda r: _month(r.month, today, True), "category": lambda r: r.category, "amount": lambda r: _money(r.amount, sign), "note": _link}
-        body = [[cell[c](r) for c in cols] for r in _sorted(rows, ask)]
+    pivot = ask.by_month or any(c not in ("month", "category", "amount", "note") for c in ask.columns)
+    head, body = (_pivot if pivot else _flat)(ask, rows, sign, today)
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(row) + " |" for row in body]
     return "\n".join(lines)
 
@@ -301,9 +305,10 @@ def say(ask: Ask, rows: list, today: date) -> str:
     return _SAY[ask.op](ask, kept, sign, today)
 
 
-def answer(ctx: Ctx) -> Reply | None:
-    rows = money_records.of_notes(ctx.notes)
-    ask = read(ctx.asked or ctx.question, rows, ctx.now)
-    if ask and ctx.bare == "count":
+def answer(question: str, notes: list[dict], now: datetime, *, number: bool = False) -> str | None:
+    """The money answer to `question`, or None; `number` when "just the number" was asked and taken off."""
+    rows = money_records.records(notes)
+    ask = read(question, rows, now)
+    if ask and number:
         ask.number = True
-    return Reply(say(ask, rows, ctx.now.date())) if ask else None
+    return say(ask, rows, now.date()) if ask else None

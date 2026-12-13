@@ -204,7 +204,8 @@ def test_with_a_model_the_same_answer_is_facts(session, q, want):
     from tests._seed_composer_1212 import NOW, seed
 
     seed(session)
-    said = "".join(e.get("delta", "") for e in chat_extra.facts_events(session, q, now=NOW) or [])
+    #: The records' answer is read before either path splits (`chat_extra.record_events`, decision 75).
+    said = "".join(e.get("delta", "") for e in chat_extra.record_events(session, q, now=NOW) or [])
     assert want in said, said
 
 
@@ -215,3 +216,31 @@ def test_a_question_that_is_not_money_is_left_alone(session):
     seed(session)
     assert chat_extra.money_events(session, "list my runs by month", now=NOW) is None
     assert chat_extra.money_events(session, "what is my rent", now=NOW) is None
+
+
+def test_the_three_biggest_through_the_shared_reader(ask):
+    """A number, a sort, a compare: the records reader's clauses over the money table (L-chat-631)."""
+    said = ask("my three biggest expenses")
+    assert said.startswith("The three largest amounts:") and "$1,950" in said and said.count("$1,800") == 2, said
+    _no_other(said, "$420", "$160")
+
+
+def test_amounts_over_a_figure_in_a_month(ask):
+    said = ask("amounts over $200 in November")
+    assert said.startswith("Two amounts over 200 in November") and "$1,800" in said and "$380" in said, said
+    _no_other(said, "$90", "$420", "about 200")
+
+
+def test_spending_by_category(ask):
+    said = ask("spending by category")
+    assert "| Category |" in said and "| groceries | 2 |" in said and "| eating out | 2 |" in said, said
+
+
+def test_a_compare_is_not_a_subject():
+    """'notes over 300 words' is a compare, never a search for "300" (the shared reader, found on money)."""
+    from tessellate.ai import composer_records, composer_sources
+    from tests._seed_composer_1212 import NOW
+
+    q = composer_records.parse("amounts over $200", NOW.date(), composer_sources.SOURCES)
+    assert q.table == "money" and q.subject == "" and q.where[0].op == ">" and q.where[0].value == 200
+    assert composer_records.parse("notes over 300 words", NOW.date(), composer_sources.SOURCES).subject == ""

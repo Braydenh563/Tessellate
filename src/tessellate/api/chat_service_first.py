@@ -376,7 +376,10 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
         #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
-        return None if req.skill or req.body.note_ids else chat_extra.open_events(req.session, question)
+        if req.skill or req.body.note_ids:
+            return None
+        #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
+        return chat_extra.record_events(req.session, question, now=user_now(deps.get_config()).replace(tzinfo=None), bare=getattr(req, "bare", "")) or chat_extra.open_events(req.session, question)
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:
@@ -452,10 +455,6 @@ def _exact_note_events(req: _StreamRequest, notes: list) -> list[dict]:
     """The engine's exact answer over the turn's notes, as events (an answer
     and its grounding), or the reminders' (`chat_extra.reminder_events`), or none
     (`composer_digest.exact`)."""
-    now = user_now(deps.get_config()).replace(tzinfo=None)
-    #: Money asked like a database is read off every note's rows, not the turn's matches (L-chat-628, decision 75).
-    if money := chat_extra.money_events(req.session, req.question or "", now=now):
-        return money
     current, _older = _current_notes(req, notes) if notes else (notes, [])
     result = composer_digest.exact(req.question or "", current, today=user_now(deps.get_config()).date()) if notes else None
     if not result:

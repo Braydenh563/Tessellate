@@ -25,6 +25,7 @@ from datetime import date, datetime
 from typing import NamedTuple
 
 from tessellate.ai import recognise
+from tessellate.ai.composer_records import Column, Fetch, Query, Source
 
 #: A note about money even with no currency sign: its title, category or tags say so.
 _MONEY_NOTE = re.compile(r"\b(?:budgets?|money|spending|spend|expenses?|bills?|costs?|finances?|outgoings)\b", re.I)
@@ -167,3 +168,50 @@ def of_notes(notes: list[dict]) -> list[Amount]:
     signs = Counter(r.currency for r in rows if r.currency)
     sign = signs.most_common(1)[0][0] if signs else ""
     return sorted((r if r.currency else r._replace(currency=sign) for r in rows), key=lambda r: (r.month, r.note_id or 0))
+
+
+def records(notes: list[dict]) -> list[Amount]:
+    """`of_notes` with each month, category and figure once: a month's budget restating the standing
+    rate ("Rent is $1,800 a month") is one record, the budget's."""
+    seen: set[tuple] = set()
+    out = []
+    for r in sorted(of_notes(notes), key=lambda r: (r.month, r.kind == "rate", r.note_id or 0)):
+        if (r.month, r.category, r.amount) not in seen:
+            seen.add((r.month, r.category, r.amount))
+            out.append(r)
+    return out
+
+
+# The records as a table the query reader reads (composer_records, L-chat-631): "amounts over $100",
+# "my three biggest expenses", "spending by category". Money's own words (a change over time, a month
+# pivot, a total with its months) are `composer_money_rows`, which reads these same rows.
+def _rows(fetch: Fetch, _today: date) -> list[dict]:
+    notes = fetch.notes()
+    named = {n.get("id"): n for n in notes}
+    out = []
+    for r in records(notes):
+        note = named.get(r.note_id) or {}
+        out.append({"date": r.month, "month": f"{r.month:%B %Y}", "category": r.category, "amount": r.amount, "kind": r.kind,
+                     "note": r.note, "budget": r.kind == "budget", "spent": r.kind == "spent", "change": r.kind == "change",
+                     "_unit": r.currency, "_note": r.note_id, "_link": f"[**{r.note}**](#/notes/{note.get('id', r.note_id)})"})
+    return out
+
+
+def _leaves(q: Query) -> bool:
+    """A total or an average alone ("total spending", "total cost of the dentist") is `composer_money`'s, read off
+    the sentences; the engine takes it with a group, a filter, a sort or a table."""
+    return bool(q.agg) and not (q.group or q.where or q.sort or q.limit or q.join or q.shape == "table" or q.columns)
+
+
+SOURCE = Source(
+    name="money", noun=("amount", "amounts"),
+    names=re.compile(r"\b(?:money|spend(?:ing)?|spent|expenses?|budgets?|amounts?|costs?|payments?|bills)\b", re.I),
+    columns={"date": Column("Date", ("date", "when"), "date"),
+             "month": Column("Month", ("month", "months"), "text"),
+             "category": Column("Category", ("category", "categories", "what", "item", "items", "on"), "word"),
+             "amount": Column("Amount", ("amount", "amounts", "cost", "price", "size", "value", "figure"), "number"),
+             "kind": Column("Kind", ("kind", "type"), "word"),
+             "note": Column("Note", ("note", "source"), "text")},
+    default=("month", "category", "amount"), label="category", measure="amount", text=("category", "note"),
+    flags={"budget": re.compile(r"\bbudget(?:ed|s)?\b", re.I), "change": re.compile(r"\b(?:went up|rose|raised|changed)\b", re.I)},
+    rows=_rows, leaves=_leaves)
