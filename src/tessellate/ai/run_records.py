@@ -15,10 +15,11 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 
 from tessellate.ai import recognise
 from tessellate.ai.recognise_units import stopwatch_times
+from tessellate.core import clock
 
 #: A sentence about a run: "Ran 5km", "a 10k run", "jogged", "parkrun", "race".
 _RUN_WORD = re.compile(r"\b(?:ran|run|runs|running|jog|jogs|jogged|jogging|parkrun|race|raced|tempo|intervals|long run)\b", re.I)
@@ -162,7 +163,7 @@ def runs_of(entry) -> list[Run]:  # noqa: ANN001
     """Every run `entry` records, in the order written. A note of one run
     keeps its other sentences as that run's note ("Knee hurt a bit.")."""
     content = entry.content or ""
-    made = (entry.created_at or datetime.now()).date()
+    made = (entry.created_at or clock.wall()).date()
     running = _running_note(entry) or bool(_RUN_WORD.search(content))
     pieces = [p.strip() for p in _SPLIT.split(content) if p.strip()]
     found = [(at, run) for at, piece in enumerate(pieces) if (run := _run_in(piece.lstrip("#").strip(), made, entry.id, running))]
