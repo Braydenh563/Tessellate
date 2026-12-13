@@ -66,8 +66,9 @@ from tessellate.ai.composer_digest_members import (
     _offer,
     _pool,
     _subject,
-    a_list, asks_its_items, only_one_line,
+    only_one_line,
 )
+from tessellate.ai.composer_digest_gist import a_list, asks_its_items
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
 from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)

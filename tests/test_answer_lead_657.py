@@ -1,4 +1,6 @@
-"""An answer card has no empty band above its first line (L-chat-657).
+"""Source text: the wiring and the CSS rule are read as text; `answerLead` itself runs under node, and the 6px gap was measured in the app.
+
+An answer card has no empty band above its first line (L-chat-657).
 
 Measured at 950px with the no-model composer: the settled gap from the persona
 header to the first line is 6px (the card's own padding) and the answer's body

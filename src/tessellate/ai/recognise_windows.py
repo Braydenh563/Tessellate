@@ -1393,6 +1393,8 @@ __all__ = [
     "_COMPUTED",
     "NUMBER_WORD_PATTERN",
     "number_word_value",
+    "NOT_A_SPAN",
+    "NOT_A_WINDOW",
 ]
 
 
