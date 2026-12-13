@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 11 | 0 | 0 | 0 | 11 |
+| chat | 0 | 7 | 0 | 0 | 0 | 7 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 2 | 0 | 0 | 2 | 2 |
-| all | 0 | 18 | 0 | 0 | 4 | 18 |
+| all | 0 | 14 | 0 | 0 | 4 | 14 |
 
 ## graph
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
@@ -28,10 +28,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-498** `chat` open, M: Composer audit 29 (med, bug): Money. "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." (a budget, no $; the $84 note is missed). "how much is my rent" -> "Rent $1,520." with unrelated budget lines; the "$420 a week from January" note is missed. "how much more is that" repeats "Rent $1,520." ("$40 more than now" is in the notes). Flights $1,240 are missing from "$2,235 spent" and "The laptop $1,899" has a stray article. "how much money do I have left after rent" lists lines and no sum. Fix: Spent, budgeted and planned are three kinds and the answer says which; the amount nearest the asked noun wins; sums are shown when asked. From deep audit Composer 2026-12-12 row 29. Evidence: 9 of 14 money questions (the known money_1030 test is not counted) **Note (lane A3, 2026-12-12):** reproduced on a 5-note corpus via /chat/stream: "how much did I spend on groceries" -> "Groceries: 400 in Monthly budget." because `composer_label.answer` runs before `composer_money.answer` in `composer_digest._exact_lookup` (money is never called for it); "how much is my rent" -> budget lines (money.answer returns False on views [Monthly budget, New flat]); "how much did the trip cost" lists, where "spent on the trip" sums $2,235. Left: (1) in `_exact_lookup` call `composer_money.answer` first when `_total_asked(q)` is set (composer_digest is 2 lines over its 1770 cap on hub-next, so the hub frees lines first); (2) a budget line (note titled or tagged budget, no spend verb) is `budgeted`, said as such, never the answer to "spend"; (3) "how much did X cost" routes as "spend on X". Recommendation: take (1) to (3) as one money lane after the digest cap is met.
 - [ ] **L-chat-636** `chat` open, S: Boards as a query source on the L-chat-631 engine (composer_sources.py): list boards by date, kind and item count; reminders arrive with L-chat-630. From L-chat-631 leftover.
 - [ ] **L-chat-637** `chat` open, M: Composer follow-on rests of 621 to 623: 'why' after a list, 'and the flights?' restates both Japan facts, 'what else' after cloud computing stops at three notes (Serverless unsaid), 'compare my two runs' takes the Serverless note as a run. From audit lane A5 probes 2026-12-13. Evidence: probe chains on tests/_seed_composer_1212.py
-- [ ] **L-chat-638** `chat` open, S: Answer layouts: the notebook statistics tiles panel is not kept with the saved turn (conversation_drawn.panels_field keeps timeline and layout only). From L-chat-633 split.
-- [ ] **L-chat-639** `chat` open, M: Answer layouts: let lane P's model answers and split multi-part answers fill the layouts (lane Q's records rows already do through chat_layout._records). From L-chat-633 split.
-- [ ] **L-chat-640** `chat` open, S: Answer layouts: wire the timeline and record kinds to answers (a date question as a timeline, one note's facts as a record); answer_layout.py builds both, no answer sends them yet. From L-chat-633 split.
-- [ ] **L-chat-641** `chat` open, S: Answer layouts: a last-N-notes answer lists the notes in words and again as cards; shorten the words to a one-line lead when the cards draw. From L-chat-633 split.
 - [ ] **L-chat-642** `chat` open, M: Runs on the shared reader: the engine words a run filter awkwardly ("runs over 10 km" says "One run about 10 km with over 10 km"), and "how long was my last run" and "tell me about my runs" still go to older readers (the second names an earlier run, the third quotes a Serverless note). From L-chat-629 lane R, 2026-12-13.
 - [ ] **L-chat-643** `chat` open, S: Lane Q's records reader takes "what do my notes mentioning Lisbon say" and "what notes contain a checklist" (tests/test_composer_cfix_1031.py, tests/test_composer_slots_1029b.py), and "how many notes in each category", "sum up my biology notes" and "games notes" (tests/test_model_writes_facts_1027.py, test_composer_1028.py, test_composer_overview_787.py) fail on claude/audit-lane-q itself. From L-chat-629 lane R, 2026-12-13.
 
