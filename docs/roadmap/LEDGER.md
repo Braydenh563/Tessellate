@@ -8,24 +8,22 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 0 | 0 | 0 | 2 | 0 |
-| all | 0 | 4 | 0 | 0 | 4 | 4 |
+| world-class | 0 | 0 | 0 | 0 | 1 | 0 |
+| general | 0 | 2 | 0 | 0 | 2 | 2 |
+| all | 0 | 4 | 0 | 0 | 3 | 4 |
 
 ## graph
-- [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
-- [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
 
 ## chat
-- [ ] **L-chat-650** `chat` open, S: Four composer reds left from L-general-530: classes_1357 (2), r3_1107 (2). From audit lane F1 2026-12-13. Evidence: tests/test_composer_classes_1357.py::test_the_class_holds[F-what's on my revision board?] and [F-whats on the revision board]; tests/test_composer_r3_1107.py::test_r3_13_a_fourth_item_is_named_not_counted and test_r3_25 [when is Mum birthday-Mum likes gardening]; red on hub-next 55e4e2a9e, composer answer wording, lane X's
-- [ ] **L-chat-651** `chat` open, S: The images reader lists a PDF upload as an image. From audit lane F1 2026-12-13 Ask sweep. Evidence: Ask 'what images do I have' on a data dir with one PNG and one PDF (both /media/upload direct) links the PDF as #/library/image/2, whose peek says Image, 'Open image'; the Library lists only the PNG
+- [ ] **L-chat-652** `chat` open, M: The every-kind 'what do I have on X' list answers before the notes' own readers, so the card and note sentences go unsaid (lane P). From audit lane X 2026-12-13. Evidence: src/tessellate/ai/composer_kinds.py:503 about(); tests/test_composer_classes_1026b.py M 'what do I have on the exam cards', P 'what do I have on round robin' red since 4bf2b821
+- [ ] **L-chat-653** `chat` open, M: A follow-up 'what did I do today' after an answer reads the last answer's note as attached and lists notes, not the activity recap. From lane DT in-app check 2026-12-13. Evidence: src/tessellate/api/chat_service_retrieve.py:149 (stats skipped when a note is attached); port 8782: 2nd turn 'what did I do today' after 'stuff done today' answered 'Composer, from your notes' with 'Sources: 1 note · attached', 1st turn gave the activity recap
 
 ## whiteboard
 
@@ -39,9 +37,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
-- [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
+- [ ] **L-general-535** `general` open, M: Resize bursts cost 0.4 to 2.1 s of long tasks per surface at 4x: cheapen sizeDashWidgets, fitDock and graph resize. From resize sweep 2026-12-13 (4x CPU, 500 notes, 1440 to 720). Evidence: frontend/js/dashboard.js:858 sizeDashWidgets getPropertyValue 680 ms; phone-dock-folding.js:320 fitDock 225 ms notes, 140 ms graph; graph bundle getBoundingClientRect 368 ms and gcLayerBand drawImage 252 ms; shell-reminders.js:221 tabContentWidth 68 ms
+- [ ] **L-general-536** `general` open, S: foldhelp.js is stale: it calls settings-sections.js locals as globals, so it throws before its forced-scale check; read the key by name and place through a hook the module exposes. From audit-lane-ci1, 2026-12-13. Evidence: scratchpad/ui-sweeps/foldhelp.js:96 and :115, ReferenceError on SETTINGS_FOLDS_KEY then placeFoldHelp (both local to settings-sections.js now); its first half measures 0px off at 1440 in Inter and DejaVu
 
 ## Owner calls
 

@@ -64,6 +64,9 @@ for (const [name, notes, cats, step, w, h, vertical] of [
   ["wideShort", 42, 8, 58, 1900, 300, false],
   ["phone390", 42, 8, 58, 362, 698, true],
   ["tooLong", 400, 8, 58, 1024, 700, false],
+  // L-graph-87: 1280x800 less the 190px left panel, Spread 80 and 100 (step 58 x 1.6 and x 2).
+  ["laptop1280spread80", 42, 8, 93, 1072, 701, false],
+  ["laptop1280spread100", 42, 8, 116, 1072, 701, false],
 ]) {
   const { nodes, links } = row(notes, cats, step, vertical);
   const f = arcFrame(nodes, links, w, h, vertical);
@@ -130,7 +133,7 @@ def test_the_tallest_arc_is_flattened_to_fit_a_short_view_not_the_row_shrunk(fra
 
 def test_the_owners_spread_no_longer_lifts_a_readable_fit_past_the_canvas(framed):
     f = framed["owner2000spread100"]
-    assert f["screenStep"] >= 26 * 0.75, f
+    assert f["screenStep"] >= 22 * 0.75, f
     assert f["last"] <= f["room"], f
 
 
@@ -142,5 +145,14 @@ def test_a_phone_runs_the_row_down_and_fits_it(framed):
 
 def test_a_row_far_too_long_keeps_a_readable_spacing_and_is_centred(framed):
     f = framed["tooLong"]
-    assert f["screenStep"] >= 26 - 1e-6, f  # L770: never smaller than a readable zoom
+    assert f["screenStep"] >= 22 - 1e-6, f  # L770: never smaller than a readable spacing
     assert abs((f["first"] + f["last"]) / 2 - f["room"] / 2) < 1, f
+
+
+@pytest.mark.parametrize("case", ["laptop1280spread80", "laptop1280spread100"])
+def test_a_1280_laptop_at_a_wide_spread_is_framed_whole(framed, case):
+    """L-graph-87: at 1280x800, Spread 80 and 100 opened floored with the row cut (measured 5 of 51
+    dots out, 110px past the right edge); a 17px step between dots is framed whole."""
+    f = framed[case]
+    assert f["first"] >= 0 and f["last"] <= f["room"], f
+    assert f["screenStep"] >= 22 * 0.75, f

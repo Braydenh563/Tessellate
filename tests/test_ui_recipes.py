@@ -2560,6 +2560,21 @@ def test_a_folded_group_of_settings_is_the_shared_disclosure_recipe() -> None:
 GRIP_CLASSES = ("wb-rotate-handle-stem", "wb-sketch-rotate-handle")
 
 
+def test_a_fold_head_with_a_help_is_as_wide_as_its_words_and_the_help() -> None:
+    """A fold head's '?' is drawn over the summary's `.fold-help-slot`, right
+    after the words (DESIGN.md, "A help '?'"). On a full-width head whose words
+    end near the middle, the '?' covered the head's own centre: CI's touch.js at
+    390 in DejaVu Sans found "Status bar" (194,718) and "Web clipper" (194,707)
+    hit by their own '?'. Such a head is as wide as its words and the '?'."""
+    found = []
+    for path in CSS:
+        for sel, body in _css_rules(path.read_text(encoding="utf-8")):
+            if ".fold-help-wrap > details > summary" in sel and ".fold-help-slot" in sel:
+                found.append((path.name, body))
+    assert found, "no rule sizes a fold head that carries a '?' (settings-controls-lazy.css)"
+    assert any(re.search(r"(?<![-\w])width:\s*fit-content", b) and "max-width: 100%" in b for _, b in found), found
+
+
 def test_every_inverse_scaled_grip_sets_its_own_anchor():
     js = frontend_text("whiteboard.js")
     drawn = sum(js.count(f'"{name}"') for name in GRIP_CLASSES)
@@ -6360,10 +6375,11 @@ def test_a_dot_on_the_graph_answers_with_its_hover_card():
     assert "gcHoverCardFrame(s);" in canvas
     rule = css[css.index(".graph-hovercard {") :].split("}")[0]
     assert "backdrop-filter" not in rule and "var(--modal-bg-opaque)" in rule
-    # The card may be closed and switched off (DESIGN.md): the X is its one live part.
+    # The card may be closed and switched off (DESIGN.md). It takes the pointer, so the map
+    # under it is not hit-tested (the owner, 2026-12-13: "my mouse hover still registers
+    # things behind it"); it was the X alone before.
     assert "gcHoverCardDismiss" in canvas and '"Hide this card"' in canvas
-    assert "pointer-events: auto;" in css[css.index(".graph-hovercard-close {") :].split("}")[0]
-    assert "pointer-events: none;" in rule
+    assert "pointer-events: auto;" in rule and "pointer-events: none;" not in rule
     assert "gcHoverCardOn(s)" in canvas and 'id="graph-card-on"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 

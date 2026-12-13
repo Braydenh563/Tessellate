@@ -3848,12 +3848,6 @@ button.is-on {
   #tab-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
-    /* Momentum scrolling, and no scrollbar eating a row of pixels. */
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  #tab-bar::-webkit-scrollbar {
-    display: none;
   }
   /* Horizontal only. The height stays `--header-control-h` so a phone's tabs
      line up with its buttons exactly as a desktop's do: re-stating a vertical

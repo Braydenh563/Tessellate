@@ -158,6 +158,7 @@ MORE_TOPICS: list[dict] = [
             "logs", "log", "support bundle", "report a bug", "bug report", "error report",
             "send a report", "email support", "send you my logs", "diagnostics", "copy diagnostics",
             "something is slow", "app is laggy", "lag report",
+            "split screen", "window will not snap", "snap the window",
         ),
         "body": (
             "Settings, Logs shows what happened, for when something did not "
@@ -171,7 +172,8 @@ MORE_TOPICS: list[dict] = [
             "the Logs bar and press Copy diagnostics (or Save diagnostics as file), "
             "or run Copy diagnostics from the palette: one plain-text report of lag "
             "with its cause, errors, slow routes and how big the notebook is, with "
-            "no note text, that you paste into a message."
+            "no note text, that you paste into a message. If the Windows "
+            "window will not snap, filter Logs by app window and snap again."
         ),
         "badge": {"label": "Logs", "section": "logs"},
     },

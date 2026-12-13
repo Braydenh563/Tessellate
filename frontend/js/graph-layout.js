@@ -226,12 +226,12 @@ const REPLY_RING = 78;
 // notebook's filing has and how deep any one of them runs, in the width of a
 // single row rather than the height of a tree or the footprint of a circle.
 //: **How an arc is framed, in screen px** (lane AF, `arcFrame`). `minStep` is the readable floor
-//: between neighbours (L770's 0.45 zoom of `ARC_FIT.step`), `minBeside` the same for a row running down,
+//: between neighbours (L770; 22px since L-graph-87, 1280x800 at Spread 80), `minBeside` the same for a row running down,
 //: whose names sit one line high beside their dots; `end` the room at each end for a name centred
 //: under its dot; `below` the dot and two rows of names under the line; `beside` the names to the
 //: right of a row running down; `top` the air over the tallest arc. `rise` is `arcPath`'s ry over rx;
 //: `step` the world spacing per node before Spread.
-const ARC_FIT = { minStep: 26, minBeside: 12, end: 90, below: 56, beside: 170, top: 18, rise: 0.6, step: 58 };
+const ARC_FIT = { minStep: 22, minBeside: 12, end: 90, below: 56, beside: 170, top: 18, rise: 0.6, step: 58 };
 
 // Where each ring goes. Every constraint here is a thing that was measured
 // going wrong: categories too tight to name, notes too tight to label, the
@@ -550,9 +550,14 @@ function arcFrame(nodes, links, width, height, vertical) {
   const under = vertical ? ARC_FIT.beside : ARC_FIT.below;
   const fit = length > 0 ? (room - 2 * end) / length : 1;
   const floor = Math.min(1, (vertical ? ARC_FIT.minBeside : ARC_FIT.minStep) / step);
-  //: L-graph-71's band: a row that nearly fits (three quarters of the floor) is framed whole; a row
-  //: far too long keeps the readable floor and is centred, to be panned along (L770).
-  const scale = Math.min(1, fit >= floor * 0.75 ? fit : floor);
+  //: **An arc that fits at a quarter is framed whole** (L-graph-85, the owner 2026-12-13: "the arc
+  //: view doesnt fit properly again"): the L770 floor (0.45) cut both ends at Spread 100, 24 of 41
+  //: dots in view at 1280x800. At 0.25 a dot is still 2px or more; below it the floor stays.
+  const ARC_WHOLE_FIT = 0.25;
+  //: L-graph-71's band: a row that nearly fits (three quarters of the floor, or `ARC_WHOLE_FIT`) is
+  //: framed whole; a row far too long keeps the readable floor and is panned along (L770).
+  const lowest = fit >= Math.min(ARC_WHOLE_FIT, floor * 0.75) ? 0 : floor;
+  const scale = Math.max(lowest, Math.min(1, fit));
   let natural = 0;
   for (const l of links || []) natural = Math.max(natural, (Math.abs(pos(l.target, along) - pos(l.source, along)) / 2) * ARC_FIT.rise);
   const space = Math.max(0, across - ARC_FIT.top - under);
@@ -561,7 +566,11 @@ function arcFrame(nodes, links, width, height, vertical) {
   const block = ARC_FIT.top + riseS + under;
   const baseS = Math.max(0, (across - block) / 2) + ARC_FIT.top + riseS;
   const baseW = nodes.length ? pos(nodes[0], vertical ? "x" : "y") : 0;
-  const alongT = room / 2 - (scale * (lo + hi)) / 2;
+  //: A floored arc opens on its densest stretch (L-graph-85, `gcArcDensestCentre`).
+  const dense = scale > fit && typeof GraphCanvasKit !== "undefined"
+    ? GraphCanvasKit.gcArcDensestCentre(ats, (room - 2 * end) / scale)
+    : (lo + hi) / 2;
+  const alongT = room / 2 - scale * dense;
   const acrossT = baseS - scale * baseW;
   return { scale, riseBy, step, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
 }

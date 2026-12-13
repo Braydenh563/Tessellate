@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
@@ -452,7 +452,9 @@
       // arc labels are centred under the node here rather than rotated onto the
       // spoke, which is the one place this renderer is visibly plainer than the
       // SVG one: recorded in GRAPH_PLAN.md's "Built" section.)
-      const beside = Boolean(s.tree) && !s.tree.radial && (!s.tree.arc || s.tree.vertical);
+      //: **The Map of meaning is a web, not rows** (L-graph-86, the owner: the map "is hard to read"):
+      //: beside its dot, a name had that one place, and 5 of 15 on 41 notes found it taken.
+      const beside = Boolean(s.tree) && !s.tree.map && !s.tree.radial && (!s.tree.arc || s.tree.vertical);
       ctx.textAlign = beside ? "left" : "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
@@ -471,7 +473,8 @@
       //: draw at 2,000 notes (audit 1029 row 35).
       const costly = s.layoutRunning && gcTickSnaps(s);
       //: Decided here, built by the seating (`gcSeatStep`): on a sliced map the first build is a slice of its own.
-      const lineless = Boolean(over || s.tree || s.dragNode || costly || s.alpha > 0.03);
+      //: The Map of meaning keeps its names off the lines within a group (L-graph-86; `gcLineGrid` skips those between).
+      const lineless = Boolean(over || (s.tree && !s.tree.map) || s.dragNode || costly || s.alpha > 0.03);
       // The canvas itself, a few pixels in: a name is never cut by its edge
       // (INBOX 693, labels "cut by the viewport"; `gcPlaceLabels`).
       const inset = 4 / k;
@@ -484,10 +487,7 @@
       //: The card is placed first so the names are seated around where it is
       //: (INBOX 1744: dot names ran under the hover card).
       GC.gcHoverCardFrame(s);
-      const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
-      //: An arc's names keep under its line, off its arcs (lane AF); blocked, so ring and far places do too.
-      const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
-      if (line !== undefined) blocked.push({ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k });
+      const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t), ...gcArcSky(s, frame, k, beside)];
       const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
       if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
       if (!gcSeatRest(job)) gcSeatStep(job, job.slice.pause);
