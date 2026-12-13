@@ -66,10 +66,10 @@ from tessellate.ai.composer_digest_members import (
     _offer,
     _pool,
     _subject,
-    a_list, only_one_line,
+    a_list, asks_its_items, only_one_line,
 )
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
-from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views
+from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _TO_TRY,
     _kind_offer,
@@ -1203,7 +1203,7 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
     many = kind in ("overview", "likes") and len(members) >= 2
     if many:
         _overview(out, asked, members, facts, today, kind)
-    elif kind in ("overview", "likes") and (listed := a_list(members[0], facts)):
+    elif asks_its_items(kind, asked) and (listed := a_list(members[0], facts)):
         out.lines.append(said := listed[0].body.rstrip(".") + ".")
         out.rows.append(_row(said, listed[0]))
     elif kind in ("overview", "likes") and (told := _narrate(out, members[0], facts, today)):
@@ -1651,7 +1651,7 @@ def _this(out: _Out, views: list, names: set[str], today: date, asked: str) -> d
     if not facts:
         return None
     if len(views) == 1:
-        _this_note(out, views[0], facts, names, today)
+        then_said(out, views[0], facts, today) or _this_note(out, views[0], facts, names, today)
     else:
         _this_category(out, views, facts, today)
     if not out.lines:

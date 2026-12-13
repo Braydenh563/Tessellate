@@ -9,7 +9,8 @@ import re
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer
-from tessellate.ai.composer_digest_sentences import Fact, _Out
+from tessellate.ai.composer_digest_sentences import Fact, _Out, _second_person
+from tessellate.ai import composer_stale
 from tessellate.ai.composer_digest_lines import _LATEST_ASK, _lines, _row
 from tessellate.ai.composer_digest_tense import said_then
 
@@ -73,3 +74,15 @@ def _latest_on_named(out: _Out, lead: Fact, facts: list[Fact], today: date) -> N
         line, said = said_then(f.view, f.body, today)
         out.lines.append(line)
         out.rows.append(_row(said, f))
+
+
+def then_said(out: _Out, view, facts: list[Fact], today: date) -> bool:  # noqa: ANN001
+    """One fact whose "now" is weeks old, said as of its day as any digest line is (1213): the named category's
+    one note (L-chat-654, "summarise my fitness notes") reads through `_this_note`, not `_say_fact`."""
+    body = _second_person(facts[0].body) if len(facts) == 1 else ""
+    if not body or not composer_stale.stale(body, view.written, today):
+        return False
+    line, cited = said_then(view, body, today)
+    out.lines.append(line)
+    out.rows.append(_row(cited, facts[0]))
+    return True

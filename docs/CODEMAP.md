@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9800, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14571, test files 4254, tests 29673, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9800, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14575, test files 4255, tests 29675, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9800)
 
@@ -17333,7 +17333,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14571)
+## Backend modules (14575)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18582,16 +18582,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asks_now` | src/tessellate/ai/composer_answer.py:457 |
 | `figures_of` | src/tessellate/ai/composer_answer.py:447 |
 
-### src/tessellate/ai/composer_as_then.py (6)
+### src/tessellate/ai/composer_as_then.py (7)
 
 | Name | File:line |
 |---|---|
-| `_label_asked` | src/tessellate/ai/composer_as_then.py:38 |
-| `_latest_on_named` | src/tessellate/ai/composer_as_then.py:58 |
-| `_same_label_asked` | src/tessellate/ai/composer_as_then.py:31 |
-| `latest_on` | src/tessellate/ai/composer_as_then.py:50 |
-| `named_views` | src/tessellate/ai/composer_as_then.py:45 |
-| `titled_as_asked` | src/tessellate/ai/composer_as_then.py:19 |
+| `_label_asked` | src/tessellate/ai/composer_as_then.py:39 |
+| `_latest_on_named` | src/tessellate/ai/composer_as_then.py:59 |
+| `_same_label_asked` | src/tessellate/ai/composer_as_then.py:32 |
+| `latest_on` | src/tessellate/ai/composer_as_then.py:51 |
+| `named_views` | src/tessellate/ai/composer_as_then.py:46 |
+| `then_said` | src/tessellate/ai/composer_as_then.py:79 |
+| `titled_as_asked` | src/tessellate/ai/composer_as_then.py:20 |
 
 ### src/tessellate/ai/composer_ask.py (36)
 
@@ -19322,7 +19323,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `asked_names` | src/tessellate/ai/composer_digest_cues.py:23 |
 | `names` | src/tessellate/ai/composer_digest_cues.py:36 |
 
-### src/tessellate/ai/composer_digest_gist.py (29)
+### src/tessellate/ai/composer_digest_gist.py (30)
 
 | Name | File:line |
 |---|---|
@@ -19354,7 +19355,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_sub_head` | src/tessellate/ai/composer_digest_gist.py:145 |
 | `_subject_sentence_first` | src/tessellate/ai/composer_digest_gist.py:213 |
 | `_title_said` | src/tessellate/ai/composer_digest_gist.py:298 |
-| `a_list` | src/tessellate/ai/composer_digest_gist.py:397 |
+| `a_list` | src/tessellate/ai/composer_digest_gist.py:405 |
+| `asks_its_items` | src/tessellate/ai/composer_digest_gist.py:401 |
 
 ### src/tessellate/ai/composer_digest_insight.py (9)
 
@@ -19641,8 +19643,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_said_in_a_frame` | src/tessellate/ai/composer_digest_tense.py:245 |
 | `_unpinned` | src/tessellate/ai/composer_digest_tense.py:41 |
 | `_wrote` | src/tessellate/ai/composer_digest_tense.py:54 |
-| `said_as_then` | src/tessellate/ai/composer_digest_tense.py:348 |
-| `said_then` | src/tessellate/ai/composer_digest_tense.py:321 |
+| `said_as_then` | src/tessellate/ai/composer_digest_tense.py:351 |
+| `said_then` | src/tessellate/ai/composer_digest_tense.py:324 |
 
 ### src/tessellate/ai/composer_digest_words.py (4)
 
@@ -20126,40 +20128,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `window_verb_stems` | src/tessellate/ai/composer_intent.py:251 |
 | `without_event_window` | src/tessellate/ai/composer_intent.py:275 |
 
-### src/tessellate/ai/composer_items.py (36)
+### src/tessellate/ai/composer_items.py (38)
 
 | Name | File:line |
 |---|---|
 | `_all_items` | src/tessellate/ai/composer_items.py:210 |
 | `_attached` | src/tessellate/ai/composer_items.py:152 |
-| `_by_item` | src/tessellate/ai/composer_items.py:337 |
-| `_by_note` | src/tessellate/ai/composer_items.py:343 |
+| `_by_item` | src/tessellate/ai/composer_items.py:360 |
+| `_by_note` | src/tessellate/ai/composer_items.py:366 |
 | `_caption` | src/tessellate/ai/composer_items.py:65 |
 | `_cells` | src/tessellate/ai/composer_items.py:52 |
 | `_checklist` | src/tessellate/ai/composer_items.py:102 |
 | `_cite` | src/tessellate/ai/composer_items.py:219 |
 | `_clean` | src/tessellate/ai/composer_items.py:277 |
 | `_figure` | src/tessellate/ai/composer_items.py:95 |
-| `_in_note` | src/tessellate/ai/composer_items.py:376 |
+| `_held` | src/tessellate/ai/composer_items.py:332 |
+| `_in_note` | src/tessellate/ai/composer_items.py:399 |
 | `_links` | src/tessellate/ai/composer_items.py:110 |
 | `_listed` | src/tessellate/ai/composer_items.py:284 |
-| `_listing` | src/tessellate/ai/composer_items.py:324 |
-| `_mentions` | src/tessellate/ai/composer_items.py:314 |
-| `_named` | src/tessellate/ai/composer_items.py:358 |
+| `_listing` | src/tessellate/ai/composer_items.py:343 |
+| `_mentions` | src/tessellate/ai/composer_items.py:318 |
+| `_named` | src/tessellate/ai/composer_items.py:381 |
 | `_notes` | src/tessellate/ai/composer_items.py:179 |
 | `_numbered` | src/tessellate/ai/composer_items.py:144 |
+| `_of_kind` | src/tessellate/ai/composer_items.py:328 |
 | `_plain` | src/tessellate/ai/composer_items.py:59 |
-| `_plural` | src/tessellate/ai/composer_items.py:319 |
-| `_quote_items` | src/tessellate/ai/composer_items.py:393 |
-| `_quoted` | src/tessellate/ai/composer_items.py:410 |
-| `_say` | src/tessellate/ai/composer_items.py:354 |
+| `_plural` | src/tessellate/ai/composer_items.py:323 |
+| `_quote_items` | src/tessellate/ai/composer_items.py:416 |
+| `_quoted` | src/tessellate/ai/composer_items.py:433 |
+| `_say` | src/tessellate/ai/composer_items.py:377 |
 | `_strip_properties` | src/tessellate/ai/composer_items.py:77 |
 | `_table` | src/tessellate/ai/composer_items.py:86 |
-| `_words` | src/tessellate/ai/composer_items.py:309 |
-| `answer` | src/tessellate/ai/composer_items.py:293 |
-| `asked_kinds` | src/tessellate/ai/composer_items.py:422 |
+| `_words` | src/tessellate/ai/composer_items.py:313 |
+| `answer` | src/tessellate/ai/composer_items.py:297 |
+| `asked_kinds` | src/tessellate/ai/composer_items.py:445 |
 | `card` | src/tessellate/ai/composer_items.py:189 |
-| `cited` | src/tessellate/ai/composer_items.py:427 |
+| `cited` | src/tessellate/ai/composer_items.py:450 |
 | `extract` | src/tessellate/ai/composer_items.py:116 |
 | `found_card` | src/tessellate/ai/composer_items.py:199 |
 | `kind_said` | src/tessellate/ai/composer_items.py:273 |
@@ -21287,16 +21291,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_asks` | src/tessellate/ai/composer_reminder_records.py:93 |
-| `_general` | src/tessellate/ai/composer_reminder_records.py:102 |
-| `_next` | src/tessellate/ai/composer_reminder_records.py:106 |
-| `_only` | src/tessellate/ai/composer_reminder_records.py:84 |
-| `_period` | src/tessellate/ai/composer_reminder_records.py:78 |
-| `_rows` | src/tessellate/ai/composer_reminder_records.py:74 |
-| `_say` | src/tessellate/ai/composer_reminder_records.py:126 |
-| `_shaped` | src/tessellate/ai/composer_reminder_records.py:113 |
-| `records` | src/tessellate/ai/composer_reminder_records.py:55 |
-| `status` | src/tessellate/ai/composer_reminder_records.py:44 |
+| `_asks` | src/tessellate/ai/composer_reminder_records.py:92 |
+| `_general` | src/tessellate/ai/composer_reminder_records.py:101 |
+| `_next` | src/tessellate/ai/composer_reminder_records.py:105 |
+| `_only` | src/tessellate/ai/composer_reminder_records.py:83 |
+| `_period` | src/tessellate/ai/composer_reminder_records.py:77 |
+| `_rows` | src/tessellate/ai/composer_reminder_records.py:73 |
+| `_say` | src/tessellate/ai/composer_reminder_records.py:125 |
+| `_shaped` | src/tessellate/ai/composer_reminder_records.py:112 |
+| `records` | src/tessellate/ai/composer_reminder_records.py:54 |
+| `status` | src/tessellate/ai/composer_reminder_records.py:43 |
 
 ### src/tessellate/ai/composer_reminders.py (13)
 
@@ -24934,86 +24938,86 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_amount` | src/tessellate/ai/recognise_windows.py:333 |
-| `_back` | src/tessellate/ai/recognise_windows.py:408 |
-| `_calendar_unit_span` | src/tessellate/ai/recognise_windows.py:423 |
-| `_date_phrase` | src/tessellate/ai/recognise_windows.py:270 |
-| `_dated_said` | src/tessellate/ai/recognise_windows.py:1259 |
-| `_day_of_month` | src/tessellate/ai/recognise_windows.py:375 |
-| `_end_of_range` | src/tessellate/ai/recognise_windows.py:612 |
-| `_fit_range` | src/tessellate/ai/recognise_windows.py:656 |
-| `_hemisphere` | src/tessellate/ai/recognise_windows.py:1038 |
-| `_in_locale` | src/tessellate/ai/recognise_windows.py:1045 |
-| `_month_day_span` | src/tessellate/ai/recognise_windows.py:460 |
-| `_month_end` | src/tessellate/ai/recognise_windows.py:348 |
-| `_month_span` | src/tessellate/ai/recognise_windows.py:396 |
-| `_named_year` | src/tessellate/ai/recognise_windows.py:386 |
-| `_nearest` | src/tessellate/ai/recognise_windows.py:364 |
-| `_nth_in_month` | src/tessellate/ai/recognise_windows.py:482 |
+| `_amount` | src/tessellate/ai/recognise_windows.py:339 |
+| `_back` | src/tessellate/ai/recognise_windows.py:414 |
+| `_calendar_unit_span` | src/tessellate/ai/recognise_windows.py:429 |
+| `_date_phrase` | src/tessellate/ai/recognise_windows.py:276 |
+| `_dated_said` | src/tessellate/ai/recognise_windows.py:1265 |
+| `_day_of_month` | src/tessellate/ai/recognise_windows.py:381 |
+| `_end_of_range` | src/tessellate/ai/recognise_windows.py:618 |
+| `_fit_range` | src/tessellate/ai/recognise_windows.py:662 |
+| `_hemisphere` | src/tessellate/ai/recognise_windows.py:1044 |
+| `_in_locale` | src/tessellate/ai/recognise_windows.py:1051 |
+| `_month_day_span` | src/tessellate/ai/recognise_windows.py:466 |
+| `_month_end` | src/tessellate/ai/recognise_windows.py:354 |
+| `_month_span` | src/tessellate/ai/recognise_windows.py:402 |
+| `_named_year` | src/tessellate/ai/recognise_windows.py:392 |
+| `_nearest` | src/tessellate/ai/recognise_windows.py:370 |
+| `_nth_in_month` | src/tessellate/ai/recognise_windows.py:488 |
 | `_nth_of_month` | src/tessellate/ai/recognise_windows.py:100 |
-| `_numbered_year` | src/tessellate/ai/recognise_windows.py:1131 |
-| `_one_day` | src/tessellate/ai/recognise_windows.py:540 |
-| `_part_in` | src/tessellate/ai/recognise_windows.py:936 |
-| `_part_of_year` | src/tessellate/ai/recognise_windows.py:954 |
-| `_rolling_said` | src/tessellate/ai/recognise_windows.py:1251 |
-| `_season_cycles` | src/tessellate/ai/recognise_windows.py:1061 |
-| `_season_first_months` | src/tessellate/ai/recognise_windows.py:1055 |
-| `_season_pick` | src/tessellate/ai/recognise_windows.py:1068 |
-| `_shared_year` | src/tessellate/ai/recognise_windows.py:648 |
-| `_shift_months` | src/tessellate/ai/recognise_windows.py:353 |
-| `_span_ago` | src/tessellate/ai/recognise_windows.py:756 |
-| `_span_ahead` | src/tessellate/ai/recognise_windows.py:715 |
-| `_span_around_day` | src/tessellate/ai/recognise_windows.py:1101 |
-| `_span_between` | src/tessellate/ai/recognise_windows.py:668 |
-| `_span_calendar_unit` | src/tessellate/ai/recognise_windows.py:682 |
-| `_span_day_and_month` | src/tessellate/ai/recognise_windows.py:829 |
-| `_span_day_in_week` | src/tessellate/ai/recognise_windows.py:806 |
-| `_span_day_run` | src/tessellate/ai/recognise_windows.py:626 |
-| `_span_edge` | src/tessellate/ai/recognise_windows.py:549 |
-| `_span_end_of` | src/tessellate/ai/recognise_windows.py:895 |
-| `_span_fixed` | src/tessellate/ai/recognise_windows.py:573 |
-| `_span_holiday` | src/tessellate/ai/recognise_windows.py:910 |
-| `_span_in` | src/tessellate/ai/recognise_windows.py:764 |
-| `_span_iso` | src/tessellate/ai/recognise_windows.py:815 |
-| `_span_lately` | src/tessellate/ai/recognise_windows.py:608 |
-| `_span_month` | src/tessellate/ai/recognise_windows.py:902 |
-| `_span_month_day` | src/tessellate/ai/recognise_windows.py:825 |
-| `_span_nth` | src/tessellate/ai/recognise_windows.py:779 |
-| `_span_ordinal` | src/tessellate/ai/recognise_windows.py:853 |
-| `_span_other_day` | src/tessellate/ai/recognise_windows.py:744 |
-| `_span_part_of_month` | src/tessellate/ai/recognise_windows.py:864 |
-| `_span_part_of_period` | src/tessellate/ai/recognise_windows.py:965 |
-| `_span_recent` | src/tessellate/ai/recognise_windows.py:695 |
-| `_span_same_day` | src/tessellate/ai/recognise_windows.py:751 |
-| `_span_season` | src/tessellate/ai/recognise_windows.py:1088 |
-| `_span_to_date` | src/tessellate/ai/recognise_windows.py:734 |
-| `_span_week_before_last` | src/tessellate/ai/recognise_windows.py:579 |
-| `_span_weekday` | src/tessellate/ai/recognise_windows.py:799 |
-| `_span_weekend` | src/tessellate/ai/recognise_windows.py:722 |
-| `_span_year` | src/tessellate/ai/recognise_windows.py:599 |
+| `_numbered_year` | src/tessellate/ai/recognise_windows.py:1137 |
+| `_one_day` | src/tessellate/ai/recognise_windows.py:546 |
+| `_part_in` | src/tessellate/ai/recognise_windows.py:942 |
+| `_part_of_year` | src/tessellate/ai/recognise_windows.py:960 |
+| `_rolling_said` | src/tessellate/ai/recognise_windows.py:1257 |
+| `_season_cycles` | src/tessellate/ai/recognise_windows.py:1067 |
+| `_season_first_months` | src/tessellate/ai/recognise_windows.py:1061 |
+| `_season_pick` | src/tessellate/ai/recognise_windows.py:1074 |
+| `_shared_year` | src/tessellate/ai/recognise_windows.py:654 |
+| `_shift_months` | src/tessellate/ai/recognise_windows.py:359 |
+| `_span_ago` | src/tessellate/ai/recognise_windows.py:762 |
+| `_span_ahead` | src/tessellate/ai/recognise_windows.py:721 |
+| `_span_around_day` | src/tessellate/ai/recognise_windows.py:1107 |
+| `_span_between` | src/tessellate/ai/recognise_windows.py:674 |
+| `_span_calendar_unit` | src/tessellate/ai/recognise_windows.py:688 |
+| `_span_day_and_month` | src/tessellate/ai/recognise_windows.py:835 |
+| `_span_day_in_week` | src/tessellate/ai/recognise_windows.py:812 |
+| `_span_day_run` | src/tessellate/ai/recognise_windows.py:632 |
+| `_span_edge` | src/tessellate/ai/recognise_windows.py:555 |
+| `_span_end_of` | src/tessellate/ai/recognise_windows.py:901 |
+| `_span_fixed` | src/tessellate/ai/recognise_windows.py:579 |
+| `_span_holiday` | src/tessellate/ai/recognise_windows.py:916 |
+| `_span_in` | src/tessellate/ai/recognise_windows.py:770 |
+| `_span_iso` | src/tessellate/ai/recognise_windows.py:821 |
+| `_span_lately` | src/tessellate/ai/recognise_windows.py:614 |
+| `_span_month` | src/tessellate/ai/recognise_windows.py:908 |
+| `_span_month_day` | src/tessellate/ai/recognise_windows.py:831 |
+| `_span_nth` | src/tessellate/ai/recognise_windows.py:785 |
+| `_span_ordinal` | src/tessellate/ai/recognise_windows.py:859 |
+| `_span_other_day` | src/tessellate/ai/recognise_windows.py:750 |
+| `_span_part_of_month` | src/tessellate/ai/recognise_windows.py:870 |
+| `_span_part_of_period` | src/tessellate/ai/recognise_windows.py:971 |
+| `_span_recent` | src/tessellate/ai/recognise_windows.py:701 |
+| `_span_same_day` | src/tessellate/ai/recognise_windows.py:757 |
+| `_span_season` | src/tessellate/ai/recognise_windows.py:1094 |
+| `_span_to_date` | src/tessellate/ai/recognise_windows.py:740 |
+| `_span_week_before_last` | src/tessellate/ai/recognise_windows.py:585 |
+| `_span_weekday` | src/tessellate/ai/recognise_windows.py:805 |
+| `_span_weekend` | src/tessellate/ai/recognise_windows.py:728 |
+| `_span_year` | src/tessellate/ai/recognise_windows.py:605 |
 | `_valid_day` | src/tessellate/ai/recognise_windows.py:111 |
-| `_weekday_named` | src/tessellate/ai/recognise_windows.py:787 |
-| `_window_words` | src/tessellate/ai/recognise_windows.py:1180 |
-| `a_topic_phrase` | src/tessellate/ai/recognise_windows.py:1288 |
-| `adverbial` | src/tessellate/ai/recognise_windows.py:1310 |
-| `ahead_window` | src/tessellate/ai/recognise_windows.py:511 |
-| `configure_date_order` | src/tessellate/ai/recognise_windows.py:1027 |
-| `configure_hemisphere` | src/tessellate/ai/recognise_windows.py:1014 |
-| `count_of` | src/tessellate/ai/recognise_windows.py:340 |
-| `find` | src/tessellate/ai/recognise_windows.py:1348 |
-| `hemisphere_of` | src/tessellate/ai/recognise_windows.py:996 |
-| `looks_dated` | src/tessellate/ai/recognise_windows.py:1209 |
-| `mid_sentence` | src/tessellate/ai/recognise_windows.py:1342 |
-| `names_a_day` | src/tessellate/ai/recognise_windows.py:1218 |
-| `note_locale` | src/tessellate/ai/recognise_windows.py:1031 |
-| `number_word_value` | src/tessellate/ai/recognise_windows.py:1406 |
-| `proper_days` | src/tessellate/ai/recognise_windows.py:1333 |
-| `says_a_recent_day` | src/tessellate/ai/recognise_windows.py:1234 |
-| `span` | src/tessellate/ai/recognise_windows.py:1150 |
-| `week_bounds` | src/tessellate/ai/recognise_windows.py:358 |
-| `window` | src/tessellate/ai/recognise_windows.py:1361 |
-| `without_ahead_words` | src/tessellate/ai/recognise_windows.py:518 |
-| `without_windows` | src/tessellate/ai/recognise_windows.py:1204 |
+| `_weekday_named` | src/tessellate/ai/recognise_windows.py:793 |
+| `_window_words` | src/tessellate/ai/recognise_windows.py:1186 |
+| `a_topic_phrase` | src/tessellate/ai/recognise_windows.py:1294 |
+| `adverbial` | src/tessellate/ai/recognise_windows.py:1316 |
+| `ahead_window` | src/tessellate/ai/recognise_windows.py:517 |
+| `configure_date_order` | src/tessellate/ai/recognise_windows.py:1033 |
+| `configure_hemisphere` | src/tessellate/ai/recognise_windows.py:1020 |
+| `count_of` | src/tessellate/ai/recognise_windows.py:346 |
+| `find` | src/tessellate/ai/recognise_windows.py:1354 |
+| `hemisphere_of` | src/tessellate/ai/recognise_windows.py:1002 |
+| `looks_dated` | src/tessellate/ai/recognise_windows.py:1215 |
+| `mid_sentence` | src/tessellate/ai/recognise_windows.py:1348 |
+| `names_a_day` | src/tessellate/ai/recognise_windows.py:1224 |
+| `note_locale` | src/tessellate/ai/recognise_windows.py:1037 |
+| `number_word_value` | src/tessellate/ai/recognise_windows.py:1412 |
+| `proper_days` | src/tessellate/ai/recognise_windows.py:1339 |
+| `says_a_recent_day` | src/tessellate/ai/recognise_windows.py:1240 |
+| `span` | src/tessellate/ai/recognise_windows.py:1156 |
+| `week_bounds` | src/tessellate/ai/recognise_windows.py:364 |
+| `window` | src/tessellate/ai/recognise_windows.py:1367 |
+| `without_ahead_words` | src/tessellate/ai/recognise_windows.py:524 |
+| `without_windows` | src/tessellate/ai/recognise_windows.py:1210 |
 
 ### src/tessellate/ai/recognise_years.py (2)
 
@@ -36658,7 +36662,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29673)
+## Tests (29675)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37596,6 +37600,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_learn_z59.py | 2 |
 | tests/test_composer_leftovers_1029c.py | 13 |
 | tests/test_composer_lint_lchat227.py | 8 |
+| tests/test_composer_list_ask_cf.py | 2 |
 | tests/test_composer_list_note_z46.py | 1 |
 | tests/test_composer_list_plain_fa_1213.py | 5 |
 | tests/test_composer_lists_1018.py | 22 |
@@ -41344,12 +41349,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:51 |
+| Needs hardware | docs/roadmap/LEDGER.md:48 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:47 |
+| Owner calls | docs/roadmap/LEDGER.md:44 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -41531,7 +41536,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:61 |
+| Plan session briefs | docs/roadmap/LEDGER.md:58 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -41593,25 +41598,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:77 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:161 |
-| documents | docs/roadmap/LEDGER.md:32 |
-| documents | docs/roadmap/LEDGER.md:101 |
-| general | docs/roadmap/LEDGER.md:45 |
+| chat | docs/roadmap/LEDGER.md:74 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:158 |
+| documents | docs/roadmap/LEDGER.md:29 |
+| documents | docs/roadmap/LEDGER.md:98 |
+| general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:65 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:173 |
+| graph | docs/roadmap/LEDGER.md:62 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:170 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:35 |
-| mindmap | docs/roadmap/LEDGER.md:113 |
-| timeline | docs/roadmap/LEDGER.md:40 |
-| timeline | docs/roadmap/LEDGER.md:137 |
-| ui-modernisation | docs/roadmap/LEDGER.md:37 |
-| ui-modernisation | docs/roadmap/LEDGER.md:125 |
-| whiteboard | docs/roadmap/LEDGER.md:30 |
-| whiteboard | docs/roadmap/LEDGER.md:89 |
-| world-class | docs/roadmap/LEDGER.md:42 |
-| world-class | docs/roadmap/LEDGER.md:149 |
+| mindmap | docs/roadmap/LEDGER.md:32 |
+| mindmap | docs/roadmap/LEDGER.md:110 |
+| timeline | docs/roadmap/LEDGER.md:37 |
+| timeline | docs/roadmap/LEDGER.md:134 |
+| ui-modernisation | docs/roadmap/LEDGER.md:34 |
+| ui-modernisation | docs/roadmap/LEDGER.md:122 |
+| whiteboard | docs/roadmap/LEDGER.md:27 |
+| whiteboard | docs/roadmap/LEDGER.md:86 |
+| world-class | docs/roadmap/LEDGER.md:39 |
+| world-class | docs/roadmap/LEDGER.md:146 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |

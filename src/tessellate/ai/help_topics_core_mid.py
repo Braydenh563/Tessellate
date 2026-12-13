@@ -316,7 +316,7 @@ MID_TOPICS: list[dict] = [
         "body": (
             "A persona changes how Atlas talks, not what it knows: answers stay "
             "grounded in your notes whichever one is active. Pick one from the "
-            "persona and length pill in the chat's composer bar (only the persona's mark in a narrow window); "
+            "persona and length pill in the chat's composer bar; "
             "edit the built-ins or write your own in Settings, "
             "Personas (New persona in the pane's bar), where {ai_name} in "
             "your text becomes Atlas's name. The dashboard greeting follows the "
@@ -331,7 +331,7 @@ MID_TOPICS: list[dict] = [
             "greeting in Settings, Personas picks another line. "
             "An answer from no model opens and closes in that voice too, "
             "around the same facts and sources, with a new line each turn; "
-            "Ask again picks other lines. "
+            "Ask again picks other lines. In a narrow window the pill shows only the persona's mark. "
             "A persona never touches your text: spelling fixes, rewrites, "
             "document edits, titles and tags stay plain unless you name one "
             "(rewrite this as the pirate). "

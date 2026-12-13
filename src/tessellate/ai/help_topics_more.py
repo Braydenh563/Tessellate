@@ -548,7 +548,7 @@ MORE_TOPICS: list[dict] = [
             "statistics, or Statistics in the command palette (Ctrl+K). Ask "
             "\"notebook stats\" or type /stats in Chat, Ask or the popup agent and "
             "the answer carries the figures as cards with small charts, and Open "
-            "Statistics in their head; \"can I see more statistics\" does the same, and a chart of your notes in Chat has a Statistics button too. "
+            "Statistics in their head; asking for more statistics does the same, and a chart of your notes in Chat has a Statistics button too. "
             "Private and binned notes are not counted."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},

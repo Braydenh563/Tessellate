@@ -18,7 +18,7 @@ from tessellate.ai.composer_digest_sentences import (
     _as_you, PHRASES, VOICES, _BASE,
     _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
-from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER, _verb_led
 
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
@@ -293,6 +293,9 @@ def _clause_of_frame(body: str, frame: str, i: int, first: bool) -> str:
     if frame in ("planned", "noted") and re.search(r",\s*(?:he|she|it|they|we|i)\b", body, re.I):
         #: "nothing, he's my boss" is one remark, not a list to join with "and" (R9-4).
         return ("has " if first else "it has ") + body
+    if frame in ("planned", "noted") and _verb_led(body):
+        #: "Photos: Back up the photo files monthly" is a note to self, never "has back up ..." (L-chat-660).
+        return f"{_pick('reminded', i)} {body[0].lower() + body[1:]}"
     if frame in ("planned", "noted"):
         items = [("the " + p if _PLACE_NOUN.match(p) else p) for p in re.split(r",(?!\d)\s*(?:and\s+)?", body) if p]
         return ("has " if first else "it has ") + realise.join_items(items)

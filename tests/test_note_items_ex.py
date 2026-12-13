@@ -178,8 +178,9 @@ def test_a_private_note_is_never_read(notebook):
 
 def test_notes_with_images_lists_the_notes(notebook):
     session, ids = notebook
-    said, cards = ci.answer(session, "notes with images")
-    assert _plain(said["delta"]) == "Two notes have pictures: Trip to Lisbon and Budget 2026."
+    #: Lane CF: "notes with images" is composer_holding's ask (lane NT, notes and documents alike); its words lead, this module's cards follow.
+    said, _grounding, cards = ci.answer(session, "notes with images")
+    assert _plain(said["delta"]) == "Two notes have a picture in them: Trip to Lisbon and Budget 2026."
     assert {c["src"] for c in cards["items"]} == {"/media/tram.jpg", "/media/receipt.png"}
 
 
