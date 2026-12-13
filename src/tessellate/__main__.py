@@ -122,18 +122,25 @@ def _localhost_works(port: int) -> bool:
     import ipaddress
     import socket
 
-    ok, why = True, ""
+    ok, why, dial = True, "", ""
     try:
         addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
         if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
             ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
+        # The server binds HOST (IPv4) only. Windows lists ::1 first, and a
+        # refused connect there takes about 2 s, so dialling the name timed
+        # out (owner log, v0.8.0). Dial the IPv4 loopback it resolves to, as
+        # the browser's own fallback does, and ask for `localhost` by name.
+        dial = next((a for a in sorted(addrs) if ":" not in a), "")
+        if ok and not dial:
+            ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
     except (OSError, ValueError) as error:
         ok, why = False, f"localhost does not resolve ({error})"
     if ok:
         try:
-            conn = http.client.HTTPConnection("localhost", port, timeout=2)
+            conn = http.client.HTTPConnection(dial, port, timeout=2)
             try:
-                conn.request("GET", "/health")
+                conn.request("GET", "/health", headers={"Host": f"localhost:{port}"})
                 status = conn.getresponse().status
             finally:
                 conn.close()
