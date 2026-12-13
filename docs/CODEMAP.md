@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9790, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14484, test files 4240, tests 29564, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9790, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14484, test files 4240, tests 29565, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9790)
 
@@ -6646,7 +6646,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphNodeLabel` | frontend/js/graph-popup.js:352 |
 | `graphPanToNode` | frontend/js/graph-popup.js:15 |
 | `graphPanelRoom` | frontend/js/graph-popup.js:570 |
-| `graphPopupCap` | frontend/js/graph-popup.js:717 |
+| `graphPopupCap` | frontend/js/graph-popup.js:721 |
 | `graphPopupMediaRefs` | frontend/js/graph-popup.js:489 |
 | `graphPopupShows` | frontend/js/graph-popup.js:107 |
 | `graphRemoveLink` | frontend/js/graph-popup.js:210 |
@@ -6660,7 +6660,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderGraphPopupHeader` | frontend/js/graph-popup.js:70 |
 | `renderGraphPopupMedia` | frontend/js/graph-popup.js:510 |
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:199 |
-| `watchGraphPopupSize` | frontend/js/graph-popup.js:694 |
+| `watchGraphPopupSize` | frontend/js/graph-popup.js:696 |
 
 ### frontend/js/graph-render.js (22)
 
@@ -36540,7 +36540,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29564)
+## Tests (29565)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38492,7 +38492,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_new_help_p22.py | 3 |
 | tests/test_graph_node_grid_1026.py | 5 |
 | tests/test_graph_open_flow.py | 5 |
-| tests/test_graph_options_1400.py | 7 |
+| tests/test_graph_options_1400.py | 8 |
 | tests/test_graph_options_more.py | 2 |
 | tests/test_graph_options_scroll.py | 1 |
 | tests/test_graph_options_touch_lgraph64.py | 1 |

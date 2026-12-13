@@ -706,7 +706,10 @@ function initGraphToastClearance() {
   box._keepClear = write;
   //: The popups' observer (`watchGraphPopupSize`) calls `graphPlace` on any element it watches,
   //: so the legend row rides it rather than owning a second observer.
-  watchGraphPopupSize(row, write);
+  //: Read in the observer's read pass, written in its place pass (lane GR left the read
+  //: inside the write: 5 to 18ms of forced layout per resize run).
+  let lift = 0;
+  watchGraphPopupSize(row, () => apply(lift), () => { lift = row.closest(".tab-page.hidden") ? 0 : read(); });
   onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
   write();
 }

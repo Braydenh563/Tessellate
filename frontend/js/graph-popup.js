@@ -691,7 +691,9 @@ graphLate.mapLinks = function (shown, ids) {
   return links;
 };
 
-function watchGraphPopupSize(popup, place) {
+//: An optional `read` runs for every watched element before any `place` writes, so a
+//: reader (the legend row's toast lift) never forces the layout a popup's place dirtied.
+function watchGraphPopupSize(popup, place, read) {
   if (typeof ResizeObserver !== "function" || popup.dataset.placeWatch) return;
   popup.dataset.placeWatch = "1";
   let frame = 0;
@@ -699,10 +701,12 @@ function watchGraphPopupSize(popup, place) {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
+      for (const e of entries) e.target.graphRead?.();
       for (const e of entries) e.target.graphPlace?.();
     });
   });
   popup.graphPlace = place;
+  if (read) popup.graphRead = read;
   graphLate.popupResize.observe(popup);
 }
 

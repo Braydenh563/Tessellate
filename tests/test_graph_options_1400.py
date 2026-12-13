@@ -101,5 +101,20 @@ def test_a_toast_over_the_map_stands_above_the_legend_and_left_of_the_zoom() -> 
     body = body[: body.index("\n}\n")]
     # The legend row rides the popups' observer (`watchGraphPopupSize`): a second ResizeObserver
     # in graph.js fails the wake-source ratchet (tests/test_frontend_wake_sources.py).
-    assert "box.style.bottom" in body and "watchGraphPopupSize(row, write)" in body and "onViewportResize(" in body  # L-ui-modernisation-401: the resize is a job in the one phase (prefs.js)
+    #: The row now passes its read separately (read pass before every place), so the literal names the call, not `write`.
+    assert "box.style.bottom" in body and "watchGraphPopupSize(row, " in body and "onViewportResize(" in body  # L-ui-modernisation-401: the resize is a job in the one phase (prefs.js)
     assert js.count("initGraphToastClearance();") == 1, "the clearance is wired once, at load"
+
+
+def test_the_legend_row_reads_in_the_observer_read_pass() -> None:
+    """Lane GR's leftover: the legend row read its rect inside the popups' observer write,
+    after other popups' `graphPlace` had dirtied layout (5 to 18ms per resize run)."""
+    pop = (ROOT / "frontend" / "js" / "graph-popup.js").read_text(encoding="utf-8")
+    obs = pop[pop.index("function watchGraphPopupSize(") :]
+    obs = obs[: obs.index("\n}\n")]
+    assert obs.index("graphRead?.()") < obs.index("graphPlace?.()"), "every read runs before any place"
+    js = with_pieces("graph.js")
+    body = js[js.index("function initGraphToastClearance()") :]
+    body = body[: body.index("\n}\n")]
+    call = body[body.index("watchGraphPopupSize(row, ") :].split("\n", 1)[0]
+    assert "read()" in call and call.index("apply(lift)") < call.index("read()"), "place writes the lift the read pass took"
