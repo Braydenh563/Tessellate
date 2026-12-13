@@ -18828,7 +18828,8 @@ input[type="color"].wb-mixed {
 .doc-tab:is([aria-selected="true"], :hover, :focus-visible) .doc-tab-x {
   opacity: 1;
 }
-.doc-tab-x:hover {
+.doc-tab-x:hover,
+.doc-tab-x:is(:focus-visible, :has(:focus-visible)) {
   background: var(--hover-veil);
   color: var(--ink);
 }

@@ -51,8 +51,9 @@ def test_settings_has_the_switch_with_its_help_beside_the_pin():
         'title.textContent = "Unlock with Windows Hello";',
         'help.setAttribute("data-help-for", "hello-help");',
         'input.setAttribute("role", "switch");',
-        '$("account-pin-group").after(group);',
-        "initHelpToggles(head);",
+        #: Settings groups are folds since 2026-12-13: the switch's group goes after the PIN fold's wrap.
+        '$("account-pin-group").closest(".fold-help-wrap").after(wrap);',
+        "initHelpToggles(wrap);",
     ):
         assert needle in HELLO, needle
     controls = with_pieces("settings-controls.js")

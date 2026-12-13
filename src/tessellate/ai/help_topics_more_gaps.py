@@ -113,7 +113,7 @@ GAPS_TOPICS.extend([
         "body": (
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
-            "set in Settings, General, Bin, dates and chat history (or Empty the bin at once). Everything "
+            "set in Settings, General, Bin (or Empty the bin at once). Everything "
             "else is in the data folder (Settings, Import & export shows where): to "
             "erase the notebook, save a backup if you want one, close the app and "
             "delete that folder, then uninstall. Nothing is kept anywhere else."

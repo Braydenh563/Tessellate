@@ -110,6 +110,7 @@ if (choice !== null) store.motion = choice;
 const listeners = [];
 const query = { matches: osReduce, addEventListener: (t, f) => listeners.push(f) };
 const ctx = vm.createContext({
+  location: { search: "" },  // the boot script reads it for the desktop hand-off (2026-12-13)
   window: { matchMedia: (q) => (q.includes("prefers-reduced-motion") ? query : { matches: false }) },
   document: {
     documentElement: { dataset: {}, style: { setProperty() {} } },

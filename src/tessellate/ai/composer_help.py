@@ -20,6 +20,7 @@ from tessellate.ai.composer_dialogue import _MORE
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
+from tessellate.ai.help_surface import _ABOUT_AN_ANSWER, _FEATURE_FILLER  # shared with feature_link, outside the composer
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 
@@ -29,14 +30,6 @@ from tessellate.core.lazyre import lazy_compile
 _FEATURE_WORDS = 3
 
 
-#: Words that make a request polite or pointed without naming anything: "undo
-#: the last change" asks for Undo as much as "undo" does (Z64).
-_FEATURE_FILLER = frozenset({"the", "a", "an", "my", "that", "this", "it", "last", "latest", "please"})
-
-
-#: "and last week?" carries on the question before; it is not asking for the Timeline tab. "who wrote it" is a
-#: question about a note, not the name of a tool (R9-9).
-_ABOUT_AN_ANSWER = lazy_compile(r"^\s*(?:is|are|was|what|what's|whats|who|when|where|why|how|do|does|did|can|the)\b|\b(?:it|its|one|they|them)\b", re.I)
 _LEANS_ON = lazy_compile(r"^\s*(?:and|but|or|also|then|per|in|for|by|on|at|over|from|since|until|each|a|an|the)\b", re.I)
 _CARRIES_ON = lazy_compile(r"^\s*(?:and|but|or|also|then|who)\b", re.I)
 

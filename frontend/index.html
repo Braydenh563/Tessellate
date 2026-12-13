@@ -3093,25 +3093,10 @@ Link to another note with [[its first few words]]."></textarea>
                  (start a new chat) and a ⋯ that holds the rest, which is the
                  shape this app already uses everywhere else it has more than
                  two actions for one object. -->
-            <!-- **Two shortcuts and a menu, at last.** The comment above has
-                 argued for this shape since the header was built, and the row
-                 underneath it still held four buttons of equal weight with a
-                 red one on the end, which is what "slapped on with no design
-                 thought" is describing.
-
-                 Fork and Compress stay on the row because they are the two
-                 that answer a question you have *while reading* this thread
-                 (try another direction; it is getting long). They are icons
-                 with tooltips rather than icon+label pairs, so the row is a
-                 pair of controls rather than a paragraph of button text
-                 competing with the title beside it. Everything else: rename,
-                 export, copy, delete: is behind the same ⋯ this app uses for
-                 "more actions on this object" everywhere else.
-
-                 Export and Delete are the menu's own rows, calling their
-                 handlers directly (Brief 88): the two visually hidden proxy
-                 buttons they used to click sat stacked over Fork, three
-                 boxes on one spot in every overlap sweep. -->
+            <!-- Fork and Compress stay on the row: they answer a question asked while
+                 reading (try another direction; it is getting long). Rename, export, copy
+                 and delete sit behind the ⋯ menu, whose rows call their handlers directly
+                 (Brief 88). -->
             <div class="dock-actions chat-tool-group chat-tool-group-end"
               role="group" aria-label="This conversation">
               <button id="chat-fork" class="ghost small icon-only"
@@ -6649,7 +6634,7 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="skills-split">
         <div class="tab-main">
           <section id="library-skills-section" class="card glass">
-          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** Before: a head row with the title and two buttons, and the skills search box built by `renderSkillsDashboard` and appended a card and a half further down the page, which made Skills the one Library sub-tab whose search was not in its head row.  The zones every Library head now uses: identity: the title find:     search actions:  New skill, then help There is no arrange zone: a skill library has no sort control and inventing one to fill a slot is the opposite of this phase. The zones a surface has appear in order; the ones it does not have simply are not there.  `#skills-search` is now in the markup and library.js finds it rather than creating it. It keeps its id and its class, so the `.skills-search` rule and `renderSkillCards(search.value)` still mean what they meant. -->
+          <!-- The dock (UI_MODERNISATION_PLAN.md Phase 8): title, search, then New skill and help; no arrange zone, since a skill library has no sort. `#skills-search` lives here and library.js finds it, keeping its id and class. -->
           <div class="dock" data-dock-name="library-skills" data-dock-more="skills-more-menu" role="toolbar"
             aria-label="Skill library controls">
             <div class="dock-identity">

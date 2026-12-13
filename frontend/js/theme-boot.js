@@ -56,7 +56,7 @@ MOTION.query.addEventListener?.("change", () => {
   //: window already showed the progress, so the app's own boot splash shows
   //: only the lock screen's ground instead of flashing a second, different
   //: loading screen before the lock screen (owner, 2026-12-13).
-  if (new URLSearchParams(location.search).get("from") === "loading") {
+  if (/[?&]from=loading(?:&|$)/.test(location.search)) {
     _r.dataset.boot = "handoff";
     const url = new URL(location.href);
     url.searchParams.delete("from");

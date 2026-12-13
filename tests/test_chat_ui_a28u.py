@@ -74,7 +74,8 @@ def test_e71_read_aloud_stops_and_has_a_remembered_speed():
     # Both the icon button and the item in the ⋯ menu are marked.
     assert 'dataset.speak = "1"' in js and "speak: true" in js
     html = INDEX_HTML.read_text(encoding="utf-8")
-    box = html[html.index('id="read-aloud-box"') :][:1800]
+    #: Settings folds (2026-12-13) put the help button just before its fold, so the box starts at its wrap.
+    box = html[html.rindex('class="fold-help-wrap"', 0, html.index('id="read-aloud-box"')) :][:2400]
     for rate in ("0.75", "1", "1.25", "1.5"):
         assert f'<option value="{rate}">' in box
     assert 'data-help-for="read-aloud-help"' in box

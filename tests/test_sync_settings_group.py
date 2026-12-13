@@ -19,8 +19,9 @@ FRONTEND = ROOT / "frontend"
 
 def _group() -> str:
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    start = html.index('<div class="settings-group" id="sync-group">')
-    return html[start:html.index('<div class="settings-group">', start + 10)]
+    #: Settings groups are folds since 2026-12-13 (`details.settings-fold`); the help button sits just before.
+    start = html.rindex('class="fold-help-wrap"', 0, html.index('id="sync-group"'))
+    return html[start:html.index('<details class="settings-group', html.index('id="sync-group"'))]
 
 
 def test_the_group_offers_both_ways_in_under_one_status_line():

@@ -15,6 +15,7 @@ def test_a_new_chat_leaves_no_sidebar_row_marked_open():
     assert 'chatConv.id !== null && li.dataset.convId === String(chatConv.id)' in js
     assert 'li.classList.toggle("active-conv", open);' in js and 'li.setAttribute("aria-current", open ? "true" : "false");' in js
     new = js[js.index("function newChatConversation()"):]
-    assert "chatConv = { id: null, turns: [] };\n  loadConversationList.current();" in new[:400]
+    #: chat-list.js is lazy, so a new chat made before Chat opened calls the redraw only when it exists (2026-12-13).
+    assert "chatConv = { id: null, turns: [] };" in new[:400] and "loadConversationList.current?.();" in new[:600]
     assert "convId: conversation.id" in js
     assert "chatConv = { id: full.id, turns: [] };\n  loadConversationList.current();" in js

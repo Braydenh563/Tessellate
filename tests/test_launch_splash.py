@@ -395,7 +395,8 @@ def test_the_handoff_holds_the_boot_splash_plain():
     main = (REPO / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
     assert "window.load_url(_handoff_url(_window_url(PORT)))" in main
     boot = (REPO / "frontend" / "js" / "theme-boot.js").read_text(encoding="utf-8")
-    assert 'get("from") === "loading"' in boot and 'dataset.boot = "handoff"' in boot
+    #: A pattern test, not URLSearchParams: the boot script also runs in tests' bare vm sandbox (test_motion_resolved).
+    assert '/[?&]from=loading(?:&|$)/.test(location.search)' in boot and 'dataset.boot = "handoff"' in boot
     css = (REPO / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
     assert "[data-boot] .boot-splash > * {\n  visibility: hidden;" in css
     guard = (REPO / "frontend" / "js" / "boot-guard.js").read_text(encoding="utf-8")
