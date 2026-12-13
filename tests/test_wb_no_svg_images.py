@@ -252,7 +252,11 @@ def test_the_one_svg_drawn_on_a_board_is_the_diagram_object_made_from_mermaid_so
     assert "data:image/svg+xml;charset=utf-8,${encodeURIComponent(known.svg)}" in _between(src, "function wbDiagramDataUrl", "function wbBuildDiagram")
 
 
-#: whiteboard-map-strip.js since L286 carved the map's picture topic out of whiteboard-map.js.
+#: whiteboard-map-strip.js since L286 carved the map's picture topic out of whiteboard-map.js. Since
+#: L-whiteboard-118 the effects, format and map-strip pictures go through the board outbox, whose one upload
+#: (`wbInstances` store) is the upload route; the PDF import still posts it itself.
 @pytest.mark.parametrize("name", ["whiteboard-effects.js", "whiteboard-format.js", "whiteboard-map-strip.js", "whiteboard-pdf.js"])
 def test_every_other_picture_uploader_goes_through_the_upload_route(name):
-    assert '"/media/upload"' in _js(name)
+    src = _js(name)
+    assert '"/media/upload"' in src or "wbInstances.outbox.upload(" in src
+    assert '"/media/upload"' in _js("whiteboard-instances.js")

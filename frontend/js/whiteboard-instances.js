@@ -441,7 +441,7 @@
   }
   //: A note a card is made for, under its card's key plus `-note`: a resend is the note the first one made.
   async function makeNote(note, key) {
-    const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...note, client_key: `${key}-note` }) });
+    const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...note, defer_filing: true, client_key: `${key}-note` }) });
     wbPushUndo({ action: "noteMade", entryId: entry.id });
     return entry;
   }
@@ -550,7 +550,7 @@
     if (job.create) {
       const { kind, item } = job;
       //: A card made with its note: the note first, under its own key, and the card then names it.
-      if (item.note && item.entry_id == null) item.entry_id = job.noteId = (await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...item.note, client_key: `${job.key}-note` }) })).id;
+      if (item.note && item.entry_id == null) item.entry_id = job.noteId = (await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...item.note, defer_filing: true, client_key: `${job.key}-note` }) })).id;
       const body = { ...WB_KIND_INFO[kind].payload(item), board_id: job.boardId, client_key: job.key };
       job.sent = JSON.stringify(WB_KIND_INFO[kind].payload(item));
       const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify(body) });
