@@ -22,9 +22,9 @@ which every way in and out of the tray already goes through (the tray's
 items, the close button, a reminder's click, a second launch).
 
 **Not verified on a real Windows desktop** (the sandbox has none): whether the
-window is transparent (it is asked to be only off Windows, where the page draws
-a small rounded card instead), whether it stays above the taskbar, and how the
-position scales on a high-DPI screen.
+window is see-through (asked on every platform; opaque, Windows framed it as a dark
+box, 2026-12-13), whether it stays above the taskbar, and how the position
+scales on a high-DPI screen.
 """
 
 from __future__ import annotations
@@ -863,6 +863,7 @@ class DeskCompanion:
         self.size = self.size if self.panel else REST_SIZE
         self.corner = self.corner if self.panel and self.corner else self._home()
         x, y = self.top_left()
+        see_through = self.transparent and not self.panel
         options: dict[str, Any] = {
             "url": url,
             "width": self.size[0],
@@ -873,7 +874,8 @@ class DeskCompanion:
             "on_top": True,
             "resizable": False,
             "easy_drag": False,
-            "transparent": self.transparent,
+            "transparent": see_through,  # the resting figure only: the overlay's quick panel keeps its surface
+            "shadow": not see_through,  # the Windows drop shadow outlines the whole window
             "hidden": True,
             "js_api": DeskApi(self),
             # Does not take focus when shown; the taskbar button is removed in
@@ -889,7 +891,7 @@ class DeskCompanion:
         except TypeError:
             # An older pywebview without one of the newer options: a plainer
             # window beats none.
-            for name in ("hidden", "easy_drag", "transparent", "focus", "min_size"):
+            for name in ("hidden", "easy_drag", "transparent", "shadow", "focus", "min_size"):
                 options.pop(name, None)
             return self.webview.create_window("Tessellate companion", **options)
 
@@ -1763,8 +1765,8 @@ def attach(
     overlay_factory: Any = "auto",
 ) -> DeskCompanion:
     """Make the companion for `main_window` and follow it into and out of the
-    tray. `transparent` defaults to every platform but Windows, where a frameless
-    web view cannot be made see-through and the page draws a card instead."""
+    tray. `transparent` (the resting window, never the overlay's quick panel) defaults to
+    on everywhere: asked opaque on Windows, the window was a dark framed box (2026-12-13)."""
     global _active
     factory = _default_overlay_factory() if overlay_factory == "auto" else overlay_factory
     companion = DeskCompanion(
@@ -1772,9 +1774,9 @@ def attach(
         main_window,
         open_main,
         url,
-        #: The see-through figure draws itself, so its quick panel is an ordinary window;
-        #: without it (Wayland, other platforms) the card window is the see-through one.
-        transparent=(sys.platform != "win32" and factory is None) if transparent is None else transparent,
+        #: The card window is the see-through one wherever it is used (no overlay, or the overlay's
+        #: fallback); `_make` keeps the overlay's quick panel an ordinary window.
+        transparent=True if transparent is None else transparent,
         overlay_factory=factory,
     )
     companion.on_change = on_change
