@@ -131,6 +131,20 @@ def _documents(session: Session) -> list[dict]:
              "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
 
 
+def _boards(session: Session) -> list[dict]:
+    """Every board and mind map that is not private, with how many cards, sketches and objects it holds (L-chat-636)."""
+    from sqlalchemy import select
+
+    from tessellate.ai import activity
+    from tessellate.core.database import Entry
+    from tessellate.repo import whiteboard as whiteboard_repo
+
+    nodes, sketches, objects, _links_, _touched = whiteboard_repo.board_stats(session)
+    rows = session.scalars(select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
+    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": e.created_at, "updated_at": e.updated_at,  # noqa: SLF001
+             "items": nodes.get(e.id, 0) + sketches.get(e.id, 0) + objects.get(e.id, 0)} for e in rows]
+
+
 def _near(session: Session):  # noqa: ANN202
     """The ids of notes near a phrase by meaning, through the app's own meaning search (None without one)."""
     def near(text: str) -> list[int] | None:
@@ -161,7 +175,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
         return pool
 
     fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
-                                                  links=lambda: _links(session), meaning=_near(session),
+                                                  links=lambda: _links(session), boards=lambda: _boards(session), meaning=_near(session),
                                                   runs=lambda: run_query.rows(notes()))
     try:
         sources = composer_extra.composer_sources.SOURCES

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
 from tessellate.ai import clock_words, composer_records, note_recency, realise
@@ -225,7 +225,8 @@ def _scope(q: Query, src: Source) -> str:
         elif w.op in ("<", ">", "<=", ">=", "="):
             word = {"<": "under", ">": "over", "<=": "at most", ">=": "at least", "=": "exactly"}[w.op]
             said = _number(float(w.value))  # type: ignore[arg-type]
-            parts.append(f"{word} {said}" if header in src.noun else f"with {word} {said} {header}".rstrip())
+            unit = src.columns[w.column].unit if w.column in src.columns else ""
+            parts.append(f"{word} {said} {unit}" if unit else f"{word} {said}" if header in src.noun else f"with {word} {said} {header}".rstrip())
     parts += ["from meetings" if q.source else "", q.period]
     return "".join(f" {p}" for p in parts if p)
 
@@ -336,6 +337,8 @@ def _general(q: Query) -> bool:
 
 def run(q: Query, sources: dict[str, Source], fetch: Fetch, today: date) -> Result:
     src = sources[q.table]
+    if q.only in src.flag_nouns:
+        src = replace(src, noun=src.flag_nouns[q.only])
     res = Result(table=src.name, noun=src.noun, agg=q.agg, group=q.group)
     if src.say and not _general(q):
         res.text = src.say(q, fetch, today) or ""
@@ -413,7 +416,7 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, a
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or (src.say and (q.structured or q.count or q.subject))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, asked=asked):
+    if not (q.exacting or ((src.say or src.plain) and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, asked=asked):
         return None
     res = run(q, by_name, fetch, today)
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
@@ -435,13 +438,23 @@ def _left_to_others(question: str, q: Query, src: Source, *, asked: bool = False
     kind of note."""
     if src.name != "notes":
         return False
-    if _unplaced(question, src) or _KIND_TABLE.search(question):
+    if _unplaced(question, src) or _KIND_TABLE.search(question) or _counted_by_group(q):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
-    recent = None if asked else note_recency.recency(question)
-    if recent is not None and recent.said_count and not laid_out:
-        return True  # "my 3 oldest notes", "my 2 newest notes about baking": the recency reader's counted list
+    if not laid_out and not asked and _counted_recency(question):
+        return True
     return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)
+
+
+def _counted_recency(question: str) -> bool:
+    """"My 3 oldest notes", "my 2 newest notes about baking": the recency reader's counted list."""
+    recent = note_recency.recency(question)
+    return recent is not None and recent.said_count
+
+
+def _counted_by_group(q: Query) -> bool:
+    """"How many notes in each category": the statistics' own one-line counted list (tests/test_model_writes_facts_1027.py)."""
+    return q.count and q.group in ("category", "tags") and not (q.where or q.subject or q.join or q.shape == "table" or q.columns or q.limit or q.period)
 
 
 def _nothing_added(q: Query) -> bool:

@@ -131,7 +131,7 @@ def test_a_model_up_is_handed_the_same_rows(ai_client, fake_ollama, session, mon
 @pytest.mark.parametrize(("question", "lead", "first"), [
     ("my runs sorted by distance", "Seven runs, by km:", "- 18 October (1:58:40) [**21.1km**]"),
     ("the 3 longest runs", "The three runs with the most km:", "- 18 October (1:58:40) [**21.1km**]"),
-    ("total distance of my runs in November", "The total km of two runs in November is 10.", None),
+    ("total distance of my runs in November", "Two runs in November, with 10 km in total.", None),
 ])
 def test_the_shared_reader_takes_the_clauses_only_it_reads(ask, question, lead, first):
     """Runs are a source of the shared query reader (`ai/run_source.py`): a sort, a limit or a sum
