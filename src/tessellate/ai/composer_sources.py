@@ -84,11 +84,11 @@ _COUNTS = {"notes": C("Notes", ("notes", "count", "number of notes", "how many")
            "latest": C("Latest", ("latest", "last used", "newest", "date", "when"), "date")}
 TAGS = Source(
     name="tags", noun=("tag", "tags"), names=re.compile(r"\btags\b|\btag\b(?! \w+ as)", re.I), rows=_tag_rows,
-    columns={"tag": C("Tag", ("tag", "name"), "word"), **_COUNTS}, default=("tag", "notes"), label="tag", when="latest", measure="notes", text=("tag",))
+    columns={"tag": C("Tag", ("tag", "name"), "word"), **_COUNTS}, default=("tag", "notes"), label="tag", rank="notes", when="latest", measure="notes", text=("tag",))
 CATEGORIES = Source(
     name="categories", noun=("category", "categories"), names=re.compile(r"\bcategor(?:y|ies)\b|\bfolders?\b", re.I), rows=_category_rows,
     columns={"category": C("Category", ("category", "name", "folder"), "word"), **_COUNTS}, default=("category", "notes"),
-    label="category", when="latest", measure="notes", text=("category",))
+    label="category", rank="notes", when="latest", measure="notes", text=("category",))
 
 
 def _link_rows(fetch: Fetch, _today: date) -> list[dict]:
@@ -98,7 +98,8 @@ def _link_rows(fetch: Fetch, _today: date) -> list[dict]:
         a, b = names.get(link.get("source")), names.get(link.get("target"))
         if a and b:
             out.append({"from": composer_frame.name_of(a), "to": composer_frame.name_of(b), "reason": link.get("reason") or "",
-                        "date": _day(link.get("created_at")), "_note": a.get("id"), "_link": _link(b)})
+                        "date": _day(link.get("created_at")), "_note": a.get("id"), "_link": _link(b),
+                        "_ends": {a.get("id"): composer_frame.name_of(b), b.get("id"): composer_frame.name_of(a)}})
     return out
 
 

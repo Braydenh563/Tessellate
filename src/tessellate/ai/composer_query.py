@@ -118,8 +118,9 @@ def _joined(rows: list[dict], q: Query, sources: dict[str, Source], fetch: Fetch
     for name in q.join:
         other = sources[name]
         by_note: dict[object, list[str]] = {}
-        for r in other.rows(fetch, today):
-            by_note.setdefault(r.get("_note"), []).append(str(r.get(other.label) or ""))
+        for r in other.rows(fetch, today):  # a row with `_ends` (a link) joins to both its notes, naming the other one
+            for note, said in (r.get("_ends") or {r.get("_note"): r.get(other.label)}).items():
+                by_note.setdefault(note, []).append(str(said or ""))
         rows = [{**r, name: by_note.get(r.get("_note"), [])} for r in rows]
     return rows
 
@@ -139,6 +140,8 @@ def _sorted(rows: list[dict], q: Query, src: Source) -> list[dict]:
     if q.sort:
         present = [r for r in rows if r.get(q.sort) is not None]
         return sorted(present, key=_sort_key(q.sort), reverse=q.direction == "desc") + [r for r in rows if r.get(q.sort) is None]
+    if src.rank and not q.order and not q.pick:
+        return sorted(rows, key=lambda r: (-(r.get(src.rank) or 0), str(r.get(src.label) or "").lower()))
     if not src.when:
         return rows
     oldest = q.order == "oldest" or q.pick == "first"
@@ -242,11 +245,21 @@ def _lead(q: Query, src: Source, shown: int, total: int) -> str:
         if q.sort:
             return f"The first {realise.counted(shown, one, many)}{scope} by {what.rstrip(', ')}:"
         adjective = "oldest" if q.order == "oldest" else "newest"
+        if q.offset:
+            return f"{many.capitalize()} {q.offset + 1} to {q.offset + shown}{scope}, {adjective} first:"
         return f"Your {realise.count_word(shown)} {adjective} {many if shown != 1 else one}{scope}:"
     count = realise.counted(total, one, many)
-    tail = f", by {src.columns[q.sort].header.lower()}" if q.sort and q.sort in src.columns else (f", {'oldest' if q.order == 'oldest' else 'newest'} first" if src.when else "")
+    tail = _tail(q, src)
     more = f" (the first {shown} shown)" if shown < total else ""
     return f"{count[0].upper()}{count[1:]}{scope}{more}{tail}:"
+
+
+def _tail(q: Query, src: Source) -> str:
+    if q.sort and q.sort in src.columns:
+        return f", by {src.columns[q.sort].header.lower()}"
+    if src.rank and not q.order:
+        return f", most {src.columns[src.rank].header.lower()} first"
+    return f", {'oldest' if q.order == 'oldest' else 'newest'} first" if src.when else ""
 
 
 def _line(row: dict, cols: tuple[str, ...], src: Source, today: date) -> str:
@@ -259,6 +272,8 @@ def _line(row: dict, cols: tuple[str, ...], src: Source, today: date) -> str:
 def _listed(row: dict, key: str, src: Source, today: date) -> str:
     """A cell inside a list line: a number says its column ("320 words", "1 link")."""
     said = _cell(row, key, src, today)
+    if isinstance(row.get(key), list) and key in src.columns and src.columns[key].type == "number":
+        return f"{src.columns[key].header.lower()}: {said}" if said else ""  # a join that took a count's name
     if said and key in src.columns and src.columns[key].type == "number":
         header = src.columns[key].header.lower()
         return f"{said} {header[:-1] if said == '1' and header.endswith('s') else header}"
@@ -322,8 +337,7 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
         return res
     if q.agg and (measure := _measure(q, src)):
         res.value = _aggregate(rows, q.agg, measure)
-        said = _number(res.value) if res.value is not None else "nothing"
-        res.sentence = res.text = f"The {_AGG_WORD[q.agg]} {src.columns[measure].header.lower()} of {realise.counted(len(rows), one, many)}{_scope(q, src)} is {said}."
+        res.sentence = res.text = _aggregated(res.value, q, src, measure, len(rows))
         return res
     if q.count:
         n = realise.counted(len(rows), one, many)
@@ -340,6 +354,14 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
     res.sentence = _lead(q, src, len(shown), res.total)
     res.text = _said_rows(res, q, src, today)
     return res
+
+
+def _aggregated(value: float | None, q: Query, src: Source, measure: str, n: int) -> str:
+    """ "Three notes tagged books, with 11.7 words on average."; the extreme says its record's own value."""
+    counted = realise.counted(n, *src.noun)
+    said = _number(round(value, 1)) if value is not None else "no"
+    how = {"sum": "in total", "avg": "on average", "min": "at the least", "max": "at the most"}[q.agg]
+    return f"{counted[0].upper()}{counted[1:]}{_scope(q, src)}, with {said} {src.columns[measure].header.lower()} {how}."
 
 
 def _plain(value: object) -> object:
