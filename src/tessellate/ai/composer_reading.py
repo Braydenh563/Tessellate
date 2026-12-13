@@ -39,7 +39,7 @@ def answer(out, question: str, views: list) -> bool:  # noqa: ANN001
     if m := _DECIDED.match(q):
         return _section(out, m.group(1), "decision", views)
     if m := _READ.match(q):
-        return _read(out, m.group(1), views)
+        return _read(out, m.group(1), views, said_read=not q.startswith("what"))
     return False
 
 
@@ -82,13 +82,26 @@ def _blocks(content: str) -> list[list[str]]:
     return [b for b in blocks if b]
 
 
-def _read(out, subject: str, views: list) -> bool:  # noqa: ANN001
+#: A note in the first person ("Sara is my sister"): retold as "your sister", never read back as "my".
+_FIRST_PERSON = lazy_compile(r"\b(?:I|I'm|I've|my|me|mine)\b")
+
+
+def _retold(blocks: list[list[str]], said_read: bool) -> bool:
+    """One line of prose is the digest's to retell (L-chat-620): "what is in my running plan" gives
+    its days outside the quote, and "read the Sara note" says "your sister". Only a note with its own
+    structure, or plain third-person prose asked to be read, is read back whole."""
+    if len(blocks) > 1 or len(blocks[0]) > 1 or re.match(r"^(?:\*\*|- |\d+\. )", blocks[0][0]):
+        return False
+    return not said_read or bool(_FIRST_PERSON.search(blocks[0][0]))
+
+
+def _read(out, subject: str, views: list, said_read: bool = True) -> bool:  # noqa: ANN001
     got = _named(subject, views)
     if got is None:
         return False
     view, title = got
     blocks = _blocks(str(view.note.get("content") or ""))
-    if not blocks:
+    if not blocks or _retold(blocks, said_read):
         return False
     said, size = [], 0
     for block in blocks:

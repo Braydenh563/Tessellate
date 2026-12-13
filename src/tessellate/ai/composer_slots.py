@@ -1003,6 +1003,13 @@ def _bound_value(slot: Slot, unit: str | None, view, text: str, stems: list[str]
     return best if best[1] else (0, slot.read(text, unit))
 
 
+def _thing_asked(ask: Ask) -> tuple[str, str]:
+    """(the subject as asked, the thing in it): never the doing asked with it, "a temperature for
+    bake lasagne" (L-chat-478); "what temperature do I bake at" asks no thing, so no "for bake" (L-chat-620)."""
+    flat = " ".join(_flat(ask.subject, _AUX | _SELF))
+    return flat, re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
+
+
 def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
     """The sentence of the notes that names the subject AND holds the slot's
     value; else the plain statement that none does, with the nearest note."""
@@ -1030,14 +1037,17 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
-    #: The thing, never the doing asked with it: "a temperature for bake lasagne" (L-chat-478).
-    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)\s+)+", "", " ".join(_flat(ask.subject, _AUX | _SELF))) or stems[0]
-    missing = slot.noun.format(unit=ask.unit or "")
+    return _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
+
+
+def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
+    """No note holds the value: say so, with the nearest note when one names the thing."""
+    flat, subject = _thing_asked(ask)
     if not near:
-        out.lines.append(f"I found no note about {subject}, so I have no {missing} to give.")
+        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give.")
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    line = f"Your notes do not say a {missing} for {subject}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+    line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True
