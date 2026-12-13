@@ -133,22 +133,19 @@
     mark(tabs[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
-    let observer = null;
+    //: On the shared observer (`observeSize`, prefs.js), not a ResizeObserver of its own.
     let watched = null;
     const stick = () => {
       const dock = box.querySelector(":scope > .dock");
-      if (observer && dock && dock !== watched) {
+      if (dock && dock !== watched) {
         watched = dock;
-        observer.observe(dock);
+        observeSize(dock, stick);
       }
       const dockH = dock ? dock.offsetHeight : 0;
       box.style.setProperty("--pane-dock-h", `${dockH}px`);
       box.style.setProperty("--pane-stick-h", `${dockH + nav.offsetHeight}px`);
     };
-    if (typeof ResizeObserver === "function") {
-      observer = new ResizeObserver(stick);
-      observer.observe(nav);
-    }
+    observeSize(nav, stick);
     stick();
   }
 

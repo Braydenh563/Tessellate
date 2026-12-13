@@ -2656,7 +2656,8 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
         )
         for _quote, target in tabs:
             assert target in body.replace("'", '"') or target.replace('"', "'") in body, f"{name}: {target} is not in the pane"
-    css = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    #: The rules moved to the Settings lazy sheet (boot CSS budget); what they hold is unchanged.
+    css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
     assert "position: sticky" in rule and "top: var(--pane-dock-h" in rule and "var(--modal-bg-opaque)" in rule
     assert "scroll-margin-top: calc(var(--pane-stick-h" in css
@@ -9041,7 +9042,7 @@ def test_a_cited_item_is_the_item_card_recipe() -> None:
 
 def test_connection_tallies_are_quiet_outline_chips_with_singular_words_and_collapsed_rows_stay_one_line() -> None:
     """Owner, 2026-12-13: the Connections badges were heavy blue boxes ("1 documents"), and a
-    collapsed Notes row drew a whole table and no picture. The tally is `.chip-quiet` (outline,
+    collapsed Notes row drew a whole table and no picture. The tally is `.chip-quiet` (no edge,
     no fill), words with a singular are pairs, and a collapsed row swaps a block for its brief."""
     js = (ROOT / "frontend" / "js" / "connections.js").read_text(encoding="utf-8")
     css = "".join(p.read_text(encoding="utf-8") for p in CSS) + (ROOT / "frontend" / "css" / "connections-lazy.css").read_text(encoding="utf-8")

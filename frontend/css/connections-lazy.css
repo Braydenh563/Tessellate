@@ -1,12 +1,12 @@
 /* **A tally, not a button** (the owner, 2026-12-13: the blue badges in the
    Connections panel "look heavy"): the panel's counts ("6 links", "3 out",
-   "1 document") are a quiet outline chip, no fill, the muted ink at weight 500,
+   "1 document") are a quiet chip, no fill and no edge (meta has no border,
+   WORLD_CLASS_PLAN 1.2), the muted ink at weight 500,
    one height for all of them (`--control-h-hit`) and the chip radius (`--radius-sm`; a label is not a capsule). The
    accent tint stays for a chip that says something happened. */
 .chip.chip-quiet {
   min-height: var(--control-h-hit);
   padding: 0 var(--space-4);
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);

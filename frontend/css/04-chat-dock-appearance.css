@@ -962,16 +962,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   /* Lines one `--space-2` apart, the gap the composer keeps from this strip. */
   gap: var(--space-2) var(--space-3);
   flex-wrap: wrap;
-  /* One height for everything in the strip. Not a spacing token: this is a
-     control's size, the same role --radius plays for corners, and snapping it
-     to a gap step would make it drift with density in a way a hit target
-     should not.
-     `--control-h-lg` (32px), the height every other bar in the app uses
-     (INBOX 437 (4)): a literal 1.875rem kept this strip at 30px, the one
-     row of controls left two pixels short after the density pass. The
-     `max` is the touch band's floor (44px below 820): at 200% zoom the mode
-     segment's 44px buttons sat in a 32px well and were cut off (INBOX 433).
-     The composer's height (`--composer-h`): one control height in the block. */
+  /* One height for the strip, the composer's (`--composer-h`): a control's
+     size, not a spacing token. Its touch floor (44px below 820) keeps the mode
+     segment's buttons whole at 200% zoom (INBOX 433). */
   --control-h: var(--composer-h);
 }
 

@@ -808,3 +808,40 @@
 .privacy-row-head {
   gap: var(--space-2);
 }
+/* **The pane's jump row sticks under its dock** (the owner, 2026-12-13: "should
+   quick nav bars be sticky scroll?"). `ensurePaneTabs` writes the dock's height
+   to `--pane-dock-h` and dock plus row to `--pane-stick-h` on the pane, so the
+   row never overlaps the dock whatever its height (it wraps at 390), and a jump
+   target stops below both (`scroll-margin-top`), not under them. The same
+   opaque ground as the dock, for the same reason. */
+#settings-modal .settings-section > .pane-tabs {
+  position: sticky;
+  top: var(--pane-dock-h, 0px);
+  z-index: var(--layer-stuck);
+  background: var(--modal-bg-opaque);
+}
+/* On a phone a row of eight words wrapped to three lines (140px, a fifth of
+   the 679px window, measured at 390 on Data) and it is sticky, so it shows the
+   glyphs only: the word stays the button's text (read aloud, and its `title`,
+   set by ensurePaneTabs) with the size taken from the text, not the glyph. */
+@media (max-width: 599.98px) {
+  /* Eight 44px targets in the 354px row: no gap, or the eighth wraps (380px). */
+  #settings-modal .settings-section > .pane-tabs {
+    gap: 0;
+  }
+  #settings-modal .settings-section > .pane-tabs > button {
+    font-size: 0;
+    min-width: var(--target-min);
+    padding-inline: var(--space-3);
+  }
+  #settings-modal .settings-section > .pane-tabs > button > .pop-tab-glyph {
+    font-size: var(--text-lg);
+    margin-inline: 0;
+  }
+  #settings-modal .settings-section > .pane-tabs > button > .pop-count {
+    font-size: var(--text-xs);
+  }
+}
+#settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
+  scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
+}
