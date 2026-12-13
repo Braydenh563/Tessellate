@@ -239,7 +239,8 @@
   function gcWarmCurrent(s, w) {
     const t = s.transform || d3.zoomIdentity;
     const same = t.k === w.t.k && t.x === w.t.x && t.y === w.t.y && s.dims.w === w.w && s.dims.h === w.h && s.dpr === w.dpr && GC.s.gcTokens === w.tokens;
-    return Boolean(w) && s.sceneWarm === w && same && !s.restBuild && !s.layoutRunning && !s.dragNode && (w.scene ? s.scene === w.scene && !w.scene.dim : !s.scene);
+    //: Not on a hidden tab (L-graph-90): the bands went on painting after Graph was left.
+    return Boolean(w) && s.sceneWarm === w && same && !s.restBuild && !s.layoutRunning && !s.dragNode && !GC.gcTabHidden(s) && (w.scene ? s.scene === w.scene && !w.scene.dim : !s.scene);
   }
 
   //: One band of the warm; true once both layers are whole and the scene is in place.
@@ -278,9 +279,20 @@
     setTimeout(next, 200);
   }
 
-  function gcWarmFinish(s) {
+  //: `upTo` "rest": a frame that needs the map, not its dimmed copy, finishes the rest layer alone and
+  //: leaves the dim layer to the warm's own bands (L-graph-89: after a resize, a hover's frame painted
+  //: what was left of both layers, up to 16 bands, 150 to 250 ms at 4x CPU on 2,000 notes).
+  function gcWarmFinish(s, upTo = "dim") {
     const w = s.sceneWarm;
     if (!w || !gcWarmCurrent(s, w)) return (s.sceneWarm = null), false;
+    if (upTo === "rest" && w.mode === "rest") {
+      while (!gcLayerBand(s, w.b, "rest"));
+      w.rest = { canvas: w.b.canvas, pad: w.b.pad };
+      w.scene = s.scene = { t: w.t, w: w.w, h: w.h, dpr: w.dpr, tokens: w.tokens, rest: w.rest, dim: null, spare: null };
+      w.mode = "dim";
+      w.b = { i: 0, canvas: null, pad: null };
+      return true;
+    }
     while (!gcWarmStep(s, w));
     return true;
   }
@@ -526,7 +538,7 @@
         settle(GC_SCENE_SETTLE_MS);
       }
     }
-    if (!scene && gcWarmFinish(s)) scene = s.scene;
+    if (!scene && gcWarmFinish(s, "rest")) scene = s.scene;
     if (!scene) {
       const old = s.scene;
       scene = s.scene = { t, w: s.dims.w, h: s.dims.h, dpr: s.dpr, tokens: GC.s.gcTokens, dim: null, spare: old && (old.dim || old.spare) };

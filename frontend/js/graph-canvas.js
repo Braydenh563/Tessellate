@@ -1090,36 +1090,33 @@
     // The card resizes for reasons no `resize` event fires for: the sidebar
     // opening, the legend collapsing, fullscreen. A ResizeObserver is the only
     // thing that sees all of them (§5 Phase 1 asks for one by name).
-    if (!s.observer && typeof ResizeObserver !== "undefined") {
-      s.observer = new ResizeObserver((entries) => {
-        //: A tab flip folds the box to 0x0: the entry says so, and reading
-        //: `clientWidth` in `gcResize` made the flip pay a style pass here.
-        const own = entries.find((entry) => entry.target.id === s.boxId);
-        if (own && !own.contentRect.width && s.dims.w) return;
-        const before = { ...s.dims };
-        const wasReal = s.dimsReal !== false;
-        if (!gcResize(s, own?.contentRect)) {
-          if (entries.some((entry) => entry.target.id !== s.boxId && !entry.target.matches(GC.GC_FIT_MENUS))) GC.gcRefitForPanels(s);
-          return;
-        }
-        //: **The map stays framed when its card changes size** (INBOX 613, the
-        //: owner: "the graph doesn properly fit to the area and showing or not
-        //: showing panels"). A camera nobody has moved is framed again; one the
-        //: person moved keeps its middle in the middle, so a panel opening or
-        //: closing beside it never leaves the map off to one side.
-        if (s.zoom && s.svg && before.w && before.h && s.nodes?.length) {
-          if (!s.userZoomed && s.size === "full" && wasReal && !graphAutoFitOn()) s.userZoomed = true;
-          //: A tree, radial or arc is framed by `frameTree`, as on first draw;
-          //: the force fit read the arc's dots alone and overshot (1920x1080).
-          if (!s.userZoomed && s.tree) frameTree(s.svg, s.zoom, GC.gcTreeFrameNodes(s.tree, s.nodes), s.dims.w, s.dims.h, s.tree.radial, s.tree.arc, !wasReal);
-          else if (!s.userZoomed) fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h, !wasReal);
-          else s.svg.call(s.zoom.translateBy, (s.dims.w - before.w) / 2 / s.transform.k, (s.dims.h - before.h) / 2 / s.transform.k);
-        }
-        GC.gcRequestDraw(s);
-      });
+    //: **A job in the one resize phase** (prefs.js `observeSize`, L-graph-89, L-general-543): an
+    //: observer of its own ran after the phase's writes and `gcResize`'s, so the fit's box reads paid
+    //: a layout (105 ms forced over a 1440 to 720 resize at 4x CPU on 500 notes). The fit's boxes are
+    //: read in the read half (`gcFitRead`), before any write; the canvas is sized in the write half.
+    if (!s.sizeJob) {
+      s.sizeJob = {
+        read: (entries) => {
+          let own = entries?.find((entry) => entry.target.id === s.boxId);
+          //: Only an overlay changed: the box's size is read here too, or `gcResize` read
+          //: `clientWidth` after the phase's writes (13 to 25 ms forced over the resize run).
+          //: `#graph-box` has no padding, so its client box is its content box.
+          const box = own ? null : document.getElementById(s.boxId);
+          if (box) own = { target: box, contentRect: { x: 0, y: 0, width: box.clientWidth, height: box.clientHeight } };
+          s.fitRead = GC.gcFitRead(s, own);
+          return { entries: entries || [], own };
+        },
+        write: ({ entries, own }) => {
+          try {
+            GC.gcSizeChanged(s, entries, own);
+          } finally {
+            s.fitRead = null;
+          }
+        },
+      };
       const box = document.getElementById(s.boxId);
-      if (box) s.observer.observe(box);
-      if (s.size === "full") for (const el of document.querySelectorAll(GC.GC_FIT_OVERLAYS.join(","))) s.observer.observe(el);
+      if (box) observeSize(box, s.sizeJob);
+      if (s.size === "full") for (const el of document.querySelectorAll(GC.GC_FIT_OVERLAYS.join(","))) observeSize(el, s.sizeJob);
     }
     GC.gcWireInteraction(s);
     return s.canvas;

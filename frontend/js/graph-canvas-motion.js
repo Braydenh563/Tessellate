@@ -163,14 +163,13 @@
   function gcFitInsets(s = gcTab, band = false) {
     const insets = { top: 0, right: 0, bottom: 0, left: 0 };
     if (s.size !== "full" || !s.canvas || !s.dims.w || !s.dims.h) return insets;
-    const c = s.canvas.getBoundingClientRect();
+    //: Inside the canvas's resize job, the boxes its read half took (`gcFitRead`).
+    const read = s.fitRead;
+    const c = read ? read.c : s.canvas.getBoundingClientRect();
     if (!c.width || !c.height) return insets;
-    for (const selector of GC_FIT_OVERLAYS) {
-      const el = document.querySelector(selector);
-      //: No client rects is not displayed; `offsetParent` would also skip a
-      //: fixed sheet, which is the phone's panel.
-      if (!el || el.hidden || !el.getClientRects().length) continue;
-      const b = el.getBoundingClientRect();
+    for (const [i, selector] of GC_FIT_OVERLAYS.entries()) {
+      const b = read ? read.boxes[i] : gcShownRect(selector);
+      if (!b) continue;
       if (!b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
       if (!band && selector === "#graph-minimap") {
         const g = GC_FIT_GAP;
@@ -188,6 +187,35 @@
       insets[side] = Math.max(insets[side], depth[side] + GC_FIT_GAP);
     }
     return insets;
+  }
+
+  //: A shown box's rect, or null. No client rects is not displayed; `offsetParent` would also skip a
+  //: fixed sheet, which is the phone's panel.
+  function gcShownRect(selector) {
+    const el = document.querySelector(selector);
+    return el && !el.hidden && el.getClientRects().length ? el.getBoundingClientRect() : null;
+  }
+
+  //: The fit's boxes, read in the read half of the canvas's resize job (L-graph-89), where the layout
+  //: is clean: the canvas sits static at its box's content corner, at the size `gcResize` gives it next.
+  //: The boxes the names keep clear of (`gcOverlayBoxes`) come from the same read.
+  function gcFitRead(s, own) {
+    const r = own?.contentRect;
+    if (s.size !== "full" || !r || !r.width || !r.height) return null;
+    const at = own.target.getBoundingClientRect();
+    const left = at.left + r.x;
+    const top = at.top + r.y;
+    const width = Math.round(r.width);
+    const height = Math.round(r.height);
+    const c = { left, top, width, height, right: left + width, bottom: top + height };
+    const boxes = GC_FIT_OVERLAYS.map(gcShownRect);
+    s._overlayAt = performance.now();
+    s._overlayRects = [];
+    for (const b of [...boxes, gcShownRect("#graph-zoom")]) {
+      if (!b || !b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top });
+    }
+    return { c, boxes };
   }
 
   //: **A panel opening or closing refits a map that was fitted** (INBOX 792).
@@ -691,6 +719,8 @@
     s.drawQueued = true;
     requestAnimationFrame(() => {
       s.drawQueued = false;
+      //: Asked for before Graph was left, due after (L-graph-90: an 83 ms frame on the next tab's press).
+      if (gcTabHidden(s)) return;
       const full = s.sceneStale;
       const drawn = performance.now();
       s.lightDrawn = false;
@@ -722,6 +752,33 @@
     gcRequestDraw(s, true);
   }
 
-  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  //: The canvas's box or a panel over the map changed size (`s.sizeJob`'s write).
+  function gcSizeChanged(s, entries, own) {
+    //: A tab flip folds the box to 0x0: the entry says so, and reading
+    //: `clientWidth` in `gcResize` made the flip pay a style pass here.
+    if (own && !own.contentRect.width && s.dims.w) return;
+    const before = { ...s.dims };
+    const wasReal = s.dimsReal !== false;
+    if (!GC.gcResize(s, own?.contentRect)) {
+      if (entries.some((entry) => entry.target.id !== s.boxId && !entry.target.matches(GC_FIT_MENUS))) gcRefitForPanels(s);
+      return;
+    }
+    //: **The map stays framed when its card changes size** (INBOX 613, the
+    //: owner: "the graph doesn properly fit to the area and showing or not
+    //: showing panels"). A camera nobody has moved is framed again; one the
+    //: person moved keeps its middle in the middle, so a panel opening or
+    //: closing beside it never leaves the map off to one side.
+    if (s.zoom && s.svg && before.w && before.h && s.nodes?.length) {
+      if (!s.userZoomed && s.size === "full" && wasReal && !graphAutoFitOn()) s.userZoomed = true;
+      //: A tree, radial or arc is framed by `frameTree`, as on first draw;
+      //: the force fit read the arc's dots alone and overshot (1920x1080).
+      if (!s.userZoomed && s.tree) frameTree(s.svg, s.zoom, gcTreeFrameNodes(s.tree, s.nodes), s.dims.w, s.dims.h, s.tree.radial, s.tree.arc, !wasReal);
+      else if (!s.userZoomed) fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h, !wasReal);
+      else s.svg.call(s.zoom.translateBy, (s.dims.w - before.w) / 2 / s.transform.k, (s.dims.h - before.h) / 2 / s.transform.k);
+    }
+    gcRequestDraw(s);
+  }
+
+  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcFitRead, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcSizeChanged, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
   Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
 })();
