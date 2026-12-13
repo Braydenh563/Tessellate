@@ -33,6 +33,7 @@ def _em(value: str) -> float:
 
 
 def test_an_icon_only_glyph_has_room_and_keeps_its_footprint() -> None:
+    """Source text: the clip is a Windows raster fault this sandbox cannot draw, so the rule itself is held."""
     hits = [body for _, sel, body in _rules() if sel == ROOT_RULE]
     assert len(hits) == 1, "the icon-only glyph box rule is missing or declared twice"
     decl = {k.strip(): v for k, v in (d.split(":", 1) for d in hits[0].split(";") if ":" in d)}
@@ -43,6 +44,7 @@ def test_an_icon_only_glyph_has_room_and_keeps_its_footprint() -> None:
 
 
 def test_nothing_clips_the_glyph_of_an_icon_only_button() -> None:
+    """Source text: a clip rule on the glyph is the cause to refuse, and only the CSS shows it."""
     bad = []
     for name, sel, body in _rules():
         for one in (s.strip() for s in sel.split(",")):
