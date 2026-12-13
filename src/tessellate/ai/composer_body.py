@@ -64,7 +64,8 @@ def _opening(out: _Answer, s: Sentence, shape: str, question: str) -> None:
         #: date the app knows, and it is said as that and nothing more.
         out.t("wrote_on_a").m(out.day(view.written)).t("wrote_on_b")
         return
-    options = _opener_options(out, s, shape, view)
+    #: A sentence said back in the reader's words is the answer itself: "You wrote: " before it pasted it raw (L-chat-482).
+    options = ("",) if shape != "yesno" and out._shifted(s, s.text) else _opener_options(out, s, shape, view)  # noqa: SLF001
     key = _pick(question, "lead", _fresh_openers(out, options))
     if key == "going_by" and _lowered(s):
         out.t("going_by", "comma")
@@ -630,8 +631,9 @@ def _compare_grid(out: _Answer, sides: tuple[str, ...], own: list[list[NoteView]
 
 def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], views: list[NoteView], stems: list[set[str]]) -> None:
     """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337)."""
-    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.two_notes(out, own, sides, question)):
-        _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+    #: A side of two words ("Deep Work") is counted where a note holds both, not either (L-chat-487).
+    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.two_notes(out, own, sides, question) or composer_sides.amounts(out, own)):
+        _compare_lead(out, sides, [sum(1 for v in views if all(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
 
 
 def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meaning_for, question: str = "") -> bool:  # noqa: ANN001
@@ -676,7 +678,7 @@ def heading_name(label: str) -> str:
 
 def _compare_side(out: _Answer, label: str, side: list, side_terms) -> None:  # noqa: ANN001
     """One side's heading and its lines."""
-    name = heading_name(label)
+    name = heading_name(_cased(out, label))  # "Deep Work" as the notes write it, not "Deep work" (L-chat-487)
     #: Starts the line it heads, so it takes a capital as the note's title does (audit 1031 C24).
     out.t("para", "bold").asked(name[:1].upper() + name[1:]).t("bold")
     #: The lead said each side's count ("one mentions Lisbon and two
@@ -1009,6 +1011,14 @@ _STILL_OPEN = lazy_compile(
     r"|^what (?:else )?(?:do|have|must|should) i (?:still |also |got )?(?:have |need |got |want )?(?:left )?to (?:[a-z']+ ){1,3}?(?:on|for|in|about|from|before) (?P<b>.+)$",
     re.I,
 )
+
+
+def subject_first(named: list[NoteView], stems: list[str]) -> list[NoteView]:
+    """Filed under the subject, then titled by it, then by rank: "my two runs" are the notes tagged
+    running, not one that says "you run functions" (L-chat-637)."""
+    def key(v: NoteView) -> tuple:
+        return (not stems or not {_stem(w) for w in v.filed_words} & set(stems), not stems or not all(s in v.title_words for s in stems), v.rank)
+    return sorted(named, key=key)
 
 
 def _notes_named_by(views: list[NoteView], wanted: set[str], names: set[str] = frozenset()) -> list[NoteView]:

@@ -1084,12 +1084,12 @@
     //: `extra`: row fields beside the data (an import's `rotation`).
     const body = { kind, data, board_id: window.currentBoardId, x, y, z, width, height, ...(extra || {}) };
     try {
-      const created = await apiJson("/whiteboard/objects", { method: "POST", body: JSON.stringify(body) });
+      //: Through the board outbox, which pushes its one Undo step; offline it is kept, drawn and sent when back (L-whiteboard-109).
+      const created = await wbInstances.outbox.create("object", body);
       wbState.objects = wbState.objects || [];
       wbState.objects.push(created);
-      wbPushUndo({ action: "create", kind: "object", id: created.id });
       wbScheduleRender();
-      await refreshBoardList();
+      if (!wbInstances.outbox.pending(created)) await refreshBoardList();
       return created;
     } catch (err) {
       toast(err.message || voiceLine("failed", "add that to the board"), true);

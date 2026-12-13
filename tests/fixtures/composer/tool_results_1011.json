@@ -2999,6 +2999,146 @@
      "label": "ph:clock-counter-clockwise Read the history of “Harbor launch moved”"
     }
    }
+  ],
+  "read_records": [
+   {
+    "args": {
+     "question": "the last 12 notes I wrote"
+    },
+    "result": {
+     "found": true,
+     "answer": "Your twelve newest notes:\n\n- [**1:1 with Dana**](#/notes/32) (11 December)\n- [**“Slept 5 hours, felt awful all…”**](#/notes/12) (10 December)\n- [**Project sync**](#/notes/17) (9 December)\n- [**Standup notes**](#/notes/8) (8 December)\n- [**“Rent goes up to $1,950 in…”**](#/notes/21) (2 December)\n- [**“Dentist filling on 18 December at…”**](#/notes/26) (1 December)\n- [**Todo**](#/notes/9) (1 December)\n- [**Budget November**](#/notes/23) (30 November)\n- [**“Changed my mind: we use Postgres…”**](#/notes/19) (25 November)\n- [**“New deadlift PR today: 110kg. Felt…”**](#/notes/3) (20 November)\n- [**“Ran 5km in 27:40 along the…”**](#/notes/11) (15 November)\n- [**“Voice memo idea: a weekly newsletter…”**](#/notes/25) (12 November)",
+     "total": 36,
+     "rows": [
+      {
+       "date": "2026-12-11",
+       "title": "1:1 with Dana",
+       "id": 32
+      },
+      {
+       "date": "2026-12-10",
+       "title": "“Slept 5 hours, felt awful all…”",
+       "id": 12
+      },
+      {
+       "date": "2026-12-09",
+       "title": "Project sync",
+       "id": 17
+      },
+      {
+       "date": "2026-12-08",
+       "title": "Standup notes",
+       "id": 8
+      },
+      {
+       "date": "2026-12-02",
+       "title": "“Rent goes up to $1,950 in…”",
+       "id": 21
+      },
+      {
+       "date": "2026-12-01",
+       "title": "“Dentist filling on 18 December at…”",
+       "id": 26
+      },
+      {
+       "date": "2026-12-01",
+       "title": "Todo",
+       "id": 9
+      },
+      {
+       "date": "2026-11-30",
+       "title": "Budget November",
+       "id": 23
+      },
+      {
+       "date": "2026-11-25",
+       "title": "“Changed my mind: we use Postgres…”",
+       "id": 19
+      },
+      {
+       "date": "2026-11-20",
+       "title": "“New deadlift PR today: 110kg. Felt…”",
+       "id": 3
+      },
+      {
+       "date": "2026-11-15",
+       "title": "“Ran 5km in 27:40 along the…”",
+       "id": 11
+      },
+      {
+       "date": "2026-11-12",
+       "title": "“Voice memo idea: a weekly newsletter…”",
+       "id": 25
+      }
+     ],
+     "has_more": false,
+     "note_to_model": "These figures are the app's: keep them as they are. The page draws the rows under your answer.",
+     "label": "ph:table Read your records: Your twelve newest notes:"
+    }
+   },
+   {
+    "args": {
+     "question": "my notes per category"
+    },
+    "result": {
+     "found": true,
+     "answer": "Notes by category:\n\n| Category | Notes |\n| --- | --- |\n| Health | 6 |\n| Social | 5 |\n| Work | 5 |\n| Money | 4 |\n| Tech | 4 |\n| Books | 3 |\n| Ideas | 2 |\n| Personal | 2 |\n| Travel | 2 |\n| Food | 1 |\n| People | 1 |\n| Uni | 1 |",
+     "total": 36,
+     "groups": [
+      {
+       "key": "Health",
+       "count": 6
+      },
+      {
+       "key": "Social",
+       "count": 5
+      },
+      {
+       "key": "Work",
+       "count": 5
+      },
+      {
+       "key": "Money",
+       "count": 4
+      },
+      {
+       "key": "Tech",
+       "count": 4
+      },
+      {
+       "key": "Books",
+       "count": 3
+      },
+      {
+       "key": "Ideas",
+       "count": 2
+      },
+      {
+       "key": "Personal",
+       "count": 2
+      },
+      {
+       "key": "Travel",
+       "count": 2
+      },
+      {
+       "key": "Food",
+       "count": 1
+      },
+      {
+       "key": "People",
+       "count": 1
+      },
+      {
+       "key": "Uni",
+       "count": 1
+      }
+     ],
+     "has_more": false,
+     "note_to_model": "These figures are the app's: keep them as they are. The page draws the rows under your answer.",
+     "label": "ph:table Read your records: Notes by category:"
+    }
+   }
   ]
  }
 }

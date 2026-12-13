@@ -26,10 +26,10 @@
   };
 
   function renderReplyPanel(holder, event) {
-    const build = REPLY_PANELS[event?.panel];
+    const build = REPLY_PANELS[event?.panel] || Kit.panels?.[event?.panel];
     if (!holder || !build) return null;
     const panel = build(event);
-    holder.appendChild(panel);
+    if (panel) holder.appendChild(panel);
     return panel;
   }
 
@@ -62,41 +62,40 @@
 
   // --- elsewhere in your notebook ----------------------------------------------
 
-  // The "nothing in your notes, but…" row (moved here from capture-ask.js for
-  // the boot budget: it is drawn only on an answer that found no note). Sent only on the empty path (see
-  // `_related_elsewhere`, routes_chat.py): a question whose answer lives in a
-  // document, a saved chat or a reminder used to end at "I couldn't find any
-  // saved notes matching that question", which is true and a dead end.
-  //
-  // Chips, matching every other "here is something to open" row in this app,
-  // each landing on the thing itself rather than on a search for it.
+  // The related row: notes linked to the cited ones (`_linked_notes`), or on the
+  // empty path documents, chats and reminders holding the question's words
+  // (`_related_elsewhere`), instead of a dead-end "I couldn't find any notes".
+  // Chips, as every "here is something to open" row, landing on the thing itself.
+  function mutedSpan(cls, text) {
+    const span = document.createElement("span");
+    span.className = `muted ${cls}`;
+    span.textContent = text;
+    return span;
+  }
+
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
     const row = document.createElement("div");
     row.className = "answer-related";
-    const label = document.createElement("span");
-    label.className = "muted answer-grounding-label";
-    label.textContent = "Elsewhere in your notebook:";
-    row.appendChild(label);
+    row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
     const icons = { document: "ph:file-text", chat: "ph:chat-circle", reminder: "ph:bell", note: "ph:note" };
     for (const item of items) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip chip-interactive answer-related-chip";
       setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
-      button.title = `Open this ${item.kind}`;
+      button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
       button.addEventListener("click", () => {
-        if (item.kind === "document") {
-          switchTab("documents");
-          openDocument(item.id);
-        } else if (item.kind === "chat") {
-          switchTab("chat");
-          openConversation?.(item.id);
-        } else if (item.kind === "reminder") {
-          switchTab("reminders");
-        } else if (item.kind === "note") flashEntry(item.id);
+        if (item.kind === "document") (switchTab("documents"), openDocument(item.id));
+        else if (item.kind === "chat") (switchTab("chat"), openConversation?.(item.id));
+        else if (item.kind === "reminder") switchTab("reminders");
+        else if (item.kind === "note") flashEntry(item.id);
       });
-      row.appendChild(button);
+      //: Why it is here, beside it (L-chat-494): a link reason, shared tag, person or day.
+      const pair = document.createElement("span");
+      pair.className = "answer-related-item";
+      pair.append(button, ...(item.reason ? [mutedSpan("answer-related-why", item.reason)] : []));
+      row.appendChild(pair);
     }
     target.appendChild(row);
   }
@@ -333,7 +332,7 @@
     host.className = "ask-chart reply-timeline";
     const labels = event.labels || [];
     const rows = (event.points || []).map((n, i) => ({ label: labels[i] ?? String(i), value: Number(n) || 0 }));
-    ensureModule("askHistory").then(() => drawAskChart(host, { kind: "line", by: event.by, title: event.title || "Notes over time", rows, total: rows.reduce((sum, row) => sum + row.value, 0) }));
+    ensureModule("askHistory").then(() => drawAskChart(host, { kind: "line", by: event.by, title: event.title || "Notes over time", statsDoor: true, rows, total: rows.reduce((sum, row) => sum + row.value, 0) }));
     return host;
   }
 
@@ -1184,9 +1183,9 @@
     const ids = [];
     const names = new Map();
     for (const answer of answers) {
-      for (const link of answer.querySelectorAll('a[href^="#/notes/"]')) {
+      for (const link of answer.querySelectorAll('a[href^="#/"]:not(.reply-panel a)')) {
         const id = replyNoteId(link);
-        if (!id || link.closest(".reply-panel")) continue;
+        if (!id) { openCitationPeek.forLink(link); continue; }
         if (!ids.includes(id)) ids.push(id);
         if (!names.has(id)) names.set(id, link.textContent.trim());
         replyPeekLink(link, id);
@@ -1199,28 +1198,11 @@
     last.appendChild(panel);
   }
 
+  //: The peek's wiring is citation-peek.js's `openCitationPeek.forLink`, one for a note and every other kind (lane P).
   function replyPeekLink(link, id) {
-    if (link.dataset.peek) return;
-    link.dataset.peek = "note";
-    link.setAttribute("aria-haspopup", "dialog");
-    //: The peek of a source with no number: named for its note, its number
-    //: slot left empty (and so not drawn, reply-kit-lazy.css).
-    const open = () => {
+    openCitationPeek.forLink(link, () => {
       openCitationPeek(link, { noteId: id, number: "", entry: replyNoteEntry(id), label: link.textContent }, { pinned: false });
       if (citationPeekState.link === link) citationPeekState.panel?.setAttribute("aria-label", `Preview of ${link.textContent.trim() || "the note"}`);
-    };
-    //: `scheduleCitationPeek`'s wait, through its own timer so its close cancels it.
-    link.addEventListener("mouseenter", () => {
-      clearTimeout(citationPeekState.closeTimer);
-      clearTimeout(citationPeekState.openTimer);
-      if (citationPeekState.link !== link) citationPeekState.openTimer = setTimeout(open, citationPeekState.panel ? 0 : 140);
-    });
-    link.addEventListener("mouseleave", () => scheduleCitationPeekClose());
-    link.addEventListener("focus", () => {
-      if (!citationPeekState.restoring) open();
-    });
-    link.addEventListener("blur", (event) => {
-      if (!citationPeekState.panel?.contains(event.relatedTarget)) scheduleCitationPeekClose();
     });
   }
 
@@ -1325,6 +1307,6 @@
       })
     );
   };
-  Object.assign(Kit, { REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork });
+  Object.assign(Kit, { REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();

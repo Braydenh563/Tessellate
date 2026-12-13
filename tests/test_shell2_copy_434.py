@@ -35,7 +35,8 @@ def test_a_week_across_two_months_names_both():
 
 def test_standalone_settings_links_take_the_target_floor_426():
     css = _read("frontend/css/settings-controls-lazy.css")
-    block = css[css.index("#settings-modal :is(.tool-group-fold"):][:420]
+    #: f3521c9b2 split the one :is() list into a selector per argument (CSS bucket caps); the same four links.
+    block = css[css.index("#settings-modal #help-topics .linklike,"):][:560]
     for part in (".tool-group-fold", "#help-topics .linklike", "#privacy-verdict .linklike", "[data-goto-section].linklike"):
         assert part in block
     assert "min-height: var(--target-min)" in block

@@ -297,7 +297,6 @@ textarea {
 /* Safari draws its own rounded box and an inner shadow on a search field, and
    ignores the border-radius above until this is turned off. */
 input[type="search"] {
-  -webkit-appearance: none;
   appearance: none;
 }
 /* Date and time pickers are single-line controls, not paragraphs. */
@@ -352,7 +351,6 @@ textarea[rows="1"]::placeholder {
    the result look deliberate. */
 select {
   appearance: none;
-  -webkit-appearance: none;
   padding-inline-end: var(--space-9);
   /* Never narrower than a couple of words plus the caret's lane. A select that
      shrink-wraps to "Day" reads as a broken button. */
@@ -1340,9 +1338,6 @@ progress {
   background: var(--chip-bg);
   font-weight: 700;
 }
-.md-table tbody tr:nth-child(even) td {
-  background: var(--accent-soft);
-}
 .answer blockquote,
 .bubble-answer blockquote,
 .dash-body blockquote {
@@ -1879,17 +1874,18 @@ input.md-task-inline:disabled,
    targets at `--target-min` and the strip's three 0.4rem gaps, five and four
    on a draft (`.has-wide-strip`, written by `entryItem`), and a gap. The
    height is the strip's below the text's top: one target, less the
-   `--space-1` the strip rises into the card's padding (below, "Into the
-   padding"), so a one-line note grows 1px at 28px targets, and at 44px ones
-   the date line steps clear of the strip it ran under (768: 62x5). */
-#entry-list > li > .entry-content::before {
+   `--space-1` the strip rises into the card's padding, so a one-line note grows 1px at 28px targets, and at 44px ones
+   the date line steps clear of the strip it ran under (768: 62x5).
+   Rows only (the owner 2026-12-13; 07, "Card actions take the time's
+   place"). */
+#entry-list.is-rows > li > .entry-content::before {
   content: "";
   float: right;
   width: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2));
   height: calc(var(--target-min) - var(--space-1));
 }
 
-#entry-list > li.has-wide-strip > .entry-content::before {
+#entry-list.is-rows > li.has-wide-strip > .entry-content::before {
   width: calc(5 * var(--target-min) + 4 * 0.4rem + var(--space-2));
 }
 .entry-meta {
@@ -3415,16 +3411,9 @@ mark.global-find-hit.global-find-current {
      content: full glass here makes it unreadable. */
   background: var(--modal-bg);
 }
-/* Settings alone is *fully* opaque. Its groups are a 4% ink tint over the
-   dialog (the surface tiers in 00-tokens-shell.css), and its sticky filter
-   row has to paint that same tint over the same base to hide the rows
-   scrolling under it. With the dialog at 96% the base is "the modal colour
-   plus 4% of whatever the app behind it is", which no rule can name:
-   measured on light, group 236 against row 243, a visible slab. Over an
-   opaque dialog both resolve to the one composite. Nothing is lost -- the
-   4% see-through was never legible over the blurred app anyway. */
+/* Settings is fully opaque unless glass is on (06-timeline-dialogs.css floors it at 30%): its groups are a
+   4% ink tint, and the sticky filter row paints the same tint over the same base to hide rows scrolling under it. */
 #settings-modal .modal-card {
-  background: var(--modal-bg-opaque);
   /* Wider than a plain dialog: a two-column pane whose fields (a backend
      picker beside its address and Connect) were clipping their own values
      ("http://127.0.0.1:!") at the shared 880px. */
@@ -4843,11 +4832,15 @@ html.modal-open body {
 }
 /* The "?" centres on the label's LAST line, not on the whole block: centred
    on a three-line label it sat 11px off the line it answers (wrapzoom-settings
-   L-world-class-877, 960x540 at 2x). End-aligned, then pulled down by half the
-   button's excess over a line. */
+   L-world-class-877, 960x540 at 2x). End-aligned, its margin box about one
+   line tall on both sides, so it adds no height to the line and its centre is
+   the last line's centre. A bottom margin alone grew the line to 26px and
+   left the '?' 2.9px below the name and the reset (the owner, 2026-12-13:
+   "these arent aligned"); `1lh` is the button's own line, under 1px short of
+   the name's, and taking the name's font would grow the icon. */
 .setting-hint-row > .graph-help-toggle {
   align-self: flex-end;
-  margin-bottom: calc((1lh - 2rem) / 2);
+  margin-block: calc((1lh - 2rem) / 2);
 }
 .setting-hint-toggle {
   vertical-align: middle;
@@ -5370,7 +5363,7 @@ select {
 }
 /* The label, not the '?''s empty slot (07-whiteboard-misc.css, INBOX 433). */
 #settings-modal .settings-section .settings-fold > summary > .help-head > span:not(.fold-help-slot) {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 /* And nothing inside a card wraps by that rule either. Reported: "the palette
@@ -5415,8 +5408,10 @@ select {
    lifts it to `<body>` (wireHelpPopover) -- so the two rows became adjacent,
    `+` started matching, and 8px appeared out of nowhere the moment you asked
    for help. A margin that does not depend on what is or is not between two
-   elements cannot do that. */
-#settings-modal .settings-section .row:not(.setting-control) {
+   elements cannot do that. A setting row's own cluster is not spaced: it
+   shares the name's line (L-ui-modernisation-459); `:where` keeps the
+   specificity, so the first-child reset below still wins. */
+#settings-modal .settings-section .row:not(.setting-control):not(:where(.setting-row > .row)) {
   margin-top: var(--space-3);
 }
 #settings-modal .settings-section .row:first-child {
@@ -5582,39 +5577,17 @@ select {
    shell"). This file only has to describe the two things that are new: how
    the trigger sits beside its heading, and how the body's own paragraphs
    space themselves once they are inside that shell. */
-/* `.graph-help-toggle` carries `margin-left: auto` of its own. That is right
-   in a toolbar, where the "?" belongs at the far end of a strip, and wrong
-   here: it threw the button to the opposite side of the card from the
-   heading it explains. `.contents-head-actions` had to cancel it for the same
-   reason and was reported with a screenshot before it did. */
+/* The '?' right after its heading, at the head's gap (DESIGN.md "A help '?'"). */
 .help-head {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
-.help-head > .graph-help-toggle {
-  margin-left: 0;
-}
-/* In Settings, the other way: the "?" goes to the end of its row.
-   This is the owner overruling the rule directly above, for this surface
-   only, and the reason it is right here is worth keeping. On a card the "?"
-   belongs next to the heading it explains, because a card holds one heading
-   and the eye has nowhere else to look. A Settings page holds a column of
-   sections, and there the "?" beside the text put four marks at 131.1px,
-   408px, 114.1px and 241.3px from the same left edge, a ragged line that
-   tracks how long each heading happens to be. Worse, the same card already
-   right-aligns the "?" on its switch rows, so one card showed both
-   placements at once. Right-aligned, every mark in the modal stands in one
-   column with those, and the heading keeps `.help-head`'s own gap as its
-   minimum. Scoped to `#settings-modal` so the card rule is untouched. */
-#settings-modal .help-head > .graph-help-toggle {
-  margin-left: auto;
-}
 /* The one head that sits inside a `<summary>` (`#sampling-box`, "Advanced
    response settings") is a flex item of that summary (a component file (08-consistency.css until UI plan 13b)
    makes every settings summary `display: flex`), so it shrank to its text,
-   273.3px in a 565.6px row, and its "?" stayed glued to the heading while
-   every other mark moved to the column. It has to take the row to reach it. */
+   273.3px in a 565.6px row. It takes the row so the chevron and its words
+   keep their places; the '?''s slot follows the words (DESIGN.md "A help '?'"). */
 #settings-modal summary > .help-head {
   flex: 1 1 auto;
   /* The heading and the '?''s slot stay on one line: `.row` wraps, and at 390
@@ -5683,7 +5656,7 @@ select {
   font-size: var(--text-base);
 }
 
-#settings-modal details.settings-group[data-fold-key] > summary h3,
+#settings-modal details.settings-group[data-fold-key] > summary > h3,
 #settings-modal details.settings-group[data-fold-key] > summary > .help-head {
   flex: 1 1 auto;
   margin: 0;
@@ -6211,12 +6184,14 @@ select {
 .entry-meta.note-meta > .chip.tag + .chip.untagged,
 .entry-meta.note-meta > .chip.tag + .chip.untagged-ai,
 .entry-meta.note-meta > .chip.untagged + .chip.untagged-ai {
-  margin-inline-start: calc(var(--space-3) - var(--space-6) - var(--space-1));
+  /* The chips' boxes keep a space-1 between them (their 4px insets are inside the box), so a hover fill never meets the next chip (spacing.js cramped). */
+  margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 
 /* A suggestion is drawn in a box, and two boxes need a visible gap between
-   them where two bare words need none: 6.4px of box, not 0. */
-.entry-meta.note-meta > .chip.tag ~ .chip.suggested-tag {
+   them where two bare words need none: 6.4px of box, not 0 (and "+ Tag"). */
+.entry-meta.note-meta > .chip.tag ~ .chip.suggested-tag,
+.entry-meta.note-meta > .chip.suggested-tag + .chip.tag-add {
   margin-inline-start: calc(var(--space-2) - var(--space-6) + var(--space-1));
 }
 
@@ -6678,7 +6653,7 @@ select {
 
 /* The "+N" is one of the tags it stands for: the group's own 8px. */
 .entry-meta.note-meta > .chip.hashtag:not([hidden]) ~ .note-meta-more {
-  margin-inline-start: calc(var(--space-3) - var(--space-6) - var(--space-1));
+  margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 
 .entry-meta > .chip.suggested-tag > .suggested-tag-take {

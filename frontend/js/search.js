@@ -571,7 +571,8 @@ function finderRender() {
     row.setAttribute("aria-selected", "false");
     row.id = `finder-option-${index}`; // the input's aria-activedescendant names it (L-ui-modernisation-357)
     //: What a drag or a copy reads the row as (obj-ref.js); a kind that is not an object is skipped there.
-    Object.assign(row.dataset, { index: String(index) }, hit.id != null ? { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" } : {});
+    const dragKey = finderState.kinds.dragKey(hit);
+    Object.assign(row.dataset, { index: String(index) }, dragKey ? { obj: dragKey, objTitle: hit.title || "" } : {});
     const head = document.createElement("span");
     head.className = "finder-row-head";
     const title = document.createElement("span");
@@ -723,8 +724,11 @@ function closeFinder() {
   //: Focus goes back where it came from. A dialog that drops focus on <body>
   //: sends the next Tab to the top of the page, which is how a keyboard user
   //: loses their place.
-  if (finderState.opener && document.contains(finderState.opener)) finderState.opener.focus();
+  //: Focus follows the frame that hides the overlay (L-general-503: focus() inside it laid the page out, 74 to 99 ms
+  //: forced at 4x); a timer, not a frame loop, since that would be a new wake source.
+  const opener = finderState.opener;
   finderState.opener = null;
+  if (opener) setTimeout(() => document.contains(opener) && !finderOverlay()?.contains(document.activeElement) && opener.focus({ preventScroll: true }), 50);
 }
 
 //: The star is a favourite toggle: filled while the words in the box are a

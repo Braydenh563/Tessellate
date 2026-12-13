@@ -92,23 +92,28 @@ def test_an_empty_body_leaves_no_float_to_narrow_the_meta_line():
     assert "display: none" in block
 
 
-def test_the_card_strip_sits_in_the_corner_not_a_second_offset_below_it():
+def test_the_card_strip_sits_on_the_details_line_not_in_the_corner():
+    """Intent moved, the owner 2026-12-13 ("the titles and text at the top of
+    notes get pushed to the side to make room for th ebuttons in the corner"):
+    the card views' strip is no longer in the corner, risen into the padding,
+    but at the details line's end, in the time's place
+    (test_card_actions_details_line_1213.py)."""
     css = _css()
     block = _block(css, "#entry-list:not(.is-rows) > li .entry-meta-end > .entry-actions")
-    # Not a second offset below the corner; since the wrapzoom sweep it rises
-    # by `--space-1` into the card's padding so it ends with the first line.
-    assert "top: calc(var(--space-1) * -1)" in block
+    assert "position: static" in block
+    assert "top: calc(var(--space-1) * -1)" not in block
 
 
 def test_the_cards_float_keeps_the_strips_own_width_clear():
     """wrapzoom sweep: a 6.5rem (104px) float against a 131px strip left the
     strip over the first line's end, 11x6 at 1280. The float is the strip's
-    width in targets and gaps, a draft's five as well as four."""
+    width in targets and gaps, a draft's five as well as four. Rows only since
+    the owner 2026-12-13: the card views keep their first line whole."""
     css = _css()
-    four = _block(css, "#entry-list > li > .entry-content::before")
+    four = _block(css, "#entry-list.is-rows > li > .entry-content::before")
     assert "width: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2))" in four
     assert "6.5rem" not in four
-    five = _block(css, "#entry-list > li.has-wide-strip > .entry-content::before")
+    five = _block(css, "#entry-list.is-rows > li.has-wide-strip > .entry-content::before")
     assert "5 * var(--target-min)" in five
     card = (ROOT / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8")
     assert 'li.classList.toggle("has-wide-strip", actions.childElementCount > 4)' in card

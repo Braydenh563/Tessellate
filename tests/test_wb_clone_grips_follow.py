@@ -73,7 +73,8 @@ def test_a_note_card_gets_the_arrows_and_they_make_a_new_note():
     connect = _fn("wbCloneConnect")
     assert 'source.kind === "node"' in connect and "wbCloneNoteCard(source, dirName)" in connect
     made = _fn("wbCloneNoteCard")
-    assert '"/entries"' in made and '"noteMade"' in made and "wbRecordGesture" in made
+    #: The note goes with the card through the board outbox (L-whiteboard-118), which pushes its noteMade step.
+    assert 'outbox.create("node"' in made and 'content: "New note"' in made and "wbRecordGesture" in made
     assert "sourceAnchor" in made and 'endCap: "arrow"' in made and "wbEditNodeText(made.id)" in made
     assert "New note ${dir.words}, joined (Alt+Shift+Arrow)" in WB
     from tessellate.ai import help_chat

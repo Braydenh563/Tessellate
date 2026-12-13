@@ -44,6 +44,7 @@ from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling
+from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
@@ -193,24 +194,6 @@ def _despell(text: str) -> str:
     return re.sub(r"[a-z]+", fix, text)
 
 
-#: "Stats" is the subject only when it is the thing asked for: "statistics",
-#: "show my stats", "notebook stats". A noun after it ("the stats exam",
-#: "statistics lecture") or a when/where/who lead is a question about a note
-#: (audit 1110 F2), and "show my statistics" is the overview (conv-1110).
-_STATS_SUBJECT = re.compile(
-    r"^(?:(?:please|can you|could you|will you|just|hey|ok|okay|so)\s+)*"
-    r"(?:(?:show|open|give|see|tell|get|display|pull up|bring up)(?: me)?\s+)?"
-    r"(?:what(?:'s| is| are)\s+)?"
-    r"(?:(?:my|the|our|your|notebook|note|notes|writing|overall|general|all|some|a|few|quick)\s+)*"
-    r"stat(?:istic)?s"
-    r"(?:\s+(?:please|now|page|overview|summary|again|so far|today|for me|of my notes|of my notebook))*$"
-)
-
-
-def stats_is_subject(text: str) -> bool:
-    return bool(_STATS_SUBJECT.match(text.strip().rstrip("?!. ")))
-
-
 def _asks(text: str, *patterns: str) -> bool:
     return all(re.search(pattern, text) for pattern in patterns)
 
@@ -309,6 +292,8 @@ def _answer(message: str, session: Session) -> StatAnswer | None:
     totalled = _total_or_window_count(text, session)
     if totalled is not None:
         return totalled
+    if (spanned := _subjects_in_span(text, session)) is not None:
+        return spanned
     for ask, reader in _LATER_RULES:
         if ask(text):
             return reader(session)
@@ -420,15 +405,28 @@ def _word_subjects(rows: list) -> StatAnswer:
     return StatAnswer("subjects", f"The words the most notes use are {listed}.", [{"label": w, "count": n} for w, n in top])
 
 
-def _top_subjects(session: Session) -> StatAnswer:
+def _top_subjects(session: Session, window: tuple[datetime, datetime, str] | None = None) -> StatAnswer:
     """What the notebook is most about, by what it is filed under first (its
     tags, then its categories) and, with neither, by the words the most notes
     use (engine probe P7: "what did I write most about" listed the newest
-    notes). Every figure is a count of notes."""
-    rows = session.execute(_visible(select(Entry.tags, Entry.content))).all()
+    notes). Every figure is a count of notes; a span asked ("this month") is
+    the notes written in it, said first (L-chat-485)."""
+    query = select(Entry.tags, Entry.content)
+    if window is not None:
+        query = query.where(Entry.created_at >= window[0], Entry.created_at <= window[1])
+    rows = session.execute(_visible(query)).all()
     if not rows:
-        return StatAnswer("subjects", "There are no notes to read yet.")
-    return _tag_subjects(rows) or _word_subjects(rows)
+        return StatAnswer("subjects", f"You wrote no notes {window[2]}." if window else "There are no notes to read yet.")
+    got = _tag_subjects(rows) or _word_subjects(rows)
+    if window is None:
+        return got
+    return StatAnswer("subjects", f"{window[2][:1].upper()}{window[2][1:]}, {got.text[:1].lower()}{got.text[1:]}", got.facts)
+
+
+def _subjects_in_span(text: str, session: Session) -> StatAnswer | None:
+    """"What did I write about most this month" keeps its month (L-chat-485)."""
+    span = _window(text) if _asks(text, *_MOST_ABOUT) else None
+    return _top_subjects(session, span) if span else None
 
 
 def _top_tags(session: Session) -> StatAnswer:
@@ -806,13 +804,17 @@ def _word_count(session: Session) -> StatAnswer:
 
 
 def _has_title(content: str) -> bool:
-    """A note has a title when its first line is a heading, or when that line is all it has and is
-    only a name ("Suica", G14 d), never a one-line sentence ("Just missed the bus": the composer names
-    that one by its quoted first words, `composer_frame.name_of`)."""
+    """A note has a title when its first line is a heading, or when the composer names the note by
+    that line and it stands alone: all the note has ("Suica", G14 d), or over a new sentence or a list ("Standup notes",
+    "Todo"), not over its own sentence carried on ("Suica" over "buy it at the airport"). Never a one-line sentence ("Just
+    missed the bus": the composer names that one by its quoted first words, `composer_frame.name_of`)."""
     lines = [ln for ln in str(content or "").splitlines() if ln.strip()]
     if lines and lines[0].lstrip().startswith("#"):
         return True
-    return len(lines) == 1 and not composer_frame.name_of({"content": content}).startswith("\u201c")
+    #: A first line the composer names the note by ("Standup notes" over its body, "Todo" over a list) is
+    #: its title as much as a heading is (L-chat-481: both were listed as having none).
+    alone = len(lines) == 1 or re.match(r"\s*(?:[-*#]|\d+[.)]|[A-Z])", lines[1]) is not None
+    return bool(lines) and alone and not composer_frame.name_of({"content": content}).startswith("\u201c")
 
 
 def _untitled(session: Session) -> StatAnswer:
@@ -1424,7 +1426,7 @@ _FIRST_RULES = (
     (lambda t: _asks(t, r"duplicat|same text|written twice|copies of"), _duplicates),
     (
         lambda t: _asks(t, _COUNT, r"\bnotes?\b")
-        and re.search(r"\b(?:per|by|in each|for each|across)\s+(?:categor(?:y|ies)|folders?|spaces?)", t),
+        and re.search(r"\b(?:per|by|in each|in every|for each|for every|across)\s+(?:categor(?:y|ies)|folders?|spaces?)", t),
         _notes_per_category,
     ),
 )
@@ -1446,12 +1448,16 @@ def _names_a_thing(text: str) -> bool:
 #: Added with the spelling pass, because "improve" was the other half of the
 #: same request: each is a question about the collection, not about any note
 #: in it, which retrieval answers badly.
+_MOST_ABOUT = (r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b")
 _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
     (lambda t: _asks(t, r"\bmost linked|linked (?:to )?the most|best connected|most connect"), _most_linked),
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
     (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
-    (lambda t: _asks(t, r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b"), _top_subjects),
+    (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
+    #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
+    #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
+    (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),

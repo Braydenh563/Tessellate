@@ -1002,7 +1002,7 @@ button.map-chip:focus-visible {
 }
 /* The "+ Tag" chip after a note's tags: the quiet untagged look. */
 .entry-meta.note-meta > .chip.tag-add {
-  margin-inline-start: calc(var(--space-3) - var(--space-6) - var(--space-1));
+  margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 /* Every search box's suggestions (search-suggest.js, LAZY_MODULES.searchSuggest;
    Brief 86). The list is the rich picker's rows in a box lifted to <body> and
@@ -2000,6 +2000,22 @@ math .math-xcancel {
   right: auto;
   left: 0;
 }
+/* The handle's line is 2px of a 0.7rem box, so its hit area comes from an invisible
+   pseudo-element reaching 1.5rem (the 24px of WCAG 2.2 2.5.8) toward the content it
+   resizes, never outward: the Notes sidebar clips its own overflow. */
+.sidebar-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(0.7rem - 1.5rem);
+  right: 0;
+}
+#skills-sidebar > .sidebar-resize::after,
+.web-panel-resize::after {
+  left: 0;
+  right: calc(0.7rem - 1.5rem);
+}
 .sidebar-resize:hover,
 .sidebar-resize:focus-visible {
   background: var(--accent);
@@ -2544,14 +2560,8 @@ body.resizing-sidebar {
 /* And on a touch-first tablet, the keyboard help too: the same Ctrl chords,
    on a screen that is held rather than typed at (INBOX 430, "rework its
    controls for phone and tablet"). A tablet with a keyboard attached reports
-   a fine pointer and keeps it. */
-@media (hover: none) and (pointer: coarse) {
-  #tab-documents .doc-hint {
-    display: none;
-  }
-}
-
-@media (min-width: 600px) and (max-height: 720px) {
+   a fine pointer and keeps it. A short landscape window hides it too. */
+@media (hover: none) and (pointer: coarse), (min-width: 600px) and (max-height: 720px) {
   #tab-documents .doc-hint {
     display: none;
   }
@@ -2727,15 +2737,16 @@ body.resizing-sidebar {
 /* **One control, divided** (the owner: "I want the buttons in the table to
    look like they are properly integrated with the table panel and to have
    the modern look, not like separate buttons"). The app's own `.seg`
-   grammar: a single tinted shell, hairline dividers between the items, no
-   border or ground per button, so the group reads as part of the block's
+   grammar: a single tinted shell, no border or ground per button and no
+   dividers (a seam drawn as an inset shadow on a round button followed its
+   curve: the owner's "partial arc", 2026-12-13), so the group reads as part of the block's
    head rather than as four chips dropped on it. */
 .code-actions {
   display: inline-flex;
   flex: none;
-  align-items: stretch;
+  align-items: center;
   flex-wrap: nowrap;
-  gap: 0;
+  gap: 2px;
   padding: 2px;
   border-radius: var(--radius-pill);
   background: var(--chip-bg);
@@ -2744,9 +2755,8 @@ body.resizing-sidebar {
    the close X and the ⋯ opener). `kebabMenu` returns its opener inside a
    `.menu-wrap`, which is what anchors the menu, so the opener is reached
    through the wrap (INBOX 188: it arrived wearing the app's ghost chrome, a
-   bordered pill inside a tinted pill). The hairline seam falls between every
-   pair of items and sits on the wrap for the ⋯, on the button for the rest;
-   the button under the pointer or the focus drops its own seam. */
+   bordered pill inside a tinted pill). The button under the pointer or the
+   focus takes the hover ground, its own shape. */
 .code-actions > .code-copy,
 .code-actions > .menu-wrap > button {
   border: 0;
@@ -2755,16 +2765,22 @@ body.resizing-sidebar {
   box-shadow: none;
   color: var(--muted);
 }
+/* One height for every item, the touch floor (the owner, 2026-12-13: 28, 36,
+   36, 28 in a 40px pill). */
 .code-actions > .code-copy {
+  height: var(--target-min);
+  min-height: 0;
   padding-inline: var(--space-3);
+}
+/* An icon item is a circle the pill's height, the toggle and the X alike. */
+.code-actions > .code-copy.icon-only {
+  width: var(--target-min);
+  min-width: 0;
+  padding-inline: 0;
 }
 .code-actions > .menu-wrap {
   display: inline-flex;
-  align-items: stretch;
-}
-.code-actions > * + .code-copy,
-.code-actions > * + .menu-wrap {
-  box-shadow: inset 1px 0 0 var(--border);
+  align-items: center;
 }
 .code-actions > .code-copy:hover,
 .code-actions > .code-copy:focus-visible,
@@ -2773,14 +2789,19 @@ body.resizing-sidebar {
   background: var(--surface-2);
   color: var(--ink);
 }
-.code-actions > * + .code-copy:hover,
-.code-actions > * + .code-copy:focus-visible {
-  box-shadow: inset 1px 0 0 transparent;
-}
 /* A toggle that is on (the wrap switch) reads as the accent's soft fill. */
 .code-actions > .code-copy[aria-pressed="true"] {
   background: var(--accent-soft);
   color: var(--accent-text);
+}
+/* A table is not code: `.code-block` is for its bar, not its monospace face
+   (the owner, 2026-12-13). */
+.code-block.md-table-block {
+  font-family: inherit;
+}
+.md-table-block > .code-bar .code-lang {
+  text-transform: none;
+  letter-spacing: normal;
 }
 /* In full view the bar is the panel's title row: it sits still while the
    table scrolls under it. */
@@ -2802,7 +2823,13 @@ body.resizing-sidebar {
    a confirm opened from inside it, which then opened behind it. */
 .md-table-block.is-full {
   position: fixed;
-  inset: 4vh 4vw;
+  /* Sized to its table, inset like a dialog (the owner, 2026-12-13: 138px
+     of table in an 809px panel). */
+  inset: 0;
+  margin: auto;
+  width: calc(100vw - 2 * var(--space-8));
+  height: fit-content;
+  max-height: calc(100dvh - 2 * var(--space-8));
   z-index: calc(var(--layer-sheet) + 2);
   display: flex;
   flex-direction: column;
@@ -2812,15 +2839,17 @@ body.resizing-sidebar {
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
-.md-table-block.is-full::before {
-  content: "";
+/* The dim is the panel's sibling: as its `::before` at z-index -1 it painted
+   over the panel's own ground (the owner, 2026-12-13, a grey body in light). */
+.md-table-scrim {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: calc(var(--layer-sheet) + 1);
   background: var(--scrim);
 }
 .md-table-block.is-full > .md-table-wrap {
   flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   margin: 0;
   padding: var(--space-3);
@@ -3832,12 +3861,6 @@ button.is-on {
   #tab-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
-    /* Momentum scrolling, and no scrollbar eating a row of pixels. */
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  #tab-bar::-webkit-scrollbar {
-    display: none;
   }
   /* Horizontal only. The height stays `--header-control-h` so a phone's tabs
      line up with its buttons exactly as a desktop's do: re-stating a vertical
@@ -4036,8 +4059,12 @@ button.is-on {
   /* While a selection bar is up it takes the dock's band: both were sticky at
      the strip's height, so the bar sat over the dock (rects 106 to 152 and
      106 to 156, selstick.js, L-world-class-401). The bar carries Select all and
-     Done itself; the dock is back in flow the moment the selection ends. */
-  #tab-notes #browse:has(> #batch-bar:not(.hidden)) > .dock[data-dock-name="notes"] {
+     Done itself; the dock is back in flow the moment the selection ends. A
+     class set by enterSelectMode, not `#browse:has(> #batch-bar)`: a `:has()`
+     anchor followed by `> .dock` made #browse re-match Blink's whole :has
+     descendant set (about 220 of its elements) on every class or focus change
+     inside it, 15 forced recalcs of 10 to 18 ms per note edit open (L-general-465). */
+  #tab-notes #browse.selecting > .dock[data-dock-name="notes"] {
     position: static;
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {

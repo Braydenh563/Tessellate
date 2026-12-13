@@ -31,6 +31,8 @@ _HOW = lazy_compile(
 )
 #: A tool asked for by a verb of using it ("run the skill").
 _USE = lazy_compile(_LEAD + r"(?:i want to\s+|let'?s\s+)?(?:run|use|try|launch)\s+(?:the|a|an|my|some)?\s*", re.I)
+#: A bare "new chat" is the same ask (L-chat-625).
+_NEW_CHAT = lazy_compile(_LEAD + r"(?:(?:start|open|begin|make)\s+)?(?:a\s+)?(?:new|fresh)\s+(?:chat|conversation)(?:\W+please)?[?.!\s]*$", re.I)
 #: An ask about the app as a whole, which names no tool.
 _VAGUE = lazy_compile(
     _LEAD + r"(?:help me (?:with|use|around|out with|get started with) (?:the|this) app|help me get started"
@@ -64,6 +66,9 @@ def asked(question: str) -> tuple[str, str] | None:
     text = (question or "").strip()
     if _VAGUE.match(text):
         return "vague", ""
+    #: "start a new chat" is the Chat tool, not notes that say "start" (L-chat-480).
+    if _NEW_CHAT.match(text):
+        return "how", "start a new chat"
     for kind, frame in (("how", _HOW), ("use", _USE)):
         if m := frame.match(text):
             rest = re.sub(r"[?.!\s]+$", "", text[m.end():]).strip()
@@ -75,9 +80,31 @@ def asked(question: str) -> tuple[str, str] | None:
 def _holds(rest: str, topic: dict) -> bool:
     """Every word asked about is said in the topic ("backing" in "backup"):
     "how do I make banana bread" is a recipe, not the topic a search found."""
-    said = " ".join([str(topic.get("id", "")).replace("-", " "), *topic.get("keywords", ()), str(topic.get("body", ""))]).lower()
+    return _says_all(rest, [str(topic.get("id", "")).replace("-", " "), *topic.get("keywords", ()), str(topic.get("body", ""))])
+
+
+def _says_all(rest: str, texts: list[str]) -> bool:
+    said = " ".join(texts).lower()
     wanted = [w for w in re.findall(r"[a-z]+", rest.lower()) if len(w) >= 4 and w not in _DOING and w not in _SMALL]
     return bool(wanted) and all(re.search(rf"\b{re.escape(w[:4])}", said) for w in wanted)
+
+
+def notes_say(question: str, texts: list[str]) -> bool:
+    """The found notes say every word asked: "how do I start a conversation"
+    with a social skills guide on it, or "try physics" with physics notes, is
+    the notes' answer, not the Guide's (L-chat-480)."""
+    read = asked(question)
+    return bool(read and read[1]) and not _names_tool(read[1]) and _says_all(read[1], texts)
+
+
+def _names_tool(rest: str) -> bool:
+    """"run the skill" names the Skills tool itself: the Guide answers it even
+    when notes say "skill" (the owner, 2026-12-07); "start a conversation" and
+    "physics" only share a topic's keywords."""
+    from tessellate.ai import help_chat
+
+    topics = help_chat.topics_for(f"how do I {rest}")
+    return bool(topics) and _says_all(rest, [str(topics[0].get("id", "")).replace("-", " ")])
 
 
 def _surface(badge: dict) -> str:

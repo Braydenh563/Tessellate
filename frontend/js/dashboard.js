@@ -17,31 +17,6 @@ let dashEditMode = false;
 //: next dragover moved the card straight back (release: "a complete mess").
 let dashDragLockUntil = 0;
 
-//: A named function rather than inline in renderDashboard's card loop: the
-//: rect reads run on dragover, never in that loop, and the layout lint
-//: (test_css_invalidation) reads a loop body statically.
-function dashDragOverCard(e, card, dragged, grid) {
-  //: **Decided by where the pointer is on the target, not by order.**
-  //: The old rule moved the card on every dragover by index alone, so
-  //: once the grid reflowed under the pointer the next dragover moved it
-  //: back: two cards swapping places over and over. Now: before or
-  //: after the target by which half of it the pointer is over (the x
-  //: half on the same row, the y half otherwise), nothing when the card
-  //: is already in that place, and a short pause after each move while
-  //: the grid settles.
-  const now = performance.now();
-  if (now < dashDragLockUntil) return;
-  const r = card.getBoundingClientRect();
-  const d = dragged.getBoundingClientRect();
-  const sameRow = Math.abs(r.top - d.top) < r.height / 2;
-  const before = sameRow ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
-  const ref = before ? card : card.nextSibling;
-  if (ref === dragged || ref === dragged.nextSibling) return;
-  grid.insertBefore(dragged, ref);
-  //: Cards are placed by `sizeDashWidgets`, not by the grid's own flow, so a new order is drawn by placing again.
-  sizeDashWidgets();
-  dashDragLockUntil = now + 220;
-}
 let dragWidget = null; // widget name being dragged
 
 // Widget registry: name → title + async renderer that fills a body div.
@@ -222,6 +197,7 @@ function dashLayout() {
       : (legacyWide.length ? legacyWide : DASH_DEFAULT_WIDE.filter((n) => DASH_WIDGETS[n])))
       .filter((n) => !(saved.narrow || []).includes(n)),
     narrow: [...(saved.narrow || [])],
+    columns: { ...saved.columns },
   };
 }
 
@@ -428,8 +404,8 @@ function paintDashClock() {
     day: "numeric",
     month: "long",
   });
-  //: The sub line rotates (INBOX 1300): a new draw once its bucket has passed.
-  if (dashLine.bucket && dashLineDraw() !== dashLine.bucket) renderDashSubmessage().catch(() => {});
+  //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
+  if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});
 }
 
 // A short line about the notebook, note count, plus whatever's most
@@ -526,7 +502,7 @@ async function renderDashSubmessage() {
     if (counts.boards) held.push(part(counts.boards, "board"));
     return `${name}: ${held.join(", ")}`;
   };
-  dashLine.bucket = dashLineDraw();
+  dashLine.bucket = dashLineDraw(), (dashLine.at = Date.now());
   //: A space's own line (L-world-class-22): its name and what it holds, one
   //: fact in this line (no new box, so the first widget stays where it was).
   //: Not in "All spaces", which is no one space.
@@ -860,7 +836,10 @@ function renderNameNudge(greetingEl) {
 // span matching its measured height. Short widgets then stack vertically
 // inside a row instead of being stretched to match the tallest one.
 
-let dashResizeObserver = null;
+//: **One job on the shared observer** (`observeSize`, prefs.js; the owner's log: `dashboard.js ResizeObserverCallback
+//: 107ms (forced layout 106ms)`): its own observer reported after the other jobs had written and paid for them; as a
+//: job its reads (`sizeDashWidgets.read`, the outline's `follow.read`) run before any write.
+const dashSizeJob = { follow: null, above: [], cards: [] };
 
 //: **Three passes, not one per card** (INBOX 400). Written per card, the
 //: loop set a card's span, read its height and set it again, so every card
@@ -879,27 +858,21 @@ function sizeDashWidgetSpan(height, rowUnit, rowGap, cardGap) {
   return `span ${Math.max(1, Math.ceil((height + cardGap + rowGap) / (rowUnit + rowGap)))}`;
 }
 
-function sizeDashWidgets() {
-  const grid = $("dash-grid");
-  //: Never while hidden (dashcls-1031: a hidden grid measured every card 0px, layout shift 0.34); the
-  //: class test avoids the visibility API's whole-page style flush (129 ms at 4x, W25 D7, INBOX 1741).
-  if (!grid || grid.closest(".hidden")) return;
-  const cards = [...grid.querySelectorAll(".dash-widget")];
-  //: One layout a call, reads before writes (INBOX 1591, 85ms forced layout); `align-items: start` makes a
-  //: card its content height at any span. Observer-reported heights are used as is (L-world-class-620:
-  //: the rect read cost 49 to 307 ms at 4x on 500 notes); only unreported cards are read.
-  const known = sizeDashWidgets.heights;
-  const heights = cards.map((card) => known.get(card) ?? card.getBoundingClientRect().height);
-  if (!heights.some(Boolean)) return;
-  const styles = getComputedStyle(grid);
-  const rowUnit = Number.parseFloat(styles.getPropertyValue("grid-auto-rows")) || 1;
-  const rowGap = Number.parseFloat(styles.rowGap) || 0;
-  const cardGap = Number.parseFloat(styles.columnGap) || 16;
-  const cols = Math.max(1, styles.gridTemplateColumns.split(" ").filter(Boolean).length);
+//: **Sizing is a read and a write** (`sizeDashWidgets.read`, then this with its plan, in the job's write phase; bare, it reads at once).
+function sizeDashWidgets(plan = sizeDashWidgets.read()) {
+  if (!plan) return;
+  const { grid, cards, heights, rowUnit, rowGap, cardGap, cols } = plan;
   //: A card keeps its column (owner 2026-12-07): `row dense` re-packed every card on any height change.
   const spans = cards.map((card) => Math.min(cols, card.classList.contains("wide") ? 2 : 1));
-  //: Columns come from the saved order alone (L-general-445); heights only stack cards inside their column.
-  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}`).join(",")}`;
+  //: Columns come from the saved layout alone (L-general-445); heights only stack cards inside their column. A card
+  //: keeps the column it was dragged or moved to (`columns`, owner 2026-12-13); one that does not fit (fewer
+  //: columns, a phone) and one never moved take the least loaded column in saved order.
+  const pins = sizeDashWidgets.pins || {};
+  const pinOf = (i) => {
+    const col = pins[cards[i].dataset.widget];
+    return Number.isInteger(col) && col >= 0 && col + spans[i] <= cols ? col : -1;
+  };
+  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${pinOf(i)}`).join(",")}`;
   const placed = sizeDashWidgets.placed;
   let columnOf = placed.get(shape) || new Map();
   placed.delete(shape);
@@ -907,8 +880,8 @@ function sizeDashWidgets() {
     const load = new Array(cols).fill(0);
     cards.forEach((card, i) => {
       const loadAt = (c) => Math.max(...load.slice(c, c + spans[i]));
-      let col = 0;
-      for (let c = 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
+      let col = pinOf(i);
+      if (col < 0) for (let c = (col = 0) + 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
       columnOf.set(card.dataset.widget, col);
       load.fill(loadAt(col) + 1, col, col + spans[i]);
     });
@@ -932,31 +905,58 @@ function sizeDashWidgets() {
 
 sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();
+sizeDashWidgets.pins = {}; // the layout's `columns`, a copy a drag can change
+
+//: The reads of a sizing: every card's height and the grid's metrics, nothing written. Null while there is nothing to place.
+sizeDashWidgets.read = function sizeDashWidgetsRead() {
+  const grid = $("dash-grid");
+  //: Never while hidden (dashcls-1031: a hidden grid measured every card 0px, layout shift 0.34); the
+  //: class test avoids the visibility API's whole-page style flush (129 ms at 4x, W25 D7, INBOX 1741).
+  if (!grid || grid.closest(".hidden")) return null;
+  const cards = [...grid.querySelectorAll(".dash-widget")];
+  //: One layout a call, reads before writes (INBOX 1591, 85ms forced layout); `align-items: start` makes a
+  //: card its content height at any span. Observer-reported heights are used as is (L-world-class-620:
+  //: the rect read cost 49 to 307 ms at 4x on 500 notes); only unreported cards are read.
+  const known = sizeDashWidgets.heights;
+  const heights = cards.map((card) => known.get(card) ?? card.getBoundingClientRect().height);
+  if (!heights.some(Boolean)) return null;
+  const styles = getComputedStyle(grid);
+  const rowUnit = Number.parseFloat(styles.getPropertyValue("grid-auto-rows")) || 1;
+  const rowGap = Number.parseFloat(styles.rowGap) || 0;
+  const cardGap = Number.parseFloat(styles.columnGap) || 16;
+  const cols = Math.max(1, styles.gridTemplateColumns.split(" ").filter(Boolean).length);
+  return { grid, cards, heights, rowUnit, rowGap, cardGap, cols };
+};
 
 // Widget bodies fill in asynchronously, so re-measure whenever one changes
 // size rather than only once at render time.
 function watchDashWidgets() {
   const grid = $("dash-grid");
+  for (const card of dashSizeJob.cards) observeSize.stop(card, dashSizeJob);
+  dashSizeJob.cards = [];
   if (!grid || typeof ResizeObserver === "undefined") {
     sizeDashWidgets();
     return;
   }
-  dashResizeObserver?.disconnect();
-  dashResizeObserver = new ResizeObserver((entries) => {
-    //: The sizes arrive with the entries, after the frame's layout, so sizing here reads nothing back (L-world-class-620).
-    for (const entry of entries) {
+  //: The sizes arrive with the entries, after the frame's layout, so sizing reads nothing back (L-world-class-620).
+  dashSizeJob.read = (entries) => {
+    for (const entry of entries || []) {
       if (entry.target.classList.contains("dash-widget")) sizeDashWidgets.heights.set(entry.target, entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height);
     }
-    dashResizeObserver.follow?.();
     //: Not behind the veil (INBOX 1741): the grid is hidden while its cards fill and `renderDashboard`'s settle
     //: sizes it once as it lifts; a pass per fill was 5 or 6 forced layouts at boot.
-    if (!grid.classList.contains("dash-filling")) sizeDashWidgets();
-  });
+    return { follow: dashSizeJob.follow?.read(), plan: grid.classList.contains("dash-filling") ? null : sizeDashWidgets.read() };
+  };
+  dashSizeJob.write = ({ follow, plan }) => {
+    dashSizeJob.follow?.write(follow);
+    sizeDashWidgets(plan);
+  };
   //: Observing fires once for every card, so the first sizing is the observer's, a frame on,
   //: with the widgets drawn rather than empty: sizing here as well was a whole-page layout
   //: (46 + 25ms at 4x) inside the response that delivered the notes.
   for (const card of grid.querySelectorAll(".dash-widget")) {
-    dashResizeObserver.observe(card);
+    dashSizeJob.cards.push(card);
+    observeSize(card, dashSizeJob);
   }
 }
 
@@ -1885,5 +1885,5 @@ function refreshDashWidgets(grid) {
 //: What the drawn grid was drawn from: a visit with the same answer refreshes
 //: in place rather than starting again.
 function dashGridShape(layout) {
-  return JSON.stringify([layout.order, layout.hidden, layout.wide, dashEditMode, entriesEverLoaded && !allEntries.length]);
+  return JSON.stringify([layout.order, layout.hidden, layout.wide, layout.columns, dashEditMode, entriesEverLoaded && !allEntries.length]);
 }

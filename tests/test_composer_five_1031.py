@@ -195,7 +195,8 @@ def test_the_latest_on_baking_is_the_loaf_not_the_starter(ask, question):
 
 @pytest.mark.parametrize("question", ["what's the latest on running", "what is the newest on running", "what's the most recent update on running"])
 def test_the_latest_on_running_is_the_newest_run(ask, question):
-    assert "Felt really good" in _lead(ask(question)), question
+    #: L-chat-482 says the note back in the reader's words ("you felt really good"): the newest run still leads.
+    assert "felt really good" in _lead(ask(question)).lower(), question
 
 
 @pytest.mark.parametrize("question", ["what's the latest on Priya", "what is the newest on Priya", "what's the latest about Priya"])
@@ -265,9 +266,9 @@ def _said(days_ago: int, question: str = "what did I do") -> str:
 
 
 @pytest.mark.parametrize("days_ago, said", [
-    (0, "today"), (1, "yesterday"), (3, "on Tuesday"), (5, "last Sunday"), (8, "a week ago, on 22 October"),
-    (14, "two weeks ago, on 16 October"), (22, "three weeks ago, on 8 October"), (40, "back in September"),
-    (120, "back in July"), (200, "back in April"), (400, "back in September 2025"),
+    (0, "today"), (1, "yesterday"), (3, "on Tuesday"), (5, "last Sunday"), (8, "a week ago, on Thursday 22 October"),
+    (14, "two weeks ago, on Friday 16 October"), (22, "three weeks ago, on 8 October"), (40, "on 20 September"),
+    (120, "on 2 July"), (200, "on 13 April"), (400, "on 25 September 2025"),
 ])
 def test_a_day_is_said_by_how_far_back_it_is_then_its_date(days_ago, said):
     assert _said(days_ago) == said
@@ -295,10 +296,11 @@ GYM = [
 
 
 @pytest.mark.parametrize("question", ["how's the gym going?", "how is my gym going", "how is the gym going", "how's my gym going"])
-def test_a_digest_line_never_leads_with_a_bare_date(question):
+def test_a_digest_line_names_its_day(question):
+    #: The owner, 2026-12-13, moved this: a day weeks gone is named ("On 8 September,"), never "Back in
+    #: September", which hid the day.
     text = composer_digest.answer(question, GYM, today=TODAY)["text"]
-    assert not re.search(r"(?:^|\n)On \d{1,2} [A-Z][a-z]+,", text), text
-    assert re.search(r"(?:Back in September|Seven weeks ago|Six weeks ago|Eight weeks ago)", text) or "ago, on" in text, text
+    assert "Back in" not in text and ("On 8 September," in text or "ago, on" in text), text
 
 
 def _who_lines(question: str) -> str:

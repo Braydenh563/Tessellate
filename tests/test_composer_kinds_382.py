@@ -293,4 +293,5 @@ def test_a_past_chat_hit_does_not_hide_the_thing_found(notebook, monkeypatch):
             SimpleNamespace(kind="file", ref_id=1, title="receipt.jpg", source="media")]
     monkeypatch.setattr(engine, "search", lambda *a, **k: hits)
     said = composer_kinds.find(notebook, "find the receipt from the hardware store", NOW.date())
-    assert said[0]["delta"] == "I found one image: **receipt.jpg**."
+    #: Lane P (owner 2026-12-13): every kind found is now a link the peek can open.
+    assert said[0]["delta"] == "I found one image: [**receipt.jpg**](#/library/image/1)."

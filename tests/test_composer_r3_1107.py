@@ -5,6 +5,7 @@ notebook; no model (fake transport), fixed clock."""
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 import pytest
@@ -114,8 +115,9 @@ def test_r3_18_a_past_when_still_leads_with_the_visit_that_happened():
 
 def test_r3_18_the_day_a_note_was_written_never_stands_before_an_event_with_its_own_date():
     said = say("what time is my dentist appointment", *DENTIST)
-    assert "today: Went to the dentist on 3 October" not in said and "today: Paid" not in said, said
-    assert "Went to the dentist on 3 October" in said, said
+    assert not re.search(r"today: (?:you )?(?:went to the dentist on 3 october|paid)", said.lower()), said
+    #: L-chat-482 says the note back in the reader's words ("You went to the dentist ..."): the event's own date still leads.
+    assert "went to the dentist on 3 October" in said, said
 
 
 # --- R3-19, R3-29: hedge words are not terms, and a dated answer needs no "not mentioned" tail ---

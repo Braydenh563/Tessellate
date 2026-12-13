@@ -59,6 +59,13 @@
   #tab-bar button:not(.active) .tab-label {
     display: none;
   }
+  /* The icons this band promises: `.tab-icon` is off above 600 (07), so
+     without this each unchosen tab was an empty box (owner, 2026-12-13, 800px). */
+  #tab-bar button:not(.active) .tab-icon {
+    display: block;
+    font-size: var(--text-h3);
+    line-height: 1;
+  }
   #tab-bar button.active {
     flex: 0 1 auto;
     padding-inline: var(--space-2);
@@ -535,7 +542,7 @@
     border-width: 0;
   }
   #top-bar .header-cluster-nav {
-    gap: 0;
+    gap: var(--space-1);
   }
   /* The status bar's own item style, at the header's height and the band's
      floor, so the two moved squares match the bell beside them. */

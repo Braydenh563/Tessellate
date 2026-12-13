@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import realise
-from tessellate.ai.composer_ask import _stem
+from tessellate.ai.composer_ask import _words
 
 _ORDINALS = {
     "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10, "last": -1,
@@ -38,7 +38,8 @@ def _view_for(note: str, views: list):  # noqa: ANN001, ANN202
     """The list note the words name (every word in its title), else the only
     note that has list items at all."""
     withs = [v for v in views if any(s.kind in ("item", "task") for s in v.sentences)]
-    stems = {_stem(w) for w in re.findall(r"[a-z0-9]+", note.lower()) if w not in _NOT_NAMING}
+    #: Stemmed as titles are, so "Goals for this year" drops "this" on both sides (L-chat-621).
+    stems = {w for w in _words(" ".join(w for w in re.findall(r"[a-z0-9]+", note.lower()) if w not in _NOT_NAMING))}
     if stems:
         named = [v for v in withs if stems <= v.title_words]
         return min(named, key=lambda v: (len(v.title_words), v.rank)) if named else None

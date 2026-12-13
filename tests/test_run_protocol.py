@@ -263,7 +263,8 @@ def test_python_input_past_the_box_is_asked_mid_run_and_falls_back_without_the_b
     assert none[-1][0] == "error" and "Input box" in none[-1][1]
     assert "shared ? ask : null" in run_sandbox._PY_WORKER
     code = _js("documents-code.js")
-    assert 'if (data.t === "input") {' in code and "docRunAsk(String(data.prompt" in code
+    #: d4a426d35: the run listener is a handler table now, `input(data) {`, not an `if (data.t ...)` chain.
+    assert "  input(data) {" in code and "docRunAsk(String(data.prompt" in code
     assert 'type: "reply", mmRun: id, value: { line }' in code
 
 

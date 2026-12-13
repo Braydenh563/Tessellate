@@ -113,27 +113,30 @@ _LOCALHOST_VERDICT: dict[int, bool] = {}
 
 
 def _localhost_works(port: int) -> bool:
-    """True when `localhost` is loopback only and this server answers there.
-    Some machines map `localhost` elsewhere (a hosts file, a VPN, a proxy); the
-    window then falls back to 127.0.0.1 for that launch. Logs why."""
+    """True when `localhost` is loopback only and this server answers there. Some machines map it
+    elsewhere (a hosts file, a VPN, a proxy); the window then uses 127.0.0.1 for that launch. Logs why."""
     if port in _LOCALHOST_VERDICT:
         return _LOCALHOST_VERDICT[port]
     import http.client
     import ipaddress
     import socket
 
-    ok, why = True, ""
+    ok, why, dial = True, "", ""
     try:
         addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
         if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
             ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
+        # The server binds IPv4 only; Windows tries ::1 first and a refused connect takes 2 s (owner log, v0.8.0).
+        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: localhost
+        if ok and not dial:
+            ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
     except (OSError, ValueError) as error:
         ok, why = False, f"localhost does not resolve ({error})"
     if ok:
         try:
-            conn = http.client.HTTPConnection("localhost", port, timeout=2)
+            conn = http.client.HTTPConnection(dial, port, timeout=2)
             try:
-                conn.request("GET", "/health")
+                conn.request("GET", "/health", headers={"Host": f"localhost:{port}"})
                 status = conn.getresponse().status
             finally:
                 conn.close()
@@ -901,8 +904,9 @@ def _open_window_onto(port: int) -> None:
 
     from tessellate.core import window_fit
 
+    width, height = window_fit.WINDOW_SIZE
     window = webview.create_window(
-        "Tessellate", url=url, width=1200, height=800, min_size=window_fit.WINDOW_MIN, text_select=True
+        "Tessellate", url=url, width=width, height=height, min_size=window_fit.CREATE_MIN, text_select=True
     )
     window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
@@ -1021,9 +1025,11 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
     window = webview.create_window(
         "Tessellate",
         html=_loading_html(),
-        width=1200,
-        height=800,
-        min_size=window_fit.WINDOW_MIN,
+        width=window_fit.WINDOW_SIZE[0],
+        height=window_fit.WINDOW_SIZE[1],
+        # Small on purpose: WinForms scales it twice at high dpi, so the real
+        # smallest size is set after the first show (window_fit, L861).
+        min_size=window_fit.CREATE_MIN,
         # pywebview defaults this to False, which blocks selecting or
         # copying any text in the window, reported directly ("can't
         # highlight or copy text in the desktop view"). Applies to the real
@@ -1031,7 +1037,8 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         text_select=True,
     )
     _track_window_state(window)
-    # Snap needs a smallest size that fits half the screen (L-general-433).
+    # Snap needs a smallest size that fits half the screen (L-general-433,
+    # L861); the watcher logs every settled size and this app's window calls.
     window_fit.follow(window)
     # The in-app Quit (POST /shutdown) closes this window and ends the
     # process the way the tray's Quit does; SIGINT, the server-mode path,

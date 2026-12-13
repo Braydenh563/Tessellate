@@ -53,6 +53,17 @@
     };
   }
 
+  //: When, said as which date it is: a thing made on one day and edited on another names both ("made 4 days
+  //: ago · edited 2h ago"), so a peek never reads an edit as the day it was made (the owner, 2026-12-13).
+  function citationPeekWhen(entry) {
+    const made = entry?.created_at;
+    const edited = entry?.edited_at;
+    if (!edited) return [made ? relativeTime(made) : ""];
+    const day = (iso) => parseServerTime(iso)?.toDateString();
+    if (!made || day(made) === day(edited)) return [made ? `made ${relativeTime(made)}` : `edited ${relativeTime(edited)}`];
+    return [`made ${relativeTime(made)}`, `edited ${relativeTime(edited)}`];
+  }
+
   function openCitationPeek(link, source, { pinned }) {
     clearTimeout(citationPeekState.openTimer);
     clearTimeout(citationPeekState.closeTimer);
@@ -87,9 +98,13 @@
     const number = document.createElement("span");
     number.className = "citation-peek-number";
     number.textContent = String(source.number);
+    //: A note link has no citation number: the note's tile, as every other kind's peek has its own (the owner, 2026-12-13).
+    const glyph = source.glyph || (source.number === "" && source.noteId ? KIND_PEEK.note[0] : "");
+    if (glyph) number.replaceChildren(Object.assign(document.createElement("i"), { className: `ph ${glyph}` }));
     const title = document.createElement("span");
     title.className = "citation-peek-title";
-    title.textContent = source.title || noteLabel({ content }, 80);
+    //: The note's title, or its first line: the whole content flattened ran title into body ("Uni is done!! :D Just finished...").
+    title.textContent = source.title || entry?.title || noteNamePlain(content, 80) || "A note";
     head.append(number, title);
     const body = document.createElement("span");
     body.className = "citation-peek-body";
@@ -97,7 +112,7 @@
     const mark = document.createElement("mark");
     mark.textContent = passage;
     body.append(before, ...(passage ? [mark] : []), after);
-    preview.append(head, body);
+    preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : []), body);
     //: The words the mark matched on (INBOX 76), so a number on the wrong
     //: note reads as the wrong words rather than looking as right as any other.
     if (Array.isArray(source.terms) && source.terms.length) {
@@ -114,7 +129,7 @@
     foot.className = "citation-peek-foot";
     const meta = document.createElement("span");
     meta.className = "library-file-meta citation-peek-meta";
-    const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean);
+    const facts = [entry?.category, ...citationPeekWhen(entry)].filter(Boolean);
     meta.textContent = facts.join(" · ");
     foot.append(meta, smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
     panel.append(preview, foot);
@@ -251,5 +266,110 @@
     if (bars) block.append(bars);
     return block;
   }
+  //: **Every kind a reply links peeks as a note does** (lane P, the owner 2026-12-13: "when I hover over
+  //: note hyperlinks in chats the popup for the note shows, but that doesnt happen for anything else").
+  //: One wiring for every link: hover after the mark's wait, focus, and Escape (the panel's own). A note
+  //: link passes its own `open` (reply-kit.js); any other address is read here, once, on first show.
+  const KIND_PEEK = {
+    note: ["ph-note", "note", "Note"],
+    board: ["ph-squares-four", "board", "Board"], map: ["ph-tree-structure", "mind map", "Mind map"],
+    document: ["ph-file-text", "document", "Document"], diagram: ["ph-flow-arrow", "diagram", "Diagram"],
+    code: ["ph-code", "code file", "Code file"], image: ["ph-image", "image", "Image"],
+    file: ["ph-file", "file", "File"], recording: ["ph-waveform", "recording", "Recording"],
+  };
+  const PROSE_TYPES = ["", "md", "markdown", "txt", "csv", "html"];
+
+  //: The library item an address names: the Library's own search on the link's words, matched on kind and
+  //: id (an attachment's picture is a file address, `#/library/file/N`, as the composer links it).
+  async function kindLibraryItem(kind, id, title) {
+    const fits = (item) => item.id === id && (kind === "board" ? ["board", "map"].includes(item.kind)
+      : kind === "image" ? item.kind === "image" && item.source === "media"
+        : kind === "file" ? item.kind === "file" || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
+    for (const q of [title, ""]) {
+      const found = (await apiJson(`/library?q=${encodeURIComponent(q)}`).catch(() => null))?.items?.find(fits);
+      if (found) return found;
+    }
+    if (kind === "recording") return apiJson(`/recordings/${id}`).then((r) => ({ ...r, kind, updated_at: r.created_at }), () => null);
+    return null;
+  }
+
+  //: What the card says for one address: its kind, title, opening words, date, picture and door.
+  async function kindPeekSource(href, label) {
+    const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
+    if (!path) return null;
+    const id = Number(rawId);
+    if (path === "docs") {
+      const doc = await apiJson(`/documents/${id}`).catch(() => null);
+      const type = String(doc?.file_type || "").toLowerCase();
+      const kind = type === "mmd" ? "diagram" : PROSE_TYPES.includes(type) ? "document" : "code";
+      return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
+    }
+    const item = await kindLibraryItem(word, id, label);
+    const kind = item?.kind === "map" ? "map" : word;
+    let content = item?.preview || "";
+    if (kind === "map") {
+      const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
+      const topics = [];
+      const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
+      walk(tree?.roots || []);
+      content = topics.join(" · ") || content;
+    }
+    const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
+    const open = item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
+    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
+  }
+
+  //: Wires one reply link. `open` is a note link's own door; without it the address picks the card.
+  function linkPeek(link, open = null) {
+    if (link.dataset.peek) return;
+    const href = link.getAttribute("href") || "";
+    if (!open && !/^#\/(docs|library\/(board|image|file|recording))\/\d+$/.test(href)) return;
+    link.dataset.peek = open ? "note" : "kind";
+    link.setAttribute("aria-haspopup", "dialog");
+    const name = () => link.textContent.trim();
+    let read = null;
+    //: `press` is a phone's tap: the card shows pinned, whatever the pointer's hover says.
+    const show = async (press = false) => {
+      if (open) {
+        open();
+        if (press && citationPeekState.link === link) citationPeekState.pinned = true;
+        return;
+      }
+      const said = await (read ||= kindPeekSource(href, name()).catch(() => null));
+      if (!said || !link.isConnected || (!press && document.activeElement !== link && !link.matches(":hover"))) return;
+      const [glyph, what, category] = KIND_PEEK[said.kind];
+      openCitationPeek(link, { number: "", glyph, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open }, { pinned: press });
+      if (citationPeekState.link === link) citationPeekState.panel?.setAttribute("aria-label", `Preview of ${name() || `the ${what}`}`);
+    };
+    //: A phone has no hover: the first press shows the card, as a mark's press does; a second press, or
+    //: the card's Open button, goes there.
+    let touch = false;
+    link.addEventListener("pointerdown", (event) => {
+      touch = event.pointerType === "touch";
+    });
+    link.addEventListener("click", (event) => {
+      if (!touch) return;
+      if (citationPeekState.link === link && citationPeekState.pinned) return void closeCitationPeek();
+      event.preventDefault();
+      show(true);
+    });
+    //: `scheduleCitationPeekClose`'s wait, through its own timer so its close cancels it.
+    link.addEventListener("mouseenter", () => {
+      clearTimeout(citationPeekState.closeTimer);
+      clearTimeout(citationPeekState.openTimer);
+      if (citationPeekState.link !== link) citationPeekState.openTimer = setTimeout(() => show(), citationPeekState.panel ? 0 : 140);
+    });
+    link.addEventListener("mouseleave", () => scheduleCitationPeekClose());
+    link.addEventListener("focus", () => {
+      if (!citationPeekState.restoring && !touch) show();
+    });
+    link.addEventListener("blur", (event) => {
+      if (!citationPeekState.panel?.contains(event.relatedTarget)) scheduleCitationPeekClose();
+    });
+  }
+  //: The router's door for an address typed or pressed (`#/library/image/4`): the item opens as its card does.
+  const linkPeekOpen = async (href) => (await kindPeekSource(href, ""))?.open();
+  //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
+  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });
   Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
 })();

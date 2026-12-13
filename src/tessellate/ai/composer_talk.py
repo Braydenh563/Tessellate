@@ -508,15 +508,31 @@ def _offers_chips(event: dict) -> bool:
     return event.get("type") == "offer" or event.get("type") == "grounding" and bool(event.get("next"))
 
 
+_GENERIC_NORM = frozenset(composer_chips.norm(c) for c in composer_chips.GENERIC)
+
+
+def _chips_brought(event: dict) -> list | None:
+    """The Next chips an event brings itself (a grounding's `next`, an "ask" offer), or None."""
+    if event.get("type") == "grounding" and event.get("next"):
+        return event["next"]
+    offer = event.get("offer") or {}
+    return (offer.get("asks") or []) if event.get("type") == "offer" and offer.get("kind") == "ask" else None
+
+
 class Closing:
     """Watches a composed turn's events and, when it ends with no Next chips,
     adds the subject's own (INBOX 1729 a). A turn whose only offer is an
     "open" button carries the chips inside it (`also`), since the page keeps
     one offer a turn. `active=False` makes every call a no-op."""
 
-    def __init__(self, session: Session, question: str, today: date, active: bool = True, history: list[dict] | None = None, lift=None) -> None:  # noqa: ANN001
+    def __init__(self, session: Session, question: str, today: date, active: bool = True, history: list[dict] | None = None, lift=None, own=None, own_first: bool = False) -> None:  # noqa: ANN001
         self.session, self.question, self.today, self.active = session, question, today, active
         self.history = history
+        #: Questions about the notebook's own subjects (`chat_recent.own_asks`), passed in by the caller: a turn with
+        #: no subject of its own (a hello, "what can you do?") offers these, never the generic trio (2026-12-13).
+        self.own = own
+        #: A turn about Atlas itself ("what can you do?") takes those in place of the trio; a count keeps the trio.
+        self.own_first = own_first
         #: The questions an answer suggests ("Try ..."), read by the caller (`ask_chips.lift`) so the composer stays inside its boundary.
         self.lift = lift
         self.chipped = not active
@@ -526,14 +542,17 @@ class Closing:
         self.asked = False
         #: Chips came with the turn (a model's, an offer), whether or not this closing is active.
         self.offered = False
+        #: How many Next chips the turn brought itself: a hello with one ("What does “X” say?") gets the notebook's too.
+        self.count = 0
 
     def _note(self, event: dict) -> None:
         kind = event.get("type")
         self.offered = self.offered or _offers_chips(event)
         self.framed = self.framed or kind == "frame"
         self.asked = self.asked or kind == "offer" and (event.get("offer") or {}).get("kind") == "ask"
-        if kind == "grounding" and event.get("next") or kind == "offer" and (event.get("offer") or {}).get("kind") == "ask":
+        if (brought := _chips_brought(event)) is not None:
             self.chipped = True
+            self.count += len(brought)
         if kind == "panel" and event.get("panel") == "timeline":
             self.shown.add("time")
         if kind == "chart":
@@ -554,7 +573,10 @@ class Closing:
         prev.shown |= self.shown
         #: A question the answer suggests ("Try ...") is its first chip, so it can be sent (L-chat-468).
         lifted = self.lift(answer) if self.lift else []
-        acts = [*lifted, *(c for c in acts_for(self.session, prev, self.today, generic=not self.framed) if c not in lifted)]
+        found = acts_for(self.session, prev, self.today, generic=not self.framed)
+        if self.own_first and self.own and found and all(composer_chips.norm(c) in _GENERIC_NORM for c in found):
+            found = self.own() or found
+        acts = [*lifted, *(c for c in found if c not in lifted)]
         #: A chip that is the question just asked is not a next question (L-chat-327).
         return [c for c in acts if not composer_chips.spent(c, [self.question])][:4]
 
@@ -571,7 +593,16 @@ class Closing:
             asks = composer_chips.resume_chips(self.session, self.history, self.today.isoformat(), self.question)
             #: A hello or thanks with nothing before it has no answer to resume: the starters (L48).
             asks = asks or self._starters()
+        asks = self._topped(asks, answer)
         return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else []
+
+    def _topped(self, asks: list[str], answer: str) -> list[str]:
+        """A hello ends with two or three chips: the notebook's subjects fill in behind its own (2026-12-13)."""
+        from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+        if self.count + len(asks) >= 2 or not answer.strip() or question_noise.social_kind(self.question) not in ("greeting", "morning"):
+            return asks
+        return asks + [c for c in self._starters() if c not in asks][: 3 - self.count - len(asks)]
 
     def _starters(self) -> list[str]:
         """Where to begin, under a bare hello or thanks that follows no answer."""
@@ -579,10 +610,16 @@ class Closing:
 
         #: Nothing before it offers none (F5, R3: small talk opening a chat stays chip-free), and the starters are
         #: not the generic trio, which a "thanks" never repeats (`composer_chips.GENERIC`).
-        if not self.history or question_noise.social_kind(self.question) not in ("greeting", "morning", "thanks"):
+        social = question_noise.social_kind(self.question)
+        if social not in ("greeting", "morning", "thanks"):
+            return []
+        #: A hello offers the notebook's own subjects even as the first turn (the owner, 2026-12-13); a bare
+        #: "thanks" stays chip-free, and the generic starters still wait for a turn before them.
+        own = self.own() if self.own and (self.history or social != "thanks") else []
+        if not self.history and not own:
             return []
         asked = [self.question, *(str(t.get("question") or "") for t in self.history or [] if isinstance(t, dict))]
-        return [c for c in composer_chips.STARTERS if not composer_chips.spent(c, asked)]
+        return [c for c in own or composer_chips.STARTERS if not composer_chips.spent(c, asked)]
 
     def apply(self, events: list[dict]) -> list[dict]:
         """A whole turn's events with the chips in."""

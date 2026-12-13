@@ -254,6 +254,9 @@ class IndexesMixin:
         ("ix_whiteboard_nodes_entry", "whiteboard_nodes (entry_id)"),
         ("ix_whiteboard_nodes_board", "whiteboard_nodes (board_id)"),
         ("ix_whiteboard_sketches_board", "whiteboard_sketches (board_id)"),
+        ("ix_whiteboard_sketches_client_key", "whiteboard_sketches (client_key) WHERE client_key IS NOT NULL"),
+        ("ix_whiteboard_nodes_client_key", "whiteboard_nodes (client_key) WHERE client_key IS NOT NULL"),
+        ("ix_whiteboard_objects_client_key", "whiteboard_objects (client_key) WHERE client_key IS NOT NULL"),
         ("ix_reminders_entry", "reminders (entry_id)"),
         ("ix_entry_bookmarks_entry", "entry_bookmarks (entry_id)"),
         # The last five foreign keys with no index leading on them (the

@@ -648,7 +648,7 @@ async function graphSaveCurrentView() {
 }
 
 function graphApplyView(view) {
-  //: A view saved before the table (flat `gravity`, `entities`, `time`...) read as
+  //: Kept inside (global-name cap). A view saved before the table (flat `gravity`, `entities`, `time`...) read as
   //: table rows. Its absolute `time` is dropped: it was never applied (a change
   //: event on a slider that listens for input) and an old date would hide every
   //: later note.
@@ -1359,8 +1359,28 @@ function openGraphControlsSheet(opener) {
   });
 }
 
+//: **A fold's '?' sits right after its label** (L-ui-modernisation-460, DESIGN.md "A help '?'"): the '?' (the wrapper's first child; a button in a summary is a control in a control)
+//: is laid over the summary's empty `.fold-help-slot`, as `placeFoldHelp` does in Settings. Dividing by layout width undoes the scale the sheet rises with.
+function placeGraphFoldHelp(wrap) {
+  const help = wrap.querySelector(":scope > .graph-help-toggle");
+  const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
+  if (!help || !slot || !slot.offsetParent) return null;
+  const box = wrap.getBoundingClientRect();
+  const at = slot.getBoundingClientRect();
+  const layoutWidth = parseFloat(getComputedStyle(wrap).width);
+  const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
+  return { help, top: `${(at.top - box.top) / scale}px`, left: `${(at.left - box.left) / scale}px` };
+}
+
 //: The graph tab's controls, wired when this file loads (the tab's first open), not from a boot script.
 onSurface("graph", () => {
+  //: The wrapper and its summary are watched by the app's one shared observer (`observeSize`, prefs.js), not one of this file's own.
+  for (const wrap of document.querySelectorAll("#graph-options .graph-fold-wrap")) {
+    //: Measured in the shared report's read pass, written in its write pass (`placeGraphFoldHelp` only reads).
+    const place = { read: () => placeGraphFoldHelp(wrap), write: (at) => at && Object.assign(at.help.style, { top: at.top, left: at.left }) };
+    observeSize(wrap, place);
+    observeSize(wrap.querySelector(":scope > details > summary"), place);
+  }
   //: **The concept-map door, in the tab people look for it in.** Reported: "the
   //: concept map feature is there in the graph but I have no clue how to use it,
   //: it isnt a labeled feature and is it even there actually??" It was real and
@@ -1473,7 +1493,7 @@ onSurface("graph", () => {
   // "Open in Notes" now lives in the popup's action row (renderGraphPopupActions).
   // Clicking empty canvas dismisses the popups.
   $("graph-add-node").addEventListener("click", () => openGraphNewNote(null));
-  $("graph-new-close").addEventListener("click", closeGraphNewNote);
+  $("graph-new-close").addEventListener("click", () => closeGraphNewNote());
   $("graph-new-save").addEventListener("click", saveGraphNewNote);
   $("graph-new-private").addEventListener("click", async (e) => (await ensureModule("quickNote")) && createNoteSafely.lock.flip(e.currentTarget));
   //: Ctrl+S and Ctrl+Enter save either editor on the map (L-graph-62; no app-wide helper

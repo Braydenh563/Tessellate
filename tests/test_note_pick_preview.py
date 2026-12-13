@@ -43,11 +43,13 @@ def _node(body: str):
     return json.loads(subprocess.run(["node", "-e", body], capture_output=True, text=True, check=True).stdout)
 
 
+#: `notePreviewText` strips footnote marks through `footnoteMarks` (L-general-485), so the cut-out scope carries it.
 def _excerpt(content: str) -> list[str]:
     preview = _js_scope.unwrapped((JS_DIR / "note-pick-preview.js").read_text(encoding="utf-8"))
     head = re.search(r"^const NOTE_PICK_LINES.*?^function notePickThumb", preview, re.S | re.M).group(0).rsplit("//:", 1)[0]
     script = f"""
 {_constant("INLINE_MD", "notes-list.js")}
+{_function("footnoteMarks", "markdown.js")}
 {_function("stripFrontmatter", "shell-reminders.js")}
 {_function("previewBlocks", "shell-reminders.js")}
 {_function("notePreviewText", "shell-reminders.js")}

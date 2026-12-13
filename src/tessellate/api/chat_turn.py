@@ -24,7 +24,7 @@ from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade
+from tessellate.api import chat_degrade, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
@@ -474,11 +474,10 @@ def _frame_events(result: dict) -> list[dict]:
 
 
 def _searched_question(req: _StreamRequest, follow) -> str:
-    """A correction ("no, the gym one") searches the question it corrects
-    with the note it names (decision 35)."""
-    if follow is None:
-        return req.question
-    return f"{follow.question} {follow.prefer}" if follow.prefer else follow.question
+    """A correction ("no, the gym one") searches the question it corrects with the note it names (decision 35);
+    "why" or "what else" to a model searches its follow-on, though the model reads the question (L-chat-637)."""
+    follow = follow or (composer_dialogue.follow_on(req.question, req.history) if req.history and req.ollama.is_running() else None)
+    return req.question if follow is None else f"{follow.question} {follow.prefer}" if follow.prefer else follow.question
 
 
 def _checks_grounding(prepared: dict, agentic: bool, composing: bool, conversational: bool) -> bool:
@@ -590,7 +589,7 @@ def _facts_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> bool:
     its own check, which reads the negative (`fact_check.says_nothing_found`,
     `chat_said._miss_events`). With tools (the popup agent, Chat's Agent
     mode) the agent has that turn and can search."""
-    if not t.ollama_running or t.composed or req.skill:
+    if not t.ollama_running or t.composed or req.skill or any(e.get("records") for e in prepared.get("early_events") or []):  # records: word for word (L-chat-627)
         return False
     if _asks_change(req.question or "") or (prepared["intent"] == intent.ACT and not prepared.get("tool_read")):
         #: "save my first note" read as the first-note count: a request to do
@@ -693,7 +692,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
     marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {})
     #: A composed turn ends with Next chips (INBOX 1729 a).
-    closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history)
+    closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
         for payload in events:
             kind = payload.get("type")

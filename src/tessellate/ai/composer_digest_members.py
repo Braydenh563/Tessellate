@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import functools
 import re
+from collections import Counter
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
-    composer_ask, composer_chip_subject,
+    composer_ask, composer_chip_subject, composer_frame,
     composer_likeness,
     composer_slots, composer_verbuse,
     realise,
@@ -16,7 +17,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
-    CONTEXT_TAGS, FACETS, Fact, PHRASES, _ASKING, _NAMES, _Out, _STILL_TO,
+    CONTEXT_TAGS, FACETS, Fact, PHRASES, _DAYS_PLURAL, _ASKING, _NAMES, _Out, _STILL_TO,
     _TODAY, _VERBS, _VIEWS, _fragment, _spans, _stems, _title_capitals, _titled_names, 
 )
 from tessellate.ai.composer_digest_words import _dictionary, _verb_led
@@ -81,14 +82,23 @@ def _said_as_typed(view: composer.NoteView, said: re.Pattern, stems: set[str]) -
 def _typed_first(members: list[composer.NoteView], question: str) -> list[composer.NoteView]:
     """"books" is the notes that say "book" or "books", before the ones that
     only say "booked" (the stemmer folds all three; audit 1031 C8). Only a
-    plural noun asks this, and only when some member says it as typed."""
+    plural noun asks this, and only when some member says it as typed. A note
+    filed under the word ("running" for "runs") and not saying it as typed is
+    about it however it says it, and leads: "what are my runs" read only "you run functions" (L-chat-489)."""
     plural = [t for t in composer.subject_terms(clean(question)) if len(t) > 3 and t.endswith("s") and not t.endswith(("ss", "us", "is"))]
     if not plural or len(members) < 2:
         return members
     said = re.compile(r"\b(?:" + "|".join(re.escape(w) for t in plural for w in (t, t[:-1])) + r")\b", re.I)
     stems = {composer._stem(t) for t in plural}  # noqa: SLF001
     typed = [v for v in members if _said_as_typed(v, said, stems)]
-    return typed or members
+    return _filed_over(members, stems, typed) or typed or members
+
+
+def _filed_over(members: list, stems: set, typed: list) -> list:
+    """The notes filed under the word, when none of them says it as typed:
+    notes that say "Atlas" keep their recency order (L-chat-489)."""
+    filed = [v for v in members if stems & set(getattr(v, "filed_words", ()) or ())]
+    return [] if {v.id for v in filed} & {v.id for v in typed} else filed
 
 
 def _acting(members: list[composer.NoteView], question: str) -> list[composer.NoteView]:
@@ -449,3 +459,107 @@ def _count(n: int, noun: str = "note") -> str:
 #: "when did I buy that gaming mouse": one thing that happened, asked for
 #: its day, against "when are my uni days" (a habit, said as its days).
 _WHEN_DID = lazy_compile(r"^\s*when (?:did|was|were|have|had|do i|i)\b", re.I)
+
+
+_FIGURE_ITEM = re.compile(r"^[A-Za-z][A-Za-z ]{0,30} [$£€]?\d[\d,.]*\.?$")
+
+
+def said_whole(out, lead, rest: list, your_note, row) -> bool:  # noqa: ANN001
+    """A note that is one line of figure items ("Rent 1800. Groceries 380.
+    Eating out 90."), every item found, said whole as its line, never its
+    first item as the lead and the rest as "Also" (L-chat-489)."""
+    view = lead.view
+    said = view.sentences
+    held = {f.sentence.key for f in (lead, *rest) if f.view.id == view.id}
+    if len(said) < 2 or held != {s.key for s in said} or not all(_FIGURE_ITEM.match(s.text.strip()) for s in said):
+        return False
+    line = str(view.note.get("content") or "")[said[0].start:said[-1].end]
+    if "\n" in line:
+        return False
+    name = your_note(view)
+    out.lines.append(f"{name[:1].upper()}{name[1:]} says: {line}")
+    out.rows.append(row(line, lead))
+    return True
+
+
+#: "what are my runs": every note of a plural thing, never the one the ranking put first (L-chat-626).
+_EACH = lazy_compile(r"^\W*(?:what|which)\s+(?:are|were)\s+(?:all\s+)?my\s+([a-z]{3,}(?<![su])s)\W*$", re.I)
+
+
+def wants_each(question: str) -> bool:
+    """A bare "what are my <plural>" asks for each of them, as "all my jokes" asks for all."""
+    from tessellate.ai import composer_jokes
+
+    return bool(_EACH.match(question or "")) or composer_jokes.wants_all(question)
+
+
+def off_label(out, lead, rest: list, row) -> list:  # noqa: ANN001
+    """A sentence of its own after the lead's labelled one ("Newton's second law: force equals
+    mass times acceleration. Momentum is conserved ...") is the note's next thing, not the
+    label's: said plainly, never "**Newton's second law:** Momentum ..." (L-chat-625). A
+    fragment under a label ("Pros: more time. Less stress.") keeps it. Returns the facts left."""
+    if not lead.label:
+        return rest
+    kept = []
+    for fact in rest:
+        body = fact.body.strip()
+        if fact.label == lead.label and fact.view.id == lead.view.id and body[:1].isupper() and composer_frame._FINITE.search(f" {body}"):  # noqa: SLF001
+            line = body if body[-1:] in ".!?" else f"{body}."
+            out.lines.append(line)
+            out.rows.append(row(line, fact))
+        else:
+            kept.append(fact)
+    return kept
+
+
+#: "when is Jonas moving" over "Jonas climbs ... on Thursdays, ... is moving to Berlin in June": the weekdays are
+#: another clause's habit; the clause with the asked verb answers (L-chat-623).
+_WEEKDAYS_SAID = lazy_compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b", re.I)
+_ASK_FILLER = frozenset({"when", "does", "will", "would", "should", "have", "going", "there"})
+
+
+def asked_clause(question: str, body: str, label: str = "") -> str | None:
+    """The sentence a "when" ask is answered by, when its asked verb sits in a clause of its own with no habit's weekdays."""
+    from tessellate.ai.composer_ask import _stem
+
+    #: "Jonas: climbs at ...": the label is who the clauses are about.
+    lead = re.match(r"^\s*([A-Z][a-z]+)\b", body) or re.fullmatch(r"\s*([A-Z][a-z]+)\s*", label or "")
+    #: The person named leads every clause; only the asked verb picks one.
+    asked = {_stem(w) for w in re.findall(r"\b[a-z]{4,}\b", question.lower()) if w not in _ASK_FILLER and (not lead or w != lead.group(1).lower())}
+    clauses = re.split(r",\s*(?:and\s+)?|;\s*|\s+and\s+(?=(?:is|was|will|has)\b)", body.strip().rstrip("."))
+    hits = [c for c in clauses if asked & {_stem(w) for w in re.findall(r"[a-z]+", c.lower())}]
+    if not lead or len(hits) != 1 or _WEEKDAYS_SAID.search(hits[0]) or hits[0] == clauses[0]:
+        return None
+    return f"{lead.group(1)} {hits[0].strip()}"
+
+
+def habit_or_clause(lead: Fact, question: str) -> tuple[Fact, re.Match | None]:
+    """The habit's weekdays a "when" lead says, or None and the clause that answers the asked verb instead."""
+    days = _DAYS_PLURAL.search(lead.body)
+    #: A habit is weekdays in the plural or more than one ("Tuesdays",
+    #: "Monday and Thursday"); "moved to Friday" is one day, said with its
+    #: date (composer-1031, item 4).
+    habit = days and len(re.findall(r"day", days.group(0), re.I)) + bool(re.search(r"days\b", days.group(0), re.I)) > 1
+    if habit and (clause := asked_clause(clean(question), lead.body, lead.label)):
+        return Fact(lead.view, lead.sentence, lead.label, clause, lead.action), None
+    return lead, days if habit else None
+
+
+def named_members(asked: str, views: list) -> list:
+    """The notes of the category the question names ("summarise my fitness notes" over a Fitness note and a
+    Courses & Study note that says fitness): the named category is the subject, so the notes of the other are
+    not counted in it. All of `views` when none is named or none is in it (L-chat-654)."""
+    q = clean(asked).lower()
+    found = {c for v in views if (c := str(v.note.get("category") or "").strip()) and c.lower() != "uncategorised"
+             and re.search(rf"(?<!\w){re.escape(c.lower())}s?(?!\w)", q)}
+    if not found:
+        return views
+    name = max(found, key=len)
+    return [v for v in views if str(v.note.get("category") or "").strip() == name]
+
+
+def leading_category(views: list) -> str:
+    """The category most of `views` are in; "" when two tie, since the first of two equal categories is the
+    counter's accident, not the notes' subject (L-chat-654)."""
+    ranked = Counter(str(v.note.get("category") or "") for v in views).most_common(2)
+    return "" if len(ranked) > 1 and ranked[0][1] == ranked[1][1] else ranked[0][0]

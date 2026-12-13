@@ -149,6 +149,7 @@ async function switchTab(name) {
     setGraphPhysicsEnabled(graphLayout());
     setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
     setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
+    renderGraph.visit = true; // a return to the tab keeps a settled map (L-general-505)
     drawing = renderGraph();
   }
   if (name === "timeline") openTimelineTab();
@@ -436,6 +437,18 @@ async function askReloadAnswer(asked) {
   if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
+//: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
+//: press's style inside the click (2 to 7ms of every press at 4x). Two frames on, at the companion's clean point: by then a pointer press has handed the focus to the page
+//: (`focusTabPage`, queued first), and a write on a button without focus settles nothing. Read when it runs,
+//: so a second press in between keeps the stop that press gave.
+revealTab.tabStop = (button) => {
+  afterFrames(() => {
+    const write = () => { button.tabIndex = button.classList.contains("active") ? 0 : -1; };
+    if (typeof nmb === "object") nmb.afterClean(write);
+    else write();
+  });
+};
+
 function showNotesSection(name, { focus = false } = {}) {
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
@@ -515,7 +528,7 @@ function showNotesSection(name, { focus = false } = {}) {
   paintAssistantHeads($(wanted) || document);
   //: The connections rail belongs to the list (notes-list.js): it leaves with
   //: Browse and comes back with it.
-  scheduleNotesRail();
+  scheduleNotesRail(wanted === "browse");
   // A textarea measured while its section is display:none reports
   // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
   // it only sprang open once clicked (user-reported). Re-measure now that the

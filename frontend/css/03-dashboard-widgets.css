@@ -691,6 +691,8 @@ header#top-bar select,
 /* The phone's bottom bar is the box around the tab strip now, and the box
    is what carries the ground and the blur (10-responsive.css, Phase 11). */
 :root[data-glass="off"] #phone-tab-dock,
+:root[data-glass="off"] .appearance-panel,
+:root[data-glass="off"] #settings-modal,
 :root[data-glass="off"] .glass {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -1124,6 +1126,8 @@ header#top-bar select,
 .web-search-field #web-query:focus {
   flex: 1 1 auto;
   min-width: 0;
+  /* The well's whole height is the input, so a press beside the line of text still lands in it (it was 20 high in a 36 well). */
+  align-self: stretch;
   height: auto;
   margin: 0;
   padding: 0;
@@ -1369,7 +1373,8 @@ header#top-bar select,
   /* The title is the result's link: the target token (28, 44 on touch), the lines centred in it; it was 18 tall (L-chat-545). */
   min-height: var(--target-min);
   -webkit-box-pack: center;
-  margin: var(--space-1) 0 0;
+  /* Room above and below, so a press near a title is not read as the snippet's or the next result's. */
+  margin: var(--space-1) 0;
   padding: 0;
   text-align: left;
   justify-content: flex-start;
@@ -2231,8 +2236,8 @@ header#top-bar select,
   margin-bottom: 0.1rem;
 }
 
-/* Show more on a very long note: the card stops at a token height and the text scrolls in it, so Show less stays in reach (L-general-467). */
-#entry-list .entry-content:not(.entry-clamped) {
+/* An opened long note stops at a token height and scrolls (L-general-467); short notes never scroll. */
+#entry-list .entry-content.entry-long:not(.entry-clamped) {
   max-height: 70dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -3984,11 +3989,11 @@ button.answer-figure-open {
   margin-left: var(--space-2);
 }
 
-/* Last in the row (see index.html) so this pushes only itself to the far
-   end instead of the whole row, putting it in the card's top-right corner
-   regardless of how many controls sit before it at a given width. */
+/* No `margin-left: auto`: the '?' sits right after the words it explains,
+   wherever it is (the owner 2026-12-13, L-ui-modernisation-458; DESIGN.md "A
+   help '?'"). Pushed to the far end of a wide row it read as belonging to the
+   control there, and the same rule threw it 600px from its heading in Settings. */
 .graph-help-toggle {
-  margin-left: auto;
   /* Its one size everywhere is `button.graph-help-toggle` in
      07-whiteboard-misc.css, which outscores `button.small`'s padding. */
   padding: 0;
@@ -4009,11 +4014,8 @@ button.answer-figure-open {
    rendered as 32px circles (rounded squares since 2026-10-10, above), while the Settings hint toggle rendered 43x28
    with a 9.8px radius (a wide rounded rect, photographed in the report) and
    the whiteboard's help button was a third shape again. The size/shape half
-   of the recipe is shared here; `margin-left: auto` deliberately stays
-   above, on `.graph-help-toggle` alone, because pushing the button to the
-   end of the row is a *toolbar* behaviour, doing it to the Settings one
-   would fling it to the far edge of the row, away from the label it
-   explains. */
+   of the recipe is shared here; no '?' is pushed to the end of its row
+   (DESIGN.md "A help '?'"). */
 .setting-hint-toggle,
 #wb-help-btn {
   width: 2rem;
@@ -4911,13 +4913,6 @@ button.answer-figure-open {
   justify-content: space-between;
 }
 
-/* The shortcut rows are ruled rows, so the divider is their separation: the
-   6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
-   for the unruled overlay list) stacked on the rule and the row's own
-   padding, 56px a row where 49 reads the same. */
-#settings-modal .shortcut-list li {
-  margin-bottom: 0;
-}
 
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */
@@ -5200,6 +5195,11 @@ button.answer-figure-open {
 
 .ask-chart-head > button {
   margin-left: auto;
+}
+
+/* Statistics and Save as PNG sit together at the end, not split by the free room. */
+.ask-chart-head > button + button {
+  margin-left: 0;
 }
 
 .ask-chart-svg {

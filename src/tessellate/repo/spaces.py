@@ -43,11 +43,16 @@ def delete(session: Session, space: Space) -> None:
 
 
 def counts(session: Session, space_id: str) -> dict[str, int]:
-    """What deleting the space would take with it; read across every workspace."""
+    """What deleting the space would take with it; read across every workspace.
+    `empty`: no row of any space-scoped table (files, chats, boards too), so the
+    dialog can skip the choice (INBOX 2026-12-13). A locked private space is never
+    empty here: its rows cannot be read, and the safe side is to ask."""
     with impersonate_workspace(session, "all"):
         notes = session.query(func.count(Entry.id)).filter(Entry.workspace_id == space_id).scalar() or 0
         documents = session.query(func.count(Document.id)).filter(Document.workspace_id == space_id).scalar() or 0
-    return {"notes": notes, "documents": documents}
+        sealed = space_id in (session.info.get("sealed_workspaces") or ())
+        empty = not sealed and not notes and not documents and not has_rows(session, space_id)
+    return {"notes": notes, "documents": documents, "empty": empty}
 
 
 def shown(session: Session, space_id: str) -> dict[str, int]:

@@ -193,7 +193,11 @@ class Apply:
             return "conflicts"
         created = doc is None
         if created:
-            doc = Document(workspace_id=_space(self.session, item.get("space")))
+            #: Made when it was made there; an older peer sends no created_at, so its first saved time stands in.
+            #: Aware UTC, as `stamp()` writes it: the arrived mark is this time's iso and must read back the same.
+            made = _when(item.get("created_at")) or _when(item.get("updated_at"))
+            made = made.replace(tzinfo=timezone.utc) if made else None
+            doc = Document(workspace_id=_space(self.session, item.get("space")), **({"created_at": made} if made else {}))
             self.session.add(doc)
         else:
             self._keep_mine(doc, words)
@@ -266,6 +270,8 @@ class Apply:
         if created:
             board = Entry(content="", client_key=KEY_PREFIX + item["sid"], is_board=True,
                           workspace_id=_space(self.session, item.get("space")))
+            #: The day it was made on the other computer, not the day it arrived (a missing stamp keeps now).
+            board.created_at = _when(item.get("created_at")) or board.created_at
             self.session.add(board)
             self.session.flush()
         self._write_board(board, item, *opened)

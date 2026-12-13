@@ -8,6 +8,21 @@
 
   // --- the render ------------------------------------------------------------------
 
+  //: Which named group each note of the Map of meaning stands in, by id; null off the map.
+  function gcMapTopics(tree) {
+    if (!tree?.map) return null;
+    const of = new Map();
+    for (const group of tree.clusters || []) for (const id of group.ids || []) of.set(String(id), group.id);
+    return of;
+  }
+
+  //: The group a note stands in for the quiet bridge (`gcEdgeLook`): its topic on the Map of meaning, else its
+  //: category in every Force shape; null in a tree. Lifted out of `renderGraphCanvas` for the branch cap.
+  function gcBridgeCat(s, node, mapTopic) {
+    if (mapTopic) return mapTopic.get(String(node.id)) ?? null;
+    return !s.tree && gcIsNote(node) ? node.category || "" : null;
+  }
+
   //: The Canvas 2D renderer, behind the same `renderGraph()` entry, on the same
   //: data, with the same ids and the same dock controls. Everything from the
   //: fetch down to the stats line is the SVG renderer's own sequence: what
@@ -46,6 +61,20 @@
         ? `${what} filtered out by ${reasons.join(", ").replace(/, ([^,]*)$/, " and $1")}.`
         : `${what} filtered out by the map's settings.`;
     }
+  }
+
+  //: The notes Hide unlinked takes off, and the switch says how many (1031 GR8: 141 of 506 went with
+  //: nothing on the control to say so). Lifted out of `renderGraphCanvas` for the size cap.
+  function gcHideOrphans(visibleNodes, visibleEdges) {
+    const hideOrphans = document.getElementById("graph-hide-orphans");
+    const connected = new Set();
+    for (const edge of visibleEdges) {
+      connected.add(edge.source);
+      connected.add(edge.target);
+    }
+    const loose = visibleNodes.filter((n) => !connected.has(n.id));
+    gcOrphansLabel(hideOrphans, loose.filter((n) => !n.isGroup).length);
+    return hideOrphans && hideOrphans.checked ? visibleNodes.filter((n) => connected.has(n.id)) : visibleNodes;
   }
 
   //: "Hide 141 unlinked notes", or the plain words when there are none.
@@ -145,6 +174,8 @@ function gcKeepStraight(s, nodes) {
 }
 
   async function renderGraphCanvas(s = gcTab) {
+    const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
+    renderGraphCanvas.visit = false;
     if (!gcEnsureCanvas(s)) return;
     const sequence = ++s.renderSeq;
     //: **Whether this render frames the map is decided now, before the first
@@ -199,6 +230,10 @@ function gcKeepStraight(s, nodes) {
     // over it. The SVG path had the same race and answered it by clearing the
     // SVG; a canvas has nothing to clear, so the sequence number is the guard.
     if (sequence !== s.renderSeq) return;
+    //: Read at once only when this visit could be kept (L-general-505); otherwise after the first frame.
+    const visitKey = visit && s.visitKey ? gcVisitKey(s, data) : null;
+    if (visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);
+    s.visitKey = null;
     s.timing = { dataAt: performance.now(), firstFrame: 0, lastFrame: 0, frames: 0 };
     // A fresh visit to the tab (`graphAutoFitDone` cleared by switchTab) is also
     // a fresh camera: forget that the last visit's viewer had zoomed somewhere.
@@ -206,6 +241,9 @@ function gcKeepStraight(s, nodes) {
       gcSetAutoFitDone(s, false);
       s.userZoomed = false;
     }
+    //: The read's own task has parsed and copied it: what follows starts a task of its own.
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     //: Both reads before the first write below: apart, each paid its own style pass.
     gcReadTokens(s);
@@ -247,6 +285,8 @@ function gcKeepStraight(s, nodes) {
     gcLegendEdgeKey(data);
     gcLegendSizeKey();
     gcSelectionChanged(s);
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     const ruleHides = !["category", "cluster", "topic"].includes(colourMode);
     let visibleNodes = data.nodes.filter(
@@ -267,25 +307,8 @@ function gcKeepStraight(s, nodes) {
       data.edges.filter((e) => kept.has(e.source) && kept.has(e.target) && !gcLinkKindHidden(e)),
       { threshold: gcSimilarityCutoff() }
     );
-    {
-      const scores = visibleEdges
-        .filter((e) => e.kind === "similar" && typeof e.score === "number")
-        .map((e) => e.score);
-      s.simRange = scores.length ? [Math.min(...scores), Math.max(...scores)] : null;
-    }
-    const hideOrphans = document.getElementById("graph-hide-orphans");
-    //: The switch says how many it takes off (1031 GR8: 141 of 506 went with
-    //: nothing on the control to say so).
-    {
-      const connected = new Set();
-      for (const edge of visibleEdges) {
-        connected.add(edge.source);
-        connected.add(edge.target);
-      }
-      const loose = visibleNodes.filter((n) => !connected.has(n.id));
-      gcOrphansLabel(hideOrphans, loose.filter((n) => !n.isGroup).length);
-      if (hideOrphans && hideOrphans.checked) visibleNodes = visibleNodes.filter((n) => connected.has(n.id));
-    }
+    s.simRange = gcSimRange(visibleEdges);
+    visibleNodes = gcHideOrphans(visibleNodes, visibleEdges);
     if (!visibleNodes.length) {
       //: Filtered only when the data had notes: an empty notebook reaches this
       //: branch too, and said "All 0 notes are filtered out" (INBOX 472).
@@ -342,15 +365,14 @@ function gcKeepStraight(s, nodes) {
     if (!focusing) s.focusAt = null;
     const viewPositions =
       graphPendingViewPositions || back || (s.layoutKind === "force" && !prior.size ? gcCachedPositions(s) : null);
+    const fromCache = Boolean(viewPositions) && viewPositions !== graphPendingViewPositions && viewPositions !== back;
     graphPendingViewPositions = null;
     // Decision made, 2026-09-21 (GRAPH_PLAN): a restored arrangement holds, it
     // does not re-settle. A note the view captured gets exactly its saved
     // spot; a note added *since* the view was saved has no saved spot, and is
     // the only reason the simulation may reheat at all on this render (passed
     // to `gcStartWorker` below).
-    const unplacedByView = viewPositions
-      ? visibleNodes.some((n) => !viewPositions[n.id])
-      : false;
+    const unplacedByView = viewPositions ? visibleNodes.some((n) => !viewPositions[n.id]) : false;
     // Ids seeded from a saved view but not genuinely pinned: frozen only for
     // the length of the settle the unplaced notes above force, then released
     // (`gcStartWorker`'s "end" handling, below) the same way a drag freezes
@@ -377,20 +399,10 @@ function gcKeepStraight(s, nodes) {
           return built;
         });
     const edges = s.tree ? s.tree.links : visibleEdges.map((e) => ({ ...e }));
-
-    s.byId = new Map(nodes.map((n) => [n.id, n]));
-    if (s.size === "full") graphSyncFocusChip();
-    s.adj = new Map(nodes.map((n) => [n.id, new Set()]));
-    for (const edge of edges) {
-      const from = edge.source && edge.source.id != null ? edge.source.id : edge.source;
-      const to = edge.target && edge.target.id != null ? edge.target.id : edge.target;
-      if (s.adj.has(from)) s.adj.get(from).add(to);
-      if (s.adj.has(to)) s.adj.get(to).add(from);
-      // Resolve to the node objects once, here, rather than on every frame.
-      edge.source = s.byId.get(from) || edge.source;
-      edge.target = s.byId.get(to) || edge.target;
-      edge._path2d = null;
-    }
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
+    //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
+    const { byId, adj } = gcIndex(nodes, edges);
     //: **A dot's size counts the notebook's links, not the lines drawn**
     //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
     //: size, should they be different??"). A treemap draws no lines, so every
@@ -405,7 +417,7 @@ function gcKeepStraight(s, nodes) {
         }
       }
     }
-    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (s.adj.get(node.id) || { size: 0 }).size);
+    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (adj.get(node.id) || { size: 0 }).size);
     let maxDegree = 0;
     for (const node of nodes) if (!node.isGroup) maxDegree = Math.max(maxDegree, degreeOf(node));
     //: Which category's cluster a note stands in, in the Clusters shape; null
@@ -413,7 +425,7 @@ function gcKeepStraight(s, nodes) {
     //: clusters is straight and quiet. `_straight`: every line is drawn
     //: straight, in every shape but Organic (INBOX 693, the owner: curved lines
     //: crossing "through the middle of the hub"; the worker's `clearCurve`).
-    const shape = s.tree ? null : gcShape(s);
+    const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];
     for (const node of nodes) {
       node._links = degreeOf(node);
       node.r = gcRadius(node, node._links, maxDegree);
@@ -421,16 +433,22 @@ function gcKeepStraight(s, nodes) {
       if (node.cell) node.r = Math.min(node.r, Math.max(2.5, Math.min(node.cell.w, node.cell.h) * 0.36));
       node.colour = s.colourOf(node);
       node._cluster = shape === "clusters" ? node.category || "" : null;
-      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`),
-      //: in every Force shape, not only Clusters (INBOX 1300 C41).
-      node._bridgeCat = !s.tree && gcIsNote(node) ? node.category || "" : null;
+      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
+      //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
+      node._bridgeCat = gcBridgeCat(s, node, mapTopic);
       node._straight = Boolean(shape) && shape !== "organic";
     }
     const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
     for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
+    //: Seeded on the indexes built aside (`gcSeedBesideNeighbours` reads only `adj` and `byId`).
+    if (!s.tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
+    s.byId = byId;
+    s.adj = adj;
+    if (s.size === "full") graphSyncFocusChip();
     //: Titles (and title plus category) that two notes or more share: `gcLabelText` adds where each is.
     gcDupTitles(s, nodes);
-    if (!s.tree) gcSeedSpiral(s, nodes, width, height);
     // Everything the worker could still be about is now gone: whatever it says
     // next is about the previous node array and is dropped on arrival.
     //: From the map that was there (`gcTweenFromPrior`): a computed layout
@@ -446,15 +464,17 @@ function gcKeepStraight(s, nodes) {
     graphAdjacency = s.adj;
     s.quadtreeDirty = true;
 
-    initGraphMinimap();
     initGraphViews();
+    //: The new map is whole on `s` here; the layout starts in a task of its own.
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     if (s.tree) {
       gcStop(s);
       //: The positions a tree leaves behind are the tree's, not a force
       //: layout's, so nothing may be held from them afterwards.
       s.settledSig = null;
-      if (reframe || !gcAutoFitDone(s)) {
+      if (gcTreeRefits(s, reframe)) {
         gcSetAutoFitDone(s, true);
         //: From the default camera (the first frame of a page load) the
         //: framing is instant, as the force layout's first fit is (INBOX 738):
@@ -478,7 +498,10 @@ function gcKeepStraight(s, nodes) {
         //: `gcStartWorker`. A saved view's own seeding is its own decision.
         holdIfSettled: !viewPositions && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
       });
+      if (fromCache && !unplacedByView && reframe) gcFrameSaved(s, nodes);
     }
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     graphRenderStats({ nodes: visibleNodes, edges: visibleEdges }, colourMode, s.layoutKind, s);
     graphSyncTimeSlider(data, (cutoff) => {
@@ -493,13 +516,128 @@ function gcKeepStraight(s, nodes) {
     drawTrace();
     applyGraphHighlight();
     initGraphKeyboard();
-    //: A full paint, because this is exactly the moment the dots are wrong: a
-    //: different set of notes, at different places. A pan only ever moves the
-    //: rectangle (`graphMinimapFrame`), so nothing else on that path repaints
-    //: them, and the force layout's own repaint rides the worker's ticks, which
-    //: a computed layout does not have at all.
-    graphMinimapPaint();
+    s.visitKey = visitKey;
     gcRequestDraw(s);
+    gcAfterFirstFrame(s, sequence, data, visitKey);
+  }
+
+  //: **The data step is four tasks, not one** (L-graph-80: 230 to 330 ms in one task at 4x CPU on
+  //: 2,000 notes). `scheduler.yield` keeps this render's place ahead of other queued work.
+  function gcYield() {
+    return globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  //: Which note is linked to which, and the lines' ends resolved to the node objects once, here, rather than on every frame.
+  function gcIndex(nodes, edges) {
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const adj = new Map(nodes.map((n) => [n.id, new Set()]));
+    for (const edge of edges) {
+      const from = edge.source && edge.source.id != null ? edge.source.id : edge.source;
+      const to = edge.target && edge.target.id != null ? edge.target.id : edge.target;
+      if (adj.has(from)) adj.get(from).add(to);
+      if (adj.has(to)) adj.get(to).add(from);
+      edge.source = byId.get(from) || edge.source;
+      edge.target = byId.get(to) || edge.target;
+      edge._path2d = null;
+    }
+    return { byId, adj };
+  }
+
+  //: After the first frame, when the page is idle: the minimap's first wiring and its full paint (about
+  //: 40 ms each at 4x CPU on 2,000 notes), and the visit key, a JSON text of the whole read (L-graph-80).
+  //: A full paint, because this is exactly the moment the dots are wrong: a different set of notes, at
+  //: different places. A pan only ever moves the rectangle (`graphMinimapFrame`), and the force layout's
+  //: own repaint rides the worker's ticks, which a computed layout does not have at all.
+  function gcAfterFirstFrame(s, sequence, data, visitKey) {
+    const later = () => {
+      if (sequence !== s.renderSeq) return;
+      //: Its first wiring paints it (the corner it is in); after that, the paint is ours.
+      const wired = document.getElementById("graph-minimap-svg")?._wired;
+      initGraphMinimap();
+      if (wired) graphMinimapPaint();
+      //: Its own idle moment: a minimap paint and the key together were one 90 ms task.
+      idle(() => sequence === s.renderSeq && !visitKey && (s.visitKey = gcVisitKey(s, data)));
+    };
+    const idle = (fn) => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
+    idle(later);
+  }
+
+  //: **A first open from the kept positions is framed before the worker answers** (L-graph-84). Every note
+  //: has its settled spot (`gcCachedPositions`), so the layout starts at rest and the worker's first answer
+  //: is these very spots, so the framing need not wait a round trip for it (at 4x CPU on 2,000 notes the
+  //: first visible frame is still about 1.1 s, held by the first draws, L-graph-81). The fit is computed
+  //: from the saved layout before the first paint (INBOX 738), instantly while hidden, and the frame that
+  //: balances it reveals the map (`gcRevealAfterBalance`). Marked done, so
+  //: the worker's tick and end do not frame it again. Only a canvas that has shown nothing yet.
+  function gcFrameSaved(s, nodes) {
+    if (s.canvas?.style.opacity !== "0") return false;
+    s.fittedOnce = true;
+    gcSetAutoFitDone(s, true);
+    fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h, true);
+    GC.gcRevealAfterBalance(s);
+    return true;
+  }
+
+  //: The score range of the drawn similarity lines (the legend's key), lifted for the size cap.
+  function gcSimRange(edges) {
+    const scores = edges.filter((e) => e.kind === "similar" && typeof e.score === "number").map((e) => e.score);
+    return scores.length ? [Math.min(...scores), Math.max(...scores)] : null;
+  }
+
+  //: **A visit to a map at rest is not a new layout** (L-general-505). What the render turns into
+  //: pixels: the read, every control in the tab (a filter, a size or colour rule, the shown kinds) and the
+  //: notes hidden by hand. The read still comes back (the notebook may have changed); only the layout
+  //: and the rebuild are skipped when this text is the one the picture was drawn from.
+  function gcVisitKey(s, data) {
+    const fields = [...document.querySelectorAll("#tab-graph input, #tab-graph select")].map((el) =>
+      el.type === "checkbox" || el.type === "radio" ? el.checked : el.value
+    );
+    return JSON.stringify([data, fields, [...graphHiddenCategories], [...graphHiddenKeys], [...s.hiddenIds], graphFocusModeId, (data.categories || []).map((name) => categoryColour(name, null))]);
+  }
+
+  //: Held only for a force map that came to rest on these very inputs (`settledSig` is the worker's own
+  //: proof); a computed layout, one still moving and a saved-search colouring render in full as before.
+  //: Not for cluster and topic colours (read from `/graph/structure` after the key), nor age (the clock),
+  //: nor a box that changed size while hidden (its world and framing are the old size's), nor a map not yet
+  //: revealed (it still carries the arriving glow).
+  function gcVisitHolds(s, key) {
+    if (!s.shown || ["cluster", "topic", "age"].includes(graphColourMode()) || gcBoxResized(s)) return false;
+    return Boolean(key && s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length);
+  }
+
+  //: **A slider change refits a tree, radial or arc the person has not moved** (the owner, 2026-12-13:
+  //: "the arc view doesnt fit properly again"). Their notes are placed by rule, so Spread or Gravity is a
+  //: new picture; the old camera stayed, and Spread 50 to 80 on 41 notes ran the arc's right end to
+  //: x 2780 on a 1982px map. A camera the person moved stays where they put it.
+  function gcTreeRefits(s, reframe) {
+    const shape = `${prefs.get("graph-spread", "50")}/${prefs.get("graph-gravity", "50")}`;
+    const was = s.treeShape;
+    s.treeShape = shape;
+    return reframe || !gcAutoFitDone(s) || (!s.userZoomed && was !== undefined && was !== shape);
+  }
+
+  //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.
+  function gcBoxResized(s) {
+    const box = document.getElementById(s.boxId);
+    if (!box || !box.clientWidth || !box.clientHeight) return false;
+    return box.clientWidth !== s.dims.w || box.clientHeight !== s.dims.h || (window.devicePixelRatio || 1) !== s.dpr;
+  }
+
+  //: The keep: the size and tokens a shown tab needs read again, the camera framed only if the reader had
+  //: zoomed away (a visit frames the whole map). No worker tick, so no first-tick hop; a draw only when the
+  //: box changed size or the camera moved (the canvas keeps its pixels while the tab is hidden).
+  function gcKeepVisit(s, reframe) {
+    gcReadTokens(s);
+    let moved = gcResize(s);
+    if (reframe) {
+      gcSetAutoFitDone(s, true);
+      if (s.userZoomed) {
+        s.userZoomed = false;
+        moved = true;
+        fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);
+      }
+    }
+    if (moved) gcRequestDraw(s);
   }
 
   Object.assign(GC, { renderGraphCanvas });

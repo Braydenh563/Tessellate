@@ -36,8 +36,8 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, surface_acts, task_acts, template_acts, when
-from tessellate.ai import act_registry, act_steps, commands_targets, every_bare, recognise
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, surface_acts, task_acts, template_acts, topic_acts, when
+from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, recognise
 from tessellate.ai import composer_calendar
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -51,7 +51,7 @@ from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, 
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
 #: The intents `read` gives, each with its verb.
 _VERB_OF = {
-    "board_rename": "rename", "board_copy": "create", "note_export": "open", "set_setting": "change", "study_open": "open", "doc_append": "add", "doc_replace": "change", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change",
+    "board_rename": "rename", "board_copy": "create", "note_export": "open", "set_setting": "change", "study_open": "open", "doc_append": "add", "doc_replace": "change", "topic_rename": "rename", "topic_merge": "rename", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change",
     "make_template": "create", "template_section": "change", "delete_template": "delete", "show_template": "open",
     "chat_sort": "change", "chat_group": "change", "chat_rename": "rename", "chat_pin": "pin", "chat_folder": "file",
     "reminder": "remind", "tag": "tag", "untag": "untag", "move": "file", "rename": "rename", "rename_tag": "rename", "rename_category": "rename", "create_category": "create", "delete_category": "delete", "merge_categories": "rename", "delete_tag": "delete", "edit_text": "rename", "to_reminders": "remind", "run_skill": "open", "delete_document": "delete", "delete_skill": "delete", "board_card": "add", "make_map": "create", "board_shape": "add", "board_library": "add", "board_link": "link", "board_move": "move", "board_words": "rename", "board_remove": "delete", "board_restore": "restore", "map_node": "add", "map_link": "link", "make_diagram": "create", "make_document": "create", "make_skill": "add", "check_learned": "open", "remember": "add", "restore": "restore", "pin": "pin",
@@ -59,7 +59,7 @@ _VERB_OF = {
     "meeting": "create", "append": "add", "complete": "complete", "uncomplete": "complete", "cancel": "cancel", "snooze": "snooze", "reschedule": "snooze", "archive": "file", "unarchive": "file", "tag_many": "tag", "make_board": "create", "set_name": "rename", "set_theme": "change", "summarise": "summarise", "find": "find", "similar": "find", "open": "open", "navigate": "open", "open_object": "open",
 }
 #: The intents that write: each is shown as a card.
-WRITE_INTENTS = frozenset({"doc_append", "doc_replace", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | app_acts.INTENTS
+WRITE_INTENTS = frozenset({"doc_append", "doc_replace", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "make_template", "template_section", "delete_template", "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder", "reminder", "tag", "untag", "move", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "pin", "unpin", "link", "unlink", "delete", "new_note", "meeting", "append", "complete", "uncomplete", "cancel", "snooze", "reschedule", "set_name"}) | surface_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
 #: Read only: answered at once, nothing to confirm.
 READ_INTENTS = frozenset({"find", "similar", "open", "navigate", "summarise", "open_object"})
 #: The writes that wait for Confirm: anything that removes, renames, moves or
@@ -83,7 +83,7 @@ RUNNABLE = frozenset(
     {"set_reminder", "tag_note", "edit_note", "create_note", "delete_note", "restore_note", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "move_notes",
      "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "bin_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "set_display_name",
      "delete_document", "restore_document", "create_document", "edit_document", "edit_chats", "edit_goals", "delete_skill", "save_skill", "add_whiteboard_card", "delete_board_item", "restore_board_item", "map_from_note", "create_mindmap", "set_theme", "save_user_preference", "drop_preference",
-     "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "set_setting", "open_study", "restore_link_reasons", "save_template", "drop_template"}
+     "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "set_setting", "open_study", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits"}
 )
 
 _MAX_NOTES = 50
@@ -208,6 +208,15 @@ _LINE_NOUN = lazy_compile(r"^(?:a |one |another )?(?:line|bullet|item|entry|poin
 _LISTISH = ("list", "checklist", "log", "journal", "diary", "tracker")
 
 
+def _colon_named(body: str, lead: str) -> bool:
+    """True when `body` is `lead`, then words with no colon, then ": " ("to the Q4 report: words")."""
+    if not body.lower().startswith(lead):
+        return False
+    rest = body[len(lead):]
+    cut = rest.find(":")
+    return cut > 0 and rest[cut : cut + 2] == ": "
+
+
 def _append_parts(verb: str, body: str) -> tuple[str, str] | None:
     """(the words, the note's name) of "add X to Y", "add a line to Y: X",
     "append to Y: X", "update Y with X", or None."""
@@ -247,8 +256,8 @@ def _append(text: str) -> dict | None:
     words, target = parts
     #: "add milk to my shopping list": a thing that is theirs (my, our) or a
     #: list-like name is a title, though it says no "note".
-    #: "add to the Q4 report: words" names its note by the colon (R9-12).
-    colon = bool(re.match(r"(?:to|onto|on to) [^:]+: ", body, re.I))
+    #: "add to the Q4 report: words" names its note by the colon (R9-12), read by hand (CodeQL: polynomial regex).
+    colon = any(_colon_named(body, lead) for lead in ("to ", "onto ", "on to "))
     named = colon or target.lower().startswith(("my ", "our ")) or target.lower().split(" ")[-1] in _LISTISH
     found = _one_target(target.strip(), bare=named)
     if _starter_place(found, target):
@@ -346,7 +355,7 @@ def read_typed(text: str, now: datetime, locale: str | None = None) -> dict | No
     from tessellate.ai import question_noise
 
     fixes: list = []
-    fixed = question_noise.repair(question_noise.tidy(text or ""), fixed=fixes)
+    fixed = question_noise.repair(question_noise.tidy(topic_acts.topic_slips_put_right(text or "")), fixed=fixes)
     found = (read(fixed, now, locale) if fixed and fixed != text else None) or read(text, now, locale)
     #: The words an act writes are the person's own, never spell-corrected
     #: ("add oat milk to the packing list" must not write "At milk"); the
@@ -440,7 +449,8 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     binned = _TO_THE_BIN.match(" ".join(command.split()))
     if binned:
         command = f"delete {binned.group(1)}"
-    found = _every_act(command, now, locale) or _read_folded(command, question, polite, urgent, now, locale)
+    #: Ordinary phrasings restated first, the words as typed after (L-chat-531, `act_synonyms`).
+    found = next((f for said in (act_synonyms.restate(command), command) if said and (f := _every_act(said, now, locale) or _read_folded(said, question, polite, urgent, now, locale))), None)
     lead = casual_lead(command)
     if found is None and lead:
         found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
@@ -487,7 +497,7 @@ def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
 
 
 def _read_folded(command: str, question: bool, polite: bool, urgent: bool, now: datetime, locale: str | None) -> dict | None:
-    for reader in (address.read_set, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, template_acts.read, goal_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
+    for reader in (address.read_set, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, template_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
                    task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, lambda t: _move_or_reschedule(t, lambda w: _time_of(w, now, locale)), _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
                    _append, _similar, _summarise, open_acts.read, _navigate, _find):
         found = reader(command)
@@ -876,7 +886,8 @@ def _plan_new_note(session: Session, parsed: dict) -> dict:
     #: `“X”: Y`, never with the line break in the sentence.
     title, _, body = parsed["content"].partition("\n")
     title = title.lstrip("# ")
-    body = "" if re.fullmatch(r"(?:[-*+]\s+\[ \]\s*)+", body.strip()) else body  # an empty checklist line is not words to say (L194)
+    #: An empty checklist line is not words to say (L194); read line by line, not one `(...\s+...)+` regex (CodeQL 2612).
+    body = "" if body.strip() and all(" ".join(ln.split()) in {"- [ ]", "* [ ]", "+ [ ]"} for ln in body.strip().splitlines()) else body
     label = f"Make a new note “{_clip(title, 50)}”: {_clip(body.strip(), 50)}" if body.strip() else f"Make a new note: “{_clip(title, 80)}”"
     card = _card(label, steps)
     if _has_note_saying(session, parsed["content"]):
@@ -968,7 +979,7 @@ def _plan_intent(session: Session, parsed: dict, note_ids: list[int] | None) -> 
     raise ValueError(intent)
 
 
-_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | parity_acts.INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | doc_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS
+_OBJECT_INTENTS = frozenset({"rename_tag", "rename_category", "create_category", "restore", "set_name"}) | open_acts.INTENTS | parity_acts.INTENTS | surface_acts.INTENTS | goal_acts.INTENTS | doc_acts.INTENTS | library_acts.INTENTS | board_acts.INTENTS | chat_acts.INTENTS | template_acts.INTENTS | app_acts.INTENTS | topic_acts.INTENTS
 
 
 def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
@@ -977,12 +988,10 @@ def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> 
         return open_acts.plan(session, parsed)
     if parsed["intent"] in board_acts.INTENTS | app_acts.INTENTS:
         return (app_acts if parsed["intent"] in app_acts.INTENTS else board_acts).plan(session, parsed, _parity_helpers())
-    if parsed["intent"] in chat_acts.INTENTS:
-        return chat_acts.plan(session, parsed, _parity_helpers())
+    if owner := next((m for m in (chat_acts, goal_acts, topic_acts) if parsed["intent"] in m.INTENTS), None):
+        return owner.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in template_acts.INTENTS:
         return template_acts.plan(parsed, _parity_helpers())
-    if parsed["intent"] in goal_acts.INTENTS:
-        return goal_acts.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in doc_acts.INTENTS:
         return doc_acts.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in library_acts.INTENTS:
@@ -1399,8 +1408,8 @@ def _run_one(session: Session, name: str, args: dict, tools) -> dict:  # noqa: A
         return _bin_reminder(session, args)
     if name in task_acts.OWN_STEPS:
         return task_acts.run_step(session, name, args)
-    if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS:
-        return (app_acts if name in app_acts.OWN_STEPS else board_acts).run_step(session, name, args)
+    if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS | topic_acts.OWN_STEPS:
+        return next(m for m in (app_acts, topic_acts, board_acts) if name in m.OWN_STEPS).run_step(session, name, args)
     if name in template_acts.OWN_STEPS:
         return template_acts.run_step(name, args)
     if name in ("set_theme", "restore_document", "drop_preference"):

@@ -513,8 +513,9 @@ select optgroup {
      the card's content box by only a few pixels, so the extra 1rem left the
      "New" button stranded a full toggle's width short of it, reading as a
      control floating in the middle of the header rather than one grouped with
-     the toggle. Toggle plus one small gap is the whole reserve. */
-  --sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-2));
+     the toggle. Toggle plus one small gap is the whole reserve (space-3:
+     space-2 left New chat 3.2px off it). */
+  --sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));
   /* **Fluid, not stepped.** Reported directly: "the margins around edges of
      the ui on the pages and the floating panels currently lose a lot of
      space… the ui needs to seemlessly adapt and perfect itself on any
@@ -1535,14 +1536,17 @@ header#top-bar.tabs-wrapped #tab-bar {
 .edge-fade {
   --tab-fade: 1.5rem;
 }
+#tab-bar.fade-end,
 .edge-fade.fade-end {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
   mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
 }
+#tab-bar.fade-start,
 .edge-fade.fade-start {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
   mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
 }
+#tab-bar.fade-start.fade-end,
 .edge-fade.fade-start.fade-end {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
       #000 calc(100% - var(--tab-fade)), transparent 100%);
@@ -1606,20 +1610,6 @@ button.scroll-row-arrow[hidden] {
   button.scroll-row-arrow.icon-only {
     display: none;
   }
-}
-#tab-bar.fade-end {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
-}
-#tab-bar.fade-start {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
-  mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
-}
-#tab-bar.fade-start.fade-end {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
-      #000 calc(100% - var(--tab-fade)), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
-      #000 calc(100% - var(--tab-fade)), transparent 100%);
 }
 .header-controls {
   display: flex;
@@ -2997,9 +2987,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
        arriving from a different direction. */
     grid-template-rows: minmax(0, 1fr);
   }
-  .layout>* {
-    min-width: 0;
-  }
+  /* `.layout>*`'s `min-width: 0` is the rule above this block's, at every width. */
 }
 /* --- the glass card -------------------------------------------------------- */
 /* Frosted cards over the animated background only: see the note inside
@@ -3206,6 +3194,10 @@ summary.icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Not ovalled by the row (the comment below): both axes self-centred, no flex growth. */
+  align-self: center;
+  justify-self: center;
+  flex: 0 0 auto;
 }
 /* **A button holding one icon is square, whether or not anyone remembered
    the class.** Reported directly, as part of why controls "feel like just
@@ -3239,14 +3231,6 @@ summary.icon-button {
    a text label too. Every icon+label button in the app squared itself to
    the width of its own words, `chat-compress` came out 91x91, measured.
    CSS cannot see text, so the class stays the source of truth. */
-button.icon-only,
-button.icon-button,
-summary.icon-only,
-summary.icon-button {
-  align-self: center;
-  justify-self: center;
-  flex: 0 0 auto;
-}
 /* **A glyph that is the whole control is centred by layout, not by baseline.**
    Reported: "the icons the arrow buttons and in some ellipse kebab buttons are
    not centred". Measured on the status bar's own back/forward/undo/redo: the
@@ -3270,6 +3254,15 @@ summary.icon-button {
 .icon-button .ph {
   vertical-align: 0;
   margin-inline-end: 0;
+}
+/* **A lone glyph's box is wider than the glyph** (the owner: "the icons are cut
+   off", the Timeline view switch, Windows). It was exactly 1em, 15.625px. Not
+   reproduced on Linux (tests/test_icon_glyph_room.py), so this gives any clip
+   room. The negative margins keep the footprint at 1em. (0,2,1) beats
+   `.status-item > .ph-lead` (07), which zeroes the end margin. */
+:is(.icon-only, .icon-button) > i.ph {
+  margin-inline: -0.1em;
+  padding-inline: 0.1em;
 }
 .icon-only > span,
 .icon-button > span {

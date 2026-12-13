@@ -4379,7 +4379,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: none;
 }
 
-/* Small, not tiny (under 96 by 64 on screen): the corners stay, the four edge
+/* Small, not tiny (under 96 wide and 64 high on screen): the corners stay, the four edge
    grips go, so the box keeps a body to grab (L-whiteboard-115). */
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
@@ -7412,6 +7412,13 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   stroke-opacity: 0.2;
 }
 
+/* Drawn while the server could not be reached and not yet sent (L-whiteboard-109): faded until it lands. */
+.sketch-group.wb-unsaved,
+.node-card.wb-unsaved,
+.wb-object.wb-unsaved {
+  opacity: 0.55;
+}
+
 /* The chip: a wide halo in the card colour behind the words, round-cornered. */
 .wb-link-label.wb-link-label-chip {
   stroke-width: 12;
@@ -8382,7 +8389,8 @@ input.doc-title-input::placeholder {
   /* A phone drops facts rather than cutting every item short: the words
      alone, and an unset goal as its flag (its title names it). At 390 the
      strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-counts > :is(.doc-count-chars, .doc-count-more),
+  #doc-counts > .doc-count-chars,
+  #doc-counts > .doc-count-more,
   #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
     display: none;
   }
@@ -10966,8 +10974,12 @@ body.printing-doc #doc-preview p,
     flex-wrap: wrap;
   }
 
+  /* A 4rem basis, not 8rem: the picture, tick, 8rem and menu were 338px in a
+     310px row at 390, so the menu wrapped to a line of its own (spacing.js
+     orphan). 4rem keeps the line whole down to 360 and still wraps a title
+     rather than squeezing it to nothing on anything narrower. */
   .library-list .library-board-card .library-card-title {
-    flex: 1 1 0;
+    flex: 1 1 4rem;
   }
 
   .library-list .library-board-card .library-card-meta {
@@ -11817,6 +11829,28 @@ body.printing-doc #doc-preview p,
   inset: -4px;
 }
 
+/* **The floor on screen, whatever the zoom** (L-ui-modernisation-442: the box
+   was 12px of target at a 48% fit, 9px at a phone's 33%). The board is drawn
+   scaled, so 4px of reach shrinks with it; the reach is the larger of 4px and
+   what centres the floor (24 screen pixels, 44 under a finger) on the mark,
+   `--wb-inv-zoom` board pixels each (the zoom sheet writes it here). A
+   percentage inset is half the mark's own side, so `50% - floor / 2` leaves the
+   floor across. At most 96 board pixels across: the next topic's mark is a
+   pitch away (60 on a Compact map, a 44px topic and its 16px gap), and a wider
+   area would lie over that mark's own glyph, the later topic painting on top.
+   Under the cap neighbouring areas meet between the rows, each keeping a pitch. */
+.wb-map-task::after,
+.wb-map-note::after {
+  inset: min(-4px, calc(50% - min(24px * var(--wb-inv-zoom), 96px) / 2));
+}
+
+@media (pointer: coarse) {
+  .wb-map-task::after,
+  .wb-map-note::after {
+    inset: min(-4px, calc(50% - min(44px * var(--wb-inv-zoom), 96px) / 2));
+  }
+}
+
 /* "1.2": a topic's place in the outline on a numbered map (MINDMAP_PLAN.md
    decision 17). Quiet text before the label, the count's recipe: a number is
    a fact about where the topic is, not a control, and it must not outshout
@@ -12186,10 +12220,6 @@ body.printing-doc #doc-preview p,
 }
 .library-file-find-count {
   white-space: nowrap;
-}
-::highlight(reading-find) {
-  background-color: var(--accent-soft);
-  color: var(--ink);
 }
 
 /* **Text inside a shape** (WHITEBOARD_PLAN decision 12; `wbPaintShapeLabel`).
@@ -17782,7 +17812,6 @@ input[type="color"].wb-mixed {
   margin: var(--space-1) var(--space-1) var(--space-2);
   background: var(--modal-bg);
 }
-.action-menu > .menu-heading,
 .sheet-list > .menu-heading {
   flex: none;
   padding: var(--space-3) var(--space-5) var(--space-1);
@@ -18243,15 +18272,18 @@ input[type="color"].wb-mixed {
    after the one-row rule above was measured, and its 44px put the right half
    past the left half's 7.5rem; the More menu already carries "Format panel",
    so on a phone the button goes (`wbPhoneCarries` reads this rule). The three
-   menu toggles drop their carets and the halves' gap, which gives the name the
+   menu toggles drop their carets and keep only the floor gap, which gives the name the
    room the carets used (82px before, about 110px). */
 @media (max-width: 599.98px) {
   .wb-topbar #wb-format-btn,
   .wb-topbar .wb-menu-toggle .wb-menu-caret {
     display: none;
   }
+  /* The space-1 floor, not 0: Insert, Edit, View, Present and More met edge
+     to edge, each hover fill touching the next (spacing.js, 390 touch). Under
+     360 the header's own rule still takes it to 0. */
   .wb-topbar .wb-topbar-right {
-    gap: 0;
+    gap: var(--space-1);
   }
 }
 
@@ -19585,6 +19617,42 @@ input[type="color"].wb-mixed {
 #library-view-whiteboard.wb-presenting .wb-tools-opener {
   display: none;
 }
+/* The slide is a view (the owner, 2026-12-13): no editing affordance on any
+   kind, whatever the pointer or a stray state put there. The presses that
+   would make them are stopped by `wbViewOnlyGate` (whiteboard-present.js). */
+#library-view-whiteboard.wb-presenting #wb-overlay-layer,
+#library-view-whiteboard.wb-presenting #wb-clone-grips,
+#library-view-whiteboard.wb-presenting .wb-object-grip,
+#library-view-whiteboard.wb-presenting .wb-resize-handle,
+#library-view-whiteboard.wb-presenting .wb-rotate-handle,
+#library-view-whiteboard.wb-presenting .wb-map-resize-grip,
+#library-view-whiteboard.wb-presenting .wb-map-plus-layer,
+#library-view-whiteboard.wb-presenting .wb-map-edge-handle,
+#library-view-whiteboard.wb-presenting .wb-sketch-handle-group,
+#library-view-whiteboard.wb-presenting .wb-multi-handle-group,
+#library-view-whiteboard.wb-presenting .wb-sketch-selection-box,
+#library-view-whiteboard.wb-presenting .wb-marquee,
+#library-view-whiteboard.wb-presenting .wb-lasso,
+#library-view-whiteboard.wb-presenting .wb-table-grip,
+#library-view-whiteboard.wb-presenting .wb-crop-grip {
+  display: none;
+}
+/* The soft ring on the item under the pointer or the Tab key while presenting
+   (`wbPresentRing`, O or the bar's button turns it off). One element over the
+   board, placed on the item's box, so every kind gets the same corner. */
+.wb-present-ring {
+  /* No z-index: appended last in the canvas, so it paints over both layers. */
+  position: absolute;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  /* Reduce motion sets `--ui-fast` to 0s, so the switch decides. */
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+.wb-present-ring.is-on {
+  opacity: 1;
+}
 /* The cursor while presenting (the owner, 2026-11-22): over the slide the plain
    arrow, never an item's hover cursor, and none once the mouse rests or the
    laser is on (whiteboard-present.js, which lifts the tool's inline cursor for
@@ -19651,5 +19719,74 @@ input[type="color"].wb-mixed {
   #library-docs-today {
     width: var(--control-h-touch);
     padding: 0;
+  }
+  /* The icon doors lead, so a row too narrow for all (335px in 316 at 390)
+     wraps New document, not New diagram alone (spacing.js orphan). */
+  #library-docs-today,
+  #library-docs-new-diagram {
+    order: -1;
+  }
+  /* The docs dock's gap is the cluster's already; its More's pull took it to 0
+     (04-chat-dock-appearance.css). Here, not at boot: the boot CSS budget. */
+  #tab-documents .doc-actions > .dock-more {
+    margin-left: 0;
+  }
+}
+
+/* The '?' sits in the Boards identity after its title (DESIGN.md "A help '?'"), so the
+   identity's floor is a word of the two-line title plus the '?': at `min-width: 0` it was
+   14px at 390 and the '?' sat under Sort and view (touch.js, Lib Boards). Here, not in 07,
+   for the boot budget: the Boards dock is drawn only with this bundle. */
+@media (max-width: 599.98px) {
+  .dock[data-dock-name="library-boards"] .dock-identity {
+    min-width: min-content;
+  }
+}
+
+/* **The one dock whose actions zone does not fit the "one filled control,
+   then a few icon utilities" shape Phase 8 sized `margin-left: auto` for.**
+   Owner: "the ui at the top of the boards and maps subtab dock is broken
+   and miss wrapped. remember responsive design!" This dock has four
+   full-text buttons before its icon utilities (New board, New mind map,
+   Map from notes, Import outline), 730-850px depending on width, and no
+   `.dock-more` to fold any of them into (every other `.dock` this recipe
+   serves has one, which is why none of them show this). `margin-left:
+   auto` on `.dock-actions` pins it to the row's right edge only when it
+   fits *beside* identity/find/arrange; once `.dock-find`'s own growth
+   (`flex: 1 1 14rem`, uncapped on the wrapper even though the input inside
+   it is capped at 28rem) leaves too little room, `.dock-actions` wraps
+   alone, and the auto margin still fires on that lone line, landing its
+   left edge wherever that line's leftover width happens to put it: under
+   the *middle* of row one's search box, not under anything that explains
+   why. Measured at 1700px: actions started at x=778 on a 1642px-wide dock,
+   under empty space between the search box and the sort select above it.
+   Dropping the auto margin here fixes both readings of "broken": when the
+   zone fits beside the others (1440px+ in this dock, measured), removing
+   it changes nothing, there was next to no free space for the margin to
+   consume in that case anyway. When it does not fit and wraps, the zone
+   now packs to `.dock`'s own `justify-content: flex-start` default and
+   sits flush under the dock's own left edge, the same edge the title and
+   search box above it share, rather than at a right-margin distance that
+   depends on how far `.dock-find` happened to grow on the line above.
+   Moved here from 07 for the boot budget: the Boards dock is drawn only
+   with this bundle. */
+[data-dock-name="library-boards"] .dock-actions {
+  margin-left: 0;
+}
+
+/* --- the AI skills dock: one row where it fits (INBOX 450, 599) ----------
+   The search takes an 8rem basis and the sort is an icon picker, so the row
+   holds a 662px dock; in a dock under 700px the segment and sort take a
+   second line on purpose, measured on the dock (the logs column decides it).
+   Below 600, 10-responsive.css lays the zone out (`display: contents`).
+   Here, not in 07, for the boot budget: the dock is drawn only with this bundle. */
+.dock[data-dock-name="library-skills"] .dock-find {
+  flex: 1 1 8rem;
+}
+@media (max-width: 599.98px) {
+  /* An icon picker since INBOX 599: its square, not a stretched field. */
+  .dock[data-dock-name="library-skills"] .select-shell:has(> #skills-sort) {
+    flex: 0 0 auto;
+    min-width: 0;
   }
 }

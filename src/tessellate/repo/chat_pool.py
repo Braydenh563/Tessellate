@@ -182,6 +182,19 @@ def newest_notes_with_category(session: Session, filters: tuple, limit: int) -> 
     )
 
 
+def open_box_notes_outside(session: Session, filters: tuple, seen_ids: list[int]) -> list[tuple]:
+    """Live notes holding an unticked box that are not among `seen_ids` (the newest-notes pool), newest first: the
+    rows a count of open items reads past the pool's cap (L-general-526). Archived notes are in no count."""
+    return list(
+        session.execute(
+            select(Entry.id, Entry.content, Entry.created_at, Category.name, Entry.archived_at, Entry.is_draft, Entry.tags, Entry.edited_at)
+            .outerjoin(Category, Entry.category_id == Category.id)
+            .where(*filters, Entry.archived_at.is_(None), Entry.content.like("%[ ]%"), Entry.id.not_in(seen_ids))
+            .order_by(Entry.created_at.desc())
+        ).all()
+    )
+
+
 def newest_notes(session: Session, filters: tuple, limit: int) -> list[Entry]:
     """The newest notes passing these filters."""
     return list(session.scalars(select(Entry).where(*filters).order_by(Entry.created_at.desc()).limit(limit)))

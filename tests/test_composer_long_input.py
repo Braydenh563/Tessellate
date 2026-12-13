@@ -95,8 +95,10 @@ def test_a_part_the_notes_do_not_answer_keeps_its_place_with_its_own_no_answer()
 
 
 def test_past_the_parts_answered_how_many_were_left_is_said():
-    text = ask("When is the dentist? Who owns the landing page? What helped me sleep? When is the boiler service? Who owns the press release?")["text"]
-    assert text.count("?**") == 3
+    #: Five are answered since L-chat-632 (the owner, 2026-12-13: "any amount"); seven asked leave two.
+    text = ask("When is the dentist? Who owns the landing page? What helped me sleep? When is the boiler service? "
+               "What did the engineer say? Who owns the press release? When is the product launch?")["text"]
+    assert text.count("?**") == composer_long.MAX_PARTS == 5
     assert text.rstrip().endswith(composer_long.PHRASES["long_left_two"])
 
 
@@ -232,7 +234,8 @@ def test_the_models_retrieval_searches_the_same_reading():
     assert composer_long.focus("who owns the press release") == "who owns the press release"
 
 
-def test_the_route_searches_the_focused_question(monkeypatch):
+def test_the_route_searches_the_focused_question(monkeypatch, app_state):
+    #: `app_state` points the app at a temp data dir: the route reads its config before the search (the repo-data guard).
     from types import SimpleNamespace
 
     from tessellate.api import chat_service  # noqa: F401  # `_cs()` reads it from sys.modules

@@ -472,7 +472,8 @@ def note_title(content: object, *, size: int = 80) -> str:
     "Untitled" says so itself."""
     from tessellate.ai import study
 
-    return study.title_of(content.get("content") if isinstance(content, dict) else content, size=size)
+    #: "Ice Breakers:" over its list is named "Ice Breakers": a label's colon is not part of a name (L-chat-481).
+    return study.title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
 
 
 def note_label(note: dict) -> str:
@@ -788,3 +789,12 @@ def reasons(question: str, notes: list[dict], mode: str = "") -> dict[str, str]:
         rel = "" if base.startswith(("Linked", "Two links")) else _relation(note, notes[:n], by_id, common)
         out[str(note["id"])] = f"{base}, and {rel}" if rel else base
     return out
+
+
+def feed_name(content: str) -> str:
+    """A note's name in the activity feed: its title, or its first words in quotes; a one-line untitled note by
+    its first sentence, as the peek names it (lane FT), never six words running its body into the name."""
+    name = name_of({"content": content or ""})
+    if name.startswith("“") and len([ln for ln in (content or "").splitlines() if ln.strip()]) == 1:
+        return note_title(content) or name
+    return name

@@ -578,11 +578,13 @@ function ensureMapChipsFor(page, generation) {
   if (mapBoardIndexCache) return; // one index per session, as it always was
   //: A clipped row holds 300 characters; the server says whether the whole text has a link.
   if (!page.some((entry) => entry.wiki_linked ?? String(entry.content || "").includes("[["))) return;
-  loadMapBoardIndex()
-    .then(() => {
-      if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
-    })
-    .catch(() => {});
+  //: The chips are on note rows, so the index waits for the Notes tab's first show (L-general-516).
+  revealTab.onFirst("notes", () =>
+    loadMapBoardIndex()
+      .then(() => {
+        if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
+      })
+      .catch(() => {}));
 }
 
 // --- the connections rail (WORLD_CLASS_PLAN D2) --------------------------------
@@ -649,7 +651,20 @@ function notesRailSync() {
 //: A short wait, not a frame: arrow keys walk the list a row a keypress, and
 //: the column should follow where the walk stops rather than fetch every row
 //: it passes.
-function scheduleNotesRail() {
+//: **A section switch (`browse` true or false) moves the column with Browse in its own write** (L-general-529).
+//: Hidden by the render and shown by it 120 ms after the return, the list was drawn at 509 px, then at 354 px: two
+//: refits of the held cards' details lines, 61 to 148 ms each at 4x CPU. The render then refreshes the column.
+function scheduleNotesRail(browse) {
+  const rail = browse === undefined ? null : $("notes-rail");
+  if (rail && !browse && !rail.hidden) {
+    rail.hidden = true;
+    rail.dataset.section = "1";
+  } else if (rail && browse && rail.dataset.section) {
+    delete rail.dataset.section;
+    rail.hidden = false;
+  }
+  const handle = rail && window.notesRail?.handle;
+  if (handle) handle.hidden = rail.hidden;
   clearTimeout(notesRailTimer);
   notesRailTimer = setTimeout(renderNotesRail, 120);
 }
@@ -677,6 +692,10 @@ async function renderNotesRail() {
   const rail = $("notes-rail");
   if (!rail) return;
   syncNotesRailToggle();
+  //: **Leaving Notes leaves the column as it is** (L-general-527): hidden here, every return drew the list at full
+  //: width (4 gallery columns), then with the column (2): four layouts and three refits a show (178 to 573 ms at 4x).
+  if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return;
+  if ($("browse")?.classList.contains("hidden")) return; // the same with Browse away (`scheduleNotesRail`)
   //: INBOX 571: the rail follows the note in view (notes-rail-spy.js).
   if (notesRailWide.matches) ensureModule("notesRail");
   const mark = typeof notesRailMark === "function" ? notesRailMark : () => {};
@@ -699,7 +718,7 @@ async function renderNotesRail() {
   mark(entry);
   const body = $("notes-rail-body");
   const key = `${entry.id}:${_entriesLoadGeneration}`;
-  if (body.dataset.key === key) return;
+  if (body.dataset.key === key) return (notesRailSeq++, body.removeAttribute("aria-busy")); // a draw for a note passed by is dropped, not drawn over this one
   body.setAttribute("aria-busy", "true");
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
   await ensureModule("connections");

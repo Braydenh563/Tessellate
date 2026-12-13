@@ -8,10 +8,11 @@ from __future__ import annotations
 import sys
 import logging
 from collections.abc import Iterator
+from datetime import timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal
+from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
 from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk
 from tessellate.ai import (
     intent,
@@ -19,7 +20,7 @@ from tessellate.ai import (
     question_noise,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra
+from tessellate.api import chat_extra, chat_recent, chat_unsure
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -153,10 +154,11 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
     if _asks_capability(req, prepared):
         #: The question the rundown suggests is a chip beside its follow-ons, with or without a model (L-chat-468).
         said = [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice())}]
-        return composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, lift=ask_chips.lift).apply(said)
+        return composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, lift=ask_chips.lift, own=lambda: chat_recent.own_asks(req.session), own_first=True).apply(said)
     if req.address is not None and req.address.call:
         return _call_events(req)
-    placed = find_it.answer(req.question or "") if not req.images_raw else None
+    #: "Where did I run" asks the runs' places (L-chat-629), not where Run a skill is in the app.
+    placed = find_it.answer(req.question or "") if not req.images_raw and not run_query.asks_runs(req.question or "") else None
     if placed is not None:
         return [{"type": "answer", "delta": placed["text"]}, {"type": "offer", "offer": placed["offer"]}]
     if _nothing_open(req.body):
@@ -220,13 +222,15 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     listed = listed or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
     facts = "".join(str(e.get("delta") or "") for e in answers)
     counts = _engine_counts(prepared, answers)
+    #: A reading of the notes goes as a draft with them (L-chat-495, `chat_unsure`).
+    notes = chat_unsure.notes_for(req.session, prepared, facts)
     messages = librarian.build_facts_messages(
         _in_full(req), facts, style=prepared["style"], profile=prepared["profile"], history=req.history,
-        persona_prompt=req.persona_prompt, mode=req.mode,
+        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes,
     )
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
-    needs_figure = prepared["stats"] is not None and not listed
+    needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
     if facts and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
@@ -249,9 +253,10 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
     from tessellate.ai.tools._common import _visible
 
     first, last = notes_repo.created_span(req.session, _visible())
-    return composer_empty.empty_window(
-        #: Both windows of "last week or the week before" (L-chat-371), never the first alone.
-        " or ".join(w[2] for w in planned.windows) or planned.window_phrase,
+    #: Both windows of "last week or the week before" (L-chat-371), never the first alone.
+    when = " or ".join(w[2] for w in planned.windows) or planned.window_phrase
+    said = composer_empty.empty_window(
+        when,
         first.date() if first else None,
         last.date() if last else None,
         voice=_composer_voice(),
@@ -259,6 +264,18 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
         register=_cs()._chat_voice(req),
         window=planned.window,
     )
+    return _with_besides(req, planned.window, when, said)
+
+
+def _with_besides(req: _StreamRequest, window: tuple, when: str, said: str) -> str:
+    """No notes is not nothing: a document made that day is said beside it (the owner, 2026-12-13)."""
+    from tessellate.ai import activity
+
+    now = user_now(deps.get_config())
+    if window[0] > now.date():
+        return said
+    besides = activity.besides_notes(req.session, window, composer.window_said(when, window), now.tzinfo or timezone.utc)
+    return f"{said}\n\n{besides}" if besides else said
 
 
 def _with_older(text: str, older: list, result: dict) -> str:

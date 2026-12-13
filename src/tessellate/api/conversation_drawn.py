@@ -31,27 +31,45 @@ def chart_field(chart: dict | None) -> dict:
 
 
 def panels_field(panels: list[dict] | None) -> dict:
-    """The timeline strips of the turn, rebuilt from their primitives (a count and a label a point)."""
+    """The timeline strips and answer layouts of the turn, rebuilt from their primitives (a count and a
+    label a point; a layout through `answer_layout.clean`, L-chat-633)."""
     kept = []
     for panel in (panels or [])[:3]:
-        points, labels = panel.get("points"), panel.get("labels")
-        if (
-            panel.get("panel") != "timeline"
-            or not isinstance(points, list)
-            or not isinstance(labels, list)
-            or not points
-        ):
-            continue
-        nums = [n for n in points[:400] if isinstance(n, (int, float)) and not isinstance(n, bool)]
-        if len(nums) != len(points[:400]):
-            continue
-        kept.append(
-            {
-                "type": "panel",
-                "panel": "timeline",
-                "points": nums,
-                "labels": [str(x)[:40] for x in labels[:400]],
-                **{k: str(panel.get(k) or "")[:80] for k in ("by", "title", "from", "to")},
-            }
-        )
+        keep = {"layout": _layout, "statistics": _statistics}.get(panel.get("panel"), _timeline)
+        kept += keep(panel)
     return {"panels": kept} if kept else {}
+
+
+def _timeline(panel: dict) -> list[dict]:
+    points, labels = panel.get("points"), panel.get("labels")
+    if (
+        panel.get("panel") != "timeline"
+        or not isinstance(points, list)
+        or not isinstance(labels, list)
+        or not points
+    ):
+        return []
+    nums = [n for n in points[:400] if isinstance(n, (int, float)) and not isinstance(n, bool)]
+    if len(nums) != len(points[:400]):
+        return []
+    return [
+        {
+            "type": "panel",
+            "panel": "timeline",
+            "points": nums,
+            "labels": [str(x)[:40] for x in labels[:400]],
+            **{k: str(panel.get(k) or "")[:80] for k in ("by", "title", "from", "to")},
+        }
+    ]
+
+
+def _statistics(_panel: dict) -> list[dict]:
+    """The notebook's tiles carry no data of their own: the page reads the live figures when it draws them again (L-chat-638)."""
+    return [{"type": "panel", "panel": "statistics"}]
+
+
+def _layout(panel: dict) -> list[dict]:
+    from tessellate.ai import answer_layout
+
+    block = answer_layout.clean(panel.get("layout"))
+    return [answer_layout.event(block)] if block else []

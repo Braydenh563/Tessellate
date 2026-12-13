@@ -29,7 +29,8 @@ def test_python_has_one_shared_page_that_outlives_the_panel():
     assert "document.body.appendChild(frame);" in source
     # A Python document's panel talks to it rather than loading its own.
     assert "frame: pythonFile ? docPyHost() : frame" in source
-    assert "if (!pythonFile) {\n    frame.src = DOC_RUN_SANDBOX_URL;" in source
+    #: The panel builder is a method of an object now (d4a426d35), two spaces deeper.
+    assert "if (!pythonFile) {\n      frame.src = DOC_RUN_SANDBOX_URL;" in source
 
 
 def test_a_python_runner_is_never_loaded_into_a_panels_own_frame():

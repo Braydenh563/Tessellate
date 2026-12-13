@@ -278,7 +278,7 @@ def _find_by_head(text: str) -> dict | None:
         if head is None:
             continue
         rest = text[len(head):].strip()
-        if intent == "find" and (_sums_money(text) or _asks_an_order(text)):
+        if intent == "find" and (_sums_money(text) or _asks_an_order(text) or _asks_stats(text)):
             return None
         if intent == "find":
             listed = _listing(text, head, rest)
@@ -286,6 +286,13 @@ def _find_by_head(text: str) -> dict | None:
                 return listed or None
         return _found_object(intent, head, rest)
     return None
+
+
+def _asks_stats(text: str) -> bool:
+    """"Show my stats" is the notebook's figures, not a find for the word "stats" (the owner, 2026-12-13)."""
+    from tessellate.ai.recognise_questions import stats_is_subject
+
+    return stats_is_subject(text.lower())
 
 
 def _sums_money(text: str) -> bool:

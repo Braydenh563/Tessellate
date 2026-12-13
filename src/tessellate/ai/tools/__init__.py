@@ -2,8 +2,7 @@
 notebook, offered to Ollama's native tool-calling API.
 
 Rules of the registry:
-- every tool wraps the existing manager layer / models, no new data
-  logic lives here, so the AI can't do anything the UI can't;
+- every tool wraps the existing manager layer / models, no new data logic lives here, so the AI can't do anything the UI can't;
 - destructive tools never run inside the agent loop: the UI shows the
   user a confirm button, which calls POST /chat/tools/execute;
 - everything is audit-logged (the wrapped functions do that) and
@@ -24,7 +23,7 @@ imports them all and re-exports every name that anything else reads, so
 9. `tool_handoff`: a skill run checked against the registry, the hand-offs.
 10. `tool_focus`: the confirm gate and which tools a turn is offered.
 11. `tool_schema`: the schemas the model is shown, compacting, ranking, the budget.
-12. `tool_run`: confirm labels, argument checks, `execute_tool`.
+12. `tool_run`: argument checks, `execute_tool` (confirm labels are `tool_confirm`'s).
 """
 
 from __future__ import annotations
@@ -44,5 +43,6 @@ from tessellate.ai.tools.tool_table import TOOLS, call_example  # noqa: F401  (m
 from tessellate.ai.tools.tool_handoff import HANDOFFS, RUN_STARTERS, handoff_event, validate_run_skill  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_focus import adds_to_a_named_note, focus_detail, focus_for, is_follow_through, needs_confirm  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_schema import COMPACT_DESCRIPTION_CHARS, COUNTING_TOOLS, ORCHESTRATION_TOOLS, SMALL_WINDOW_CHARS, asks_for_plan, budget_for_window, compact_schemas, keep_first_for, ollama_tools, rank_tools, ranking_line, schema_chars, tool_catalog, with_relation_types, within_budget  # noqa: F401  (moved; re-exported)
-from tessellate.ai.tools.tool_run import _ai_actor, _coerce, check_arguments, confirm_label, example_arguments  # noqa: F401  (moved; re-exported)
+from tessellate.ai.tools.tool_run import _ai_actor, _coerce, check_arguments, example_arguments  # noqa: F401  (moved; re-exported)
+from tessellate.ai.tools.tool_confirm import confirm_label  # noqa: F401  (re-exported)
 from tessellate.ai.tools.tool_door import execute_tool  # noqa: F401  (`tool_run.execute_tool`, each call kept for `/tools`)

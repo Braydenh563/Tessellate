@@ -72,20 +72,21 @@ def test_the_skeleton_follows_by_the_grids_observer_not_a_timer_read() -> None:
     body = DASH.split("function dashFillingSkeleton(", 1)[1].split("\nfunction dashFillingSkeletonDone", 1)[0]
     assert "dashSkeletonFollowTask" not in body and "setTimeout" not in body and "new ResizeObserver" not in body
     # The read is in a function the grid's own observer calls, after the frame's layout: it forces nothing.
-    assert "ro.follow = () => {" in body and "grid.offsetTop" in body.split("ro.follow = () => {", 1)[1]
+    # L-ui-modernisation-396: the follow is a read and a write on the grid's job in the shared observer (prefs.js).
+    assert "job.follow = {" in body and "grid.offsetTop" in body.split("read: () =>", 1)[1].split("write:", 1)[0]
     watch = _fn("watchDashWidgets")
-    assert "dashResizeObserver.follow?.();" in watch
+    assert "dashSizeJob.follow?.read()" in watch and "dashSizeJob.follow?.write(follow)" in watch
     done = _fn("dashFillingSkeletonDone")
-    assert "follow = null;" in done and "unobserve(el)" in done
+    assert "follow = null;" in done and "observeSize.stop(el, dashSizeJob)" in done
 
 
 def test_sizing_uses_the_observers_heights_and_no_frame_hop() -> None:
     """L-world-class-620: the sizing callback read every card's rect after the fills had dirtied layout."""
     watch = _fn("watchDashWidgets")
-    cb = watch.split("new ResizeObserver((entries) => {", 1)[1].split("\n  });", 1)[0]
+    cb = watch.split("dashSizeJob.read = (entries) => {", 1)[1].split("\n  };", 1)[0]
     assert "sizeDashWidgets.heights.set(" in cb and "borderBoxSize" in cb
     assert "getBoundingClientRect" not in cb and "requestAnimationFrame" not in cb
-    sizing = _fn("sizeDashWidgets")
+    sizing = DASH.split("sizeDashWidgets.read = function", 1)[1].split("\n};\n", 1)[0]
     assert "known.get(card) ?? card.getBoundingClientRect().height" in sizing
     assert "sizeDashWidgets.heights = new WeakMap();" in DASH
 

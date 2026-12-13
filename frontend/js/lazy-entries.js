@@ -179,7 +179,9 @@ Object.assign(LAZY_MODULES, {
   //: The dashboard's Loose ends, While you were away and day digest widgets.
   dashLazy: ["/css/dash-orphans-lazy.css", "/css/dash-night-lazy.css", "/js/navigation-late.js", "/js/dash-orphans.js", "/js/dash-night.js", "/js/dash-day.js"],
   //: What the app draws into a reply beside its words (reply-kit.js's header).
-  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js"],
+  replyKit: ["/css/key-grid-lazy.css", "/css/reply-kit-lazy.css", "/js/capture-ask-late.js", "/js/chat-attach-late.js", "/js/citation-peek.js", "/js/documents-math.js", "/js/reply-kit.js", "/js/reply-calc-tex.js", "/js/reply-calc-panes.js", "/js/reply-layout.js"],
+  //: The Settings section jump list, shown below 820 px only (phone-settings-jump.js; L-general-516: loaded at every boot before).
+  phoneSettingsJump: ["/js/phone-settings-jump.js"],
   //: The phone bar's More sheet (phone-more.js's header; INBOX 1314).
   phoneMore: ["/js/phone-shell-late.js", "/js/phone-more.js"],
   //: The generative background's styles and runtime (bg-art.js, 20 KB gzipped):
@@ -249,6 +251,10 @@ Object.assign(LAZY_MODULES, {
   companionSettings: ["/js/settings-panes-late.js", "/js/companion-settings.js"],
   //: What a click, a hover or a focus brings onto the screen fades in, and out where it floats (INBOX 1565): ui-reveal-lazy.css.
   uiReveal: ["/css/ui-reveal-lazy.css"],
+  //: The highlight tints, a quoted passage's mark (reveal-targets.js `markNotePassage`) and the Library reader's find
+  //: (library-links.js), each loaded by the first range it paints, not with a bundle: a universal `::highlight`
+  //: rule restyled every element on the page as it landed, 1,030 of them on Find anything's first open (68 ms at 4x CPU).
+  highlightTints: ["/css/reveal-lazy.css"],
   //: The ```graph and ```base blocks in a document (documents-graph.js, documents-base.js; documents-math.js asks by name),
   //: and a synced block's edit box (documents-synced.js; documents-embeds.js asks on the pencil).
   docGraph: ["/css/doc-graph-lazy.css", "/js/documents-graph.js"],
@@ -520,8 +526,8 @@ for (const type of ["pointerover", "focusin"]) {
   //: Chat's first press runs these three bundles and their sheets inside the click (L-ui-modernisation-391): the pointer's way there starts them.
   warmOnFirst(type, "#tab-btn-chat", () => (["chatList", "skills", "chatTurn"].forEach(ensureModule), ["/js/chat-order.js", "/js/chat-folders.js"].forEach((file) => lazyScript(file))));
   //: A note's Edit button: the edit form mounts the rendering editor, so its bundle and engine load while the pointer is on the way
-  //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU).
-  warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()));
+  //: (L-ui-modernisation-335: the first open waited on them, 839 ms of long tasks at 4x CPU), then its first mount, which waits for an idle slot (L-general-465).
+  warmOnFirst(type, 'li[data-id] button[title="Edit this note"]', () => ensureModule("library").then((ok) => ok && window.loadCodeMirror?.()).then((CM) => CM && window.mountNoteSurface?.warm()));
 }
 //: **The Diagram builder's doors warm Mermaid** (L-ui-modernisation-345, hub decision 2026-12-06): the dialog paints in about 30 ms,
 //: then Mermaid's first compile in the drawing frame was one 105 to 181 ms task. Its doors (Ctrl+K, the "/" menus, Quick access, the

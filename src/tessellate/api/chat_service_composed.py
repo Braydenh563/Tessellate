@@ -48,7 +48,7 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
         #: A retry rewords the answer (INBOX 1466) and, over one note, reads the others (L93).
         voice=_cs()._answer_voice(), turn=len(req.history or []) + req.body.attempt,
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),
-    ), req.question)
+    ), req.question, framed=bool(req.history))
     try:
         return composer_retry.retried(ask(current), current, ask, req.body.attempt)
     except Exception:  # noqa: BLE001  # the composer's answer stands
@@ -148,6 +148,9 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     current, older = _current_notes(req, prepared["notes"])
     answer = lambda f, r: _path_walk(req, current, today) or _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
     result, follow = _not_again(answer, follow, restated, req)
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    composer_extra.composer_realise_check.mend(result, current)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).
@@ -234,7 +237,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
-            return redirected
+            #: A question back is no answer from the notes searched: no "Sources: 1 note" under it (lane DT).
+            return redirected if redirected[0].get("type") == "meta" else [*chat_web.nothing_found_meta(prepared), *redirected]
     text, asks = _composed_text(req, prepared, result, follow, missed=missed, said_none=said_none)
     text = _with_older(text, _older_dates(req, current, result, older), result)
     text = _changed_line(req, text, current, result)
@@ -270,7 +274,8 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     backing up") is the Guide's steps and a button that opens or runs it, not the notes that
     share its words (`app_howto`, the owner 2026-12-07). A help answer is already the app's."""
     howto = None if follow or result.get("shape") == "help" else app_howto.answer(req.question or "")
-    if howto is None:
+    #: A note that says every word asked answers it, not the Guide (L-chat-480).
+    if howto is None or app_howto.notes_say(req.question or "", [*_cited_titles(req.session, result), *(str(r.get("sentence") or "") for r in result.get("grounding") or ())]):
         return None
     #: Exact and empty: the Guide's words are the app's, never matched to a note after the fact.
     cites = {"type": "grounding", "sentences": [], "next": [], "support": grounding.composed_support(None, []), "exact": True}
@@ -354,7 +359,9 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
-    world = missed and not follow and result.get("shape") != "help" and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
+    #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
+    framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
+    world = missed and not follow and not framed and result.get("shape") != "help" and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
     return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
 
 

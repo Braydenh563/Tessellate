@@ -119,7 +119,10 @@ def document_state(session: Session, doc: Document, names: Names) -> dict[str, A
     state = {"kind": "document", "sid": names.of("document", doc.id), **words, "file_type": doc.file_type,
              "space": doc.workspace_id or "default", "is_private": bool(doc.is_private),
              "archived_at": iso(doc.archived_at), "deleted_at": iso(doc.deleted_at),
-             "notes": sorted({s for s in map(names.note, linked) if s}), "updated_at": iso(doc.updated_at) or ""}
+             "notes": sorted({s for s in map(names.note, linked) if s}), "updated_at": iso(doc.updated_at) or "",
+             #: The day it was made goes with it, so the other computer never says it was made the day it arrived
+             #: (the owner, 2026-12-13). Out of `item_hash`, as every created_at is.
+             "created_at": iso(doc.created_at) or ""}
     if doc.parent_id is not None:  # a sub-page names its parent by sid; absent on a top-level page, so old hashes hold
         state["parent"] = names.of("document", doc.parent_id)
     return state
@@ -156,7 +159,8 @@ def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
             "board_settings": board.board_settings, "space": board.workspace_id or "default",
             "is_private": bool(board.is_private), "is_deleted": bool(board.is_deleted),
             "deleted_at": iso(board.deleted_at), "archived_at": iso(board.archived_at),
-            "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas)}
+            "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas),
+            "created_at": iso(board.created_at)}
 
 
 def _json(text: object) -> dict:
@@ -190,7 +194,8 @@ def _line(row: dict, places: dict) -> dict:
 
 
 def _portable_board(state: dict) -> dict:
-    """What a board's hash covers: its canvas by place and by note sid, no ids and no times."""
+    """What a board's hash covers: its canvas by place and by note sid, no ids and no times
+    (`created_at` rides in the state for a new board but is not part of its sameness)."""
     refs = state["refs"]
     canvas = folder_canvas(state["canvas"])
     for row in canvas["nodes"]:
@@ -206,7 +211,7 @@ def _portable_board(state: dict) -> dict:
     for rows in canvas.values():
         for row in rows:
             row.pop("updated_at", None)
-    return {k: v for k, v in state.items() if k not in ("canvas", "refs", "updated_at")} | {"canvas": canvas}
+    return {k: v for k, v in state.items() if k not in ("canvas", "refs", "updated_at", "created_at")} | {"canvas": canvas}
 
 
 def item_hash(state: dict) -> str:

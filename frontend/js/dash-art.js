@@ -743,9 +743,9 @@
       //: The width comes from the observer's own entry: it reports after layout,
       //: so reading `clientWidth` here forced another one when a keystroke or a
       //: late widget had dirtied the page (INBOX 1465: 64 to 89 ms).
-      const resync = (entries) => {
+      const resync = (reported) => {
         if (!holder.isConnected) return;
-        const next = Math.round(entries?.[0]?.contentRect.width ?? holder.clientWidth);
+        const next = Math.round(reported ?? holder.clientWidth);
         // Guarded the same reason `holder.clientWidth || 300` is in setup: a
         // transient 0 mid-reflow must not shrink the canvas to nothing.
         if (!next || next === width) return;
@@ -760,8 +760,8 @@
         //: 1620, measured: 0 star pixels after a window resize at rest).
         scene(reduceMotion ? 0 : artDriftMs() * 0.0003);
       };
-      const observer = new ResizeObserver(resync);
-      observer.observe(holder);
+      const sizeJob = { read: (entries) => entries?.at(-1)?.contentRect.width, write: resync }; // a job on the shared observer: the repaint waits for every read
+      observeSize(holder, sizeJob);
       //: **Rests while scrolled out of view** (audit 1029 row 38: on a long
       //: Dashboard this scene was 185 ms of every 3 s at 1x with the card off
       //: screen). The clock moves on by the time away, as after the idle rest,
@@ -785,7 +785,7 @@
       const ATTEND_EVENTS = ["pointerenter", "pointermove", "focusin", "touchstart"];
       for (const type of ATTEND_EVENTS) holder.addEventListener(type, attend, { passive: true });
       p.remove = ((original) => () => {
-        observer.disconnect();
+        observeSize.stop(holder, sizeJob);
         sight.disconnect();
         for (const type of ATTEND_EVENTS) holder.removeEventListener(type, attend);
         original.call(p);

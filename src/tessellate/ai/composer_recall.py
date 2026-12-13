@@ -88,12 +88,16 @@ def _recall_lead(out: _Answer, p: Plan, inside: list[NoteView], said: str, wrote
     if dated and notes:
         out.m(out.count(_overview().pooled(len(notes))).capitalize()).t("recall_dated_note" if len(notes) == 1 else "recall_dated_notes").asked(said)
     else:
-        _recall_count(out, notes, docs, said)
+        _recall_count(out, notes, docs, said, wrote)
     out.t(("recall_near_b" if p.around else "recall_b") if len(inside) > 1 else "end_colon")
 
 
-def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], said: str) -> None:
-    """"You wrote two notes and made one document on <day>": notes and documents, each named as what it is."""
+def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], said: str, wrote: bool = False) -> None:
+    """"You wrote two notes and made one document on <day>": notes and documents, each named as what it is.
+    "What did I write today" with only a document says no notes as well (the owner, 2026-12-13)."""
+    if docs and not notes and wrote:
+        out.t("recall_no_notes").asked(said).t("recall_but_made").m(out.count(len(docs))).t("recall_doc_end" if len(docs) == 1 else "recall_docs_end")
+        return
     lead = "recall_a_changed" if any(v.note.get("changed_in_window") for v in notes) else "recall_a"
     if docs and notes:
         out.t(lead).m(out.count(len(notes))).t("recall_note_and" if len(notes) == 1 else "recall_notes_and")

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from tessellate.ai import cards
+from tessellate.ai import answer_layout, cards
 from tessellate.ai.agent_policy import (
     _WRITE_TOOLS,
     _result_summary,
@@ -102,6 +102,10 @@ def _tool_events(event: dict, result: dict) -> Iterator[dict]:
         # made rather than three clicks away in Settings.
         event["proposal"] = result["proposal"]
     yield event
+    if isinstance(result.get("layout"), dict):
+        #: A records read (`read_records`, L-chat-634): the block the page draws under the model's answer,
+        #: the one the same question draws with no model.
+        yield answer_layout.event(result["layout"])
     if result.get("act_card"):
         #: A model's act (`propose_act`, decision 53): the registry's own card,
         #: drawn as a typed act's is, waiting for Confirm; nothing ran.

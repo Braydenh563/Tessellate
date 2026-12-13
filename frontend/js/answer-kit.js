@@ -414,7 +414,11 @@
     //: app uses everywhere else for "more actions on this object".
     //: An action with `items` is a submenu ("Regenerate as…", E60): it has no button of its own, so it always sits in the ⋯.
     const flat = actions.filter((action) => !action.items);
-    const shown = flat.slice(0, MSG_ACTIONS_VISIBLE);
+    //: On a phone the head row is one line (L-chat-542): six 44px targets wrapped into a 259px bubble made the head 118px
+    //: tall, and a one-line answer pushed its own question out of view. Copy stays; the rest are in the ⋯ (a question's
+    //: own row of three is short enough as it is).
+    const narrow = flat.length > 3 && matchMedia("(max-width: 599.98px)").matches;
+    const shown = flat.slice(0, narrow ? 1 : MSG_ACTIONS_VISIBLE);
     for (const action of shown) row.appendChild(make(action));
     const overflow = actions.filter((action) => !shown.includes(action));
     if (overflow.length) {
@@ -678,6 +682,17 @@
     return verb ? [verb, ...rest].join(" ") : null;
   }
 
+  //: A status or musing arrives with a short fade, restarted by script: no class swap plus forced reflow (that read
+  //: layout in the middle of a turn, 40 to 73 ms at 4x CPU, L-chat-534). Nothing runs with motion off.
+  const progressFades = new WeakMap();
+  function progressFadeIn(el, rise) {
+    const root = document.documentElement.dataset;
+    if (typeof el.animate !== "function" || root.motion === "reduced" || root.progressMotion === "still") return;
+    const from = rise ? { opacity: 0, transform: "translateY(2px)" } : { opacity: 0 };
+    progressFades.get(el)?.cancel(); // not `getAnimations()`: that settles style first
+    progressFades.set(el, el.animate([from, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }));
+  }
+
   function progressLine(initial = null, opts = {}) {
     initial = initial || progressPhaseText("reaching", opts.persona);
     const wrap = document.createElement("span");
@@ -734,11 +749,10 @@
       //: restarts a CSS transition on an element that is already on screen;
       //: without the reflow the browser coalesces both writes and nothing
       //: animates at all.
-      musing.classList.remove("is-shown");
-      void musing.offsetWidth;
       musing.textContent = PROGRESS_MUSINGS[at % PROGRESS_MUSINGS.length];
       musing.hidden = false;
       musing.classList.add("is-shown");
+      progressFadeIn(musing, true);
       at += 1;
     };
     //: Both timers stop themselves once the node is gone, the caller removes
@@ -755,10 +769,9 @@
       //: The status changes far more often than the musing does, a tool
       //: finishing, prose starting: so it gets the same treatment for the same
       //: reason, one step quieter.
-      label.classList.remove("is-shown");
-      void label.offsetWidth;
       label.textContent = next;
       label.classList.add("is-shown");
+      progressFadeIn(label, false);
       indicator.setStatus?.(next);
     };
     label.classList.add("is-shown");
@@ -1317,6 +1330,7 @@
     // Stored, not only drawn: deleting the newest turn brings the previous
     // turn's chips back without asking the model again (the owner's report).
     bubble.dataset.followups = JSON.stringify(picks);
+    bubble.querySelector(".chat-followups")?.remove(); // a later, fuller list redraws the strip
     refreshFollowupVisibility();
   }
 
@@ -1361,9 +1375,38 @@
   }
 
   function buildFollowupStrip(bubble, picks) {
-    const strip = followupStrip(picks, (pick) => sendChatMessage(pick, { followupOf: followupParent(bubble) }));
+    const send = (pick) => sendChatMessage(pick, { followupOf: followupParent(bubble) });
+    const strip = followupStrip(picks, send);
     bubble.appendChild(strip);
+    for (const body of bubble.querySelectorAll(".bubble-answer")) askableQuotes(body, picks, send);
     chatScrollToEnd();
+  }
+
+  //: **A question an answer quotes is a button that asks it** (the owner, 2026-12-13: "doesnt ... provide a button to
+  //: ask the suggested question"). `Try "what have I saved about uni?"` in the text: the quoted words become a
+  //: `button.linklike.answer-ask` (DESIGN.md, plain tier) when they are one of the turn's Next chips, which the server
+  //: lifted from the same words (`ai/ask_chips.py`); a quote that is not a chip stays text. Chat and Ask, one helper.
+  const askKey = (text) => String(text || "").toLowerCase().replace(/[?.!\s]+$/, "").replace(/\s+/g, " ").trim();
+  function askableQuotes(answerEl, picks, send) {
+    const keyed = new Map((picks || []).map((pick) => [askKey(pick), pick]));
+    if (!answerEl || !keyed.size) return;
+    const walker = document.createTreeWalker(answerEl, NodeFilter.SHOW_TEXT);
+    const found = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.parentElement?.closest("button, a, code, .answer-ask")) found.push(node);
+    }
+    for (const node of found) {
+      const parts = node.textContent.split(/(["“][^"“”\n]{3,120}["”])/);
+      if (!parts.some((part, i) => i % 2 && keyed.has(askKey(part.slice(1, -1))))) continue;
+      node.replaceWith(...parts.map((part, i) => {
+        const pick = i % 2 ? keyed.get(askKey(part.slice(1, -1))) : null;
+        if (!pick) return document.createTextNode(part);
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "linklike answer-ask", textContent: part });
+        button.title = `Ask ${pick}`;
+        button.addEventListener("click", () => send(pick));
+        return button;
+      }));
+    }
   }
 
   // --- where a next question came from (INBOX 490: "hyperlinked bread crumbs") ----
@@ -1577,6 +1620,6 @@
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
-  Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
+  Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });
 })();

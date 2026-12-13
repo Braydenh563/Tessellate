@@ -20,19 +20,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity
+from tessellate.ai.toolwords import asks
 
-#: The question asks about edits, not about what a thing says.
-_ASKED = re.compile(
-    r"\b(?:how many times|how often|edit history|version history|history of|"
-    r"(?:last|first) (?:edit|chang|modif|updat|touch)\w*|"
-    r"what(?:'s| has| have)? (?:i )?changed? in|what did i change in|"
-    r"when (?:did|was|were|have|has)\b.*\b(?:edit|chang|modif|updat|touch)\w*|"
-    r"(?:every|each|all the|which|what) (?:dates?|days?|times?) (?:(?:did|have) )?i (?:edit|chang|modif|updat|touch)\w*)",
-    re.I,
-)
 #: "... and what did I add": the sentences its edits brought in and took out, said after the count.
 _WHAT_CHANGED = re.compile(r"\bwhat (?:did|have) i (?:add|remov|delet|chang|writ|wrote)\w*|\bwhat (?:was|were|got|has been) (?:added|removed|changed)", re.I)
-_EDIT = re.compile(r"\b(?:edit|chang|modif|updat|touch|histor|version)\w*", re.I)
 _KIND_HINT = (
     ("note", re.compile(r"\bnotes?\b", re.I)),
     ("board", re.compile(r"\b(?:white)?boards?\b", re.I)),
@@ -194,7 +185,7 @@ def _gained_lost(found: list) -> list[str]:
 
 def _asked_thing(session: Session, text: str, today: date) -> tuple[dict, tuple | None] | None:
     """(the thing named, the time window or None) of an edit-history question, or None when it is not one."""
-    if len(text) > 160 or not _ASKED.search(text) or not _EDIT.search(text):
+    if not asks(text):
         return None
     window = activity._window(text, today)
     thing = named(session, text.replace(window[0], " ") if window else text)

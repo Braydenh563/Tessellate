@@ -383,7 +383,7 @@
       //: (`backgroundWriteFailed`), and the answer above it stands alone.
     }).catch(backgroundWriteFailed);
     if (!isCurrent()) return;
-    drawAskChart(host, answer && answer.chart);
+    drawAskChart(host, answer?.chart && { ...answer.chart, statsDoor: true });
   }
 
   //: The drawing alone, from a chart object: the Ask box's fetched one above,
@@ -416,7 +416,11 @@
       askChartPng(host.querySelector(".ask-chart-svg"), chart.title).catch((error) => toast(error.message, true))
     );
     save.classList.add("quiet");
-    head.append(title, total, ...(svg ? [save] : []));
+    //: A chart of the notebook's own counts opens the page that holds them all (the owner, 2026-12-13:
+    //: "can I see more statistics? can there be a button for it?"); never on Statistics itself.
+    const door = chart.statsDoor ? [smallButton("ph:chart-bar Statistics", "Open Statistics: every count of your notebook", () => openStatistics())] : [];
+    door.forEach((button) => button.classList.add("quiet", "ask-chart-stats"));
+    head.append(title, total, ...door, ...(svg ? [save] : []));
     host.replaceChildren(head, ...(svg ? [svg] : []), ...(chart.interactive && chart.onPick ? [askChartChips(chart)] : []), askChartTable(chart));
     host.classList.remove("hidden");
     if (!svg) return;
@@ -498,24 +502,32 @@
   function askChartFollow(host, chart, onRedraw = () => {}) {
     host._chartObserver?.disconnect();
     let drawn = ASK_CHART_W;
-    const observer = new ResizeObserver(() => {
-      //: Fires once while the host is still detached (it is built before it is
-      //: placed): not a reason to stop watching.
-      if (!host.isConnected) return;
-      const old = host.querySelector(".ask-chart-svg");
-      const measured = old ? old.getBoundingClientRect().width : 0;
-      if (!measured) return;
-      const width = askChartWidth(measured);
-      if (Math.abs(width - drawn) < 8) return;
-      drawn = width;
-      const keep = old.contains(document.activeElement) ? document.activeElement.dataset.i : null;
-      const next = askChartSvg(chart, width, measured);
-      old.replaceWith(next);
-      onRedraw();
-      if (keep != null) next.querySelector(`.ask-chart-pt[data-i="${keep}"]`)?.focus();
-    });
-    host._chartObserver = observer;
-    observer.observe(host);
+    //: A job on the shared observer (`observeSize`, prefs.js): the svg's width is read with every other job's reads, before
+    //: any of them writes (the owner's log: `ask-chart.js ResizeObserverCallback 20ms` twice a frame, the read behind a write).
+    const job = {
+      read: () => {
+        //: Fires once while the host is still detached (it is built before it is
+        //: placed): not a reason to stop watching.
+        if (!host.isConnected) return null;
+        const old = host.querySelector(".ask-chart-svg");
+        const measured = old ? old.getBoundingClientRect().width : 0;
+        if (!measured) return null;
+        const width = askChartWidth(measured);
+        return Math.abs(width - drawn) < 8 ? null : { old, measured, width };
+      },
+      write: (seen) => {
+        if (!seen || !seen.old.isConnected) return;
+        const { old, measured, width } = seen;
+        drawn = width;
+        const keep = old.contains(document.activeElement) ? document.activeElement.dataset.i : null;
+        const next = askChartSvg(chart, width, measured);
+        old.replaceWith(next);
+        onRedraw();
+        if (keep != null) next.querySelector(`.ask-chart-pt[data-i="${keep}"]`)?.focus();
+      },
+    };
+    host._chartObserver = { disconnect: () => observeSize.stop(host, job) };
+    observeSize(host, job);
   }
 
   //: **The chart maker** (L171, L254): paste values (CSV or two columns), get a bar
@@ -653,7 +665,7 @@ drawAskChart.inChat = (holder, chart) => {
   const host = document.createElement("div");
   host.className = "ask-chart";
   holder.appendChild(host);
-  drawAskChart(host, chart);
+  drawAskChart(host, { ...chart, statsDoor: true });
 };
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

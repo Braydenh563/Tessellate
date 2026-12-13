@@ -11,7 +11,7 @@ import re
 from collections.abc import Iterator
 
 
-from tessellate.ai import composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
+from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_dialogue, composer_study, composer_talk
 from tessellate.ai import (
     acts,
@@ -273,9 +273,9 @@ _BULK_DELETE = re.compile(
 
 
 def _last_frame(req: _StreamRequest) -> dict:
-    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}."""
-    frame = ((req.history or [{}])[-1] or {}).get("frame")
-    return frame if isinstance(frame, dict) else {}
+    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}. A
+    reply with no frame between ("are you sure") keeps the one before it (L-chat-479)."""
+    return next((t["frame"] for t in reversed((req.history or [])[-3:]) if isinstance((t or {}).get("frame"), dict)), {})
 
 
 def _last_frame_lead(req: _StreamRequest) -> list[int]:
@@ -307,8 +307,11 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
     found = chat_extra.events(
         req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
         seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
-        follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
-        voice=_cs()._chat_voice(req),
+        follow_kind=follow.kind if follow else "", said=follow.said if follow else "",
+        #: The answer to "which note?" was turned into its act (`chat_extra.slot_reply`); the typed words ("like the
+        #: bean note") would be read again as a "like" filter here, so that turn reads the act, not the typing.
+        asked="" if composer_suggest.pending_kind(req.history or []) else req.body.question, ask=bool(req.body.notes_only),
+        voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""),
     )
     #: A quiz or deck made this turn is kept in the Library (L-chat-285).
     return study_sets.keep(req.session, found) if found else found
@@ -364,6 +367,29 @@ def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict
     return found if found is not None and (not ollama_running or _quiz_said(found)) else None
 
 
+def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
+    """The app's answer when a model runs: an open act, a records question, a kind listed or found."""
+    #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
+    #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
+    now = user_now(deps.get_config()).replace(tzinfo=None)
+    if req.body.note_ids:
+        return None
+    if req.skill:  # "list my diagrams" picks the diagram skill, yet asks for the list (lane P)
+        return chat_extra.kinds_events(req.session, question, now, finds=False)
+    #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
+    #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
+    return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
+            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
+
+
+def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """A quiz, or the graph's topics: exact data, said the same with a model or none (lane Q, decision 75)."""
+    quiz = _quiz_events(req, follow, ollama_running)
+    if quiz is not None or req.skill:
+        return quiz
+    return chat_extra.topic_events(req.session, req.question or "")
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -371,12 +397,10 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw:
         return None
     question = req.question or ""
-    if (quiz := _quiz_events(req, follow, ollama_running)) is not None:
-        return quiz
+    if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
+        return exact
     if not _app_answers(req, ollama_running):
-        #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
-        #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
-        return None if req.skill or req.body.note_ids else chat_extra.open_events(req.session, question)
+        return _model_on_events(req, question)
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:
@@ -481,6 +505,19 @@ def _note_tool_read(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
             #: Not composed from them either: the Ask box's "Composed from
             #: your notes" label is for a quoted answer (INBOX 801).
             prepared["notes"] = []
+
+
+def _own_window(req: _StreamRequest) -> bool:
+    """"What did I do today" is its own question: not a follow-on to the answer before, and not that answer's note
+    attached, which listed the note instead of the day's recap (L-chat-653)."""
+    return activity.read(req.question or "", user_now(deps.get_config()).date()) is not None
+
+
+def _charted(req: _StreamRequest):  # noqa: ANN202
+    """The chart a question asks for, when the turn has no skill, picture or attached note to answer first."""
+    if req.skill or req.images_raw or req.body.note_ids or req.body.document_ids:
+        return None
+    return composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
 
 
 def _follow_up(req: _StreamRequest):

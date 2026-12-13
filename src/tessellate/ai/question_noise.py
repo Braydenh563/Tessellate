@@ -663,6 +663,8 @@ _ITS_NOUNS = frozenset(
 
 
 _AUX_BEFORE_KNOW = frozenset({"do", "did", "does", "can", "could", "would", "should", "to"})
+#: Chat spellings that are real words, read as the verb only straight after a subject (L-chat-497).
+_CHAT_VERBS = {"rite": "write", "rote": "wrote", "red": "read", "herd": "heard", "sed": "said", "sez": "says"}
 
 
 def _context_slip(out: list[str], i: int, fixed: list | None, report: list | None, words) -> None:  # noqa: ANN001
@@ -691,22 +693,30 @@ def _real_word_slips(tokens: list[str], fixed: list | None, report: list | None 
     for i in range(len(out)):
         _context_slip(out, i, fixed, report, words)
     for i in range(1, len(out)):
-        prev = out[i - 1].lower().rstrip("?!.,:;")
-        word = out[i].rstrip("?!.,:;")
-        tail = out[i][len(word):]
-        low = word.lower()
-        if prev in _INTENSIFIERS and low in _AFTER_INTENSIFIER and _AFTER_INTENSIFIER[low] != low:
-            out[i] = _AFTER_INTENSIFIER[low] + tail
-        elif low in _ITS_NOUNS and prev in ("it's", "it’s") and out[i - 1].rstrip("?!.,:;") == out[i - 1]:
-            out[i - 1] = "its"
-        elif low == "no" and prev in ("i", "we", "you") and i >= 2 and out[i - 2].lower() in _AUX_BEFORE_KNOW and i + 1 < len(out):
-            #: "what do i no about hanna": "no" after "do I" is "know" (R9-14).
-            out[i] = "know" + tail
-        else:
-            continue
-        if fixed is not None:
+        if _pair_slip(out, i) and fixed is not None:
             fixed.append((f"{tokens[i - 1]} {tokens[i]}", f"{out[i - 1]} {out[i]}"))
     return out
+
+
+def _pair_slip(out: list[str], i: int) -> bool:
+    """Puts right a real word that its neighbour shows is the wrong one; True when it did."""
+    prev = out[i - 1].lower().rstrip("?!.,:;")
+    word = out[i].rstrip("?!.,:;")
+    tail = out[i][len(word):]
+    low = word.lower()
+    if prev in _INTENSIFIERS and low in _AFTER_INTENSIFIER and _AFTER_INTENSIFIER[low] != low:
+        out[i] = _AFTER_INTENSIFIER[low] + tail
+    elif low in _ITS_NOUNS and prev in ("it's", "it’s") and out[i - 1].rstrip("?!.,:;") == out[i - 1]:
+        out[i - 1] = "its"
+    elif low == "no" and prev in ("i", "we", "you") and i >= 2 and out[i - 2].lower() in _AUX_BEFORE_KNOW and i + 1 < len(out):
+        #: "what do i no about hanna": "no" after "do I" is "know" (R9-14).
+        out[i] = "know" + tail
+    elif low in _CHAT_VERBS and prev in ("i", "we", "you") and i + 1 < len(out):
+        #: Chat spellings of a verb after its subject: "wot did i rite yesterday" (L-chat-497).
+        out[i] = _CHAT_VERBS[low] + tail
+    else:
+        return False
+    return True
 
 
 def _join_asking(low: str, nxt: str, out: list[str]) -> bool:
@@ -852,10 +862,17 @@ def _speller_reading(word: str, after: str, out: list[str], known, text: str) ->
     #: "Kristopher called" (Brief 90's list, O3).
     if read and word[:1].isupper() and read[0] not in spelling._common():
         read = None
-    if read and read[1] and typo_context.speaks_for(read):
-        #: Two readings near the word: the sentence, the notebook and the last turn choose (INBOX 1745).
-        read = typo_context.lean(low, [read[0], read[1]], out[-1] if out else "", after, text.split(), False)
-    return read
+    return _between(read, low, (out[-1] if out else "", after, text), known) if read and read[1] else read
+
+
+def _between(read: tuple, low: str, around: tuple, known) -> tuple:  # noqa: ANN001
+    """Of two readings: the notebook's own word wins over the dictionary's ("clowd" is "cloud" in a notebook
+    tagged cloud, L-chat-497); else the sentence, the notebook and the last turn choose (INBOX 1745)."""
+    own = [w for w in read[:2] if w in known]
+    if len(own) == 1:
+        return own[0], read[0] if own[0] == read[1] else read[1]
+    before, after, text = around
+    return typo_context.lean(low, [read[0], read[1]], before, after, text.split(), False) if typo_context.speaks_for(read) else read
 
 
 def _repair_by_speller(word: str, tail: str, after: str, out: list[str], report, known, fixed, text: str = "") -> bool:  # noqa: ANN001

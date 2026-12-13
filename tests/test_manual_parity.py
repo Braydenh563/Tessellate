@@ -60,13 +60,13 @@ MANUAL = {
     "create_document": ("documents.js", 'apiJson("/documents", {', "Library, Documents, New"),
     "edit_document": ("documents.js", 'return apiJson(`/documents/${id}`, { method: "PUT", body: JSON.stringify(fields) });', "open the document and type"),
     "delete_document": ("documents.js", 'apiJson(`/documents/${doc.id}`, { method: "DELETE" });', "a document's menu, Delete"),
-    "add_whiteboard_card": ("whiteboard.js", 'apiJson("/whiteboard/nodes", { method: "POST"', "a board, drag a note in from the sidebar's Notes tab"),
-    "add_whiteboard_link": ("whiteboard.js", 'apiJson("/whiteboard/objects", { method: "POST"', "a board, draw a link between cards"),
+    "add_whiteboard_card": ("whiteboard.js", 'wbInstances.outbox.create("node", nodeData)', "a board, drag a note in from the sidebar's Notes tab"),
+    "add_whiteboard_link": ("whiteboard.js", 'wbInstances.outbox.create("object", body)', "a board, draw a link between cards"),
     "generate_diagram": ("whiteboard.js", 'apiJson("/whiteboard/boards/generate", {', "Library, Boards & maps, Map from notes"),
     "create_mindmap": ("whiteboard.js", 'const board = await apiJson("/whiteboard/boards", {', "Library, Boards & maps, New, Mind map"),
     "map_from_note": ("entry-menu.js", "apiJson(`/whiteboard/maps/from-note/${entry.id}`", "a note's ⋮ menu, Make a mind map"),
     "add_map_node": ("whiteboard-map.js", "const created = await apiJson(`/whiteboard/boards/${boardId}/nodes`, {", "a mind map, Add child"),
-    "link_map_nodes": ("whiteboard.js", 'apiJson("/whiteboard/objects", { method: "POST"', "a mind map, draw a cross-link"),
+    "link_map_nodes": ("whiteboard.js", 'wbInstances.outbox.create("object", body)', "a mind map, draw a cross-link"),
     "move_board_item": ("whiteboard-format.js", "async function wbFmtGeometry(axis, value)", "a board, drag an item, or the Format panel's X and Y"),
     "edit_board_item": ("whiteboard-format.js", 'on("wb-fmt-stroke", "change"', "a board, the context bar or the Format panel"),
     "delete_board_item": ("whiteboard.js", "function deleteWbSelection()", "a board, select an item, Delete"),
@@ -984,15 +984,32 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
 
 
 def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
-    """L-ui-modernisation-414 (order 13): Cards became a gallery, so the toggle's title and the Guide's notes-list
-    topic for the toggle (`card-content`, help_targets.py) say so: columns as fit, newest at the top left, a thread
-    kept in its column."""
+    """L-ui-modernisation-414 (order 13), then the owner 2026-12-13 ("I wanted it as an additional view"): the
+    gallery is a third view beside Rows and Cards, so its switcher button's title and the Guide's notes-list topic
+    for the toggle (`card-content`, help_targets.py) say so: three views, Cards the default, the gallery's columns,
+    newest at the top left, a thread kept in its column."""
     from tessellate.ai import help_chat
 
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "card-content")
-    for words in ("Cards is a gallery", "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
+    for words in ("three views", "Cards (one column of whole notes, the default)", "Gallery: as many columns",
+                  "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
         assert words in topic["body"], words
-    assert {"notes as cards", "notes gallery", "masonry"} <= set(topic["keywords"])
+    assert {"notes as cards", "notes gallery", "masonry", "gallery view"} <= set(topic["keywords"])
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    button = html[html.index('id="notes-view-cards"') :][:300]
-    assert 'title="Cards: a gallery of whole notes, in columns on a wide window"' in button
+    cards = html[html.index('id="notes-view-cards"') :][:300]
+    assert 'title="Cards, a full preview of each note"' in cards
+    gallery = html[html.index('id="notes-view-gallery"') :][:300]
+    assert 'title="Gallery: whole notes in columns on a wide window"' in gallery
+    assert 'aria-label="Show notes as a gallery"' in gallery
+    # The owner 2026-12-13: the corner buttons pushed titles aside; they take the time's place now.
+    assert "take its time's place on the last line" in topic["body"]
+
+
+def test_answer_layouts_are_in_the_guide() -> None:
+    """Standing order 13 for L-chat-633: the cards and the table an answer draws are named in the Guide, with
+    the questions that draw them."""
+    from tessellate.ai import help_chat
+
+    text = next(t for t in help_chat.HELP_TOPICS if t["id"] == "answer-layouts")["body"]
+    assert "Show me the last 12 notes I wrote draws them as cards" in text
+    assert "each card opens its note" in text and "with Copy and CSV in the table's bar" in text

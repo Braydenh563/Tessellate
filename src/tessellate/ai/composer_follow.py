@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from tessellate.ai import realise, recognise_questions
+from tessellate.ai import composer_frame, realise, recognise_questions
 from tessellate.ai.composer_study import Ctx, Reply, pick
 
 _ITEM = re.compile(r"^- (?P<text>.+?)(?: \(\[(?P<title>[^\]]+)\]\(#/notes/(?P<id>\d+)\)\)| \(reminder(?:, (?P<rest>[^)]*))?\))$")
@@ -26,7 +26,7 @@ _NTH = re.compile(
     r"(?:the |number |no\.? |#)?(?P<n>first|second|third|fourth|fifth|sixth|seventh|last|1st|2nd|3rd|4th|5th|6th|7th|[1-7])"
     r"(?: one| item| thing| line| point| reminder| note| deadline)?\s*(?:please|then)?\W*$", re.I)
 _WHY = re.compile(
-    r"^(?:(?:and|but|so|ok(?:ay)?)[, ]+)*(?:why|how come|why (?:those|these|them)|why (?:is|are) (?:that|it|this|those|these)(?: (?:on there|on the list|listed|there|due|in there|coming up|here))?|"
+    r"^(?:(?:and|but|so|ok(?:ay)?)[, ]+)*(?:why|how come|why (?:those|these|them)|why (?:that|this) one|why (?:is|are) (?:that|it|this|those|these)(?: (?:on there|on the list|listed|there|due|in there|coming up|here))?|"
     r"why (?:did you|have you) (?:pick|choose|list|include|say|show) (?:those|these|that|them|it)|where (?:is|does|did) (?:that|it|this|each) (?:come|coming) from|where did (?:that|those|these|you get that) come from)\W*$", re.I)
 
 PHRASES = {
@@ -158,6 +158,27 @@ def _why_until(ctx: Ctx) -> Reply | None:
     return Reply(pick(ctx.seed, "fl-whyone", PHRASES["why_one"]).format(title=m.group("title"), id=m.group("id"), text=m.group("text")))
 
 
+_REASON = re.compile(r"[^.!?\n]*\b(?:because|so that|so I can|in order to)\b[^.!?\n]*", re.I)
+
+
+def _why_framed(ctx: Ctx) -> Reply | None:
+    """"Why" after a list the last turn framed ("what are my goals"): why each note was listed, and its
+    own reason when it gives one, never the list again (L-chat-637)."""
+    frame = (ctx.history[-1].get("frame") if ctx.history else None) or {}
+    by_id = {n.get("id"): n for n in ctx.notes or []}
+    subject = str(frame.get("subject") or "").strip()
+    framed = [by_id[i] for i in frame.get("note_ids") or [] if i in by_id][:3] if frame.get("items") and subject else []
+    return Reply("\n\n".join(_why_line(note, subject) for note in framed)) if framed else None
+
+
+def _why_line(note: dict, subject: str) -> str:
+    tags = {str(t).lower() for t in note.get("tags") or []}
+    how = "tagged" if {subject.lower(), subject.lower().rstrip("s")} & tags else "on"
+    given = _REASON.search(str(note.get("content") or ""))
+    tail = f"It says why: “{given.group(0).strip()}”." if given else "The note itself does not say why."
+    return f"I listed [{composer_frame.note_title(note) or 'Untitled'}](#/notes/{note['id']}) because it is your note {how} {subject}. {tail}"
+
+
 def why(ctx: Ctx) -> Reply | None:
     """"Why" after a deadlines, plan or countdown answer: where the lines
     came from, with a note's own sentence for each of up to three."""
@@ -165,7 +186,7 @@ def why(ctx: Ctx) -> Reply | None:
         return None
     listed = items(ctx.last_answer)
     if not listed:
-        return _why_until(ctx)
+        return _why_until(ctx) or _why_framed(ctx)
     from_notes = [i for i in listed if not i.reminder]
     reminders = len(listed) - len(from_notes)
     head = pick(ctx.seed, "fl-whyhead", PHRASES["why_head"])

@@ -180,6 +180,15 @@ only the password or the recovery key opens them. The reset also turns off
 "Allow other devices on this network". More in
 [PRIVACY.md](PRIVACY.md#if-you-forget-the-password).
 
+## Windows: the window will not snap to half the screen
+
+Open **Settings, Logs**, type `app window` in the filter, then snap the window
+again. The first line gives the smallest size the window allows; half of your
+screen has to be wider and taller than that. A line that ends "a snap Windows
+undid" means Windows put the window back with no call from the app, and "window
+thread did not answer" means the window was too busy to take the new size.
+Copy those lines into a report.
+
 ## Something looks wrong and I want to see what happened
 
 **Settings, Logs** is a live view of what the app is doing, with no terminal to

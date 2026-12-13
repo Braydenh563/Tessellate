@@ -14,6 +14,13 @@ _META_TYPES = {"raw_results": list, "picture_alts": dict, "picture_sizes": dict,
                "match_info": dict, "when_phrase": str, "as_of_revisions": dict, "ollama_running": bool, "composed": bool}
 
 
+def lean_row(row: dict) -> dict:
+    """A note row without its empty fields (L-general-513). `raw_results` rows are `EntryOut` dumps whose
+    null, false, "" and {} fields (about 40 of 55) were 62 KB on a long answer; every frontend reader tests
+    them for truthiness, so a missing key reads the same. Lists and numbers stay: readers take `.length`."""
+    return {k: v for k, v in row.items() if v is not None and v is not False and v != "" and v != {}}
+
+
 def check_meta(meta: dict) -> dict:
     """`meta` unchanged, or ValueError naming each field of the wrong type."""
     wrong = sorted(k for k, kind in _META_TYPES.items() if k in meta and not isinstance(meta[k], kind))

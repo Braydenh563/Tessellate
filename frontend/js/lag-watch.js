@@ -46,8 +46,12 @@
   const LAG_RECENT_MS = 5 * 60 * 1000;
   //: A frame callback this slow is kept (owner, start, ms) so a long-frame row can name it (`LAG_RAF.at`).
   const LAG_RAF = { on: true, slowMs: 4, slow: [], fns: new WeakMap(), src: new Map(), srcN: 0, bucket: new Map(), hot: new Map(), owners: new Map(), second: 0 };
+  //: The reporter's floors are the lag budget's (scratchpad/ui-sweeps/lagbudget.js: a press answers in
+  //: 100 ms, no frame blocks over 50 ms), so a budget miss is a log row, not silence (L-general-517;
+  //: they were 300 and a 200 ms frame, `tests/test_lag_thresholds_517.py` pins the pair).
   const LAG_FRAME_MS = 200;
-  const LAG_INPUT_MS = 300;
+  const LAG_BLOCK_MS = 50;
+  const LAG_INPUT_MS = 100;
   const LAG_REQUEST_MS = 3000;
 
   function lagView() {
@@ -118,10 +122,18 @@
   //: 1667): a frame whose function ends in apiJson is skipped, whatever its prefix.
   lagApi.skip = /lag-watch\.js|at (?:async )?(?:[\w$]+\.)*apiJson /;
 
+  //: One stack per path, then one call in 16 (L-general-517: a stack a request is 14 us at 1x on the
+  //: boot's 40 reads); the owner of a path is stable, a stale one is a label, not a cost.
+  const LAG_API_WHO = new Map();
   function lagApi(path) {
-    Error.stackTraceLimit = 8;
-    const who = lagStackOwner(new Error().stack, lagApi.skip);
-    Error.stackTraceLimit = 10;
+    const key = String(path).split("?")[0];
+    let who = LAG_API_WHO.get(key);
+    if (who === undefined || LAG_API.length % 16 === 15) {
+      Error.stackTraceLimit = 8;
+      who = lagStackOwner(new Error().stack, lagApi.skip);
+      Error.stackTraceLimit = 10;
+      if (LAG_API_WHO.size < 200) LAG_API_WHO.set(key, who);
+    }
     return (data) => {
       LAG_API.push({ t: performance.now(), label: `${String(path).split("?")[0]} from ${who}` });
       if (LAG_API.length > 24) LAG_API.shift();
@@ -183,7 +195,7 @@
     event.t = now;
     if (cause) {
       //: An input's split (L264).
-      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/after the handlers ${event.wait_ms}/${event.run_ms}/${event.after_ms}ms)` : ""}`]);
+      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/after the handlers ${event.wait_ms}/${event.run_ms}/${event.after_ms}ms)` : ""}${event.server_ms >= 0 ? ` (queued/server/read ${event.queued_ms}/${event.server_ms}/${event.read_ms}ms)` : ""}`]);
       LAG.byCause.set(`${kind}|${cause}`, event);
       if (LAG.byCause.size > 40) LAG.byCause.delete(LAG.byCause.keys().next().value);
     } else {
@@ -204,7 +216,7 @@
   }
 
   function lagFrame(e) {
-    if (e.duration < LAG_FRAME_MS) return;
+    if (e.duration < LAG_FRAME_MS && !(e.blockingDuration >= LAG_BLOCK_MS)) return;
     const layout = e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0;
     const cause = lagScriptCause(e.scripts, e) || (layout >= 50 ? "style and layout" : "") || lagFrameWhy(e);
     lagNote("frame", e.duration, cause && cause + lagBuddy(), { blocking_ms: Math.round(e.blockingDuration || 0), layout_ms: Math.round(layout) });
@@ -277,7 +289,20 @@
     //: painted the plain `/insights/day` (INBOX 1848 c read one as the other).
     const url = new URL(e.name, location.href);
     const names = [...new Set(url.searchParams.keys())].join("&");
-    lagNote("request", e.duration, names ? `${url.pathname}?${names}` : url.pathname);
+    lagNote("request", e.duration, names ? `${url.pathname}?${names}` : url.pathname, lagRequestSplit(e));
+  }
+
+  //: **Where a slow request's time went** (lane LG, the owner's Windows log: `request 3115ms
+  //: /utilities/units`, a handler that answers in milliseconds here). `queued` is the browser's
+  //: own wait for a connection (six to a host), `server` the wait for the first byte, `read` the
+  //: body; a request with no timing detail says nothing rather than zeros.
+  function lagRequestSplit(e) {
+    if (!(e.requestStart > 0) || !(e.responseStart > 0)) return {};
+    return {
+      queued_ms: Math.round(e.requestStart - e.startTime),
+      server_ms: Math.round(e.responseStart - e.requestStart),
+      read_ms: Math.round(Math.max(0, e.responseEnd - e.responseStart)),
+    };
   }
 
   function lagObserve(type, handle, options = {}) {
@@ -419,7 +444,7 @@
     LAG_IDLE.armed = false;
     if (!LAG_IDLE.on) return;
     const now = performance.now();
-    const gap = LAG_IDLE.last !== null ? Math.min(now - LAG_IDLE.last, 200) : 0;
+    const gap = LAG_IDLE.last !== null ? Math.min(now - LAG_IDLE.last, 2 * LAG_IDLE.beatMs) : 0;
     LAG_IDLE.last = now;
     LAG_IDLE.free += (Math.min(50, deadline.timeRemaining()) / 50) * gap;
   };
@@ -428,8 +453,8 @@
   //: renderer) read as a saturated main thread. A 50 ms timer chain tells the two apart, because a thread that is really
   //: busy runs it late: its summed lateness is the blocked time it could see. A second counts as busy only when both agree.
   LAG_IDLE.late = 0;
-  //: Hidden pages stop the chain (the next second restarts it); a visible idle page beats every 100 ms, not 50.
-  LAG_IDLE.beatMs = 100;
+  //: Hidden pages stop the chain (the next second restarts it); a visible idle page beats every 250 ms (100 before L-general-517: ten timer tasks a second on a page doing nothing), not 50.
+  LAG_IDLE.beatMs = 250;
   LAG_IDLE.beat = (due) => {
     const I = LAG_IDLE;
     if (!I.on || document.hidden) return;

@@ -101,7 +101,8 @@ def test_413_the_empty_chat_fit_cannot_chase_its_own_resize_observer():
     fit = panes[panes.index("function fitChatEmpty()") :]
     fit = fit[: fit.index("\n}\n")]
     assert "performance.now() - (fitChatEmpty.lastFlip" not in fit  # read once into a local, below
-    assert "now2 - (fitChatEmpty.lastFlip || 0) < 500" in fit and "room + 4 < full" in fit and "room >= full + 4" in fit
+    #: ac54d9a68 renamed the local `now2` to `flipped` (`now` is the welcome's height) and tests the allowed side.
+    assert "flipped - (fitChatEmpty.lastFlip || 0) >= 500" in fit and "room + 4 < full" in fit and "room >= full + 4" in fit
     #: The benign browser notice is swallowed, never counted as a fault.
     assert "ResizeObserver loop " in (ROOT / "frontend" / "js" / "boot-guard.js").read_text(encoding="utf-8")
 
@@ -149,3 +150,18 @@ def test_b24_the_palette_asks_for_three_words_and_sends_the_sentence_to_chat():
     body = palette[palette.index("function paletteTypedActRows") : palette.index("async function paletteStartAct")]
     assert "/read/act?q=" in body and "split(/\\s+/).length < 3" in body and "}, 250)" in body
     assert "sendChatMessage(text)" in body and "...paletteTypedActRows(lowered)" in palette
+
+
+def test_the_welcome_is_fitted_where_the_layout_is_clean() -> None:
+    """L-general-540: `renderChatEmptyState` read the pane's height right after drawing the
+    welcome, which forced the Chat page's layout inside the arrival (26ms on a first visit at
+    4x). The welcome is fitted in the shared observer's first report on it (prefs.js
+    `observeSize`), once: the job lets the box go as it runs."""
+    chat = frontend_text("chat.js")
+    render = chat[chat.index("function renderChatEmptyState(") :]
+    render = render[: render.index("\n}\n")]
+    drawn = render[render.index("renderEmblem(emblem, 52") :]
+    assert "observeSize(empty, fitted)" in drawn
+    assert "observeSize.stop(empty, fitted)" in drawn
+    assert drawn.index("observeSize(empty, fitted)") < drawn.index("new ResizeObserver(")
+    assert "\n  fitChatEmpty();" not in drawn

@@ -137,6 +137,8 @@ def test_the_bridge_page_is_served_and_not_part_of_the_boot_page(client):
 def _loopback(monkeypatch, addrs, probe_ok=True):
     import socket
 
+    probed: list = []
+
     launcher._LOCALHOST_VERDICT.clear()
     monkeypatch.delenv("TESSELLATE_LOCAL_NAME", raising=False)
     monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", (a_, 0)) for a_ in addrs])
@@ -144,10 +146,11 @@ def _loopback(monkeypatch, addrs, probe_ok=True):
     import http.client
 
     class _Conn:
-        def __init__(self, *a, **k):
-            pass
+        def __init__(self, host, *a, **k):
+            probed.append(host)
 
         def request(self, *a, **k):
+            probed.append(k.get("headers", {}).get("Host"))
             if not probe_ok:
                 raise OSError("refused")
 
@@ -158,11 +161,29 @@ def _loopback(monkeypatch, addrs, probe_ok=True):
             pass
 
     monkeypatch.setattr(http.client, "HTTPConnection", _Conn)
+    return probed
 
 
 def test_window_host_is_localhost_when_it_is_loopback_and_answers(monkeypatch):
     _loopback(monkeypatch, ["127.0.0.1", "::1"])
     assert launcher.window_host(8796) == "localhost"
+
+
+def test_the_probe_dials_the_ipv4_loopback_not_the_name(monkeypatch):
+    """Windows resolves `localhost` to ::1 first, and the server binds 127.0.0.1
+    only: a refused ::1 connect takes about 2 s there, so dialling the name
+    timed out and the window fell back to 127.0.0.1 (owner log, v0.8.0). The
+    probe dials the IPv4 loopback address the name resolves to, as the
+    browser's own fallback does, and still asks for `localhost`."""
+    probed = _loopback(monkeypatch, ["::1", "127.0.0.1"])
+    assert launcher.window_host(8794) == "localhost"
+    assert probed == ["127.0.0.1", "localhost:8794"]
+
+
+def test_fallback_without_probing_when_localhost_has_no_ipv4_loopback(monkeypatch):
+    probed = _loopback(monkeypatch, ["::1"])
+    assert launcher.window_host(8793) == "127.0.0.1"
+    assert probed == []  # nothing to dial: the server is not on ::1
 
 
 def test_fallback_when_localhost_resolves_off_loopback(monkeypatch):

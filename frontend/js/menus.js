@@ -724,6 +724,35 @@
   //
   // Call once, right after building a `kebabMenu()` wrap, for any menu
   // known to live inside a scrolling ancestor.
+  //: **Inside a dialog, the list goes to the top layer** (INBOX 2026-12-13, the owner: the
+  //: delete-space dropdown "adds scrollbars to the popup then collapses again"). A dialog
+  //: with `backdrop-filter` (glass) or a `translate` (a moved panel) is the containing block
+  //: of a fixed child, so the list was placed from the dialog's corner, grew its scroll box
+  //: (427 over 268px) and the scroll closed it. A manual popover has no such ancestor; the
+  //: dialog closing closes its list. Shown before `place()`, which measures where it is drawn.
+  function escapeMenuInto(menu, target) {
+    target.appendChild(menu);
+    if (target !== document.body) liftMenuToTopLayer(menu, target);
+  }
+
+  function liftMenuToTopLayer(menu, dialog) {
+    if (!menu.showPopover) return;
+    menu.popover = "manual";
+    menu.showPopover();
+    if (!dialog._menusCloseWired) {
+      dialog._menusCloseWired = true;
+      dialog.addEventListener("close", () => closeActionMenus());
+    }
+  }
+
+  function dropMenuFromTopLayer(menu) {
+    if (menu.popover) {
+      if (menu.matches(":popover-open")) menu.hidePopover();
+      menu.removeAttribute("popover");
+    }
+    return menu;
+  }
+
   function wireEscapedActionMenu(wrap) {
     const menu = wrap.querySelector(".action-menu");
     const opener = wrap.querySelector("[aria-haspopup]");
@@ -917,7 +946,7 @@
         //: on `body`, so ArrowDown did nothing and Escape gave the focus to
         //: nobody. Held across the move and handed back.
         const held = menu.contains(document.activeElement) ? document.activeElement : null;
-        target.appendChild(menu);
+        escapeMenuInto(menu, target);
         if (held && held.isConnected) held.focus({ preventScroll: true });
         menu.classList.add("action-menu-escaped");
         // openActionMenu() may have already set `.action-menu-flip` (`bottom:
@@ -949,7 +978,7 @@
         if (held && opener.isConnected) opener.focus({ preventScroll: true });
         afterMenuExit(menu, () => {
           if (!menu.classList.contains("hidden") || menu.parentElement === homeParent || !homeParent) return;
-          homeParent.insertBefore(menu, homeNext);
+          homeParent.insertBefore(dropMenuFromTopLayer(menu), homeNext);
           menu.classList.remove("action-menu-escaped");
           Object.assign(menu.style, { left: "", top: "", visibility: "", maxHeight: "", overflowY: "", zIndex: "" });
         });

@@ -148,7 +148,11 @@ def test_a_day_with_only_a_document_is_the_documents(client, session):
     session.add(Document(title="Quarter plan", content="Goals", created_at=datetime(2026, 11, 3, 8, 0)))
     session.commit()
     said = _ask(client, FIRST, history=[])["text"]
-    assert "Quarter plan" in said and "document" in said and "note" not in said.split("\n")[0], said
+    #: Intent moved (the owner, 2026-12-13, lane ST): the lead may say no notes were written, as long as the
+    #: same line says a document was made and the answer names it ("You wrote no notes on 3 November, but you
+    #: made one document:").
+    lead = said.split("\n")[0]
+    assert "Quarter plan" in said and "made one document" in lead, said
 
 
 def test_a_document_on_another_day_is_not_counted(client, notebook):

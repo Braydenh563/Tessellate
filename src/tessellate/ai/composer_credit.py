@@ -1,6 +1,7 @@
 """Who made a work, said from the notes or said as not written (R9-9, composer audit round 9).
 
-"Who wrote Wolf Hall" is answered by a sentence that names the work and its maker ("by Hilary Mantel"); a note that only
+"Who wrote Wolf Hall" is answered by the maker a sentence names ("Wolf Hall by Hilary Mantel" is "Hilary Mantel wrote Wolf
+Hall.", L-chat-483), else by that whole sentence; a note that only
 mentions the work ("Started Wolf Hall") is not an answer, so the reply says the notes do not say. The question is read
 whitespace-normalised, with literal spaces and bounded lengths, so it stays linear."""
 
@@ -31,7 +32,9 @@ def answer(out, asked: str, views: list) -> bool:  # noqa: ANN001
         return False
     for view, s in naming:
         if _CREDIT.search(s.text):
-            line = f"{s.text.strip().rstrip('.')} ({composer_lists._title(view)})."  # noqa: SLF001
+            #: "Deep Work by Cal Newport: schedule every minute ..." is "Cal Newport wrote Deep Work.", the asked span only (L-chat-483).
+            made = re.search(rf"\b({re.escape(found['what'].strip())}),? by ([A-Z][\w'’.-]+(?: [A-Z][\w'’.-]+){{0,2}})", s.text, re.I)
+            line = f"{made[2]} {found['verb'].lower()} {made[1]}." if made else f"{s.text.strip().rstrip('.')} ({composer_lists._title(view)})."  # noqa: SLF001
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001
             return True

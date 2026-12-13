@@ -233,3 +233,67 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* **On a phone the foot is one line** (L-chat-542): the chips and the stats line wrapped to two rows (77px under a
+   one-line answer at 390). The chips keep their words and shrink to fit; the stats line keeps its time, and the
+   rest of it (mode, clock) is in its title and in the Why trail. */
+@media (max-width: 599.98px) {
+  .answer-foot-bar {
+    flex-wrap: nowrap;
+  }
+  .answer-foot-bar > .answer-foot-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .answer-foot-bar > .answer-foot-chip > .ph-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .answer-foot-bar > .msg-meta > :not(.msg-meta-time) {
+    display: none;
+  }
+}
+/* And its head (the name, who answered, the actions) is one line: the chip gives way, with an ellipsis, and the
+   actions stay whole (a 44px target does not shrink). */
+@media (max-width: 599.98px) {
+  .msg-role:has(> .msg-actions) {
+    flex-wrap: nowrap;
+  }
+  .msg-role:has(> .msg-actions) > .answer-model {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .msg-role > .msg-actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+}
+
+/* **A phone's question and a one-line answer fit the pane** (L-chat-563). At 390x844 with the Next strip they spanned
+   475px against a 381px pane: the strip wrapped to four rows (145px) and the gap between messages (38px) lay on top of
+   the room the question's own action row already keeps (`margin-bottom` in 02-chat-graph.css). The strip is one
+   scroll row (every chip stays, a swipe reaches the rest) and, on a finger, the gap is one group gap; padding holds
+   the focus ring the scroller would clip, given back in the margins. */
+@media (max-width: 599.98px) {
+  .chat-followups {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--space-1);
+    margin: calc(var(--space-2) - var(--space-1)) calc(var(--space-1) * -1) calc(var(--space-1) * -1);
+    max-width: none;
+  }
+  .chat-followups > * {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 599.98px) and (pointer: coarse) {
+  #chat-messages {
+    gap: var(--space-4);
+  }
+}

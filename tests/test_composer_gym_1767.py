@@ -75,7 +75,8 @@ def test_a_now_is_dated(client, notebook):
     assert "you are spending the weekend" not in text
     assert "On 1 November, you" in text
     assert "you were spending the weekend relaxing" in text
-    assert "haven't" in text and "havent" not in text
+    #: The apostrophe is put back; since the owner's 2026-12-13 report the old "haven't" is also said then: "hadn't".
+    assert "hadn't" in text and "havent" not in text and "hadnt" not in text
 
 
 def test_filler_and_dangling_for(client, notebook):
@@ -98,7 +99,8 @@ def test_connected_notes_in_meta(client, notebook):
     body = {"question": "gym notes", "answer_from": "notes", "notes_only": True, "use_tools": False}
     with client.stream("POST", "/chat/stream", json=body) as response:
         metas = [json.loads(line) for line in response.iter_lines() if line.strip() and '"type": "meta"' in line]
-    titles = [r["title"] for r in metas[0]["raw_results"]]
+    #: Meta rows drop empty fields now (L-general-513), so a title-less row has no "title" key.
+    titles = [r.get("title") for r in metas[0]["raw_results"]]
     assert "The Complete Social Skills Guide" not in titles and "Ice Breakers" not in titles, titles
 
 

@@ -826,6 +826,13 @@ document.addEventListener("scroll", (event) => {
   if (event.target instanceof Element && event.target.classList.contains("tab-page")) revealTab.scrolled.add(event.target);
 }, { capture: true, passive: true });
 
+//: A tab's own reads run at its first show (at once when it was shown), after the press (L-general-516); on the function, not in the shared scope.
+revealTab.firsts = new Map();
+revealTab.onFirst = (name, run) => {
+  const owed = revealTab.firsts.get(name);
+  owed === true ? run() : revealTab.firsts.set(name, (owed || []).concat(run));
+};
+
 function revealTab(name) {
   //: **The tab buttons first, before the pages flip** (the lag log: `BUTTON#tab-btn-reminders.onclick`
   //: 95ms, 83 of it forced layout). A button's `tabIndex` write while it holds focus (it was just
@@ -838,24 +845,27 @@ function revealTab(name) {
   // this, switchTab("documents") leaves every tab button deactivated, making
   // it look as though nothing is selected while the Documents page is visible.
   //
-  // This was briefly removed when Documents was promoted to a top-level tab,
-  // and restored when that was reversed, the real fix for "documents feel
-  // inaccessible" was giving them their own section in the Library instead of
-  // leaving them inside a catch-all view called "Documents" that showed
-  // everything. Worth the note so nobody has to re-derive it.
+  // Briefly removed when Documents was promoted to a top-level tab, restored when that was reversed: the
+  // real fix for "documents feel inaccessible" was their own section in the Library, not a catch-all view
+  // called "Documents" that showed everything. Worth the note so nobody has to re-derive it.
   const activeTabName = name === "documents" ? "library" : name;
+  const focused = document.activeElement?.closest?.("#tab-bar button") || null;
   for (const button of document.querySelectorAll("#tab-bar button")) {
     const active = button.dataset.tab === activeTabName;
     button.classList.toggle("active", active);
     // Real tab semantics (Wave L): one tab stop for the whole list
     // (roving tabindex), arrow keys move between tabs.
     button.setAttribute("aria-selected", active);
-    button.tabIndex = active ? 0 : -1;
+    if (button !== focused) button.tabIndex = active ? 0 : -1;
   }
+  if (focused) revealTab.tabStop(focused);
   //: One attribute on body is what the stylesheets key page-level rules on
   //: (toast placement). They used `body:has(#tab-x:not(.hidden))`, which made
   //: the engine re-match that rule against every tab flip (lag-1029.md).
   document.body.dataset.tab = name;
+  const owed = revealTab.firsts.get(name);
+  revealTab.firsts.set(name, true);
+  if (owed !== true && owed) setTimeout(() => owed.forEach((run) => run()), 0);
   for (const tab of TABS) {
     $(`tab-${tab}`).classList.toggle("hidden", tab !== name);
   }
@@ -1056,9 +1066,9 @@ function entryLabel(entry) {
   //: (owner's screenshot: "documents → doc:4", "Library → library-view-docs").
   const named = historyTitles.get(entry.section);
   if (named) return `${tab}: ${named}`;
-  if (/^(doc|board|focus|conv|note):/.test(entry.section)) {
+  if (/^(doc|board|focus|topic|conv|note):/.test(entry.section)) {
     const kind = entry.section.split(":")[0];
-    return `${tab}: ${{ doc: "a document", board: "a board", focus: "a note", conv: "a chat", note: "a note" }[kind]}`;
+    return `${tab}: ${{ doc: "a document", board: "a board", focus: "a note", topic: "a topic", conv: "a chat", note: "a note" }[kind]}`;
   }
   //: The timeline's view: "Timeline: Calendar".
   if (entry.tab === "timeline" && entry.section.startsWith("view:")) {
@@ -1301,10 +1311,9 @@ async function openHistoryEntry(entry, { from = null } = {}) {
     // whatever graphFocusModeId happened to hold; set it to match this
     // history entry and render again so Focus Mode itself is part of what
     // back/forward restores, not just the tab underneath it.
-    graphFocusModeId = entry.section?.startsWith("focus:")
-      ? Number(entry.section.slice("focus:".length))
-      : null;
+    graphFocusModeId = entry.section?.startsWith("focus:") ? Number(entry.section.slice("focus:".length)) : null;
     await renderGraph();
+    if (entry.section?.startsWith("topic:")) await showTopicInGraph(Number(entry.section.slice(6)), true);
   }
 }
 
