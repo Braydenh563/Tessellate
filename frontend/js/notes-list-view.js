@@ -274,6 +274,25 @@ function rememberNoteFilter(words) {
   }
 }
 
+//: **A typed query hands back the rows the last one drew** (L-general-509). Each key rebuilt every
+//: row on screen (`entryItem`, 25 to 56 ms a paint at 4x); a row for the same note object, depth and
+//: the state below is put back with its query's parts drawn again (`li.repaint`: the marked words,
+//: the reason and review lines). Only the box's own redraw (`renderEntries.typed`) reuses: any other
+//: redraw is a change a row may not show yet, so it builds afresh. Properties: the scope ratchet's cap.
+noteWindow.reuseBegin = () => {
+  const state = [notesViewMode, selectMode, [...selectedIds], [...expandedRows], [...expandedNotes], linkSource, inlineAction?.id, appState.get("note")].join("|");
+  noteWindow.reuse = renderEntries.typed && noteWindow.state === state ? noteWindow.rows : null;
+  renderEntries.typed = false;
+  noteWindow.state = state;
+  noteWindow.rows = new Map();
+};
+noteWindow.reused = (entry, depth, build) => {
+  const was = noteWindow.reuse?.get(entry.id);
+  const li = was && was.entry === entry && was.depth === depth && !was.li.isConnected && was.li.repaint ? (was.li.repaint(), was.li) : build();
+  noteWindow.rows?.set(entry.id, { li, entry, depth });
+  return li;
+};
+
 //: `appendOnly` (a page arriving into a long list) draws nothing unless the rows can be added.
 function renderEntries(appendOnly = false) {
   if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
@@ -395,11 +414,12 @@ function renderEntries(appendOnly = false) {
   //: Cards past one column is a gallery placed by script (notes-list-view-late.js, L-ui-modernisation-414), set
   //: before the draw: the window measures its first rows at the width the view gives them.
   noteWindow.masonry?.sync(list);
+  if (!grown) noteWindow.reuseBegin();
   renderWindowed(
     list,
     ordered,
     ([entry, depth]) => {
-      const li = entryItem(entry, { actions: true, linksShown: notesViewMode === "cards" ? 2 : 0, host: list });
+      const li = noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode === "cards" ? 2 : 0, host: list }));
       if (depth > 0) {
         li.classList.add("thread-child");
         li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;
