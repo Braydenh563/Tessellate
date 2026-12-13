@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 2 | 0 | 0 | 2 | 2 |
-| all | 0 | 5 | 0 | 0 | 3 | 5 |
+| general | 0 | 1 | 0 | 0 | 2 | 1 |
+| all | 0 | 4 | 0 | 0 | 3 | 4 |
 
 ## graph
 - [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
@@ -41,7 +41,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-535** `general` open, M: Resize bursts cost 0.4 to 2.1 s of long tasks per surface at 4x: cheapen sizeDashWidgets, fitDock and graph resize. From resize sweep 2026-12-13 (4x CPU, 500 notes, 1440 to 720). Evidence: frontend/js/dashboard.js:858 sizeDashWidgets getPropertyValue 680 ms; phone-dock-folding.js:320 fitDock 225 ms notes, 140 ms graph; graph bundle getBoundingClientRect 368 ms and gcLayerBand drawImage 252 ms; shell-reminders.js:221 tabContentWidth 68 ms
-- [ ] **L-general-536** `general` open, S: foldhelp.js is stale: it calls settings-sections.js locals as globals, so it throws before its forced-scale check; read the key by name and place through a hook the module exposes. From audit-lane-ci1, 2026-12-13. Evidence: scratchpad/ui-sweeps/foldhelp.js:96 and :115, ReferenceError on SETTINGS_FOLDS_KEY then placeFoldHelp (both local to settings-sections.js now); its first half measures 0px off at 1440 in Inter and DejaVu
 
 ## Owner calls
 
