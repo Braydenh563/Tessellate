@@ -9601,12 +9601,16 @@ summary > .ph-lead,
      a fresh notebook's suggested tag at 390). The room is the button plus the
      line's column gap: a flex line counts the gap before the ⋯ too, so a
      room of the button alone left the time fitting where the pair did not
-     (fontmatrix arial at 390: the ⋯ alone on line two, x -3.8). */
+     (fontmatrix arial at 390: the ⋯ alone on line two, x -3.8). The gap is the
+     line's own, `--space-6` (03-dashboard-widgets.css, `column-gap`): the
+     `--space-5` this counted was 3.2px short of it, so the ⋯ needed 3.2px the
+     line did not have and wrapped alone under a full line (fontmatrix system,
+     DejaVu Sans, 390: x -17 on the card whose third tag wrapped). */
   #entry-list > li .entry-meta > .entry-date {
-    margin-inline-end: calc(var(--target-min) + var(--space-5));
+    margin-inline-end: calc(var(--target-min) + var(--space-6));
   }
   #entry-list > li .entry-meta-end > .entry-actions {
-    margin-left: calc(-1 * (var(--target-min) + var(--space-5)));
+    margin-left: calc(-1 * (var(--target-min) + var(--space-6)));
   }
 }
 
