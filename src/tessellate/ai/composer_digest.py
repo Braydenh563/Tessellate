@@ -41,7 +41,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_nth, composer
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import recognise as recogniser, recognise_questions
+from tessellate.ai import composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -213,8 +213,9 @@ _CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but
 
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
-    #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
-    if _WHEN_ASK.get() and composer_naming.says_again(lead.label, question):
+    #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471),
+    #: only before its day: "Flights booked for 10 March" has its own subject (L-chat-613).
+    if _WHEN_ASK.get() and composer_naming.says_again(lead.label, question) and recognise_questions.opens_on_day(body):
         body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
@@ -571,7 +572,7 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     """What the leading sentence should say: the kind's own cue, the work for
     "what does Priya do", the place for a where."""
     if kind != "when" and _MONEY_ASK.search(asked):
-        return _MoneyCue()
+        return composer_digest_cues.MEASURE if composer_digest_cues.DONE_HOW_MUCH.search(asked) else _MoneyCue()
     if _HOW_LONG.match(asked):
         return _DURATION
     if kind in _SINGLE_CUES:
@@ -962,7 +963,7 @@ def _begin(question: str, asked: str, notes: list[dict], today: date, voice: str
     views = [v for v in (composer.read_note(n, i) for i, n in enumerate(composer._distinct_ids(notes or []))) if v]
     if not views:
         return []
-    _NAMES.set(_capitalised_inside(views))
+    _NAMES.set(_capitalised_inside(views) | composer_digest_cues.asked_names(question))
     _TODAY.set(today)
     _set_timing(question)
     _VOICE.set(voice if voice in VOICES else "natural")
