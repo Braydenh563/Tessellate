@@ -236,6 +236,9 @@ const AUDIT = () => {
     const rcs = getComputedStyle(row);
     if (rcs.flexDirection.startsWith('column') && [...row.querySelectorAll('button')].filter((b) => b !== el && !words(b) && shown(b)).length) continue;
     let beside = false;
+    //: Its whole box, as the text rects below are whole: a row half scrolled out of the list
+    //: read by its visible slice lost the time beside it by scroll offset alone (CI, log rows).
+    const box = el.getBoundingClientRect();
     const tw = document.createTreeWalker(row, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     for (let n = tw.nextNode(); n && !beside; n = tw.nextNode()) {
       if (n === el || el.contains(n) || (n.nodeType === 1 && n.contains(el))) continue;
@@ -244,7 +247,7 @@ const AUDIT = () => {
       else if (/^(IMG|SVG|INPUT|SELECT|TEXTAREA|BUTTON|CANVAS|I|A|LABEL)$/i.test(n.tagName) && shown(n)) rects = [n.getBoundingClientRect()];
       for (const t of rects) {
         if (t.width < 1) continue;
-        if (Math.min(t.bottom, r.bottom) - Math.max(t.top, r.top) > 0.3 * r.height) { beside = true; break; }
+        if (Math.min(t.bottom, box.bottom) - Math.max(t.top, box.top) > 0.3 * box.height) { beside = true; break; }
       }
     }
     if (!beside) out.orphan.push(`${where(el)} in ${where(row).slice(0, 60)}`);
@@ -254,9 +257,11 @@ const AUDIT = () => {
 
 async function sweep(width) {
   const phone = width < 600;
+  //: The companion at its default (off): an earlier sweep on the same data dir left it parked asleep
+  //: beside the reminders button (CI shard 3), so the count changed with the sweep order.
   const { browser, page } = await boot(phone
-    ? { viewport: { width, height: 844 }, hasTouch: true, isMobile: true }
-    : { viewport: { width, height: 1000 } });
+    ? { viewport: { width, height: 844 }, hasTouch: true, isMobile: true, buddy: 'off' }
+    : { viewport: { width, height: 1000 }, buddy: 'off' });
   const found = {};
   const take = async (view) => {
     if (ONLY && !view.startsWith(ONLY)) return;
