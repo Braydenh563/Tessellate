@@ -7344,6 +7344,7 @@ SEG_SHARES_ROW: dict[tuple[str, str], str] = {
     ("index.html", "reminder-view-toggle"): "the Reminders dock",
     ("index.html", "library-view"): "the Library dock",
     ("index.html", "library-boards-view"): "the Library dock",
+    ("index.html", "library-docs-view"): "the Library dock",
     ("index.html", "seg library-media-view"): "the Library files dock",
     ("index.html", "ocr-view"): "the OCR workspace's toolbar",
     ("index.html", "theme-seg"): "a Settings row: the label and its help, then the control",

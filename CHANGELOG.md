@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.
 - Notes: the sub-tab strip no longer flashes see-through for a frame when you come back from Library to a scrolled Notes page.
 - Notes rows: the preview line and the title show bold, italic and code without their marks, and a sketch, picture or file attachment gets the same small thumb (a glyph tile for a file), always before the first text.
+- Library: the Documents sub-tab has the Rows and Cards switch Boards & maps has (one remembered choice for both), a card showing the title, the opening lines, the kind icon and when it changed, with the same menu and tick as a row.
 - Statistics: "how many notes did I write with "test"" counts the notes holding the word, quoted or not, where it gave the total.
 - Note templates: twelve built in (Journal, Daily plan, Weekly review, Meeting, Project, Decision, Idea, Book notes, Class notes, Trip, Recipe, Contact), each with headings, callouts, tables and checklists, and the caret placed where you start; `{weekday}` fills in with one brace or two.
 - Ask and Chat: "notes with a file" or "any recordings" lists that kind under Matching records, and the files an app-written answer shows are listed there too.

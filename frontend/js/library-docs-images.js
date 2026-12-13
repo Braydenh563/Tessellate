@@ -198,6 +198,7 @@ async function renderLibraryDocuments() {
   let scrolled = false;
   list.nextElementSibling?.classList.contains("library-docs-more") && list.nextElementSibling.remove();
   showSkeletons(list, 4, "li");
+  renderLibraryView();
   //: The type table names a code card's kind; the library can open before
   //: the Documents tab has asked for it.
   await loadDocTypeTable();
