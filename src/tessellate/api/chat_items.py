@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session
 from tessellate.api.schemas import EntryOut
 from tessellate.core.database_base import utcnow
 from tessellate.search import engine
-from tessellate.search.index_read import indexed
+from tessellate.search.index_read import indexed, newest
 
 #: The kinds a Document row is indexed as (`search/index_kinds._document_kind`), and each one's index source.
 DOCUMENT_SOURCES = {"document": "documents", "diagram": "diagrams", "code": "code_files"}
@@ -47,8 +47,8 @@ LABELS = {
     "recording": "Recording", "bookmark": "Bookmark", "reminder": "Reminder", "goal": "Goal", "chat": "Chat",
     "space": "Space", "view": "Saved search", "template": "Template",
 }
-#: The kinds listed because their own words matched, never read: an answer that missed keeps them.
-WORD_MATCHED_KINDS = frozenset((*LISTED_KINDS, "chat", *EXTRA_KINDS))
+#: The kinds listed because they matched the question themselves: an answer whose notes missed keeps them.
+MATCHED_KINDS = frozenset((*LISTED_KINDS, "chat", *EXTRA_KINDS))
 #: A card shows the start of the item's words; the item opens for the rest.
 PREVIEW_CHARS = 400
 #: How much of one item the answer reads: a long transcript is cut as a long note is.
@@ -128,8 +128,57 @@ def matched(session: Session, terms: list[str], question: str, said: tuple[str, 
     if not terms or len(question or "") > 300:
         return []
     items = _holding(session, terms, list(LISTED_KINDS))[:LISTED_CAP]
+    items += _by_meaning(session, question, {key for key, _ in items})[: LISTED_CAP - len(items)]
     chats = [item for item in _holding(session, terms, ["chat"]) if not _asked_here(item[1], question, said)]
     return items + chats[:CHAT_CAP]
+
+
+#: How many stored items one question compares by meaning, newest first; each is embedded once, then kept.
+MEANING_POOL = 120
+
+
+def _by_meaning(session: Session, question: str, have: set) -> Matched:
+    """The listed kinds' items nearest the question in meaning that no word brought (L-chat-666), kept
+    as the note search keeps a note only meaning found (`engine._nearest_by_meaning`): past the floor and
+    well clear of this question's scores over the pool. None while the search model is off or loading."""
+    import numpy as np
+
+    from tessellate.core import deps
+    from tessellate.search import search_manager
+
+    try:
+        embeddings = deps.get_embeddings()
+        vector = search_manager.query_vector(embeddings, question)
+        floor, _margin = search_manager.configured_thresholds()
+    except Exception:  # noqa: BLE001  # a model failure leaves the words-only list
+        return []
+    if vector is None or not float(np.linalg.norm(vector)):
+        return []
+    pool = list(newest(session, list(LISTED_KINDS), MEANING_POOL).items())
+    vectors = _item_vectors(embeddings, pool)
+    scored = [(float(np.dot(v, vector) / (np.linalg.norm(v) * np.linalg.norm(vector))), item) for v, item in zip(vectors, pool, strict=True) if v is not None and np.linalg.norm(v)]
+    if not scored:
+        return []
+    values = np.asarray([score for score, _ in scored])
+    small = len(scored) < engine.MEANING_MIN_NOTES
+    bar = max(floor, engine.MEANING_SMALL_NOTEBOOK if small else float(values.mean() + engine.MEANING_Z * values.std()))
+    #: Listed, never read (`notes_of`): nearness alone is a weaker sign than every word, and a picture's reading
+    #: must not take a note's place in the prompt (`test_chat_attachments`, a sidebar screenshot under a timeline question).
+    return [(key, {**found, "by_meaning": True}) for score, (key, found) in sorted(scored, key=lambda pair: -pair[0]) if score >= bar and key not in have]
+
+
+def _item_vectors(embeddings, pool: Matched) -> list:  # noqa: ANN001
+    """Each item's vector (its title and the start of its words), from the cache while its text is unchanged."""
+    cache = embeddings.__dict__.setdefault("_item_vectors", {})
+    keys = [(embeddings.backend_id(), key, str(found.get("written") or "")) for key, found in pool]
+    missing = [n for n, key in enumerate(keys) if key not in cache]
+    if missing:
+        made = embeddings.embed_many([f"{pool[n][1].get('title') or ''}\n{str(pool[n][1].get('body') or '')[:600]}" for n in missing])
+        for n, vector in zip(missing, made, strict=True):
+            cache[keys[n]] = vector
+        while len(cache) > 4 * MEANING_POOL:
+            cache.pop(next(iter(cache)))
+    return [cache.get(key) for key in keys]
 
 
 def rows_of(items: Matched) -> list[EntryOut]:
@@ -140,10 +189,10 @@ def rows_of(items: Matched) -> list[EntryOut]:
 def notes_of(items: Matched) -> list[dict]:
     """Matched items as rows of the answer's pool: the title then the words, the
     kind's label as the category the prompt shows (" [Recording]"), and the index
-    source, so a citation names the one table the id is in. A chat is listed, not read."""
+    source, so a citation names the one table the id is in. A chat, or an item only meaning found, is listed, not read."""
     out = []
     for (kind, source, ref_id), found in items:
-        if kind == "chat":
+        if kind == "chat" or found.get("by_meaning"):
             continue
         title = (found.get("title") or "").strip() or LABELS.get(kind, kind.title())
         body = (found.get("body") or "").strip()

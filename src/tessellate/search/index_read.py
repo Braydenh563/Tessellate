@@ -24,3 +24,13 @@ def indexed(session: Session, keys: list[tuple[str, str, int]]) -> dict[tuple[st
         for row in rows:
             found[(kind, source, int(row["ref_id"]))] = dict(row)
     return found
+
+
+def newest(session: Session, kinds: list[str], cap: int) -> dict[tuple[str, str, int], dict]:
+    """The `cap` newest indexed rows of `kinds`, keyed as `indexed` keys them, newest first."""
+    marks = ", ".join(f":k{n}" for n in range(len(kinds)))
+    rows = session.execute(
+        text(f"SELECT kind, ref_id, source, title, body, written FROM search_index WHERE kind IN ({marks}) ORDER BY written DESC LIMIT :cap"),  # noqa: S608  # only placeholders are formatted in
+        {**{f"k{n}": kind for n, kind in enumerate(kinds)}, "cap": cap},
+    ).mappings()
+    return {(row["kind"], row["source"], int(row["ref_id"])): {key: row[key] for key in ("title", "body", "source", "written")} for row in rows}

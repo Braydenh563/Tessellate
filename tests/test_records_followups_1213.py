@@ -206,3 +206,55 @@ def test_matching_records_open_an_extra_by_its_own_text_id():
     """The row's `id` is a number made from the name; the opener needs the space id or the name."""
     text = frontend_text("js/answer-cite.js")
     assert "id: entry.kind_ref ?? entry.id" in text and "snippet: entry.content" in text
+
+
+# --- L-chat-666: a stored item matches by meaning when the search model is on ---------------------------
+
+
+@pytest.fixture
+def carnival(session, client, monkeypatch):
+    """A note, a picture captioned for a sprint carnival, a goal and a shopping bookmark (`tests/fakes.py`
+    reads athletics, sprint and carnival as one topic, shopping and milk as another)."""
+    from tessellate.core.database import Bookmark, Goal, MediaUpload
+
+    pin_clock(monkeypatch, NOW)
+    client.post("/entries", json={"content": "Glacier walk with the survey team was cold."})
+    items = {"image": MediaUpload(filename="c-01.png", original_name="c.png", caption="Sprint carnival photo"),
+             "goal": Goal(title="Finish the glacier survey"),
+             "bookmark": Bookmark(url="https://example.org/milk", title="Shopping for milk")}
+    session.add_all(items.values())
+    session.commit()
+    return {kind: item.id for kind, item in items.items()}
+
+
+def _meaning_on():
+    from tessellate.core import deps
+    from tests.fakes import FakeEmbeddingService
+
+    deps.override_ai(embeddings=FakeEmbeddingService(available=True))
+
+
+def _kinds(meta: dict) -> list[tuple]:
+    return [(r.get("kind"), r["id"]) for r in meta["raw_results"] if r.get("kind") in ("image", "goal", "bookmark")]
+
+
+def test_a_stored_item_near_the_question_in_meaning_is_listed(carnival, client):
+    """Before: "athletics" listed nothing, as no word of the caption is the question's."""
+    _meaning_on()
+    assert _kinds(_ask(client, "athletics")["meta"][-1]) == [("image", carnival["image"])]
+
+
+def test_without_the_search_model_items_match_by_words_only(carnival, client):
+    assert _kinds(_ask(client, "athletics")["meta"][-1]) == []
+
+
+def test_a_word_match_comes_first_and_an_unrelated_item_is_never_listed_by_meaning(carnival, client):
+    _meaning_on()
+    assert _kinds(_ask(client, "glacier survey")["meta"][-1]) == [("goal", carnival["goal"])]
+
+
+def test_an_item_found_by_meaning_alone_is_listed_not_read(carnival, client):
+    """Nearness is a weaker sign than every word: the answer never quotes such an item as a source."""
+    _meaning_on()
+    events = _ask(client, "athletics")
+    assert "Sprint carnival photo" not in events["text"], events["text"]
