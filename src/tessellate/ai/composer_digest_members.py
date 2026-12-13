@@ -81,14 +81,23 @@ def _said_as_typed(view: composer.NoteView, said: re.Pattern, stems: set[str]) -
 def _typed_first(members: list[composer.NoteView], question: str) -> list[composer.NoteView]:
     """"books" is the notes that say "book" or "books", before the ones that
     only say "booked" (the stemmer folds all three; audit 1031 C8). Only a
-    plural noun asks this, and only when some member says it as typed."""
+    plural noun asks this, and only when some member says it as typed. A note
+    filed under the word ("running" for "runs") and not saying it as typed is
+    about it however it says it, and leads: "what are my runs" read only "you run functions" (L-chat-489)."""
     plural = [t for t in composer.subject_terms(clean(question)) if len(t) > 3 and t.endswith("s") and not t.endswith(("ss", "us", "is"))]
     if not plural or len(members) < 2:
         return members
     said = re.compile(r"\b(?:" + "|".join(re.escape(w) for t in plural for w in (t, t[:-1])) + r")\b", re.I)
     stems = {composer._stem(t) for t in plural}  # noqa: SLF001
     typed = [v for v in members if _said_as_typed(v, said, stems)]
-    return typed or members
+    return _filed_over(members, stems, typed) or typed or members
+
+
+def _filed_over(members: list, stems: set, typed: list) -> list:
+    """The notes filed under the word, when none of them says it as typed:
+    notes that say "Atlas" keep their recency order (L-chat-489)."""
+    filed = [v for v in members if stems & set(getattr(v, "filed_words", ()) or ())]
+    return [] if {v.id for v in filed} & {v.id for v in typed} else filed
 
 
 def _acting(members: list[composer.NoteView], question: str) -> list[composer.NoteView]:
@@ -449,3 +458,24 @@ def _count(n: int, noun: str = "note") -> str:
 #: "when did I buy that gaming mouse": one thing that happened, asked for
 #: its day, against "when are my uni days" (a habit, said as its days).
 _WHEN_DID = lazy_compile(r"^\s*when (?:did|was|were|have|had|do i|i)\b", re.I)
+
+
+_FIGURE_ITEM = re.compile(r"^[A-Za-z][A-Za-z ]{0,30} [$£€]?\d[\d,.]*\.?$")
+
+
+def said_whole(out, lead, rest: list, your_note, row) -> bool:  # noqa: ANN001
+    """A note that is one line of figure items ("Rent 1800. Groceries 380.
+    Eating out 90."), every item found, said whole as its line, never its
+    first item as the lead and the rest as "Also" (L-chat-489)."""
+    view = lead.view
+    said = view.sentences
+    held = {f.sentence.key for f in (lead, *rest) if f.view.id == view.id}
+    if len(said) < 2 or held != {s.key for s in said} or not all(_FIGURE_ITEM.match(s.text.strip()) for s in said):
+        return False
+    line = str(view.note.get("content") or "")[said[0].start:said[-1].end]
+    if "\n" in line:
+        return False
+    name = your_note(view)
+    out.lines.append(f"{name[:1].upper()}{name[1:]} says: {line}")
+    out.rows.append(row(line, lead))
+    return True

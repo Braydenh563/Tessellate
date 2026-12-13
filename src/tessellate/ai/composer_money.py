@@ -466,8 +466,8 @@ def _note_name(view) -> str:  # noqa: ANN001
     if figure and figure.start() > 2:
         named, cut = named[: figure.start()], False
     bare = " ".join(_FIGURE_IN_NAME.sub("", named).split())
-    #: A name cut at its figure that is only the spending verb ("Spent") names nothing.
-    if not bare or not _VERB.sub("", bare) or re.search(r"\b(?:on|of|for|about|after|before)$", bare):
+    #: Only the spending verb ("Spent") or a clause ("Prices: you spent", L-chat-478) names nothing.
+    if not bare or not _VERB.sub("", bare) or re.search(r"\b(?:on|of|for|about|after|before)$|\byou\b", bare):
         return composer_frame.name_of(view.note)
     #: The note's clipped first words are its name (R3-15), quoted as `name_of`
     #: quotes them; a name cut at its figure ("Order") is a noun, said bare.
@@ -483,7 +483,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
     total = sum(by_note.values())
     if len(items) == 1:
         name = next(iter(by_note))
-        what = "" if items[0].label == name else f" for {items[0].label}"
+        what = "" if items[0].label == name else on if re.search(r"\byou\b", items[0].label, re.I) else f" for {items[0].label}"  # a clause label: the asked thing
         return f"You paid {_money(symbol, total)}{what}, going by {name}.", total
     if len(by_note) == 1:
         by_label: dict[str, float] = {}

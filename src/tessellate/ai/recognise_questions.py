@@ -357,7 +357,8 @@ def days_question(text: str) -> tuple[str, str] | None:
 def offset_question(text: str) -> tuple[str, str, bool] | None:
     """(amount, unit, ago) for "what date is it in 3 weeks" or "what day was
     it 10 days ago", else None."""
-    found = _DATE_FROM_NOW.match(text)
+    #: "what's the date in 10 days" is "what is ..." (L-chat-480: it was read as a notes question).
+    found = _DATE_FROM_NOW.match(re.sub(r"^what[’']?s\b", "what is", text, flags=re.I))
     if not found:
         return None
     amount, unit, tail = (found.group(1), found.group(2), found.group(3)) if found.group(1) else (found.group(4), found.group(5), found.group(6))
