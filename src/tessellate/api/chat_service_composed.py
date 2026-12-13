@@ -254,6 +254,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]
     if result["grounding"]:
         _name_documents(req.session, result["grounding"])
+        chat_items.sourced(result["grounding"], prepared["notes"])
         events.append(_composed_grounding_event(req, result, [*asks, *suggested]))
         #: The notes linked to the ones it cited: the related row (INBOX 1466).
         related = _linked_unless_walk(req, result)
@@ -271,11 +272,12 @@ def _cited_records(prepared: dict, result: dict) -> list[dict]:
     rows = result.get("grounding") or []
     if not str(prepared.get("search_mode") or "").endswith("recent") or not rows:
         return []
-    cited = {("document" if row.get("kind") == "document" else "note", row.get("note_id")) for row in rows}
+    cited = {("note", row.get("note_id")) for row in rows if row.get("kind") in (None, "note")}
 
     def kept(row) -> bool:  # noqa: ANN001
+        #: Only a note is there as one of the newest; any other row is there because its words matched (an empty map by its title).
         kind = getattr(row, "kind", None)
-        return kind in chat_items.LISTED_KINDS or ("document" if kind in chat_items.DOCUMENT_KINDS else "note", row.id) in cited
+        return kind is not None or ("note", row.id) in cited
 
     rows_now = [row for row in prepared["raw_results"] if kept(row)]
     if len(rows_now) == len(prepared["raw_results"]):

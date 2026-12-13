@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 3 | 0 | 0 | 1 | 3 |
+| chat | 0 | 5 | 0 | 0 | 1 | 5 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 2 | 0 | 0 | 5 | 2 |
-| all | 0 | 6 | 0 | 0 | 9 | 6 |
+| all | 0 | 8 | 0 | 0 | 9 | 8 |
 
 ## graph
 
@@ -25,7 +25,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
 - [ ] **L-chat-664** `chat` open, S: Matching records never lists a saved chat or Ask turn that matches the question. From agent records-1213. Evidence: src/tessellate/api/chat_items.py:30 LISTED_KINDS leaves out chat: the question asked again would list its own earlier turn
 - [ ] **L-chat-665** `chat` open, S: Matching records does not list a matching space, saved search or template. From agent records-1213. Evidence: src/tessellate/search/extras.py:1 spaces, saved searches and templates are not indexed, so chat_items.matched_items cannot find them; a study set is a document left out on purpose (study_sets.marked), a meeting is a note
-- [ ] **L-chat-666** `chat` open, M: Files, images, recordings, bookmarks, reminders and goals match by words only, never by meaning, and the answer does not read them. From agent records-1213. Evidence: src/tessellate/api/chat_items.py:79 matched_items is FTS with hybrid=False plus holds_every; the answer reads none of them (only documents, boards and maps reach _with_sources)
+- [ ] **L-chat-666** `chat` open, M: Files, images, recordings, bookmarks, reminders and goals match by words only, never by meaning. From agent records-1213. Evidence: src/tessellate/api/chat_items.py matched() is FTS with hybrid=False plus holds_every (the answer reads what it finds since the composer and prompt step)
+- [ ] **L-chat-667** `chat` open, S: A composed answer never names an empty board or mind map that matched by its title (say it has nothing on it yet). From agent records-1213. Evidence: src/tessellate/api/chat_pool.py:_board_rows gives an empty board or map its title alone; composer_read reads no sentence from a title, so Ask 'glacier survey plan' (empty map of that name) answers from a note and only Matching records lists the map
+- [ ] **L-chat-668** `chat` open, S: A composed overview groups documents as notes by their category ('Your Document notes go together'). From agent records-1213. Evidence: Measured live (:8802, model off) with two documents and two notes on 'glacier survey': the answer opened 'Your Document notes go together: Glacier survey report, all filed under Document.' and quoted the same document line twice (two copies of one document); a document's category is a kind, not a theme of notes
 
 ## whiteboard
 

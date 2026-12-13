@@ -1,4 +1,4 @@
-"""Source text: the last three tests read the frontend scripts, as the suite runs no browser
+"""Source text: the last four tests read the frontend scripts, as the suite runs no browser
 (the cards were measured in the real app instead); the rest assert behaviour.
 
 Every stored item in Matching records and Chat's sources, not only notes.
@@ -160,3 +160,14 @@ def test_a_document_row_never_takes_a_notes_number_or_badge():
     for name in ("ask-compose.js", "ask-history.js", "chat-turn.js"):
         assert "isItemRow(entry) ? null : matchReasonBadge(matchInfo[entry.id], scored)" in frontend_text(f"js/{name}"), name
     assert 'li[data-id]:not(.row-shell):not([data-kind])' in frontend_text("js/notes-list-load.js")
+
+
+def test_a_cited_item_opens_itself_never_the_note_of_its_number():
+    """A mark or an evidence card for a cited recording (or document, file, goal) reads and opens that
+    item by its own table's id: `byId` holds notes, and note 1 is not recording 1 (L-chat-666)."""
+    cite, ground, kit = frontend_text("js/answer-cite.js"), frontend_text("js/answer-ground.js"), frontend_text("js/answer-kit.js")
+    assert re.search(r'function isItemRow\(entry\) \{\s*return !!entry\?\.kind && !\["note", "board", "map"\]', cite)
+    assert "const entry = item ? undefined : byId.get(g.note_id)" in cite and "address: citedAddress(g)" in cite
+    assert re.search(r"function citedAddress\(g\)[\s\S]{0,300}#/library/\$\{g\.kind\}/", cite)
+    assert "item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source" in ground
+    assert "filter((g) => !Kit.isItemRow(g) && g.label && !listed.has(g.note_id))" in kit

@@ -1036,5 +1036,7 @@ def test_the_guide_says_matching_records_lists_every_kind() -> None:
 
     text = " ".join(str(topic) for topic in vars(topics).values() if isinstance(topic, (list, dict, str)))
     assert "Matching records lists more than notes" in text
+    #: The owner: "make sure the ai and composer can properly reference and see the new matching records".
+    assert "The answer reads them too, with a model or without" in text
     for label in chat_items.LABELS.values():
         assert label.lower() in text.lower(), label

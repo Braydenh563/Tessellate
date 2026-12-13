@@ -847,6 +847,9 @@ def _cited_ids(result: dict) -> list[tuple[str, int]]:
     unrelated note in the closing line (INBOX 1357)."""
     ids: list[tuple[str, int]] = []
     for row in result.get("grounding") or []:
+        #: A recording, file or other item is no note: its id would name the note that shares it (L-chat-666).
+        if row.get("kind") not in (None, "note", "board", "map", "document"):
+            continue
         try:
             key = ("document" if row.get("kind") == "document" else "entry", int(row.get("note_id")))
         except (TypeError, ValueError):

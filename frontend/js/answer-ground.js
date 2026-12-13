@@ -38,12 +38,13 @@
       target.classList.add("hidden");
       return;
     }
-    const byId = new Map((rawResults || []).map((entry) => [entry.id, entry]));
+    //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
+    const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
     const byNote = new Map(); // citeKey -> { noteId, kind, said: sentences[] }
     const labelFor = new Map(); // citeKey -> backend label, for touched notes
     for (const g of sentences) {
       const key = Kit.citeKey(g.kind, g.note_id);
-      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, said: [] });
+      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, source: g.kind_source, title: g.title, said: [] });
       byNote.get(key).said.push(g.sentence);
       if (g.label && !labelFor.has(key)) labelFor.set(key, g.label);
     }
@@ -65,8 +66,8 @@
     const chips = [...byNote.entries()].sort(
       (a, b) => (numberFor.get(a[0]) || 0) - (numberFor.get(b[0]) || 0)
     );
-    for (const [key, { noteId, kind, said: forSentences }] of chips) {
-      const entry = kind === "document" ? undefined : byId.get(noteId);
+    for (const [key, { noteId, kind, source, title, said: forSentences }] of chips) {
+      const entry = Kit.isItemRow({ kind }) ? undefined : byId.get(noteId);
       const n = numberFor.get(key) || 0;
       const chip = document.createElement("button");
       chip.type = "button";
@@ -75,6 +76,8 @@
       // A tooltip prints characters: `plainText` (chat-attach.js, run at render).
       chip.title = plainText(forSentences.join(" "));
       chip.addEventListener("click", () => {
+        //: A document, recording or other item opens itself, never the note that shares its id (L-chat-666).
+        if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title });
         if (question) {
           apiJson("/learned/corrections", {
             method: "POST",
@@ -177,7 +180,8 @@
   }
 
   function renderEvidenceView(view, sentences, support, rawResults, answerEl, numberFor) {
-    const byId = new Map((rawResults || []).map((entry) => [entry.id, entry]));
+    //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
+    const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
     const list = evidenceSpan("answer-evidence-list", "", "ol");
     for (const row of evidenceRows(sentences, support, answerEl)) {
       const item = evidenceSpan("answer-evidence-row", "", "li");
@@ -188,7 +192,9 @@
         sources.append(evidenceSpan("muted answer-evidence-none", "No note says this", "p"));
       }
       for (const g of row.sources) {
-        const entry = g.kind === "document" ? null : byId.get(g.note_id) || allEntries.find((e) => e.id === g.note_id) || null;
+        //: A document, recording or other item keys by its own table's id: never the note that shares it (L-chat-666).
+        const item = Kit.isItemRow(g);
+        const entry = item ? null : byId.get(g.note_id) || allEntries.find((e) => e.id === g.note_id) || null;
         const content = entry?.content || g.label || "";
         const card = evidenceSpan("answer-evidence-card", "", "button");
         card.type = "button";
@@ -212,11 +218,12 @@
         const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean);
         if (facts.length) card.append(evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · ")));
         card.setAttribute("aria-label", `Open source ${number}: ${title}`);
-        card.addEventListener("click", () => openNoteAtPassage(g.note_id, passage));
+        const board = g.kind === "board" || g.kind === "map";
+        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) : openNoteAtPassage(g.note_id, passage)));
         //: I7: the card and its verdict pair side by side, never a button in a button.
         const holder = evidenceSpan("answer-evidence-item", "", "div");
         holder.append(card);
-        if (g.kind !== "document") evidenceCardVerdict(holder, g, content, row.sentence);
+        if (!item) evidenceCardVerdict(holder, g, content, row.sentence);
         sources.append(holder);
       }
       item.append(evidenceSpan("answer-evidence-sentence", plainText(row.sentence), "p"), sources);

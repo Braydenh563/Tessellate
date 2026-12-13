@@ -222,7 +222,7 @@ class _Found:
     window: tuple | None = None
     #: Notes written before the window and edited in it (L-chat-310).
     changed: set = field(default_factory=set)
-    #: Files, images, recordings and the other stored items the question's words match (`chat_items.matched_items`).
+    #: Files, images, recordings and the other stored items the question's words match (`chat_items.matched`).
     items: list = field(default_factory=list)
 
 
@@ -688,7 +688,8 @@ def _board_rows(boards: list[dict], terms: list[str] | None = None) -> list[dict
         title = head.split(": ", 1)[-1].splitlines()[0]
         if terms is not None and not _holds_every(f"{title} {outline}", terms):
             continue
-        row["content"] = f"# {title}\n\n{outline}"
+        #: An empty board's "(empty: no nodes yet)" is a note for a model, never a line to quote: it is its title alone.
+        row["content"] = title if outline.startswith("(empty") else f"# {title}\n\n{outline}"
         kept.append(row)
     return kept
 
@@ -761,9 +762,12 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     """The notes with the boards, maps and documents the question names or
     whose words hold it. Where the note search found nothing by its words, a
     source that holds them leads; where it did, the notes lead and it follows.
-    The other stored items that hold it go on `found.items`."""
+    The other stored items that hold it follow them, and are listed on `found.items`."""
     named = _named_rows(session, question)
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
     matched = _matched_rows(session, question, taken)
-    found.items = chat_items.matched_items(session, question_terms(question), question)
+    items = chat_items.matched(session, question_terms(question), question)
+    found.items = chat_items.rows_of(items)
+    #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
+    matched += chat_items.notes_of(items)
     return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

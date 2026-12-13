@@ -270,7 +270,8 @@ GAPS_TOPICS.append({
         "and an answer that quotes a cited note's table gets its card too. Only pictures and files kept in this notebook are shown. "
         "Matching records lists more than notes: a document, diagram, code file, board, mind map, recording, file, image, bookmark, "
         "reminder or goal that matches every word of the question, or that the answer cites, has a card that says its kind and opens it; "
-        "in Chat the same items are among the sources."
+        "in Chat the same items are among the sources. The answer reads them too, with a model or without: it names each by its kind "
+        "(your document, your board, your recording) and its numbered mark opens it."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })

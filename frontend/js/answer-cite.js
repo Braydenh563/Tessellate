@@ -42,7 +42,7 @@
   //: matching records"). A row with a `kind` other than a board's or a map's is not a note: a document, a diagram, a
   //: recording, a file, a picture, a bookmark, a reminder or a goal (`api/chat_items.py`). Its id is its own table's.
   function isItemRow(entry) {
-    return !!entry?.kind && entry.kind !== "board" && entry.kind !== "map";
+    return !!entry?.kind && !["note", "board", "map"].includes(entry.kind);
   }
 
   //: The finder's own opener for that kind (search.js `FINDER_OPEN`), so a row opens where Find anything opens it.
@@ -243,7 +243,8 @@
       target.normalize();
     }
     if (!sentences || !sentences.length) return;
-    const byId = new Map((rawResults || []).map((entry) => [entry.id, entry]));
+    //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
+    const byId = new Map((rawResults || []).filter((entry) => !isItemRow(entry)).map((entry) => [entry.id, entry]));
     // One number per note, in the order they are first cited, the numbering a
     // reader expects, rather than note ids, which mean nothing to anyone.
     const numberFor = citationNumbers(sentences, orderedSources);
@@ -322,6 +323,15 @@
     return `${word.replace(/[\s,;:-]+$/, "")}…`;
   }
 
+  //: Where a cited item's peek reads it (citation-peek.js `kindPeekSource`): a document by its own id, a
+  //: picture, file or recording by its Library address, a board or map as the Library opens it; "" for a note
+  //: or an item with neither (a board's peek opened the Notes tab, measured 2026-12-13).
+  function citedAddress(g) {
+    if (["document", "diagram", "code"].includes(g.kind)) return `#/docs/${g.note_id}`;
+    if (g.kind === "board" || g.kind === "map") return `#/library/board/${g.note_id}`;
+    return ["image", "file", "recording"].includes(g.kind) && g.kind_source ? `#/library/${g.kind}/${g.note_id}` : "";
+  }
+
   function citationMarker(g, byId, numberFor) {
     const marker = document.createElement("sup");
     marker.className = "answer-citation";
@@ -336,12 +346,14 @@
     const link = document.createElement("button");
     link.type = "button";
     link.className = "answer-citation-link";
-    const entry = g.kind === "document" ? undefined : byId.get(g.note_id);
+    //: A document, recording or other item is no row of the notes: its id is its own table's (L-chat-666).
+    const item = isItemRow(g);
+    const entry = item ? undefined : byId.get(g.note_id);
     const number = numberFor.get(citeKey(g.kind, g.note_id));
     // A note a tool read mid-turn is not in `rawResults`; the backend
     // sends its opening words on the entry itself for exactly this case.
     //: A document has no first line of its own to read: its label is raw markdown (L-chat-662), so say its title.
-    const name = g.kind === "document" && g.title ? citationName(g.title) : citationName(entry?.content || g.label || "");
+    const name = item && g.title ? citationName(g.title) : citationName(entry?.content || g.label || "");
     link.textContent = String(number);
     //: No `title`: the peek below is what a hover shows now, and a native
     //: tooltip would draw a second, plainer box over it a moment later.
@@ -363,7 +375,9 @@
       noteId: g.note_id, number, entry, label: g.label, start, end,
       signals: g.signals, verdict: g.verdict, terms: g.terms, line: g.sentence, parts: g.parts,
       //: A document is no row of the notes: its peek reads it by its address (citation-peek.js).
-      address: g.kind === "document" ? `#/docs/${g.note_id}` : "",
+      address: citedAddress(g),
+      //: An item with no address (a bookmark, a goal) peeks as its own words and opens where Find anything opens it.
+      ...(item && !citedAddress(g) ? { what: g.kind, entry: { content: g.sentence || g.label || "" }, title: g.title, open: () => openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title }) } : {}),
     });
     link.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -598,6 +612,6 @@
     }
     return row;
   }
-  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
+  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citedAddress, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
   Object.assign(window, { addInlineCitations, citationKey, citationNumbers, citationTextIndex, clickableResult, numberMatchingRecords, placeResultBadge });
 })();

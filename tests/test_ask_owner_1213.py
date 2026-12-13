@@ -154,7 +154,9 @@ def test_the_guide_topic_answers_code_editor():
 
 def test_a_cited_document_is_read_by_its_address():
     cite = frontend_text("js/answer-cite.js")
-    assert 'address: g.kind === "document" ? `#/docs/${g.note_id}` : ""' in cite
+    #: `citedAddress` gives every kind its address since L-chat-666; a document's is still `#/docs/<id>`.
+    assert "address: citedAddress(g)" in cite
+    assert 'if (["document", "diagram", "code"].includes(g.kind)) return `#/docs/${g.note_id}`;' in cite
     peek = frontend_text("js/citation-peek.js")
     #: Read once, then the peek opens with the document's title, words and door.
     assert re.search(r"if \(source\.address && !source\.what\) return void kindPeekSource\(source\.address", peek)
@@ -223,4 +225,6 @@ def test_an_answer_citing_only_documents_does_not_list_recent_notes(ask):
 
 def test_a_document_mark_is_named_by_its_title_not_its_markdown():
     source = frontend_text("js/answer-cite.js")
-    assert re.search(r'g\.kind === "document" && g\.title \? citationName\(g\.title\)', source)
+    #: Any item (a document first) is named by its title since L-chat-666: `item` is `isItemRow(g)`.
+    assert "const item = isItemRow(g);" in source
+    assert re.search(r'item && g\.title \? citationName\(g\.title\)', source)

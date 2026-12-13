@@ -8,7 +8,12 @@ and more").
 A row is an `EntryOut` with `kind` set and its own table's id, built from the
 one search index's text for it (`search/index_read.py`), so a binned, private
 or sealed item never shows. Boards and maps are rows of the notes table and
-keep `chat_pool._source_boards`."""
+keep `chat_pool._source_boards`.
+
+A matched item is also read by the answer, model and composer alike (the owner:
+"make sure the ai and composer can properly reference and see the new matching
+records ... and properly use them"): `notes_of` gives it the shape a document
+row has in the pool (`chat_pool._document_row`), its kind and index source kept."""
 
 from __future__ import annotations
 
@@ -37,6 +42,10 @@ LABELS = {
 }
 #: A card shows the start of the item's words; the item opens for the rest.
 PREVIEW_CHARS = 400
+#: How much of one item the answer reads: a long transcript is cut as a long note is.
+READ_CHARS = 6000
+#: Kinds whose words are someone else's (a page, a file, a call), fenced for the model as from outside.
+OUTSIDE_KINDS = ("file", "image", "recording", "bookmark")
 
 
 def holds_every(text: str, terms: list[str]) -> bool:
@@ -76,18 +85,53 @@ def document_rows(session: Session, notes: list[dict]) -> list[EntryOut]:
     return _rows(session, [(kind, source, i) for i in ids for kind, source in DOCUMENT_SOURCES.items()])
 
 
-def matched_items(session: Session, terms: list[str], question: str) -> list[EntryOut]:
+Matched = list[tuple[tuple[str, str, int], dict]]
+
+
+def matched(session: Session, terms: list[str], question: str) -> Matched:
     """Files, images, recordings, bookmarks, reminders and goals whose own words
-    (a name, a caption, read text, what was said) hold every term of the question.
-    Found by the one search index and then checked whole, as `chat_pool._matched_rows`
-    checks a document, so a partial match does not list one."""
+    (a name, a caption, read text, what was said) hold every term of the question,
+    each with its indexed text. Found by the one search index and then checked
+    whole, as `chat_pool._matched_rows` checks a document, so a partial match
+    does not list one."""
     if not terms or len(question or "") > 300:
         return []
     hits = engine.search(session, " ".join(terms), kinds=list(LISTED_KINDS), limit=8, hybrid=False)
     keys = [(hit.kind, hit.source, hit.ref_id) for hit in hits]
     found = indexed(session, keys) if keys else {}
     kept = [k for k in dict.fromkeys(keys) if k in found and holds_every(f"{found[k]['title']} {found[k]['body']}", terms)]
-    return [_row(key, found[key]) for key in kept[:LISTED_CAP]]
+    return [(key, found[key]) for key in kept[:LISTED_CAP]]
+
+
+def rows_of(items: Matched) -> list[EntryOut]:
+    """The Matching records rows of matched items."""
+    return [_row(key, found) for key, found in items]
+
+
+def notes_of(items: Matched) -> list[dict]:
+    """Matched items as rows of the answer's pool: the title then the words, the
+    kind's label as the category the prompt shows (" [Recording]"), and the index
+    source, so a citation names the one table the id is in."""
+    out = []
+    for (kind, source, ref_id), found in items:
+        title = (found.get("title") or "").strip() or LABELS.get(kind, kind.title())
+        body = (found.get("body") or "").strip()
+        out.append({
+            "id": ref_id, "kind": kind, "source": source, "title": title,
+            "content": f"{title}\n\n{body}"[:READ_CHARS] if body else title,
+            "created_at": found.get("written") or None, "category": LABELS.get(kind, kind.title()),
+            "from_outside": kind in OUTSIDE_KINDS, "attached": False, "named": True, "connected": False, "match_info": None,
+        })
+    return out
+
+
+def sourced(rows: list[dict], notes: list[dict]) -> None:
+    """A composed answer's row for a matched item names the index source its id is in, as a
+    model's does (`chat_attach.cited_by_kind`), so its mark opens that item."""
+    source = {(n.get("kind"), n.get("id")): n["source"] for n in notes if n.get("source")}
+    for row in rows:
+        if (key := (row.get("kind"), row.get("note_id"))) in source:
+            row.setdefault("kind_source", source[key])
 
 
 def ref(row) -> int | str:  # noqa: ANN001

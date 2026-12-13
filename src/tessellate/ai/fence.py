@@ -58,6 +58,28 @@ def _defang(text: str) -> str:
     return text.replace("<<<", "<‹<").replace(">>>", ">›>")
 
 
+#: The tool that reads a pooled row whole, by its kind; an item with none is cut with no way back.
+READERS = {"note": "get_note", "board": "get_note", "map": "get_note", "document": "get_document"}
+
+
+def source_noun(note: dict) -> str:
+    """The kind a pooled row's fence says it is: "note", or its own ("document", "mind map", "recording"),
+    so the model reads a record that is not a note as itself (the owner, 2026-12-13)."""
+    if str(note.get("kind") or "note") == "note":
+        return "note"
+    return str(note.get("category") or note.get("kind")).strip().lower()
+
+
+def id_said(note: dict) -> str:
+    """How the agent's prompt names a row: "note id 4", "document id 2", or a matched item's kind, whose
+    id is another table's and no tool reads (`api/chat_items.py`)."""
+    if note.get("kind") == "document":
+        return f"document id {note.get('id', '?')}"
+    if note.get("source"):
+        return f"{source_noun(note)}, not a note"
+    return f"note id {note.get('id', '?')}"
+
+
 def fence(kind: str, text: str) -> str:
     """`text` as quoted data of `kind` (a note, a file, a web page)."""
     return f"{OPEN} {kind}>>>\n{_defang(str(text))}\n{CLOSE}"

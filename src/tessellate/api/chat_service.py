@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_degrade, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
+from tessellate.api import chat_attach, chat_degrade, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
@@ -170,10 +170,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     # notes at all (there may be none), and grounding one would attach a
     # note to a sentence that has nothing to do with it.
     sentence_grounding = (
-        ground_answer_sentences(
-            ai_response, prepared["notes"],
-            meaning=search_chunks.meaning_scorer(session, deps.get_embeddings()),
-        )
+        chat_attach.grounded(session, ai_response, prepared["notes"], search_chunks.meaning_scorer(session, deps.get_embeddings()))
         if not conversational and answered
         else []
     )
@@ -409,8 +406,8 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         return grounding, None
     meaning = search_chunks.meaning_scorer(req.session, deps.get_embeddings())
     grounding = ground_answer_sentences(t.answer_text, candidates, numbered=len(prepared["notes"]), meaning=meaning) or []
-    #: The model's own `[Sn]` marks name rows too (L-chat-59).
-    grounding = cite_marks.with_cited(t.answer_text, grounding, prepared.get("mark_scrubber"), {n["id"] for n in candidates})
+    #: The model's own `[Sn]` marks name rows too (L-chat-59); a document or an item is said as itself.
+    grounding = chat_attach.cited_by_kind(cite_marks.with_cited(t.answer_text, grounding, prepared.get("mark_scrubber"), {n["id"] for n in candidates}), candidates)
     if not grounding:
         return grounding, None
     # A touched note is not in `raw_results`, so the client has no text to

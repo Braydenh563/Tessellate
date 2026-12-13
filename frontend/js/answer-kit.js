@@ -915,7 +915,7 @@
   //: and a reopened one (saved `by.composed`) count the same notes (INBOX 1706).
   function chatSourcesFrom({ meta, toolEvents, touched, grounded, sentences, composed }) {
     if (composed && !grounded) {
-      grounded = new Set((sentences || []).filter((row) => row.kind !== "document").map((row) => row.note_id).filter(Boolean));
+      grounded = new Set((sentences || []).filter((row) => !Kit.isItemRow(row)).map((row) => row.note_id).filter(Boolean));
     }
     const seen = new Set();
     const sources = [];
@@ -984,7 +984,8 @@
     const quoted = (sentences || []).filter((g) => g.kind === "document").map((g) => ({ kind: "document", id: g.note_id, label: g.title }));
     //: A cited note the search did not return (a window answer's "3 more are not shown", L-chat-372) is a source too.
     const listed = new Set((meta?.raw_results || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => entry.id));
-    const unlisted = (sentences || []).filter((g) => g.kind !== "document" && g.label && !listed.has(g.note_id)).map((g) => ({ kind: "note", id: g.note_id, label: g.label }));
+    //: A cited recording or other item is in `raw_results` already, by its own id: never a note of that number (L-chat-666).
+    const unlisted = (sentences || []).filter((g) => !Kit.isItemRow(g) && g.label && !listed.has(g.note_id)).map((g) => ({ kind: "note", id: g.note_id, label: g.label }));
     for (const item of [...(touched || []), ...quoted, ...unlisted]) {
       const opener = TOUCHED_KINDS[item.kind] || TOUCHED_KINDS.note;
       //: A touched row carries an id and a label and nothing else, but the note

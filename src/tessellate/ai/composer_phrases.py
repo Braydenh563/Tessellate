@@ -233,6 +233,11 @@ PHRASES: dict[str, str] = {
     "kind_document": "document ",
     "kind_file": "file ",
     "kind_web": "page ",
+    "kind_image": "image ",
+    "kind_recording": "recording ",
+    "kind_bookmark": "bookmark ",
+    "kind_reminder": "reminder ",
+    "kind_goal": "goal ",
     # The help register (decision 36): after the Help topic's own sentence.
     "help_more": " The Guide, on the status bar, has the rest.",
     "help_more_2": " There is more in the Guide, on the status bar.",
