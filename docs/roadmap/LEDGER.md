@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 5 | 0 | 0 | 1 | 5 |
+| chat | 0 | 4 | 0 | 0 | 1 | 4 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 0 | 6 | 0 | 0 | 9 | 6 |
+| all | 0 | 5 | 0 | 0 | 9 | 5 |
 
 ## graph
 
@@ -27,7 +27,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-665** `chat` open, S: Matching records does not list a matching space, saved search or template. From agent records-1213. Evidence: src/tessellate/search/extras.py:1 spaces, saved searches and templates are not indexed, so chat_items.matched_items cannot find them; a study set is a document left out on purpose (study_sets.marked), a meeting is a note
 - [ ] **L-chat-666** `chat` open, M: Files, images, recordings, bookmarks, reminders and goals match by words only, never by meaning. From agent records-1213. Evidence: src/tessellate/api/chat_items.py matched() is FTS with hybrid=False plus holds_every (the answer reads what it finds since the composer and prompt step)
 - [ ] **L-chat-667** `chat` open, S: A composed answer never names an empty board or mind map that matched by its title (say it has nothing on it yet). From agent records-1213. Evidence: src/tessellate/api/chat_pool.py:_board_rows gives an empty board or map its title alone; composer_read reads no sentence from a title, so Ask 'glacier survey plan' (empty map of that name) answers from a note and only Matching records lists the map
-- [ ] **L-chat-668** `chat` open, S: A composed overview groups documents as notes by their category ('Your Document notes go together'). From agent records-1213. Evidence: Measured live (:8802, model off) with two documents and two notes on 'glacier survey': the answer opened 'Your Document notes go together: Glacier survey report, all filed under Document.' and quoted the same document line twice (two copies of one document); a document's category is a kind, not a theme of notes
 
 ## whiteboard
 

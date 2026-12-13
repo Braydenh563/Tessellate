@@ -1403,6 +1403,8 @@ def _counted_groups(question: str, members, kind: str) -> tuple[list, list | Non
     own category holds is never loose: it is in the pool, so it is counted
     and told like the rest (INBOX 1665 a: "seven notes" over eleven)."""
     held = _in_named_category(question, members)
+    #: A document, board or stored item is in the pool because its own words hold the question: never loose (L-chat-668).
+    held |= {v.id for v in members if v.note.get("kind") not in (None, "", "note")}
     groups = composer_frame.groups([v.note for v in members], composer_frame.skip_words(clean(question), [v.note for v in members if v.id in held])) if kind == "overview" and not _GOING.search(question) else []
     for g in groups:
         g.in_topic = g.band == "loose" and set(g.ids) <= held
