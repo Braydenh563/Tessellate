@@ -202,6 +202,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Chat and Ask: "is my dentist appointment on Wednesday" says no and names the day again, "what do I know about Tokyo" lists every Tokyo note, "draw a mind map of my garden notes" draws it, "what's on my revision board" reads its cards, Ask cites every note it answers from again, and "what images do I have" no longer lists a PDF upload as an image.
 - Graph: the Map of meaning opens framed and with its dots apart. Notes that mean alike no longer sit on one spot (41 notes: 178 dots on dots, now 0), and the opening view frames where the notes are going, not the row they wait in (22 of 41 were above the view in 3 of 7 openings, now none in 6).
 - Graph: changing Spread or Gravity in Tree, Radial or Arc frames the map again unless you have moved it. Arc with 41 notes at Spread 80 had its right end at 2780px on a 1982px map, now 1864px.
 - Graph: Tree, Radial and Arc lines always end on their dots. A line off screen while the notes glided kept a path from mid-glide and showed after a pan or Fit as a stray arc; after a Spread change and Fit on 41 notes in Arc layout, 13 drawn lines ended up to 628 units from their dots, now 0.
