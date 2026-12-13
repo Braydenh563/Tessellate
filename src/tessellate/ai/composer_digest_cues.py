@@ -26,13 +26,3 @@ def asked_names(question: str) -> set[str]:
     """A capital the asker wrote inside the question ("the Japan trip") is a name too (L-chat-613)."""
     return {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)", question or "") if w != "I"}
 
-
-_LABELLED = re.compile(r"[A-Za-z][\w ]{1,30}")
-
-
-def labelled_when(label: str | None, body: str, question: str) -> str:
-    """"when are my exams" keeps the label before a day ("Cloud computing on 24 November"; L-chat-471), never
-    before a body with its own subject ("Flights booked for 10 March"; L-chat-613). `label` is None off a when ask."""
-    if label and _LABELLED.fullmatch(label) and DAY_FIRST.match(body) and not set(label.lower().split()) & set(question.lower().split()):
-        return f"{label} on {body}"
-    return body

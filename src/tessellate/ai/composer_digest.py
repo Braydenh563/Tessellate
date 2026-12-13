@@ -212,7 +212,11 @@ _CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but
 
 
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
-    body = composer_digest_cues.labelled_when(lead.label if _WHEN_ASK.get() else None, _with_its_name(lead), clean(question))
+    body = _with_its_name(lead)
+    #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471),
+    #: only before its day: "Flights booked for 10 March" has its own subject (L-chat-613).
+    if _WHEN_ASK.get() and composer_naming.says_again(lead.label, question) and composer_digest_cues.DAY_FIRST.match(body):
+        body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):

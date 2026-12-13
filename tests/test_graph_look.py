@@ -187,7 +187,8 @@ def test_names_stand_on_a_plate_and_the_palette_is_calmer():
     assert draw.count("strokeText") == 1  # only the Label backgrounds off branch
     # The placement is told where the lines are, except while the layout moves.
     assert "gcPlaceLabels(items, discs, lines ?" in canvas
-    assert "s.alpha > 0.03 ? null : gcLineGrid(s, curvedLinks)" in canvas
+    # L-graph-67: decided in the frame, built by the seating step.
+    assert "s.alpha > 0.03);" in canvas and "job.lineless ? null : gcLineGrid(s, job.curvedLinks)" in canvas
     # Every automatic palette on the map is the calmed one; a chosen colour is not.
     graph = with_pieces("graph.js")
     assert "c.s *= 0.78;" in graph

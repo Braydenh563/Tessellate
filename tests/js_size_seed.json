@@ -42,7 +42,6 @@
  "entry-menu.js::fillEntryMenu": 400,
  "graph-canvas-legend.js::graphRenderLegend": 171,
  "graph-canvas-render.js::renderGraphCanvas": 358,
- "graph-canvas.js::gcPlaceLabels": 153,
  "graph-popup-more.js::graphPopupActionList": 170,
  "graph-untangle-more-worker.js::untangleCleanupSteps": 177,
  "graph-worker.js::arrow": 390,
