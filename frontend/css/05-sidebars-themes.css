@@ -2743,15 +2743,20 @@ body.resizing-sidebar {
 /* **One control, divided** (the owner: "I want the buttons in the table to
    look like they are properly integrated with the table panel and to have
    the modern look, not like separate buttons"). The app's own `.seg`
-   grammar: a single tinted shell, hairline dividers between the items, no
-   border or ground per button, so the group reads as part of the block's
+   grammar: a single tinted shell, no border or ground per button and no
+   dividers (a seam drawn as an inset shadow on a round button followed its
+   curve: the owner's "partial arc", 2026-12-13), so the group reads as part of the block's
    head rather than as four chips dropped on it. */
 .code-actions {
+  /* **One height for every item** (the owner, 2026-12-13, "clean this up":
+     toggle, Copy, ⋯ and X measured 28, 36, 36, 28 in a 40px pill). The touch
+     floor, so a phone's items are its 44px. */
+  --code-item-h: var(--target-min);
   display: inline-flex;
   flex: none;
-  align-items: stretch;
+  align-items: center;
   flex-wrap: nowrap;
-  gap: 0;
+  gap: 2px;
   padding: 2px;
   border-radius: var(--radius-pill);
   background: var(--chip-bg);
@@ -2760,9 +2765,8 @@ body.resizing-sidebar {
    the close X and the ⋯ opener). `kebabMenu` returns its opener inside a
    `.menu-wrap`, which is what anchors the menu, so the opener is reached
    through the wrap (INBOX 188: it arrived wearing the app's ghost chrome, a
-   bordered pill inside a tinted pill). The hairline seam falls between every
-   pair of items and sits on the wrap for the ⋯, on the button for the rest;
-   the button under the pointer or the focus drops its own seam. */
+   bordered pill inside a tinted pill). The button under the pointer or the
+   focus takes the hover ground, its own shape. */
 .code-actions > .code-copy,
 .code-actions > .menu-wrap > button {
   border: 0;
@@ -2772,15 +2776,19 @@ body.resizing-sidebar {
   color: var(--muted);
 }
 .code-actions > .code-copy {
+  height: var(--code-item-h);
+  min-height: 0;
   padding-inline: var(--space-3);
+}
+/* An icon item is a circle the pill's height, the toggle and the X alike. */
+.code-actions > .code-copy.icon-only {
+  width: var(--code-item-h);
+  min-width: 0;
+  padding-inline: 0;
 }
 .code-actions > .menu-wrap {
   display: inline-flex;
-  align-items: stretch;
-}
-.code-actions > * + .code-copy,
-.code-actions > * + .menu-wrap {
-  box-shadow: inset 1px 0 0 var(--border);
+  align-items: center;
 }
 .code-actions > .code-copy:hover,
 .code-actions > .code-copy:focus-visible,
@@ -2788,10 +2796,6 @@ body.resizing-sidebar {
 .code-actions > .menu-wrap > button:focus-visible {
   background: var(--surface-2);
   color: var(--ink);
-}
-.code-actions > * + .code-copy:hover,
-.code-actions > * + .code-copy:focus-visible {
-  box-shadow: inset 1px 0 0 transparent;
 }
 /* A toggle that is on (the wrap switch) reads as the accent's soft fill. */
 .code-actions > .code-copy[aria-pressed="true"] {
