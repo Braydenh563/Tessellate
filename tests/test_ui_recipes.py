@@ -2560,6 +2560,21 @@ def test_a_folded_group_of_settings_is_the_shared_disclosure_recipe() -> None:
 GRIP_CLASSES = ("wb-rotate-handle-stem", "wb-sketch-rotate-handle")
 
 
+def test_a_fold_head_with_a_help_is_as_wide_as_its_words_and_the_help() -> None:
+    """A fold head's '?' is drawn over the summary's `.fold-help-slot`, right
+    after the words (DESIGN.md, "A help '?'"). On a full-width head whose words
+    end near the middle, the '?' covered the head's own centre: CI's touch.js at
+    390 in DejaVu Sans found "Status bar" (194,718) and "Web clipper" (194,707)
+    hit by their own '?'. Such a head is as wide as its words and the '?'."""
+    found = []
+    for path in CSS:
+        for sel, body in _css_rules(path.read_text(encoding="utf-8")):
+            if ".fold-help-wrap > details > summary" in sel and ".fold-help-slot" in sel:
+                found.append((path.name, body))
+    assert found, "no rule sizes a fold head that carries a '?' (settings-controls-lazy.css)"
+    assert any(re.search(r"(?<![-\w])width:\s*fit-content", b) and "max-width: 100%" in b for _, b in found), found
+
+
 def test_every_inverse_scaled_grip_sets_its_own_anchor():
     js = frontend_text("whiteboard.js")
     drawn = sum(js.count(f'"{name}"') for name in GRIP_CLASSES)
@@ -7963,7 +7978,8 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
     assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
-    assert 'if (item.current) button.setAttribute("aria-current", "true")' in selects
+    #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
+    assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")
     assert '.action-menu .menu-item[aria-current="true"]' in css
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
@@ -8896,3 +8912,12 @@ def test_neighbouring_controls_keep_the_space_1_floor() -> None:
     for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
         assert sel in css, sel
     assert "--sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));" in css
+
+
+def test_the_filing_offer_row_keeps_the_form_row_gap_below() -> None:
+    """Owner, 2026-12-13: the capture form's filing suggestion touched the Tags
+    field below (measured 0px at 1440 and 390; the note box above was 9.6px).
+    Every other `#capture` row ends with `--space-4`; this one now does too,
+    in the lazy sheet, so the boot CSS does not grow."""
+    lazy = (ROOT / "frontend" / "css" / "quickadd-lazy.css").read_text(encoding="utf-8")
+    assert "#capture > .note-offers {\n  margin-bottom: var(--space-4);" in lazy

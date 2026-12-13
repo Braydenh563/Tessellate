@@ -57,6 +57,7 @@ const loadResponseModes = (() => {
       }
       if (active) select.title = active.description;
     }
+    personaOptions.pill();
   };
   onSurface("chat", paint);
   //: The Ask box's picker is built with the notes surface: painted only with Chat's, it opened an
@@ -79,6 +80,7 @@ async function setResponseMode(chosen) {
     const option = select.selectedOptions[0];
     select.title = (option && option.title) || "";
   }
+  personaOptions.pill();
   // Changing the picker changes the default too, otherwise someone who works
   // in Quick would re-pick it on every reload. The *request* still carries the
   // mode per turn, so this is "remember what I chose" rather than a second
@@ -135,10 +137,7 @@ function personaOptions() {
     select.appendChild(option);
   }
   // Also surface the active persona's description on the closed select itself.
-  //: While no model runs the gate (`syncModelGatedControls`) has put the reason
-  //: in the title; the description waits in `enabledTitle` for its return.
-  if (select.dataset.enabledTitle !== undefined) select.dataset.enabledTitle = describe(active);
-  else select.title = describe(active);
+  select.title = describe(active);
   // The full prompt, not the hover excerpt: the preview panel exists precisely so
   // the instructions the model is given aren't a 200-character preview.
   const fullPrompt = (name) =>
@@ -150,16 +149,87 @@ function personaOptions() {
       fullPrompt(name).replaceAll("{ai_name}", aiNameNow()) || "This persona adds no instructions of its own.";
   };
   showPrompt(active);
-  //: A native select cannot draw a picture in an option, so the chosen
-  //: persona's mark sits beside it and follows the choice.
-  fillPersonaMark($("persona-select-mark"), select.value);
+  personaOptions.pill();
   select.onchange = () => {
-    if (select.dataset.enabledTitle !== undefined) select.dataset.enabledTitle = describe(select.value);
-    else select.title = describe(select.value);
+    select.title = describe(select.value);
     showPrompt(select.value);
-    fillPersonaMark($("persona-select-mark"), select.value);
+    personaOptions.pill();
   };
 }
+
+//: **The persona and length pill** (the owner, 2026-12-13: "quick button dropdown to select a persona or
+//: response style??"). One `kebabMenu` in the composer bar, beside the model picker: its opener shows the
+//: persona's mark, name and the length ("Atlas · Normal"); its rows are two headed sets of radio rows. A row
+//: sets the hidden select that holds that state and fires its change, so the preference, the greeting redraw,
+//: the persona peek and the Ask box's length picker each keep their one path. Drawn again on every change.
+//: Neither set waits for a model: with none, a persona opens and closes a composed answer in its voice
+//: (`chat_service_composed._in_persona`) and the length cuts or extends it (`composer_tone.fit`).
+//: A property of `personaOptions`, not a global of its own (`tests/test_global_scope_ratchet.py`).
+personaOptions.pill = function chatVoicePill() {
+  const slot = $("chat-voice-slot");
+  const persona = $("persona-select");
+  const length = $("response-mode-select");
+  if (!slot || !persona || !length || !persona.options.length) return;
+  const pick = (select, value) => () => {
+    if (select.value === value) return;
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const lengthOption = length.selectedOptions[0];
+  const named = `${persona.value}${lengthOption ? ` · ${lengthOption.textContent}` : ""}`;
+  //: Read again as the menu opens: the model can come or go after it was drawn.
+  const personaHeading = () => (aiIsOff(true) ? "Persona: its voice only, with no model" : "Persona");
+  const items = [
+    { heading: personaHeading(), group: "persona" },
+    ...[...persona.options].map((option) => ({
+      label: option.value,
+      radio: true,
+      current: option.value === persona.value,
+      group: "persona",
+      title: option.title,
+      lead: () => {
+        const mark = document.createElement("span");
+        mark.className = "persona-mark";
+        mark.setAttribute("aria-hidden", "true");
+        fillPersonaMark(mark, option.value, 18);
+        return mark;
+      },
+      run: pick(persona, option.value),
+    })),
+    { heading: "Answer length", group: "length" },
+    ...[...length.options].map((option) => ({
+      label: option.textContent,
+      radio: true,
+      current: option.value === length.value,
+      group: "length",
+      title: option.title,
+      run: pick(length, option.value),
+    })),
+  ];
+  const hadFocus = slot.contains(document.activeElement);
+  const wrap = kebabMenu(items, "Persona and answer length");
+  const opener = wrap.querySelector(":scope > button");
+  opener.id = "chat-voice-pill";
+  opener.classList.remove("icon-only", "kebab-opener");
+  opener.classList.add("chat-voice-pill");
+  const mark = document.createElement("span");
+  mark.className = "persona-mark";
+  mark.setAttribute("aria-hidden", "true");
+  fillPersonaMark(mark, persona.value, 18);
+  const words = document.createElement("span");
+  words.className = "chat-voice-words";
+  words.textContent = named;
+  const caret = document.createElement("i");
+  caret.className = "ph ph-caret-down";
+  caret.setAttribute("aria-hidden", "true");
+  opener.replaceChildren(mark, words, caret);
+  opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
+  opener.title = "Who answers, and how long the answers are";
+  const heading = wrap.querySelector(".menu-heading");
+  wrap.addEventListener("click", () => (heading.textContent = personaHeading()), true);
+  slot.replaceChildren(wrap);
+  if (hadFocus) opener.focus();
+};
 
 // You could choose a persona but never read what it told the model to do, 
 // which makes the choice a guess. This shows the actual system prompt.

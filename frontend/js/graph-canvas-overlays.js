@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcEdgeStyle, gcFadeStep, gcFadeToward, gcIsNote, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
+  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcCurvedLinks, gcEdgeStyle, gcFadeStep, gcFadeToward, gcIsNote, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
 
   //: A copy of the visible canvas as it is now, for `gcDrawLabels.frame`.
   gcDrawLabels.keep = function (s) {
@@ -152,6 +152,20 @@
     ctx.fill(bucket.cores);
   }
 
+  //: **One edge, one path** (the owner: "trace or similarity links dont follow the link types"). Every
+  //: line stroked for an edge adds its segment here, so straight, curved and organic match by construction.
+  //: `path` is a Path2D or a context, `curved` is `gcCurvedLinks(s) && !s.tree`, `trim(node, toward)` pulls
+  //: an end in (the hover line's rim), `out` is the draw loop's scratch point; returns the bow or null.
+  function gcEdgePath(path, a, b, curved, side = null, trim = null, out = null) {
+    const bow = curved ? gcBowPoint(a, b, out, side) : null;
+    const from = trim ? trim(a, bow || b) : a;
+    const to = trim ? trim(b, bow || a) : b;
+    path.moveTo(from.x, from.y);
+    if (bow) path.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
+    else path.lineTo(to.x, to.y);
+    return bow;
+  }
+
   //: The pointed-at note's arrowed links carry a drifting spark, source to
   //: target, one lap in 2.4s. **One lap per hover** (L-graph-54, the owner's lag log: gcRequestDraw
   //: 41 to 58 calls/s on a 41-note map that looked settled): a pointer resting on a note is a still
@@ -205,12 +219,7 @@
       //: rim, not its centre (the owner, 2026-11-03: "the links visible go to the
       //: centre and not the edge of the nodes"). Each end is pulled in toward the
       //: curve's control point, which is the curve's own direction at that end.
-      const bow = curved && !s.tree ? gcBowPoint(a, b) : null;
-      const from = gcDrawEdgeHover.rim(a, bow || b, k, s.dotScale);
-      const to = gcDrawEdgeHover.rim(b, bow || a, k, s.dotScale);
-      ctx.moveTo(from.x, from.y);
-      if (bow) ctx.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
-      else ctx.lineTo(to.x, to.y);
+      gcEdgePath(ctx, a, b, curved && !s.tree, null, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale));
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -540,6 +549,8 @@
     if (!routes.length || !s.byId) return;
     const colours = [GC.s.gcTokens.accent, GC.s.gcTokens.ok, GC.s.gcTokens.warn];
     const isArc = s.tree && s.tree.arc;
+    //: Steps follow the link style like every other line (`gcEdgePath`), and a head sits on the curve's middle.
+    const curved = !s.tree && gcCurvedLinks(s);
     const drawRoute = (route, index, selected) => {
       ctx.strokeStyle = colours[index % 3];
       ctx.globalAlpha = selected ? 0.85 : 0.42;
@@ -554,8 +565,7 @@
         if (isArc) {
           ctx.stroke(new Path2D(tracePath(from, to)));
         } else {
-          ctx.moveTo(from.x, from.y);
-          ctx.lineTo(to.x, to.y);
+          gcEdgePath(ctx, from, to, curved);
         }
       }
       if (!isArc) ctx.stroke();
@@ -574,9 +584,10 @@
         //: is level, so the head sits there pointing along the way.
         const right = to.x >= from.x;
         const rise = Math.abs(to.x - from.x) < 0.5 ? 0 : Math.abs(to.x - from.x) * 0.45;
-        const angle = isArc ? (right ? 0 : Math.PI) : Math.atan2(to.y - from.y, to.x - from.x);
-        const mx = (from.x + to.x) / 2;
-        const my = (from.y + to.y) / 2 + (isArc ? (right ? -rise : rise) : 0);
+        const mid = !isArc && curved ? gcQuadAt(from, gcBowPoint(from, to), to, 0.5) : null;
+        const angle = isArc ? (right ? 0 : Math.PI) : mid ? Math.atan2(mid.dy, mid.dx) : Math.atan2(to.y - from.y, to.x - from.x);
+        const mx = mid ? mid.x : (from.x + to.x) / 2;
+        const my = mid ? mid.y : (from.y + to.y) / 2 + (isArc ? (right ? -rise : rise) : 0);
         ctx.save();
         ctx.translate(mx, my);
         ctx.rotate(angle);
@@ -605,6 +616,7 @@
   function gcTraceRouteAt(x, y, s = gcTab) {
     if (s.size !== "full" || s.tree?.arc || graphTraceRoutes.length < 2 || !s.byId) return -1;
     const tolerance = 6 / ((s.transform && s.transform.k) || 1);
+    const curved = !s.tree && gcCurvedLinks(s);
     let best = -1;
     let bestDistance = tolerance;
     graphTraceRoutes.forEach((route, index) => {
@@ -613,13 +625,23 @@
         const a = s.byId.get(step.source);
         const b = s.byId.get(step.target);
         if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const u = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-        const distance = Math.hypot(a.x + u * dx - x, a.y + u * dy - y);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          best = index;
+        const c = curved ? gcBowPoint(a, b) : null;
+        //: A curve is found as its eight chords (the chord strays under a unit from the bow at this size).
+        const n = c ? 8 : 1;
+        let px = a.x;
+        let py = a.y;
+        for (let i = 1; i <= n; i++) {
+          const q = c ? gcQuadAt(a, c, b, i / n) : b;
+          const dx = q.x - px;
+          const dy = q.y - py;
+          const u = Math.max(0, Math.min(1, ((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1)));
+          const distance = Math.hypot(px + u * dx - x, py + u * dy - y);
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            best = index;
+          }
+          px = q.x;
+          py = q.y;
         }
       }
     });
@@ -707,5 +729,5 @@
     });
   }
 
-  Object.assign(GC, { gcLabelFar, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { gcEdgePath, gcLabelFar, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
 })();

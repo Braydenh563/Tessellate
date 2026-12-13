@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -357,13 +357,8 @@
         GC.gcLinkSpark(bucket, a, bow, b, k, sparkRich);
         sparks += 1;
         if (drifting && (a.id === s.hoveredId || b.id === s.hoveredId)) drift.push({ a, bow: bow && { x: bow.x, y: bow.y }, b, bucket });
-      } else if (curvedLinks) {
-        const bow = gcBowPoint(a, b, gcBowScratch, edge._side);
-        bucket.path.moveTo(a.x, a.y);
-        bucket.path.quadraticCurveTo(bow.x, bow.y, b.x, b.y);
       } else {
-        bucket.path.moveTo(a.x, a.y);
-        bucket.path.lineTo(b.x, b.y);
+        gcEdgePath(bucket.path, a, b, curvedLinks, edge._side, null, gcBowScratch);
       }
     }
     const strokeBucket = (bucket) => {

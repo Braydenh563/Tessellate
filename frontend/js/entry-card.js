@@ -487,7 +487,7 @@
       entry.content_truncated ||
       textOnly.length > LONG_NOTE_CHARS ||
       textOnly.split("\n").length > LONG_NOTE_LINES);
-    if (isLong) content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0; // opened: scrolls in its card (467)
+    if (isLong) { content.classList.add("entry-long"); content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0; } // opened: scrolls in its card (467)
     // Mark the matched words while filtering, so it's obvious WHY a note is in
     // the list. Built with createElement/textContent rather than innerHTML, 
     // note text is user content and must never be parsed as markup.
@@ -628,7 +628,7 @@
       // back off when the text was never clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
-        content.classList.remove("entry-clamped");
+        content.classList.remove("entry-clamped", "entry-long");
         fillContent();
         toggle.remove();
       };

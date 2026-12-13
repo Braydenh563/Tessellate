@@ -163,10 +163,12 @@ def test_a_window_at_its_asked_size_or_maximised_keeps_its_size():
 
 def test_the_log_waits_for_the_server_log_and_then_says_the_state(caplog):
     # Cause 2: the old line was written before the log handlers existed.
+    #: The log starts at WARNING before the fit runs: an earlier test in the
+    #: same worker can leave the logger at INFO, so the fit line was captured.
+    caplog.set_level(logging.WARNING, logger=LOG)
     clock = _Clock()
     watch = _watch(clock=clock)
     watch.form.run_queued()
-    caplog.set_level(logging.WARNING, logger=LOG)
     watch.tick()
     assert "app window" not in caplog.text and not watch.started
     caplog.set_level(logging.INFO, logger=LOG)

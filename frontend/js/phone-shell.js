@@ -1143,11 +1143,13 @@ function dockChatTools(phone) {
     model?.closest(".select-shell") || model,
     $("chat-skills"),
     $("web-search-toggle")?.closest(".chat-tool-group"),
+    //: The persona and length pill: at 390 the strip had 20px to spare and the pill wants 44 at least.
+    $("chat-voice-slot"),
   ];
   let group = panel.querySelector(":scope > .chat-dock-more-tools");
   if (phone) {
-    // A labelled row for the model, the way Length and Persona are labelled
-    // below it, and one wrapping row for the toggles.
+    // A labelled row for the persona and length pill and one for the model,
+    // and one wrapping row for the toggles.
     if (!group) {
       group = document.createElement("div");
       group.className = "chat-dock-more-tools";
@@ -1159,13 +1161,20 @@ function dockChatTools(phone) {
       modelRow.appendChild(word);
       const toggles = document.createElement("div");
       toggles.className = "chat-dock-more-toggles";
-      group.append(modelRow, toggles);
+      const voiceRow = document.createElement("div");
+      voiceRow.className = "chat-dock-more-row chat-dock-more-voice";
+      const voiceWord = document.createElement("span");
+      voiceWord.className = "muted";
+      voiceWord.textContent = "Answers";
+      voiceRow.appendChild(voiceWord);
+      group.append(voiceRow, modelRow, toggles);
       panel.prepend(group);
     }
     const homes = [
       group.querySelector(".chat-dock-more-model"),
       group.querySelector(".chat-dock-more-toggles"),
       group.querySelector(".chat-dock-more-toggles"),
+      group.querySelector(".chat-dock-more-voice"),
     ];
     movers.forEach((el, index) => {
       if (!el || panel.contains(el)) return;

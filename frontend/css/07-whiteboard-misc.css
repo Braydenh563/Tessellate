@@ -2959,7 +2959,6 @@ dialog[data-panel-moved]::backdrop {
   --wb-range-thumb: 0.9rem;
   height: 2.25rem;
   background: transparent;
-  -webkit-appearance: none;
   appearance: none;
 }
 .whiteboard-floating-panel input[type="range"]::-webkit-slider-runnable-track,
@@ -2976,7 +2975,6 @@ dialog[data-panel-moved]::backdrop {
 }
 .whiteboard-floating-panel input[type="range"]::-webkit-slider-thumb,
 .graph-controls-body input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
   width: var(--wb-range-thumb);
   height: var(--wb-range-thumb);
@@ -3778,8 +3776,8 @@ input[type="url"]:hover:not(:focus) {
    button; naming the intent rather than the place means the next surface
    that needs its icon-only primary to look primary says so instead of
    adding a sixth exception. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary) {
+button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary),
+button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary) {
   /* A ghost, like `.ghost.icon-only` (01-forms-settings.css, the owner
      2026-09-27: the grey icon squares were half of the "silver" report):
      no fill, no edge, the glyph in the muted ink until the pointer comes. */
@@ -3792,10 +3790,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    graph's zoom buttons measured the same colour hovered as at rest. One step
    up the same tonal pair `.ghost` uses. The document toolbar paints its own
    (below), so it is left to it. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled) {
+button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
+button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
+button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled),
+button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -3805,8 +3803,8 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    order and draws the strip's menu opener as a filled pill (Capture's "More", the owner: "looks out of
    place"; at rest fill 0.10 and a 0.4 white rim beside buttons with neither). */
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool) {
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool),
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool) {
   padding: 0.25rem 0.4rem;
   background: none;
   border: 1px solid transparent;
@@ -3821,11 +3819,11 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    05-sidebars-themes.css. */
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):hover,
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):focus-visible,
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):hover,
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):hover,
 .doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
+.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
+.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   border-color: transparent;
   color: var(--ink);
@@ -3896,8 +3894,8 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.tool-btn):not
    nothing: measured, the fill was still there. Matching the chain puts
    this at (0,6,1), which also keeps it above `.seg button.active`'s own
    fill, the state this control exists to show. */
-.seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool),
-.seg > button.icon-button:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool) {
+.seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool),
+.seg > button.icon-button:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
   background: transparent;
   border-color: transparent;
 }
@@ -4199,7 +4197,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .doc-list-tick,
 .entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)) {
   appearance: none;
-  -webkit-appearance: none;
   width: var(--target-min);
   height: var(--target-min);
   min-width: var(--target-min);
@@ -10391,14 +10388,14 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    `--ghost-btn-bg` (12% ink) beside a selected one at 11% ink, the two
    halves the same grey. 07's rule meant to clear it lost to a later ground;
    restated here one step stronger, with the hover ground it was missing. */
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool) {
+:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
 
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool):hover,
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.tool-btn):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
+:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):hover,
+:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
 @media (max-width: 599.98px) {
@@ -13215,6 +13212,15 @@ h3.wb-sidebar-title {
   font-weight: 600;
 }
 
+/* A group's name over its rows (`kebabMenu`'s `heading`). */
+.action-menu > .menu-heading {
+  flex: none;
+  padding: var(--space-3) var(--space-5) var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
 /* Danger and unavailable are colour changes on the one row, not other rows.
    Restated at 0,3,0 because the shared rule above sets `color` at 0,2,0 and
    would otherwise put the ink colour back on "Move to bin". */
@@ -15672,12 +15678,16 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 /* INBOX 568: her right arm hangs at rest, so the wave rises from there to
    the old wave's angles less a right angle, and settles back. */
 
-/* The chat's persona picker: a native select cannot hold a picture, so the
-   chosen persona's mark stands just before it (`fillPersonaMark`). */
-.persona-picker {
-  display: inline-flex;
-  align-items: center;
+/* `chatVoicePill`: mark, words, caret. */
+.chat-dock-controls .chat-voice-pill {
   gap: var(--space-2);
+  max-width: 12rem;
+}
+
+.chat-voice-words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The profile's own head: the large mark, the name, one line. The text
@@ -17277,9 +17287,9 @@ input[type="file"]:active::file-selector-button {
    neighbour's height and a pill, so its hover fill is not a rounded square
    (owner, 2026-10-12). The shell's own rules are in 05-sidebars-themes.css. */
 .code-actions > .menu-wrap > :is(button).kebab-opener.icon-only {
-  height: 100%;
+  height: var(--target-min);
   min-height: 0;
-  width: var(--control-h-body);
+  width: var(--target-min);
   border-radius: var(--radius-in-pill);
 }
 

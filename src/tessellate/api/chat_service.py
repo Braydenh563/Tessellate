@@ -53,7 +53,7 @@ from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _comp
 from tessellate.api.chat_service_offline import _capability_response, _welcome, _hello_reply, _social_reply, _repair_reply, _call_events, _app_said, _stats_events, _exact_events, _fact_events, _no_notes_line, _with_older, _changed_line, _with_lapsed, _small_talk_events, _conversational_messages, _personal_unsearched, _unplaced_events, _no_notes_events, _no_notes_answer  # noqa: F401
 from tessellate.api.chat_service_composed import _digest_for, _told_sources, _earlier_rows, _compose_for, _compose_over, _composed_result, _composed_grounding_event, _with_next_step, _composed_events, _world_reply, _composed_text, _missed_events, _asked_back_events, _web_events_or_down  # noqa: F401
 from tessellate.api.chat_service_slash import _guarded_slash_lines
-from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
+from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, _own_window, _charted, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
 
 
 def _prepare(
@@ -261,11 +261,11 @@ def _stream_prepare(req: _StreamRequest) -> dict:
     only with a turn before it: a model reads the history itself, and the
     routing (`_composed`) is unchanged by it."""
     recognise.note_locale(req.body.locale)
-    follow = _follow_up(req)
-    charted = None if req.skill or req.images_raw or req.body.note_ids or req.body.document_ids else composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
+    follow = None if _own_window(req) else _follow_up(req)
+    charted = _charted(req)
     early = charted or _app_first_events(req, follow, req.ollama.is_running())
     chat_turn_kind.person_by_kind(req, follow)
-    scoped = _cited_scope(req, follow)
+    scoped = [] if _own_window(req) else _cited_scope(req, follow)
     prepared = _prepare(
         req.session,
         _searched_question(req, follow),

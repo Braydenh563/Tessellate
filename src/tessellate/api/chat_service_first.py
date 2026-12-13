@@ -11,7 +11,7 @@ import re
 from collections.abc import Iterator
 
 
-from tessellate.ai import composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
+from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_dialogue, composer_study, composer_talk
 from tessellate.ai import (
     acts,
@@ -307,7 +307,10 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
     found = chat_extra.events(
         req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
         seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
-        follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
+        follow_kind=follow.kind if follow else "", said=follow.said if follow else "",
+        #: The answer to "which note?" was turned into its act (`chat_extra.slot_reply`); the typed words ("like the
+        #: bean note") would be read again as a "like" filter here, so that turn reads the act, not the typing.
+        asked="" if composer_suggest.pending_kind(req.history or []) else req.body.question, ask=bool(req.body.notes_only),
         voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""),
     )
     #: A quiz or deck made this turn is kept in the Library (L-chat-285).
@@ -502,6 +505,19 @@ def _note_tool_read(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
             #: Not composed from them either: the Ask box's "Composed from
             #: your notes" label is for a quoted answer (INBOX 801).
             prepared["notes"] = []
+
+
+def _own_window(req: _StreamRequest) -> bool:
+    """"What did I do today" is its own question: not a follow-on to the answer before, and not that answer's note
+    attached, which listed the note instead of the day's recap (L-chat-653)."""
+    return activity.read(req.question or "", user_now(deps.get_config()).date()) is not None
+
+
+def _charted(req: _StreamRequest):  # noqa: ANN202
+    """The chart a question asks for, when the turn has no skill, picture or attached note to answer first."""
+    if req.skill or req.images_raw or req.body.note_ids or req.body.document_ids:
+        return None
+    return composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
 
 
 def _follow_up(req: _StreamRequest):
