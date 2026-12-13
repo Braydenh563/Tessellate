@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 1 | 0 | 3 |
-| chat | 0 | 20 | 0 | 0 | 0 | 20 |
+| chat | 0 | 19 | 0 | 0 | 0 | 19 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 26 | 0 | 1 | 4 | 26 |
+| all | 0 | 25 | 0 | 1 | 4 | 25 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -43,7 +43,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-632** `chat` open, L: Multi-part questions: split one message into its asks and answer each, in order, exactly. From Owner 2026-12-13: "make it work for all context, absolutely every and all questions I ask for any details in any amount or order. think about how sql queries are how you cna retrieve data in any amount, from any table, in any order, sort, join, like %, and more.search by meaning as well (should be intrinsic). the composer needs to reply to every exacting request. can it also do multiple things like if I ask what are my notebook statistics and can you show me the last 12 notes I wrote?? and it can do that and even show it to me in a cool ui layout. the ai should be able to do the same and better in the same cool ui layouts". Evidence: Example: 'what are my notebook statistics and can you show me the last 12 notes I wrote' must answer both parts, in order, each exactly.
 - [ ] **L-chat-633** `chat` open, L: Answer layouts: query answers show as stat tiles, tables, note cards and timelines in Chat. From Owner 2026-12-13: "make it work for all context, absolutely every and all questions I ask for any details in any amount or order. think about how sql queries are how you cna retrieve data in any amount, from any table, in any order, sort, join, like %, and more.search by meaning as well (should be intrinsic). the composer needs to reply to every exacting request. can it also do multiple things like if I ask what are my notebook statistics and can you show me the last 12 notes I wrote?? and it can do that and even show it to me in a cool ui layout. the ai should be able to do the same and better in the same cool ui layouts". Evidence: Answers from the reader render as layouts from docs/DESIGN.md recipes: stat tiles, tables with chosen columns, note cards, a timeline; both themes, 360 to 2560, keyboard and screen reader; measured in the running app.
 - [ ] **L-chat-634** `chat` open, L: The model answers through the same reader and layouts, and better. From Owner 2026-12-13: "make it work for all context, absolutely every and all questions I ask for any details in any amount or order. think about how sql queries are how you cna retrieve data in any amount, from any table, in any order, sort, join, like %, and more.search by meaning as well (should be intrinsic). the composer needs to reply to every exacting request. can it also do multiple things like if I ask what are my notebook statistics and can you show me the last 12 notes I wrote?? and it can do that and even show it to me in a cool ui layout. the ai should be able to do the same and better in the same cool ui layouts". Evidence: With a model on, the model calls the same reader as a tool and fills the same layouts, and can do better (wording, follow-ons); model on and off parity on the facts (CHAT_PLAN decision 75); fake transport tests, real-model eval row.
-- [ ] **L-chat-635** `chat` open, S: Composer: "what was the database decision" answers the first decision (MongoDB) though a later note reverses it to Postgres. From lane A6 probe 1212. Evidence: a database question with a later note saying Postgres still answers MongoDB; a supersede fix broke test_composer_audit_1212_routers and follow_a4, reverted
 - [ ] **L-chat-636** `chat` open, S: Boards as a query source on the L-chat-631 engine (composer_sources.py): list boards by date, kind and item count; reminders arrive with L-chat-630. From L-chat-631 leftover.
 
 ## whiteboard
