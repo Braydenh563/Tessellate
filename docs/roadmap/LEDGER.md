@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 10 | 0 | 0 | 0 | 10 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,11 +17,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 17 | 0 | 0 | 4 | 17 |
+| all | 0 | 16 | 0 | 0 | 4 | 16 |
 
 ## graph
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
-- [ ] **L-graph-83** `graph` open, S: The graph's rest layer band paint seats labels in one go. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: the hover-warm rest layer band paints still seat labels in one go: 18-41 ms per band, about 7 long tasks of 50-195 ms.
 
 ## chat
 - [ ] **L-chat-494** `chat` open, M: Composer audit 25 (med, missing): The Also panel ("Elsewhere in your notebook:") never says why an item is there, and stored link reasons are never spoken. `related` items carry kind, id and label only on all 59 answers that had the panel; 3 links have reasons. The panel also shows on date lists (Gym plan after "notes from last month"). Fix: Each related item carries a reason (the link's own reason, shared tag, same person, same date) and the panel shows it; no panel when the answer is a date or count list. From deep audit Composer 2026-12-12 row 25. Evidence: 59 panels, 0 reasons **Note (lane A3, 2026-12-12):** not started; the panel is drawn by `frontend/js/reply-kit.js` ("Elsewhere in your notebook:") from the stream's `related` items. Recommendation: carry `reason` on each related item from `links.reason`, else "shares tag X" / "same day", rendered by reply-kit.js beside the label; suppress `related` when shape is a date or count list. One lane, tests first.
