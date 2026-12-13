@@ -167,8 +167,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     from tessellate.ai import acts
 
     #: An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a records
-    #: reader answering it lists what exists and does nothing.
-    if acts.parse(question, now) is not None:
+    #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
+    if (act := acts.parse(question, now)) is not None and act.get("intent") != "find":
         return None
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
