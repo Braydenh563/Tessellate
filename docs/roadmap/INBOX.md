@@ -35,7 +35,6 @@ with its owner named in the entry.
 
 ## Open items
 
-- 2026-12-13 (owner, verbatim, Windows desktop, dark, about 2000px, three columns): "I cant move widgets to the other row??" Dragging Convert by its grip over the left column (under Timer, empty space below) leaves its place in the middle column under Stopwatch. Recommendation: a drag chooses the column under the pointer and the layout saves each card's column, so the L-general-445 fix (cards never move by themselves) holds. Lane X (claude/audit-lane-x).
 - 2026-12-07 ~16:50Z (owner, verbatim): "add that tge ask, chat anbd agent need to be able to answer to and comply to absolutely everyth exact and detailed and specific request for absolutely every scenario." Recommendation: the bar for L-chat-381 to 392 and the anything eval (tests/_anything_eval.py), widened with exact, detailed and compound requests per family; done when every surface passes every question.
 - 2026-12-07 (owner): persona voices diverse and deep for any name or prompt, every typo and odd spelling tolerated, the app's word lists reused, "just as diverse as the avatar procedural generation". Paused WIP: worktree-agent-ae9a254f1de530307.
 - 2026-12-07 (owner): "personas should also be obvious on dashboard greetings as well". With the persona WIP above.
