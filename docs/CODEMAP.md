@@ -20643,7 +20643,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_head` | src/tessellate/ai/composer_naming.py:38 |
 | `noted` | src/tessellate/ai/composer_naming.py:54 |
 | `person_led` | src/tessellate/ai/composer_naming.py:28 |
-| `says_again` | src/tessellate/ai/composer_naming.py:66 |
+| `says_again` | src/tessellate/ai/composer_naming.py:70 |
 
 ### src/tessellate/ai/composer_notes.py (28)
 
