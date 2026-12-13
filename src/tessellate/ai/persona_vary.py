@@ -151,10 +151,9 @@ def _dressed(line: str, rng: random.Random, voice: tuple[tuple[str, ...], tuple[
     said, (calls, names) = line, voice
     calls = tuple(c for c in calls if c not in parts.NOT_BEFORE_A_COMMA) if calls_too else ()
     low = said if keep and said.startswith(keep) else _low(said)
+    #: No bare ack before a fact ("So,", "Right,", "Well,"; L-chat-558): only a persona's own interjection.
     if calls and rng.randrange(2) == 0:
         said = f"{rng.choice(calls)}, {low}"
-    elif not calls and rng.randrange(_EVERY) == 0:
-        said = rng.choice(parts.LEAD_INS) + low
     if names and rng.randrange(_EVERY) == 0:
         said = _addressed(said, rng.choice(names))
     return said

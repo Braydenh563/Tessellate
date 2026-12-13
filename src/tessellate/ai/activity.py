@@ -30,6 +30,7 @@ from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
+from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
 #: The doing verbs, by what they ask for. "work on" and "do" are every kind of
 #: change; "write", "save" and "jot" stay with the notes recall, which reads
@@ -38,7 +39,7 @@ _VERBS = (
     ("made", r"make|made|create[ds]?|created|add(?:ed)?|start(?:ed)?|set up|build|built"),
     ("edited", r"edit(?:ed)?|change[ds]?|changed|update[ds]?|updated|touch(?:ed)?|tweak(?:ed)?|revise[ds]?|revised"),
     ("binned", r"delete[ds]?|deleted|remove[ds]?|removed|bin(?:ned)?|trash(?:ed)?|thr(?:e|o)w (?:away|out)|thrown (?:away|out)|get rid of|got rid of"),
-    ("done", r"finish(?:ed)?|complete[ds]?|completed|tick(?:ed)? off|check(?:ed)? off|get done|got done"),
+    ("done", r"finish(?:ed)?|complete[ds]?|completed|get done|got done"),
     ("all", r"do|did|done|doing|get up to|got up to|been up to|up to|work(?:ed)? on|working on|been working on|been doing|activity|history|happen(?:ed)?|use[ds]?|used"),
 )
 _VERB = re.compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _VERBS) + r")\b", re.I)
@@ -49,6 +50,7 @@ _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
 _PAST = re.compile(r"\b(?:did|was|were|been)\b|\b\w+ed\b|\b(?:made|done|built|threw|thrown|got|activity|history)\b", re.I)
 #: "what happened last week" has no "I" and asks the same: what the notebook saw happen (audit 1031 C27).
 _HAPPENED = re.compile(r"^(?:so |ok |okay )?(?:what|whatever) (?:has |had )?(?:happened|went on|got done)\b", re.I)
+_DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
 _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
 
 #: Words that are neither a subject nor a doing: the question's frame.
@@ -144,50 +146,21 @@ def _doing_of(text: str, phrase: str, back: object) -> str | None:
     return "all" if verb is None and back else verb
 
 
-#: "Summarise my week", "recap last week", "sum up the month": a request for a
-#: period's recap, which is asked as "what did I do ..." (the class: any
-#: summary of a bare period, not of a subject). The period is read by `when`
-#: (one reader, tests/test_one_reader.py); a bare unit is "this" one.
-_RECAP = re.compile(
-    r"^\W*(?:(?:please|pls|can you|could you|will you|would you)\s+)*(?:(?:give me|do)\s+(?:a |an |the )?)?"
-    r"(?:summari[sz]e|sum up|recap|summary|rundown|overview)(?:\s+of)?\s+(?:(?:my|our|the)\s+)?(?P<span>\w.*)$",
-    re.I,
-)
-
-
-def as_recap(text: str) -> str:
-    """A request to summarise a bare period, put as the question it is: "what
-    did I do this week"; any other text as it came."""
-    found = _RECAP.match(text) if len(text) <= 200 else None
-    if not found:
-        return text
-    # The trailing marks are cut here, not in the pattern: a lazy span before
-    # "\W*$" backtracks polynomially on a run of spaces (CodeQL).
-    span = " ".join(found.group("span").split())
-    end = len(span)
-    while end and not (span[end - 1].isalnum() or span[end - 1] == "_"):
-        end -= 1
-    span = span[:end]
-    #: "sum up my october": a bare month reads as "in october" (L-chat-337).
-    for said in (span, f"this {span}", f"in {span}"):
-        times = when_words.find(said)
-        if times and times[0][2].lower() == said.lower():
-            return f"what did I do {said}"
-    return text
-
-
 def read(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or a
     window-less catch-up ("what's been happening": the past week, every kind)."""
     if question_noise.catching_up(question):
         return Asked(today - timedelta(days=6), today, "last 7 days", "all", frozenset())
+    #: "what have I finished" with no window reads what was ticked off lately, never a to-do that says "Finish" (L-chat-470).
+    if _DONE_BARE.match((question or "").strip()):
+        return Asked(today - timedelta(days=29), today, "last 30 days", "done", frozenset({"reminder"}))
     return _read_windowed(question, today)
 
 
 def _read_windowed(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or
     None when it is not one (no window, no doing, or a subject named)."""
-    text = as_recap((question or "").strip())
+    text = length_wish(as_recap((question or "").strip()))[1]
     if not text or len(text) > 200:
         return None
     #: "What is on 14 August" with the day gone asks what that day held, in the
@@ -519,11 +492,16 @@ def _by_day(rows: list[_Event], glosses: dict[str, str] | None = None) -> dict[d
 _PER_DAY = 5
 
 
+def _stop(said: str) -> str:
+    """No second stop after a line whose link text or cut already ends one ("day.](#/notes/12)." L-chat-624)."""
+    return "" if re.search(r"[.!?…](?:\]\(#/notes/\d+\))?$", said) else "."
+
+
 def _day_lines(by_day: dict[date, list[str]], today: date) -> list[str]:
     lines = []
     for day, clauses in by_day.items():
         said = "; ".join(clauses[:_PER_DAY]) + (f"; and {_n(len(clauses) - _PER_DAY)} more" if len(clauses) > _PER_DAY else "")
-        lines.append(f"- **{_day_words(day, today)}:** {said}.")
+        lines.append(f"- **{_day_words(day, today)}:** {said}{_stop(said)}")
     return lines
 
 
@@ -545,9 +523,14 @@ def _head(asked: Asked, today: date) -> str:
 _NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
 
 
+_HEADING = re.compile(r"^\s*#{1,6}\s")
+_MARKS = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+
+
 def _first_sentence(text: str) -> str:
     #: A note of several lines is one sentence a line, never "Phone 020 7946 0011 Dentist check-up" run together (L189).
-    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    #: A heading is not said and a bullet loses its mark: "## Actions" and "- Lena" leaked as markdown (L-chat-624).
+    lines = [" ".join(_MARKS.sub("", line).split()) for line in text.splitlines() if line.strip() and not _HEADING.match(line)] or [text.lstrip("# ")]
     if len(lines) > 1:
         return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
     return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
@@ -583,7 +566,7 @@ def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
     for key, ident in found.items():
         content = str(contents.get(ident) or "")
         name, start = composer_read._title(content)  # noqa: SLF001
-        body = (_checklist_gist(content[start:]) or _first_sentence(re.sub(r"^[#*>\-\s]+", "", content[start:].strip()))) if start else ""
+        body = (_checklist_gist(content[start:]) or _first_sentence(re.sub(r"^[*>\s]+", "", content[start:].strip()))) if start else ""
         if start:
             said[key] = f"{key}: {body}" if body else key
         elif name:
@@ -721,11 +704,11 @@ def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
 
 
 def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
-    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    """A "what did I do" over a week said by theme, then what else changed, reminders set as a count (L-chat-337, 485)."""
     if asked.verb != "all" or (asked.end - asked.start).days + 1 < _THEME_MIN_DAYS:
         return None
     themed = _theme_lines(session, rows)
-    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    other = [_clause(r[1], r[2], r[3]) for r in rows if r[2] != "reminder" and not (r[1] == "made" and r[2] == "note")] + [f"set {_n(n)} reminder{'s' * (n > 1)}" for n in [sum(r[1:3] == ("made", "reminder") for r in rows)] if n]
     if themed and other:
         themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
     return themed
@@ -750,7 +733,9 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    from tessellate.ai import composer_extra  # the composer's front door (tests/test_composer_boundary.py)
+
+    lines = [*composer_extra.composer_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:

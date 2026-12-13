@@ -18,10 +18,11 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_doings, composer_lists, realise, recognise
+from tessellate.ai import composer, composer_doings, composer_lists, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body
 from tessellate.ai import composer_named_days
+from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
@@ -695,30 +696,12 @@ def _since(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-#: "compare the two X notes", "what changed between the two X notes",
-#: "the difference between my two X notes" (2026-10-30 sweep).
-_PAIR_LEAD = lazy_compile(
-    r"^(?:compare|what(?:'s| is| are)? (?:changed|different|the differences?) between|(?:the )?differences? between) (?:the |my )?two "
-)
-
-
-def _pair_subject(q: str) -> str | None:
-    """What the two notes are about in "compare the two X notes", else None."""
-    lead = _PAIR_LEAD.match(" ".join(q.lower().split()))
-    if not lead:
-        return None
-    low = lead.string[lead.end():]
-    for tail in (" notes", " note", " ones"):
-        if low.endswith(tail):
-            return low[: -len(tail)]
-    return low
-
-
 _DURATION = lazy_compile(r"(?<!at )\b(\d{1,3}):([0-5]\d)\b(?!\s*(?:am|pm))", re.I)
 
 
 def _say_side_by_side(out, named: list, low: str) -> None:  # noqa: ANN001
-    out.lines.append(f"Your two {low} notes, side by side:")
+    #: "my two voice memo ideas" already names what the two are: no "ideas notes".
+    out.lines.append(f"Your two {low}, side by side:" if low.endswith("s") else f"Your two {low} notes, side by side:")
     for view in named[:2]:
         first = next((x for x in view.sentences if x.kind in ("prose", "item", "task")), None)
         line = f"- {composer_lists._title(view)}: {first.text.strip() if first else 'empty'}"  # noqa: SLF001
@@ -1020,6 +1003,20 @@ def _bound_value(slot: Slot, unit: str | None, view, text: str, stems: list[str]
     return best if best[1] else (0, slot.read(text, unit))
 
 
+def _slot_line(slot: Slot, value: str, view, s, today: date) -> str:  # noqa: ANN001
+    """The value said once (L-chat-482): a pace as "Your 5 km took 27:40, 5:32 a km, on 15 November."; a
+    title-less note, whose name is the sentence itself, as that sentence in the reader's words; else the
+    value, the note and its line ("Your notes say 50 minutes, in Banana bread: ...")."""
+    said = s.text.strip()
+    day = composer_lists._day(view.written, today) if view.written else ""  # noqa: SLF001
+    when = f" {day}" if day in ("today", "yesterday") else f" on {day}" if day else ""
+    if pace := re.fullmatch(r"(.+?) in (\d{1,2}:\d{2}), (.+)", value) if slot.kind == "pace" else None:
+        return f"Your {pace[1]} took {pace[2]}, {pace[3]}{',' if when else ''}{when}."
+    if not getattr(view, "titled", False):
+        return composer_subject.give_subject(realise.shift_person(said.rstrip(" .;:"))) + f"{when}."
+    return f"Your notes say {value}, in {composer_lists._title(view)}: {said}"  # noqa: SLF001
+
+
 def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
     """The sentence of the notes that names the subject AND holds the slot's
     value; else the plain statement that none does, with the nearest note."""
@@ -1043,11 +1040,12 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         return False
     if held:
         *_key, view, s, value = max(held, key=lambda h: h[:4])
-        line = f"Your notes say {value}, in {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+        line = _slot_line(slot, value, view, s, today)
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
-    subject = " ".join(_flat(ask.subject, _AUX | _SELF)) or stems[0]
+    #: The thing, never the doing asked with it: "a temperature for bake lasagne" (L-chat-478).
+    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)\s+)+", "", " ".join(_flat(ask.subject, _AUX | _SELF))) or stems[0]
     missing = slot.noun.format(unit=ask.unit or "")
     if not near:
         out.lines.append(f"I found no note about {subject}, so I have no {missing} to give.")
@@ -1233,7 +1231,7 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     """Say the slot's answer, or that no note holds it; False when `asked` is
     not a slot question this module reads."""
     q = composer_lists._q(asked)  # noqa: SLF001
-    if _PAIR_LEAD.match(" ".join(q.lower().split())) and _pair(out, q, views, today):
+    if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
         return True

@@ -115,8 +115,11 @@ def test_every_board_picture_upload_says_it_is_board_only():
     assert 'formData.append("board", "true")' in placed[at : at + 900]
     bg = placed[placed.index("const file = bgImageInput.files?.[0];") :][:500]
     assert 'formData.append("board", "true")' in bg
-    assert 'formData.append("board", "true")' in _js("whiteboard-map.js")
-    assert 'body.append("board", "true")' in _js("whiteboard-format.js")
+    #: A topic's picture and a picture fill go through the board outbox now (L-whiteboard-118), whose one upload
+    #: says board-only.
+    assert "wbInstances.outbox.upload(file)" in _js("whiteboard-map.js")
+    assert "wbInstances.outbox.upload(file)" in _js("whiteboard-format.js")
+    assert 'form.append("board", "true")' in _js("whiteboard-instances.js")
     #: A board export is a finished picture, filed on purpose: it stays `direct`.
     assert 'formData.append("direct", "true")' in placed
 

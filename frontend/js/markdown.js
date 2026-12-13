@@ -1043,9 +1043,9 @@ document.addEventListener("contextmenu", (event) => {
   openMenuAtPoint(found.items, "Link actions", event.clientX, event.clientY);
 });
 
-//: A footnote mark as a raised number, a task box as a glyph: shared by the card and the previews (L-general-485).
+//: A footnote mark as a raised number, a task box as plain "[ ]" or "[x]" (a text preview cannot draw an icon, and a glyph is a dingbat the emoji lint refuses): shared by the card and the previews (L-general-485).
 function footnoteMarks(text, tasks = false) {
   const sup = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079";
   const marked = text.replace(/\[\^[^\]\s]{1,20}\]:[ \t]*/g, "").replace(/\[\^([^\]\s]{1,20})\]/g, (_m, name) => (/^\d+$/.test(name) ? [...name].map((d) => sup[d]).join("") : "*"));
-  return tasks ? marked.replace(/\[([ xX])\](?=\s)/g, (_m, mark) => (mark === " " ? "\u2610" : "\u2611")) : marked;
+  return tasks ? marked.replace(/\[([ xX])\](?=\s)/g, (_m, mark) => (mark === " " ? "[ ]" : "[x]")) : marked;
 }

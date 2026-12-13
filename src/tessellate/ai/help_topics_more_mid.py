@@ -103,7 +103,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "server is down", "server down", "server away", "failed to fetch",
                 "waiting to save", "not saved", "lost my note", "kept on this device", "lost my edit", "unsaved changes",
-                "save while offline", "saved offline", "connection lost", "try now",
+                "save while offline", "saved offline", "connection lost", "try now", "board offline",
             ),
             "body": (
                 "A note saved while the Tessellate server is not answering (from "
@@ -116,7 +116,8 @@ MID_TOPICS.extend(
                 "form is kept on this device too: after a reload or a closed "
                 "window, a message offers Open them to carry on. A document's "
                 "last words before a reload are kept the same way, and Put them "
-                "back returns them when that document opens."
+                "back returns them when that document opens. On a board, a drawing, shape, card, new note card (a card's arrow or a branch, with its note), "
+                "text box, picture, picture change or move made while the server is away stays put (new ones faded) and is sent once it is back, while the tab is open."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -733,8 +734,8 @@ MID_TOPICS.extend(
                 "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
-                "Under a finished answer, Chat offers Next questions and Ask "
-                "offers Ask next. A question sent from one of them shows a "
+                "Under a finished answer, Chat and Ask both offer Next "
+                "questions. A question sent from one of them shows a "
                 "Follow-up of line above it: each earlier question in the "
                 "chain, as a link. In Chat a link scrolls to that question and "
                 "lights it; in Ask, which shows one answer at a time, it opens "
@@ -758,7 +759,7 @@ MID_TOPICS.extend(
         {
             "id": "why-this-answer",
             "keywords": (
-                "why this answer", "how was this answered", "how did you get that",
+                "why this answer", "why trail", "how was this answered", "how did you get that",
                 "where did this answer come from", "which model answered",
                 "how long did it take", "what did it search", "explain the answer",
                 "transparent", "process lines", "chips under the answer", "answer foot",
@@ -847,7 +848,7 @@ MID_TOPICS.extend(
                 "after it, \"before the edit\". In Ask, the same menu keeps the answer as a "
                 "note, a document, a mind map or flashcards, or sets a reminder to come back "
                 "to it, and rates it good or not good (kept in answer_gold.jsonl in your data "
-                "folder, never sent anywhere), each with Undo."
+                "folder, never sent anywhere), each with Undo. On a phone a Chat answer shows only Copy and the dots."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

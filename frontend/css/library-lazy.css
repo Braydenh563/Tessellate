@@ -4379,7 +4379,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: none;
 }
 
-/* Small, not tiny (under 96 by 64 on screen): the corners stay, the four edge
+/* Small, not tiny (under 96 wide and 64 high on screen): the corners stay, the four edge
    grips go, so the box keeps a body to grab (L-whiteboard-115). */
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
@@ -7412,6 +7412,13 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   stroke-opacity: 0.2;
 }
 
+/* Drawn while the server could not be reached and not yet sent (L-whiteboard-109): faded until it lands. */
+.sketch-group.wb-unsaved,
+.node-card.wb-unsaved,
+.wb-object.wb-unsaved {
+  opacity: 0.55;
+}
+
 /* The chip: a wide halo in the card colour behind the words, round-cornered. */
 .wb-link-label.wb-link-label-chip {
   stroke-width: 12;
@@ -8382,7 +8389,8 @@ input.doc-title-input::placeholder {
   /* A phone drops facts rather than cutting every item short: the words
      alone, and an unset goal as its flag (its title names it). At 390 the
      strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-counts > :is(.doc-count-chars, .doc-count-more),
+  #doc-counts > .doc-count-chars,
+  #doc-counts > .doc-count-more,
   #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
     display: none;
   }
@@ -10967,7 +10975,7 @@ body.printing-doc #doc-preview p,
   }
 
   .library-list .library-board-card .library-card-title {
-    flex: 1 1 0;
+    flex: 1 1 8rem;
   }
 
   .library-list .library-board-card .library-card-meta {
@@ -11817,6 +11825,28 @@ body.printing-doc #doc-preview p,
   inset: -4px;
 }
 
+/* **The floor on screen, whatever the zoom** (L-ui-modernisation-442: the box
+   was 12px of target at a 48% fit, 9px at a phone's 33%). The board is drawn
+   scaled, so 4px of reach shrinks with it; the reach is the larger of 4px and
+   what centres the floor (24 screen pixels, 44 under a finger) on the mark,
+   `--wb-inv-zoom` board pixels each (the zoom sheet writes it here). A
+   percentage inset is half the mark's own side, so `50% - floor / 2` leaves the
+   floor across. At most 96 board pixels across: the next topic's mark is a
+   pitch away (60 on a Compact map, a 44px topic and its 16px gap), and a wider
+   area would lie over that mark's own glyph, the later topic painting on top.
+   Under the cap neighbouring areas meet between the rows, each keeping a pitch. */
+.wb-map-task::after,
+.wb-map-note::after {
+  inset: min(-4px, calc(50% - min(24px * var(--wb-inv-zoom), 96px) / 2));
+}
+
+@media (pointer: coarse) {
+  .wb-map-task::after,
+  .wb-map-note::after {
+    inset: min(-4px, calc(50% - min(44px * var(--wb-inv-zoom), 96px) / 2));
+  }
+}
+
 /* "1.2": a topic's place in the outline on a numbered map (MINDMAP_PLAN.md
    decision 17). Quiet text before the label, the count's recipe: a number is
    a fact about where the topic is, not a control, and it must not outshout
@@ -12186,10 +12216,6 @@ body.printing-doc #doc-preview p,
 }
 .library-file-find-count {
   white-space: nowrap;
-}
-::highlight(reading-find) {
-  background-color: var(--accent-soft);
-  color: var(--ink);
 }
 
 /* **Text inside a shape** (WHITEBOARD_PLAN decision 12; `wbPaintShapeLabel`).

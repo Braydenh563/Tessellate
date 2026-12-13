@@ -466,8 +466,8 @@ def _note_name(view) -> str:  # noqa: ANN001
     if figure and figure.start() > 2:
         named, cut = named[: figure.start()], False
     bare = " ".join(_FIGURE_IN_NAME.sub("", named).split())
-    #: A name cut at its figure that is only the spending verb ("Spent") names nothing.
-    if not bare or not _VERB.sub("", bare) or re.search(r"\b(?:on|of|for|about|after|before)$", bare):
+    #: Only the spending verb ("Spent") or a clause ("Prices: you spent", L-chat-478) names nothing.
+    if not bare or not _VERB.sub("", bare) or re.search(r"\b(?:on|of|for|about|after|before)$|\byou\b", bare):
         return composer_frame.name_of(view.note)
     #: The note's clipped first words are its name (R3-15), quoted as `name_of`
     #: quotes them; a name cut at its figure ("Order") is a noun, said bare.
@@ -483,7 +483,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
     total = sum(by_note.values())
     if len(items) == 1:
         name = next(iter(by_note))
-        what = "" if items[0].label == name else f" for {items[0].label}"
+        what = "" if items[0].label == name else on if re.search(r"\byou\b", items[0].label, re.I) else f" for {items[0].label}"  # a clause label: the asked thing
         return f"You paid {_money(symbol, total)}{what}, going by {name}.", total
     if len(by_note) == 1:
         by_label: dict[str, float] = {}
@@ -1341,16 +1341,16 @@ SCAN_PAGE = 400
 SCAN_HITS = 400
 
 
-def recorded_notes(list_page) -> list:  # noqa: ANN001
-    """The newest notes that record an amount or a measure. `list_page` is
-    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS`
-    hits, never at the first page (second eye F1: a notebook past 400 notes
-    answered "no amounts")."""
+def recorded_notes(list_page, holds=None) -> list:  # noqa: ANN001
+    """The newest notes `holds` is true of (by default, that record an amount or a measure). `list_page` is
+    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS` hits, never at the first page
+    (second eye F1: a notebook past 400 notes answered "no amounts"). `chat_pool` scans through it too."""
+    holds = holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text))
     found: list = []
     offset = 0
     while len(found) < SCAN_HITS:
         page = list_page(limit=SCAN_PAGE, offset=offset)
-        found += [e for e in page if re.search(r"\d", e.content or "") and records_amounts(e.content or "")]
+        found += [e for e in page if holds(e.content or "")]
         if len(page) < SCAN_PAGE:
             break
         offset += SCAN_PAGE

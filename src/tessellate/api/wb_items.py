@@ -27,6 +27,23 @@ from tessellate.api.wb_board import _forget_links_to, _on_current_layer, _requir
 router = APIRouter()
 
 
+class WhiteboardNodeIn(WhiteboardNodeBase):
+    """A card as `POST /nodes` takes it: the board outbox names its create (L-whiteboard-109), as a sketch's."""
+
+    client_key: str | None = Field(default=None, max_length=80)
+
+
+class WhiteboardObjectIn(WhiteboardObjectBase):
+    """An object as `POST /objects` takes it: the board outbox names its create (L-whiteboard-109), as a sketch's."""
+
+    client_key: str | None = Field(default=None, max_length=80)
+
+
+def _made_by_key(db: Session, model: type, key: str | None):
+    """The row a resend from the board outbox (L-whiteboard-109) already made under `key`, or None."""
+    return whiteboard_repo.made_by_key(db, model, key) if key else None
+
+
 def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
     """A card's thread (decision 17), written only when the body names it: a
     PUT that leaves it out keeps what is stored, and an empty list is none."""
@@ -37,9 +54,13 @@ def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
 @router.post("/nodes", response_model=WhiteboardNodeOut)
 @events.writes("whiteboard_node", "placed")
 def create_node(
-    node_in: WhiteboardNodeBase, db: Session = Depends(get_session)
+    node_in: WhiteboardNodeIn, db: Session = Depends(get_session)
 ) -> WhiteboardNode:
+    made = _made_by_key(db, WhiteboardNode, node_in.client_key)
+    if made is not None:
+        return made  # as it stands: a move made since the first send is not undone by the resend
     node = _add_node(db, node_in)
+    node.client_key = node_in.client_key
     db.commit()
     db.refresh(node)
     return node
@@ -143,6 +164,10 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
 def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
+    #: A resend from the board outbox (L-whiteboard-109) answers with the sketch its key already made.
+    made = _made_by_key(db, WhiteboardSketch, sketch_in.client_key)
+    if made is not None:
+        return made
     sketch = _add_sketch(db, sketch_in)
     db.commit()
     db.refresh(sketch)
@@ -247,9 +272,13 @@ def _require_diagram_row(db: Session, body: WhiteboardObjectBase) -> None:
 @router.post("/objects", response_model=WhiteboardObjectOut, status_code=201)
 @events.writes("whiteboard_object", "created")
 def create_object(
-    body: WhiteboardObjectBase, db: Session = Depends(get_session)
+    body: WhiteboardObjectIn, db: Session = Depends(get_session)
 ) -> WhiteboardObjectOut:
+    made = _made_by_key(db, WhiteboardObject, body.client_key)
+    if made is not None:
+        return _object_to_out(made)
     obj = _add_object(db, body)
+    obj.client_key = body.client_key
     db.commit()
     db.refresh(obj)
     _process_image(db, obj)

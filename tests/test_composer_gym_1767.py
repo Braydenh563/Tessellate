@@ -98,7 +98,8 @@ def test_connected_notes_in_meta(client, notebook):
     body = {"question": "gym notes", "answer_from": "notes", "notes_only": True, "use_tools": False}
     with client.stream("POST", "/chat/stream", json=body) as response:
         metas = [json.loads(line) for line in response.iter_lines() if line.strip() and '"type": "meta"' in line]
-    titles = [r["title"] for r in metas[0]["raw_results"]]
+    #: Meta rows drop empty fields now (L-general-513), so a title-less row has no "title" key.
+    titles = [r.get("title") for r in metas[0]["raw_results"]]
     assert "The Complete Social Skills Guide" not in titles and "Ice Breakers" not in titles, titles
 
 

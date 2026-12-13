@@ -168,7 +168,8 @@ def test_dashboard_grid_yields_between_widgets_and_a_newer_render_wins():
     assert "const gen = (renderDashboard.gen = (renderDashboard.gen || 0) + 1);" in body
     loop = body.split("for (const name of layout.order) {", 1)[1].split("grid.appendChild(card);", 1)[0]
     flat = " ".join(loop.split())
-    assert "if (performance.now() - sliceStart > DASH_SLICE_MS) { await dashYield(); if (gen !== renderDashboard.gen) return; sliceStart = performance.now(); }" in flat
+    #: 276f4377f (L-general-520) added a second stop after the yield: a dashboard left hidden mid-draw asks for no more widgets.
+    assert "if (performance.now() - sliceStart > DASH_SLICE_MS) { await dashYield(); if (gen !== renderDashboard.gen) return; if (renderDashboard.away()) return void (renderDashboard.drawn = null); sliceStart = performance.now(); }" in flat
     # The check comes before anything is appended, so a stale render adds no card to the newer grid.
     assert flat.index("await dashYield();") < flat.index("document.createElement")
 
@@ -205,7 +206,7 @@ def test_select_observer_skips_the_shell_it_made():
 def test_settings_panes_are_built_lazily_and_only_the_shown_one_is_visible():
     # The pane-switch budget (scratchpad/ui-sweeps/handlerlag.js, SETTINGS_BAR) rests on these: a pane is built on its
     # first visit (surfaceBuild), and a switch only flips `hidden` on the panes, so no pane but the shown one is styled.
-    body = read("settings.js").split("function showSettingsSection(name)", 1)[1].split("\n}\n", 1)[0]
+    body = read("settings.js").split("function showSettingsSection(name, settle = false)", 1)[1].split("\n}\n", 1)[0]
     assert "surfaceBuild(`settings-${name}`)" in body
     assert '$(`settings-${section}`).classList.toggle("hidden", section !== name)' in body
     assert 'for (const name of SETTINGS_SECTIONS) surfaceBuild' not in body
@@ -238,3 +239,16 @@ def test_settings_search_builds_the_unbuilt_panes_before_the_first_key():
     # The scan takes a deadline since L-world-class-621 (a slice per idle slot); the order asserted is the same.
     assert build < body.index("settingRowsScan.pane(pane, ")
     assert "settingIdle(settingRowsWarm);\n      return;" in body[build:]
+
+
+def test_first_settings_match_paints_before_history_selects_and_job_runs():
+    # L-ui-modernisation-455: recordTabVisit, enhanceAllSelects and refreshJobRuns were 27, 29 and part of
+    # the 55-141 ms showFirstSettingsMatch timer at 4x CPU; they run two frames on, for the pane still shown.
+    tools = read("settings-pane-tools.js")
+    assert "showSettingsSection(first, true)" in tools
+    body = read("settings.js").split("function showSettingsSection(name, settle", 1)[1].split("\n}\n", 1)[0]
+    assert 'if (!settle) recordTabVisit("settings", name);' in body
+    assert "if (!settle) enhanceAllSelects(" not in body and "  enhanceAllSelects($(`settings-${name}`));" in body.split("afterFrames(() => {", 1)[0]
+    later = body.split("afterFrames(() => {", 1)[1]
+    assert "currentSettingsSection !== name" in later and "recordTabVisit(" in later and "enhanceAllSelects(" not in later
+    assert "function showSettingsSectionEndingPreview(name, settle)" in read("settings-controls-maintenance.js")

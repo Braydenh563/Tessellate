@@ -47,7 +47,7 @@ def lines(note: dict, runs: bool = False) -> list[tuple[str, float]]:
 
 
 def _amount(value: float) -> str:
-    return f"{value:,.2f}".rstrip("0").rstrip(".") if value != int(value) else f"{int(value):,}".replace(",", "")
+    return f"{value:,.2f}".rstrip("0").rstrip(".") if value != int(value) else f"{int(value):,}"
 
 
 def _priced(ctx: Ctx, runs: bool = False) -> list[dict]:

@@ -33,8 +33,10 @@ def test_a_save_with_the_server_gone_is_held_and_sent_later():
     assert 'quickNote: ["/js/quick-note.js",' in code
     assert '"noteOutboxAdd", "flushNoteOutbox"' in code
     # Loaded on the boot timer with the Clear controls (INBOX 466).
-    timer = re.search(r"setTimeout\(\(\) => \[([^\]]*)\]\.forEach\((?:\(name\) => ensureModule\(name\)|ensureModule)\), 3000\);", code)
-    assert timer and '"quickNote"' in timer.group(1) and '"fieldClear"' in timer.group(1)
+    #: Two boot timers exist now (lazy-entries.js, app.js), and app.js wraps its own in `whenScriptsLoaded().then(...)`
+    #: (the form ends `3000));`), so every timer is read and the one that lists the module is the one checked.
+    timers = re.findall(r"setTimeout\(\(\) => \[([^\]]*)\]\.forEach\((?:\(name\) => ensureModule\(name\)|ensureModule)\), 3000\)\)?;", code)
+    assert any('"quickNote"' in t and '"fieldClear"' in t for t in timers), timers
     assert "if (await heldOffline(error, payload, contentBox, titleBox)) return;" in code
     assert "flushNoteOutbox(); // notes kept on this device" in code
     quick = (JS / "quick-note.js").read_text(encoding="utf-8")

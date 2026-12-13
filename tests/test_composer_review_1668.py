@@ -21,7 +21,8 @@ from tests._clock import pin_clock
 NOW = datetime(2026, 11, 4, 10, 5)
 OFFER = [{"question": "dentist", "answer": "Your check-up is on the 21st. Want me to add a reminder for the dentist?"}]
 PLAIN = [{"question": "when is my dentist appointment", "answer": "Your check-up is on the 21st.[1]"}]
-INTRO = ("Atlas's assistant", "I read your notes", "I answer from your notes", "What should the note say")
+#: L-chat-558: the identity sentence is "I'm Atlas" now (was "Atlas's assistant"); still no intro here.
+INTRO = ("I'm Atlas", "I am Atlas", "I read your notes", "I answer from your notes", "What should the note say")
 
 
 @pytest.fixture

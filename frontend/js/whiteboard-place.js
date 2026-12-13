@@ -230,6 +230,11 @@
   //: `at`: a board point to put the copy's middle on (a drag from the arrow to empty space, which opened the shape
   //: picker and took its first row); else one step along the arrow.
   async function wbCloneConnect(dirName, at = null) {
+    //: **Not on a map** (L-mindmap-34): a tree grows by its branches, so the selection stays and the toast says how.
+    if (wbIsMap()) {
+      toast("A mind map does not copy and join. Tab adds a child, Enter a sibling.");
+      return;
+    }
     const source = wbCloneSource();
     const dir = WB_CLONE_DIRS[dirName];
     if (!source || !dir) {
@@ -294,34 +299,27 @@
     const w = source.bbox.maxX - source.bbox.minX, h = source.bbox.maxY - source.bbox.minY;
     let made = null;
     await wbRecordGesture(async () => {
-      const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: "New note", defer_filing: true }) });
-      wbPushUndo({ action: "noteMade", entryId: entry.id });
-      made = await apiJson("/whiteboard/nodes", {
-        method: "POST",
-        body: JSON.stringify({
-          entry_id: entry.id, board_id: window.currentBoardId ?? null,
-          x: Math.round(source.item.x + dir.x * (w + WB_CLONE_GAP)), y: Math.round(source.item.y + dir.y * (h + WB_CLONE_GAP)),
-          width: source.item.width, height: source.item.height, z: source.item.z || 1,
-        }),
-      });
+      //: The note, the card and the link through the board outbox: offline all three wait, drawn (L-whiteboard-118).
+      made = await wbInstances.outbox.create("node", {
+        board_id: window.currentBoardId ?? null,
+        x: Math.round(source.item.x + dir.x * (w + WB_CLONE_GAP)), y: Math.round(source.item.y + dir.y * (h + WB_CLONE_GAP)),
+        width: source.item.width, height: source.item.height, z: source.item.z || 1,
+      }, { content: "New note", defer_filing: true });
       wbState.nodes.push(made);
-      const link = await apiJson("/whiteboard/sketches", {
-        method: "POST",
-        body: JSON.stringify({
-          data: JSON.stringify({
-            type: "link-straight", route: "elbow", sourceId: source.id, targetId: made.id,
-            sourceAnchor: { x: 0.5 + dir.x / 2, y: 0.5 + dir.y / 2 },
-            targetAnchor: { x: 0.5 - dir.x / 2, y: 0.5 - dir.y / 2 },
-            color: window.currentStrokeColor || "#888888", width: 2, endCap: "arrow",
-          }),
-          x: 0, y: 0, z: wbStackNewZ("sketch"), board_id: window.currentBoardId ?? null,
+      const link = await wbInstances.outbox.create("sketch", {
+        data: JSON.stringify({
+          type: "link-straight", route: "elbow", sourceId: source.id, targetId: made.id,
+          sourceAnchor: { x: 0.5 + dir.x / 2, y: 0.5 + dir.y / 2 },
+          targetAnchor: { x: 0.5 - dir.x / 2, y: 0.5 - dir.y / 2 },
+          color: window.currentStrokeColor || "#888888", width: 2, endCap: "arrow",
         }),
+        x: 0, y: 0, z: wbStackNewZ("sketch"), board_id: window.currentBoardId ?? null,
       });
       wbState.sketches.push(link);
     });
     if (!made) return;
-    //: The card reads its words from `allEntries`, fetched before this note.
-    await refreshEntries([made.entry_id]);
+    //: The card reads its words from `allEntries`, fetched before this note (a waiting one reads its own).
+    if (made.entry_id != null) await refreshEntries([made.entry_id]);
     selectWbItem("node", made.id);
     renderWhiteboardNow();
     wbAnnounce(`New note ${dir.words}, joined. Type its words.`);

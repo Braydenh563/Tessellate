@@ -428,8 +428,8 @@ function paintDashClock() {
     day: "numeric",
     month: "long",
   });
-  //: The sub line rotates (INBOX 1300): a new draw once its bucket has passed.
-  if (dashLine.bucket && dashLineDraw() !== dashLine.bucket) renderDashSubmessage().catch(() => {});
+  //: The sub line rotates (INBOX 1300) once its bucket has passed, not within a minute of a draw (L-general-516: six reads 6 s after boot's).
+  if (dashLine.bucket && dashLineDraw() !== dashLine.bucket && Date.now() - dashLine.at > 60000) renderDashSubmessage().catch(() => {});
 }
 
 // A short line about the notebook, note count, plus whatever's most
@@ -526,7 +526,7 @@ async function renderDashSubmessage() {
     if (counts.boards) held.push(part(counts.boards, "board"));
     return `${name}: ${held.join(", ")}`;
   };
-  dashLine.bucket = dashLineDraw();
+  dashLine.bucket = dashLineDraw(), (dashLine.at = Date.now());
   //: A space's own line (L-world-class-22): its name and what it holds, one
   //: fact in this line (no new box, so the first widget stays where it was).
   //: Not in "All spaces", which is no one space.

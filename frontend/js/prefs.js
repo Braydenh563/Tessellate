@@ -281,6 +281,20 @@ function afterFrames(fn, count = 2) {
   requestAnimationFrame(() => (count > 1 ? afterFrames(fn, count - 1) : fn()));
 }
 
+//: **The one search-box pause** (L-general-512): `fn` runs once the box has been still for `SEARCH_PAUSE_MS`; `.cancel()` drops
+//: it and `.waiting()` says one is due. 25 characters typed at 200 ms a key sent 25 requests a box under the old 40 to 180 ms pauses.
+const SEARCH_PAUSE_MS = 300;
+function debounced(fn, ms = SEARCH_PAUSE_MS) {
+  let timer = 0;
+  const run = (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => ((timer = 0), fn(...args)), ms);
+  };
+  run.cancel = () => (clearTimeout(timer), (timer = 0));
+  run.waiting = () => timer !== 0;
+  return run;
+}
+
 //: **One resize phase** (L-ui-modernisation-396, DESIGN.md recipe index): a window resize reached dozens of
 //: listeners and observers, each reading the layout another had just written (52 layouts and 96 style passes per
 //: eight resizes on Notes at 4x; the owner's log, `ResizeObserverCallback` 194ms). A job is `{ read, write }`:

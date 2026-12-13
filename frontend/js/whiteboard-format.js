@@ -1064,11 +1064,8 @@
       if (!file || !file.type?.startsWith("image/")) return;
       if (file.size > 50 * 1024 * 1024) return toast("That picture is over 50 MB. Pick a smaller one.");
       try {
-        const body = new FormData();
-        body.append("file", file);
-        body.append("board", "true");
-        const uploaded = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body });
-        await wbFmtApply("replace", () => ({ url: uploaded.url }), "Picture replaced.");
+        const url = await wbInstances.outbox.upload(file); // offline: kept on this tab, sent with the save (L-whiteboard-118)
+        await wbFmtApply("replace", () => ({ url }), "Picture replaced.");
       } catch (err) {
         toast(err?.message || "The picture could not be uploaded.");
       }

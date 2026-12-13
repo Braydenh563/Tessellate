@@ -103,9 +103,6 @@ OFFERS: tuple[tuple[str, ...], ...] = (
 #: notes", "Alas, it's 50 minutes"): said in its greeting, never here.
 NOT_BEFORE_A_COMMA: frozenset[str] = frozenset({"Data", "Alas", "Noted"})
 
-#: How an answer is begun with no persona, beside no lead-in at all: lower-case words follow.
-LEAD_INS: tuple[str, ...] = ("So, ", "Right, ", "Well, ", "Okay, ")
-
 #: Words that ask for the bare answer, each read through the speller first (`persona_vary.plain_asked`).
 TERSE_WORDS: frozenset[str] = frozenset(
     "just only count number total figure line liner chatter fluff waffle extras frills preamble filler commentary "

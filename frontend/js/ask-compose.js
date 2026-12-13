@@ -879,7 +879,7 @@
     if (!Array.isArray(picks) || !picks.length) return;
     const label = document.createElement("span");
     label.className = "muted answer-grounding-label";
-    label.textContent = "Ask next:";
+    label.textContent = "Next:"; //: Chat's word too (L-chat-547)
     strip.appendChild(label);
     for (const pick of picks) {
       //: The hint is the chip's title; `chip`'s second argument is its class,

@@ -98,6 +98,8 @@ TOPIC_LEADS: dict[str, str] = {
     "answer-pictures": "See the pictures from the notes an answer draws on, beside its sources.",
     "time-and-recency": "Ask about recent notes or dates and get them read the way your notes meant.",
     "notebook-questions": "Ask about the notebook itself, such as your top tags or how many notes you have.",
+    "ask-decisions": "Ask about your decisions like a table, such as each time you changed your mind.",
+    "ask-runs": "Ask about your runs like a table, such as your fastest 5k or every run with its pace.",
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",
     "contradictions": "Find notes that disagree with each other, so you can see which one is current.",
     "skills": "One-click requests, such as a weekly summary, that Atlas carries out for you.",

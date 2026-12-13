@@ -568,24 +568,35 @@ function docCmUpdate(update) {
   //: the fences that hide headings, the task boxes that are counted and the
   //: line numbers, so an edit inside one line touching none of those leaves
   //: every row as it was. Measured before: the outline was rebuilt on every
-  //: pause in the typing, 93 ms per 22 keys at 1x in a 3,120-line document. A
-  //: code file's symbols can come from any line, so its edits always count.
+  //: pause in the typing, 93 ms per 22 keys at 1x in a 3,120-line document.
+  //: A code file's rows are its symbols (L-timeline-21: 49 ms of a 74 ms pass
+  //: at 4x in a 456,000-character file), and a symbol's name sits on its own
+  //: line beside a keyword or a bracket, so a one-line edit with neither, on
+  //: either side, and the same indent keeps them all. A quote or a block
+  //: comment mark can retokenise the rest of the file, and `const f =` can
+  //: name an arrow on the next line, so those count too; CSS selectors span
+  //: lines, so every CSS edit counts.
   //: Nested, not a global: the shared scope is at its cap.
   function outlineNeutral() {
-    if (!docFileType().previewable) return false;
-    const mark = /^\s{0,3}#|^\s*(?:```|~~~)|\[[ xX]\]|^\s*(?:=+|-+)\s*$/;
+    const type = docFileType();
+    const code = !type.previewable;
+    if (code && !DOC_SYMBOL_EXTS.has(type.ext)) return true;
+    if (type.ext === "css") return false;
+    const mark = code
+      ? /[{}()[\]"'`\\]|\/\*|\*\/|=>|=\s*$|\b(?:function|class|interface|type|enum|def)\b/
+      : /^\s{0,3}#|^\s*(?:```|~~~)|\[[ xX]\]|^\s*(?:=+|-+)\s*$/;
+    const indent = (text) => /^\s*/.exec(text)[0];
     const before = update.startState.doc;
     const after = update.state.doc;
     let neutral = true;
     update.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
       if (!neutral) return;
-      if (inserted.lines > 1 || before.sliceString(fromA, toA).includes("\n")) {
-        neutral = false;
-        return;
-      }
       const line = after.lineAt(fromB);
-      const next = line.number < after.lines ? after.line(line.number + 1).text : "";
-      if (mark.test(before.lineAt(fromA).text) || mark.test(line.text) || /^\s*(?:=+|-+)\s*$/.test(next)) neutral = false;
+      const was = before.lineAt(fromA).text;
+      const joined = inserted.lines > 1 || before.sliceString(fromA, toA).includes("\n");
+      if (joined || mark.test(was) || mark.test(line.text)) neutral = false;
+      else if (code) neutral = indent(was) === indent(line.text);
+      else if (line.number < after.lines && /^\s*(?:=+|-+)\s*$/.test(after.line(line.number + 1).text)) neutral = false;
     });
     return neutral;
   }

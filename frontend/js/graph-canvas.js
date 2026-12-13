@@ -545,7 +545,10 @@
   //: dot. The dots go into a grid so a big map costs a few cell reads per
   //: label rather than a scan of every note. `blocked` are boxes no label may
   //: take at all (the topic plates, KG6), forced ones included where they can.
-  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, far = null) {
+  //: **In slices** (L-graph-67): with `slice` ({ pause }), the walk over `items` stops when `pause()`
+  //: says the slice's time is up and returns null; the next call with the same `slice` resumes at its
+  //: `i`, its `placed` and counters kept, so a seating cut into any number of slices is the same seating.
+  function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, far = null, slice = null) {
     let cell = 0;
     for (const item of items) cell = Math.max(cell, item.bottom - item.top, 1);
     cell = Math.max(cell * 4, 1);
@@ -619,7 +622,8 @@
       }
       return false;
     };
-    const placed = [];
+    const at = slice || { i: 0, cand: 0, plated: 0 };
+    const placed = (at.placed ??= []);
     //: **A name never sits on a line when it has anywhere else to go** (INBOX
     //: 493, the owner's screenshot: "labels in white over the lines"). Of its
     //: places (built in `gcDraw`) that are free of every placed label and
@@ -642,10 +646,7 @@
           fewest = 0;
           return spot;
         }
-        if (lines < fewest) {
-          fewest = lines;
-          pick = spot;
-        }
+        if (lines < fewest) (fewest = lines), (pick = spot);
       }
       return pick;
     };
@@ -654,28 +655,24 @@
     //: Measured on the showcase notebook at the fit (graph692.js), 3 to 7
     //: names sat on another note's dot and 5 to 14 had a line through them.
     //: Two things gave way:
-    //: - a landmark (one of the best-connected notes) was let sit on a dot
-    //:   (GRAPH_PLAN, decision of 2026-09-26, measured on a 417-note map whose
-    //:   dense middle had no free place); the owner's newer decision ends the
-    //:   waiver: a landmark with no place off every dot is left off at this
-    //:   zoom like any other name, and zooming in gives it one. Room kept
-    //:   clear for a hub's name by the layout was tried twice and rejected (a
-    //:   lane beside each hub, then a box under it): at the overview a name is
-    //:   about as wide as its cluster, so clearing room for it pulled the
-    //:   clusters into streaks and the fit zoom from 0.77 to 0.48;
-    //: - an ordinary name went to the place crossing the fewest lines; now a
-    //:   name that would sit on a line is left off until the view gives it
-    //:   room (zoom in, or point at the note: its name is drawn on hover
-    //:   whatever it covers). Names asked for by name and landmarks still take
-    //:   their least-crossed place, on the plate that hides the line under it
-    //:   (`gcDrawLabels`), because an overview with no hub named is not clearer.
+    //: - a landmark (one of the best-connected notes) was let sit on a dot (GRAPH_PLAN, decision of 2026-09-26,
+    //:   measured on a 417-note map whose dense middle had no free place); the owner's newer decision ends the
+    //:   waiver: a landmark with no place off every dot is left off at this zoom like any other name, and
+    //:   zooming in gives it one. Room kept clear for a hub's name by the layout was tried twice and rejected (a
+    //:   lane beside each hub, then a box under it): at the overview a name is about as wide as its cluster, so
+    //:   clearing room for it pulled the clusters into streaks and the fit zoom from 0.77 to 0.48;
+    //: - an ordinary name went to the place crossing the fewest lines; now a name that would sit on a line is
+    //:   left off until the view gives it room (zoom in, or point at the note: its name is drawn on hover
+    //:   whatever it covers). Names asked for by name and landmarks still take their least-crossed place, on
+    //:   the plate that hides the line under it (`gcDrawLabels`), because an overview with no hub named is not clearer.
     //: **Spares behind the hubs** (L-graph-20 G7: 500 notes, 12 hubs asked for,
     //: 2 drawn). A hub in the dense middle has no free place; the overview
     //: queues more candidates than it wants and stops at `candCap` placed, so
     //: the best-connected notes that have room are named instead.
-    let candPlaced = 0;
-    for (const box of items) {
-      if (box.cand && !box.force && candPlaced >= candCap) continue;
+    for (; at.i < items.length; at.i++) {
+      if (slice && slice.pause()) return null;
+      const box = items[at.i];
+      if (box.cand && !box.force && at.cand >= candCap) continue;
       const spots = [box, ...(box.alts || []).map((spot) => ({ ...box, ...spot, alts: undefined }))];
       const clear = (spot) => !clashes(spot) && !coversDisc(spot) && !nearerOther(spot);
       if (box.force) {
@@ -690,11 +687,12 @@
       }
       //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
       //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
-      const mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
+      //: On a phone's overview a landmark with none stands on its plate over the dots, clear of names (L-graph-68).
+      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
       if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
-        if (box.cand) candPlaced += 1;
-      }
+        if (box.cand) at.cand += 1;
+      } else if (box.plated && at.plated < GC_LABEL_LANDMARKS && (pick = best(spots, (spot) => !clashes(spot)))) placed.push(pick), (at.plated += 1);
     }
     return placed;
   }

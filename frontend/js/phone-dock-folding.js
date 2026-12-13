@@ -250,7 +250,7 @@ function foldDockActions(dock, fold) {
 //: `t[n]` the widest the dock was seen tight with the fold at level n, `f[n]` the narrowest it was seen to
 //: fit there. Tight stays tight narrower and a fit stays a fit wider, so a width at or under `t[0]` and `t[1]`
 //: is known to need level 2 with no unfold. A change of content (a zone that resized with the dock's own
-//: width the same) drops the record. One object, so one name in the shared scope.
+//: width the same) files the record by content (`swap`). One object, so one name in the shared scope.
 const dockFits = {
   records: new WeakMap(),
   note(dock, width, at, tight) {
@@ -290,6 +290,29 @@ const dockFits = {
     if (was.level < 2 && plan > 1) foldDockActions(dock, true);
     was.level = plan;
   },
+
+  //: The fits are learnt for what the zones hold. A zone that moves with the dock's width the same files the
+  //: record under what it held (`from`) and takes back the one for what it holds now (`to`), keyed by the
+  //: widths of the zones that do not flex (L-general-509: Notes' title carries the search count, and dropping
+  //: the record made each type and clear a full fit, 67ms over 3 calls at 4x). The same key is a zone the key
+  //: cannot see: dropped. Taken back only when the row fits as it stands. Eight kept a dock.
+  kept: new WeakMap(),
+  swap(dock, from, to) {
+    const was = dockFits.records.get(dock);
+    dockFits.records.delete(dock);
+    if (from === to) return;
+    let kept = dockFits.kept.get(dock);
+    if (!kept) dockFits.kept.set(dock, (kept = new Map()));
+    if (was) {
+      kept.delete(from);
+      kept.set(from, was);
+      if (kept.size > 8) kept.delete(kept.keys().next().value);
+    }
+    const back = kept.get(to);
+    if (!back || !was || !dock.offsetParent || dockTight(dock)) return;
+    back.level = was.level;
+    dockFits.records.set(dock, back);
+  },
 };
 
 //: Everything shown first, then the least that makes the row fit, so the
@@ -326,9 +349,11 @@ function initDockFolding() {
   const widths = new WeakMap();
   const fits = new WeakMap();
   const settling = new WeakSet();
+  const contentKey = (owner) => [...owner.querySelectorAll(":scope > .dock-identity, :scope > .dock-actions")].map((z) => widths.get(z)).join();
   const fitJob = (owner) => {
     if (!fits.has(owner)) fits.set(owner, {
       read: (entries) => {
+        const from = contentKey(owner);
         let moved = false;
         let own = false;
         for (const { target, contentRect } of entries) {
@@ -344,7 +369,7 @@ function initDockFolding() {
         //: unless it is the echo of this dock's own fold a moment ago (a fold moves its zones).
         if (moved && !own) {
           if (settling.has(owner)) return false;
-          dockFits.records.delete(owner);
+          dockFits.swap(owner, from, contentKey(owner));
         }
         return due && dockFits.plan(owner, owner.clientWidth);
       },

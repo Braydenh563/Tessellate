@@ -2049,22 +2049,7 @@ Link to another note with [[its first few words]]."></textarea>
                Draft is pressed. Built in app.js from one table so the chips and
                what they do cannot drift apart. -->
           <div class="draft-quickstarts" id="draft-quickstarts" role="group" aria-label="Quick starts"></div>
-          <!-- **Four rows across two columns, and the same row means the same
-               thing in both.** Measured before this at 1440x900: the two
-               boxes were 189.2 and 330.3px tall (`rows="7"` against
-               `rows="14"`, neither a decision), the left column ended 107px
-               above the right one with nothing in the gap, the instruction
-               input sat between Undo and Draft it, and the row under the
-               draft held a primary button, two `.ghost.small` ones and a text
-               input, four weights and a field among buttons.
-
-               Now: a label, the box, one optional field, one line of actions,
-               in that order down both columns. The boxes are what stretches
-               (`flex: 1` inside columns a grid row makes the same height), so
-               there is no dead space to leave under either of them; the two
-               optional fields, the AI instruction and the note's tags, sit on
-               the same line as each other; and the two footers hold one
-               family each. -->
+          <!-- **Four rows across two columns, the same row meaning the same in both** (a label, the box, one optional field, one line of actions); the boxes stretch (`flex: 1`), so neither leaves dead space. -->
           <div class="draft-columns">
             <div class="draft-column">
               <div class="row space-between draft-column-head">
@@ -2272,7 +2257,7 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Browse every question you've asked and its answer">
                 <i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i> History<span id="ask-history-badge" class="chip hidden"></span></button>
               <button id="new-chat-btn" class="ghost small hidden"
-                title="Clear this conversation and start fresh">New chat</button>
+                title="Clear this answer and its follow-ups and start fresh">Start over</button>
             </span>
           </div>
           <div class="help-body hidden" id="ask-source-help" role="dialog" aria-label="About AI answers">
@@ -2692,21 +2677,7 @@ Link to another note with [[its first few words]]."></textarea>
               <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
-                  <!-- **Moved out of the view segment, where it was a verb in a
-                       row of view options.** Found by the segment rule in
-                       tests/test_dock_grammar.py: the segment held three cells
-                       and only two of them were views, so the third had neither
-                       an icon in the markup (`updateExpandAllButton` fills its
-                       label at runtime) nor any business being there. A segment
-                       means "the same list drawn differently"; "Expand all" is
-                       something you do to the list.
-
-                       In the kebab rather than beside Select, because the row
-                       is already at eight visible controls against the plan's
-                       ceiling of seven, and this is rule 5's exact case: a verb
-                       used sometimes. `updateExpandAllButton` still hides it
-                       outside rows view and still writes both its label and its
-                       icon, so nothing about app.js changes. -->
+                  <!-- **Out of the view segment** (tests/test_dock_grammar.py: it is a verb, not a view): a kebab item, shown by `updateExpandAllButton` in rows view only. -->
                   <!-- Reload lives here rather than as a ninth control in the
                        row: at the desktop window's 1200px the row wrapped with it
                        in (owner, "all notes topbar wraps ... at 100% zoom"). -->
@@ -5065,6 +5036,7 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
           <ul id="doc-list" data-holds-notebook class="doc-list"></ul>
           <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press New.</p>
+          <div id="doc-load-failed" class="empty-state hidden"></div>
           <button id="doc-browse-all" class="ghost small conv-browse-all" type="button"
             title="Search, sort and manage every document"><i class="ph ph-books ph-lead" aria-hidden="true"></i> All in Library <i class="ph ph-arrow-right ph-trail" aria-hidden="true"></i></button>
         </div>
@@ -10891,7 +10863,6 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/status-banners.js?v=0.8.0"></script>
   <script src="/js/status-bar.js?v=0.8.0"></script>
   <script src="/js/ai-tools.js?v=0.8.0"></script>
-  <script src="/js/phone-settings-jump.js?v=0.8.0"></script>
   <script src="/js/phone-dock-folding.js?v=0.8.0"></script>
   <script src="/js/phone-shell.js?v=0.8.0"></script>
   <script src="/js/wiring.js?v=0.8.0"></script>

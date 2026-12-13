@@ -336,7 +336,8 @@ QUESTIONS: list[Q] = [
     Q("xx11", "exact acts", "could you rename the Harbor roadmap board to Launch map", ("Launch map",), act="Launch map", agent=("rename_board",), via_act=True),
     Q("xx12", "exact acts", "switch the persona to coach", ("Coach",), act="Coach", agent=("set_setting",), via_act=True),
     Q("xx13", "exact acts", "turn the night run off", ("night",), act="night", agent=("set_setting",), via_act=True),
-    Q("xx14", "exact acts", "rename the Harbor roadmap board to Launch map and pin the Stats exam note", ("Launch map", "Stats exam"), act="Launch map", agent=("rename_board", "pin_note"), via_act=True),
+    #: The card is the first act only since L-chat-532 names the second in the answer ("Not done yet: pin the Stats exam note"); an act row reads the cards only.
+    Q("xx14", "exact acts", "rename the Harbor roadmap board to Launch map and pin the Stats exam note", ("Launch map",), act="Launch map", agent=("rename_board", "pin_note"), via_act=True),
     # every Settings toggle, said with a typo, a polite lead, the value last or "set X to Y" (L-chat-397) ---------
     Q("sx01", "settings exact", "turn off the spell checker", ('spell',), act='spell', agent=("set_setting",), via_act=True),
     Q("sx02", "settings exact", "could you please turn of the spel checker", ('spell',), act='spell', agent=("set_setting",), via_act=True),
