@@ -360,7 +360,7 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
         return res
     if q.agg and (measure := _measure(q, src)):
         res.value = _aggregate(rows, q.agg, measure)
-        res.sentence = res.text = _aggregated(res.value, q, src, measure, rows)
+        res.sentence = res.text = _aggregated(res.value, q, src, measure, len(rows), str(rows[0].get("_unit") or ""))
         return res
     if q.count:
         n = realise.counted(len(rows), one, many)
@@ -379,17 +379,14 @@ def _answer(res: Result, rows: list[dict], q: Query, src: Source, sources: dict[
     return res
 
 
-def _aggregated(value: float | None, q: Query, src: Source, measure: str, rows: list[dict]) -> str:
+def _aggregated(value: float | None, q: Query, src: Source, measure: str, n: int, unit: str = "") -> str:
     """ "Three notes tagged books, with 11.7 words on average."; the extreme says its record's own value.
-    A sum of money says its unit as a sentence: "The total amount of 4 expenses is $250." (L-chat-628)."""
-    header = src.columns[measure].header.lower()
-    if unit := str(rows[0].get("_unit") or "") if rows else "":
-        said = unit + _number(value) if value is not None else "nothing"
-        return f"The {_AGG_WORD[q.agg]} {header} of {realise.counted(len(rows), *src.noun)}{_scope(q, src)} is {said}."
-    counted = realise.counted(len(rows), *src.noun)
-    said = _number(round(value, 1)) if value is not None else "no"
+    A unit is said before the figure, which then needs no header ("with $2,270 in total", L-chat-628)."""
+    counted = realise.counted(n, *src.noun)
+    said = unit + _number(round(value, 1)) if value is not None else "no"
     how = {"sum": "in total", "avg": "on average", "min": "at the least", "max": "at the most"}[q.agg]
-    return f"{counted[0].upper()}{counted[1:]}{_scope(q, src)}, with {said} {header} {how}."
+    header = "" if unit and value is not None else f" {src.columns[measure].header.lower()}"
+    return f"{counted[0].upper()}{counted[1:]}{_scope(q, src)}, with {said}{header} {how}."
 
 
 def _plain(value: object) -> object:
