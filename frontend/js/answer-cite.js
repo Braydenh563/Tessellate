@@ -329,7 +329,7 @@
   function citedAddress(g) {
     if (["document", "diagram", "code"].includes(g.kind)) return `#/docs/${g.note_id}`;
     if (g.kind === "board" || g.kind === "map") return `#/library/board/${g.note_id}`;
-    return ["image", "file", "recording"].includes(g.kind) && g.kind_source ? `#/library/${g.kind}/${g.note_id}` : "";
+    return ["image", "file", "recording"].includes(g.kind) && g.kind_source ? routeHashFor(g.kind, g.note_id, g.kind_source) : "";
   }
 
   function citationMarker(g, byId, numberFor) {

@@ -86,5 +86,15 @@
     return kind && hit.id != null ? `${kind}:${hit.id}` : null;
   }
 
-  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey };
+  //: **A file or a picture opens its own item** (L-general-551): an attachment and an upload can both be id 1, so the
+  //: hit's index source picks the table (router.js `routeHashFor`), read as a reply's link is (citation-peek.js
+  //: `kindLibraryItem`). An upload that is no picture has no card, so the Library opens; a row with no source (a turn
+  //: saved before rows named one) keeps the card flash.
+  function openUpload(hit) {
+    const address = routeHashFor(hit.kind, hit.id, hit.source);
+    if (!address) return hit.source ? switchTab("library") : flashLibraryItem(hit.kind, hit.id);
+    return ensureModule("replyKit").then(() => openCitationPeek.openAddress(address));
+  }
+
+  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
 })();

@@ -69,3 +69,31 @@ def test_an_empty_map_named_once_and_after_the_answer_when_only_partly_asked(gla
     text = _ask(client, "glacier survey")["text"]
     assert text.count("nothing on it yet") == 1, text
     assert not text.startswith("Your mind map"), text
+
+
+# --- L-general-551: a file or picture opens by its own table -----------------------------------------
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize(("kind", "source", "address"), [
+    ("file", "attachments", "#/library/file/1"),
+    ("image", "attachment_images", "#/library/file/1"),
+    ("image", "media_images", "#/library/image/1"),
+    ("file", "media", ""),
+    ("recording", "recordings", "#/library/recording/1"),
+])
+def test_an_attachment_and_an_upload_with_one_id_have_two_addresses(kind, source, address):
+    """Before: Find anything and Matching records opened `flashLibraryItem(kind, 1)`, the first Library card of
+    id 1, which an attachment and an upload can share; a cited attachment's picture linked an upload's address."""
+    from tests.test_router import _run_for
+
+    assert _run_for(f"routeHashFor({json.dumps(kind)}, 1, {json.dumps(source)})") == address
+
+
+def test_find_anything_and_matching_records_open_a_file_or_picture_by_its_source():
+    """Source text: the suite runs no browser (the rows were driven in the real app instead)."""
+    finder, kinds, cite = frontend_text("js/search.js"), frontend_text("js/search-kinds.js"), frontend_text("js/answer-cite.js")
+    assert 'image: (hit) => finderState.kinds.openUpload(hit)' in finder and 'file: (hit) => finderState.kinds.openUpload(hit)' in finder
+    assert "routeHashFor(hit.kind, hit.id, hit.source)" in kinds and "openCitationPeek.openAddress(address)" in kinds
+    #: Matching records hands the row's index source to the finder's opener, and a cited item's address names it too.
+    assert "source: entry.kind_source" in cite and "routeHashFor(g.kind, g.note_id, g.kind_source)" in cite

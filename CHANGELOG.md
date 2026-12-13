@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Find anything and Matching records open a file or picture by its own table: an attachment and an upload with one id were the same Library address, so one could open the other (L-general-551).
 - Ask and Chat: an empty board or mind map the question matches by its title is named in a composed answer ("Your mind map Glacier survey plan has nothing on it yet"), first when the question is its title (L-chat-667).
 - Ask and Chat: a composed overview no longer groups documents as notes of a category ("Your Document notes go together"); a document matched by its own words is counted with the subject, and a group mixing kinds says "more items touch" (L-chat-668).
 - Matching records and Chat sources list every kind, not only notes (the owner, 2026-12-13: "documents and graphs and all items ... not just notes", "also diagrams and recordings and files and images and more"): a document, diagram or code file the answer read, a board or mind map, and a recording, file, image, bookmark, reminder or goal whose words hold every word of the question (at most three) each get a card with its kind and the finder's opener; a saved Ask turn keeps them as "kind:id"; a recent-mode answer lists what it cites (L-chat-663).

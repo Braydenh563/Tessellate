@@ -101,7 +101,7 @@ const FINDER_OPEN = {
   //: A diagram and a code file are documents of a type; a picture opens on its note, or in the Library when it is an upload.
   diagram: (hit) => { switchTab("documents"); openDocument(hit.id); },
   code: (hit) => (hit.source === "snippets" ? finderState.kinds.openSnippet(hit) : (switchTab("documents"), openDocument(hit.id))),
-  image: (hit) => flashLibraryItem("image", hit.id),
+  image: (hit) => finderState.kinds.openUpload(hit),
   //: Kinds the index does not hold (`search/extras.py`, L-general-183): a space, a saved search or filter, a template, a
   //: flashcard or quiz set (a document) and a meeting (a note).
   space: (hit) => setActiveSpace(hit.id),
@@ -110,7 +110,7 @@ const FINDER_OPEN = {
   study: (hit) => { switchTab("documents"); openDocument(hit.id); },
   meeting: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
   goal: () => { switchTab("reminders"); document.querySelector('[data-section="goals"]')?.click(); },
-  file: (hit) => flashLibraryItem("file", hit.id),
+  file: (hit) => finderState.kinds.openUpload(hit),
   bookmark: (hit) => flashLibraryItem("link", hit.id),
   reminder: () => switchTab("reminders"),
   recording: (hit) => ensureModule("meetings").then(() => openRecordings(hit.id)),
