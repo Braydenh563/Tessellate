@@ -455,6 +455,14 @@ sheet-host[hidden] {
   justify-content: center;
 }
 
+/* Above a phone the status bar is on screen: the sheet rests on it, not under it. */
+@media (min-width: 600px) {
+  .sheet-overlay.sheet-hosted,
+  .sheet-overlay.sheet-panel {
+    padding-bottom: var(--status-bar-h);
+  }
+}
+
 .sheet-card > sheet-host.space-dialog {
   min-width: min(26rem, 100%);
   max-width: none;
