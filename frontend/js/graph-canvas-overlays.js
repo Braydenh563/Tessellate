@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcCurvedLinks, gcEdgeStyle, gcFadeStep, gcFadeToward, gcIsNote, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
+  const { GC_LABEL_ALL_MAX, GC_LABEL_NARROW_CUT, GC_LABEL_NARROW_W, GC_LABEL_ZOOM, GC_MIN_DOT_PX, GC_SIMILAR_BANDS, gcBowPoint, gcCurvedLinks, gcEdgePath, gcEdgeStyle, gcFadeStep, gcFadeToward, gcIsNote, gcKeyboardId, gcLabelPlates, gcRequestDraw, gcSmooth, gcStill, gcTab } = GC;
 
   //: A copy of the visible canvas as it is now, for `gcDrawLabels.frame`.
   gcDrawLabels.keep = function (s) {
@@ -150,20 +150,6 @@
     //: theme (the card's colour read as a hole in the dark graphspark.js shot).
     ctx.fillStyle = "#ffffff";
     ctx.fill(bucket.cores);
-  }
-
-  //: **One edge, one path** (the owner: "trace or similarity links dont follow the link types"). Every
-  //: line stroked for an edge adds its segment here, so straight, curved and organic match by construction.
-  //: `path` is a Path2D or a context, `curved` is `gcCurvedLinks(s) && !s.tree`, `trim(node, toward)` pulls
-  //: an end in (the hover line's rim), `out` is the draw loop's scratch point; returns the bow or null.
-  function gcEdgePath(path, a, b, curved, side = null, trim = null, out = null) {
-    const bow = curved ? gcBowPoint(a, b, out, side) : null;
-    const from = trim ? trim(a, bow || b) : a;
-    const to = trim ? trim(b, bow || a) : b;
-    path.moveTo(from.x, from.y);
-    if (bow) path.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
-    else path.lineTo(to.x, to.y);
-    return bow;
   }
 
   //: The pointed-at note's arrowed links carry a drifting spark, source to
@@ -729,5 +715,5 @@
     });
   }
 
-  Object.assign(GC, { gcEdgePath, gcLabelFar, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
+  Object.assign(GC, { gcLabelFar, gcTraceRouteAt, gcDrawDrift, gcDrawEdgeHover, gcDrawLabels, gcDrawPill, gcDrawTrace, gcDupTitles, gcFillSparks, gcLabelText, gcLabelWidth, gcLinkSpark });
 })();
