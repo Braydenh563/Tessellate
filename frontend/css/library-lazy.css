@@ -1034,6 +1034,51 @@ body.scroll-top-visible #library-view-skills {
   margin-bottom: 0;
 }
 
+/* 5a. **The Documents list as cards** (the owner, 2026-12-13): the same grid track as the boards gallery above, so a
+      card is the same width in both; the rows are the same elements stood on end, one class on the list. */
+#library-docs-list.library-docs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-6);
+  align-items: stretch;
+  overflow: visible;
+}
+
+#library-docs-list.library-docs-cards > li {
+  display: flex;
+  min-width: 0;
+}
+
+#library-docs-list.library-docs-cards .doc-list-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+#library-docs-list.library-docs-cards .doc-list-page {
+  display: none;
+}
+
+#library-docs-list.library-docs-cards .doc-list-top {
+  justify-content: flex-start;
+}
+
+#library-docs-list.library-docs-cards .doc-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+#library-docs-list.library-docs-cards .doc-list-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
 /* 6. A note whose words are all in its title (a one-sentence note with no
       heading) has no preview under it, so its title may take the room the
       preview would have: four lines rather than two. */

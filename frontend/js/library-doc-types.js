@@ -463,6 +463,15 @@ function libraryView() {
   return prefs.get(LIBRARY_VIEW_KEY, null) === "list" ? "list" : "grid";
 }
 
+//: Rows or cards for the lists that choose by hand (boards, documents): one stored choice; cards by default, rows on a
+//: phone (a card is about 318 px tall there, L-whiteboard-102). A saved choice wins.
+function libraryRowsMode() {
+  const saved = prefs.get(LIBRARY_VIEW_KEY, null);
+  return saved === "list" || (saved == null && window.matchMedia("(max-width: 600px)").matches);
+}
+//: Every Rows/Cards switch in the Library: they share the one stored choice.
+const LIBRARY_VIEW_BUTTONS = "#library-view button, #library-boards-view button, #library-docs-view button";
+
 function libraryKeyOf(item) {
   //: A picture is an attachment or an upload, two tables whose ids meet.
   return `${item.kind}:${item.source ? `${item.source}:` : ""}${item.id}`;
@@ -473,7 +482,9 @@ function renderLibraryView() {
   //: Both switches, because they share one stored preference: a Rows chosen
   //: on the Boards sub-tab has to come back pressed on the All sub-tab, or
   //: the two read as unrelated controls that happen to look the same.
-  for (const button of document.querySelectorAll("#library-view button, #library-boards-view button")) {
+  //: The Documents list follows the same choice, as one class on its list (the rows are the same elements).
+  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", !libraryRowsMode());
+  for (const button of document.querySelectorAll(LIBRARY_VIEW_BUTTONS)) {
     const active = button.dataset.libraryView === current;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
