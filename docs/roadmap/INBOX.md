@@ -35,9 +35,6 @@ with its owner named in the entry.
 
 ## Open items
 
-1904. 2026-12-13, the owner: "should the top panels in the other pages like the library also be floating and sticky like the notes top dock?" Recommendation (taken): yes for the Library sub-tab docks (long lists), on the Notes dock's stuck ground with its edge fade (DESIGN.md recipe "A sticky bar that content scrolls under"); built after the Documents card view lands, which edits the same docks.
-
-
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 

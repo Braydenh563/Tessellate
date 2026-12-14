@@ -1,0 +1,49 @@
+"""Source text: INBOX 1904, the owner 2026-12-13: "should the top panels in the other pages like the library also be
+floating and sticky like the notes top dock?" Answer taken: yes. Every Library sub-tab dock sticks at the top of
+its own scroller (a section scrolls, the sub-tab strip is a sibling above it, so no strip height is needed), on the
+Notes dock's opaque ground and edge fade, in the same window as Notes (600x480 and up), all in library-lazy.css
+because the boot sheets are at their cap. Measured at 1280x800: the dock stays at y 97.6 (the section's top, 9.6px
+under the strip) before and after a 400px scroll, `data-scrolled` toggles, a selection bar (98 to 148) covers the
+dock (98 to 144); at 390x844 and 640x400 the dock stays in flow."""
+
+import re
+from pathlib import Path
+
+from tests._app_js import frontend_text
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+START = CSS.index("@media (min-width: 600px) and (min-height: 480px) {\n  #library-view-documents > .library-controls")
+BLOCK = CSS[START:]
+DOCKS = (
+    "library", "library-docs", "library-skills", "library-boards", "library-media", "library-links",
+    "library-recordings", "library-contents",
+)
+
+
+def test_every_library_dock_is_in_the_sticky_selector_and_the_notes_window():
+    assert BLOCK.startswith("@media (min-width: 600px) and (min-height: 480px) {")
+    assert '.library-view-section .dock[data-dock-name^="library"] {\n    position: sticky;' in BLOCK
+    assert "top: calc(var(--selectbar-top) - var(--ring-room));" in BLOCK
+    assert "z-index: calc(var(--layer-stuck) + 1);" in BLOCK
+    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    for name in DOCKS:
+        assert re.search(rf'class="dock"[^>]*data-dock-name="{name}"|data-dock-name="{name}"', index), name
+
+
+def test_the_all_view_dock_is_a_child_of_the_scroller():
+    assert "#library-view-documents > .library-controls {\n    display: contents;" in BLOCK
+
+
+def test_the_stuck_dock_takes_the_opaque_ground_and_fades_its_edges():
+    sel = '.library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]'
+    assert f"{sel} {{\n    background: var(--modal-bg-opaque);\n    box-shadow: inset 0 -1px 0 var(--border);" in BLOCK
+    assert "linear-gradient(to bottom, var(--modal-bg-opaque), transparent)" in BLOCK
+    assert "bottom: 100%;" in BLOCK and "top: 100%;" in BLOCK
+    assert "backdrop-filter" not in BLOCK
+
+
+def test_the_scroll_marker_marks_the_library_docks():
+    js = frontend_text("shell-reminders.js")
+    assert "[data-dock-name=notes], [data-dock-name^=library]" in js
