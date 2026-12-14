@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Dependencies: pystray 0.19.5 or later, fonttools 4.68, brotli 1.2.1 and hadolint-action 3.5.0 (the four Dependabot pull requests, folded in); the image runs as uid 1000 (hadolint DL3066).
 - README: the mind map shot shows six balanced branches with a glowing centre and lighter sub-topics.
 - Code scanning: eighteen CodeQL findings in tests and the core fixed (a slow test regex, a side effect inside an assert, unused imports and names made explicit).
+- Library: the documents and recordings help reads shorter, so the Library page stays within its size budget with the new Rows and Cards switch.
 - Library: each sub-tab's dock stays under the sub-tab strip as the list scrolls, with the same fade as Notes.
 - Notes: the sticky dock fades notes into the page as they scroll under it, and nothing peeks through the gap above it.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.
