@@ -8864,10 +8864,10 @@ def test_a_stuck_bar_fades_its_edges():
     assert "pointer-events: none;" in shared and "position: absolute;" in shared
     below = css[css.rindex(f"{sel}::after {{\n") :]
     below = below[: below.index("}")]
-    assert "linear-gradient(to bottom, var(--modal-bg-opaque), transparent)" in below and "top: 100%;" in below
+    assert "linear-gradient(to bottom, var(--modal-bg-opaque), transparent)" in below and "top: calc(100% - var(--radius-lg) + 1px);" in below
     above = css[css.index(f"{sel}::before {{\n") :]
     above = above[: above.index("}")]
-    assert "bottom: 100%;" in above and "var(--modal-bg-opaque)" in above
+    assert "bottom: calc(100% - var(--radius-lg) + 1px);" in above and "var(--modal-bg-opaque)" in above
     assert "backdrop-filter" not in shared + below + above
 
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
