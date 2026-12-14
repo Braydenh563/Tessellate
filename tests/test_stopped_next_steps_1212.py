@@ -1,6 +1,6 @@
-"""A turn stopped before its first word offers the next step (L-chat-517).
+"""Source text: the next step after a stopped turn is the Guide's wording and the chat's markup (L-chat-517).
 
-Source text: "A stopped turn leaves nothing to do next: Stopped before an answer.
+The report: "A stopped turn leaves nothing to do next: Stopped before an answer.
 offers only Sources; no Regenerate, and the question is not put back in the box.
 Fix: Every end state of a turn offers the next action (ask again, edit the question)."
 """

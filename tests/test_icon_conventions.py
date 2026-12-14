@@ -126,7 +126,8 @@ def test_kebab_menu_draws_the_vertical_glyph_only_when_asked() -> None:
 def test_the_list_view_toggle_is_not_a_hamburger() -> None:
     """Cards and Rows: the toggle's second state is `ph-rows`, the counterpart
     of `ph-squares-four`; `ph-list` stays free for the navigation button."""
-    assert HTML.count('data-library-view="list"') == 2
+    #: Three switches now (notes, documents, boards: Library view switch, 2026-12-13); each still ph-rows.
+    assert HTML.count('data-library-view="list"') == 3
     for match in re.finditer(r'data-library-view="list"[^>]*>\s*<i class="ph (ph-[\w-]+)"', HTML):
         assert match.group(1) == "ph-rows", match.group(0)
 

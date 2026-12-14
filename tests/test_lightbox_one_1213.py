@@ -6,9 +6,12 @@ from tests._app_js import frontend_text
 
 def test_a_new_viewer_replaces_the_open_one():
     js = frontend_text("js/lightbox-view.js")
-    body = js[js.index("function openLightbox(") :][:600]
-    assert "LightboxParts.open?.overlay?.isConnected" in body and "LightboxParts.open.close?.()" in body
-    assert body.index("close?.()") < body.index("const lb = {}") < body.index("LightboxParts.open = lb")
+    #: The guard moved into LightboxParts.claim, which openLightbox calls first (its size seed).
+    claim = js[js.index("LightboxParts.claim = ") :][:300]
+    assert "LightboxParts.open?.overlay?.isConnected" in claim and "LightboxParts.open.close?.()" in claim
+    assert claim.index("close?.()") < claim.index("LightboxParts.open = lb")
+    body = js[js.index("function openLightbox(") :][:200]
+    assert "const lb = LightboxParts.claim({});" in body
 
 
 def test_the_viewer_is_warmed_from_a_picture():
