@@ -15,6 +15,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: the documents and recordings help reads shorter, so the Library page stays within its size budget with the new Rows and Cards switch.
 - Library: the kind chips on All stand clear of the first row of cards instead of touching it.
 - Notes: hovering a Gallery card no longer reflows it: the time and the buttons share one corner, and the "+N" chip keeps its number instead of showing a blank square.
+- Library: the recordings help names the more menu in words instead of a drawn glyph.
 - Library: each sub-tab's dock stays under the sub-tab strip as the list scrolls, with the same fade as Notes.
 - Notes: the sticky dock fades notes into the page as they scroll under it, and nothing peeks through the gap above it.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.

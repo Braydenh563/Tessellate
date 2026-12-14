@@ -21,8 +21,11 @@ def _body(app: str, name: str) -> str:
 
 def test_a_template_fills_title_weekday_and_space():
     text = _body(app_js_text(), "function noteTemplateText(")
-    for variable in ("{{weekday}}", "{{title}}", "{{space}}", "{{clipboard}}"):
+    for variable in ("{{title}}", "{{space}}", "{{clipboard}}"):
         assert variable in text
+    #: Weekday now takes one brace or two (the "/" menu writes `{weekday}`, test_note_templates_1213.py), so the
+    #: fill is a pattern, not the literal; the variable it fills is the same.
+    assert r"\{\{?weekday\}\}?" in text
     assert "entry-title" in text and "spacesCache.find(" in text
 
 
