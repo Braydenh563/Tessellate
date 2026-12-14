@@ -44,4 +44,5 @@ def test_the_picker_and_use_path_call_the_fill():
     source = app_js_text()
     assert "noteTemplateState.vars(template?.content, new Date(), template?.name)" in source
     assert "noteTemplateState.vars(template.content, new Date(), template.name)" in source
-    assert "Fill in: " in source and "{weekday} {date}" in source
+    #: The built-in Journal now reads "{weekday}, {date}" (twelve templates, 2026-12-13); still one-brace variables.
+    assert "Fill in: " in source and "{weekday}, {date}" in source
