@@ -450,6 +450,7 @@ function fitNoteMetas(metas) {
       const gap = (el) => el.getBoundingClientRect().left - before(el);
       over += gap(first) - gap(line.more);
     }
+    //: The "+N" is never one of them: its words are all it has, and folded it was a blank square (the owner, 2026-12-14).
     //: Still too long (a phone, with its ⋯ on the line): the facts after
     //: the tags keep their icon and lose their words, the words on the
     //: title, from the end; the low-score warning goes last.
@@ -459,7 +460,7 @@ function fitNoteMetas(metas) {
     //: 292): a gallery card folded it to a lone sparkle beside a worded
     //: "Untagged" (L-ui-modernisation-414), so the status folds first.
     const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
-    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag]) > .ph-text")]
+    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], .note-meta-more) > .ph-text")]
       .reverse().sort((x, y) => isLast(x) - isLast(y));
     //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
     //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).

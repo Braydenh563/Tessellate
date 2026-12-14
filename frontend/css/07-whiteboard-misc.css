@@ -17247,18 +17247,30 @@ input[type="file"]:active::file-selector-button {
   #entry-list:not(.is-rows) > li .entry-meta-end > .entry-actions {
     position: static;
   }
-  #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+  /* The line keeps the strip's room at rest too, and the time sits in it, so
+     a hover only swaps the time for the buttons (the owner, 2026-12-14: "the
+     structure keeps changing somewhat drastically on hover"; a hover-only
+     margin refitted the line, folded the category, wrapped the chips and
+     grew a Gallery card 264 to 294px). */
+  #entry-list:not(.is-rows) > li > .entry-meta {
     margin-inline-end: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2));
   }
-  #entry-list:not(.is-rows) > li.has-wide-strip:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+  #entry-list:not(.is-rows) > li.has-wide-strip > .entry-meta {
     margin-inline-end: calc(5 * var(--target-min) + 4 * 0.4rem + var(--space-2));
+  }
+  #entry-list:not(.is-rows) > li > .entry-meta > .entry-date {
+    position: absolute;
+    right: var(--space-6);
+    bottom: calc(var(--space-2) - var(--space-1) / 2 + (1.75rem - var(--target-min)) / 2);
+    min-height: var(--target-min);
+    align-items: center;
   }
   /* All icons and still too wide: wrap, the phone's recipe. */
   #entry-list:not(.is-rows) > li > .entry-meta.note-meta:not(.is-measuring) {
     flex-wrap: wrap;
   }
   #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta > .entry-date {
-    display: none;
+    visibility: hidden;
   }
 }
 
