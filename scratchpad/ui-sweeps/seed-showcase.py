@@ -498,45 +498,62 @@ def seed_map() -> int:
         body["data"] = data
         nodes[key] = call("PUT", f"/whiteboard/objects/{obj['id']}", body)
 
+    #: Six branches, three a side, each three or four topics deep, so the
+    #: tree fills the canvas instead of floating in a band across its middle
+    #: (the owner, 2026-12-13: the map "looks kinda ugly").
     node("root", "Portugal trip")
-    node("book", "Bookings", "root")
-    node("flights", "Flights", "book")
-    node("trains", "Alfa Pendular tickets", "book")
-    node("quinta", "Quinta near Pinhão", "book")
-    node("car", "Hire car in Porto", "book")
     node("lis", "Lisbon", "root")
     node("alfama", "Alfama walk", "lis")
     node("belem", "Belém and the tarts", "lis")
-    node("sintra", "Sintra day trip", "lis")
-    node("porto", "Porto", "root")
-    node("ribeira", "Ribeira at sunset", "porto")
-    node("gaia", "Port lodge in Gaia", "porto")
+    node("lx", "LX Factory on Sunday", "lis")
+    node("fado", "Fado in Mouraria", "lis")
+    node("book", "Bookings", "root")
+    node("flights", "Flights", "book")
+    node("trains", "Rail tickets", "book")
+    node("quinta", "Quinta in Pinhão", "book")
+    node("car", "Hire car in Porto", "book")
+    node("sin", "Sintra", "root")
+    node("pena", "Pena at opening", "sin")
+    node("regaleira", "Quinta da Regaleira", "sin")
+    node("rossio", "Train from Rossio", "sin")
     node("pack", "Packing", "root")
     node("shoes", "Shoes with grip", "pack")
     node("adapter", "Plug adapter", "pack")
     node("jacket", "Light jacket", "pack")
-    node("budget", "Budget, about 1,900", "root")
-    # Tasks: the bookings and the packing are things to tick off.
-    for key, state in (("flights", "done"), ("trains", "open"), ("quinta", "done"), ("car", "open"), ("shoes", "done"), ("adapter", "open"), ("jacket", "open")):
+    node("porto", "Porto", "root")
+    node("ribeira", "Ribeira at sunset", "porto")
+    node("gaia", "Port lodge in Gaia", "porto")
+    node("serralves", "Serralves gardens", "porto")
+    node("lello", "Livraria Lello, early", "porto")
+    node("douro", "Douro valley", "root")
+    node("river", "River road to Pinhão", "douro")
+    node("tasting", "Tasting at the quinta", "douro")
+    node("boat", "Rabelo boat trip", "douro")
+    # Tasks: the bookings and the packing are things to tick off; one done,
+    # so the count shows progress without a column of struck-out text.
+    for key, state in (("flights", "done"), ("trains", "open"), ("quinta", "open"), ("car", "open"), ("shoes", "open"), ("adapter", "open"), ("jacket", "open")):
         style(key, task=state)
     # A note behind a topic (the mark on it opens it).
-    style("sintra", note="Train from Rossio, 40 minutes. Pena Palace first with a timed ticket; Regaleira after lunch when the buses leave.")
+    style("pena", note="Train from Rossio, 40 minutes. Pena Palace first with a timed ticket; Regaleira after lunch when the buses leave.")
     style("flights", note="Out to Lisbon, back from Porto. Seats 14A and 14B.")
-    # Icons on a few topics (a Phosphor name, or one emoji), as the strip's
-    # Icon picker writes them.
-    for key, icon in (("flights", "airplane-tilt"), ("quinta", "bed"), ("lis", "tram"), ("porto", "wine"), ("pack", "backpack"), ("budget", "coins")):
+    # Icons on the main branches (a Phosphor name, or one emoji), as the
+    # strip's Icon picker writes them.
+    for key, icon in (("lis", "tram"), ("book", "ticket"), ("sin", "castle-turret"), ("pack", "backpack"), ("porto", "wine"), ("douro", "boat")):
         style(key, icon=icon)
-    # A look per level (decision 40): a boxed hierarchy, a vivid palette, the
-    # centre larger and the main branches bold.
+    # A look per level (decision 40): a glowing centre, tinted main branches
+    # with a soft shadow, and light sub-topics with a bar in the branch colour.
     call(
         "PUT",
         f"/whiteboard/boards/{bid}",
         {
             "numbered": True,
             "theme": {
-                "palette": "vivid",
-                "hierarchy": "boxed",
-                "levels": {"0": {"font_size": 25, "bold": True}, "1": {"font_size": 19, "bold": True, "fill": "tint"}, "2": {"font_size": 12}},
+                "palette": "bright",
+                "levels": {
+                    "0": {"font_size": 28, "bold": True, "shape": "pill", "fill": "solid", "effect": "glow"},
+                    "1": {"font_size": 19, "bold": True, "shape": "rounded", "fill": "tint", "effect": "shadow", "edge_width": "thick"},
+                    "2": {"font_size": 14, "shape": "rounded", "spine": "solid", "fill": "none"},
+                },
             },
         },
     )

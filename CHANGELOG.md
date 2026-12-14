@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
 - Security: the documents add-on pins soupsieve 4.1.5, past three denial-of-service advisories (CVE-2026-126190, 126191, 126193); on Python 3.11.0 to 3.11.4, which no fixed release supports, it installs without soupsieve.
+- README: the mind map shot shows six balanced branches with a glowing centre and lighter sub-topics.
 - Code scanning: eighteen CodeQL findings in tests and the core fixed (a slow test regex, a side effect inside an assert, unused imports and names made explicit).
 - Notes: the sticky dock fades notes into the page as they scroll under it, and nothing peeks through the gap above it.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.
