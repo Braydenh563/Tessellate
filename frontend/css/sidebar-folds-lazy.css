@@ -54,14 +54,26 @@
     pointer-events: none;
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before {
-    bottom: 100%;
-    height: var(--space-4);
-    background: var(--modal-bg-opaque);
+    /* Band: the gap the strip keeps above the dock (`--space-4`) plus 1px, because the sticky offset is the strip's
+       height plus that margin rounded (`initNotesSubtabHeightToken`), so the dock can sit half a pixel lower than the
+       margin says (a 10px gap under a 9.6px band showed the top of the next title). The box reaches `--radius-lg`
+       down into the dock: its rounded corners are bare ground, and a hovered card's accent border showed through
+       them. The corner tiles are the ground outside the dock's arc (a radial gradient, clear inside the radius), so
+       the dock's own border is not painted over. The pseudo-element's box starts at the padding edge, hence the 1px; the band overlaps the border row by 1px so a fractional tile edge never leaves a half-pixel of row showing. */
+    bottom: calc(100% - var(--radius-lg) + 1px);
+    height: calc(var(--space-4) + 1px + var(--radius-lg));
+    background:
+      radial-gradient(circle at 100% 100%, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) left bottom / var(--radius-lg) var(--radius-lg) no-repeat,
+      radial-gradient(circle at 0 100%, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right bottom / var(--radius-lg) var(--radius-lg) no-repeat,
+      linear-gradient(var(--modal-bg-opaque), var(--modal-bg-opaque)) left top / 100% calc(100% - var(--radius-lg) + 1px) no-repeat;
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
-    top: 100%;
-    height: var(--space-6);
-    background: linear-gradient(to bottom, var(--modal-bg-opaque), transparent);
+    top: calc(100% - var(--radius-lg) + 1px);
+    height: calc(var(--space-6) + var(--radius-lg));
+    background:
+      radial-gradient(circle at 100% 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) left top / var(--radius-lg) var(--radius-lg) no-repeat,
+      radial-gradient(circle at 0 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right top / var(--radius-lg) var(--radius-lg) no-repeat,
+      linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
   }
 }
 
