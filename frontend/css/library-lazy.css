@@ -109,6 +109,14 @@
   flex-shrink: 0;
 }
 
+/* The kind chips stand clear of the first row of cards (the owner, 2026-12-14:
+   "no vertical gap", the cards' top was the chips' bottom at 1854 wide). The
+   ring-room rule (07-whiteboard-misc.css) takes its 4px back as a negative
+   margin with an id's specificity, so this needs the tab's id to win. */
+#tab-library .library-filters {
+  margin-bottom: var(--space-3);
+}
+
 /* Activity answers "what did I do", not "what kind of thing is this", the
    other ten chips all filter by kind, so it sat among them looking like an
    eleventh kind rather than the different question it actually is. Set
