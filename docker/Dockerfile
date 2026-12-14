@@ -53,7 +53,8 @@ ENV PATH=/venv/bin:$PATH \
     OLLAMA_URL=http://host.docker.internal:11434
 VOLUME ["/data", "/models"]
 EXPOSE 8000 8443
-USER mm
+# mm by its uid: a name may not resolve on the host (hadolint DL3066).
+USER 1000
 # TESSELLATE_BIND widens the bind inside the container (the bridge is not
 # loopback) and TESSELLATE_FIRST_PASSWORD seeds a password when none is set.
 # Publish the port on the host's loopback (compose.yaml) and put TLS in front

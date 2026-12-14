@@ -125,4 +125,5 @@ def test_the_desktop_extra_pins_the_pystray_whose_internals_the_tray_reads():
     from pathlib import Path
 
     project = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
-    assert '"pystray>=0.19,<0.20"' in project
+    #: The floor moved to 0.19.5 (Dependabot, PR 375); the ceiling below 0.20 is the point.
+    assert '"pystray>=0.19.5,<0.20"' in project
