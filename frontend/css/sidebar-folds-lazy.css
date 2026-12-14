@@ -33,3 +33,64 @@
     padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
 }
+/* Same terms as the dock's sticky rule (05-sidebars-themes.css, UX-18). */
+@media (min-width: 600px) and (min-height: 480px) {
+  /* The stuck dock's edge fade (the owner 2026-12-13: "fade content behind
+     floating panels in a linear gradient"). Notes passing under were cut hard
+     at its edges and showed as slivers in the strip's margin above it; the
+     band above fills that margin and the band below dissolves the next rows
+     into the ground. A gradient, not a blur: a blur under a sticky bar is
+     redrawn on every scrolled frame (DESIGN.md "Where the blur is allowed to
+     be"). Painted only while stuck, never hit by the pointer. Here, not in
+     05-sidebars-themes.css: the boot stylesheets are at their cap, and this
+     sheet comes with the Notes sidebar, before any scroll. */
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before,
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
+    content: "";
+    position: absolute;
+    /* A pixel wider: the cards under it share its edges, and their 1px borders
+       showed in the band above. */
+    inset-inline: -1px;
+    pointer-events: none;
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before {
+    /* Band: the gap the strip keeps above the dock (`--space-4`) plus 1px, because the sticky offset is the strip's
+       height plus that margin rounded (`initNotesSubtabHeightToken`), so the dock can sit half a pixel lower than the
+       margin says (a 10px gap under a 9.6px band showed the top of the next title). The box reaches `--radius-lg`
+       down into the dock: its rounded corners are bare ground, and a hovered card's accent border showed through
+       them. The corner tiles are the ground outside the dock's arc (a radial gradient, clear inside the radius), so
+       the dock's own border is not painted over. The pseudo-element's box starts at the padding edge, hence the 1px; the band overlaps the border row by 1px so a fractional tile edge never leaves a half-pixel of row showing. */
+    bottom: calc(100% - var(--radius-lg) + 1px);
+    height: calc(var(--space-4) + 1px + var(--radius-lg));
+    background:
+      radial-gradient(circle at 100% 100%, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) left bottom / var(--radius-lg) var(--radius-lg) no-repeat,
+      radial-gradient(circle at 0 100%, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right bottom / var(--radius-lg) var(--radius-lg) no-repeat,
+      linear-gradient(var(--modal-bg-opaque), var(--modal-bg-opaque)) left top / 100% calc(100% - var(--radius-lg) + 1px) no-repeat;
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
+    top: calc(100% - var(--radius-lg) + 1px);
+    height: calc(var(--space-6) + var(--radius-lg));
+    background:
+      radial-gradient(circle at 100% 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) left top / var(--radius-lg) var(--radius-lg) no-repeat,
+      radial-gradient(circle at 0 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right top / var(--radius-lg) var(--radius-lg) no-repeat,
+      linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
+  }
+}
+
+/* The collapsed row's brief and thumb (hidden in 01-forms-settings.css): here, off the boot budget. */
+.entry-list.is-rows li:not(.row-expanded) .entry-row-thumb {
+  display: inline-block;
+  inline-size: var(--control-h-dense);
+  block-size: var(--control-h-dense);
+  margin: calc(var(--space-1) * -1) var(--space-3) calc(var(--space-1) * -1) 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  vertical-align: middle;
+  background: var(--surface-2);
+  line-height: var(--control-h-dense);
+  text-align: center;
+}
+.entry-list.is-rows li:not(.row-expanded) .entry-md-brief {
+  display: inline;
+  margin-inline: var(--space-2);
+}

@@ -64,4 +64,4 @@ def test_a_toast_held_at_the_top_is_left_alone():
 def test_the_stack_and_the_pages_that_move_the_foot_call_it():
     assert 'if (box.id === "toast-box") toastLift();' in frontend_text("status.js")
     assert "toastLift()" in frontend_text("navigation-tabs.js")
-    assert "toastLift()" in frontend_text("navigation.js")
+    assert "toastLift(true)" in frontend_text("navigation.js")  # a tab press: the surfaces' observers place their lifts

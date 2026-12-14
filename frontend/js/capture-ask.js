@@ -17,20 +17,10 @@ const captureDocuments = new Set();
 //: The long "why staging" explanation lives on `handleFileUpload`, which is
 //: the only thing that fills this.
 //:
-//: **Declared here, ~19,000 lines before its first write, and that is the
-//: fix for a real crash.** It was originally declared next to
-//: `handleFileUpload`, near the end of the file, but `renderCaptureFiles`
-//: reads it, and the draft-restore IIFE calls that at module load time, from
-//: *earlier* in the file. `let` is hoisted into the temporal dead zone
-//: rather than initialised, so that read threw `Cannot access
-//: 'captureStagedFiles' before initialization`, which aborted the rest of
-//: app.js: `initAuth` never ran, the splash never hid, and the app sat on
-//: its loading screen forever. The boot guard added the same session caught
-//: it; without it the cause would have been a silent hang.
-//:
-//: `node --check` does not catch this: it is valid syntax and a runtime
-//: ordering fault. The lesson for anything similar: module-level state read
-//: during load must be declared above every path that runs at load.
+//: **Declared here, above every path that reads it at load, and that is the fix for a real crash.** Declared
+//: beside `handleFileUpload`, the draft-restore IIFE read it in its temporal dead zone (`let` is hoisted, not
+//: initialised): the throw aborted the app's scripts, `initAuth` never ran and the splash never hid. `node --check`
+//: cannot see it (valid syntax, a runtime ordering fault): module state read during load is declared above that.
 let captureStagedFiles = [];
 
 let captureDocumentTitles = new Map();
@@ -96,7 +86,8 @@ function noteTemplateText(raw, clipboard = "[clipboard]", fields = {}) {
   return String(raw || "")
     .replace(/\{\{?date\}\}?/g, stampDate(now))
     .replace(/\{\{?time\}\}?/g, now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() }))
-    .replaceAll("{{weekday}}", now.toLocaleDateString(undefined, { weekday: "long" }))
+    //: One brace or two, as {date} is: the Journal's `{weekday}` came out as written from the "/" menu.
+    .replace(/\{\{?weekday\}\}?/g, now.toLocaleDateString(undefined, { weekday: "long" }))
     .replaceAll("{{title}}", document.getElementById("entry-title")?.value.trim() || "")
     .replaceAll("{{space}}", activeSpaceId() === SPACE_ALL ? "" : (spacesCache.find((space) => space.id === activeSpaceId())?.name || ""))
     .replaceAll("{{clipboard}}", clipboard)
@@ -460,10 +451,18 @@ let askScope = null;
 // --- capture templates (Wave B) ---------------------------------------------------
 
 const BUILTIN_TEMPLATES = [
-  { name: "Journal", content: "Journal: {weekday} {date}\n\nToday I " },
-  { name: "Recipe", content: "Recipe: \n\nIngredients:\n- \n\nSteps:\n1. " },
-  { name: "Contact", content: "Contact: \nPhone/email: \nWhere we met: \nNotes: " },
-  { name: "Meeting", content: "---\ntype: Meeting\n---\n## Agenda\n\n1. {{cursor}}\n\n## Notes\n\n## Decisions\n\n- \n\n## Action items\n\n- [ ] \n" },
+  { name: "Journal", description: "A day in a few lines: gratitude, what happened, tomorrow.", content: "# {weekday}, {date}\n\n> [!quote] Today in one line\n> {{cursor}}\n\n## Grateful for\n\n- \n- \n\n## What happened\n\n## On my mind\n\n## Tomorrow I will\n\n- [ ] \n" },
+  { name: "Daily plan", description: "The one thing, a top three and the day's shape.", content: "# Plan for {weekday}, {date}\n\n> [!tip] The one thing that matters today\n> {{cursor}}\n\n## Top three\n\n- [ ] \n- [ ] \n- [ ] \n\n## Schedule\n\n| When | What |\n| --- | --- |\n| Morning | |\n| Afternoon | |\n| Evening | |\n\n## Later, not today\n\n- \n\n## End of day\n\n- Done: \n- Carry over: \n" },
+  { name: "Weekly review", description: "Wins, lessons and next week's three.", content: "# Week of {date}\n\n## Wins\n\n- {{cursor}}\n\n## What did not go to plan\n\n- \n\n> [!note] What I would tell myself on Monday\n> \n\n## Next week's three\n\n- [ ] \n- [ ] \n- [ ] \n\n## Energy\n\nOut of 10: \n" },
+  { name: "Meeting", description: "Agenda, notes, decisions and who does what.", content: "---\ntype: Meeting\n---\n## Agenda\n\n1. {{cursor}}\n\n## Notes\n\n## Decisions\n\n> [!success] Decided\n> \n\n## Action items\n\n| Who | What | By when |\n| --- | --- | --- |\n| | | |\n\n## Follow up\n\n- [ ] \n" },
+  { name: "Project", description: "Why, what done looks like, milestones and risks.", content: "# ${Project}\n\n> [!abstract] Why this project\n> {{cursor}}\n\n## Done looks like\n\n- \n\n## In and out of scope\n\n| In | Out |\n| --- | --- |\n| | |\n\n## Milestones\n\n| Milestone | Target | Status |\n| --- | --- | --- |\n| | | Not started |\n\n> [!warning] Risks\n> \n\n## Next actions\n\n- [ ] \n" },
+  { name: "Decision", description: "Options weighed, the call made and when to revisit it.", content: "# Decision: ${Decision}\n\n## Context\n\n{{cursor}}\n\n## Options\n\n| Option | For | Against |\n| --- | --- | --- |\n| | | |\n| | | |\n\n> [!success] We decided\n> \n\n## Why\n\n## Revisit on\n\n- [ ] \n" },
+  { name: "Idea", description: "The problem, how it could work and a first small step.", content: "# ${Idea}\n\n> [!question] What problem does it solve?\n> {{cursor}}\n\n## How it could work\n\n## Who it is for\n\n## What would make it fail\n\n## First small step\n\n- [ ] \n" },
+  { name: "Book notes", description: "The big idea, key points, quotes and what you will use.", content: "# ${Book}\n\nBy ${Author}, started {date}\n\n> [!abstract] The big idea\n> {{cursor}}\n\n## Key points\n\n1. \n\n## Quotes\n\n> [!quote]\n> \n\n## How I will use it\n\n- [ ] \n\n## Rating\n\nOut of 5: \n" },
+  { name: "Class notes", description: "Questions beside notes, then a summary in your own words.", content: "# ${Subject}, {date}\n\n## Key questions\n\n- {{cursor}}\n\n## Notes\n\n## Summary\n\n> [!abstract] In my own words\n> \n\n## To review\n\n- [ ] \n" },
+  { name: "Trip", description: "Bookings, a day by day plan, packing and budget.", content: "# Trip to ${Place}\n\n## Bookings\n\n| What | Details | Booked |\n| --- | --- | --- |\n| Travel | | No |\n| Stay | | No |\n\n## Day by day\n\n### Day 1\n\n- {{cursor}}\n\n## Packing\n\n- [ ] Passport and tickets\n- [ ] Chargers\n- [ ] \n\n## Budget\n\n| Item | Cost |\n| --- | --- |\n| | |\n" },
+  { name: "Recipe", description: "Serves, times, a ticked shopping list and the method.", content: "# ${Dish}\n\n> [!info] At a glance\n> Serves: \n> Prep: \n> Cook: \n\n## Ingredients\n\n- [ ] {{cursor}}\n\n## Method\n\n1. \n\n## Notes for next time\n\n- \n" },
+  { name: "Contact", description: "Details at a glance, what matters to them and follow ups.", content: "# ${Name}\n\n| Detail | |\n| --- | --- |\n| Phone | |\n| Email | |\n| Where we met | |\n| Birthday | |\n\n## About them\n\n{{cursor}}\n\n## Follow ups\n\n- [ ] \n" },
 ];
 
 async function loadTemplates() {

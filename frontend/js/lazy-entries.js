@@ -553,6 +553,9 @@ warmOnFirst("pointerover", "li[data-id] .menu-wrap", "entryMenu");
 //: A slider fetches the value field on its first hover or focus (a keyboard-only reach too), so its readout becomes typeable (INBOX 1694 c, value-field.js). Range inputs only: a plain number box has no readout to upgrade.
 warmOnFirst("pointerover", "[type=range]", "vf");
 warmOnFirst("focusin", "[type=range]", "vf");
+//: A picture in a note, a card's thumb or a file opens the viewer, ten files fetched on the first press: on the owner's
+//: desktop that press took long enough that repeat presses each opened one (2026-12-13), so the pointer's way there starts them.
+warmOnFirst("pointerover", ".attachment-thumb, .entry-inline-image, .dash-list-thumb, .thumb-wrap", "lightbox");
 //: The gallery and the miniature drawer are fetched when the pointer or focus first reaches the Boards & maps sub-tab, so the press finds them in (INBOX 1772). Not the board code: running 2.3 MB just before the press would delay the first card.
 for (const type of ["pointerover", "focusin"]) for (const bundle of ["boardsGallery", "mapPreview"]) warmOnFirst(type, '#library-subtabs [data-target="library-view-whiteboard"]', bundle);
 //: Fetched when it is likely wanted, so the first chord, drop, paste or Save finds it in.

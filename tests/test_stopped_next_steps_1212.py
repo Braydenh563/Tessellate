@@ -1,11 +1,13 @@
-"""A turn stopped before its first word offers the next step (L-chat-517).
+"""Source text: the next step after a stopped turn is the Guide's wording and the chat's markup (L-chat-517).
 
-Source text: "A stopped turn leaves nothing to do next: Stopped before an answer.
+The report: "A stopped turn leaves nothing to do next: Stopped before an answer.
 offers only Sources; no Regenerate, and the question is not put back in the box.
 Fix: Every end state of a turn offers the next action (ask again, edit the question)."
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 from tests._app_js import frontend_text
 from tessellate.ai import help_topics_core_tail
@@ -28,5 +30,5 @@ def test_an_empty_turn_gets_no_rewrite_row():
 
 
 def test_the_guide_says_so():
-    text = open(help_topics_core_tail.__file__).read()
+    text = Path(help_topics_core_tail.__file__).read_text(encoding="utf-8")
     assert "before a word, Try again" in text

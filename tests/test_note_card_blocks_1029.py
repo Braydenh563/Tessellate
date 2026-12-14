@@ -75,7 +75,8 @@ def test_the_card_hands_a_block_to_the_page_renderer() -> None:
 def test_the_card_prose_changes_skip_a_fence() -> None:
     """The heading hashes and list dashes the card strips are source in a code fence."""
     cards = ((JS / "note-cards.js").read_text(encoding="utf-8") + (JS / "entry-card.js").read_text(encoding="utf-8"))
-    fill = cards[cards.index("const fillContent = () => renderNoteText(") :]
+    #: The fill became a block (it also draws the row's glance, 78456435b); the call it makes is the same.
+    fill = cards[cards.index("const fillContent = () => { renderNoteText(") :]
     fill = fill[: fill.index("fillContent();")]
     # The strip is passed to renderNoteText as the prose step, after the terms, not run over the whole note first.
     assert fill.index("searchHighlightTerms(") < fill.index("{1,6}[ \\t]+/gm")

@@ -4505,3 +4505,16 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
   is the page reflow from the class flip; contain on the tab, `.doc-main` and
   `#doc-panes`, and content-visibility on the sidebar did not move it. Waits
   for the same pass.
+
+## Asked for by the owner, 2026-12-13
+
+- **Screensaver mode**: comes on after a period of inactivity the owner
+  chooses in Settings (with an off switch), or at once from the command
+  palette or a keyboard shortcut. Two kinds: an active one with an animated
+  background (one the owner picks, or a rotation that changes every so often)
+  and a still one showing a static frame of the same background to save power.
+  Any input ends it; the app's lock rules still apply.
+- **Library "All" dock look** (look into): on the All sub-tab the top dock
+  (search, filter, sort, view) stands apart from the items, while on every other
+  Library sub-tab the dock and items share one grey panel. Measure both and make
+  them one look (likely the shared panel), from DESIGN.md's dock recipe.

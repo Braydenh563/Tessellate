@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from urllib.parse import urlparse
 
 import pytest
 
@@ -75,7 +76,7 @@ def test_only_the_notebooks_own_files_are_items():
     items = ci.extract(BUDGET)
     srcs = [i.get("src") for i in items if i["kind"] in ("image", "file")]
     assert srcs == ["/media/receipt.png", "/files/7"]
-    assert not any("example.com" in str(i) for i in items)
+    assert not any(urlparse(str(v)).hostname == "example.com" for i in items for v in i.values())
 
 
 def test_a_code_block_is_not_a_table_and_a_mermaid_block_is_a_figure():

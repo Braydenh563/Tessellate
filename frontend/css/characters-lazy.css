@@ -1979,7 +1979,8 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* Limbs turn where they join the body: each carries its hip or shoulder
    as its `transform-origin` (avatars.js, `data-pivot`). */
-#nm-buddy :is(.nmb-arm, .nmb-leg) {
+#nm-buddy .nmb-arm,
+#nm-buddy .nmb-leg {
   transition: transform var(--motion-slow) var(--ease-out), opacity var(--motion-base) var(--ease-out);
 }
 
@@ -2078,9 +2079,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy[data-pose="lie"] .nm-figure { --nmb-lean-pose: calc(-84deg + 168deg * var(--atl-v1)); --nmb-lie-shift: calc(58px - 116px * var(--atl-v1)) -9px; }
 
-#nm-buddy[data-pose="lie-1"] :is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(20deg - 40deg * var(--atl-v1)); scale: 0.95 0.8; }
+#nm-buddy[data-pose="lie-1"] .atl-lw-root-neb, #nm-buddy[data-pose="lie-1"] .atl-lw-root-neb-front { rotate: calc(20deg - 40deg * var(--atl-v1)); scale: 0.95 0.8; }
 
-#nm-buddy[data-pose="lie-2"] :is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(52deg - 104deg * var(--atl-v1)); scale: 1.1 0.6; }
+#nm-buddy[data-pose="lie-2"] .atl-lw-root-neb, #nm-buddy[data-pose="lie-2"] .atl-lw-root-neb-front { rotate: calc(52deg - 104deg * var(--atl-v1)); scale: 1.1 0.6; }
 
 #nm-buddy[data-pose="lie"] :is(.atl-lw-root-neb, .atl-lw-root-neb-front) { rotate: calc(84deg - 168deg * var(--atl-v1)); scale: 1.12 0.6; }
 
@@ -2090,7 +2091,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    hoop stood on end; the stream's haze thins so its bed reads. */
 #nm-buddy :is(.atl-layer-back, .atl-layer-front) { transform-origin: 31px 31px; transition: rotate calc(var(--motion-slow) * 1.8) var(--ease-in-out); }
 
-#nm-buddy[data-pose="lie-2"] :is(.atl-layer-back, .atl-layer-front) { rotate: calc(40deg - 80deg * var(--atl-v1)); }
+#nm-buddy[data-pose="lie-2"] .atl-layer-back, #nm-buddy[data-pose="lie-2"] .atl-layer-front { rotate: calc(40deg - 80deg * var(--atl-v1)); }
 
 #nm-buddy[data-pose="lie"] :is(.atl-layer-back, .atl-layer-front) { rotate: calc(84deg - 168deg * var(--atl-v1)); }
 
@@ -2163,9 +2164,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy:is([data-pose="curl-1"], [data-pose="curl"]) .nmb-leg-r { transform: rotate(-34deg) scaleY(0.6); }
 
-#nm-buddy[data-pose="curl-1"] :is(.atl-lw-root-neb, .atl-lw-root-neb-front) { scale: 0.9; }
+#nm-buddy[data-pose="curl-1"] .atl-lw-root-neb, #nm-buddy[data-pose="curl-1"] .atl-lw-root-neb-front { scale: 0.9; }
 
-#nm-buddy[data-pose="curl"] :is(.atl-lw-root-neb, .atl-lw-root-neb-front) { scale: 0.78 0.7; }
+#nm-buddy[data-pose="curl"] .atl-lw-root-neb, #nm-buddy[data-pose="curl"] .atl-lw-root-neb-front { scale: 0.78 0.7; }
 
 /* A three-quarter turn (`data-turn`, while it walks, glances or turns):
    the face slides towards that side and the body narrows a touch, which
@@ -2847,7 +2848,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    (`atlasPivot`), in the drawing's units. */
 .nm-atlas .atl-o { transform-box: view-box; }
 
-.nm-atlas :is(.atl-aura, .atl-sparkle, .atl-node-dot, .atl-dot, .atl-ring-glint, .atl-glint) {
+.nm-atlas .atl-aura,
+.nm-atlas .atl-sparkle,
+.nm-atlas .atl-node-dot,
+.nm-atlas .atl-dot,
+.nm-atlas .atl-ring-glint,
+.nm-atlas .atl-glint {
   transform-box: fill-box;
   transform-origin: center;
 }

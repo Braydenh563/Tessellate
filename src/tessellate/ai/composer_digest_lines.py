@@ -59,7 +59,7 @@ from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported:
     _named_category,
     _topic,
 )
-__all__ = ["_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
+__all__ = ["_count", "asks_for_a_topic", "_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
 
 _PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")
 #: What a note's heading names, and how a paragraph opens on it (the owner,

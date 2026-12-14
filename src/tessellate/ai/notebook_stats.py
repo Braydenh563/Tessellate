@@ -567,7 +567,7 @@ def _mention_count(text: str, session: Session) -> StatAnswer | None:
 
 #: "notes have the word Lisbon", "notes contain Lisbon", "notes with the phrase X".
 _HOLDING = re.compile(
-    r"\bnotes?\b(?: (?:do )?(?:i|we|you))? (?:have|has|contains?|holds?|with|including|containing)(?:(?: (?:the|a))? (?:words?|terms?|phrases?)| (?!(?:the|a|an|any|no|tags?|categor\w+|links?|images?|checklists?|tasks?|titles?)\b)) ?([a-z0-9][\w'-]{1,29})$"
+    r"\bnotes?\b(?: (?:do |did )?(?:i|we|you)(?: (?:write|make|take|add|save))?)? (?:have|has|contains?|holds?|with|including|containing)(?:(?: (?:the|a))? (?:words?|terms?|phrases?)| (?!(?:the|a|an|any|no|tags?|categor\w+|links?|images?|checklists?|tasks?|titles?)\b)) ?([a-z0-9][\w'-]{1,29})$"
 )
 #: "Sara comes up in how many notes", "in how many notes does Sara appear": the same count as "how many notes mention Sara" (R3-35).
 _COMES_UP = re.compile(r"^(?:([a-z0-9][\w'-]{1,29}) (?:comes|come|shows|appears|turns) up in how many notes|in how many notes (?:does|do) ([a-z0-9][\w'-]{1,29}) (?:come up|appear|show up|get mentioned))$")
@@ -583,14 +583,29 @@ _HELD_KINDS = frozenset(
 _HELD_TIMES = frozenset("today yesterday tomorrow tonight now week weekend month year morning afternoon evening".split())
 
 
+def _quoted_word(text: str, message: str) -> str:
+    """A quoted word in an ask about notes; "" when there is none."""
+    #: 'how many notes did I write with "test"' said the total: the quotes hid the word (the owner, 2026-12-13).
+    quoted = re.search(r'["\u201c]([^"\u201d]{1,60})["\u201d]', message or "")
+    return quoted.group(1).strip() if quoted and re.search(r"\bnotes?\b", text) else ""
+
+
+def _counted_word(word: str) -> bool:
+    """True when `word` is a day, a window or a kind the app counts, not a word to look for."""
+    low = word.lower()
+    return low in _KIND_WORDS or low in _HELD_TIMES or low.rstrip("s") in _HELD_KINDS or low in _HELD_KINDS or _window(word) is not None
+
+
 def _held_word(text: str, message: str) -> str:
     """The word "how many notes have the word Lisbon?" asks for, as the person
     typed it; "" when the ask is a day, a window or a kind the app counts."""
+    quoted = _quoted_word(text, message)
+    if quoted:
+        return quoted
     flat = " ".join(text.split()).rstrip(" ?.!")
     found = _HOLDING.search(flat) or _COMES_UP.match(flat)
     word = (found.group(1) or found.group(2) if found and found.re is _COMES_UP else found.group(1)) if found else ""
-    low = word.lower()
-    if not word or low in _KIND_WORDS or low in _HELD_TIMES or low.rstrip("s") in _HELD_KINDS or low in _HELD_KINDS or _window(word) is not None:
+    if not word or _counted_word(word):
         return ""
     #: The text was lowercased and spell-fixed to match; the word is said back as typed.
     typed = re.search(rf"(?<!\w){re.escape(word)}(?!\w)", message or "", re.I)

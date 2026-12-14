@@ -450,6 +450,7 @@ function fitNoteMetas(metas) {
       const gap = (el) => el.getBoundingClientRect().left - before(el);
       over += gap(first) - gap(line.more);
     }
+    //: The "+N" is never one of them: its words are all it has, and folded it was a blank square (the owner, 2026-12-14).
     //: Still too long (a phone, with its ⋯ on the line): the facts after
     //: the tags keep their icon and lose their words, the words on the
     //: title, from the end; the low-score warning goes last.
@@ -459,7 +460,7 @@ function fitNoteMetas(metas) {
     //: 292): a gallery card folded it to a lone sparkle beside a worded
     //: "Untagged" (L-ui-modernisation-414), so the status folds first.
     const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
-    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag]) > .ph-text")]
+    const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag], .note-meta-more) > .ph-text")]
       .reverse().sort((x, y) => isLast(x) - isLast(y));
     //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
     //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
@@ -571,12 +572,34 @@ function makeUnlinkAccessible(span) {
   });
 }
 
+//: **The row's small picture, in one place** (the owner, 2026-12-13: a sketch and a PDF showed none, and it sat before
+//: the text on one row and after the title on another). With `li` and `entry` (the card, after every fill, which
+//: empties the text): the first picture in the text, else the first picture attachment (a sketch is one), else a glyph
+//: tile for the first file, always first in the row's text cell: the title when there is one, the text otherwise.
 //: **What a collapsed Notes row shows in place of a table, a code block and a picture** (the owner,
 //: 2026-12-13: "I cant even see the images in this collapsed view", and a live table ran a row tall).
 //: Called by `renderNoteText` for a card's own text. A block gets a one-line brief ("Table, 3 columns")
 //: before it and the first picture a small copy leading the text; both are drawn only by the row
 //: (`.entry-md-brief`, `.entry-row-thumb`, 01-forms-settings.css), so a card is unchanged.
-function noteRowGlance(content) {
+function noteRowGlance(content, li, entry) {
+  if (li) {
+    li.querySelector(".entry-row-thumb")?.remove();
+    const inline = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
+    const files = entry.attachments || [];
+    const file = files.find((a) => a.is_image) || files[0];
+    let thumb;
+    if (inline || file?.is_image) {
+      thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "entry-row-thumb" });
+      if (inline) thumb.src = inline.currentSrc || inline.src;
+      else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
+    } else if (file) {
+      thumb = Object.assign(document.createElement("span"), { className: "entry-row-thumb is-file" });
+      thumb.setAttribute("aria-hidden", "true");
+      thumb.append(Object.assign(document.createElement("i"), { className: `ph ${attachmentIconClass(`/files/${file.id}`, file.filename)}` }));
+    } else return;
+    (li.querySelector(":scope > .entry-title") || content).prepend(thumb);
+    return;
+  }
   if (!content.classList.contains("entry-content")) return;
   for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
     const table = block.querySelector("table");
@@ -588,7 +611,4 @@ function noteRowGlance(content) {
     brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
     block.before(brief);
   }
-  const first = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
-  if (!first) return;
-  content.prepend(Object.assign(document.createElement("img"), { src: first.currentSrc || first.src, alt: "", loading: "lazy", className: "entry-row-thumb" }));
 }

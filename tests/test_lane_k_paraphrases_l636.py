@@ -62,7 +62,7 @@ def test_every_board_is_listed_with_its_kind_and_items(ask, client, question):
 ])
 def test_a_count_of_boards_says_the_kind_asked(ask, client, question, said):
     _boards(client)
-    _has(ask(question), (said,), ("Roadmap",) if "model" == "" else ())
+    _has(ask(question), (said,), ())
 
 
 @pytest.mark.parametrize("question", [

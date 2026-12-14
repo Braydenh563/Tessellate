@@ -44,6 +44,8 @@ from tessellate.ai.composer_study_base import (
 )
 from tessellate.core.lazyre import lazy_compile
 
+__all__ = ["deck_text_titled"]  # re-exported: routes_read reads it here
+
 
 def owns(question: str, history: list[dict]) -> bool:
     """Whether a Chat turn is the quiz flow's whatever answers it (CHAT_PLAN

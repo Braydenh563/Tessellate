@@ -39,7 +39,7 @@ def test_the_data_and_model_folders_belong_to_the_user_the_app_runs_as():
     write its notebook."""
     assert re.search(r"mkdir -p /data /models\s*&&\s*chown[^\n]*mm[^\n]*/data /models", DOCKERFILE.replace("\\\n", " "))
     assert DOCKERFILE.index("chown") < DOCKERFILE.index("VOLUME")
-    assert DOCKERFILE.index("VOLUME") < DOCKERFILE.index("USER mm")
+    assert DOCKERFILE.index("VOLUME") < DOCKERFILE.index("USER 1000")
 
 
 def test_the_proxy_host_variable_is_offered_in_compose():
@@ -61,7 +61,7 @@ def test_the_image_reports_its_health_from_the_route_that_needs_no_password():
     answering; Python, since the slim image has no curl."""
     check = DOCKERFILE[DOCKERFILE.index("HEALTHCHECK"):DOCKERFILE.index("\nCMD ")]
     assert "/health" in check and "TESSELLATE_PORT" in check and "curl" not in check
-    assert DOCKERFILE.index("HEALTHCHECK") > DOCKERFILE.index("USER mm")
+    assert DOCKERFILE.index("HEALTHCHECK") > DOCKERFILE.index("USER 1000")
 
 
 def test_the_ignore_file_is_the_one_buildkit_reads_for_this_dockerfile():

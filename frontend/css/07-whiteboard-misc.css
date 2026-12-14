@@ -3433,6 +3433,8 @@ input[type="url"]:hover:not(:focus) {
 .select-caret {
   flex: 0 0 auto;
   color: var(--muted);
+  /* Turns as the menu opens, not in one jump (the owner, 2026-12-13, the persona pill). */
+  transition: transform var(--ui-fast) var(--ease-out);
 }
 
 [aria-expanded="true"] > .select-caret {
@@ -3548,9 +3550,9 @@ input[type="url"]:hover:not(:focus) {
    (`.inline-h3`'s `display: inline` is inert here for a related reason, a
    flex item is blockified, which is why that rule could not have been the
    thing keeping these on one line.) */
-.about-whats-new > :is(h2, h3, h4),
-.settings-section summary > :is(h2, h3, h4),
-.help-accordion > summary > :is(h2, h3, h4) {
+:is(.about-whats-new, .settings-section summary, .help-accordion > summary) > h2,
+:is(.about-whats-new, .settings-section summary, .help-accordion > summary) > h3,
+:is(.about-whats-new, .settings-section summary, .help-accordion > summary) > h4 {
   margin: 0;
 }
 .about-whats-new::-webkit-details-marker,
@@ -17245,18 +17247,30 @@ input[type="file"]:active::file-selector-button {
   #entry-list:not(.is-rows) > li .entry-meta-end > .entry-actions {
     position: static;
   }
-  #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+  /* The line keeps the strip's room at rest too, and the time sits in it, so
+     a hover only swaps the time for the buttons (the owner, 2026-12-14: "the
+     structure keeps changing somewhat drastically on hover"; a hover-only
+     margin refitted the line, folded the category, wrapped the chips and
+     grew a Gallery card 264 to 294px). */
+  #entry-list:not(.is-rows) > li > .entry-meta {
     margin-inline-end: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2));
   }
-  #entry-list:not(.is-rows) > li.has-wide-strip:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+  #entry-list:not(.is-rows) > li.has-wide-strip > .entry-meta {
     margin-inline-end: calc(5 * var(--target-min) + 4 * 0.4rem + var(--space-2));
+  }
+  #entry-list:not(.is-rows) > li > .entry-meta > .entry-date {
+    position: absolute;
+    right: var(--space-6);
+    bottom: calc(var(--space-2) - var(--space-1) / 2 + (1.75rem - var(--target-min)) / 2);
+    min-height: var(--target-min);
+    align-items: center;
   }
   /* All icons and still too wide: wrap, the phone's recipe. */
   #entry-list:not(.is-rows) > li > .entry-meta.note-meta:not(.is-measuring) {
     flex-wrap: wrap;
   }
   #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta > .entry-date {
-    display: none;
+    visibility: hidden;
   }
 }
 

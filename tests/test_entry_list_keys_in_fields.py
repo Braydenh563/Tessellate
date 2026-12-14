@@ -21,7 +21,10 @@ from tests._app_js import app_js_text
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
+#: The nav now also watches the document's keys (which key moved the focus, so Enter opens only a card the keyboard
+#: chose, 2026-12-14); the harness gives it a document to listen on. What the tests press and expect is unchanged.
 HARNESS = r"""
+const document = { addEventListener() {} };
 %(source)s
 const calls = [];
 const rows = [1, 2, 3].map((n) => ({

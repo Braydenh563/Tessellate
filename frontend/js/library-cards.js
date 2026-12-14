@@ -691,7 +691,7 @@ onSurface("library", () => {
 });
 //: `onSurface`: at load this ran over the unbuilt Library page and bound nothing (the lint in test_surface_templates).
 onSurface("library", () => {
-  for (const button of document.querySelectorAll("#library-view button, #library-boards-view button")) {
+  for (const button of document.querySelectorAll("button[data-library-view]")) {
     button.addEventListener("click", () => {
       prefs.set(LIBRARY_VIEW_KEY, button.dataset.libraryView);
       renderLibraryView();

@@ -530,12 +530,21 @@ def named_rows(session: Session, events: list | None) -> list:
     document's row has another table's id."""
     from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
 
-    found = [e for e in (notes_repo.find(session, i) for i in _grounded_note_ids(events))
-             if e is not None and not e.is_deleted and not e.is_private]
+    shown = _panel_items(events)
+    ids = dict.fromkeys([*_grounded_note_ids(events), *(i["note_id"] for i in shown if isinstance(i.get("note_id"), int))])
+    found = [e for e in (notes_repo.find(session, i) for i in ids) if e is not None and not e.is_deleted and not e.is_private]
     rows = list(to_out_bulk(session, found)) if found else []
     #: And the documents it names (the owner, 2026-12-13: "not just notes").
     docs = [{"id": i, "kind": "document"} for i in _grounded_ids(events, ("document",))]
-    return rows + chat_items.document_rows(session, docs)
+    #: And the files its panel shows: "notes with a file" listed neither the note nor the file (the owner, 2026-12-13).
+    files = [f"file:attachments:{hit.group(1)}" for i in shown if i.get("kind") == "file" and (hit := re.fullmatch(r"/files/(\d+)", str(i.get("src") or "")))]
+    return rows + chat_items.document_rows(session, docs) + list(chat_items.rows_from_refs(session, files).values())
+
+
+def _panel_items(events: list | None) -> list[dict]:
+    """The items an answer's panels show (a note's files and pictures), each with the note it is on."""
+    return [item for event in events or [] if isinstance(event, dict) and event.get("type") == "panel"
+            for item in event.get("items") or [] if isinstance(item, dict)]
 
 
 def _grounded_note_ids(events: list | None) -> list[int]:

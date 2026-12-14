@@ -602,7 +602,7 @@ function markScrollEdge(region, force = false) {
   //: A sub-tab strip is sticky *inside* the region it lids (INBOX 529: "hard
   //: to see when scrolled down"), so the loop above skips it and it stayed
   //: see-through over the notes. It takes its surface the same way.
-  for (const strip of region.querySelectorAll(".notes-subtabs, .library-subtabs, [data-dock-name=notes]")) {
+  for (const strip of region.querySelectorAll(".notes-subtabs, .library-subtabs, [data-dock-name=notes], [data-dock-name^=library]")) {
     if (scrolled) {
       strip.setAttribute("data-scrolled", "1");
       scrollEdgeOwner.set(strip, region);
@@ -742,8 +742,9 @@ function syncScrollEdges() {
     }
   }
   if (handled) return;
+  //: A hidden page keeps its strip's ground, or the strip came back see-through for a frame (the owner, 2026-12-13: flicker on return to Notes; 122ms clear, 135ms back).
   for (const bar of document.querySelectorAll("[data-scrolled]")) {
-    bar.removeAttribute("data-scrolled");
+    if (!bar.closest(".tab-page.hidden")) bar.removeAttribute("data-scrolled");
   }
   //: And a tab you have just arrived on shows its bar whole, whatever the tab
   //: you left was scrolled to. `syncScrollEdges` already runs on a tab change

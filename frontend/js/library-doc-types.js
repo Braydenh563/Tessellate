@@ -17,16 +17,7 @@
 // simply keeps this file, like documents.js before it, as one of the later,
 // smaller scripts rather than forcing whiteboard.js to move.
 //
-// Checked for the exact hazard documents.js found (a function definition
-// moved out from under a bare top-level call site left behind) before
-// trusting this split was safe: grepped every Library-owned function/const
-// name (loadLibrary, renderLibrary*, flashLibraryItem, openBinnedNote,
-// closeBinnedReader, openLibraryItem, refreshLibrarySemantic) for a bare
-// top-level call anywhere left in app.js. None exists: every call site is
-// inside a function or an event-listener body, which resolves the
-// identifier at *call* time, long after every <script> tag (this one
-// included) has parsed. So unlike documents.js's initDocSidebarTabs(),
-// there was no call site to move here.
+// Every Library call site sits inside a function or listener body, so this split left no bare top-level call behind (the documents.js hazard).
 //
 // What moved, and from where:
 //
@@ -459,8 +450,13 @@ let librarySelection = new Set();
 
 const LIBRARY_VIEW_KEY = "libraryView";
 
-function libraryView() {
-  return prefs.get(LIBRARY_VIEW_KEY, null) === "list" ? "list" : "grid";
+//: `phoneRows`: the lists that choose by hand (boards, documents) take rows on a phone with no saved
+//: choice (a card is about 318 px tall there, L-whiteboard-102). Every Rows/Cards switch is a
+//: `button[data-library-view]`; they share the one stored choice.
+function libraryView(phoneRows = false) {
+  const saved = prefs.get(LIBRARY_VIEW_KEY, null);
+  if (phoneRows && saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
+  return saved === "list" ? "list" : "grid";
 }
 
 function libraryKeyOf(item) {
@@ -473,7 +469,9 @@ function renderLibraryView() {
   //: Both switches, because they share one stored preference: a Rows chosen
   //: on the Boards sub-tab has to come back pressed on the All sub-tab, or
   //: the two read as unrelated controls that happen to look the same.
-  for (const button of document.querySelectorAll("#library-view button, #library-boards-view button")) {
+  //: The Documents list follows the same choice, as one class on its list (the rows are the same elements).
+  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView(true) === "grid");
+  for (const button of document.querySelectorAll("button[data-library-view]")) {
     const active = button.dataset.libraryView === current;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
