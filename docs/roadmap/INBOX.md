@@ -35,6 +35,17 @@ with its owner named in the entry.
 
 ## Open items
 
+1911. **The owner, 2026-12-14 ~06:55Z, v0.8.0 on Windows, the app log 06:19 to 06:29Z pasted with no comment (46 notes, dpi 192, 2560x1504):** the lag reporter fired on nearly every interaction. Recommendation (taken), one row each, next session with 1905 to 1910, each fixed at its cause and measured against these numbers:
+    - (a) Typing in Chat: `settings-panes.js #document.onkeydown 191ms (forced layout 178ms)` on `textarea#chat-input` keydowns (input 104 to 288ms). A Settings keydown handler runs, and forces layout, while Settings is closed (likely the panes kept for five minutes, L-general-498). Scope it to an open Settings.
+    - (b) Tab switches: input 104 to 248ms on almost every tab button, mostly "after the handlers"; `phone-shell.js BUTTON#tab-btn-*.onclick` 83 to 108ms with forced layout 75 to 97ms on a desktop window; `notes-sidebar.js LI.onclick 84ms (forced layout 70ms)`; `navigation.js revealTab`. Find the layout read after a write in the tab path and batch it.
+    - (c) Notes view switch: `notes-list-view.js #notes-view-cards/gallery.onclick` 50 to 61ms, input 136 to 232ms.
+    - (d) Dashboard boot: the answer-kit bundle `onload 126ms (forced layout 99ms)`; frames of 235 and 263ms; `prefs.js afterFrames 45 to 47ms (forced layout 45ms)`.
+    - (e) Ask: `reply-kit.js open 150ms (forced layout 74ms)` opening a citation preview.
+    - (f) Idle Dashboard: `bundle.js next` rAF at 41 calls a second, 3.4ms each (139ms of every second) with the companion in `nmb-act-look`. A look act stops its loop when nothing moves.
+    - (g) Voice: `/voice/captions/start` 4,921ms and `/voice/captions/<id>/audio` 5,301ms on the server. Find what start waits for (model load) and answer at once with a progress state.
+    - (h) Composer runs log "Found N notes" twice ("what upp": 5 then 0; "erm, recent notes ig": 1 then 0), so a second search replaces the first's records: the likely cause of 1906 (c), composer-only answers with no records. The first semantic search took 3.5s while the embedding model loaded; warm it with the other start-up warm-ups.
+    - (i) The desk companion overlay ticks at 31 to 75ms, mostly `draw` 30 to 53ms; it needs a 16ms budget.
+
 1910. **The owner, 2026-12-14 ~06:50Z, v0.8.0 on Windows (screenshot: the Voice note panel header, its reset-position button and ? help button sitting right after the title, the minimise and close buttons at the far right):** "the position of the reset positiona nd sixe and ? tooltip button in panels isnt always the same, likew here they should be aligned to the right next to the minimise and x close button" Recommendation (taken), next session with 1905 to 1909: every floating panel's header uses one recipe: title at the start, then reset position and size, help, minimise and close grouped at the end in that order. Grep every panel header that has a reset or help button, move them into the end group, add the recipe to `docs/DESIGN.md` and a lint in `tests/test_ui_recipes.py`, and measure in a sweep that each panel's reset button's right edge meets the help button's left edge with the token gap.
 
 1909. **The owner, 2026-12-14 ~06:40Z, v0.8.0 on Windows, Dashboard (screenshot: hero "Hush, post-lunch, Brayden.", the Notebook constellation widget still a grey skeleton):** "taking a while to load the notebook constellation and there's two commas in the greeting" Recommendation (taken), one row each, next session with 1905 to 1908:
