@@ -1,6 +1,6 @@
 # Code map
 
-Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-14 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
 Counts: frontend functions 9819, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14618, test files 4272, tests 29783, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
@@ -7536,11 +7536,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `codeFamilyFor` | frontend/js/lightbox-view.js:704 |
-| `codeScanner` | frontend/js/lightbox-view.js:685 |
-| `highlightCodeInto` | frontend/js/lightbox-view.js:658 |
+| `codeFamilyFor` | frontend/js/lightbox-view.js:707 |
+| `codeScanner` | frontend/js/lightbox-view.js:688 |
+| `highlightCodeInto` | frontend/js/lightbox-view.js:661 |
 | `lightboxZoomFactor` | frontend/js/lightbox-view.js:43 |
-| `openLightbox` | frontend/js/lightbox-view.js:49 |
+| `openLightbox` | frontend/js/lightbox-view.js:57 |
 
 ### frontend/js/lightbox-zoom.js (2)
 
