@@ -13,6 +13,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: each sub-tab's dock stays under the sub-tab strip as the list scrolls, with the same fade as Notes.
 - Notes: the sticky dock fades notes into the page as they scroll under it, and nothing peeks through the gap above it.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.
+- Companion: six list selectors the figure matched on every element are written one per class, so a companion act restyle tries 4.2% fewer rules (1,087,300 to 1,041,165 match attempts over five restyles).
+- Graph: pressing the Graph tab no longer lays the page out inside the click to place the toast clear of the legend; the graph's own observer places it (29 to 36ms of forced layout at 4x slowdown, now none).
 - Notes: the sub-tab strip no longer flashes see-through for a frame when you come back from Library to a scrolled Notes page.
 - Notes rows: the preview line and the title show bold, italic and code without their marks, and a sketch, picture or file attachment gets the same small thumb (a glyph tile for a file), always before the first text.
 - Library: the Documents sub-tab has the Rows and Cards switch Boards & maps has (one remembered choice for both), a card showing the title, the opening lines, the kind icon and when it changed, with the same menu and tick as a row.

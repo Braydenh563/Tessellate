@@ -1076,11 +1076,16 @@ function toastClear() {
 //: On a phone the box is lifted until its foot is one step above the commit row (inline `bottom`, taken
 //: off again before each measure); a toast clear of it, or held at the top, keeps its place. Run when a
 //: toast comes or goes, a tab changes, and a Notes section shows.
-function toastLift() {
+//: `arriving` (a tab press, `revealTab`): a surface's lift is its own observer's, which reports as its page shows or
+//: hides; the graph's rect read here laid the arriving page out inside the click (the owner's log, 2026-12-13:
+//: `#tab-btn-graph.onclick` 29 to 36ms forced at 4x).
+function toastLift(arriving = false) {
   const box = $("toast-box"), foot = document.querySelector("#capture .capture-commit-row");
-  box?.style.removeProperty("bottom");
   //: A surface's own lift (the graph's, L-graph-34) is placed here, after the reset that undid it.
-  box?._keepClear?.();
+  if (!arriving || !box?._keepClear) {
+    box?.style.removeProperty("bottom");
+    box?._keepClear?.();
+  }
   //: The width test first: it needs no layout, and the rect read forced one on every tab switch (L-ui-modernisation-421).
   if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();

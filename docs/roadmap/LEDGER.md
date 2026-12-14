@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 0 | 0 | 0 | 5 | 0 |
-| all | 0 | 0 | 0 | 0 | 9 | 0 |
+| general | 0 | 5 | 0 | 0 | 5 | 5 |
+| all | 0 | 6 | 0 | 0 | 9 | 6 |
 
 ## graph
 
@@ -32,6 +32,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each
 
 ## timeline
 
@@ -39,6 +40,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
+- [ ] **L-general-553** `general` open, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)
+- [ ] **L-general-554** `general` open, S: Kebab open (chat voice pill) forces style five times: hoist the reads in openActionMenu before its writes. From owner lag log 2026-12-13, item 5. Evidence: menus.js openActionMenu from sheets-selects.js:866: five forced passes per open (nearestScrollParent getComputedStyle :190, opener rect :326, focusMenuItem focus :410, escaped place :779, observer :955), 13-27ms each at 4x, 180-200 el
+- [ ] **L-general-555** `general` open, S: Window restore: a companion timer reads layout before the resize frame, forcing the 1834 element restyle twice. From owner lag log 2026-12-13, item 4. Evidence: restore 1280x752 to 900x600 at 4x: first reader takes the resize restyle (1834 el): tabBarRead prefs.js:313 253ms, nameMarkBuddyAloft.rest to nameMarkBuddyShown rect 265-309ms; settings.js DENSITY_SHORT onchange not seen forced
+- [ ] **L-general-556** `general` open, S: Owner lag log leftovers: statistics close, reply-kit open, idle atlas tail and graph redraw rates, diagnostics save continuation. From owner lag log 2026-12-13, items 3, 6, 7, 8. Evidence: statistics.js close focus :449 9-10ms forced at 4x (owner 93-105); reply-kit open, atlasTailFrame 48-60/s and gcRequestDraw 38/s idle, gcSeatLabels@gcDraw 8-22ms forced not yet measured; /files/save is diagSave (diag-report.js:208), user-triggered
+- [ ] **L-general-557** `general` open, S: Owner lag log 2 leftovers: dashboard thumbnail press, Settings help nav, Notes post-press timer, citation hover, Settings key. From owner lag log 2, 2026-12-13. Evidence: owner log: dashboard-cards.js LI.onclick 77ms (forced 41) on img.dash-list-thumb, #settings-nav-help.onclick 69ms (forced 31), Notes bundle.js setTimeout 120ms (forced 117) after the tab press, button.answer-citation-link mouseenter 176ms, keyup #settings-btn 208ms; not measured this pass
 
 ## Owner calls
 

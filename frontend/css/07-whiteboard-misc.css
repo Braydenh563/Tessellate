@@ -3550,9 +3550,9 @@ input[type="url"]:hover:not(:focus) {
    (`.inline-h3`'s `display: inline` is inert here for a related reason, a
    flex item is blockified, which is why that rule could not have been the
    thing keeping these on one line.) */
-.about-whats-new > :is(h2, h3, h4),
-.settings-section summary > :is(h2, h3, h4),
-.help-accordion > summary > :is(h2, h3, h4) {
+:is(.about-whats-new, .settings-section summary, .help-accordion > summary) > h2,
+:is(.about-whats-new, .settings-section summary, .help-accordion > summary) > h3,
+:is(.about-whats-new, .settings-section summary, .help-accordion > summary) > h4 {
   margin: 0;
 }
 .about-whats-new::-webkit-details-marker,
