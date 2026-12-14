@@ -1,4 +1,4 @@
-"""A card's buttons never push its title or first lines aside.
+"""Source text: a card's buttons never push its title or first lines aside (CSS geometry, measured in the sweep below).
 
 The owner, 2026-12-13: "the titles and text at the top of notes get pushed to
 the side to make room for th ebuttons in the corner of each note". The strip
