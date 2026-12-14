@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Graph: pressing the Graph tab no longer lays the page out inside the click to place the toast clear of the legend; the graph's own observer places it (29 to 36ms of forced layout at 4x slowdown, now none).
 - Notes: the sub-tab strip no longer flashes see-through for a frame when you come back from Library to a scrolled Notes page.
 - Statistics: "how many notes did I write with "test"" counts the notes holding the word, quoted or not, where it gave the total.
 - Note templates: twelve built in (Journal, Daily plan, Weekly review, Meeting, Project, Decision, Idea, Book notes, Class notes, Trip, Recipe, Contact), each with headings, callouts, tables and checklists, and the caret placed where you start; `{weekday}` fills in with one brace or two.

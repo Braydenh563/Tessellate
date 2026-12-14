@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9819, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14616, test files 4267, tests 29767, plan headings 704, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9819, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14616, test files 4268, tests 29770, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9819)
 
@@ -643,45 +643,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1572 |
+| `addReminder` | frontend/js/shell-reminders.js:1575 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:873 |
-| `curtainShell` | frontend/js/shell-reminders.js:1714 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1623 |
+| `clipText` | frontend/js/shell-reminders.js:876 |
+| `curtainShell` | frontend/js/shell-reminders.js:1717 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1626 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:449 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:486 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1738 |
-| `loadReminders` | frontend/js/shell-reminders.js:968 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1741 |
+| `loadReminders` | frontend/js/shell-reminders.js:971 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:564 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:639 |
-| `notePreviewText` | frontend/js/shell-reminders.js:908 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
+| `notePreviewText` | frontend/js/shell-reminders.js:911 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1521 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:671 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
-| `presetDate` | frontend/js/shell-reminders.js:1406 |
-| `previewBlocks` | frontend/js/shell-reminders.js:900 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1678 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1073 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1065 |
-| `reminderItem` | frontend/js/shell-reminders.js:1155 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1563 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1347 |
+| `presetDate` | frontend/js/shell-reminders.js:1409 |
+| `previewBlocks` | frontend/js/shell-reminders.js:903 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1681 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1542 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1389 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1530 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1384 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1076 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1068 |
+| `reminderItem` | frontend/js/shell-reminders.js:1158 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1566 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1554 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1364 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:787 |
-| `setDue` | frontend/js/shell-reminders.js:1455 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:790 |
+| `setDue` | frontend/js/shell-reminders.js:1458 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:883 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:886 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1472 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:458 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1464 |
 | `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
@@ -690,12 +690,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1120 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:834 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:860 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:851 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1402 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1484 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1123 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:837 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:863 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:854 |
 
 ### frontend/js/markdown.js (34)
 
@@ -878,10 +878,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `agentActivityNotice` | frontend/js/status.js:726 |
 | `agentActivityQuiet` | frontend/js/status.js:718 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1582 |
+| `appStackIsNewer` | frontend/js/status.js:1587 |
 | `armReminderTimer` | frontend/js/status.js:506 |
 | `askNotificationPermission` | frontend/js/status.js:366 |
-| `boardHistoryActive` | frontend/js/status.js:1547 |
+| `boardHistoryActive` | frontend/js/status.js:1552 |
 | `checkDueReminders` | frontend/js/status.js:572 |
 | `closeNotifications` | frontend/js/status.js:338 |
 | `dismissToast` | frontend/js/status.js:952 |
@@ -889,80 +889,80 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `forcedReadIds` | frontend/js/status.js:159 |
 | `forcedUnreadIds` | frontend/js/status.js:128 |
 | `infoOff` | frontend/js/status.js:891 |
-| `insightSend` | frontend/js/status.js:1457 |
-| `insightVerdictItems` | frontend/js/status.js:1452 |
-| `insightVerdicts` | frontend/js/status.js:1463 |
-| `integrityWords` | frontend/js/status.js:1389 |
+| `insightSend` | frontend/js/status.js:1462 |
+| `insightVerdictItems` | frontend/js/status.js:1457 |
+| `insightVerdicts` | frontend/js/status.js:1468 |
+| `integrityWords` | frontend/js/status.js:1394 |
 | `isNotificationUnread` | frontend/js/status.js:183 |
-| `jobsRunning` | frontend/js/status.js:1821 |
+| `jobsRunning` | frontend/js/status.js:1826 |
 | `keepToastAction` | frontend/js/status.js:307 |
 | `lockFieldWants` | frontend/js/status.js:1008 |
-| `noteDamagedNotebook` | frontend/js/status.js:1393 |
+| `noteDamagedNotebook` | frontend/js/status.js:1398 |
 | `notificationsMuted` | frontend/js/status.js:703 |
 | `notificationsReadAt` | frontend/js/status.js:115 |
 | `notify` | frontend/js/status.js:447 |
-| `offerUndo` | frontend/js/status.js:1489 |
+| `offerUndo` | frontend/js/status.js:1494 |
 | `openLanPanel` | frontend/js/status.js:654 |
 | `openReminderList` | frontend/js/status.js:553 |
 | `paintReminderList` | frontend/js/status.js:541 |
 | `paintTitle` | frontend/js/status.js:480 |
-| `paintUndoDoor` | frontend/js/status.js:1684 |
-| `performRedo` | frontend/js/status.js:1603 |
-| `performRedoNow` | frontend/js/status.js:1634 |
-| `performUndo` | frontend/js/status.js:1597 |
-| `performUndoNow` | frontend/js/status.js:1609 |
-| `plainHttpError` | frontend/js/status.js:1127 |
+| `paintUndoDoor` | frontend/js/status.js:1689 |
+| `performRedo` | frontend/js/status.js:1608 |
+| `performRedoNow` | frontend/js/status.js:1639 |
+| `performUndo` | frontend/js/status.js:1602 |
+| `performUndoNow` | frontend/js/status.js:1614 |
+| `plainHttpError` | frontend/js/status.js:1132 |
 | `playReminderChime` | frontend/js/status.js:409 |
 | `pollReminders` | frontend/js/status.js:535 |
 | `primeReminderAudio` | frontend/js/status.js:382 |
-| `pushEntryPutUndo` | frontend/js/status.js:1522 |
-| `pushUndo` | frontend/js/status.js:1422 |
+| `pushEntryPutUndo` | frontend/js/status.js:1527 |
+| `pushUndo` | frontend/js/status.js:1427 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:200 |
 | `renderAgentActivityMode` | frontend/js/status.js:783 |
 | `renderNotifMuteToggle` | frontend/js/status.js:239 |
 | `renderNotificationBadge` | frontend/js/status.js:219 |
-| `renderUndoBar` | frontend/js/status.js:1666 |
-| `renderWebSearchToggle` | frontend/js/status.js:1853 |
+| `renderUndoBar` | frontend/js/status.js:1671 |
+| `renderWebSearchToggle` | frontend/js/status.js:1858 |
 | `reopenAnswerPanel` | frontend/js/status.js:761 |
-| `resetStatusCadence` | frontend/js/status.js:1773 |
-| `sayChatModelChosen` | frontend/js/status.js:1741 |
-| `scheduleUndoBar` | frontend/js/status.js:1658 |
+| `resetStatusCadence` | frontend/js/status.js:1778 |
+| `sayChatModelChosen` | frontend/js/status.js:1746 |
+| `scheduleUndoBar` | frontend/js/status.js:1663 |
 | `setForcedReadIds` | frontend/js/status.js:168 |
 | `setForcedUnreadIds` | frontend/js/status.js:137 |
 | `setTitleCount` | frontend/js/status.js:487 |
 | `setTitleView` | frontend/js/status.js:492 |
-| `settingsOpen` | frontend/js/status.js:1789 |
-| `settleUndoFromToast` | frontend/js/status.js:1510 |
+| `settingsOpen` | frontend/js/status.js:1794 |
+| `settleUndoFromToast` | frontend/js/status.js:1515 |
 | `startReminderWatch` | frontend/js/status.js:665 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1564 |
+| `surfaceHistory` | frontend/js/status.js:1569 |
 | `syncNotifBlocked` | frontend/js/status.js:356 |
 | `taskEndingWords` | frontend/js/status.js:107 |
-| `toast` | frontend/js/status.js:1216 |
-| `toastAction` | frontend/js/status.js:1365 |
-| `toastActionButton` | frontend/js/status.js:1345 |
-| `toastActions` | frontend/js/status.js:1336 |
+| `toast` | frontend/js/status.js:1221 |
+| `toastAction` | frontend/js/status.js:1370 |
+| `toastActionButton` | frontend/js/status.js:1350 |
+| `toastActions` | frontend/js/status.js:1341 |
 | `toastAtTop` | frontend/js/status.js:807 |
 | `toastClear` | frontend/js/status.js:1065 |
 | `toastCloseButton` | frontend/js/status.js:973 |
 | `toastHold` | frontend/js/status.js:962 |
-| `toastHost` | frontend/js/status.js:1094 |
+| `toastHost` | frontend/js/status.js:1099 |
 | `toastLayout` | frontend/js/status.js:821 |
-| `toastLift` | frontend/js/status.js:1079 |
+| `toastLift` | frontend/js/status.js:1082 |
 | `toastLive` | frontend/js/status.js:811 |
 | `toastMark` | frontend/js/status.js:897 |
 | `toastMerge` | frontend/js/status.js:864 |
-| `toastName` | frontend/js/status.js:1193 |
-| `toastProgress` | frontend/js/status.js:1300 |
+| `toastName` | frontend/js/status.js:1198 |
+| `toastProgress` | frontend/js/status.js:1305 |
 | `toastReduced` | frontend/js/status.js:909 |
 | `toastStack` | frontend/js/status.js:913 |
 | `toastYield` | frontend/js/status.js:1030 |
 | `toggleNotificationMute` | frontend/js/status.js:255 |
 | `unreadNotifications` | frontend/js/status.js:213 |
-| `voiceLine` | frontend/js/status.js:1199 |
-| `whenText` | frontend/js/status.js:1187 |
+| `voiceLine` | frontend/js/status.js:1204 |
+| `whenText` | frontend/js/status.js:1192 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -36760,7 +36760,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29767)
+## Tests (29770)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40411,6 +40411,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_study_thin_notes_l395.py | 6 |
 | tests/test_style_scale.py | 37 |
 | tests/test_subprocess_no_window.py | 2 |
+| tests/test_subtab_flicker_1213.py | 2 |
 | tests/test_subtab_strip_surface.py | 2 |
 | tests/test_suggest_candidate_rows.py | 1 |
 | tests/test_suggest_category_draft.py | 4 |
@@ -40562,7 +40563,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_toast_clear_of_capture_save_314.py | 4 |
 | tests/test_toast_clear_of_settings_94.py | 3 |
 | tests/test_toast_hidden_when_locked.py | 1 |
-| tests/test_toast_lift_no_layout_421.py | 2 |
+| tests/test_toast_lift_no_layout_421.py | 3 |
 | tests/test_toast_over_sheets.py | 2 |
 | tests/test_toast_stack_rest.py | 3 |
 | tests/test_toggle_icons.py | 1 |
@@ -41034,7 +41035,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (704)
+## Plan headings (705)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -41323,6 +41324,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | A. Model and backend | docs/roadmap/BACKLOG.md:2278 |
 | After KG1 to KG9 | docs/roadmap/GRAPH_PLAN.md:500 |
 | After the bugs: the parity programme (the owner, 2026-10-10) | docs/ROADMAP.md:132 |
+| Asked for by the owner, 2026-12-13 | docs/roadmap/BACKLOG.md:4509 |
 | Asked for this session, not yet built | docs/roadmap/BACKLOG.md:208 |
 | Audio in the notebook: the architecture decided 2026-09-21, built through 28.5 | docs/roadmap/WORLD_CLASS_PLAN.md:1823 |
 | Audit, 2026-09-13 night (INBOX 209: "poke holes in this application") | docs/roadmap/WORLD_CLASS_PLAN.md:759 |
