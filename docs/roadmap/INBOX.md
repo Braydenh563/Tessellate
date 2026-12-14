@@ -35,6 +35,10 @@ with its owner named in the entry.
 
 ## Open items
 
+1909. **The owner, 2026-12-14 ~06:40Z, v0.8.0 on Windows, Dashboard (screenshot: hero "Hush, post-lunch, Brayden.", the Notebook constellation widget still a grey skeleton):** "taking a while to load the notebook constellation and there's two commas in the greeting" Recommendation (taken), one row each, next session with 1905 to 1908:
+    - (a) The persona greeting joins interjection, time phrase and name with two commas ("Hush, post-lunch, Brayden."; parts from `ai/persona_roles.py` and `persona_roles_more.py`). Build it so a time phrase reads as part of a sentence ("Hush, Brayden, it is post-lunch." or "Post-lunch hush, Brayden."), at most one comma before the name, and pin every persona's interjection with every time phrase in a test that counts commas.
+    - (b) The Notebook constellation widget sits as a skeleton for seconds on the owner's notebook. Measure first paint against notes count (40, 500, 2,000) on the Dashboard, find what it waits for (a fetch, the layout pass, or being built after other widgets), and draw it within the Dashboard's other widgets' budget; the measured numbers go on the row.
+
 1908. **The owner, 2026-12-14 ~06:25Z, v0.8.0 on Windows (screenshots: a Library note card with a gist line, four body lines and Show more; Chat "what upp", "nvm", "erm, recent notes ig"):** "the show more/less shows omn this note card but nothing mroe or less shows." Recommendation (taken), one row each, next session with 1905 to 1907:
     - (a) Show more toggles nothing on a card whose whole text already shows. `entry-card.js` ~594 to 633: the `noteClampFit` measurement that removes the toggle is skipped when `entry.content_truncated` is set, so a server-trimmed preview keeps the guessed toggle even when the full text fits. Reproduce with this note's length, then measure after `fillWhole` and unclip when nothing is clipped. Pin it in a sweep with a number (clamped height equals scroll height means no toggle).
     - (b) The same card shows its gist line as a copy of the body's first sentence, cut with an ellipsis. Drop the gist when it is a prefix of the body.
