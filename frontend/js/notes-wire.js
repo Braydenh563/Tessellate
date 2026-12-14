@@ -22,7 +22,14 @@ function selectNoteRange(list, fromId, toId, on) {
 
 function initEntryListKeyboardNav() {
   const list = $("entry-list");
-  list.addEventListener("focusin", entryListFocusStop);
+  //: The card a Tab or an arrow moved the focus onto in the same task, else null: a click, or the focus put back
+  //: after a dialog or a save, is not the keyboard choosing it (read by the Enter branch).
+  let chosen = null;
+  let navKeyAt = -Infinity;
+  const navKeys = ["Tab", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"];
+  document.addEventListener("keydown", (e) => { if (navKeys.includes(e.key)) navKeyAt = e.timeStamp; }, true);
+  list.addEventListener("pointerdown", () => { chosen = null; navKeyAt = -Infinity; }, true);
+  list.addEventListener("focusin", (e) => { chosen = e.target.matches?.("#entry-list > li") && e.timeStamp - navKeyAt < 300 ? e.target : null; });
   list.addEventListener("keydown", (event) => {
     //: Home/End, Delete (to the bin, with Undo) and F2 (edit) on a focused
     //: row, as a notes list answers them everywhere else (INBOX 432: only
@@ -97,6 +104,10 @@ function initEntryListKeyboardNav() {
       // inside it: those already handle their own Enter behaviour, and
       // this app has no separate "note view" to open: editing in place is
       // what opening a note means here.
+      //: **Only a card the keyboard chose** (the owner, 2026-12-14: "I pressed enter and it started editing a
+      //: note"): a click focuses the `<li>` too, and so does the focus put back after a dialog or a save.
+      //: `:focus-visible` cannot tell (Chrome sets it at the Enter keydown), hence `chosen`; `repeat` is a held key.
+      if (event.repeat || chosen !== current) return;
       event.preventDefault();
       current.querySelector(".entry-actions [title='Edit this note']")?.click();
     }

@@ -16,6 +16,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: the kind chips on All stand clear of the first row of cards instead of touching it.
 - Notes: hovering a Gallery card no longer reflows it: the time and the buttons share one corner, and the "+N" chip keeps its number instead of showing a blank square.
 - Library: the recordings help names the more menu in words instead of a drawn glyph.
+- Notes: Enter opens a note for editing only on a card a Tab or an arrow key reached; a click on a card, or the focus put back after a dialog or a save, no longer turns the next Enter into an edit.
+- Notes: the inline editor's footer wraps inside its card at every width (Cancel and Save were up to 153px out at a 260px card, 13px at 400) instead of sticking out past the right border.
 - Library: each sub-tab's dock stays under the sub-tab strip as the list scrolls, with the same fade as Notes.
 - Notes: the sticky dock fades notes into the page as they scroll under it, and nothing peeks through the gap above it.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.
