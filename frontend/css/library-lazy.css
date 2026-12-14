@@ -19890,3 +19890,46 @@ input[type="color"].wb-mixed {
     min-width: 0;
   }
 }
+
+/* The Library docks stay at the top of their list as it scrolls (INBOX 1904, the owner 2026-12-13: "should the top
+   panels in the other pages like the library also be floating and sticky like the notes top dock?"), the Notes
+   recipe (05-sidebars-themes.css, sidebar-folds-lazy.css) with one difference in `top`: a Library section is its own
+   scroller and the sub-tab strip is a sibling above it, so nothing sits over the dock and no strip height is
+   measured. `--selectbar-top` less the ring room is the inset the selection bars already use here (00-tokens-shell.css:
+   the section's scroll-padding comes off a sticky inset). Same window as Notes: not on a phone, not on a short
+   window. A selection bar is sticky in the same band a layer higher in the markup order (it follows the dock), so it
+   takes the band over the dock and carries Select all and Done itself. The All view's controls card holds only the
+   dock and its filters, the list is its sibling, so there the card stops drawing a box of its own (`display: contents`,
+   the same bare look it already has under 1100px) and the dock is a child of the scroller. */
+@media (min-width: 600px) and (min-height: 480px) {
+  #library-view-documents > .library-controls {
+    display: contents;
+  }
+  .library-view-section .dock[data-dock-name^="library"] {
+    position: sticky;
+    top: calc(var(--selectbar-top) - var(--ring-room));
+    z-index: calc(var(--layer-stuck) + 1);
+  }
+  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"] {
+    background: var(--modal-bg-opaque);
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+  /* The edge fade, as the Notes dock (DESIGN.md "A sticky bar that content scrolls under"): a gradient, never a blur. */
+  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before,
+  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: -1px;
+    pointer-events: none;
+  }
+  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
+    bottom: 100%;
+    height: var(--space-4);
+    background: var(--modal-bg-opaque);
+  }
+  .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
+    top: 100%;
+    height: var(--space-6);
+    background: linear-gradient(to bottom, var(--modal-bg-opaque), transparent);
+  }
+}

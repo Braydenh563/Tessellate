@@ -12,7 +12,7 @@ from tests._css_paths import CSS_FILES
 
 def test_strips_inside_the_region_are_marked():
     js = app_js_text()
-    assert 'region.querySelectorAll(".notes-subtabs, .library-subtabs, [data-dock-name=notes]")' in js
+    assert 'region.querySelectorAll(".notes-subtabs, .library-subtabs, [data-dock-name=notes], [data-dock-name^=library]")' in js
     assert 'strip.setAttribute("data-scrolled", "1");' in js
 
 
