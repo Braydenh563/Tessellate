@@ -9,6 +9,7 @@ section 4); the real-model case is `tests/evals/test_records_tool_eval.py`.
 
 from __future__ import annotations
 
+import importlib
 import json
 
 import pytest
@@ -16,10 +17,12 @@ import pytest
 from tessellate.ai import tools
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.tool_records import MAX_ROWS, _read_records
-from tessellate.api import chat_extra  # noqa: F401  # loading the chat route hands the tool its reader, as the app does
 from tests import _seed_composer_1212 as base
 from tests._clock import pin_clock
 from tests.test_chat_quiz_route_l283 import _chat
+
+# Loading the chat route hands the tool its reader, as the app does.
+importlib.import_module("tessellate.api.chat_extra")
 
 NEWEST = "the last 12 notes I wrote"
 

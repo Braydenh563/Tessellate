@@ -56,7 +56,7 @@ def _universal_keys(css: str) -> list[str]:
     found = []
     for prelude in re.findall(r"([^{};]+)\{", css):
         prelude = prelude.strip()
-        if not prelude or prelude.startswith("@") or re.fullmatch(r"[\d.%\s,fromto]+", prelude):
+        if not prelude or prelude.startswith("@") or re.fullmatch(r"(?:[\d.%\s,]|from|to)+", prelude):
             continue
         for selector in _split_top(prelude, ","):
             bare = re.sub(r"::[\w-]+(\([^)]*\))?", "", selector)

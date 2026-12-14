@@ -21735,27 +21735,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_answer` | src/tessellate/ai/composer_study.py:70 |
-| `_items_line` | src/tessellate/ai/composer_study.py:235 |
-| `_kin` | src/tessellate/ai/composer_study.py:183 |
-| `_length_ask` | src/tessellate/ai/composer_study.py:86 |
-| `_list_said` | src/tessellate/ai/composer_study.py:116 |
-| `_lists_a_time` | src/tessellate/ai/composer_study.py:306 |
-| `_not_an_open` | src/tessellate/ai/composer_study.py:311 |
-| `_plural` | src/tessellate/ai/composer_study.py:174 |
-| `_retrying` | src/tessellate/ai/composer_study.py:97 |
-| `_several` | src/tessellate/ai/composer_study.py:143 |
-| `_stopped` | src/tessellate/ai/composer_study.py:109 |
-| `_subject` | src/tessellate/ai/composer_study.py:194 |
-| `_summaries` | src/tessellate/ai/composer_study.py:250 |
-| `_summary` | src/tessellate/ai/composer_study.py:154 |
-| `_summary_line` | src/tessellate/ai/composer_study.py:217 |
-| `_summary_text` | src/tessellate/ai/composer_study.py:128 |
-| `_terms` | src/tessellate/ai/composer_study.py:276 |
-| `_too_little` | src/tessellate/ai/composer_study.py:200 |
-| `answer` | src/tessellate/ai/composer_study.py:62 |
-| `open_named` | src/tessellate/ai/composer_study.py:325 |
-| `owns` | src/tessellate/ai/composer_study.py:48 |
+| `_answer` | src/tessellate/ai/composer_study.py:72 |
+| `_items_line` | src/tessellate/ai/composer_study.py:237 |
+| `_kin` | src/tessellate/ai/composer_study.py:185 |
+| `_length_ask` | src/tessellate/ai/composer_study.py:88 |
+| `_list_said` | src/tessellate/ai/composer_study.py:118 |
+| `_lists_a_time` | src/tessellate/ai/composer_study.py:308 |
+| `_not_an_open` | src/tessellate/ai/composer_study.py:313 |
+| `_plural` | src/tessellate/ai/composer_study.py:176 |
+| `_retrying` | src/tessellate/ai/composer_study.py:99 |
+| `_several` | src/tessellate/ai/composer_study.py:145 |
+| `_stopped` | src/tessellate/ai/composer_study.py:111 |
+| `_subject` | src/tessellate/ai/composer_study.py:196 |
+| `_summaries` | src/tessellate/ai/composer_study.py:252 |
+| `_summary` | src/tessellate/ai/composer_study.py:156 |
+| `_summary_line` | src/tessellate/ai/composer_study.py:219 |
+| `_summary_text` | src/tessellate/ai/composer_study.py:130 |
+| `_terms` | src/tessellate/ai/composer_study.py:278 |
+| `_too_little` | src/tessellate/ai/composer_study.py:202 |
+| `answer` | src/tessellate/ai/composer_study.py:64 |
+| `open_named` | src/tessellate/ai/composer_study.py:327 |
+| `owns` | src/tessellate/ai/composer_study.py:50 |
 
 ### src/tessellate/ai/composer_study_base.py (26)
 

@@ -7,6 +7,8 @@ Fix: Every end state of a turn offers the next action (ask again, edit the quest
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from tests._app_js import frontend_text
 from tessellate.ai import help_topics_core_tail
 
@@ -28,5 +30,5 @@ def test_an_empty_turn_gets_no_rewrite_row():
 
 
 def test_the_guide_says_so():
-    text = open(help_topics_core_tail.__file__).read()
+    text = Path(help_topics_core_tail.__file__).read_text(encoding="utf-8")
     assert "before a word, Try again" in text
