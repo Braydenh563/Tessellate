@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 
-from tests._clock import cpu_seconds
+#: The readers are pure compute on this thread, so the bound reads this thread's CPU (`cpu_now`): the
+#: process clock also counted other threads an earlier test left in the xdist worker, and failed a
+#: docs-only PR at 3.05s for a call that takes 0.13s cold (PR 380, 2026-12-14). The bound is unchanged.
+from tests._clock import cpu_now
 import pytest
 
 from tessellate.ai import composer_ask, composer_body, composer_property, question_noise
@@ -40,9 +43,9 @@ READERS = {
 @pytest.mark.parametrize("run", RUNS)
 @pytest.mark.parametrize("reader", READERS)
 def test_each_reader_is_linear(reader, run):
-    started = cpu_seconds()
+    started = cpu_now()
     READERS[reader](RUNS[run])
-    assert cpu_seconds() - started < BOUND_S, (reader, run)
+    assert cpu_now() - started < BOUND_S, (reader, run)
 
 
 REGEXES = {
@@ -63,7 +66,7 @@ REGEXES = {
 @pytest.mark.parametrize("run", RUNS)
 @pytest.mark.parametrize("name", REGEXES)
 def test_each_new_pattern_is_linear(name, run):
-    started = cpu_seconds()
+    started = cpu_now()
     REGEXES[name].search(RUNS[run])
     REGEXES[name].match(RUNS[run])
-    assert cpu_seconds() - started < BOUND_S, (name, run)
+    assert cpu_now() - started < BOUND_S, (name, run)
