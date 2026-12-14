@@ -55,7 +55,11 @@ numpy>=2.4.6,<3.0; python_version < "3.12"   # 2.5 needs Python 3.12; CI still r
 # onnxruntime where torch and sentence-transformers were about 1.4 GB
 # installed, and one embed in 14 ms instead of 257. No per-OS torch build,
 # no extra package index.
-fastembed>=0.9.1,<1.0
+# Below 0.10, as the release lock (requirements/extras/semantic.txt: 0.9.1,
+# huggingface-hub 1.33.0): 0.10 brings huggingface-hub 2 and with it httpx2,
+# which Starlette's TestClient then takes over httpx, and the suite was not
+# run on it (PR 381: a 3.5 MB grounding line passed its 1 MB line limit).
+fastembed>=0.9.1,<0.10
 
 fsspec[http]<=2026.9.0,>=2026.9.0
 
