@@ -9,20 +9,22 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 0 | 0 | 0 | 1 | 0 |
+| chat | 0 | 2 | 0 | 0 | 1 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 5 | 0 | 0 | 5 | 5 |
-| all | 0 | 6 | 0 | 0 | 9 | 6 |
+| general | 0 | 10 | 0 | 0 | 5 | 10 |
+| all | 0 | 14 | 0 | 0 | 9 | 14 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
+- [ ] **L-chat-669** `chat` open, L: Composer upgrade: capabilities, responses and every in-app feature across multi-turn conversations. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "the composer needs sooooo much work on it, the personas, its capabilities and responses and more ... all the composer in app features need a massive upgrade and improvement for every contingency and situation and string of questions and requests and details and more." Judge against scripted multi-turn conversations (follow-ups, vague asks, slot questions, corrections, sign-offs, every act and in-app feature) on the owner-shaped 46-note corpus, model on and off. Joins INBOX 1917 and 1920.
+- [ ] **L-chat-670** `chat` open, L: Personas, greetings and welcome messages rewrite. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "the personas and welcome messages could be a lot better." Personas (voice, greetings in ai/greeting_voice.py), welcome and empty-state messages, model on and off.
 
 ## whiteboard
 
@@ -33,6 +35,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each
+- [ ] **L-ui-modernisation-470** `ui-modernisation` open, L: Whole-app UI and UX refinement pass. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "I feel like the app needs a full general ui and ux upgrade and refinement." deep-audit-ux on every surface, both themes, 360 to 2560 widths, keyboard and touch; fixes by docs/DESIGN.md recipes.
 
 ## timeline
 
@@ -45,6 +48,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-555** `general` open, S: Window restore: a companion timer reads layout before the resize frame, forcing the 1834 element restyle twice. From owner lag log 2026-12-13, item 4. Evidence: restore 1280x752 to 900x600 at 4x: first reader takes the resize restyle (1834 el): tabBarRead prefs.js:313 253ms, nameMarkBuddyAloft.rest to nameMarkBuddyShown rect 265-309ms; settings.js DENSITY_SHORT onchange not seen forced
 - [ ] **L-general-556** `general` open, S: Owner lag log leftovers: statistics close, reply-kit open, idle atlas tail and graph redraw rates, diagnostics save continuation. From owner lag log 2026-12-13, items 3, 6, 7, 8. Evidence: statistics.js close focus :449 9-10ms forced at 4x (owner 93-105); reply-kit open, atlasTailFrame 48-60/s and gcRequestDraw 38/s idle, gcSeatLabels@gcDraw 8-22ms forced not yet measured; /files/save is diagSave (diag-report.js:208), user-triggered
 - [ ] **L-general-557** `general` open, S: Owner lag log 2 leftovers: dashboard thumbnail press, Settings help nav, Notes post-press timer, citation hover, Settings key. From owner lag log 2, 2026-12-13. Evidence: owner log: dashboard-cards.js LI.onclick 77ms (forced 41) on img.dash-list-thumb, #settings-nav-help.onclick 69ms (forced 31), Notes bundle.js setTimeout 120ms (forced 117) after the tab press, button.answer-citation-link mouseenter 176ms, keyup #settings-btn 208ms; not measured this pass
+- [ ] **L-general-558** `general` open, L: Property-based tests (Hypothesis, fast-check) on core invariants. From owner 2026-12-16 ~17:00Z (chat, via the hub). Evidence: Owner: "I saw an instagram reel about using mathematical proofs to test and fix code over tests because ai is better at solving and covering them all ... but idk"; then "yes please" to logging it. No hypothesis or fast-check in the repo today (grep, 0 files). Recommendation (taken): add Hypothesis (Python, dev extra) and fast-check (JS tests) property tests on pure core logic: search ranking (the defining note leads), undo/redo round trip, export then import round trip, migrations idempotent and lossless, markdown and link parsers, graph layout invariants (no dot/label overlap, centred). Optional: a TLA+ model of the event bus and job queue. No formal proofs of UI code. Fixed seeds and the fixed test clock; no cap raised.
+- [ ] **L-general-559** `general` open, L: Fable deep audits of every surface, findings filed as LEDGER rows. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "there are going to need to be some very deep and thorough audits done for absolutely every aspect of the app". Run the deep-audit skill on all 13 surface agents on Fable (the owner named it for the next session), 3 at a time, one findings file each with a coverage table; every finding becomes a LEDGER row. Focus order: composer, notes and filing, ai (personas, companions), ux. Measure each audit yield; do not re-audit clean surfaces.
+- [ ] **L-general-560** `general` open, L: BACKLOG audit: dedupe, built check, categorise, per-area work packages ordered by impact. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "I also want to do a full audit of the backlog ... duplicates, sort it all into sections and features and related items, see if there is any that is already built, categorise them, prioritise them by highest impact"; "I dont want it limited to 20"; "categorised and split into sections so it can be distributed by relevant features and areas". BACKLOG.md 4,520 lines, 110 sections, ~833 entries (measured 17:20Z). Script pre-pass for ids and near-duplicates; one Fable judge pass: merge duplicates keeping every detail, move built ones to HISTORY with evidence, tag category (bug, feature, polish, perf, a11y, AI), impact and effort, one section per area as a self-contained work package ordered by impact, dispatch table on top. Then all of it is built in impact order, after audit findings and INBOX. Every surviving entry then becomes its own LEDGER row (section, category, impact, effort), as do every INBOX 1905 to 1923 sub-row and every audit finding, so the LEDGER is the one list; an end count reconciles inputs against rows, merges and built moves.
+- [ ] **L-general-561** `general` open, L: Note filing upgrade for every note kind and filing path, with and without AI. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "note filing might need an upgrade and refurbish if needed for every type of note and type of filing and with and without ai." Every note kind (quick note, capture, import, web clip, voice, OCR, file drop, chat) and every filing path (AI filing, tag suggest, tidy, categories, spaces), model on and off.
+- [ ] **L-general-562** `general` open, L: Desktop and in-app companions improvement. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "the desktop companions and in-app companions could possibly be improved as well." Joins the companion reports already in INBOX 1905 (Atlas sleeping with its eyes open, what Atlas is doing) and 1913 (the screensaver as the companion's home).
 
 ## Owner calls
 
