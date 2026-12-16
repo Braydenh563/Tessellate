@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 5 | 0 | 0 | 5 | 5 |
-| all | 0 | 6 | 0 | 0 | 9 | 6 |
+| general | 0 | 6 | 0 | 0 | 5 | 6 |
+| all | 0 | 7 | 0 | 0 | 9 | 7 |
 
 ## graph
 
@@ -45,6 +45,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-555** `general` open, S: Window restore: a companion timer reads layout before the resize frame, forcing the 1834 element restyle twice. From owner lag log 2026-12-13, item 4. Evidence: restore 1280x752 to 900x600 at 4x: first reader takes the resize restyle (1834 el): tabBarRead prefs.js:313 253ms, nameMarkBuddyAloft.rest to nameMarkBuddyShown rect 265-309ms; settings.js DENSITY_SHORT onchange not seen forced
 - [ ] **L-general-556** `general` open, S: Owner lag log leftovers: statistics close, reply-kit open, idle atlas tail and graph redraw rates, diagnostics save continuation. From owner lag log 2026-12-13, items 3, 6, 7, 8. Evidence: statistics.js close focus :449 9-10ms forced at 4x (owner 93-105); reply-kit open, atlasTailFrame 48-60/s and gcRequestDraw 38/s idle, gcSeatLabels@gcDraw 8-22ms forced not yet measured; /files/save is diagSave (diag-report.js:208), user-triggered
 - [ ] **L-general-557** `general` open, S: Owner lag log 2 leftovers: dashboard thumbnail press, Settings help nav, Notes post-press timer, citation hover, Settings key. From owner lag log 2, 2026-12-13. Evidence: owner log: dashboard-cards.js LI.onclick 77ms (forced 41) on img.dash-list-thumb, #settings-nav-help.onclick 69ms (forced 31), Notes bundle.js setTimeout 120ms (forced 117) after the tab press, button.answer-citation-link mouseenter 176ms, keyup #settings-btn 208ms; not measured this pass
+- [ ] **L-general-558** `general` open, L: Property-based tests (Hypothesis, fast-check) on core invariants. From owner 2026-12-16 ~17:00Z (chat, via the hub). Evidence: Owner: "I saw an instagram reel about using mathematical proofs to test and fix code over tests because ai is better at solving and covering them all ... but idk"; then "yes please" to logging it. No hypothesis or fast-check in the repo today (grep, 0 files). Recommendation (taken): add Hypothesis (Python, dev extra) and fast-check (JS tests) property tests on pure core logic: search ranking (the defining note leads), undo/redo round trip, export then import round trip, migrations idempotent and lossless, markdown and link parsers, graph layout invariants (no dot/label overlap, centred). Optional: a TLA+ model of the event bus and job queue. No formal proofs of UI code. Fixed seeds and the fixed test clock; no cap raised.
 
 ## Owner calls
 
