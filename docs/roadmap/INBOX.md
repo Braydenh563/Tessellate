@@ -133,6 +133,7 @@ with its owner named in the entry.
     - (e) Dashboard, steps widget: collapsed, it drops to the middle of its row instead of staying at the top. Align it to the start.
     - (f) Steps widget: the name field's placeholder ("Your first name, then E...") is cut off with no ellipsis. Shorten the copy so it fits, or add an ellipsis.
     - (g) Dashboard layout: the search bar and the First steps and Customise buttons sit in their own card beside the hero. Move them to a full-width row under the hero, with the hero also full width. This is a design change: follow DESIGN.md's dock recipe.
+    - (h) The owner, 2026-12-16 ~14:15Z (screenshot: in-app Atlas by the Documents dock, "z z" over its head, both eyes drawn open with pupils): "atlas is sleeping with its eyes open". The sleep state shows closed eyes (the blink's closed lids held) in every look and size, and the eye tracking from (a) stops while asleep. Find where the sleep class (`atlas-life.js`, `atlas-motion.js`) loses to the eye layer, and test: put Atlas to sleep, read the lids' and pupils' computed state.
 
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
