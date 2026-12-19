@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 167 | 0 | 13 | 50 | 167 |
-| all | 0 | 554 | 0 | 25 | 231 | 554 |
+| general | 0 | 168 | 0 | 13 | 50 | 168 |
+| all | 0 | 555 | 0 | 25 | 231 | 555 |
 
 ## Dispatch
 
@@ -626,6 +626,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-791** `general` open, S: A picture flagged private while its caption or vision read ran is dropped when no key can seal the write, and not read again once released (T10 says the AI never reads a private picture; owner call whether a released picture is re-read). The grant sweep now header-reads every public attachment and picture file per unlock (on its thread): measure on a large notebook. From review of 3d5571e5 (L-general-784). Evidence: src/tessellate/ai/captioning.py caption_and_store, src/tessellate/entry/private_files.py _stale_sealed
 - [ ] **L-general-793** `general` open, S: Tests for releasing a private picture on edit and purge ordering. From review-784. Evidence: tests/test_private_note_media_784.py lacks edited() last-reference release, _hard_delete ordering, crash between commit and _settle
 - [ ] **L-general-794** `general` open, S: Measure the per-unlock stale-seal scan; flag pictures when an encrypted note is made private. From review-784. Evidence: private_files.py after_grant starts _stale_sealed every unlock; manager_private.py embed_media skipped when content already ciphertext
+- [ ] **L-general-795** `general` open, S: Editing N objects on a private board loads the board's entry once per object (full row), not once. From L-general-789 review item 6. Evidence: database.py:_sealed_owner_private session.get(Entry, board_id): 14 full entries SELECTs for a 12-object commit on a private board (measured)
 
 ## Owner calls
 
