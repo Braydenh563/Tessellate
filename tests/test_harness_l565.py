@@ -47,10 +47,10 @@ def _destructive_calls(client) -> dict[str, dict]:
     document = _document(client)
     return {
         "delete_note": {"note_id": note["id"]},
-        "delete_tag": {"tag": "oldtag"},
+        "delete_tag": {"name": "oldtag"},
         "delete_category": {"name": "Junk"},
-        "merge_categories": {"source": "Junk", "target": "Other"},
-        "move_notes": {"note_ids": [note["id"]], "category": "Other"},
+        "merge_categories": {"from": "Junk", "into": "Other"},
+        "move_notes": {"ids": [note["id"]], "category": "Other"},
         "delete_document": {"document_id": document["id"]},
         "delete_skill": {"name": "Tidy"},
         "delete_board_item": {"kind": "card", "item_id": 1},

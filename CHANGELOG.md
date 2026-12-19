@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: a confirm card reads the call's arguments the way the tool does, so `archive_note {"id": 3}` says "Archive note 3" and presses on note 3; a call that names nothing to act on, or that the tool would refuse, gets no card and the model is told what is missing; a chat pin reads "Pin the chat #N" (L-chat-808).
 - Chat: Regenerate asks before re-running an answer whose confirm card was pressed, "Allow always for this chat" included, so it no longer makes a second note without a card (L-chat-807).
 - Desktop companion: the Quick note saves again; Save threw "captureNeedsWords is not defined" and sent nothing, and a test now fails for any app global the note card calls that the companion page does not load (L-chat-803).
 - CI: the per-interaction budget test times the work a route does (process CPU), so other test workers on the same cores no longer fail it; no cap moved (L-general-571).
