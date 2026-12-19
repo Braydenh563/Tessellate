@@ -70,7 +70,7 @@ HAND_SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
     "dry": _slots(
         ("Sleep is optional, apparently.", "Another late one, I see.", "This is a bold hour to be writing."),
         ("You are early, aren't you?", "The sun is barely trying yet.", "It is dawn, unfortunately."),
-        ("It is morning, I suppose.", "It is another day and another page.", "It is morning again, as predicted."),
+        ("It is morning, I suppose.", "Here we are, on another page.", "It is morning again, as predicted."),
         ("It is midday, for what that is worth.", "It is noon, give or take.", "Lunch is a thing, apparently."),
         ("It is afternoon, as predicted.", "You are still here, then.", "The afternoon drags on, as afternoons do."),
         ("It is evening, finally.", "The day is nearly over, and here you are.", "Welcome to the evening, which you have earned."),
