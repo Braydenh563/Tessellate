@@ -209,3 +209,26 @@ def test_an_ordinary_boards_picture_is_never_sealed_by_a_board(signed_in, privat
         _privacy(client, board, True)
         _privacy(client, board, False)
     _assert_plain(upload_id, name)
+
+
+def test_a_release_that_could_not_read_the_notes_is_finished_by_the_next_sweep(signed_in, monkeypatch):  # noqa: F811
+    """The vault locked as a picture left its board: the flag stays, and the sweep that has the key clears it."""
+    from tessellate.entry import private_files
+
+    client = signed_in
+    board = _board(client)
+    _privacy(client, board, True)
+    upload_id, name = _upload(client)
+    object_id = _picture(client, board, name)
+    assert _sealed(name)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(private_files, "_privately_embedded", lambda session, skip: None)
+        gone = client.delete(f"/whiteboard/objects/{object_id}")
+        assert gone.status_code in (200, 204), gone.text
+    assert _sealed(name) and _raw(upload_id)[2], "a release that cannot read the notes leaves the picture sealed"
+
+    with vault.request_scope(client.token):
+        assert private_files.seal_legacy() == 1
+        assert private_files.seal_legacy() == 0
+    _assert_plain(upload_id, name)
