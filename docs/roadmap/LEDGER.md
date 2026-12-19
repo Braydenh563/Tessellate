@@ -19,6 +19,38 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
 | all | 0 | 554 | 0 | 24 | 231 | 554 |
 
+## Dispatch
+
+Open and partly rows by area (counted 2026-12-19): one area is one worker's package, built highest impact first (impact 3 is an audit high or medium-high, an owner report or a BACKLOG impact 3). Area comes from the row's src (`area`, the deep-audit surface) or else its plan; `general` rows with no area are cross-cutting.
+
+| Area | Rows | Impact 3, 2, 1 | Sizes S, M, L | First rows |
+| --- | --- | --- | --- | --- |
+| chat-ai | 126 rows | 70, 43, 13 | 40, 80, 6 | L-chat-669, L-chat-670, L-chat-671 |
+| general | 47 rows | 35, 12, 0 | 12, 31, 4 | L-general-558, L-general-560, L-general-561 |
+| documents | 43 rows | 32, 4, 7 | 1, 40, 2 | L-documents-240, L-documents-241, L-documents-242 |
+| whiteboard | 36 rows | 15, 8, 13 | 1, 35, 0 | L-whiteboard-120, L-whiteboard-121, L-whiteboard-122 |
+| design-system | 37 rows | 9, 14, 14 | 20, 15, 2 | L-ui-modernisation-470, L-ui-modernisation-471, L-ui-modernisation-472 |
+| notes | 36 rows | 7, 19, 10 | 19, 14, 3 | L-general-596, L-general-708, L-general-710 |
+| graph | 31 rows | 7, 5, 19 | 2, 28, 1 | L-graph-126, L-graph-91, L-graph-92 |
+| composer | 42 rows | 4, 29, 9 | 16, 23, 3 | L-chat-736, L-chat-740, L-chat-851 |
+| harness | 16 rows | 4, 5, 7 | 0, 16, 0 | L-chat-839, L-chat-841, L-chat-847 |
+| performance | 26 rows | 2, 15, 9 | 4, 20, 2 | L-general-717, L-general-722, L-documents-302 |
+| security-privacy | 4 rows | 2, 1, 1 | 2, 1, 1 | L-general-735, L-general-779, L-general-702 |
+| timeline | 2 rows | 2, 0, 0 | 0, 1, 1 | L-timeline-22, L-timeline-23 |
+| code-editor | 22 rows | 1, 6, 15 | 0, 22, 0 | L-documents-278, L-documents-279, L-documents-280 |
+| backend | 9 rows | 1, 2, 6 | 7, 2, 0 | L-general-643, L-general-640, L-general-644 |
+| search | 5 rows | 1, 4, 0 | 0, 5, 0 | L-chat-840, L-chat-824, L-general-682 |
+| accessibility | 2 rows | 1, 1, 0 | 0, 1, 1 | L-general-689, L-ui-modernisation-513 |
+| filing | 2 rows | 1, 1, 0 | 0, 1, 1 | L-general-695, L-general-758 |
+| sync-lan | 1 rows | 1, 0, 0 | 0, 1, 0 | L-general-729 |
+| shell-settings | 23 rows | 0, 10, 13 | 15, 8, 0 | L-chat-858, L-general-649, L-general-650 |
+| extras | 15 rows | 0, 2, 13 | 13, 2, 0 | L-general-626, L-general-627, L-general-622 |
+| companions | 13 rows | 0, 3, 10 | 7, 6, 0 | L-general-739, L-ui-modernisation-516, L-world-class-1034 |
+| tests-ci | 8 rows | 0, 3, 5 | 3, 3, 2 | L-general-678, L-general-694, L-general-746 |
+| dashboard | 4 rows | 0, 2, 2 | 3, 1, 0 | L-general-697, L-ui-modernisation-511, L-general-686 |
+| import-export-backup | 2 rows | 0, 2, 0 | 0, 2, 0 | L-chat-832, L-general-716 |
+| docs-process | 2 rows | 0, 2, 0 | 0, 2, 0 | L-general-724, L-general-728 |
+
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
 - [ ] **L-graph-92** `graph` open, M: INBOX 1923 (b): Arc with the minimap open: the layout shifts right (first node x 450 against 215 when closed) and keeps the same right edge, so it is squeezed rather . From INBOX 1923 (b), owner 2026-12-16. Evidence: Arc with the minimap open: the layout shifts right (first node x 450 against 215 when closed) and keeps the same right edge, so it is squeezed rather than fitted beside the minimap; the minimap shows only a flat dotted line (arcs not drawn), which tells nothing. Fit should treat the minimap as an inset only where it overlaps content, and the minimap should draw the arcs.
