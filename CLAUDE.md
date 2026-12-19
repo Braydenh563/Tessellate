@@ -46,6 +46,8 @@ latest dated additions are at the top of
 5a. **Speed without losing quality:** targeted tests plus `scripts/gate.sh`
    per step; before every push, docs-only included, the lint set (`pytest` over `gate.sh --list-lints`, two minutes); never push while the head's CI Tests run is unfinished unless it is red (a push cancels it), at most one push per 45 minutes; the full suite only at session end or for changes targeted tests
    cannot see (migrations, event bus, conftest), never by agents (four cores);
+   after an agent merge also run the ratchets outside the lint set (`test_atlas_access`, `test_composer_boundary`,
+   `test_typo_routing`, `test_phosphor_subset`, `test_connected_results`);
    run merged agents' tests serially (the repo-`data/` guard and some ratchets
    fail only serially); agents landing close together are merged, gated and
    swept in one pass; briefs name files, selectors, line areas, measured
