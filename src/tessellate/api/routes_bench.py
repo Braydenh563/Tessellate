@@ -69,16 +69,21 @@ BUDGETS: tuple[Budget, ...] = (
 SHARE_RUNS = 5
 
 
-def time_share(get: Callable[[str], object], path: str, runs: int = SHARE_RUNS) -> float:
+def time_share(
+    get: Callable[[str], object], path: str, runs: int = SHARE_RUNS, timer: Callable[[], float] = time.perf_counter
+) -> float:
     """p50 in milliseconds of `get(path)` after one warm call. `get` is a
     TestClient method in the test and a loopback request in the route, so the
-    CI pin and the live reading time the same thing the same way."""
+    CI pin and the live reading time the same thing the same way. The live
+    reading uses the wall clock (what a person waits); the CI pin passes
+    `time.process_time`, the work this process did, because its cores are
+    shared with other test workers (LEDGER L-general-571)."""
     get(path)  # the first call builds caches a person pays once, in the background
     times = []
     for _ in range(runs):
-        began = time.perf_counter()
+        began = timer()
         answer = get(path)
-        times.append((time.perf_counter() - began) * 1000)
+        times.append((timer() - began) * 1000)
         status = getattr(answer, "status_code", 200)
         if status != 200:
             raise RuntimeError(f"{path} answered {status}")

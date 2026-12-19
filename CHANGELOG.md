@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- CI: the per-interaction budget test times the work a route does (process CPU), so other test workers on the same cores no longer fail it; no cap moved (L-general-571).
 - Resize grips: a drag can no longer stay stuck to the mouse. Every grip (sidebars, the web panel, the notes rail, the diagram split, the Suggestions panel, the code run panel) now shares one drag that captures the pointer, refuses a second drag and ends on release, cancel, Escape, a window blur or a move with no button held (INBOX 1921 q, 1922 k).
 - Site: one light or dark page instead of a dark hero under a light header, one type and spacing scale, a flat logo, and a hero picture drawn from the app's own hex tiles (a new note filed beside its neighbours, 3 KB of inline SVG) in place of the stock dot network; for iOS Safari, no blurred sticky header, every screenshot with its real size (1700 by 1122, was 1440 by 900), and no hero text that starts invisible.
 - Notes and Library: a stuck dock no longer shows a row's top edge in the sliver above it or a hovered card's border through its rounded corners; the band above is the strip's margin plus 1px and reaches into the corners (4 and 55 stray pixels before, 0 after at 1854x620 dark).
