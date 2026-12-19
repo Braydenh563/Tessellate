@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 191 | 0 | 5 | 55 | 191 |
+| chat | 0 | 192 | 0 | 5 | 55 | 192 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 169 | 0 | 13 | 50 | 169 |
-| all | 0 | 554 | 0 | 25 | 231 | 554 |
+| all | 0 | 555 | 0 | 25 | 231 | 555 |
 
 ## Dispatch
 
@@ -277,6 +277,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-930** `chat` open, S: Role voices (45, e.g. detective, chef) have only 2 hand lines and 6 address templates per slot: add hour-specific hand sentences per role. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_hand.py ROLE_HELLO (2 lines per role), SLOT_TEMPLATES (6 per slot, address only): 45 role voices are generic by hour
 - [ ] **L-chat-931** `chat` open, S: Greeting addresses: gender-neutral pass over persona 'a' parts, and name-gating for a {name} prompt (names_you is not gated by address.reads_with_name). From L-chat-765 review, greet2. Evidence: src/tessellate/ai/persona_roles*.py record 'a' parts: dude, brah, bro, sister, brother, my liege are gendered guesses said to one person
 - [ ] **L-chat-933** `chat` open, M: A follow-on 'rename it' or 'open it' on a framed reminder, goal or document has no act to propose. From L-chat-932. Evidence: ai/frame_refs.py: no rename act for a reminder, goal or document; no open-by-name for a goal (act_registry rename is notes only)
+- [ ] **L-chat-934** `chat` open, S: A follow-on 'delete it' on a framed list has no act to propose. From L-chat-932 review. Evidence: ai/frame_refs.py _live: a framed list (Goal.kind list) is skipped; no delete act reads 'the X list' as a list
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
