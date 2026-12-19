@@ -34939,17 +34939,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:117 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:121 |
 | `_path` | src/tessellate/entry/private_files.py:41 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:122 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:126 |
 | `_queue` | src/tessellate/entry/private_files.py:55 |
 | `_rows` | src/tessellate/entry/private_files.py:50 |
 | `_settle` | src/tessellate/entry/private_files.py:93 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:110 |
-| `_sweep` | src/tessellate/entry/private_files.py:166 |
-| `after_grant` | src/tessellate/entry/private_files.py:178 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:114 |
+| `_sweep` | src/tessellate/entry/private_files.py:170 |
+| `after_grant` | src/tessellate/entry/private_files.py:182 |
 | `seal` | src/tessellate/entry/private_files.py:63 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:140 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:144 |
 | `unseal` | src/tessellate/entry/private_files.py:72 |
 
 ### src/tessellate/entry/private_space.py (35)

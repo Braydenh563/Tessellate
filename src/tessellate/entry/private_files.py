@@ -104,6 +104,10 @@ def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
                 sealed_files.seal(path) if found[1] else sealed_files.unseal(path)
             except sealed_files.SealedError:
                 logger.warning("a private note's file was left as it was: the key is not loaded")
+            except OSError as exc:
+                # The commit has landed: a full disk must not fail the request. A file
+                # left plain is sealed by the next grant's sweep (_plain_rows).
+                logger.warning("a private note's file was left as it was: %s", type(exc).__name__)
 
 
 @event.listens_for(Session, "after_commit")
