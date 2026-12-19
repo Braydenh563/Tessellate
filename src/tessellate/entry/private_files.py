@@ -12,8 +12,10 @@ already there; `seal_legacy` seals what an older version left plain.
 key, which no migration at launch has, so the sweep runs when a session is
 granted the key (`vault.granted_hooks`), as that session, on a thread. It is
 idempotent and cheap when there is nothing to do (one query and a header read
-per private note's file), so it looks at every grant: a file a sync brought in
-plain is sealed at the next unlock too.
+per file), so it looks at every grant, on its thread: a file a sync brought in
+plain is sealed at the next unlock too, and one left sealed under a row that
+is no longer private (a crash after the commit, before the write back) is
+opened.
 Backup copies made before it are left as they were.
 
 **Pictures in a note's text** (L-general-784): a `/media` upload is shared by
@@ -248,6 +250,27 @@ def _plain_media(session: Session) -> list[int]:
     return ids
 
 
+def _stale_sealed(session: Session) -> set[tuple[str, int]]:
+    """Files still sealed that nothing wants sealed: the process died between
+    the commit that cleared a row's privacy and the file's write back
+    (`_settle`), which would leave it sealed under a plain row for good. Only
+    a file whose row is public and whose space is not private is read, from
+    the committed rows."""
+    conn = session.connection()
+    stale: set[tuple[str, int]] = set()
+    for kind, query in (
+        ("attachment", "SELECT a.id, a.stored_name FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE e.is_private = 0"),
+        ("media", "SELECT id, filename FROM media_uploads WHERE in_private_note = 0"),
+    ):
+        for row_id, name in conn.execute(text(query)).fetchall():
+            path = _path(name, kind)
+            if path is not None and sealed_files.is_sealed(path):
+                found = conn.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
+                if found is not None and not found[1]:
+                    stale.add((kind, row_id))
+    return stale
+
+
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
     key (`vault.key()`); returns how many files it changed. Each note's
@@ -260,6 +283,7 @@ def seal_legacy() -> int:
         return 0
     with deps.get_db().session() as session:
         ids, media_ids = _plain_rows(session), _plain_media(session)
+        stale = _stale_sealed(session)
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
@@ -278,6 +302,9 @@ def seal_legacy() -> int:
                 _queue(session, upload)
                 sealed += 1
         session.commit()
+        if stale:
+            _settle(session.get_bind(), stale)  # written back plain, as `_settle` does for a committed row
+            sealed += len(stale)
     return sealed
 
 
@@ -300,9 +327,6 @@ def after_grant(token: str) -> None:
 
     if deps._db is None:  # a key granted with no notebook open (a script): nothing to sweep
         return
-    with deps.get_db().session() as session:
-        if not (_plain_rows(session) or _plain_media(session)):
-            return
     jobs.thread("seal-private-files", lambda: _sweep(token))
 
 

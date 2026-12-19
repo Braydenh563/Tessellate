@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14661, test files 4292, tests 29885, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14666, test files 4292, tests 29894, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14661)
+## Backend modules (14666)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18056,12 +18056,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `overview` | src/tessellate/ai/capability.py:212 |
 | `privacy_line` | src/tessellate/ai/capability.py:318 |
 
-### src/tessellate/ai/captioning.py (7)
+### src/tessellate/ai/captioning.py (8)
 
 | Name | File:line |
 |---|---|
+| `_left_sealed` | src/tessellate/ai/captioning.py:357 |
 | `caption_and_store` | src/tessellate/ai/captioning.py:269 |
-| `caption_in_background` | src/tessellate/ai/captioning.py:351 |
+| `caption_in_background` | src/tessellate/ai/captioning.py:365 |
 | `caption_text` | src/tessellate/ai/captioning.py:241 |
 | `describe_document` | src/tessellate/ai/captioning.py:132 |
 | `page_caption_prompt` | src/tessellate/ai/captioning.py:194 |
@@ -27231,21 +27232,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `norm` | src/tessellate/ai/verdicts.py:34 |
 | `without_wrong` | src/tessellate/ai/verdicts.py:141 |
 
-### src/tessellate/ai/vision_ocr.py (12)
+### src/tessellate/ai/vision_ocr.py (14)
 
 | Name | File:line |
 |---|---|
-| `_store_pdf_read` | src/tessellate/ai/vision_ocr.py:431 |
+| `_left_sealed` | src/tessellate/ai/vision_ocr.py:477 |
+| `_may_read` | src/tessellate/ai/vision_ocr.py:461 |
+| `_store_pdf_read` | src/tessellate/ai/vision_ocr.py:437 |
 | `cut_reading_loops` | src/tessellate/ai/vision_ocr.py:123 |
 | `finish_page_read` | src/tessellate/ai/vision_ocr.py:67 |
 | `pdf_reader_or_none` | src/tessellate/ai/vision_ocr.py:205 |
-| `pdf_vision_ocr_and_store` | src/tessellate/ai/vision_ocr.py:358 |
-| `pdf_vision_ocr_in_background` | src/tessellate/ai/vision_ocr.py:451 |
+| `pdf_vision_ocr_and_store` | src/tessellate/ai/vision_ocr.py:364 |
+| `pdf_vision_ocr_in_background` | src/tessellate/ai/vision_ocr.py:485 |
 | `pdf_vision_reader` | src/tessellate/ai/vision_ocr.py:249 |
 | `register_page_read` | src/tessellate/ai/vision_ocr.py:57 |
 | `running_page_reads` | src/tessellate/ai/vision_ocr.py:75 |
 | `vision_ocr_and_store` | src/tessellate/ai/vision_ocr.py:293 |
-| `vision_ocr_in_background` | src/tessellate/ai/vision_ocr.py:458 |
+| `vision_ocr_in_background` | src/tessellate/ai/vision_ocr.py:492 |
 | `vision_ocr_text` | src/tessellate/ai/vision_ocr.py:162 |
 
 ### src/tessellate/ai/vocative.py (15)
@@ -33886,7 +33889,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `prune_now` | src/tessellate/core/running_copies.py:169 |
 | `shutdown` | src/tessellate/core/running_copies.py:196 |
 
-### src/tessellate/core/sealed_files.py (50)
+### src/tessellate/core/sealed_files.py (51)
 
 | Name | File:line |
 |---|---|
@@ -33930,6 +33933,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `opened` | src/tessellate/core/sealed_files.py:328 |
 | `plain_file` | src/tessellate/core/sealed_files.py:132 |
 | `plain_size` | src/tessellate/core/sealed_files.py:363 |
+| `private_picture` | src/tessellate/core/sealed_files.py:727 |
 | `read` | src/tessellate/core/sealed_files.py:354 |
 | `read_range` | src/tessellate/core/sealed_files.py:371 |
 | `readable` | src/tessellate/core/sealed_files.py:572 |
@@ -33938,7 +33942,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `sweep_leftovers` | src/tessellate/core/sealed_files.py:704 |
 | `unseal` | src/tessellate/core/sealed_files.py:539 |
 | `wanted` | src/tessellate/core/sealed_files.py:719 |
-| `wanted_for_note` | src/tessellate/core/sealed_files.py:727 |
+| `wanted_for_note` | src/tessellate/core/sealed_files.py:733 |
 | `write_new_sealed` | src/tessellate/core/sealed_files.py:415 |
 
 ### src/tessellate/core/secrets_store.py (6)
@@ -34957,29 +34961,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `orphans` | src/tessellate/entry/paths.py:666 |
 | `pagerank` | src/tessellate/entry/paths.py:573 |
 
-### src/tessellate/entry/private_files.py (19)
+### src/tessellate/entry/private_files.py (20)
 
 | Name | File:line |
 |---|---|
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:211 |
-| `_path` | src/tessellate/entry/private_files.py:51 |
-| `_plain_media` | src/tessellate/entry/private_files.py:234 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:216 |
-| `_privately_embedded` | src/tessellate/entry/private_files.py:144 |
-| `_queue` | src/tessellate/entry/private_files.py:67 |
-| `_rows` | src/tessellate/entry/private_files.py:62 |
-| `_settle` | src/tessellate/entry/private_files.py:183 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:204 |
-| `_sweep` | src/tessellate/entry/private_files.py:284 |
-| `_uploads` | src/tessellate/entry/private_files.py:118 |
-| `after_grant` | src/tessellate/entry/private_files.py:296 |
-| `edited` | src/tessellate/entry/private_files.py:136 |
-| `embed_media` | src/tessellate/entry/private_files.py:123 |
-| `media_names` | src/tessellate/entry/private_files.py:113 |
-| `release_media` | src/tessellate/entry/private_files.py:163 |
-| `seal` | src/tessellate/entry/private_files.py:76 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:251 |
-| `unseal` | src/tessellate/entry/private_files.py:85 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:213 |
+| `_path` | src/tessellate/entry/private_files.py:53 |
+| `_plain_media` | src/tessellate/entry/private_files.py:236 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:218 |
+| `_privately_embedded` | src/tessellate/entry/private_files.py:146 |
+| `_queue` | src/tessellate/entry/private_files.py:69 |
+| `_rows` | src/tessellate/entry/private_files.py:64 |
+| `_settle` | src/tessellate/entry/private_files.py:185 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:206 |
+| `_stale_sealed` | src/tessellate/entry/private_files.py:253 |
+| `_sweep` | src/tessellate/entry/private_files.py:311 |
+| `_uploads` | src/tessellate/entry/private_files.py:120 |
+| `after_grant` | src/tessellate/entry/private_files.py:323 |
+| `edited` | src/tessellate/entry/private_files.py:138 |
+| `embed_media` | src/tessellate/entry/private_files.py:125 |
+| `media_names` | src/tessellate/entry/private_files.py:115 |
+| `release_media` | src/tessellate/entry/private_files.py:165 |
+| `seal` | src/tessellate/entry/private_files.py:78 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:274 |
+| `unseal` | src/tessellate/entry/private_files.py:87 |
 
 ### src/tessellate/entry/private_space.py (35)
 
@@ -36833,7 +36838,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29885)
+## Tests (29894)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39975,7 +39980,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_link_props.py | 6 |
 | tests/test_private_link_reason.py | 9 |
 | tests/test_private_note_files_643.py | 10 |
-| tests/test_private_note_media_784.py | 6 |
+| tests/test_private_note_media_784.py | 15 |
 | tests/test_private_note_no_ai_offer.py | 2 |
 | tests/test_private_notes.py | 24 |
 | tests/test_private_scrub.py | 3 |

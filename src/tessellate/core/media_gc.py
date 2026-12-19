@@ -301,8 +301,11 @@ def delete_orphaned_media(session: Session, media_dir) -> tuple[list[dict], bool
 
 
 def sealed_only(session: Session, filename: str) -> bool:
-    """Whether this upload's only users are locked private notes: a private
-    note embeds it, no readable one does, and the vault is shut to this caller."""
+    """Whether the vault is shut to this caller and the upload is flagged as a
+    private note's (`in_private_note`) with no readable note naming it: its
+    users are then locked notes only, and a route answers "unlock first". A
+    picture a readable note also embeds is not this case; its file is sealed
+    all the same, so reading it with no key is refused at the file."""
     from tessellate.core import vault
 
     if vault.key() is not None:
