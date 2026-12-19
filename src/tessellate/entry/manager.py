@@ -671,7 +671,12 @@ def update_entry(
     """
     before_category = category_name_for(session, entry)
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
-    excerpt = readable_content(entry) or ""
+    # L-general-609: a private note leaves no words in the audit log. The row's
+    # `entity_id` is enough to find it; the reader asks the note, not the row.
+    sealed = bool(entry.is_private) or importlib.import_module("tessellate.entry.private_space").is_private_space(
+        session, entry.workspace_id
+    )
+    excerpt = "" if sealed else readable_content(entry) or ""
     _update_entry_fields(session, entry, content, category_name, tags)
     after_category = category_name_for(session, entry)
     if was_auto and after_category != before_category:
@@ -690,7 +695,7 @@ def update_entry(
                 # of note this rule is about. Clipped here rather than at read
                 # time: a payload is stored for ever and a whole note in one
                 # is a copy of the notebook in the audit log.
-                "excerpt": " ".join(excerpt.split())[:200],
+                **({"excerpt": " ".join(excerpt.split())[:200]} if excerpt else {}),
             },
         )
         session.commit()

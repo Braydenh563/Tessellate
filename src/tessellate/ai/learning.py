@@ -41,6 +41,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -173,7 +174,31 @@ def _payload(row: AuditLog) -> dict:
     return {}
 
 
-def _as_correction(row: AuditLog) -> Correction:
+def sealed_entry_ids(session: Session, ids: Iterable[int | None]) -> set[int]:
+    """Which of these notes are private, or live in a private space (L-general-609).
+
+    The reader's half of the rule: a correction's excerpt is a copy of a note's
+    words, so it is quoted only while the note is public. Asked of the note,
+    not of the row, so a row written before the note turned private is safe too.
+    """
+    from tessellate.core.database import Entry
+    from tessellate.entry import private_space
+
+    wanted = {int(i) for i in ids if i}
+    if not wanted:
+        return set()
+    spaces = private_space.private_space_ids(session)
+    rows = session.execute(select(Entry.id, Entry.is_private, Entry.workspace_id).where(Entry.id.in_(wanted))).all()
+    return {i for i, private, space in rows if private or (space and space in spaces)}
+
+
+def unsealed_rows(session: Session, rows: list[AuditLog]) -> list[AuditLog]:
+    """`rows` without the ones about a private note: the reader's rule for anything quoted in a prompt."""
+    sealed = sealed_entry_ids(session, [row.entity_id for row in rows])
+    return [row for row in rows if row.entity_id not in sealed]
+
+
+def _as_correction(row: AuditLog, sealed: frozenset[int] | set[int] = frozenset()) -> Correction:
     payload = _payload(row)
     subject = payload.get("subject")
     if not isinstance(subject, dict):
@@ -188,7 +213,7 @@ def _as_correction(row: AuditLog) -> Correction:
         subject=subject,
         from_value=(payload.get("from") or None),
         to_value=(payload.get("to") or None),
-        excerpt=str(payload.get("excerpt") or ""),
+        excerpt="" if row.entity_id in sealed else str(payload.get("excerpt") or ""),
         at=row.created_at,
     )
 
@@ -271,7 +296,8 @@ def corrections(session: Session, kind: str | None = None, limit: int = 500) -> 
     #: A dismissal the person cleared (`revive_dismissals`) is kept as a row and
     #: no longer read: "forget what I dismissed" must also stop it counting as
     #: a verdict, or the suggestion would come back and be refused again.
-    found = [_as_correction(row) for row in rows if not _payload(row).get("revived")]
+    sealed = sealed_entry_ids(session, [row.entity_id for row in rows])
+    found = [_as_correction(row, sealed) for row in rows if not _payload(row).get("revived")]
     if kind is not None:
         found = [item for item in found if item.kind == kind]
     return list(reversed(found))

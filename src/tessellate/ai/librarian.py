@@ -1471,6 +1471,7 @@ def filing_corrections(session, categories: list[str]) -> list[dict]:
     usable when filing a new note, and "notes like this do not belong in A" is
     only usable if the model was about to choose A anyway.
     """
+    from tessellate.ai import learning
     from tessellate.core.database_models_more import AuditLog
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
@@ -1487,7 +1488,7 @@ def filing_corrections(session, categories: list[str]) -> list[dict]:
         .limit(CORRECTIONS_REMEMBERED * 20)
         .all()
     )
-    for row in rows:
+    for row in learning.unsealed_rows(session, rows):  # L-general-609: a private note's move is never quoted
         payload = row.payload if isinstance(row.payload, dict) else {}
         to = str(payload.get("to") or "").strip()
         if not to or to.lower() not in wanted:

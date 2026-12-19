@@ -695,7 +695,8 @@ def _pack_weights(text: str, hits: dict[str, list[str]] | None = None) -> dict[s
     weights: dict[str, float] = {}
     for topic, phrases in (topic_hits(text) if hits is None else hits).items():
         for phrase in phrases:
-            owners = [t for t in index[phrase] if t not in purposes] or [topic]
+            # A sense a word-sense rule added (`in_context`) is not in the pack's index: its owner is the rule's topic.
+            owners = [t for t in index.get(phrase, ()) if t not in purposes] or [topic]
             weights[topic] = weights.get(topic, 0.0) + (0.5 if phrase in weak else 2.0) / len(owners)
     return weights
 

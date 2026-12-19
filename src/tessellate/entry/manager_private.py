@@ -227,6 +227,24 @@ def _json_list(text: str | None) -> list:
     return value if isinstance(value, list) else []
 
 
+def scrub_excerpts(session: Session, entry_id: int) -> int:
+    """L-general-609: take a note's own words out of its audit rows.
+
+    A move between categories stores the note's first words as the row's
+    `excerpt`; sealing the note must not leave that copy in the clear. The row
+    stays (what moved where is still the log's to say), the words go.
+    """
+    from tessellate.core.database_models_more import AuditLog
+
+    scrubbed = 0
+    for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == entry_id)):
+        payload = row.payload
+        if isinstance(payload, dict) and payload.get("excerpt"):
+            row.payload = {k: v for k, v in payload.items() if k != "excerpt"}
+            scrubbed += 1
+    return scrubbed
+
+
 def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> int:
     """SEC-14: no stored answer goes on quoting a note that is now private.
 
@@ -317,6 +335,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         if not crypto.is_encrypted(entry.content):
             # Before the text is sealed: the redaction looks for its sentences.
             _redact_answers_quoting(session, entry.id, entry.content)
+            scrub_excerpts(session, entry.id)
             flag_private_media(session, entry.content)
             entry.content = crypto.encrypt(key, entry.content)
         entry.is_private = True

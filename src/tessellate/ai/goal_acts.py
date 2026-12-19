@@ -220,6 +220,28 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     return _plan_tick(session, goal, parsed, c)
 
 
+_KIND_TAIL = lazy_compile(r"^(?:my\s+|the\s+|our\s+)?(?P<name>.+?)\s+(?P<kind>list|checklist|goal)$", re.I)
+
+
+def append_to_list(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN001
+    """"add milk to the groceries list": the one list (or goal) whose title says so, as a step added to it.
+    None when the place names no kind, or no such list: a note answers then, by its title (L-chat-730)."""
+    from sqlalchemy import select
+
+    from tessellate.core.database import Goal
+
+    named = _KIND_TAIL.match((parsed.get("about") or "").strip())
+    if not named:
+        return None
+    kind = "goal" if named.group("kind").lower() == "goal" else "list"
+    name = named.group("name").strip().lower()
+    rows = [g for g in session.scalars(select(Goal).where(Goal.kind == kind)) if name in g.title.lower()]
+    rows = [g for g in rows if g.title.lower() == name] or rows
+    if len(rows) != 1:
+        return None
+    return plan(session, {"intent": "goal_step", "goal": str(rows[0].id), "step": parsed["content"]}, c)
+
+
 def reminder_step(session, text: str, due_iso: str, label: str, steps: list[dict]) -> tuple[str, list[dict]]:  # noqa: ANN001
     """`remind me about <step> friday` when the words are exactly one open goal step: the label and the
     `edit_goals` step that makes the reminder and links it (L-chat-292); the given ones for an ordinary reminder."""

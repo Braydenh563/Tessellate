@@ -877,7 +877,11 @@ class FilingCall:
 
 def filing_call(session: Session, content: str, exclude_entry_id: int | None = None) -> FilingCall:
     """Where the notebook's words file `content`, or the choices it offers."""
-    decision = decide(session, content, exclude_entry_id)
+    try:
+        decision = decide(session, content, exclude_entry_id)
+    except Exception:  # noqa: BLE001  # L-general-595: a fault still says why the note waits
+        logging.getLogger("tessellate.filing").warning("the words filer failed; the note waits", exc_info=True)
+        return FilingCall(None, "I could not read this note's words just now, so it waits for you to choose.")
     if decision.filed is not None:
         return FilingCall(decision.filed.name, decision.filed.why, proposal=decision.proposal, confidence=decision.confidence)
     ranked = [c for c in decision.ranked if c.score > 0]
