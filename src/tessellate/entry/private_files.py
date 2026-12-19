@@ -170,13 +170,14 @@ def _readable(key: bytes, value: str | None) -> str:
     return crypto.decrypt(key, value) if isinstance(value, str) and crypto.is_encrypted(value) else (value or "")
 
 
-def board_media(session: Session, board_ids: list[int]) -> set[str]:
+def board_media(session: Session, board_ids: list[int], *, flush: bool = True) -> set[str]:
     """The `/media` uploads these boards show: their objects' pictures and their
     background, read from the stored rows as this transaction left them."""
     names: set[str] = set()
     if not board_ids:
         return names
-    session.flush()
+    if flush:
+        session.flush()  # not inside a flush: the caller says so
     key = vault.key()
     conn = session.connection()
     marks = ", ".join(f":b{i}" for i in range(len(board_ids)))
@@ -215,7 +216,8 @@ def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
             text("SELECT o.data FROM whiteboard_objects o JOIN entries e ON e.id = o.board_id WHERE e.is_private = 1")
         ):
             names |= media_names(_readable(key, data))
-    except Exception:  # noqa: BLE001  # as above: unknown, so nothing is released
+    except crypto.DecryptionError:
+        logger.debug("a private board's object did not open with this key; pictures kept sealed")
         return None
     for (settings,) in session.connection().execute(
         text("SELECT board_settings FROM entries WHERE is_private = 1 AND is_board = 1")
@@ -278,25 +280,39 @@ def _forget_after_rollback(session: Session, previous_transaction) -> None:  # n
         session.info.pop(_RELEASE, None)
 
 
-def _note_freed(session: Session, names: set[str]) -> None:
+def queue_release(session: Session, names: set[str]) -> None:
+    """These pictures may have lost a private board: looked at before the commit."""
     if names:
         session.info.setdefault(_RELEASE, set()).update(names)
 
 
-def _object_write(session: Session, obj: WhiteboardObject) -> None:
+def _object_write(session: Session, obj: WhiteboardObject, private_boards: dict[int, bool]) -> None:
     gone = obj in session.deleted
     old = (obj.data,) if gone else (sa_inspect(obj).attrs.data.history.deleted if obj in session.dirty else ())
-    _note_freed(session, set().union(*(media_names(str(v)) for v in old)))
-    if not gone and obj.board_id is not None and note_private(session, obj.board_id):
+    queue_release(session, set().union(*(media_names(str(v)) for v in old)))
+    board = obj.board_id
+    if gone or board is None:
+        return
+    if board not in private_boards:  # one look per board in a flush, not one per object
+        private_boards[board] = note_private(session, board)
+    if private_boards[board]:
         _embed(session, media_names(str(obj.data)))
 
 
 def _settings_write(session: Session, board: Entry) -> None:
-    history = sa_inspect(board).attrs.board_settings.history
-    if history.has_changes():
-        _note_freed(session, set().union(*(media_names(v) for v in history.deleted if isinstance(v, str))))
+    """Its background changed, or the board itself turned private or ordinary
+    (a sync pull writes both): what it shows is embedded or freed."""
+    state = sa_inspect(board).attrs
+    if state.board_settings.history.has_changes():
+        queue_release(session, set().union(*(media_names(v) for v in state.board_settings.history.deleted if isinstance(v, str))))
         if board.is_private:
             _embed(session, media_names(board.board_settings))
+    if state.is_private.history.has_changes() and board.id is not None:
+        shown = media_names(board.board_settings) | board_media(session, [board.id], flush=False)
+        if board.is_private:
+            _embed(session, shown)
+        else:
+            queue_release(session, shown)
 
 
 @event.listens_for(Session, "before_flush")
@@ -304,9 +320,10 @@ def _board_writes(session: Session, flush_context, instances) -> None:  # noqa: 
     """A picture put on, changed on or taken off a board (L-general-789): on a
     private board it is sealed as it lands; the one it no longer shows may be
     plain, which `_release_board_pictures` decides before the commit."""
+    private_boards: dict[int, bool] = {}
     for obj in (*session.new, *session.dirty, *session.deleted):
         if isinstance(obj, WhiteboardObject):
-            _object_write(session, obj)
+            _object_write(session, obj, private_boards)
         elif isinstance(obj, Entry) and obj.is_board and obj in session.dirty:
             _settings_write(session, obj)
 
@@ -390,6 +407,19 @@ def _flag_board_media(session: Session) -> int:
     return flagged
 
 
+def _release_unreferenced(session: Session) -> int:
+    """Pictures still flagged though nothing private shows them: a release that
+    could not read the notes (the vault locked) left them, and this has the key.
+    How many were written back."""
+    flagged = set(session.connection().execute(text("SELECT filename FROM media_uploads WHERE in_private_note = 1")).scalars())
+    still = _privately_embedded(session, None) if flagged else None
+    if still is None:
+        return 0
+    before = {row.id for row in _uploads(session, flagged - still)}
+    release_media(session, flagged - still)
+    return len(before)
+
+
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
     key (`vault.key()`); returns how many files it changed. Each note's
@@ -406,7 +436,7 @@ def seal_legacy() -> int:
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
-            sealed += _flag_board_media(session)
+            sealed += _flag_board_media(session) + _release_unreferenced(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):

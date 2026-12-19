@@ -70,6 +70,18 @@ def _could_name_a_file(column):
     return or_(column.like("%/media/%"), column.startswith(crypto.PREFIX, autoescape=True))
 
 
+def _locked_board_data(session: Session) -> bool:
+    """Whether a board object's data is sealed and cannot be read now: it reads
+    "{}" while locked, which would pass for "no picture" (a private board's
+    upload then looked like an orphan)."""
+    from tessellate.core import crypto, vault
+
+    if vault.key() is not None:
+        return False
+    raw = type_coerce(WhiteboardObject.data, Text)
+    return session.scalar(select(WhiteboardObject.id).where(raw.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None
+
+
 def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     """Every filename this pass can actually see referenced, plus whether a
     locked private note forced it to skip a check.
@@ -77,7 +89,7 @@ def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     from tessellate.core import crypto, vault
 
     referenced: set[str] = set()
-    skipped_private = False
+    skipped_private = _locked_board_data(session)
 
     #: **Every object on every board, not only the ones whose kind is
     #: `image`.** An image object was the only thing on a board that could
@@ -243,10 +255,11 @@ def usage_map(session: Session) -> tuple[dict[str, list[dict]], bool]:
         )
 
     _board_uses(session, note)
+    skipped_board = _locked_board_data(session)
     for doc in session.scalars(select(Document).where(_could_name_a_file(Document.content))):
         for name in referenced_names(doc.content):
             note(name, "document", doc.id, doc.title)
-    skipped_private = _note_uses(session, note)
+    skipped_private = _note_uses(session, note) or skipped_board
 
     return used, skipped_private
 

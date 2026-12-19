@@ -6,6 +6,9 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Privacy: editing many objects on a private board looks the board up once per save, not once per object (L-general-789 review)
+- Privacy: a board written by a sync pull releases the pictures it no longer shows and seals an unchanged background when it arrives private, and a picture freed while the vault was locked is written back plain by the next unlock's sweep (L-general-789 review)
+- Fixed (data loss): "Clean up unused pictures" no longer deletes a picture used only on a private board while the vault is locked; it skips the pass and says a private item could not be read, as it does for a private note (L-general-789 review)
 - CI: the private-picture release catches only a decryption failure and logs it (`private_files._privately_embedded`), so `test_no_silent_except` is green again.
 - Privacy (L-whiteboard-163): a board or map made private through the note Private switch now seals its existing objects, sketches and logged states (and its pictures), and making it ordinary opens them; board settings still stay plain (L-whiteboard-164).
 - Privacy: a private space's file seal and a kept recording's seal take the same lock as the unlock sweep (L-general-792), so a sweep cannot write a plain file after a space turns private.
