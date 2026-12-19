@@ -724,6 +724,12 @@ def wanted(session, workspace_id: str | None) -> bool:  # noqa: ANN001
     return space in database._private_space_ids(session)
 
 
+def private_picture(session, upload, path: Path) -> bool:  # noqa: ANN001
+    """A `/media` picture the AI must not read (L-general-784, SECURITY.md T10):
+    a private note embeds it, its space is private, or its file is sealed."""
+    return bool(upload.in_private_note) or wanted(session, upload.workspace_id) or is_sealed(path)
+
+
 def wanted_for_note(session, entry) -> bool:  # noqa: ANN001
     """Whether a file attached to note `entry` now is sealed: its space is
     private or the note itself is (L-general-643), as its text is."""

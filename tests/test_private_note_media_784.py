@@ -194,3 +194,179 @@ def test_pictures_an_older_version_left_plain_are_swept_at_unlock(signed_in):
         assert private_files.seal_legacy() == 1
         assert private_files.seal_legacy() == 0  # idempotent
     _assert_sealed(client, upload_id, name)
+
+
+# --- review of 3d5571e5: the readers, the sweep, the surfaces ------------------
+
+
+def _vision(client, reply: str = "model words"):
+    from tests.fakes import FakeOllama
+
+    fake = FakeOllama(running=True)
+    fake.capabilities_declared = ["vision"]
+    fake.librarian_reply = reply
+    deps.override_ai(ollama=fake)
+    return fake
+
+
+def _sealed_picture(client):
+    upload_id, name = _upload(client)
+    _note(client, name, private=True)
+    assert _sealed(name)
+    return upload_id, name, deps.get_config().data_dir / "media" / name
+
+
+def _flag_in_sql(upload_id: int) -> None:
+    conn = sqlite3.connect(deps.get_config().db_path)
+    conn.execute("UPDATE media_uploads SET in_private_note = 1 WHERE id = ?", (upload_id,))
+    conn.commit()
+    conn.close()
+
+
+@pytest.mark.parametrize("which", ["caption", "vision"])
+def test_a_reader_leaves_a_sealed_picture_alone_with_no_key(signed_in, which):
+    """The background has no key: the model is not run on ciphertext, nothing
+    raises, and the job is recorded as skipped, not failed."""
+    from tessellate.ai import captioning, vision_ocr
+    from tessellate.core import taskhistory
+
+    upload_id, _name, path = _sealed_picture(signed_in)
+    fake = _vision(signed_in)
+    taskhistory.clear()
+    assert vault.key() is None
+    run = captioning.caption_and_store if which == "caption" else vision_ocr.vision_ocr_and_store
+    assert run(upload_id, path, force=True) is None
+    assert fake.chat_calls == []
+    assert all(entry["outcome"] != "failed" for entry in taskhistory.recent())
+    assert _media_hits() == []
+
+
+@pytest.mark.parametrize("which", ["caption", "vision"])
+def test_a_picture_flagged_while_the_model_ran_is_not_a_failed_job(signed_in, which, monkeypatch):
+    from tessellate.ai import captioning, vision_ocr
+    from tessellate.core import taskhistory
+
+    upload_id, name = _upload(signed_in)
+    path = deps.get_config().data_dir / "media" / name
+    _vision(signed_in)
+    module, attr = (captioning, "caption_text") if which == "caption" else (vision_ocr, "vision_ocr_text")
+    real = getattr(module, attr)
+
+    def flagged_midway(*args, **kwargs):
+        text = real(*args, **kwargs)
+        _flag_in_sql(upload_id)
+        return text
+
+    monkeypatch.setattr(module, attr, flagged_midway)
+    taskhistory.clear()
+    run = captioning.caption_and_store if which == "caption" else vision_ocr.vision_ocr_and_store
+    assert run(upload_id, path, force=True) is None  # no SealedWriteRefused
+    assert all(entry["outcome"] != "failed" for entry in taskhistory.recent())
+    #: Nothing the model said reached the row in clear.
+    conn = sqlite3.connect(deps.get_config().db_path)
+    try:
+        assert "model words" not in "\n".join(conn.iterdump())
+    finally:
+        conn.close()
+
+
+def test_a_picture_flagged_while_the_model_ran_is_written_sealed_with_a_key(signed_in, monkeypatch):
+    from tessellate.ai import captioning
+
+    upload_id, name = _upload(signed_in)
+    path = deps.get_config().data_dir / "media" / name
+    _vision(signed_in)
+    real = captioning.caption_text
+
+    def flagged_midway(*args, **kwargs):
+        text = real(*args, **kwargs)
+        _flag_in_sql(upload_id)
+        return text
+
+    monkeypatch.setattr(captioning, "caption_text", flagged_midway)
+    with vault.request_scope(signed_in.token):
+        assert captioning.caption_and_store(upload_id, path, force=True) == "model words"
+    assert crypto.is_encrypted(_raw(upload_id)[0])
+    assert "model words" not in _db_rows()
+
+
+def test_the_document_reader_does_not_fail_on_a_private_notes_file(signed_in):
+    from tessellate.ai import docreader
+
+    entry_id = _note(signed_in, "nothing.png", private=True)
+    got = signed_in.post(
+        f"/entries/{entry_id}/files", files={"file": ("memo.txt", b"CANARYMEDIAZ words", "text/plain")}
+    )
+    assert got.status_code == 201, got.text
+    attachment_id = got.json()["attachments"][-1]["id"]
+    _vision(signed_in)
+    assert vault.key() is None
+    docreader.read_document_and_store(attachment_id)  # raises nothing, writes nothing plain
+    conn = sqlite3.connect(deps.get_config().db_path)
+    try:
+        assert CANARY.decode() not in "\n".join(conn.iterdump())
+    finally:
+        conn.close()
+
+
+def test_the_grant_sweep_opens_a_sealed_file_whose_row_is_no_longer_flagged(signed_in):
+    """A crash between the commit that cleared the flag and the file's write
+    back left it sealed under a plain row for good."""
+    from tessellate.entry import private_files
+
+    upload_id, name, path = _sealed_picture(signed_in)
+    conn = sqlite3.connect(deps.get_config().db_path)
+    conn.execute(
+        "UPDATE media_uploads SET in_private_note = 0, caption = ?, original_name = ? WHERE id = ?",
+        ("Caption " + CANARY.decode(), "shot.png", upload_id),
+    )
+    conn.commit()
+    conn.close()
+    assert sealed_files.is_sealed(path)
+    with vault.request_scope(signed_in.token):
+        assert private_files.seal_legacy() == 1
+        assert private_files.seal_legacy() == 0
+    _assert_plain(upload_id, name)
+
+
+def test_the_sweep_leaves_a_sealed_file_its_space_still_wants_sealed(signed_in):
+    """Only a file nothing wants sealed is opened: a private note's stays."""
+    from tessellate.entry import private_files
+
+    upload_id, name, path = _sealed_picture(signed_in)
+    with vault.request_scope(signed_in.token):
+        assert private_files.seal_legacy() == 0
+    assert sealed_files.is_sealed(path)
+
+
+def test_chat_attach_does_not_hand_a_locked_picture_to_the_model(signed_in):
+    from tessellate.api import chat_attach
+
+    upload_id, _name, _path = _sealed_picture(signed_in)
+    with deps.get_db().session() as session:
+        found = chat_attach._attached_media_files(session, [upload_id])
+        assert vault.key() is None
+    blob = repr(found)
+    assert CANARY.decode() not in blob and "Caption" not in blob
+
+
+def test_the_library_list_gives_no_locked_reading(signed_in):
+    upload_id, _name, _path = _sealed_picture(signed_in)
+    signed_in.post("/auth/lock")
+    vault.close()
+    listed = signed_in.get("/media")
+    body = listed.text
+    assert CANARY.decode() not in body
+
+
+def test_the_pdf_reader_is_not_run_on_a_private_file(signed_in, monkeypatch):
+    from tessellate.ai import vision_ocr
+    from tessellate.core import taskhistory
+
+    upload_id, _name, path = _sealed_picture(signed_in)
+    calls = []
+    monkeypatch.setattr(vision_ocr, "pdf_reader_or_none", lambda: (lambda p: calls.append(p) or "text"))
+    taskhistory.clear()
+    assert vision_ocr.pdf_vision_ocr_and_store(upload_id, path, force=True) is None
+    assert calls == []
+    assert all(entry["outcome"] != "failed" for entry in taskhistory.recent())

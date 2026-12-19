@@ -29,7 +29,7 @@ from pathlib import Path
 from tessellate.ai import presets
 from tessellate.ai.unreachable import server_unreachable
 from tessellate.ai.vision_ocr import cut_reading_loops
-from tessellate.core import jobs
+from tessellate.core import jobs, sealed_files, vault
 
 logger = logging.getLogger("tessellate.captioning")
 
@@ -287,6 +287,8 @@ def caption_and_store(upload_id: int, image_path: Path, force: bool = False) -> 
             return None  # deleted (or its upload never committed) before this ran
         if upload.caption and not force:
             return upload.caption
+        if sealed_files.private_picture(session, upload, image_path):
+            return _left_sealed(original=upload.original_name)  # no model on a private picture
         original, before = upload.original_name, (upload.caption, upload.caption_edited)
     model = deps.get_model_manager().resolve_vision_model(deps.get_ollama())
     if not model:
@@ -317,6 +319,10 @@ def caption_and_store(upload_id: int, image_path: Path, force: bool = False) -> 
         if (upload.caption, upload.caption_edited) != before:
             #: Edited by hand while this ran: the person's words stand (sm-1111 row 9).
             return upload.caption
+        if vault.key() is None and sealed_files.private_picture(session, upload, image_path):
+            #: Flagged while the model ran, and this thread has no key to seal the
+            #: write with (a plain one is refused): dropped, not failed.
+            return _left_sealed(original=original)
         if not text:
             # A real attempt was made (a model was resolved) and produced
             # nothing: the actual failure the report was about: a caption
@@ -346,6 +352,14 @@ def caption_and_store(upload_id: int, image_path: Path, force: bool = False) -> 
             duration_ms=elapsed_ms,
         )
         return text
+
+
+def _left_sealed(original: str) -> None:
+    """A private picture is not read by the AI (T10): recorded as skipped (a
+    `cancelled` entry with its reason), never as a failed run."""
+    from tessellate.core import taskhistory
+
+    taskhistory.record("caption", f"Captioning {original}", "cancelled", detail="skipped: a private note holds this picture")
 
 
 def caption_in_background(upload_id: int, image_path: Path) -> None:

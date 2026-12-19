@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 169 | 0 | 13 | 50 | 169 |
-| all | 0 | 555 | 0 | 25 | 231 | 555 |
+| general | 0 | 170 | 0 | 13 | 50 | 170 |
+| all | 0 | 556 | 0 | 25 | 231 | 556 |
 
 ## Dispatch
 
@@ -627,6 +627,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-787** `general` open, S: filing_evidence.evidence recomputes each word's total over every category for every candidate (categories squared times words): compute the totals once per note in the caller; time it at 300 categories. From review of L-general-596, 2026-12-19. Evidence: src/tessellate/ai/filing_evidence.py:30 sums every category bag per shared word per candidate
 - [ ] **L-general-788** `general` open, S: deepflows settings flow put-back click is intercepted by #settings-modal at 1440 dark in CI only: find what the click targets outside the modal (scratchpad/ui-sweeps/deepflows-flows.js:758 putBack, clickSwitch) and wait on it, not on a timeout. From CI 984cf923, UI sweeps 3 of 4, 2026-12-19. Evidence: CI job 155861279847: FAIL settings @1440 dark [put them back] page.click: Timeout 8000ms, #settings-modal intercepts pointer events; passes locally on 984cf923 (69 s); main's sweep shard 4 also red on ad22df77
 - [ ] **L-general-789** `general` open, M: [high] A picture on a private board or map (a whiteboard object, board background or board library item naming a /media upload) is not sealed: L-general-784 seals /media uploads by the text of private notes only, and a board's pictures live in whiteboard_objects.data and board_settings, so their bytes in media/ and their caption stay in clear. From L-general-784 follow-up, 2026-12-19. Evidence: src/tessellate/entry/private_files.py _privately_embedded reads entries.content only (read, not run)
+- [ ] **L-general-791** `general` open, S: A picture flagged private while its caption or vision read ran is dropped when no key can seal the write, and not read again once released (T10 says the AI never reads a private picture; owner call whether a released picture is re-read). The grant sweep now header-reads every public attachment and picture file per unlock (on its thread): measure on a large notebook. From review of 3d5571e5 (L-general-784). Evidence: src/tessellate/ai/captioning.py caption_and_store, src/tessellate/entry/private_files.py _stale_sealed
 
 ## Owner calls
 
