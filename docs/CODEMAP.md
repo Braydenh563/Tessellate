@@ -34977,34 +34977,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_board_writes` | src/tessellate/entry/private_files.py:300 |
+| `_board_writes` | src/tessellate/entry/private_files.py:303 |
 | `_embed` | src/tessellate/entry/private_files.py:152 |
-| `_flag_board_media` | src/tessellate/entry/private_files.py:376 |
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:272 |
-| `_note_freed` | src/tessellate/entry/private_files.py:278 |
-| `_object_write` | src/tessellate/entry/private_files.py:283 |
+| `_flag_board_media` | src/tessellate/entry/private_files.py:379 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:275 |
+| `_note_freed` | src/tessellate/entry/private_files.py:281 |
+| `_object_write` | src/tessellate/entry/private_files.py:286 |
 | `_path` | src/tessellate/entry/private_files.py:71 |
-| `_plain_media` | src/tessellate/entry/private_files.py:338 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:320 |
+| `_plain_media` | src/tessellate/entry/private_files.py:341 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:323 |
 | `_privately_embedded` | src/tessellate/entry/private_files.py:193 |
 | `_queue` | src/tessellate/entry/private_files.py:87 |
 | `_readable` | src/tessellate/entry/private_files.py:169 |
-| `_release_board_pictures` | src/tessellate/entry/private_files.py:312 |
+| `_release_board_pictures` | src/tessellate/entry/private_files.py:315 |
 | `_rows` | src/tessellate/entry/private_files.py:82 |
-| `_settings_write` | src/tessellate/entry/private_files.py:291 |
-| `_settle` | src/tessellate/entry/private_files.py:244 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:265 |
-| `_stale_sealed` | src/tessellate/entry/private_files.py:355 |
-| `_sweep` | src/tessellate/entry/private_files.py:428 |
+| `_settings_write` | src/tessellate/entry/private_files.py:294 |
+| `_settle` | src/tessellate/entry/private_files.py:247 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:268 |
+| `_stale_sealed` | src/tessellate/entry/private_files.py:358 |
+| `_sweep` | src/tessellate/entry/private_files.py:431 |
 | `_uploads` | src/tessellate/entry/private_files.py:140 |
-| `after_grant` | src/tessellate/entry/private_files.py:440 |
+| `after_grant` | src/tessellate/entry/private_files.py:443 |
 | `board_media` | src/tessellate/entry/private_files.py:173 |
 | `edited` | src/tessellate/entry/private_files.py:161 |
 | `embed_media` | src/tessellate/entry/private_files.py:145 |
 | `media_names` | src/tessellate/entry/private_files.py:135 |
-| `release_media` | src/tessellate/entry/private_files.py:224 |
+| `release_media` | src/tessellate/entry/private_files.py:227 |
 | `seal` | src/tessellate/entry/private_files.py:96 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:390 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:393 |
 | `unseal` | src/tessellate/entry/private_files.py:107 |
 
 ### src/tessellate/entry/private_space.py (35)
