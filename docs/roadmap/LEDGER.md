@@ -26,7 +26,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 | Area | Rows | Impact 3, 2, 1 | Sizes S, M, L | First rows |
 | --- | --- | --- | --- | --- |
 | chat-ai | 128 rows | 67, 48, 13 | 42, 80, 6 | L-chat-865, L-chat-866, L-chat-671 |
-| general | 49 rows | 39, 9, 1 | 15, 31, 3 | L-general-553, L-general-554, L-general-555 |
+| general | 50 rows | 39, 10, 1 | 15, 32, 3 | L-general-553, L-general-554, L-general-555 |
 | documents | 43 rows | 32, 4, 7 | 1, 40, 2 | L-documents-303, L-documents-240, L-documents-241 |
 | whiteboard | 37 rows | 15, 9, 13 | 1, 36, 0 | L-whiteboard-120, L-whiteboard-121, L-whiteboard-122 |
 | design-system | 38 rows | 9, 15, 14 | 22, 14, 2 | L-ui-modernisation-469, L-ui-modernisation-471, L-ui-modernisation-472 |
