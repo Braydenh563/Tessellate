@@ -58,8 +58,11 @@ def _seal_if_private(db: DbSession, row: Recording, dest) -> None:  # noqa: ANN0
     """A private space's kept audio is sealed as it is saved (L-world-class-52).
     Without the key it raises: a shut door leaves no plain WAV (SECURITY.md T23,
     L-world-class-843); the caller removes the file and keeps the note."""
-    if sealed_files.wanted(db, row.workspace_id):
-        sealed_files.seal(dest)
+    from tessellate.entry import private_files
+
+    with private_files._settling:  # L-general-792: read the privacy and write the file as one step
+        if sealed_files.wanted(db, row.workspace_id):
+            sealed_files.seal(dest)
 
 
 def _keep_audio(session: captions.Session, db: DbSession, entry_id: int, stamp: str) -> int | None:
