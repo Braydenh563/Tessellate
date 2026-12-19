@@ -421,7 +421,7 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
     named, the leading note the last answer cited, so it is never searched by its own words."""
     from tessellate.ai import reading
 
-    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (history or [])[-reading.FOLLOW_TURNS:]]
+    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in (history or [])[-reading.FOLLOW_TURNS:]]
     if not history:
         return None
     from tessellate.ai import composer_dialogue, composer_shown

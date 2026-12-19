@@ -465,7 +465,7 @@ def _spoken_act(req: _StreamRequest) -> str | None:
     from tessellate.ai import reading
 
     now = user_now(deps.get_config())
-    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (req.history or [])[-reading.FOLLOW_TURNS:]]
+    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in (req.history or [])[-reading.FOLLOW_TURNS:]]
     resolved = reading.follow(req.question, turns, now)
     if resolved is None or acts.parse(resolved[0], now) is None:
         return None
