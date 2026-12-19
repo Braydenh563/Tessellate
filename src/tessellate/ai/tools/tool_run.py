@@ -12,6 +12,7 @@ import logging
 import re
 import tessellate.ai.tools._common as _common
 import tessellate.ai.tools.contracts as contracts
+import tessellate.ai.tools.tool_audit as tool_audit
 import tessellate.ai.tools.verify as verify
 from tessellate.ai.tools.tool_coerce import _coerce, _describe_param
 from sqlalchemy.orm import Session
@@ -223,12 +224,10 @@ def execute_tool(
         if broken:
             logging.getLogger("tessellate.tools").warning("tool %s: %s", safe_value(name, 40), safe_value(broken, 200))
             return {"error": broken}
-    manager.log_action(
-        session,
-        "ai_tool",
-        "chat",
-        detail=f"{name} {json.dumps(arguments or {})[:200]}" + (f" ({how})" if how else ""),
-        actor=_ai_actor(name, model),
-    )
+    #: L-general-646: ids only in the payload, so sealing a note later finds this row and scrubs it.
+    touched = tool_audit.touched_note_ids(name, arguments, result)
+    touched = tool_audit.touched_note_ids(name, arguments, result)  # ids only: sealing a note later finds the row
+    detail = tool_audit.audit_detail(session, name, arguments, touched, how)
+    manager.log_action(session, "ai_tool", "chat", detail=detail, payload={"note_ids": touched} if touched else None, actor=_ai_actor(name, model))
     session.commit()
     return result

@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14628, test files 4285, tests 29830, plan headings 705, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4286, tests 29838, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9820)
 
@@ -17377,7 +17377,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14628)
+## Backend modules (14632)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26566,6 +26566,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_delete_tag` | src/tessellate/ai/tools/tag_write.py:26 |
 | `_rename_tag` | src/tessellate/ai/tools/tag_write.py:11 |
 
+### src/tessellate/ai/tools/tool_audit.py (3)
+
+| Name | File:line |
+|---|---|
+| `_collect` | src/tessellate/ai/tools/tool_audit.py:23 |
+| `audit_detail` | src/tessellate/ai/tools/tool_audit.py:49 |
+| `touched_note_ids` | src/tessellate/ai/tools/tool_audit.py:35 |
+
 ### src/tessellate/ai/tools/tool_browser.py (12)
 
 | Name | File:line |
@@ -26748,15 +26756,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:25 |
-| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:84 |
-| `_fold_key` | src/tessellate/ai/tools/tool_run.py:35 |
-| `_precheck` | src/tessellate/ai/tools/tool_run.py:131 |
-| `_run_handler` | src/tessellate/ai/tools/tool_run.py:161 |
-| `_schema_key` | src/tessellate/ai/tools/tool_run.py:67 |
-| `check_arguments` | src/tessellate/ai/tools/tool_run.py:99 |
-| `example_arguments` | src/tessellate/ai/tools/tool_run.py:41 |
-| `execute_tool` | src/tessellate/ai/tools/tool_run.py:187 |
+| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:26 |
+| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:85 |
+| `_fold_key` | src/tessellate/ai/tools/tool_run.py:36 |
+| `_precheck` | src/tessellate/ai/tools/tool_run.py:132 |
+| `_run_handler` | src/tessellate/ai/tools/tool_run.py:162 |
+| `_schema_key` | src/tessellate/ai/tools/tool_run.py:68 |
+| `check_arguments` | src/tessellate/ai/tools/tool_run.py:100 |
+| `example_arguments` | src/tessellate/ai/tools/tool_run.py:42 |
+| `execute_tool` | src/tessellate/ai/tools/tool_run.py:188 |
 
 ### src/tessellate/ai/tools/tool_schema.py (12)
 
@@ -34743,7 +34751,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_link_two_way` | src/tessellate/entry/manager_links.py:478 |
 | `set_link_type` | src/tessellate/entry/manager_links.py:503 |
 
-### src/tessellate/entry/manager_private.py (18)
+### src/tessellate/entry/manager_private.py (19)
 
 | Name | File:line |
 |---|---|
@@ -34752,19 +34760,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_json_list` | src/tessellate/entry/manager_private.py:222 |
 | `_links_of` | src/tessellate/entry/manager_private.py:65 |
 | `_quotes` | src/tessellate/entry/manager_private.py:204 |
-| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:248 |
-| `_redact_conversation` | src/tessellate/entry/manager_private.py:286 |
-| `_redact_turn` | src/tessellate/entry/manager_private.py:269 |
+| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:267 |
+| `_redact_conversation` | src/tessellate/entry/manager_private.py:305 |
+| `_redact_turn` | src/tessellate/entry/manager_private.py:288 |
 | `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:107 |
 | `_rekey_link_columns` | src/tessellate/entry/manager_private.py:131 |
 | `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
 | `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
 | `_word_runs` | src/tessellate/entry/manager_private.py:199 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:398 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:418 |
 | `rekey_private_extras` | src/tessellate/entry/manager_private.py:157 |
 | `scrub_excerpts` | src/tessellate/entry/manager_private.py:230 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:415 |
-| `set_private` | src/tessellate/entry/manager_private.py:318 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:435 |
+| `scrub_tool_details` | src/tessellate/entry/manager_private.py:248 |
+| `set_private` | src/tessellate/entry/manager_private.py:337 |
 
 ### src/tessellate/entry/manager_purge.py (20)
 
@@ -36774,7 +36783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29830)
+## Tests (29838)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40598,6 +40607,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_toast_stack_rest.py | 3 |
 | tests/test_toggle_icons.py | 1 |
 | tests/test_token_tables_1031.py | 4 |
+| tests/test_tool_audit_646.py | 8 |
 | tests/test_tool_call_dialects.py | 16 |
 | tests/test_tool_call_markup_g65.py | 4 |
 | tests/test_tool_call_tags_566.py | 8 |
