@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 169 | 0 | 13 | 50 | 169 |
-| all | 0 | 554 | 0 | 25 | 231 | 554 |
+| general | 0 | 170 | 0 | 13 | 50 | 170 |
+| all | 0 | 555 | 0 | 25 | 231 | 555 |
 
 ## Dispatch
 
@@ -26,7 +26,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 | Area | Rows | Impact 3, 2, 1 | Sizes S, M, L | First rows |
 | --- | --- | --- | --- | --- |
 | chat-ai | 126 rows | 67, 46, 13 | 41, 79, 6 | L-chat-865, L-chat-866, L-chat-671 |
-| general | 50 rows | 39, 10, 1 | 15, 32, 3 | L-general-553, L-general-554, L-general-555 |
+| general | 51 rows | 39, 11, 1 | 16, 32, 3 | L-general-553, L-general-554, L-general-555 |
 | documents | 43 rows | 32, 4, 7 | 1, 40, 2 | L-documents-303, L-documents-240, L-documents-241 |
 | whiteboard | 37 rows | 15, 9, 13 | 1, 36, 0 | L-whiteboard-120, L-whiteboard-121, L-whiteboard-122 |
 | design-system | 38 rows | 9, 15, 14 | 22, 14, 2 | L-ui-modernisation-469, L-ui-modernisation-471, L-ui-modernisation-472 |
@@ -626,6 +626,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-794** `general` open, S: Measure the per-unlock stale-seal scan; flag pictures when an encrypted note is made private. From review-784. Evidence: private_files.py after_grant starts _stale_sealed every unlock; manager_private.py embed_media skipped when content already ciphertext
 - [ ] **L-general-795** `general` open, S: Editing N objects on a private board loads the board's entry once per object (full row), not once. From L-general-789 review item 6. Evidence: database.py:_sealed_owner_private session.get(Entry, board_id): 14 full entries SELECTs for a 12-object commit on a private board (measured)
 - [ ] **L-general-796** `general` open, M: [med] Check lock order of _settling against the write transaction in _seal_if_private and private_space._seal_files. From 163 review item 6. Evidence: src/tessellate/api/routes_captions.py:62 _seal_if_private holds private_files._settling across a DB read while a request may hold the write transaction (possible lock inversion)
+- [ ] **L-general-797** `general` open, S: Search budget share flakes at the end of CI leg 1. From hub 4, PR 391 CI on f5aab1d5. Evidence: Tests (Python 3.12, leg 1) job 155918303374: test_budgets::test_each_server_share_stays_inside_its_cap[search] took 42.5 ms best of 3 against the 40 ms cap (measured 23 ms); passes locally; f5aab1d5 does not touch search. Same class as L-general-571 (closed): CPU time late in a 50-minute leg. Find why the leg's tail inflates process_time; never raise the cap.
 
 ## Owner calls
 
