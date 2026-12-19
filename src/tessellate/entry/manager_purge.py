@@ -8,6 +8,7 @@ attachment functions. Callers import these names from here. It imports
 
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import re
@@ -46,6 +47,7 @@ from tessellate.core import events, paths, reading_bin
 from tessellate.entry.manager import (
     log_action,
 )
+from tessellate.entry.manager_text import readable_content
 
 
 def board_type_of(entry: Entry | None) -> str:
@@ -329,6 +331,9 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     if not ids:
         return 0
     _forget_board_thumbs(uploads_dir, ids)
+    # L-general-784: the pictures a purged private note embedded, which may now be plain.
+    private_files = importlib.import_module("tessellate.entry.private_files")
+    pictures = set().union(*(private_files.media_names(readable_content(e)) for e in entries if e.is_private))
     seal_private_events(session, [e.id for e in entries if e.is_private])
     empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)
@@ -358,6 +363,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
         .values(filing_similar_id=None)
     )
     session.execute(delete(Entry).where(Entry.id.in_(ids)))
+    private_files.release_media(session, pictures)
     return len(ids)
 
 

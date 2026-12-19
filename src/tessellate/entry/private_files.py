@@ -15,6 +15,13 @@ idempotent and cheap when there is nothing to do (one query and a header read
 per private note's file), so it looks at every grant: a file a sync brought in
 plain is sealed at the next unlock too.
 Backup copies made before it are left as they were.
+
+**Pictures in a note's text** (L-general-784): a `/media` upload is shared by
+filename between notes, so it is sealed while any private note embeds it
+(`MediaUpload.in_private_note`, kept true by `embed_media`) and written back
+plain by `release_media` once none does, read from every private note's text.
+A release that cannot read them (the vault locked) leaves it sealed: a stale
+flag costs a picture staying sealed, never a leak.
 """
 
 from __future__ import annotations
@@ -22,27 +29,32 @@ from __future__ import annotations
 import logging
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 from sqlalchemy import event, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, sealed_files, vault
-from tessellate.core.database import Attachment, Entry, impersonate_workspace, seal_row, unseal_row
+from tessellate.core.database import (
+    Attachment, Entry, MediaUpload, impersonate_workspace, seal_row, unseal_row,
+)
 from tessellate.core.database_base import note_private
+from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
 
 logger = logging.getLogger(__name__)
 
-_COLUMNS = ("ocr_text", "caption", "vision_ocr_text")
-#: `session.info` key: attachment ids whose files follow the commit.
+#: `session.info` key: (kind, id) of the rows whose files follow the commit.
 _PENDING = "private_files_pending"
 _running = threading.Lock()
 
 
-def _path(stored_name: str | None) -> Path | None:
+def _path(stored_name: str | None, kind: str = "attachment") -> Path | None:
     from tessellate.core import deps
 
+    config = deps.get_config()
+    folder = config.uploads_dir if kind == "attachment" else config.data_dir / "media"
     try:
-        return paths.contained(deps.get_config().uploads_dir, stored_name or "")
+        return paths.contained(folder, stored_name or "")
     except paths.OutsideFolder:
         return None
 
@@ -52,12 +64,13 @@ def _rows(session: Session, entry: Entry) -> list[Attachment]:
         return list(session.scalars(select(Attachment).where(Attachment.entry_id == entry.id)))
 
 
-def _queue(session: Session, row: Attachment) -> None:
+def _queue(session: Session, row: Attachment | MediaUpload) -> None:
     """The file follows its row once the transaction lands (`_settle`), never
     before: a rollback must not leave a public note's file sealed, or a
     private note's plain (review of L-general-643)."""
     if row.id is not None:
-        session.info.setdefault(_PENDING, set()).add(row.id)
+        kind = "attachment" if isinstance(row, Attachment) else "media"
+        session.info.setdefault(_PENDING, set()).add((kind, row.id))
 
 
 def seal(session: Session, entry: Entry) -> int:
@@ -71,7 +84,9 @@ def seal(session: Session, entry: Entry) -> int:
 
 def unseal(session: Session, entry: Entry) -> int:
     """The note was made ordinary: its files written back plain, unless its
-    space is private, which keeps them sealed (`sealed_files.wanted`)."""
+    space is private, which keeps them sealed (`sealed_files.wanted`); its
+    pictures too, unless another private note embeds them."""
+    release_media(session, media_names(entry.content))
     if sealed_files.wanted(session, entry.workspace_id):
         return 0
     rows = _rows(session, entry)
@@ -88,6 +103,81 @@ _WANTED = text(
     "WHERE s.id = COALESCE(a.workspace_id, 'default')), 0) "
     "FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE a.id = :id"
 )
+#: The same for a picture: a private note embeds it or its space is private.
+_WANTED_MEDIA = text(
+    "SELECT m.filename, m.in_private_note OR COALESCE((SELECT s.is_private FROM spaces s "
+    "WHERE s.id = COALESCE(m.workspace_id, 'default')), 0) FROM media_uploads m WHERE m.id = :id"
+)
+
+
+def media_names(content: str | None) -> set[str]:
+    """The `/media` uploads a note's readable text embeds."""
+    return set(MEDIA_NAME_RE.findall(content or ""))
+
+
+def _uploads(session: Session, names: set[str]) -> list[MediaUpload]:
+    with impersonate_workspace(session, ""):
+        return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(names))))
+
+
+def embed_media(session: Session, content: str | None) -> None:
+    """A private note's readable text embeds these pictures: flagged (SEC-A2:
+    a locked session tells them from orphans by it) and sealed with the note.
+    The caller holds the key: it has just read or written the note's text."""
+    names = media_names(content)
+    if not names:
+        return
+    for row in _uploads(session, names):
+        row.in_private_note = True
+        seal_row(row, every_column=True)
+        _queue(session, row)
+
+
+def edited(session: Session, entry: Entry, content: str) -> None:
+    """A private note's new text, plain or already stored (`editing.stored_form`):
+    the pictures it embeds are sealed, the ones it no longer does may be plain."""
+    plain = readable_content(SimpleNamespace(content=content))
+    embed_media(session, plain)
+    release_media(session, media_names(readable_content(entry)) - media_names(plain), skip=entry.id)
+
+
+def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
+    """Every picture some private note but `skip` embeds, the bin's included (a
+    restore brings it back); None when a private note's text cannot be read now."""
+    key = vault.key()
+    if key is None:
+        return None
+    names: set[str] = set()
+    found = session.connection().execute(
+        text("SELECT content FROM entries WHERE is_private = 1 AND id IS NOT :skip"), {"skip": skip}
+    )
+    for (content,) in found:
+        try:
+            readable = crypto.decrypt(key, content) if crypto.is_encrypted(content) else content
+        except Exception:  # noqa: BLE001  # one that does not open with this key: unknown, so nothing is released
+            return None
+        names |= media_names(readable)
+    return names
+
+
+def release_media(session: Session, names: set[str], skip: int | None = None) -> None:
+    """These pictures may have lost their last private note (made ordinary,
+    edited out, purged): each no private note still embeds (`skip`, the note
+    being edited, is known not to) is written back plain, unless its space is
+    private."""
+    if not names:
+        return
+    session.flush()  # the scan below reads the notes as this transaction left them
+    still = _privately_embedded(session, skip)
+    if still is None:
+        return
+    for row in _uploads(session, names - still):
+        if not row.in_private_note:
+            continue
+        row.in_private_note = False
+        if not sealed_files.wanted(session, row.workspace_id):
+            unseal_row(row)
+            _queue(session, row)
 
 
 def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
@@ -95,9 +185,9 @@ def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
     cannot reach now (the vault locked) is left; the next grant's sweep seals
     what is still plain."""
     with bind.connect() as conn:
-        for attachment_id in sorted(ids):
-            found = conn.execute(_WANTED, {"id": attachment_id}).first()
-            path = _path(found[0]) if found is not None else None
+        for kind, row_id in sorted(ids):
+            found = conn.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
+            path = _path(found[0], kind) if found is not None else None
             if path is None:
                 continue
             try:
@@ -141,6 +231,23 @@ def _plain_rows(session: Session) -> list[int]:
     return ids
 
 
+def _plain_media(session: Session) -> list[int]:
+    """Pictures a private note embeds with plain bytes or plain text."""
+    found = session.connection().execute(
+        text(
+            "SELECT id, filename, original_name, ocr_text, caption, vision_ocr_text "
+            "FROM media_uploads WHERE in_private_note = 1"
+        )
+    )
+    ids = []
+    for upload_id, filename, *values in found:
+        plain_text = any(isinstance(v, str) and v and not crypto.is_encrypted(v) for v in values)
+        path = _path(filename, "media")
+        if plain_text or (path is not None and sealed_files.plain_file(path)):
+            ids.append(upload_id)
+    return ids
+
+
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
     key (`vault.key()`); returns how many files it changed. Each note's
@@ -152,7 +259,7 @@ def seal_legacy() -> int:
     if vault.key() is None:
         return 0
     with deps.get_db().session() as session:
-        ids = _plain_rows(session)
+        ids, media_ids = _plain_rows(session), _plain_media(session)
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
@@ -162,6 +269,13 @@ def seal_legacy() -> int:
                     continue
                 seal_row(row, every_column=True)
                 _queue(session, row)
+                sealed += 1
+            for upload_id in media_ids:
+                upload = session.get(MediaUpload, upload_id)
+                if upload is None or not upload.in_private_note:
+                    continue
+                seal_row(upload, every_column=True)
+                _queue(session, upload)
                 sealed += 1
         session.commit()
     return sealed
@@ -187,7 +301,7 @@ def after_grant(token: str) -> None:
     if deps._db is None:  # a key granted with no notebook open (a script): nothing to sweep
         return
     with deps.get_db().session() as session:
-        if not _plain_rows(session):
+        if not (_plain_rows(session) or _plain_media(session)):
             return
     jobs.thread("seal-private-files", lambda: _sweep(token))
 

@@ -558,11 +558,12 @@ class MediaUpload(Base, WorkspaceMixin, PermanentIds):
     #: `list_media` backfills any NULL it finds once, from a real `stat()`,
     #: and never stats again after that.
     size_bytes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: True once a private note has embedded this file (SEC-A2). A locked
-    #: note's text is ciphertext, so nothing else says which files are its
-    #: pictures; the flag is what lets a locked session refuse the file and
-    #: its readings. Only ever set, never cleared: a stale True costs a
-    #: readable-note-less file staying sealed until unlock, never a leak.
+    #: True while a private note embeds this file (SEC-A2). A locked note's
+    #: text is ciphertext, so nothing else says which files are its pictures;
+    #: the flag lets a locked session refuse the file and its readings, and
+    #: seals its bytes and text (L-general-784, `entry/private_files.py`).
+    #: Cleared only with the key, once no private note embeds it: a stale
+    #: True costs a picture staying sealed, never a leak.
     in_private_note: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A picture placed on a board or map stays there (owner-1026b K18): no
     #: Library row, no search hit, no caption or reading job, until the person

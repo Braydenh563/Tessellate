@@ -28,7 +28,6 @@ from tessellate.core.database import (
 from tessellate.core import events
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry.manager_text import flag_private_media
 from tessellate.entry import private_files
 
 
@@ -357,7 +356,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
             _redact_answers_quoting(session, entry.id, entry.content)
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
-            flag_private_media(session, entry.content)
+            private_files.embed_media(session, entry.content)
             entry.content = crypto.encrypt(key, entry.content)
         entry.is_private = True
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))

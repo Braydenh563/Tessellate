@@ -359,6 +359,8 @@ def _not_privately_noted(session: Session, rows: list) -> list:
     from tessellate.core.database import impersonate_workspace
 
     def own(row) -> bool:  # noqa: ANN001
+        if isinstance(row, MediaUpload):
+            return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
         if not isinstance(row, Attachment) or row.entry_id is None:
             return False
         with impersonate_workspace(session, ""):

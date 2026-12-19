@@ -19,6 +19,7 @@ that one note.
 
 from __future__ import annotations
 
+import importlib
 import json
 
 from sqlalchemy import Text, or_, select, type_coerce
@@ -205,7 +206,7 @@ def _note_uses(session: Session, note) -> bool:  # noqa: ANN001
                 note(name, "note", entry.id, "Private note")
                 # Notes made private before the flag existed are marked the
                 # first time they are read here with the vault open.
-                manager_text.flag_private_media(session, content)
+                importlib.import_module("tessellate.entry.private_files").embed_media(session, content)
                 continue
             # `plain_label`, not the raw first line: a chip cannot render
             # markdown, and one that tries shows `# Title ![alt](/media/…)`
