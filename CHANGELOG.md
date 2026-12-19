@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat (L-chat-933, L-chat-934): "rename it" on a framed reminder, goal, list or document is an act (rename the reminder, goal, list or document “X” to Y; Confirm and Undo), "open it" on a goal goes to Goals, and "delete it" on a framed list reads as delete the list “X” (`ai/rename_acts.py`, `frame_refs`), with a model up or down.
 - CI: the private-picture release catches only a decryption failure and logs it (`private_files._privately_embedded`), so `test_no_silent_except` is green again.
 - Privacy (L-whiteboard-163): a board or map made private through the note Private switch now seals its existing objects, sketches and logged states (and its pictures), and making it ordinary opens them; board settings still stay plain (L-whiteboard-164).
 - Privacy: a private space's file seal and a kept recording's seal take the same lock as the unlock sweep (L-general-792), so a sweep cannot write a plain file after a space turns private.

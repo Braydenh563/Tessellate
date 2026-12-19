@@ -51,7 +51,7 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
         if e.deleted_at is None
     )
     links = tuple(sorted((link.source_entry_id, link.target_entry_id) for link in session.scalars(select(EntryLink))))
-    reminders = tuple((r.id, r.done, r.due_at) for r in session.scalars(select(Reminder)) if r.deleted_at is None)
+    reminders = tuple((r.id, r.done, r.due_at, r.text) for r in session.scalars(select(Reminder)) if r.deleted_at is None)
     #: The name is a preference, not a row: set_name changes it (G7).
     from tessellate.core import deps
 
@@ -127,6 +127,8 @@ _BEFORE = {
     "goal_finish": ("make a goal called Learn Spanish with steps vocab and verbs",), "goal_delete": ("make a goal called Learn Spanish with steps vocab and verbs",),
     "goal_link": ("make a goal called Learn Spanish with steps vocab and verbs",),
     "goal_set": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "goal_rename": ("make a goal called Learn Spanish with steps vocab and verbs",),
+    "doc_rename": ("write a document called Trip plan: Fly on the 4th",),
 }
 #: A check of what it learned retires only what no longer holds, and a fresh seed holds nothing stale (tests/test_board_acts_1114.py runs it on a stale claim).
 _PAGE_SIDE = frozenset({"set_theme", "check_learned"})
@@ -188,6 +190,9 @@ def test_every_write_act_has_an_inverse_that_restores_the_notebook(client, sessi
         session.commit()
     if act.intent == "uncomplete":
         session.add(Reminder(text="Buy milk", due_at=datetime(2030, 1, 1, 9), done=True))
+        session.commit()
+    if act.intent == "reminder_rename":
+        session.add(Reminder(text="Call Sam", due_at=datetime(2030, 1, 1, 9)))
         session.commit()
     if act.intent in ("complete", "cancel", "snooze", "reschedule"):
         #: A task is completed, cancelled or snoozed only once one is open;
