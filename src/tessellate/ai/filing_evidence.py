@@ -1,0 +1,39 @@
+"""How much a no-model filing can honestly claim (L-general-596).
+
+Confidence used to be the best category's share of the score, so one shared
+everyday word ("ask", "due", "booked") that only one or two categories held
+filed a note at the 85 cap. It now rests on evidence: a topic, the category's
+own name or a taught word is worth `STRONG` points; each shared word that is
+not an everyday one (`plain_words.EVERYDAY`) and is mostly the category's own
+is worth one. No points, no filing (the note waits with choices); the ceiling
+for the points is what the confidence may show. A 50-note owner-shaped run
+(`tests/test_filing_common_word.py`): 23 filed, 17 right, 6 wrong (3 at 85)
+before; 18 filed, 17 right, 1 wrong (0 at 85) after.
+"""
+
+from __future__ import annotations
+
+from tessellate.ai import plain_words
+
+STRONG = 2
+MIN_EVIDENCE = 1
+CEILING = {1: 65, 2: 75, 3: 85}
+#: A shared word counts only when this share of its weight is in the category.
+DISTINCT_SHARE = 0.6
+
+
+def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, sums: dict) -> int:
+    """Independent reasons the note belongs in `name` (see the module text)."""
+    points = STRONG * (bool(topics) + named + taught)
+    for word in words:
+        if word in plain_words.EVERYDAY:
+            continue
+        total = sum(bag.get(word, 0.0) for bag in sums.values())
+        if total and sums.get(name, {}).get(word, 0.0) >= DISTINCT_SHARE * total:
+            points += 1
+    return points
+
+
+def confidence(points: int, share: float) -> int:
+    """Between 50 and the ceiling the evidence supports; `share` is word overlap."""
+    return max(50, min(CEILING[min(points, 3)], round(40 + 50 * share)))
