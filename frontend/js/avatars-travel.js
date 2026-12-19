@@ -366,6 +366,11 @@
     //: from a throw): the blend's reads are two restyles of the rig.
     if (buddy.classList.contains("nmb-poofing") || buddy.classList.contains("nmb-walking")) nameMarkBuddyBlend(buddy, stop);
     K.nameMarkBuddyGo(buddy, dx, dy, spot, poseChanged, was, underway);
+    //: **A move puts it back in the hit test at once** (L-general-798, companionmenu "right-click mid-poof", CI on PR 391).
+    //: `data-nmb-far` is written on the mouse's own moves, so a figure that arrives under a still mouse stayed
+    //: click-through until the next move, and a right-click made that frame went to the page behind it. It is now
+    //: moving, and `away` says no while it is.
+    K.nameMarkBuddyPointer?.mark();
     const overBars = ["bar", "hang", "dock", "corner", "pinned"];
     nameMarkBuddyAloft(!overBars.includes(spot.kind) && !overBars.includes(fromKind));
     K.nameMarkBuddyState(buddy);
