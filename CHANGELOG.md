@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat (L-chat-932): a follow-on about the one reminder, goal or document the last answer used ("move it to Friday", "delete it", "open it") is read from the frame's typed refs (`ai/frame_refs.py`, through `take_up_offer`, so a model up or down reads the same refs) and proposed with its Confirm card; renaming one and opening a goal have no act yet (L-chat-933).
 - Privacy: every correction writer (marked wrong, pinned, confirmed insight) now drops a private note's words in `learning.record`, the inbox dismissed list no longer quotes a private note, and the scrub migration is tested on its edge cases (L-general-665, 666, 667).
 - Chat: renaming a note whose plain first line is a long title (up to 12 words, no sentence punctuation, alone above a blank line) replaces it instead of keeping it under the new one; the turn frame the page echoes now carries `refs` (reminder, goal, document ids, at most five, kinds checked), and a saved chat keeps them (L-chat-820, L-chat-821).
 - Dashboard greetings (L-chat-765 review): a greeting is said to one person (no "team", "class", "viewers"), every line is true for its whole time of day, no line states a fact the app cannot know, the name is added only where it reads naturally, a custom persona's own-name line reads right for any name, and the dead time slots in `persona_voices.fill` are gone
