@@ -87,9 +87,9 @@ def test_the_name_placeholder_asks_for_the_users_name():
 
 
 def test_a_custom_persona_speaks_its_own_name_and_a_built_in_does_not():
-    assert "Pirate is here and ready to help" in _lines(PIRATE, "Pirate")
-    assert not any(line.endswith(" is here and ready to help") for line in _lines(_builtin("Coach"), "Coach"))
-    assert not any(line.endswith(" is here and ready to help") for line in _lines(PIRATE, "<script>x</script>"))
+    assert "This is Pirate, and you are welcome here" in _lines(PIRATE, "Pirate")
+    assert not any(line.endswith(", and you are welcome here") for line in _lines(_builtin("Coach"), "Coach"))
+    assert not any(line.endswith(", and you are welcome here") for line in _lines(PIRATE, "<script>x</script>"))
 
 
 def test_personas_off_is_atlas():
@@ -137,7 +137,7 @@ def no_model(monkeypatch):
 
 def test_route_speaks_as_the_banner_persona_and_regenerate_rotates(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Pirate", "prompt": PIRATE}], "dashboard_persona": "Pirate"})
-    pool = _pool("pirate") | {gv._marked(p)[0] for p in tables.ANY["pirate"]} | {"Pirate is here and ready to help"}
+    pool = _pool("pirate") | {gv._marked(p)[0] for p in tables.ANY["pirate"]} | {"This is Pirate, and you are welcome here"}
     seen = []
     for n in range(4):
         body = ai_client.get(f"/insights/greeting?block=morning&rotate={n}").json()

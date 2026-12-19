@@ -110,7 +110,8 @@ def welcome(names, hour: int, key: str, recent=(), seed: str = "") -> str:  # no
     if not known:
         return ""
     slot = gc.slot_for(hour)
-    heads = list(dict.fromkeys(line for n in dict.fromkeys((known[0], known[-1])) for line in (*tables.SLOTS[n][slot], *tables.ANY[n])))
+    #: Whole sentences, never a question: the day's facts and an ask follow it.
+    heads = list(dict.fromkeys(line for n in dict.fromkeys((known[0], known[-1])) for line in (*tables.SLOTS[n][slot], *tables.ANY[n]) if not line.endswith("?")))
     return phrasing.choose(heads, f"persona-welcome:{key}", list(recent), seed)
 
 

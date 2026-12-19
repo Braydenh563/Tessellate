@@ -62,7 +62,7 @@ def test_every_persona_greeting_calls_you_one_way_at_most(voice):
 @pytest.mark.parametrize("voice", [n for n in pv.NAMES if pv._record(n).get("a")])
 def test_every_address_word_a_persona_builds_is_seen(voice):
     """A line filled with the persona's address (`greeting_hand.SLOT_TEMPLATES`) is known to call you something."""
-    words = [a for a in pv._split(pv._record(voice)["a"]) if a.lower() != "you"]
+    words = list(tables._addresses(voice))
     said = re.compile(rf", (?:{'|'.join(map(re.escape, words))})\b(?![-'])")
     built = [line for line in tables.SLOTS[voice]["morning"] if said.search(line)]
     assert built

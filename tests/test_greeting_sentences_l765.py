@@ -110,3 +110,113 @@ def test_the_small_talk_welcome_is_a_sentence(names):
     for hour in (2, 6, 9, 13, 16, 20, 23):
         line = persona_smalltalk.welcome(names, hour, "chat")
         assert line and not sentence_problems(line), (names, hour, line)
+
+
+# --- review of 87f63a2d: one person, the right hour, no facts, natural names ---
+
+#: Words that speak to a group, or that no one says to a person they welcome.
+GROUP = frozenset("team class guys everyone everybody folks viewers crew tribe fans besties lovelies fam crowd patient counsel noob man".split())
+#: Words each time of day cannot say: a slot's lines must be true for its whole range.
+WRONG_HOUR: dict[str, str] = {
+    "small hours": r"evening|dusk|sunset|afternoon|noon|midday|lunch|\bmorning|dawn|sunrise|first light|daybreak|breakfast",
+    "early morning": r"evening|night|midnight|dusk|sunset|afternoon|noon|midday|lunch|dawn|sunrise|first light|daybreak|\bbed\b|moon",
+    "morning": r"evening|night|dusk|sunset|afternoon|noon|midday|lunch|dawn|sunrise|first light|daybreak|early|\bbed\b|moon",
+    "midday": r"morning|evening|night|dusk|sunset|dawn|sunrise|daybreak|breakfast|\bbed\b|moon|early",
+    "afternoon": r"morning|evening|night|dusk|sunset|midday|noon|lunch|dawn|sunrise|daybreak|breakfast|\bbed\b|moon|early",
+    "evening": r"morning|midday|noon|afternoon|lunch|dawn|sunrise|daybreak|breakfast|\bbed\b|midnight|\bnight\b|early|moon",
+    "late evening": r"morning|midday|noon|afternoon|lunch|dawn|sunrise|daybreak|breakfast|early",
+}
+#: What the app cannot know: no line states a fact about the person's day, notes or past visits.
+FACTS = re.compile(
+    r"missed you|good work|indexed|totals?\b|traffic|\btally|logged|figures|data pass|baseline|your notes are (?:indexed|ready|in|up)|"
+    r"you did|you have (?:done|earned)|(?:figures|totals?|numbers|results) are in|so far|you earned",
+    re.I,
+)
+#: A greeting that ends in a clause, so a name bolted on would read badly.
+SPLICE = re.compile(r"^(?:hello|hi|happy \w+|good \w+|welcome|ahoy|do come in|come in)\b[^,]*, (?:i|it|you|we|there) (?:am|is|are|was|will)\b", re.I)
+
+
+def _tail(line: str) -> str:
+    return line.rstrip(".?").rsplit(",", 1)[-1].strip().lower() if "," in line else ""
+
+
+def _lines_with_slot() -> list[tuple[str, str, str]]:
+    return [(name, slot, line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
+
+
+def test_no_greeting_speaks_to_a_group_or_an_odd_address():
+    bad = [(label, line) for label, line in _every_line() if GROUP & set(_words(line))]
+    assert not bad, bad[:10]
+    plural = [(label, line) for label, line in _every_line() if (t := _tail(line)) and len(t.split()) <= 2 and t.split()[-1].endswith("s") and not t.endswith("ss")]
+    assert not plural, plural[:10]
+
+
+def test_a_voice_keeps_a_singular_address_and_every_voice_has_slot_lines():
+    for name in pv.NAMES:
+        assert tables._addresses(name), name
+        for slot in gh._T:
+            assert len(tables.SLOTS[name][slot]) >= 6, (name, slot)
+        for address in tables._addresses(name):
+            assert not (GROUP & set(_words(address))) and not (address.endswith("s") and not address.endswith("ss")), (name, address)
+
+
+@pytest.mark.parametrize("slot", gh._T)
+def test_a_slots_lines_are_true_for_its_whole_range(slot):
+    rx = re.compile(rf"\b(?:{WRONG_HOUR[slot]})\b", re.I)
+    bad = [(name, line) for name, s, line in _lines_with_slot() if s == slot and rx.search(line)]
+    assert not bad, bad[:10]
+
+
+def test_no_line_states_a_fact_the_app_cannot_know():
+    bad = [(label, line) for label, line in _every_line() if FACTS.search(line)]
+    assert not bad, bad[:10]
+
+
+def test_no_line_is_a_comma_splice_or_a_stranded_hello():
+    bad = [(label, line) for label, line in _every_line() if SPLICE.match(line)]
+    stranded = [(label, line) for label, line in _every_line() if re.search(r", (?:hello|i think|um)\.$", line)]
+    assert not bad and not stranded, (bad[:6], stranded[:6])
+
+
+def test_a_name_is_added_only_where_it_reads_naturally():
+    from tessellate.ai import address
+
+    for line in ("Good morning", "Welcome back", "Hello again", "Good to see you this morning", "Nice to see you"):
+        assert address.reads_with_name(line), line
+    for line in ("Hello, night owl, I am so glad you came", "It is late, but I am happy you came", "I am glad you came",
+                 "Ahoy, the night watch is yours, matey", "The kettle is on and the notes are ready"):
+        assert not address.reads_with_name(line), line
+    today = __import__("datetime").date(2026, 12, 19)
+    address._LAST.update(day=None, named=False)
+    assert address.dashboard_append("Brayden", ".", today, "morning", phrase="It is late, but I am happy you came", persona=True) is False
+    assert address.dashboard_append("Brayden", ".", today, "morning", phrase="Good morning", persona=True) is True
+    address._LAST.update(day=None, named=False)
+    assert address.dashboard_append("Brayden", ".", today, "morning", phrase="The day is all yours") is True
+
+
+@pytest.mark.parametrize("who", ["Helpful Assistants", "Pirate", "Dr Who", "My Team"])
+def test_the_own_name_line_reads_right_for_any_name(who):
+    from datetime import datetime
+
+    from tessellate.ai import greeting_compose as gc
+    from tessellate.ai import greeting_voice as gv
+
+    plain, _ctx = gv._pools(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(), datetime(2026, 12, 19, 9))
+    own = [p + m for p, m in plain if who in p]
+    assert own and all(not sentence_problems(line) and not re.search(rf"{who} (?:is|are) ", line) for line in own), own
+
+
+def test_the_small_talk_welcome_is_never_a_question_and_frames_read_right():
+    for name in pv.NAMES:
+        for hour, key in ((h, k) for h in (2, 7, 10, 13, 16, 19, 22) for k in ("a", "b", "c", "d", "e")):
+            head = persona_smalltalk.welcome((name,), hour, key)
+            assert head and head.endswith("."), (name, hour, head)
+            framed = " ".join((head, "You have 3 notes due.", "What shall we look up?"))
+            assert not re.search(r"[.?] [a-z]", framed) and ".." not in framed, framed
+
+
+def test_the_dead_slot_machinery_is_gone():
+    import inspect
+
+    assert "time" not in inspect.signature(pv.fill).parameters
+    assert "t" not in pv._SLOT.pattern and "T" not in pv._SLOT.pattern

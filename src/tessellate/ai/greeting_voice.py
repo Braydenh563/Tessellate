@@ -29,7 +29,7 @@ from tessellate.ai import persona_voices as pv
 from tessellate.ai import persona_words
 
 NAME_PLACEHOLDER = "{name}"
-#: A custom persona's own name stands in one sentence ("Pirate is here and ready to help"): plain words only.
+#: A custom persona's own name stands in one sentence ("This is Pirate, and you are welcome here"; any name, plural or not, reads right): plain words only.
 _OWN_NAME = re.compile(r"[A-Za-z][A-Za-z' -]{0,18}[A-Za-z]")
 _WORDS = re.compile(r"[a-z]{3,}")
 
@@ -149,7 +149,7 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
         else:
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
     if voice.who:
-        plain.append((f"{voice.who} is here and ready to help", "."))
+        plain.append((f"This is {voice.who}, and you are welcome here", "."))
     return list(dict.fromkeys(plain)), list(dict.fromkeys(context))
 
 
