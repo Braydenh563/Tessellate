@@ -350,8 +350,8 @@ _COURTESY_TAIL = re.compile(
 )
 #: Words a request cannot end on, so "thank you" after one of them is part of the sentence ("write a thank you").
 _OPEN_END = frozenset("a an the my your our their of for to say said send sent write wrote with and or about from by in on at is are was got get see saw".split())
-#: Closers that are also names or words ("who is Ty", "what is cheers"): dropped only after a comma or stop.
-_BARE_CLOSERS = frozenset(("ty", "ta", "cheers"))
+#: Closers that are also names or words (who is Ty, what is cheers): dropped only after a comma or stop.
+_BARE_CLOSERS = frozenset("ty ta cheers".split())  # one string: a quoted name reads as an icon name to scripts/subset_phosphor.py
 
 
 def drop_courtesy(text: str) -> str:
