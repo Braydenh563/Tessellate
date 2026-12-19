@@ -796,5 +796,5 @@
 
   //: Sweeps read the split view here (scratchpad/ui-sweeps/ide-split.js); the state itself stays in this closure.
   docIdeToggleSplit.sweep = { get split() { return docIde.split; } };
-  Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions, docIdeFoldAll, docIdeOpenKeys, docIdeProblemsInline, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
+  Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions: Object.assign(docIdeExtensions, { reconfigure: docIdeReconfigure }), docIdeFoldAll, docIdeOpenKeys, docIdeProblemsInline, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
 })();
