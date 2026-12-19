@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14669, test files 4294, tests 29920, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14678, test files 4295, tests 29931, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14669)
+## Backend modules (14678)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34818,20 +34818,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_detach_board_contents` | src/tessellate/entry/manager_purge.py:246 |
 | `_forget_board_thumbs` | src/tessellate/entry/manager_purge.py:140 |
 | `_hard_delete` | src/tessellate/entry/manager_purge.py:328 |
-| `_upload_path` | src/tessellate/entry/manager_purge.py:527 |
-| `add_attachment` | src/tessellate/entry/manager_purge.py:470 |
-| `attachments_for` | src/tessellate/entry/manager_purge.py:492 |
-| `attachments_for_entries_bulk` | src/tessellate/entry/manager_purge.py:502 |
+| `_upload_path` | src/tessellate/entry/manager_purge.py:528 |
+| `add_attachment` | src/tessellate/entry/manager_purge.py:471 |
+| `attachments_for` | src/tessellate/entry/manager_purge.py:493 |
+| `attachments_for_entries_bulk` | src/tessellate/entry/manager_purge.py:503 |
 | `board_type_of` | src/tessellate/entry/manager_purge.py:53 |
-| `clear_dangling_filing_similar` | src/tessellate/entry/manager_purge.py:370 |
-| `delete_attachment` | src/tessellate/entry/manager_purge.py:538 |
+| `clear_dangling_filing_similar` | src/tessellate/entry/manager_purge.py:371 |
+| `delete_attachment` | src/tessellate/entry/manager_purge.py:539 |
 | `empty_events` | src/tessellate/entry/manager_purge.py:114 |
-| `empty_recycle_bin` | src/tessellate/entry/manager_purge.py:421 |
-| `purge_entries` | src/tessellate/entry/manager_purge.py:387 |
-| `purge_expired_deleted` | src/tessellate/entry/manager_purge.py:439 |
-| `rename_attachment` | src/tessellate/entry/manager_purge.py:608 |
+| `empty_recycle_bin` | src/tessellate/entry/manager_purge.py:422 |
+| `purge_entries` | src/tessellate/entry/manager_purge.py:388 |
+| `purge_expired_deleted` | src/tessellate/entry/manager_purge.py:440 |
+| `rename_attachment` | src/tessellate/entry/manager_purge.py:609 |
 | `seal_private_events` | src/tessellate/entry/manager_purge.py:91 |
-| `validate_attachment_filename` | src/tessellate/entry/manager_purge.py:567 |
+| `validate_attachment_filename` | src/tessellate/entry/manager_purge.py:568 |
 
 ### src/tessellate/entry/manager_text.py (19)
 
@@ -34964,30 +34964,39 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `orphans` | src/tessellate/entry/paths.py:666 |
 | `pagerank` | src/tessellate/entry/paths.py:573 |
 
-### src/tessellate/entry/private_files.py (20)
+### src/tessellate/entry/private_files.py (29)
 
 | Name | File:line |
 |---|---|
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:213 |
-| `_path` | src/tessellate/entry/private_files.py:53 |
-| `_plain_media` | src/tessellate/entry/private_files.py:236 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:218 |
-| `_privately_embedded` | src/tessellate/entry/private_files.py:146 |
-| `_queue` | src/tessellate/entry/private_files.py:69 |
-| `_rows` | src/tessellate/entry/private_files.py:64 |
-| `_settle` | src/tessellate/entry/private_files.py:185 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:206 |
-| `_stale_sealed` | src/tessellate/entry/private_files.py:253 |
-| `_sweep` | src/tessellate/entry/private_files.py:311 |
-| `_uploads` | src/tessellate/entry/private_files.py:120 |
-| `after_grant` | src/tessellate/entry/private_files.py:323 |
-| `edited` | src/tessellate/entry/private_files.py:138 |
-| `embed_media` | src/tessellate/entry/private_files.py:125 |
-| `media_names` | src/tessellate/entry/private_files.py:115 |
-| `release_media` | src/tessellate/entry/private_files.py:165 |
-| `seal` | src/tessellate/entry/private_files.py:78 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:274 |
-| `unseal` | src/tessellate/entry/private_files.py:87 |
+| `_board_writes` | src/tessellate/entry/private_files.py:295 |
+| `_embed` | src/tessellate/entry/private_files.py:147 |
+| `_flag_board_media` | src/tessellate/entry/private_files.py:371 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:267 |
+| `_note_freed` | src/tessellate/entry/private_files.py:273 |
+| `_object_write` | src/tessellate/entry/private_files.py:278 |
+| `_path` | src/tessellate/entry/private_files.py:66 |
+| `_plain_media` | src/tessellate/entry/private_files.py:333 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:315 |
+| `_privately_embedded` | src/tessellate/entry/private_files.py:188 |
+| `_queue` | src/tessellate/entry/private_files.py:82 |
+| `_readable` | src/tessellate/entry/private_files.py:164 |
+| `_release_board_pictures` | src/tessellate/entry/private_files.py:307 |
+| `_rows` | src/tessellate/entry/private_files.py:77 |
+| `_settings_write` | src/tessellate/entry/private_files.py:286 |
+| `_settle` | src/tessellate/entry/private_files.py:239 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:260 |
+| `_stale_sealed` | src/tessellate/entry/private_files.py:350 |
+| `_sweep` | src/tessellate/entry/private_files.py:423 |
+| `_uploads` | src/tessellate/entry/private_files.py:135 |
+| `after_grant` | src/tessellate/entry/private_files.py:435 |
+| `board_media` | src/tessellate/entry/private_files.py:168 |
+| `edited` | src/tessellate/entry/private_files.py:156 |
+| `embed_media` | src/tessellate/entry/private_files.py:140 |
+| `media_names` | src/tessellate/entry/private_files.py:130 |
+| `release_media` | src/tessellate/entry/private_files.py:219 |
+| `seal` | src/tessellate/entry/private_files.py:91 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:385 |
+| `unseal` | src/tessellate/entry/private_files.py:102 |
 
 ### src/tessellate/entry/private_space.py (35)
 
@@ -36841,7 +36850,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29920)
+## Tests (29931)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39975,6 +39984,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_press_no_forced_layout_519.py | 1 |
 | tests/test_privacy_receipt.py | 20 |
 | tests/test_private_answer_scrub.py | 3 |
+| tests/test_private_board_media_789.py | 11 |
 | tests/test_private_by_default_1695.py | 5 |
 | tests/test_private_chat.py | 8 |
 | tests/test_private_chat_tools.py | 17 |
@@ -41784,22 +41794,22 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | chat | docs/roadmap/LEDGER.md:87 |
 | chat | docs/roadmap/LEDGER.md:906 |
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:990 |
-| documents | docs/roadmap/LEDGER.md:318 |
+| documents | docs/roadmap/LEDGER.md:319 |
 | documents | docs/roadmap/LEDGER.md:930 |
-| general | docs/roadmap/LEDGER.md:458 |
+| general | docs/roadmap/LEDGER.md:459 |
 | graph | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:894 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1002 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:386 |
+| mindmap | docs/roadmap/LEDGER.md:387 |
 | mindmap | docs/roadmap/LEDGER.md:942 |
-| timeline | docs/roadmap/LEDGER.md:441 |
+| timeline | docs/roadmap/LEDGER.md:442 |
 | timeline | docs/roadmap/LEDGER.md:966 |
-| ui-modernisation | docs/roadmap/LEDGER.md:391 |
+| ui-modernisation | docs/roadmap/LEDGER.md:392 |
 | ui-modernisation | docs/roadmap/LEDGER.md:954 |
 | whiteboard | docs/roadmap/LEDGER.md:281 |
 | whiteboard | docs/roadmap/LEDGER.md:918 |
-| world-class | docs/roadmap/LEDGER.md:445 |
+| world-class | docs/roadmap/LEDGER.md:446 |
 | world-class | docs/roadmap/LEDGER.md:978 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
