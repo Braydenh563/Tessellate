@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 552 | 0 | 24 | 231 | 552 |
+| general | 0 | 169 | 0 | 12 | 50 | 169 |
+| all | 0 | 553 | 0 | 24 | 231 | 553 |
 
 ## Dispatch
 
@@ -624,6 +624,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-784** `general` open, M: [high] A picture pasted into a private note (a /media upload embedded in its text) keeps its bytes in media/ and its ocr_text, caption and vision reading in clear: L-general-643 sealed attachments by the note's privacy, not MediaUpload rows, which are shared by filename between notes (media_gc.sealed_only, MediaUpload.in_private_note). Fix: seal a MediaUpload while any private note embeds it (flag_private_media already marks them), unseal when none does, with the same canary test. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/api/routes_files.py:1256 seals a /media upload by space only (read, not run)
 - [ ] **L-general-785** `general` open, S: [medium] Deleting a private note's file stashes its row in undo-bin/<token>/ as JSON with ocr_text, caption and vision_ocr_text decrypted, kept 14 days in clear (not in backups). Same for a private space's file. Fix: stash the raw column values (ciphertext) or drop the readings for a sealed row. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/api/routes_files.py:1066 undo_bin.row_dict reads the decrypted columns (read, not run)
 - [ ] **L-general-787** `general` open, S: filing_evidence.evidence recomputes each word's total over every category for every candidate (categories squared times words): compute the totals once per note in the caller; time it at 300 categories. From review of L-general-596, 2026-12-19. Evidence: src/tessellate/ai/filing_evidence.py:30 sums every category bag per shared word per candidate
+- [ ] **L-general-788** `general` open, S: deepflows settings flow put-back click is intercepted by #settings-modal at 1440 dark in CI only: find what the click targets outside the modal (scratchpad/ui-sweeps/deepflows-flows.js:758 putBack, clickSwitch) and wait on it, not on a timeout. From CI 984cf923, UI sweeps 3 of 4, 2026-12-19. Evidence: CI job 155861279847: FAIL settings @1440 dark [put them back] page.click: Timeout 8000ms, #settings-modal intercepts pointer events; passes locally on 984cf923 (69 s); main's sweep shard 4 also red on ad22df77
 
 ## Owner calls
 
