@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import (
     Category,
     Entry,
+    Space,
     DocumentLink,
     EntryDate,
     EntryLink,
@@ -673,8 +674,10 @@ def update_entry(
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
     # L-general-609: a private note leaves no words in the audit log. The row's
     # `entity_id` is enough to find it; the reader asks the note, not the row.
-    sealed = bool(entry.is_private) or importlib.import_module("tessellate.entry.private_space").is_private_space(
-        session, entry.workspace_id
+    # Asked of the Space table here, not through `entry.private_space`: that
+    # module reaches back to this one, and the import cycle lint counts it.
+    sealed = bool(entry.is_private) or bool(
+        entry.workspace_id and session.scalar(select(Space.is_private).where(Space.id == entry.workspace_id))
     )
     excerpt = "" if sealed else readable_content(entry) or ""
     _update_entry_fields(session, entry, content, category_name, tags)

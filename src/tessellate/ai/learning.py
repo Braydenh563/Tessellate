@@ -181,13 +181,12 @@ def sealed_entry_ids(session: Session, ids: Iterable[int | None]) -> set[int]:
     words, so it is quoted only while the note is public. Asked of the note,
     not of the row, so a row written before the note turned private is safe too.
     """
-    from tessellate.core.database import Entry
-    from tessellate.entry import private_space
+    from tessellate.core.database import Entry, Space
 
     wanted = {int(i) for i in ids if i}
     if not wanted:
         return set()
-    spaces = private_space.private_space_ids(session)
+    spaces = set(session.scalars(select(Space.id).where(Space.is_private.is_(True))))
     rows = session.execute(select(Entry.id, Entry.is_private, Entry.workspace_id).where(Entry.id.in_(wanted))).all()
     return {i for i, private, space in rows if private or (space and space in spaces)}
 
