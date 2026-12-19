@@ -17850,20 +17850,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_copy_board` | src/tessellate/ai/app_acts.py:365 |
-| `_decks` | src/tessellate/ai/app_acts.py:304 |
-| `_export_note` | src/tessellate/ai/app_acts.py:378 |
+| `_copy_board` | src/tessellate/ai/app_acts.py:368 |
+| `_decks` | src/tessellate/ai/app_acts.py:307 |
+| `_export_note` | src/tessellate/ai/app_acts.py:381 |
 | `_form` | src/tessellate/ai/app_acts.py:162 |
-| `_make_persona` | src/tessellate/ai/app_acts.py:400 |
+| `_make_persona` | src/tessellate/ai/app_acts.py:403 |
 | `_named` | src/tessellate/ai/app_acts.py:92 |
 | `_one` | src/tessellate/ai/app_acts.py:210 |
-| `_open_study` | src/tessellate/ai/app_acts.py:426 |
-| `_persona` | src/tessellate/ai/app_acts.py:269 |
+| `_open_study` | src/tessellate/ai/app_acts.py:429 |
+| `_persona` | src/tessellate/ai/app_acts.py:272 |
 | `_persona_names` | src/tessellate/ai/app_acts.py:251 |
 | `_plan_board` | src/tessellate/ai/app_acts.py:223 |
 | `_plan_export` | src/tessellate/ai/app_acts.py:235 |
-| `_plan_setting` | src/tessellate/ai/app_acts.py:287 |
-| `_plan_study` | src/tessellate/ai/app_acts.py:324 |
+| `_plan_setting` | src/tessellate/ai/app_acts.py:290 |
+| `_plan_study` | src/tessellate/ai/app_acts.py:327 |
 | `_read_board` | src/tessellate/ai/app_acts.py:167 |
 | `_read_export` | src/tessellate/ai/app_acts.py:177 |
 | `_read_persona` | src/tessellate/ai/app_acts.py:119 |
@@ -17871,18 +17871,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_session` | src/tessellate/ai/app_acts.py:190 |
 | `_read_study` | src/tessellate/ai/app_acts.py:183 |
 | `_read_text_size` | src/tessellate/ai/app_acts.py:111 |
-| `_rename_board` | src/tessellate/ai/app_acts.py:352 |
-| `_role_persona` | src/tessellate/ai/app_acts.py:259 |
+| `_rename_board` | src/tessellate/ai/app_acts.py:355 |
+| `_role_persona` | src/tessellate/ai/app_acts.py:262 |
 | `_say` | src/tessellate/ai/app_acts.py:219 |
-| `_set_server` | src/tessellate/ai/app_acts.py:389 |
-| `_set_setting` | src/tessellate/ai/app_acts.py:413 |
+| `_set_server` | src/tessellate/ai/app_acts.py:392 |
+| `_set_setting` | src/tessellate/ai/app_acts.py:416 |
 | `_setting_named` | src/tessellate/ai/app_acts.py:97 |
 | `_text` | src/tessellate/ai/app_acts.py:88 |
 | `_toggle` | src/tessellate/ai/app_acts.py:102 |
-| `plan` | src/tessellate/ai/app_acts.py:337 |
+| `plan` | src/tessellate/ai/app_acts.py:340 |
 | `read` | src/tessellate/ai/app_acts.py:199 |
-| `run_step` | src/tessellate/ai/app_acts.py:435 |
-| `saved_decks` | src/tessellate/ai/app_acts.py:312 |
+| `run_step` | src/tessellate/ai/app_acts.py:438 |
+| `saved_decks` | src/tessellate/ai/app_acts.py:315 |
 
 ### src/tessellate/ai/app_howto.py (12)
 
