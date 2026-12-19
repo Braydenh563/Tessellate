@@ -982,13 +982,15 @@ _LIST_LINE = lazy_compile(r"^\s*(?:[-*]|\d+[.)])\s+(?P<line>\S.*)$", re.M)
 _MARKS = lazy_compile(r"\[([^\]]*)\]\([^)]*\)|[*_`]|\[\s*[xX ]?\s*\]")
 
 
+def _frame_refs(result: dict) -> list[dict]:
+    """The reminders, goals and documents an answer used, as (kind, id): never `note_ids` (L-chat-734)."""
+    rows = dict.fromkeys((r["kind"], r.get("note_id")) for r in result.get("grounding") or [] if r.get("kind") not in (None, "note"))
+    return [{"kind": k, "id": i} for k, i in rows if isinstance(i, int)][:FRAME_NOTES]
+
+
 def _frame_ids(result: dict) -> list[int]:
-    ids: list[int] = []
-    for row in result.get("grounding") or []:
-        if isinstance(row.get("note_id"), int) and row["note_id"] not in ids:
-            ids.append(row["note_id"])
-    ids += [int(i) for i in _LINKED.findall(str(result.get("text") or "")) if int(i) not in ids]
-    return list(dict.fromkeys(ids))[:FRAME_NOTES]
+    ids = [r["note_id"] for r in result.get("grounding") or [] if isinstance(r.get("note_id"), int) and r.get("kind") in (None, "note")]
+    return list(dict.fromkeys(ids + [int(i) for i in _LINKED.findall(str(result.get("text") or ""))]))[:FRAME_NOTES]
 
 
 def _plain(text: str) -> str:
@@ -1048,18 +1050,18 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
     question it answered, the days its lead named and its list lines. Small, and nothing a
     later turn could not already read: ids, names and the answer's own words, never a note's
     body. Empty when the answer used no note."""
-    ids = _frame_ids(result)
-    if not ids:
+    ids, refs = _frame_ids(result), _frame_refs(result)
+    if not ids and not refs:
         return {}
-    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0]) or {}
+    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0] if ids else None) or {}
     span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'")) if asked else ""
     text = str(result.get("text") or "")
-    place = _place(text, today)
     return {
         "note_ids": ids,
+        **({"refs": refs} if refs else {}),
         "subject": _plain(span or composer_frame.note_title(lead)),
         "person": _person(asked, lead) if lead else "",
-        **({"place": place} if place else {}),
+        **({"place": place} if (place := _place(text, today)) else {}),
         "ask": " ".join(asked.split())[:200],
         "dates": _frame_days(text, today),
         "window": composer_shift.frame_window(asked, today),

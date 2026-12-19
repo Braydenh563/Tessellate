@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: an answer built from a reminder, goal or document no longer sends that item's id as a note id to the next turn, the chips and the Also panel; the frame carries it as a typed reference instead (L-chat-734).
 - Chat: "delete it", "pin it" or "open it" right after a confirmed act means the note that act made or renamed, not the note the answer before cited; after an act that made no note it asks which (L-chat-731).
 - Chat: "add milk to the groceries list" adds to the list (or goal) of that name, never to a note that only mentions the word; a note answers to a list's name by its title, not by a word in its body (L-chat-730).
 - Chat: renaming a note that starts with a sentence rather than a heading puts the new title above it instead of replacing the sentence with the title (L-chat-729).
