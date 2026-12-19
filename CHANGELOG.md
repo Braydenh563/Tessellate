@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Privacy: a file attached to a private note is sealed like the note: its bytes in `uploads/` and its extracted text, caption and reading are stored encrypted, so neither a backup nor the bundle carries them in clear; making a note private seals its files and making it ordinary opens them, a locked vault refuses to attach to or serve them, and the first unlock seals files an older version left plain (L-general-643)
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
 - Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)
 - Privacy: an AI tool call that touches a private note, or one in a private space, logs the tool's name only (`edit_note (private note)`) instead of its arguments, making a note private scrubs the rows made before, and a migration scrubs the rows already stored; the audit log no longer keeps note text in the clear (L-general-646)

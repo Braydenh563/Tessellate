@@ -740,8 +740,8 @@ def _write_attachments(session, entry, note, uploads_dir: Path) -> None:  # noqa
         if data is None:
             continue
         stored = f"{uuid.uuid4().hex}{posixpath.splitext(record['file'])[1][:12].lower()}"
-        #: A private space's file is sealed as it lands (L-world-class-670); locked, this raises.
-        sealed_files.append(uploads_dir / stored, data, sealed=sealed_files.wanted(session, entry.workspace_id))
+        #: A private space's or private note's file is sealed as it lands (L-world-class-670, L-general-643); locked, this raises.
+        sealed_files.append(uploads_dir / stored, data, sealed=sealed_files.wanted_for_note(session, entry))
         attachment = Attachment(entry_id=entry.id, filename=record.get("filename") or record["file"], stored_name=stored, size=len(data))
         _restore(attachment, record, _ROW_LEFT_OUT | {"entry_id", "stored_name", "size", "file", "sha1", "sha256"})
         session.add(attachment)

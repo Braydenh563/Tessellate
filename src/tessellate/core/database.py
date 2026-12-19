@@ -60,6 +60,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     WorkspaceMixin,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
+    note_private,
     plain_reason,
     stamp,
     utcnow,
@@ -326,7 +327,9 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str
     if isinstance(obj, tuple(_SPACE_SEALED)):
         # Before `_set_workspace` has stamped a new row: the request's space.
         space = obj.workspace_id or session.info.get("workspace_id") or "default"
-        return space in (_private_space_ids(session) if private_spaces is None else private_spaces)
+        # L-general-643: a private note's file too, wherever the note lives.
+        private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
+        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
     if isinstance(obj, Document):
         return bool(obj.is_private)
     if isinstance(obj, (DocumentRevision, DocumentAiEdit)):

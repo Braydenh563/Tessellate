@@ -245,3 +245,20 @@ class PackedText(TypeDecorator):
         if isinstance(value, (bytes, bytearray, memoryview)) and bytes(value[:4]) == self._MAGIC:
             return zlib.decompress(bytes(value[4:])).decode("utf-8")
         return value
+
+
+def note_private(session, entry_id: int | None) -> bool:  # noqa: ANN001
+    """Whether note `entry_id` is private (L-general-643: its files are sealed
+    with it): this flush's own copy, else the table, which no space or bin
+    filter hides. `Entry` is read at call time: it is defined in `database`."""
+    import importlib
+
+    from sqlalchemy import inspect, select
+
+    Entry = importlib.import_module("tessellate.core.database").Entry  # noqa: N806
+
+    loaded = session.identity_map.get(inspect(Entry).identity_key_from_primary_key((entry_id,)))
+    if loaded is not None or entry_id is None:
+        return bool(loaded is not None and loaded.is_private)
+    table = Entry.__table__.c
+    return bool(session.connection().execute(select(table.is_private).where(table.id == entry_id)).scalar())
