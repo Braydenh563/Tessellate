@@ -334,6 +334,7 @@ def _hard_delete(session: Session, entries: list[Entry], uploads_dir: Path | Non
     # L-general-784: the pictures a purged private note embedded, which may now be plain.
     private_files = importlib.import_module("tessellate.entry.private_files")
     pictures = set().union(*(private_files.media_names(readable_content(e)) for e in entries if e.is_private))
+    pictures |= private_files.board_media(session, [e.id for e in entries if e.is_private and e.is_board])  # L-general-789
     seal_private_events(session, [e.id for e in entries if e.is_private])
     empty_events(session, ("entry", "note", "entries", "board"), ids)
     _delete_attachments_and_vectors(session, ids, uploads_dir)

@@ -24,6 +24,19 @@ filename between notes, so it is sealed while any private note embeds it
 plain by `release_media` once none does, read from every private note's text.
 A release that cannot read them (the vault locked) leaves it sealed: a stale
 flag costs a picture staying sealed, never a leak.
+
+**Pictures on a board or map** (L-general-789): a private board's pictures are
+not in its text. A whiteboard object's `data` names the upload, and the board's
+background does in `entries.board_settings`; both count as an embedding, read by
+`board_media` and `_privately_embedded`. `seal`/`unseal` cover a board made
+private or ordinary, and `_board_writes` (before flush, before commit) a picture
+added to, edited on or taken off a board that is private. The board library is
+notebook-wide and has no privacy, so it never seals anything.
+
+**One writer at a time** (L-general-792): `_settle` reads a row's privacy and
+then writes its file, and the unlock sweep and a request both call it; they
+share `_settling`, so a seal that lands after the sweep's read is applied after
+its write, never undone by it.
 """
 
 from __future__ import annotations
@@ -33,12 +46,12 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from sqlalchemy import event, select, text
+from sqlalchemy import event, inspect as sa_inspect, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, sealed_files, vault
 from tessellate.core.database import (
-    Attachment, Entry, MediaUpload, impersonate_workspace, seal_row, unseal_row,
+    Attachment, Entry, MediaUpload, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
 from tessellate.core.database_base import note_private
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
@@ -47,7 +60,12 @@ logger = logging.getLogger(__name__)
 
 #: `session.info` key: (kind, id) of the rows whose files follow the commit.
 _PENDING = "private_files_pending"
+#: `session.info` key: pictures a board write may have freed, released before the commit.
+_RELEASE = "private_files_release"
 _running = threading.Lock()
+#: Held by every writer of a file's seal (the request path's `_settle` and the sweep's):
+#: a file is read against its row and written back as one step (L-general-792).
+_settling = threading.RLock()
 
 
 def _path(stored_name: str | None, kind: str = "attachment") -> Path | None:
@@ -77,6 +95,8 @@ def _queue(session: Session, row: Attachment | MediaUpload) -> None:
 
 def seal(session: Session, entry: Entry) -> int:
     """The note was made private: its files' text sealed now, their bytes after the commit. How many files."""
+    if entry.is_board:
+        _embed(session, board_media(session, [entry.id]))
     rows = _rows(session, entry)
     for row in rows:
         seal_row(row, every_column=True)
@@ -88,7 +108,7 @@ def unseal(session: Session, entry: Entry) -> int:
     """The note was made ordinary: its files written back plain, unless its
     space is private, which keeps them sealed (`sealed_files.wanted`); its
     pictures too, unless another private note embeds them."""
-    release_media(session, media_names(entry.content))
+    release_media(session, media_names(entry.content) | (board_media(session, [entry.id]) if entry.is_board else set()))
     if sealed_files.wanted(session, entry.workspace_id):
         return 0
     rows = _rows(session, entry)
@@ -126,7 +146,10 @@ def embed_media(session: Session, content: str | None) -> None:
     """A private note's readable text embeds these pictures: flagged (SEC-A2:
     a locked session tells them from orphans by it) and sealed with the note.
     The caller holds the key: it has just read or written the note's text."""
-    names = media_names(content)
+    _embed(session, media_names(content))
+
+
+def _embed(session: Session, names: set[str]) -> None:
     if not names:
         return
     for row in _uploads(session, names):
@@ -141,6 +164,30 @@ def edited(session: Session, entry: Entry, content: str) -> None:
     plain = readable_content(SimpleNamespace(content=content))
     embed_media(session, plain)
     release_media(session, media_names(readable_content(entry)) - media_names(plain), skip=entry.id)
+
+
+def _readable(key: bytes, value: str | None) -> str:
+    return crypto.decrypt(key, value) if isinstance(value, str) and crypto.is_encrypted(value) else (value or "")
+
+
+def board_media(session: Session, board_ids: list[int]) -> set[str]:
+    """The `/media` uploads these boards show: their objects' pictures and their
+    background, read from the stored rows as this transaction left them."""
+    names: set[str] = set()
+    if not board_ids:
+        return names
+    session.flush()
+    key = vault.key()
+    conn = session.connection()
+    marks = ", ".join(f":b{i}" for i in range(len(board_ids)))
+    args = {f"b{i}": board_id for i, board_id in enumerate(board_ids)}
+    for (settings,) in conn.execute(text(f"SELECT board_settings FROM entries WHERE id IN ({marks})"), args):
+        names |= media_names(settings)
+    for (data,) in conn.execute(text(f"SELECT data FROM whiteboard_objects WHERE board_id IN ({marks})"), args):
+        if crypto.is_encrypted(data) and key is None:
+            continue
+        names |= media_names(_readable(key, data))  # type: ignore[arg-type]
+    return names
 
 
 def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
@@ -159,6 +206,18 @@ def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
         except Exception:  # noqa: BLE001  # one that does not open with this key: unknown, so nothing is released
             return None
         names |= media_names(readable)
+    # L-general-789: a private board's pictures and background.
+    try:
+        for (data,) in session.connection().execute(
+            text("SELECT o.data FROM whiteboard_objects o JOIN entries e ON e.id = o.board_id WHERE e.is_private = 1")
+        ):
+            names |= media_names(_readable(key, data))
+    except Exception:  # noqa: BLE001  # as above: unknown, so nothing is released
+        return None
+    for (settings,) in session.connection().execute(
+        text("SELECT board_settings FROM entries WHERE is_private = 1 AND is_board = 1")
+    ):
+        names |= media_names(settings)
     return names
 
 
@@ -186,7 +245,7 @@ def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
     """Bring each file into line with the committed rows. A file the key
     cannot reach now (the vault locked) is left; the next grant's sweep seals
     what is still plain."""
-    with bind.connect() as conn:
+    with _settling, bind.connect() as conn:
         for kind, row_id in sorted(ids):
             found = conn.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
             path = _path(found[0], kind) if found is not None else None
@@ -213,6 +272,49 @@ def _settle_after_commit(session: Session) -> None:
 def _forget_after_rollback(session: Session, previous_transaction) -> None:  # noqa: ANN001
     if not previous_transaction.nested:
         session.info.pop(_PENDING, None)
+        session.info.pop(_RELEASE, None)
+
+
+def _note_freed(session: Session, names: set[str]) -> None:
+    if names:
+        session.info.setdefault(_RELEASE, set()).update(names)
+
+
+def _object_write(session: Session, obj: WhiteboardObject) -> None:
+    gone = obj in session.deleted
+    old = (obj.data,) if gone else (sa_inspect(obj).attrs.data.history.deleted if obj in session.dirty else ())
+    _note_freed(session, set().union(*(media_names(str(v)) for v in old)))
+    if not gone and obj.board_id is not None and note_private(session, obj.board_id):
+        _embed(session, media_names(str(obj.data)))
+
+
+def _settings_write(session: Session, board: Entry) -> None:
+    history = sa_inspect(board).attrs.board_settings.history
+    if history.has_changes():
+        _note_freed(session, set().union(*(media_names(v) for v in history.deleted if isinstance(v, str))))
+        if board.is_private:
+            _embed(session, media_names(board.board_settings))
+
+
+@event.listens_for(Session, "before_flush")
+def _board_writes(session: Session, flush_context, instances) -> None:  # noqa: ANN001
+    """A picture put on, changed on or taken off a board (L-general-789): on a
+    private board it is sealed as it lands; the one it no longer shows may be
+    plain, which `_release_board_pictures` decides before the commit."""
+    for obj in (*session.new, *session.dirty, *session.deleted):
+        if isinstance(obj, WhiteboardObject):
+            _object_write(session, obj)
+        elif isinstance(obj, Entry) and obj.is_board and obj in session.dirty:
+            _settings_write(session, obj)
+
+
+@event.listens_for(Session, "before_commit")
+def _release_board_pictures(session: Session) -> None:
+    if session.new or session.dirty or session.deleted:
+        session.flush()  # the commit's own flush comes after this event: `_board_writes` runs in it
+    names = session.info.pop(_RELEASE, None)
+    if names:
+        release_media(session, names)
 
 
 def _plain_rows(session: Session) -> list[int]:
@@ -271,6 +373,20 @@ def _stale_sealed(session: Session) -> set[tuple[str, int]]:
     return stale
 
 
+def _flag_board_media(session: Session) -> int:
+    """A private board's picture an older version left unflagged: flagged and
+    sealed, as a private note's is (L-general-789). How many."""
+    boards = list(session.connection().execute(text("SELECT id FROM entries WHERE is_private = 1 AND is_board = 1")).scalars())
+    flagged = 0
+    for row in _uploads(session, board_media(session, boards)):
+        if not row.in_private_note:
+            row.in_private_note = True
+            seal_row(row, every_column=True)
+            _queue(session, row)
+            flagged += 1
+    return flagged
+
+
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
     key (`vault.key()`); returns how many files it changed. Each note's
@@ -287,6 +403,7 @@ def seal_legacy() -> int:
         session.rollback()  # end the read, so the checks below see later commits
         sealed = 0
         with impersonate_workspace(session, ""):
+            sealed += _flag_board_media(session)
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
                 if row is None or not note_private(session, row.entry_id):
