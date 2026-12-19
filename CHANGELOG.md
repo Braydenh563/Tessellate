@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Privacy: the unlock sweep that settles private pictures and a request making one private now take one lock, so a picture made private while the sweep runs is no longer written back plain (L-general-792)
 - Privacy: a picture on a private board or map (a board object or the board background naming a /media upload) is sealed like one in a private note, its bytes and its caption; it is sealed when the board is made private or the picture is added, and written back plain when no private board or note shows it any more (L-general-789)
 - Privacy: every correction writer (marked wrong, pinned, confirmed insight) now drops a private note's words in `learning.record`, the inbox dismissed list no longer quotes a private note, and the scrub migration is tested on its edge cases (L-general-665, 666, 667).
 - Chat: renaming a note whose plain first line is a long title (up to 12 words, no sentence punctuation, alone above a blank line) replaces it instead of keeping it under the new one; the turn frame the page echoes now carries `refs` (reminder, goal, document ids, at most five, kinds checked), and a saved chat keeps them (L-chat-820, L-chat-821).

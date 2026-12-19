@@ -32,6 +32,11 @@ background does in `entries.board_settings`; both count as an embedding, read by
 private or ordinary, and `_board_writes` (before flush, before commit) a picture
 added to, edited on or taken off a board that is private. The board library is
 notebook-wide and has no privacy, so it never seals anything.
+
+**One writer at a time** (L-general-792): `_settle` reads a row's privacy and
+then writes its file, and the unlock sweep and a request both call it; they
+share `_settling`, so a seal that lands after the sweep's read is applied after
+its write, never undone by it.
 """
 
 from __future__ import annotations
