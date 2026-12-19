@@ -87,7 +87,7 @@ from datetime import date, datetime
 from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
+from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
 from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, select
 from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
@@ -772,7 +772,7 @@ def _compose(
     #: be in no note found (engine probe P7).
     #: Unless retrieval read it as a recency ask outright ("What have I saved
     #: recently?": "saved" is a verb there, not a subject; owner, 2026-10-17).
-    recent = recent and _still_recent(question)
+    notes, recent = ([] if recent and not _newest_answers(question) else notes), recent and _still_recent(question)  # L-chat-740
     early = _early_answer(question, notes, said=said, recent=recent, today=today, embed=embed, voice=voice, salt=salt, turn=turn, now=now)
     early = early or (None if said else cannot_answer(question, notes))
     early = early or (None if said else _unfinished_act(question, now or datetime.combine(today, datetime.min.time()), notes))

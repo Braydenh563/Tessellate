@@ -57,3 +57,22 @@ def test_a_capability_ask_is_about_the_assistant_not_the_note_before(go, questio
 def test_a_real_back_reference_still_binds(go):
     after, _ = go("when is it due?", _after("tell me about Car", "Car"))
     assert "Car" in after or "18 December" in after
+
+
+# --- L-chat-740: no subject word is not a request for the newest notes --------------------------
+
+@pytest.mark.parametrize("question", ["harder", "again", "10 more", "only golf"])
+def test_a_subject_less_ask_never_lists_the_newest_notes(go, question):
+    said, _ = go(question)
+    assert "newest notes" not in said
+
+
+def test_what_it_cannot_do_is_the_tour_not_the_newest_notes(go):
+    said, _ = go("what can't you do?")
+    assert "newest notes" not in said
+    assert "Atlas" in said
+
+
+def test_a_time_with_no_subject_still_lists_the_newest(go):
+    said, _ = go("what did I write recently?")
+    assert "newest" in said.lower() or "Weekly review" in said
