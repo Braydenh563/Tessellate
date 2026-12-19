@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 192 | 0 | 5 | 55 | 192 |
+| chat | 0 | 191 | 0 | 5 | 55 | 191 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 170 | 0 | 13 | 50 | 170 |
-| all | 0 | 556 | 0 | 25 | 231 | 556 |
+| general | 0 | 169 | 0 | 13 | 50 | 169 |
+| all | 0 | 554 | 0 | 25 | 231 | 554 |
 
 ## Dispatch
 
@@ -225,8 +225,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-817** `chat` open, M: [low] `POST /models/bench` has no `this_computer_only` guard, while `/models/pull` does. From deep audit harness 2026-12-19, H-11, low security. Evidence: routes_bench.py:214 vs routes_models.py:1464 Verified: Model-heavy routes are local-only, the same way. Fix (the class): Add the same dependency to the bench start and stop
 - [ ] **L-chat-818** `chat` open, M: [low] A write card says "Because you asked: 'what are my plain notes about'" for a write the person did not ask for. From deep audit harness 2026-12-19, H-12, low copy. Evidence: card.js: the question was a read, the fake proposed archive_note, and the card quoted the question as the reason Verified: "Atlas suggests this; you did not ask for it" when the request has no write verb. Fix (the class): Only quote the request when it matched the write intent
 - [ ] **L-chat-819** `chat` open, M: [low] "Sources: 12 notes" shows on a stopped answer that has no text. From deep audit harness 2026-12-19, H-13, low ux. Evidence: chathang.js: Stop during prefill showed "Stopped." plus a sources line with nothing it cites Verified: No sources line when no answer text came. Fix (the class): Render sources only when the answer is non-empty
-- [ ] **L-chat-820** `chat` open, S: [low] Renaming a note whose plain title is long keeps the old title under the new one. From reviewer on the audit highs batch 1, 2026-12-19. Evidence: ai/act_steps.py:94 _is_title_line reads a plain first line over 5 words or with punctuation as body, so a long plain title is kept and the new title goes above it (the 1029 C41 behaviour changed for that case).
-- [ ] **L-chat-821** `chat` open, S: [low] Typed refs (reminder, goal, document) are dropped when the page echoes the turn frame. From reviewer on the audit highs batch 1, 2026-12-19. Evidence: api/schemas.py:466 TurnFrame has no refs field, so the page's echo drops refs, and nothing in src reads refs. A follow-on about a reminder, goal or document cannot resolve it on turn 2. Fix: a bounded refs field and a reader.
 - [ ] **L-chat-822** `chat` open, L: Blind A and B model comparison with votes, reveal, per-column settings and grouped sample prompts. From BACKLOG audit 2026-12-19, BL-5-5, area chat-ai, impact 2. Evidence: Bench exists (ai/bench.py, frontend/js/model-bench.js:140) but no side by side vote UI (grep Vote A in frontend/js empty)
 - [ ] **L-chat-824** `chat` open, M: Re-rank the fused top 20 with a utility-model scoring call behind a Settings switch. From BACKLOG audit 2026-12-19, BL-11-21, area search, impact 2. Evidence: Only re-rank comments in search/engine.py:1556; no re-ranker found
 - [ ] **L-chat-825** `chat` open, M: Do not re-send retrieved notes and whole prior answers on follow-up turns that need no new retrieval. From BACKLOG audit 2026-12-19, BL-11-25, area chat-ai, impact 2. Evidence: No evidence of follow-up skipping in ai/librarian.py or ai/agent_turn.py
@@ -278,6 +276,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-929** `chat` open, S: Atlas greeting pool is still short phrases: rewrite greeting_compose.PHRASES as whole sentences and add Atlas to the sentence lint. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_compose.py:31 PHRASES, :49 WEEKDAY_PHRASES (Atlas pool: 'Still up', 'Early start', 'Burning the midnight oil' are phrases, not sentences; tests/test_greeting_sentences_l765.py lints persona voices only)
 - [ ] **L-chat-930** `chat` open, S: Role voices (45, e.g. detective, chef) have only 2 hand lines and 6 address templates per slot: add hour-specific hand sentences per role. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_hand.py ROLE_HELLO (2 lines per role), SLOT_TEMPLATES (6 per slot, address only): 45 role voices are generic by hour
 - [ ] **L-chat-931** `chat` open, S: Greeting addresses: gender-neutral pass over persona 'a' parts, and name-gating for a {name} prompt (names_you is not gated by address.reads_with_name). From L-chat-765 review, greet2. Evidence: src/tessellate/ai/persona_roles*.py record 'a' parts: dude, brah, bro, sister, brother, my liege are gendered guesses said to one person
+- [ ] **L-chat-932** `chat` open, M: A follow-on about a reminder, goal or document should resolve it on turn 2 from frame refs. From L-chat-821. Evidence: ai/composer_dialogue.py:708 _frame_thing reads note_ids only; frame refs are now echoed but nothing reads them
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
@@ -589,7 +588,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-713** `general` open, S: Type a note straight into the Library create picker. From BACKLOG audit 2026-12-19, BL-105-3, area notes, impact 2. Evidence: no text field in the picker
 - [ ] **L-general-716** `general` open, M: Copy attachments on Notion, Evernote and Obsidian import. From BACKLOG audit 2026-12-19, BL-109-1, area import-export-backup, impact 2. Evidence: app_import.py:534 preview built; :320 en-media becomes [attachment]
 - [ ] **L-general-717** `general` open, M: Window the notes list for 5000 or more notes. From BACKLOG audit 2026-12-19, BL-111-1, area performance, impact 3. Evidence: notes-list.js:1937 paginate; renderIncrementally chunks only
-- [ ] **L-general-721** `general` open, S: Verify six BACKLOG entries judged built without evidence, and open a row for each that is not. From BACKLOG audit 2026-12-19, chunk 2 judge. Evidence: The judge marked these built on the entry's own claim, with no grep hit: BL-27-4 (onboarding graph slide), BL-29e-3 (whiteboard card markdown), BL-95-3 (chat context meter tooltip), BL-95-10 (undoSkillRun), BL-107-3 (bookmark form), BL-108-2 (help toggles). Table: scratchpad/backlog-audit/judged.md
 - [ ] **L-general-722** `general` open, M: Move the 13 remaining thread modules onto core/jobs.py; add schema-version refusal and workspace scoping. From BACKLOG audit 2026-12-19, BL-116-4, area performance, impact 3. Evidence: B1 B3 B8 built (core/events.py, core/backup_bundle.py); B2 B6 B7 not found built
 - [ ] **L-general-724** `general` open, M: Usability and IA gap list, lightweight pass and architecture review. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-3, area docs-process, impact 2. Evidence: naming .tar.gz .msi built (WORLD_CLASS_PLAN.md:1579, installer.wxs); these three asks not found
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
