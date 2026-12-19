@@ -344,12 +344,14 @@ def drop_filler(text: str) -> str:
 #: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a
 #: fixed order, anchored at the end, so it stays linear (CodeQL).
 _COURTESY_TAIL = re.compile(
-    r"[\s,;:.!-]+(?:(?:and|ok|okay|cheers)\s+)?(?:thanks|thank you|thx|ty|cheers|ta|much appreciated)"
+    r"[\s,;:.!-]+(?:(?:and|ok|okay|cheers)\s+)?(?P<closer>thanks|thank you|thx|ty|cheers|ta|much appreciated)"
     r"(?:\s+(?:a lot|so much|very much|heaps|again|mate|in advance|kindly))?[\s.!]*$",
     re.I,
 )
 #: Words a request cannot end on, so "thank you" after one of them is part of the sentence ("write a thank you").
-_OPEN_END = frozenset("a an the my your our their of for to say said send sent write wrote with and or about from by in on at".split())
+_OPEN_END = frozenset("a an the my your our their of for to say said send sent write wrote with and or about from by in on at is are was got get see saw".split())
+#: Closers that are also names or words ("who is Ty", "what is cheers"): dropped only after a comma or stop.
+_BARE_CLOSERS = frozenset(("ty", "ta", "cheers"))
 
 
 def drop_courtesy(text: str) -> str:
@@ -359,6 +361,8 @@ def drop_courtesy(text: str) -> str:
     after a question mark is already read as the question's."""
     found = _COURTESY_TAIL.search(text or "")
     if not found:
+        return text
+    if found.group("closer").lower() in _BARE_CLOSERS and not re.match(r"\s*[,;:.!-]", found.group(0)):
         return text
     rest = text[: found.start()].rstrip(" ,;:.!-")
     last = rest.split()[-1].lower() if rest.split() else ""

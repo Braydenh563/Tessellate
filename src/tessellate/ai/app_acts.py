@@ -127,7 +127,7 @@ def _read_persona(text: str) -> dict | None:
 #: Every plain way of changing the voice, built over the persona names the person has, a closed set: a verb
 #: and a real name is the persona act before any note search reads the words (L-chat-796). A bare name
 #: ("coach") or "use coach" with nothing after it stays a notes search: a note may be titled so.
-_SWITCH_TO = r"(?:switch|go|change|swap|flip|come|get)\s+(?:back\s+)?(?:over\s+)?to\s+(?:the |my )?{n}(?:\s+(?:persona|mode|voice))?(?:\s+again)?"
+_SWITCH_TO = r"(?:(?:switch|change|swap|flip)\s+(?:back\s+)?|(?:go|come|get)\s+back\s+)(?:over\s+)?to\s+(?:the |my )?{n}(?:\s+(?:persona|mode|voice))?(?:\s+again)?"
 _USE_AGAIN = r"(?:use|activate|go with|try|put on|wear|be)\s+(?:the |my |a )?{n}\s+(?:again|persona|mode|voice)"
 _BE_THE = r"be\s+(?:the |a |my )?{n}"
 _MAKE_ACTIVE = r"(?:make|set)\s+(?:the |my )?{n}\s+(?:persona\s+)?(?:the\s+)?(?:active|current|main)(?:\s+persona)?"
