@@ -252,7 +252,10 @@ def _persona_names() -> list[str]:
     from tessellate.ai import librarian
     from tessellate.core import deps
 
-    stored = [str(p.get("name") or "") for p in deps.get_config().get_preference("personas", []) or [] if isinstance(p, dict)]
+    #: peek, not get: reading a message must not start the app (test_connected_results).
+    config = deps.peek_config()
+    saved = config.get_preference("personas", []) if config is not None else []
+    stored = [str(p.get("name") or "") for p in saved or [] if isinstance(p, dict)]
     return list(dict.fromkeys([n for n in (*(str(p["name"]) for p in librarian.BUILTIN_PERSONAS), *stored) if n]))
 
 
