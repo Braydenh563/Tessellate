@@ -76,3 +76,43 @@ def test_what_it_cannot_do_is_the_tour_not_the_newest_notes(go):
 def test_a_time_with_no_subject_still_lists_the_newest(go):
     said, _ = go("what did I write recently?")
     assert "newest" in said.lower() or "Weekly review" in said
+
+
+# --- L-chat-795: a courtesy closing a request is dropped, the request is answered ---------------
+
+THANKED = [
+    ("hide the companion, thanks", "hide the companion"),
+    ("switch persona to bob, thanks", "switch persona to bob"),
+    ("use the coach persona please, thank you", "use the coach persona"),
+    ("gym routine thanks", "gym routine"),
+    ("when is the dentist thx", "when is the dentist"),
+]
+
+
+def _kinds(events) -> list:
+    #: The closing chips ("offer") follow the turn's own words and may differ; what was done does not.
+    return [e.get("type") for e in events if e.get("type") not in ("meta", "done", "offer")]
+
+
+@pytest.mark.parametrize(("thanked", "plain"), THANKED)
+def test_a_request_ending_in_thanks_is_routed_as_the_request(go, thanked, plain):
+    said_plain, plain_events = go(plain)
+    said, events = go(thanked)
+    assert _kinds(events) == _kinds(plain_events)
+    assert _read(events) == _read(plain_events)
+    assert not said.startswith(("You bet", "Not a problem", "Of course", "My pleasure", "Any time", "Sure thing"))
+
+
+@pytest.mark.parametrize("pure", ["thanks", "thank you", "ok thanks", "thanks a lot", "thx"])
+def test_pure_thanks_is_still_thanks(go, pure):
+    said, events = go(pure)
+    assert said
+    assert "Weekly review" not in said
+    assert not any(e.get("type") in ("act", "frame", "grounding") for e in events)
+
+
+def test_a_thank_you_that_is_part_of_the_sentence_stays(go):
+    from tessellate.ai import question_noise
+
+    assert question_noise.drop_courtesy("write a thank you") == "write a thank you"
+    assert question_noise.drop_courtesy("gym routine thanks") == "gym routine"
