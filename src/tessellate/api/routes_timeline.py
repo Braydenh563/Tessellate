@@ -831,7 +831,12 @@ def holiday_regions(locale: str = "") -> dict:
     from tessellate.ai.recognise_holidays import country_of, holiday_regions as regions
 
     country = country_of(locale)
-    return {"country": country, "regions": [{"value": f"{country}-{code}", "name": name} for code, name in regions(country)]}
+    try:
+        found = regions(country)
+    except ImportError:
+        #: Same as `/holidays` below: no `holidays` package is no regions, labelled, not a 500 (L-general-648).
+        return {"country": country, "regions": [], "unavailable": True}
+    return {"country": country, "regions": [{"value": f"{country}-{code}", "name": name} for code, name in found]}
 
 
 @router.get("/holidays")
