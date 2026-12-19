@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 28 | 0 | 1 | 7 | 28 |
-| chat | 0 | 157 | 0 | 1 | 4 | 157 |
-| whiteboard | 0 | 28 | 0 | 0 | 0 | 28 |
-| documents | 0 | 63 | 0 | 2 | 3 | 63 |
+| graph | 0 | 30 | 0 | 1 | 7 | 30 |
+| chat | 0 | 167 | 0 | 1 | 7 | 167 |
+| whiteboard | 0 | 34 | 0 | 0 | 0 | 34 |
+| documents | 0 | 64 | 0 | 2 | 3 | 64 |
 | mindmap | 0 | 3 | 0 | 0 | 0 | 3 |
 | ui-modernisation | 0 | 38 | 0 | 2 | 0 | 38 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 135 | 0 | 7 | 10 | 135 |
-| all | 0 | 453 | 0 | 13 | 25 | 453 |
+| general | 0 | 142 | 0 | 8 | 20 | 142 |
+| all | 0 | 479 | 0 | 14 | 38 | 479 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -48,6 +48,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-116** `graph` open, L: Subway map layout with orthogonal edge routing. From BACKLOG audit 2026-12-19, BL-9-7, area graph, impact 1. Evidence: Not in layout list
 - [ ] **L-graph-117** `graph` open, M: Galaxy skin: notes as stars sized by access count over the existing layout. From BACKLOG audit 2026-12-19, BL-9-8, area graph, impact 1. Evidence: Only the force shape named galaxy exists (graph-forces-worker.js:293), not an access-count skin
 - [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
+- [ ] **L-graph-126** `graph` open, S: Add a write-a-document button to graph and list selection bars. From BACKLOG audit 2026-12-19, BL-26-7, area graph, impact 3. Evidence: Skill built HISTORY.md:6840; no button in frontend/js
+- [ ] **L-graph-127** `graph` open, S: Mark graph nodes that have references. From BACKLOG audit 2026-12-19, BL-106-2, area graph, impact 1. Evidence: no mark found
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
@@ -208,6 +210,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-831** `chat` open, M: Run again on a finished skill run over a different note scope. From BACKLOG audit 2026-12-19, BL-21-9, area chat-ai, impact 2. Evidence: Only step re-run in answer-kit.js:313; no Run again on a skill run header (grep skills.js empty)
 - [ ] **L-chat-832** `chat` open, M: Silent event-triggered snapshot before a bulk skill run, kept for a short window. From BACKLOG audit 2026-12-19, BL-21-10, area import-export-backup, impact 2. Evidence: Whole-run Undo built (undoSkillRun note-history.js:349); the snapshot half is not found
+- [ ] **L-chat-834** `chat` open, M: Suggest a default model from the model bench on first run. From BACKLOG audit 2026-12-19, BL-27-6, area chat-ai, impact 2. Evidence: model-bench.js and ai/bench.py built; onboarding.js has no suggestion
+- [ ] **L-chat-838** `chat` open, M: Recall past chats by meaning, also outside agent mode. From BACKLOG audit 2026-12-19, BL-79b-8, area chat-ai, impact 2. Evidence: chats.py:132 is keyword search in agent mode only
+- [ ] **L-chat-839** `chat` open, M: Offer tool-free mode after two tool-path failures. From BACKLOG audit 2026-12-19, BL-95-2, area harness, impact 3. Evidence: ollama_client.py:827 _tools_path_is_broken; no offer event
+- [ ] **L-chat-840** `chat` open, M: Rerank the top results with the utility model. From BACKLOG audit 2026-12-19, BL-95-4, area search, impact 3. Evidence: search/engine.py only comments
+- [ ] **L-chat-841** `chat` open, M: Add an agent dry-run mode. From BACKLOG audit 2026-12-19, BL-95-9, area harness, impact 3. Evidence: no dry-run code found
+- [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
+- [ ] **L-chat-843** `chat` open, M: Route agent diagrams through a Mermaid verifier before the board. From BACKLOG audit 2026-12-19, BL-96-12, area chat-ai, impact 2. Evidence: ai/diagram_ask.py checked is the composer path only
+- [ ] **L-chat-844** `chat` open, M: Add a render_mermaid check tool for the agent. From BACKLOG audit 2026-12-19, BL-96-19, area chat-ai, impact 2. Evidence: no such tool in ai/tools
+- [ ] **L-chat-845** `chat` open, L: Add tiered notebook-level AI memory. From BACKLOG audit 2026-12-19, BL-101-2, area chat-ai, impact 2. Evidence: no tiered memory code
+- [ ] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
@@ -238,6 +250,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-whiteboard-146** `whiteboard` open, M: [low] The gallery thumbnail of a large board is a stride sample that aliases into diagonal strands: the 300-item grid (20 columns x 15 rows) shows 40 blocks in four diagonal lines, which does not look like the board. From deep audit board 2026-12-19, W-12, low ux. Evidence: p44.js: `preview_items` 40 of 300, x values 0, 0.368, 0.737 ... then 0.053 (every 7th item of a 20-wide grid), distinctX 20, distinctY 14. `wb_preview.py:37` "Evenly sampled rather than truncated". Visible in the gallery screenshot (card "Perf 300"). Verified: A thumbnail that keeps the board's silhouette (grid stays a grid).. Fix (the class): Sample by spatial bins (one block per cell of a coarse grid) instead of every Nth item.
 - [ ] **L-whiteboard-147** `whiteboard` open, M: [low] On a phone a whiteboard opens fitted at 21 % (sticky text about 3 px tall), the fitted content fills 245 of 342 px of the width, and no cue says to zoom. UX-04 (ledgered) covers the mind map only. From deep audit board 2026-12-19, W-13, low ux. Evidence: 390x844 touch screenshot of `Launch plan`: zoom field "21%", items about 245 css px wide inside a 342 px stage (p21.js, phone-1.png). Verified: A phone opens at a readable zoom on the first frame or the first group, with a visible fit control.. Fix (the class): Floor the fit zoom on a coarse pointer at about 50 % and start at the top left.
 - [ ] **L-whiteboard-148** `whiteboard` open, M: [low] In the Board menu the same label appears twice in the DOM ("Write as a document" for the board and for the map), and in the View menu "Snap to grid" is greyed with no reason shown when the grid is None. From deep audit board 2026-12-19, W-14, low ux. Evidence: `index.html` ids `wb-map-to-doc` and `wb-board-to-doc` (Board menu listing in p10.js shows both; only one is visible per surface, so a screen reader is fine, this is the DOM count). View menu screenshot: "Snap to grid" toggle disabled with the grid set to None and no tooltip. Verified: A disabled control says why (title or hint).. Fix (the class): Add a `title` ("Turn a grid on first") on the disabled snap switch.
+- [ ] **L-whiteboard-149** `whiteboard` open, M: Index board text semantically and let generate_diagram extend a board. From BACKLOG audit 2026-12-19, BL-29e-9, area whiteboard, impact 2. Evidence: ai/tools/whiteboard.py:331 no embedding index over text boxes
+- [ ] **L-whiteboard-150** `whiteboard` open, S: Import Mermaid timelines onto boards as frames. From BACKLOG audit 2026-12-19, BL-96-14, area whiteboard, impact 1. Evidence: sequence import built at whiteboard-interchange.js:697; no timeline
+- [ ] **L-whiteboard-151** `whiteboard` open, M: Exchange mind maps with Mermaid mindmap and copy a frame as Mermaid. From BACKLOG audit 2026-12-19, BL-96-17, area whiteboard, impact 2. Evidence: whiteboard-export.js:1293 whole board only
+- [ ] **L-whiteboard-152** `whiteboard` open, M: Let a connector end sit at any point along an edge. From BACKLOG audit 2026-12-19, BL--103-reported-li-4, area whiteboard, impact 1. Evidence: whiteboard-connectors.js:236 wbNearestAnchor snaps to 8 anchors
+- [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
+- [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
@@ -304,6 +322,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-301** `documents` open, L: Per-language autocorrect lists and non-English grammar rules for documents. From BACKLOG audit 2026-12-19, BL-5-11, area documents, impact 1. Evidence: French, German, Spanish spelling packs built (tests/test_spell_packs_1111.py); grammar stays English and autocorrect lists per language are not built (own text)
 - [ ] **L-documents-302** `documents` open, M: Cold first document open under 200 ms by laying out the Documents surface while idle. From BACKLOG audit 2026-12-19, BL-5-13, area performance, impact 2. Evidence: Measured 240 ms median; L-world-class-40 is not an open LEDGER row (grep LEDGER.md empty)
 - [ ] **L-documents-303** `documents` open, S: Note editor attach path that imports a file as a document and links it to the note in one click. From BACKLOG audit 2026-12-19, BL-5-15, area documents, impact 3. Evidence: POST /documents/import exists (routes_documents.py:489); grep documents/import in attachment-actions.js and note-edit-panels.js is empty
+- [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
@@ -492,6 +511,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-699** `general` open, S: Add SearXNG verdict to the doctor and health rows. From BACKLOG audit 2026-12-19, BL-25-1, area shell-settings, impact 2. Evidence: core/doctor.py rows cover python, disk, notes, port, model, search model, other devices; renderHealthBlock settings-health.js:79; no SearXNG row
 - [ ] **L-general-700** `general` open, S: Repair buttons beside doctor verdicts: Start SearXNG, pull the model again, re-index. From BACKLOG audit 2026-12-19, BL-25-2, area shell-settings, impact 2. Evidence: Doctor rows carry fix text only (settings-controls-maintenance.js:17-21)
 - [ ] **L-general-702** `general` open, S: One your-data head line in Settings, Privacy linking Export and the wipe. From BACKLOG audit 2026-12-19, BL-26-4, area security-privacy, impact 2. Evidence: Where your data went built (egress); no assembled page found
+- [ ] **L-general-704** `general` open, S: Add a paste-a-highlight box with source URL and title. From BACKLOG audit 2026-12-19, BL-65-1, area notes, impact 2. Evidence: source_url only in clip.js selection.js entry-card.js
+- [ ] **L-general-708** `general` open, M: Add a one-tap record-a-thought tile that transcribes and files. From BACKLOG audit 2026-12-19, BL-95-8, area notes, impact 3. Evidence: no tile found
+- [ ] **L-general-710** `general` open, M: Merge bullets typed during a recording with the transcript. From BACKLOG audit 2026-12-19, BL-102-3, area notes, impact 3. Evidence: entry/meetings.py has no merge
+- [ ] **L-general-713** `general` open, S: Type a note straight into the Library create picker. From BACKLOG audit 2026-12-19, BL-105-3, area notes, impact 2. Evidence: no text field in the picker
+- [ ] **L-general-716** `general` open, M: Copy attachments on Notion, Evernote and Obsidian import. From BACKLOG audit 2026-12-19, BL-109-1, area import-export-backup, impact 2. Evidence: app_import.py:534 preview built; :320 en-media becomes [attachment]
+- [ ] **L-general-717** `general` open, M: Window the notes list for 5000 or more notes. From BACKLOG audit 2026-12-19, BL-111-1, area performance, impact 3. Evidence: notes-list.js:1937 paginate; renderIncrementally chunks only
+- [ ] **L-general-721** `general` open, S: Verify six BACKLOG entries judged built without evidence, and open a row for each that is not. From BACKLOG audit 2026-12-19, chunk 2 judge. Evidence: The judge marked these built on the entry's own claim, with no grep hit: BL-27-4 (onboarding graph slide), BL-29e-3 (whiteboard card markdown), BL-95-3 (chat context meter tooltip), BL-95-10 (undoSkillRun), BL-107-3 (bookmark form), BL-108-2 (help toggles). Table: scratchpad/backlog-audit/judged2.md
 
 ## Owner calls
 
@@ -509,6 +535,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-general-701** `general` owner-call, M: Delete everything control with password and typed word, if the owner wants it. From BACKLOG audit 2026-12-19, BL-26-2, area import-export-backup, impact 3. Evidence: Entry says owner decides; no DELETE /notebook found in routes_backups.py
 - [ ] **L-general-703** `general` owner-call, M: Opt-in auto-archive rule for notes untouched for a year, if the owner wants it. From BACKLOG audit 2026-12-19, BL-26-5, area security-privacy, impact 2. Evidence: Entry says owner decides; grep auto_archive_days empty
+- [ ] **L-general-705** `general` owner-call, M: Decide the re-import rule for Readwise and Kindle highlights. From BACKLOG audit 2026-12-19, BL-65-2, area import-export-backup, impact 2. Evidence: owner call
 
 ## Needs hardware
 
@@ -535,6 +562,19 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-690** `general` blocked-hardware, S: Check that an interrupted Ollama model pull resumes on the next pull. From BACKLOG audit 2026-12-19, BL-20-10, area harness, impact 2. Evidence: Needs a real Ollama; re-index half safe by design per entry
 - [ ] **L-chat-833** `chat` blocked-hardware, S: Read prompt composition logs from a real three-turn agent chat before trimming. From BACKLOG audit 2026-12-19, BL-22-4, area chat-ai, impact 2. Evidence: Needs a real model (scratchpad/llama-dev.sh serve)
 - [ ] **L-general-693** `general` blocked-hardware, M: Device or real model checks list of 12 items. From BACKLOG audit 2026-12-19, BL-22-15, area tests-ci, impact 2. Evidence: Every item names a real model, Windows or touch device
+- [ ] **L-chat-835** `chat` blocked-hardware, L: Decide the trust model for consuming external MCP servers. From BACKLOG audit 2026-12-19, BL-29-1, area harness, impact 3. Evidence: routes_mcp.py and mcp_server.py expose only
+- [ ] **L-chat-836** `chat` blocked-hardware, M: Decide the memory policy once a year of real data exists. From BACKLOG audit 2026-12-19, BL-79b-1, area chat-ai, impact 1. Evidence: needs real data
+- [ ] **L-chat-837** `chat` blocked-hardware, M: Decide whether documents get embedded for search. From BACKLOG audit 2026-12-19, BL-79b-4, area search, impact 2. Evidence: owner decision
+- [ ] **L-general-706** `general` blocked-hardware, M: Decide compression and archival of old items. From BACKLOG audit 2026-12-19, BL-79b-7, area performance, impact 1. Evidence: owner decision
+- [ ] **L-general-707** `general` blocked-hardware, L: Decide whether email-in fits the offline-first rule. From BACKLOG audit 2026-12-19, BL-95-7, area import-export-backup, impact 2. Evidence: owner decision
+- [ ] **L-general-709** `general` blocked-hardware, M: Decide whether a meeting becomes a first-class item kind. From BACKLOG audit 2026-12-19, BL-98-4, area notes, impact 2. Evidence: owner decision
+- [ ] **L-general-711** `general` blocked-hardware, M: Add an always-on-top quick capture window from the tray. From BACKLOG audit 2026-12-19, BL-102-7, area desktop-packaging, impact 2. Evidence: __main__.py:1532 _tray_new_note; needs Windows
+- [ ] **L-general-712** `general` blocked-hardware, S: Define what edit meeting means and build it. From BACKLOG audit 2026-12-19, BL--103-reported-li-3, area notes, impact 2. Evidence: owner clarification
+- [ ] **L-general-714** `general` blocked-hardware, S: Reproduce and fix the reported layout fault. From BACKLOG audit 2026-12-19, BL-107-10, area shell-settings, impact 2. Evidence: needs repro and screenshot
+- [ ] **L-general-715** `general` blocked-hardware, S: Reproduce and fix the second reported layout fault. From BACKLOG audit 2026-12-19, BL-107-11, area shell-settings, impact 2. Evidence: needs repro and screenshot
+- [ ] **L-general-718** `general` blocked-hardware, S: Settle the open owner decision on this item. From BACKLOG audit 2026-12-19, BL-111-15, area shell-settings, impact 2. Evidence: owner decision
+- [ ] **L-general-719** `general` blocked-hardware, S: Settle the second open owner decision on this item. From BACKLOG audit 2026-12-19, BL-111-17, area shell-settings, impact 2. Evidence: owner decision
+- [ ] **L-general-720** `general` blocked-hardware, M: Run the real-model evals and record the results. From BACKLOG audit 2026-12-19, BL-116-1, area tests-ci, impact 3. Evidence: needs a machine with a model: pytest -m evals
 
 ## Plan session briefs
 
