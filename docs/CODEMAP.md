@@ -31452,78 +31452,79 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unwrap_dek` | src/tessellate/core/crypto.py:88 |
 | `wrap_dek` | src/tessellate/core/crypto.py:81 |
 
-### src/tessellate/core/database.py (66)
+### src/tessellate/core/database.py (67)
 
 | Name | File:line |
 |---|---|
-| `AskTurn` | src/tessellate/core/database.py:1294 |
-| `Attachment` | src/tessellate/core/database.py:1213 |
-| `BoardLibrary` | src/tessellate/core/database.py:1759 |
-| `BoardLibraryItem` | src/tessellate/core/database.py:1777 |
-| `BoardLibraryMark` | src/tessellate/core/database.py:1801 |
-| `Bookmark` | src/tessellate/core/database.py:1344 |
-| `Category` | src/tessellate/core/database.py:506 |
-| `ChunkVector` | src/tessellate/core/database.py:1138 |
-| `Conversation` | src/tessellate/core/database.py:1255 |
-| `DerivedFact` | src/tessellate/core/database.py:1557 |
-| `DerivedTension` | src/tessellate/core/database.py:1623 |
-| `DocumentBookmark` | src/tessellate/core/database.py:1464 |
-| `EmbeddingRecord` | src/tessellate/core/database.py:1123 |
-| `Entity` | src/tessellate/core/database.py:824 |
-| `EntityMention` | src/tessellate/core/database.py:868 |
-| `Entry` | src/tessellate/core/database.py:580 |
-| `EntryBookmark` | src/tessellate/core/database.py:1444 |
-| `EntryCategory` | src/tessellate/core/database.py:542 |
-| `EntryDate` | src/tessellate/core/database.py:1734 |
-| `EntryLink` | src/tessellate/core/database.py:945 |
-| `EntryOpen` | src/tessellate/core/database.py:1713 |
-| `EntryProperty` | src/tessellate/core/database.py:1017 |
-| `EntryRevision` | src/tessellate/core/database.py:1695 |
-| `Goal` | src/tessellate/core/database.py:1398 |
-| `GoalItem` | src/tessellate/core/database.py:1417 |
-| `GoalNote` | src/tessellate/core/database.py:1432 |
-| `LinkProps` | src/tessellate/core/database.py:879 |
-| `NightRun` | src/tessellate/core/database.py:1666 |
-| `NoteGroup` | src/tessellate/core/database.py:558 |
-| `NoteGroupMember` | src/tessellate/core/database.py:570 |
-| `NoteScore` | src/tessellate/core/database.py:1527 |
-| `NoteType` | src/tessellate/core/database.py:1039 |
-| `RelationType` | src/tessellate/core/database.py:999 |
-| `Reminder` | src/tessellate/core/database.py:1480 |
-| `Space` | src/tessellate/core/database.py:121 |
-| `StagedEmbedding` | src/tessellate/core/database.py:1186 |
-| `User` | src/tessellate/core/database.py:455 |
-| `Vault` | src/tessellate/core/database.py:482 |
-| `WebPage` | src/tessellate/core/database.py:466 |
-| `_add_workspace_filter` | src/tessellate/core/database.py:162 |
-| `_already_sealed` | src/tessellate/core/database.py:342 |
-| `_bump_writes` | src/tessellate/core/database.py:303 |
-| `_count_committed_writes` | src/tessellate/core/database.py:317 |
-| `_count_writes` | src/tessellate/core/database.py:310 |
-| `_forget_private_space_joins` | src/tessellate/core/database.py:451 |
-| `_forget_private_spaces` | src/tessellate/core/database.py:255 |
-| `_forget_uncommitted_writes` | src/tessellate/core/database.py:322 |
-| `_hide_binned` | src/tessellate/core/database.py:227 |
-| `_joined_space` | src/tessellate/core/database.py:402 |
-| `_note_private_space_joins` | src/tessellate/core/database.py:410 |
-| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:930 |
-| `_private_space_ids` | src/tessellate/core/database.py:246 |
-| `_seal_private_space_joins` | src/tessellate/core/database.py:442 |
-| `_seal_private_writes` | src/tessellate/core/database.py:376 |
-| `_sealed_owner_private` | src/tessellate/core/database.py:326 |
-| `_set_workspace` | src/tessellate/core/database.py:387 |
-| `_stamp_done_at` | src/tessellate/core/database.py:1520 |
-| `_stamp_edited_at` | src/tessellate/core/database.py:262 |
-| `impersonate_workspace` | src/tessellate/core/database.py:72 |
-| `like_escape` | src/tessellate/core/database.py:93 |
-| `link_strength` | src/tessellate/core/database.py:1100 |
-| `seal_row` | src/tessellate/core/database.py:349 |
-| `unseal_row` | src/tessellate/core/database.py:365 |
-| `workspace_scoped_models` | src/tessellate/core/database.py:145 |
-| `writes` | src/tessellate/core/database.py:293 |
-| `writes_total` | src/tessellate/core/database.py:298 |
+| `AskTurn` | src/tessellate/core/database.py:1293 |
+| `Attachment` | src/tessellate/core/database.py:1212 |
+| `BoardLibrary` | src/tessellate/core/database.py:1758 |
+| `BoardLibraryItem` | src/tessellate/core/database.py:1776 |
+| `BoardLibraryMark` | src/tessellate/core/database.py:1800 |
+| `Bookmark` | src/tessellate/core/database.py:1343 |
+| `Category` | src/tessellate/core/database.py:505 |
+| `ChunkVector` | src/tessellate/core/database.py:1137 |
+| `Conversation` | src/tessellate/core/database.py:1254 |
+| `DerivedFact` | src/tessellate/core/database.py:1556 |
+| `DerivedTension` | src/tessellate/core/database.py:1622 |
+| `DocumentBookmark` | src/tessellate/core/database.py:1463 |
+| `EmbeddingRecord` | src/tessellate/core/database.py:1122 |
+| `Entity` | src/tessellate/core/database.py:823 |
+| `EntityMention` | src/tessellate/core/database.py:867 |
+| `Entry` | src/tessellate/core/database.py:579 |
+| `EntryBookmark` | src/tessellate/core/database.py:1443 |
+| `EntryCategory` | src/tessellate/core/database.py:541 |
+| `EntryDate` | src/tessellate/core/database.py:1733 |
+| `EntryLink` | src/tessellate/core/database.py:944 |
+| `EntryOpen` | src/tessellate/core/database.py:1712 |
+| `EntryProperty` | src/tessellate/core/database.py:1016 |
+| `EntryRevision` | src/tessellate/core/database.py:1694 |
+| `Goal` | src/tessellate/core/database.py:1397 |
+| `GoalItem` | src/tessellate/core/database.py:1416 |
+| `GoalNote` | src/tessellate/core/database.py:1431 |
+| `LinkProps` | src/tessellate/core/database.py:878 |
+| `NightRun` | src/tessellate/core/database.py:1665 |
+| `NoteGroup` | src/tessellate/core/database.py:557 |
+| `NoteGroupMember` | src/tessellate/core/database.py:569 |
+| `NoteScore` | src/tessellate/core/database.py:1526 |
+| `NoteType` | src/tessellate/core/database.py:1038 |
+| `RelationType` | src/tessellate/core/database.py:998 |
+| `Reminder` | src/tessellate/core/database.py:1479 |
+| `Space` | src/tessellate/core/database.py:120 |
+| `StagedEmbedding` | src/tessellate/core/database.py:1185 |
+| `User` | src/tessellate/core/database.py:454 |
+| `Vault` | src/tessellate/core/database.py:481 |
+| `WebPage` | src/tessellate/core/database.py:465 |
+| `_add_workspace_filter` | src/tessellate/core/database.py:161 |
+| `_already_sealed` | src/tessellate/core/database.py:341 |
+| `_bump_writes` | src/tessellate/core/database.py:302 |
+| `_count_committed_writes` | src/tessellate/core/database.py:316 |
+| `_count_writes` | src/tessellate/core/database.py:309 |
+| `_forget_private_space_joins` | src/tessellate/core/database.py:450 |
+| `_forget_private_spaces` | src/tessellate/core/database.py:254 |
+| `_forget_uncommitted_writes` | src/tessellate/core/database.py:321 |
+| `_hide_binned` | src/tessellate/core/database.py:226 |
+| `_joined_space` | src/tessellate/core/database.py:401 |
+| `_note_private_space_joins` | src/tessellate/core/database.py:409 |
+| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:929 |
+| `_private_space_ids` | src/tessellate/core/database.py:245 |
+| `_seal_private_space_joins` | src/tessellate/core/database.py:441 |
+| `_seal_private_writes` | src/tessellate/core/database.py:375 |
+| `_sealed_owner_private` | src/tessellate/core/database.py:325 |
+| `_set_workspace` | src/tessellate/core/database.py:386 |
+| `_stamp_done_at` | src/tessellate/core/database.py:1519 |
+| `_stamp_edited_at` | src/tessellate/core/database.py:261 |
+| `impersonate_workspace` | src/tessellate/core/database.py:71 |
+| `like_escape` | src/tessellate/core/database.py:92 |
+| `link_strength` | src/tessellate/core/database.py:1099 |
+| `note_private` | src/tessellate/core/database.py:1859 |
+| `seal_row` | src/tessellate/core/database.py:348 |
+| `unseal_row` | src/tessellate/core/database.py:364 |
+| `workspace_scoped_models` | src/tessellate/core/database.py:144 |
+| `writes` | src/tessellate/core/database.py:292 |
+| `writes_total` | src/tessellate/core/database.py:297 |
 
-### src/tessellate/core/database_base.py (14)
+### src/tessellate/core/database_base.py (13)
 
 | Name | File:line |
 |---|---|
@@ -31537,7 +31538,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `SealedTitle` | src/tessellate/core/database_base.py:216 |
 | `SealedWriteRefused` | src/tessellate/core/database_base.py:170 |
 | `WorkspaceMixin` | src/tessellate/core/database_base.py:76 |
-| `note_private` | src/tessellate/core/database_base.py:250 |
 | `plain_reason` | src/tessellate/core/database_base.py:108 |
 | `stamp` | src/tessellate/core/database_base.py:27 |
 | `utcnow` | src/tessellate/core/database_base.py:22 |
@@ -34957,18 +34957,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:121 |
-| `_path` | src/tessellate/entry/private_files.py:41 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:126 |
-| `_queue` | src/tessellate/entry/private_files.py:55 |
-| `_rows` | src/tessellate/entry/private_files.py:50 |
-| `_settle` | src/tessellate/entry/private_files.py:93 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:114 |
-| `_sweep` | src/tessellate/entry/private_files.py:170 |
-| `after_grant` | src/tessellate/entry/private_files.py:182 |
-| `seal` | src/tessellate/entry/private_files.py:63 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:144 |
-| `unseal` | src/tessellate/entry/private_files.py:72 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:120 |
+| `_path` | src/tessellate/entry/private_files.py:40 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:125 |
+| `_queue` | src/tessellate/entry/private_files.py:54 |
+| `_rows` | src/tessellate/entry/private_files.py:49 |
+| `_settle` | src/tessellate/entry/private_files.py:92 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:113 |
+| `_sweep` | src/tessellate/entry/private_files.py:169 |
+| `after_grant` | src/tessellate/entry/private_files.py:181 |
+| `seal` | src/tessellate/entry/private_files.py:62 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:143 |
+| `unseal` | src/tessellate/entry/private_files.py:71 |
 
 ### src/tessellate/entry/private_space.py (35)
 
