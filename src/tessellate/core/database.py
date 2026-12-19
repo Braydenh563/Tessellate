@@ -327,8 +327,11 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str
     if isinstance(obj, tuple(_SPACE_SEALED)):
         # Before `_set_workspace` has stamped a new row: the request's space.
         space = obj.workspace_id or session.info.get("workspace_id") or "default"
-        # L-general-643: a private note's file too, wherever the note lives.
+        # L-general-643: a private note's file too, wherever the note lives;
+        # L-general-784: and a picture while any private note embeds it.
         private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
+        if isinstance(obj, MediaUpload):
+            return private or bool(obj.in_private_note)
         return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
     if isinstance(obj, Document):
         return bool(obj.is_private)

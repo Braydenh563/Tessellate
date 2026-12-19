@@ -7,7 +7,7 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
-from tessellate.entry.manager_text import content_for_entry, flag_private_media, readable_content
+from tessellate.entry.manager_text import content_for_entry, readable_content
 
 import importlib
 import json
@@ -724,7 +724,7 @@ def _update_entry_fields(
         stored = content_for_entry(entry, content)
         if stored is None:
             raise PermissionError("The encryption key isn't loaded.")
-        flag_private_media(session, content)
+        importlib.import_module("tessellate.entry.private_files").edited(session, entry, content)  # L-general-784
         content = stored
     if content is not None and content != entry.content:
         entry.content = content
