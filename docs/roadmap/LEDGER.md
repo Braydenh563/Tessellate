@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 28 | 0 | 0 | 0 | 28 |
 | documents | 0 | 37 | 0 | 0 | 1 | 37 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 35 | 0 | 0 | 0 | 35 |
+| ui-modernisation | 0 | 34 | 0 | 0 | 0 | 34 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 110 | 0 | 0 | 5 | 110 |
-| all | 0 | 379 | 0 | 0 | 9 | 379 |
+| all | 0 | 378 | 0 | 0 | 9 | 378 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -274,7 +274,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-474** `ui-modernisation` open, M: INBOX 1906 (c): Ask: the Matching records column always shows. With nothing matched it says so ("No matching records") instead of hiding. Then find each Ask answer . From INBOX 1906 (c), owner 2026-12-14. Evidence: Ask: the Matching records column always shows. With nothing matched it says so ("No matching records") instead of hiding. Then find each Ask answer that comes back with the composer alone and no records when records exist, and pin each case in a test.
 - [ ] **L-ui-modernisation-475** `ui-modernisation` open, M: INBOX 1906 (d): Goals empty state: add a New goal button (and New list) in the empty state itself, using the `.empty-state` action recipe. From INBOX 1906 (d), owner 2026-12-14. Evidence: Goals empty state: add a New goal button (and New list) in the empty state itself, using the `.empty-state` action recipe.
 - [ ] **L-ui-modernisation-476** `ui-modernisation` open, M: INBOX 1906 (e): Typing `[[` with no notes shows "No notes yet" in the suggestion popup instead of nothing; the same for no match. From INBOX 1906 (e), owner 2026-12-14. Evidence: Typing `[[` with no notes shows "No notes yet" in the suggestion popup instead of nothing; the same for no match.
-- [ ] **L-ui-modernisation-477** `ui-modernisation` open, M: [high] Dashboard grid keeps its column count after a resize. From deep audit ux 2026-12-19, UX-01, high bug. Evidence: dash.js: 1440 to 390 keeps 4 columns, widgets 28 px wide; reload at 390 gives 1; 2560 to 1440 keeps 5, recent-notes and heatmap 80 px clipped at right; 1440 to 1024 widgets at x 1016-1044; light Verified: run. Fix (the class): column count from a ResizeObserver or container query on the dashboard grid, not computed once at render
 - [ ] **L-ui-modernisation-478** `ui-modernisation` open, M: [high] Diagram builder does not grow with the window and wraps its palette at narrow widths. From deep audit ux 2026-12-19, UX-02, high polish. Evidence: `.dgm-host` 1188x612 at both 1440x900 and 2560x1440 (46% x 42%); 8 palette buttons two lines (44 px) at 720, 3 at 360; light Verified: run. Fix (the class): one large-sheet size rule (clamp on vw and vh) for builder-class dialogs; palette buttons nowrap in an auto-fill grid
 - [ ] **L-ui-modernisation-479** `ui-modernisation` open, M: [med] Two page widths: some tabs capped, others full bleed. From deep audit ux 2026-12-19, UX-03, med consistency. Evidence: at 2560: Notes, Chat, Library, Reminders and dashboard body 380-2180; dashboard hero and search, Graph, Timeline 8-2552; Timeline Words and Links 2000 px from Title; light and dark Verified: run. Fix (the class): one `--page-max` on the tab page shell for every tab (wide tables included)
 - [ ] **L-ui-modernisation-480** `ui-modernisation` open, S: [med] Mind map opens unfitted. From deep audit ux 2026-12-19, UX-04, med bug. Evidence: 390: 2 of 3 topics cut at the edges at 65%; 1440 after resize root at x 110, branch under the tool strip (x < 54); light Verified: run. Fix (the class): fit-to-content on open and on resize, shared with the board's zoom to fit, padded by the tool strip

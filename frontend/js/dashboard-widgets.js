@@ -20,6 +20,19 @@ renderDashboard.fresh = () => {
 };
 document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
 
+//: **The grid's width is a sizing too** (L-ui-modernisation-477). The cards' own placements (`grid-column: 4 / span 1`, a
+//: row start) make implicit tracks, so a window resized from 1440 to 390 kept four columns of 28px widgets, and 2560 to
+//: 1440 kept five. The grid's box is on the sizing job with the cards; a new width lets the cards' placements go for
+//: the read (the write places them all again), and a report of the grid's height alone, the sizing's own doing, asks
+//: for nothing. The layout's saved `columns` are only read.
+sizeDashWidgets.letGo = (grid, cards) => {
+  if (grid.clientWidth !== sizeDashWidgets.width) for (const card of cards) card.style.gridArea = "";
+  sizeDashWidgets.width = grid.clientWidth;
+  return cards;
+};
+sizeDashWidgets.held = (entries, grid) =>
+  Boolean(entries?.length) && entries.every((entry) => entry.target === grid) && grid.clientWidth === sizeDashWidgets.width;
+
 //: A dashboard nobody is looking at asks for nothing (L-general-520: five reads, stats, reminders, patterns,
 //: today-line and goals, landed after a press on another tab, from a render still in its widget loop). `render`
 //: stops before it starts and between two slices; the grid stays `dash-filling`, so the return (`switchTab`
