@@ -60,7 +60,6 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     WorkspaceMixin,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
-    note_private,
     plain_reason,
     stamp,
     utcnow,
@@ -1858,3 +1857,16 @@ _SEALED_COLUMNS.update(
 
 
 _SPACE_SEALED.extend((Conversation, AskTurn, Reminder, Bookmark, Recording, MediaUpload, Attachment))
+
+
+def note_private(session, entry_id: int | None) -> bool:  # noqa: ANN001
+    """Whether note `entry_id` is private (L-general-643: its files are sealed
+    with it): this flush's own copy, else the table, which no space or bin
+    filter hides. Here, beside `Entry`, so no module reaches back for it."""
+    from sqlalchemy import inspect, select
+
+    loaded = session.identity_map.get(inspect(Entry).identity_key_from_primary_key((entry_id,)))
+    if loaded is not None or entry_id is None:
+        return bool(loaded is not None and loaded.is_private)
+    table = Entry.__table__.c
+    return bool(session.connection().execute(select(table.is_private).where(table.id == entry_id)).scalar())

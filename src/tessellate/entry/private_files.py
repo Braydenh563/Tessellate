@@ -35,8 +35,9 @@ from sqlalchemy import event, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, sealed_files, vault
-from tessellate.core.database import Attachment, Entry, MediaUpload, impersonate_workspace, seal_row, unseal_row
-from tessellate.core.database_base import note_private
+from tessellate.core.database import (
+    Attachment, Entry, MediaUpload, impersonate_workspace, note_private, seal_row, unseal_row,
+)
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content
 
 logger = logging.getLogger(__name__)

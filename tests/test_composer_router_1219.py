@@ -152,7 +152,7 @@ def test_the_personas_off_step_sets_the_preference(session):
     assert deps.get_config().get_preference("personas_off", False) is True
 
 
-@pytest.mark.parametrize("question", ["coach", "what did I write about coach", "use enumerate", "coach notes"])
+@pytest.mark.parametrize("question", ["coach", "what did I write about coach", "use enumerate", "coach notes", "go to coach"])
 def test_a_note_titled_coach_is_still_searched(client, session, monkeypatch, question):
     from tessellate.entry import manager
 
@@ -164,3 +164,18 @@ def test_a_note_titled_coach_is_still_searched(client, session, monkeypatch, que
     assert not any(e.get("type") == "act" for e in events)
     if "enumerate" not in question:
         assert "coach" in said.lower()
+
+
+@pytest.mark.parametrize(
+    ("asked", "kept"),
+    [
+        ("who is Ty", "who is Ty"), ("what is cheers", "what is cheers"), ("my notes mentioning Ty", "my notes mentioning Ty"),
+        ("when did I last see Ty", "when did I last see Ty"), ("I got thanks", "I got thanks"),
+        ("hide the companion, ty", "hide the companion"), ("gym routine, cheers", "gym routine"),
+    ],
+)
+def test_a_closer_that_is_also_a_name_stays_unless_set_off(asked, kept):
+    """A name or word equal to a closer ends the question; only a comma or stop makes it a closer (review of L-chat-795)."""
+    from tessellate.ai import question_noise
+
+    assert question_noise.drop_courtesy(asked) == kept
