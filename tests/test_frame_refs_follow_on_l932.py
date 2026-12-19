@@ -63,14 +63,14 @@ def _card(events):
 @pytest.mark.parametrize(
     ("question", "kind", "want"),
     [
-        ("move it to Friday", "reminder", "move the reminder Call Sam to Friday"),
-        ("snooze it until Friday at 9", "reminder", "move the reminder Call Sam to Friday at 9"),
-        ("please reschedule that to tomorrow", "reminder", "move the reminder Call Sam to tomorrow"),
-        ("delete it", "reminder", "cancel the reminder Call Sam"),
+        ("move it to Friday", "reminder", "move the reminder “Call Sam” to Friday"),
+        ("snooze it until Friday at 9", "reminder", "move the reminder “Call Sam” to Friday at 9"),
+        ("please reschedule that to tomorrow", "reminder", "move the reminder “Call Sam” to tomorrow"),
+        ("delete it", "reminder", "cancel the reminder “Call Sam”"),
         ("open it", "reminder", "go to reminders"),
         ("delete it", "goal", "delete the Call Sam goal"),
-        ("delete that", "document", "delete the document Call Sam"),
-        ("open it", "document", "open the document Call Sam"),
+        ("delete that", "document", "delete the document “Call Sam”"),
+        ("open it", "document", "open the document “Call Sam”"),
     ],
 )
 def test_the_reading(session, question, kind, want):
@@ -143,3 +143,79 @@ def test_the_model_up_path_reads_the_same_refs(client, session, fake_ollama):
     assert "Call Sam" in card["label"], card
     session.expire_all()
     assert session.get(Reminder, row.id).deleted_at is None
+
+
+# --- review of 11ce382a: stale frames, titles, lists, privacy ----------------------------------------
+
+
+def test_only_the_answer_just_before_is_read(session):
+    row = _reminder(session)
+    stale = _history("reminder", row.id) + [{"question": "x", "answer": "y"}]
+    assert frame_refs.read(session, "delete it", stale) is None
+    assert frame_refs.read(session, "delete it", _history("reminder", row.id)) == "cancel the reminder “Call Sam”"
+
+
+def test_a_title_with_to_or_a_verb_is_quoted_whole(session):
+    row = _reminder(session, "Pay rent to Bob")
+    assert frame_refs.read(session, "move it to friday", _history("reminder", row.id)) == "move the reminder “Pay rent to Bob” to friday"
+    doc = _document(session, "Trip to Rome")
+    assert frame_refs.read(session, "open it", _history("document", doc.id)) == "open the document “Trip to Rome”"
+
+
+def test_a_title_with_to_moves_the_right_reminder_through_the_acts(client, session):
+    row = _reminder(session, "Pay rent to Bob")
+    card = _card(_ask(client, "move it to Friday", history=_history("reminder", row.id)))
+    assert "Pay rent to Bob" in card["label"], card
+
+
+def test_duplicate_titles_ask_which_and_pick_none(client, session):
+    a, b = _reminder(session), _reminder(session)
+    assert frame_refs.read(session, "delete it", _history("reminder", b.id)) is None
+    events = _ask(client, "delete it", history=_history("reminder", b.id))
+    assert "Which one" in events["text"] and not events.get("act"), events["text"]
+    session.expire_all()
+    assert {session.get(Reminder, a.id).deleted_at, session.get(Reminder, b.id).deleted_at} == {None}
+
+
+def test_a_framed_list_is_not_a_goal(session):
+    row = Goal(title="Groceries", kind="list")
+    session.add(row)
+    session.commit()
+    assert frame_refs.read(session, "delete it", _history("goal", row.id)) is None
+
+
+def _sealed(session, workspace):
+    from tessellate.core.database import Space
+
+    session.add(Space(id=workspace, name="P", is_private=False))
+    session.commit()
+
+
+def test_a_locked_space_reminder_is_refused_even_when_already_loaded(session):
+    _sealed(session, "priv1")
+    row = Reminder(text="Secret meds", due_at=datetime(2026, 12, 21, 9), workspace_id="priv1")
+    session.add(row)
+    session.commit()
+    session.info["sealed_workspaces"] = {"priv1"}
+    assert session.get(Reminder, row.id) is row, "the identity map still holds it: the case the review reproduced"
+    assert frame_refs.read(session, "delete it", _history("reminder", row.id)) is None
+    session.info.pop("sealed_workspaces")
+
+
+def test_another_workspace_is_refused(session):
+    _sealed(session, "other")
+    row = Reminder(text="Not here", due_at=datetime(2026, 12, 21, 9), workspace_id="other")
+    session.add(row)
+    session.commit()
+    session.info["workspace_id"] = "default"
+    try:
+        assert frame_refs.read(session, "delete it", _history("reminder", row.id)) is None
+    finally:
+        session.info.pop("workspace_id")
+
+
+def test_a_private_locked_document_is_refused(session):
+    row = _document(session, "Diary")
+    row.is_private = True
+    session.commit()
+    assert frame_refs.read(session, "open it", _history("document", row.id)) is None
