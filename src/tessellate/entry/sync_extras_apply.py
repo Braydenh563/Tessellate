@@ -27,13 +27,13 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, events, sealed_files, sync_state, vault
+from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
     Document,
     DocumentLink,
     DocumentRevision,
     Entry,
-    note_private,
     Space,
     impersonate_workspace,
 )
