@@ -1182,6 +1182,8 @@ def _one_steps(session: Session, intent: str, parsed: dict, entry, name: str) ->
 def _plan_one(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """Delete, pin, rename, add to, link: one note, named or attached."""
     intent = parsed["intent"]
+    if intent == "append" and (listed := goal_acts.append_to_list(session, parsed, _parity_helpers())):
+        return listed
     entry, question = _resolve_one(session, parsed.get("about"), note_ids, bool(parsed.get("these")), parsed.get("note_id"))
     if entry is None and intent == "append":
         entry, question = _the_list_note(session, parsed, note_ids, question)
@@ -1216,7 +1218,8 @@ def _the_list_note(session: Session, parsed: dict, note_ids: list[int] | None, q
     bare = re.sub(r"\s+list$", "", listed.group("name"), flags=re.I) if listed else ""
     if not bare or bare.lower() == listed.group("name").lower() or not _notes_about(session, bare, False):
         return None, question
-    return _resolve_one(session, bare, note_ids, False, parsed.get("note_id"))
+    found, question = _resolve_one(session, bare, note_ids, False, parsed.get("note_id"))
+    return (found, question) if found is None or _title_holds(found, bare) else (None, question)  # a body word is not a name
 
 
 def _new_list_offer(session: Session, parsed: dict) -> dict | None:

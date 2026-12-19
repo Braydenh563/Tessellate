@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: "add milk to the groceries list" adds to the list (or goal) of that name, never to a note that only mentions the word; a note answers to a list's name by its title, not by a word in its body (L-chat-730).
 - Chat: renaming a note that starts with a sentence rather than a heading puts the new title above it instead of replacing the sentence with the title (L-chat-729).
 - Filing: a note where a word-sense rule adds a sense ("terminal", "shift", "train" and eleven more) no longer crashes the words filer and lands Uncategorised with no reason. The sense counts for the rule's topic, and a fault in the filer still says why the note waits (L-general-595).
 - Privacy: a note moved between categories no longer leaves its first words in the activity log in the clear. A private note's move writes no excerpt, the filing prompt never quotes a private note's correction, sealing a note scrubs its earlier excerpts, and a migration scrubs the existing ones (L-general-609).
