@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14669, test files 4294, tests 29920, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14673, test files 4295, tests 29928, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14669)
+## Backend modules (14673)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22970,6 +22970,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_clean` | src/tessellate/ai/followups.py:101 |
 | `parse_followups` | src/tessellate/ai/followups.py:124 |
 | `suggest_followups` | src/tessellate/ai/followups.py:155 |
+
+### src/tessellate/ai/frame_refs.py (4)
+
+| Name | File:line |
+|---|---|
+| `_framed` | src/tessellate/ai/frame_refs.py:28 |
+| `_named` | src/tessellate/ai/frame_refs.py:33 |
+| `_one` | src/tessellate/ai/frame_refs.py:41 |
+| `read` | src/tessellate/ai/frame_refs.py:53 |
 
 ### src/tessellate/ai/glossary.py (8)
 
@@ -36841,7 +36850,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29920)
+## Tests (29928)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38690,6 +38699,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_forgot_password_ui.py | 10 |
 | tests/test_formatting_bar_order_l34.py | 2 |
 | tests/test_frame_ids_carry_kind_l734.py | 3 |
+| tests/test_frame_refs_follow_on_l932.py | 8 |
 | tests/test_frame_roundtrip_l125.py | 3 |
 | tests/test_frontend_handlers.py | 6 |
 | tests/test_frontend_ids.py | 13 |
