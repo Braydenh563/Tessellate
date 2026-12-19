@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14682, test files 4297, tests 29940, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14684, test files 4298, tests 29942, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14682)
+## Backend modules (14684)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34810,10 +34810,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
 | `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
 | `_word_runs` | src/tessellate/entry/manager_private.py:199 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:420 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:424 |
 | `rekey_private_extras` | src/tessellate/entry/manager_private.py:157 |
 | `scrub_excerpts` | src/tessellate/entry/manager_private.py:230 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:437 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:441 |
 | `scrub_tool_details` | src/tessellate/entry/manager_private.py:248 |
 | `set_private` | src/tessellate/entry/manager_private.py:337 |
 
@@ -35007,44 +35007,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `seal_legacy` | src/tessellate/entry/private_files.py:390 |
 | `unseal` | src/tessellate/entry/private_files.py:107 |
 
-### src/tessellate/entry/private_space.py (35)
+### src/tessellate/entry/private_space.py (37)
 
 | Name | File:line |
 |---|---|
 | `NeedsKey` | src/tessellate/entry/private_space.py:53 |
 | `VaultLocked` | src/tessellate/entry/private_space.py:49 |
 | `_board_items` | src/tessellate/entry/private_space.py:91 |
-| `_document_history` | src/tessellate/entry/private_space.py:191 |
-| `_entry_files` | src/tessellate/entry/private_space.py:279 |
+| `_document_history` | src/tessellate/entry/private_space.py:201 |
+| `_entry_files` | src/tessellate/entry/private_space.py:289 |
 | `_forget_thumb` | src/tessellate/entry/private_space.py:97 |
 | `_key` | src/tessellate/entry/private_space.py:82 |
-| `_members` | src/tessellate/entry/private_space.py:233 |
-| `_not_privately_noted` | src/tessellate/entry/private_space.py:356 |
-| `_owned_rows` | src/tessellate/entry/private_space.py:286 |
-| `_seal_board_log` | src/tessellate/entry/private_space.py:145 |
-| `_seal_files` | src/tessellate/entry/private_space.py:266 |
-| `after_leaving` | src/tessellate/entry/private_space.py:442 |
+| `_members` | src/tessellate/entry/private_space.py:243 |
+| `_not_privately_noted` | src/tessellate/entry/private_space.py:366 |
+| `_owned_rows` | src/tessellate/entry/private_space.py:296 |
+| `_seal_board_log` | src/tessellate/entry/private_space.py:159 |
+| `_seal_files` | src/tessellate/entry/private_space.py:276 |
+| `after_leaving` | src/tessellate/entry/private_space.py:452 |
 | `audit_title` | src/tessellate/entry/private_space.py:73 |
-| `chat_notes` | src/tessellate/entry/private_space.py:303 |
-| `file_of` | src/tessellate/entry/private_space.py:249 |
-| `forget_sealed_by_space` | src/tessellate/entry/private_space.py:391 |
+| `chat_notes` | src/tessellate/entry/private_space.py:313 |
+| `file_of` | src/tessellate/entry/private_space.py:259 |
+| `forget_sealed_by_space` | src/tessellate/entry/private_space.py:401 |
 | `is_private_space` | src/tessellate/entry/private_space.py:62 |
-| `keep_members_private` | src/tessellate/entry/private_space.py:418 |
-| `leave_private_space` | src/tessellate/entry/private_space.py:451 |
-| `leaving_ids` | src/tessellate/entry/private_space.py:434 |
-| `mark_sealed_by_space` | src/tessellate/entry/private_space.py:405 |
-| `member_count` | src/tessellate/entry/private_space.py:334 |
+| `keep_members_private` | src/tessellate/entry/private_space.py:428 |
+| `leave_private_space` | src/tessellate/entry/private_space.py:461 |
+| `leaving_ids` | src/tessellate/entry/private_space.py:444 |
+| `mark_sealed_by_space` | src/tessellate/entry/private_space.py:415 |
+| `member_count` | src/tessellate/entry/private_space.py:344 |
 | `private_space_ids` | src/tessellate/entry/private_space.py:58 |
-| `seal_document` | src/tessellate/entry/private_space.py:197 |
+| `seal_board_items` | src/tessellate/entry/private_space.py:141 |
+| `seal_document` | src/tessellate/entry/private_space.py:207 |
 | `seal_entry` | src/tessellate/entry/private_space.py:125 |
-| `seal_if_private_space` | src/tessellate/entry/private_space.py:426 |
+| `seal_if_private_space` | src/tessellate/entry/private_space.py:436 |
 | `seal_new` | src/tessellate/entry/private_space.py:117 |
-| `seal_space_members` | src/tessellate/entry/private_space.py:339 |
+| `seal_space_members` | src/tessellate/entry/private_space.py:349 |
 | `starts_private` | src/tessellate/entry/private_space.py:104 |
-| `unseal_document` | src/tessellate/entry/private_space.py:219 |
-| `unseal_entry` | src/tessellate/entry/private_space.py:174 |
-| `unseal_space_files` | src/tessellate/entry/private_space.py:384 |
-| `unseal_space_members` | src/tessellate/entry/private_space.py:373 |
+| `unseal_board_items` | src/tessellate/entry/private_space.py:152 |
+| `unseal_document` | src/tessellate/entry/private_space.py:229 |
+| `unseal_entry` | src/tessellate/entry/private_space.py:188 |
+| `unseal_space_files` | src/tessellate/entry/private_space.py:394 |
+| `unseal_space_members` | src/tessellate/entry/private_space.py:383 |
 | `visible_title` | src/tessellate/entry/private_space.py:66 |
 
 ### src/tessellate/entry/properties.py (12)
@@ -36859,7 +36861,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29940)
+## Tests (29942)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39994,6 +39996,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_press_no_forced_layout_519.py | 1 |
 | tests/test_privacy_receipt.py | 20 |
 | tests/test_private_answer_scrub.py | 3 |
+| tests/test_private_board_data_163.py | 2 |
 | tests/test_private_board_media_789.py | 11 |
 | tests/test_private_by_default_1695.py | 5 |
 | tests/test_private_chat.py | 8 |

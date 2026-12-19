@@ -134,12 +134,26 @@ def seal_entry(session: Session, entry: Entry) -> bool:
         sealed = True
     _seal_files(_entry_files(session, entry), True)
     if entry.is_board:
-        session.flush()
-        for item in _board_items(session, entry.id):
-            seal_row(item, every_column=True)
-        _seal_board_log(session, entry.id, key=_key())
-        _forget_thumb(entry.id)
+        seal_board_items(session, entry)
     return sealed
+
+
+def seal_board_items(session: Session, entry: Entry) -> None:
+    """A board or map turned private: its existing objects and sketches, their
+    logged states and its cached picture. `manager_private.set_private` calls
+    this for every route that makes a board private (L-whiteboard-163)."""
+    session.flush()
+    for item in _board_items(session, entry.id):
+        seal_row(item, every_column=True)
+    _seal_board_log(session, entry.id, key=_key())
+    _forget_thumb(entry.id)
+
+
+def unseal_board_items(session: Session, entry: Entry) -> None:
+    """The reverse: its objects and sketches written back plain."""
+    session.flush()
+    for item in _board_items(session, entry.id):
+        unseal_row(item)
 
 
 def _seal_board_log(session: Session, board_id: int, *, key: bytes) -> None:
@@ -181,10 +195,6 @@ def unseal_entry(session: Session, entry: Entry) -> bool:
         raise VaultLocked("unlock the private spaces first")
     entry.sealed_by_space = False
     _seal_files(_entry_files(session, entry), False)
-    if entry.is_board:
-        session.flush()
-        for item in _board_items(session, entry.id):
-            unseal_row(item)
     return True
 
 
