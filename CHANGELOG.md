@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Privacy: every correction writer (marked wrong, pinned, confirmed insight) now drops a private note's words in `learning.record`, the inbox dismissed list no longer quotes a private note, and the scrub migration is tested on its edge cases (L-general-665, 666, 667).
 - Dashboard greetings (L-chat-765 review): a greeting is said to one person (no "team", "class", "viewers"), every line is true for its whole time of day, no line states a fact the app cannot know, the name is added only where it reads naturally, a custom persona's own-name line reads right for any name, and the dead time slots in `persona_voices.fill` are gone
 - Dashboard greetings: a persona greeting is a whole sentence ("Good evening, matey." or a reviewed line in that voice), never a time phrase, an interjection and an address joined by machine ("Yawn, Brayden."); the fragment builder is removed and a lint checks every line of every voice (L-chat-765)
 - Privacy: the caption and vision readers skip a picture a private note holds (recorded as skipped, not failed) and drop a reading made while it was flagged when no key can seal it, the unlock sweep opens a file left sealed under a row no longer private, and the media route docstring says what it checks (L-general-784 review).

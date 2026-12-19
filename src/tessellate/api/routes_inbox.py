@@ -324,6 +324,10 @@ def _subject(payload: dict) -> dict:
 
 def _dismissal_label(session: Session, kind: str, payload: dict) -> str:
     subject = _subject(payload)
+    # L-general-666: a private note's name and words are not quoted (L-609 rule).
+    ids = [subject.get(k) for k in ("entry_id", "source_id", "target_id", "a", "b")]
+    if kind not in ("dismiss_merge", "dismiss_link_type") and learning.sealed_entry_ids(session, [i for i in ids if isinstance(i, int)]):
+        return _KIND_LABEL.get(kind, "A suggestion")
     if kind == "dismiss_merge":
         names = [_entity_name(session, subject.get(k)) for k in ("a", "b")]
         if all(names):
