@@ -351,7 +351,7 @@ def test_chat_attach_does_not_hand_a_locked_picture_to_the_model(signed_in):
 
 
 def test_the_library_list_gives_no_locked_reading(signed_in):
-    upload_id, _name, _path = _sealed_picture(signed_in)
+    _sealed_picture(signed_in)
     signed_in.post("/auth/lock")
     vault.close()
     listed = signed_in.get("/media")
