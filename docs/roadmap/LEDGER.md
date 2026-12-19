@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 170 | 0 | 13 | 50 | 170 |
-| all | 0 | 556 | 0 | 25 | 231 | 556 |
+| general | 0 | 173 | 0 | 13 | 50 | 173 |
+| all | 0 | 559 | 0 | 25 | 231 | 559 |
 
 ## Dispatch
 
@@ -628,6 +628,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-788** `general` open, S: deepflows settings flow put-back click is intercepted by #settings-modal at 1440 dark in CI only: find what the click targets outside the modal (scratchpad/ui-sweeps/deepflows-flows.js:758 putBack, clickSwitch) and wait on it, not on a timeout. From CI 984cf923, UI sweeps 3 of 4, 2026-12-19. Evidence: CI job 155861279847: FAIL settings @1440 dark [put them back] page.click: Timeout 8000ms, #settings-modal intercepts pointer events; passes locally on 984cf923 (69 s); main's sweep shard 4 also red on ad22df77
 - [ ] **L-general-789** `general` open, M: [high] A picture on a private board or map (a whiteboard object, board background or board library item naming a /media upload) is not sealed: L-general-784 seals /media uploads by the text of private notes only, and a board's pictures live in whiteboard_objects.data and board_settings, so their bytes in media/ and their caption stay in clear. From L-general-784 follow-up, 2026-12-19. Evidence: src/tessellate/entry/private_files.py _privately_embedded reads entries.content only (read, not run)
 - [ ] **L-general-791** `general` open, S: A picture flagged private while its caption or vision read ran is dropped when no key can seal the write, and not read again once released (T10 says the AI never reads a private picture; owner call whether a released picture is re-read). The grant sweep now header-reads every public attachment and picture file per unlock (on its thread): measure on a large notebook. From review of 3d5571e5 (L-general-784). Evidence: src/tessellate/ai/captioning.py caption_and_store, src/tessellate/entry/private_files.py _stale_sealed
+- [ ] **L-general-792** `general` open, S: Media seal sweep can unseal a picture made private mid-sweep (serialize _settle with the request path). From review-784. Evidence: private_files.py:185 _settle reads the row then writes; a request sealing between the read and the write leaves the file plain until the next unlock
+- [ ] **L-general-793** `general` open, S: Tests for releasing a private picture on edit and purge ordering. From review-784. Evidence: tests/test_private_note_media_784.py lacks edited() last-reference release, _hard_delete ordering, crash between commit and _settle
+- [ ] **L-general-794** `general` open, S: Measure the per-unlock stale-seal scan; flag pictures when an encrypted note is made private. From review-784. Evidence: private_files.py after_grant starts _stale_sealed every unlock; manager_private.py embed_media skipped when content already ciphertext
 
 ## Owner calls
 
