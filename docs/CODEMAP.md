@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14682, test files 4297, tests 29940, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14683, test files 4297, tests 29942, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14682)
+## Backend modules (14683)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32791,20 +32791,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `note_ids` | src/tessellate/core/mcp_scope.py:86 |
 | `write_refusal` | src/tessellate/core/mcp_scope.py:137 |
 
-### src/tessellate/core/media_gc.py (10)
+### src/tessellate/core/media_gc.py (11)
 
 | Name | File:line |
 |---|---|
-| `_board_uses` | src/tessellate/core/media_gc.py:163 |
-| `_conversation_referenced_ids` | src/tessellate/core/media_gc.py:136 |
+| `_board_uses` | src/tessellate/core/media_gc.py:175 |
+| `_conversation_referenced_ids` | src/tessellate/core/media_gc.py:148 |
 | `_could_name_a_file` | src/tessellate/core/media_gc.py:56 |
-| `_note_uses` | src/tessellate/core/media_gc.py:182 |
-| `_referenced_filenames` | src/tessellate/core/media_gc.py:73 |
-| `delete_orphaned_media` | src/tessellate/core/media_gc.py:272 |
-| `find_orphaned_media` | src/tessellate/core/media_gc.py:254 |
+| `_locked_board_data` | src/tessellate/core/media_gc.py:73 |
+| `_note_uses` | src/tessellate/core/media_gc.py:194 |
+| `_referenced_filenames` | src/tessellate/core/media_gc.py:85 |
+| `delete_orphaned_media` | src/tessellate/core/media_gc.py:285 |
+| `find_orphaned_media` | src/tessellate/core/media_gc.py:267 |
 | `referenced_names` | src/tessellate/core/media_gc.py:47 |
-| `sealed_only` | src/tessellate/core/media_gc.py:303 |
-| `usage_map` | src/tessellate/core/media_gc.py:218 |
+| `sealed_only` | src/tessellate/core/media_gc.py:316 |
+| `usage_map` | src/tessellate/core/media_gc.py:230 |
 
 ### src/tessellate/core/media_process.py (8)
 
@@ -36859,7 +36860,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29940)
+## Tests (29942)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39426,7 +39427,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_media_api.py | 57 |
 | tests/test_media_cookie.py | 20 |
 | tests/test_media_empty_reading_bin_l581.py | 2 |
-| tests/test_media_gc.py | 22 |
+| tests/test_media_gc.py | 24 |
 | tests/test_media_process.py | 17 |
 | tests/test_media_size.py | 3 |
 | tests/test_media_size_backfill.py | 3 |
