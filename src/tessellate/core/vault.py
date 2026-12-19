@@ -10,6 +10,7 @@ open?" without importing the API layer.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -103,6 +104,16 @@ def grant(token: str | None) -> None:
     """Let this session use the loaded key. Only after the password was checked."""
     if token and _dek is not None:
         _granted.add(token)
+        for hook in granted_hooks:
+            try:
+                hook(token)
+            except Exception:  # noqa: BLE001  # a hook's failure must not refuse an unlock
+                logging.getLogger(__name__).warning("an after-grant step failed", exc_info=True)
+
+
+#: Told each session granted the key, so work that needs it can start as that
+#: session (`entry/private_files.after_grant`, L-general-643).
+granted_hooks: list[Callable[[str], None]] = []
 
 
 def is_granted(token: str | None) -> bool:

@@ -20,7 +20,6 @@ import pytest
 from tessellate.ai import docreader
 from tessellate.api import routes_files
 from tessellate.core import backup, crypto, deps, sealed_files, vault
-from tessellate.core.database import Attachment
 
 PASSWORD = "first-pass"
 #: Plain bytes that must never reach the disk in clear: canaries, not credentials.
@@ -103,7 +102,7 @@ def test_a_file_attached_to_a_private_note_is_sealed_and_still_opens(signed_in):
     assert text.status_code == 200 and CANARY_X.decode() in text.json()["text"]
 
 
-def test_a_note_made_private_seals_its_files_and_made_public_opens_them(signed_in, session):
+def test_a_note_made_private_seals_its_files_and_made_public_opens_them(signed_in):
     client = signed_in
     entry_id = _note(client, private=False)
     file_id = _attach(client, entry_id, CANARY_Y)
@@ -137,7 +136,7 @@ def test_a_locked_vault_refuses_a_private_notes_file(signed_in):
     assert CANARY_X not in reply.content
 
 
-def test_files_sealed_before_this_change_are_swept_at_unlock(signed_in, session):
+def test_files_sealed_before_this_change_are_swept_at_unlock(signed_in):
     """Existing data: a private note's file and text written plain before
     L-general-643 are sealed by the sweep the next unlock runs."""
     from tessellate.entry import private_files
@@ -148,7 +147,8 @@ def test_files_sealed_before_this_change_are_swept_at_unlock(signed_in, session)
     stored = _raw_attachment(file_id)[3]
     path = deps.get_config().uploads_dir / stored
     # Put it back the way an older version left it: plain bytes, plain text.
-    sealed_files.unseal(path)
+    with vault.request_scope(client.token):
+        sealed_files.unseal(path)
     conn = sqlite3.connect(deps.get_config().db_path)
     conn.execute("UPDATE attachments SET ocr_text = ? WHERE id = ?", ("Lab result " + CANARY_X.decode(), file_id))
     conn.commit()
@@ -161,3 +161,21 @@ def test_files_sealed_before_this_change_are_swept_at_unlock(signed_in, session)
     _assert_nowhere_in_clear(client, CANARY_X)
     assert Path(path).is_file()
     assert client.get(f"/files/{file_id}/text").json()["text"].strip().endswith(CANARY_X.decode())
+
+
+def test_the_next_unlock_seals_what_an_older_version_left_plain(signed_in):
+    from tessellate.core import jobs
+
+    client = signed_in
+    file_id = _attach(client, _note(client, private=True), CANARY_Y)
+    path = deps.get_config().uploads_dir / _raw_attachment(file_id)[3]
+    with vault.request_scope(client.token):
+        sealed_files.unseal(path)
+    assert _uploads_hits(CANARY_Y)
+    client.post("/auth/lock")
+    client.headers.pop("X-Auth-Token")
+    unlocked = client.post("/auth/unlock", json={"password": PASSWORD})
+    assert unlocked.json()["vault_open"] is True
+    jobs.join_threads(10.0)
+    assert sealed_files.is_sealed(path)
+    assert _uploads_hits(CANARY_Y) == []

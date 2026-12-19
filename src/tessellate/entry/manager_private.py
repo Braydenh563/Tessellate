@@ -29,6 +29,7 @@ from tessellate.core import events
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry.manager_text import flag_private_media
+from tessellate.entry import private_files
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -389,12 +390,14 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         entry.entities_extracted_at = None
         _encrypt_history(session, entry, key)
         _seal_link_reasons(session, entry, key)
+        private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
     else:
         if crypto.is_encrypted(entry.content):
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
         record_dates(session, entry)  # readable again, so it can be read again
         _unseal_link_reasons(session, entry)
+        private_files.unseal(session, entry)
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).
     search_index = importlib.import_module("tessellate.search.index")

@@ -722,3 +722,9 @@ def wanted(session, workspace_id: str | None) -> bool:  # noqa: ANN001
 
     space = workspace_id or session.info.get("workspace_id") or "default"
     return space in database._private_space_ids(session)
+
+
+def wanted_for_note(session, entry) -> bool:  # noqa: ANN001
+    """Whether a file attached to note `entry` now is sealed: its space is
+    private or the note itself is (L-general-643), as its text is."""
+    return bool(entry.is_private) or wanted(session, entry.workspace_id)
