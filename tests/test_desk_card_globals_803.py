@@ -58,7 +58,7 @@ def test_the_desk_page_defines_every_app_global_the_note_card_calls() -> None:
         if f.name not in app:
             defined_elsewhere |= _top_level(_strip(f.read_text(encoding="utf-8")))
     card = _strip((FRONT / "js/capture-card.js").read_text(encoding="utf-8"))
-    card = re.sub(r"(?s)(['\"`])(?:\\.|(?!\1).)*?\1", "''", card)
+    card = re.sub(r"(?s)(['\"`])(?:\\.|(?!\1)[^\\])*?\1", "''", card)
     used = {n for n in defined_elsewhere - available if re.search(rf"(?<![\w.$]){re.escape(n)}\b(?!\s*:)", card)}
     # a name the card declares or ensures itself, or a lazy call behind `typeof`, is not a missing global
     used -= UNREACHED
