@@ -84,20 +84,6 @@ def lines(kind: str, names: tuple[str, ...] | list[str]) -> tuple[str, ...]:
     return own(kind, voice)
 
 
-@cache
-def slot_lines(name: str, slot: str) -> tuple[str, ...]:
-    """A voice's twelve composed welcomes for one time of day."""
-    record = _record(name)
-    return tuple(fill(shape, record, time) for shape, time in zip(frames.SLOT_SHAPES, _split(frames.TIMES[slot]), strict=True))
-
-
-@cache
-def any_lines(name: str) -> tuple[str, ...]:
-    """A voice's welcomes for any hour: its own, then the shared shapes."""
-    record = _record(name)
-    return tuple(dict.fromkeys((*_hand(name, "hello"), *(fill(s, record) for s in frames.ANY_SHAPES))))
-
-
 def tone(text: str) -> tuple[str, ...]:
     """Up to two moods the prompt's tone words lean to, strongest axis first."""
     scores = []

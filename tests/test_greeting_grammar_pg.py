@@ -20,7 +20,7 @@ from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_voice as gv
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_voices as pv
-from tessellate.ai.persona_frames import TIMES
+from tessellate.ai.greeting_hand import _T as TIMES
 from tessellate.api import routes_insights
 from tests._app_js import with_pieces
 
@@ -41,14 +41,14 @@ def _banner(phrase: str, mark: str, append: bool, name: str) -> str:
 def _lines(voice: str, slot: str) -> tuple[str, ...]:
     if voice == "atlas":
         return gc.PHRASES[slot]
-    return (*tables.SLOTS[voice][slot], *tables.ANY.get(voice, ()), *persona_build.greetings((voice,), slot))
+    return (*tables.SLOTS[voice][slot], *tables.ANY.get(voice, ()))
 
 
 @pytest.mark.parametrize("voice", ["atlas", *pv.NAMES])
 def test_every_persona_greeting_calls_you_one_way_at_most(voice):
     for slot in TIMES:
         for line in _lines(voice, slot):
-            phrase, mark = (line[:-1], "?") if line.endswith("?") else (line, ".")
+            phrase, mark = gv._marked(line)
             for name in (NAME, ""):
                 for append in (True, False):
                     said, add = address.one_address(phrase, name, append)
@@ -61,10 +61,10 @@ def test_every_persona_greeting_calls_you_one_way_at_most(voice):
 
 @pytest.mark.parametrize("voice", [n for n in pv.NAMES if pv._record(n).get("a")])
 def test_every_address_word_a_persona_builds_is_seen(voice):
-    """A line built with the persona's `{a}` part is known to call you something."""
+    """A line filled with the persona's address (`greeting_hand.SLOT_TEMPLATES`) is known to call you something."""
     words = [a for a in pv._split(pv._record(voice)["a"]) if a.lower() != "you"]
     said = re.compile(rf", (?:{'|'.join(map(re.escape, words))})\b(?![-'])")
-    built = [line for line in persona_build.greetings((voice,), "morning") if said.search(line)]
+    built = [line for line in tables.SLOTS[voice]["morning"] if said.search(line)]
     assert built
     for line in built:
         assert address.addressed(line), line
