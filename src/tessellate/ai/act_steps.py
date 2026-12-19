@@ -86,3 +86,26 @@ def locked_edit(note_id: int, read: str | None, content: str) -> dict:
     """An `edit_note` step that writes `content` over the text `read`, locked to
     it: a note changed after the card was made is refused, not overwritten (L124)."""
     return {"name": "edit_note", "arguments": {"note_id": note_id, "content": content, "base_hash": text_hash(read)}}
+
+
+def _is_title_line(line: str) -> bool:
+    """Whether a note's first line is its title: a `#` heading, or a plain line that reads as a name (a few
+    words, no sentence punctuation). A sentence is body (L-chat-729)."""
+    text = line.strip()
+    if text.startswith("#"):
+        return True
+    return len(text.split()) <= 5 and not re.search(r"[.!?,;:]", text)
+
+
+def retitled(content: str, title: str) -> str:
+    """`content` with its title line replaced by `# title`: the old title is not left behind as body text and
+    the heading is never doubled (audit 1029 C41). A note with no title line keeps every word: the title goes
+    above it (L-chat-729)."""
+    lines = content.split("\n")
+    at = next((i for i, line in enumerate(lines) if line.strip()), None)
+    if at is None:
+        return f"# {title}\n"
+    if not _is_title_line(lines[at]):
+        return f"# {title}\n\n{content.lstrip(chr(10))}"
+    lines[at] = f"# {title}"
+    return "\n".join(lines)

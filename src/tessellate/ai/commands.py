@@ -1128,18 +1128,6 @@ def _resolve_one(session: Session, about: str | None, note_ids: list[int] | None
     return found[0], ""
 
 
-def retitled(content: str, title: str) -> str:
-    """`content` with its title line (the first line, heading or not) replaced
-    by `# title`: the old title is not left behind as body text and the heading
-    is never doubled (audit 1029 C41)."""
-    lines = content.split("\n")
-    at = next((i for i, line in enumerate(lines) if line.strip()), None)
-    if at is None:
-        return f"# {title}\n"
-    lines[at] = f"# {title}"
-    return "\n".join(lines)
-
-
 def _deletes_all(parsed: dict) -> bool:
     """"delete all notes about Z" or "delete my Z notes": plural, by subject."""
     return parsed["intent"] == "delete" and bool(parsed.get("about")) and parsed.get("single") is False
@@ -1172,7 +1160,7 @@ def _one_steps(session: Session, intent: str, parsed: dict, entry, name: str) ->
         #: The noun the app shows: its menu says "Add to Favourites" (audit 1031 C41).
         label = f"Add the note {name} to Favourites" if intent == "pin" else f"Take the note {name} out of Favourites"
     elif intent == "rename":
-        new_content = retitled(entry.content or "", parsed["title"])
+        new_content = act_steps.retitled(entry.content or "", parsed["title"])
         steps = [act_steps.locked_edit(entry.id, entry.content, new_content)]
         label = f"Rename the note {name} to “{parsed['title']}”"
     elif intent == "append":
