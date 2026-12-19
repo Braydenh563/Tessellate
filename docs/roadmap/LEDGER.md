@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 168 | 0 | 13 | 50 | 168 |
-| all | 0 | 555 | 0 | 25 | 231 | 555 |
+| general | 0 | 169 | 0 | 13 | 50 | 169 |
+| all | 0 | 556 | 0 | 25 | 231 | 556 |
 
 ## Dispatch
 
@@ -627,6 +627,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-793** `general` open, S: Tests for releasing a private picture on edit and purge ordering. From review-784. Evidence: tests/test_private_note_media_784.py lacks edited() last-reference release, _hard_delete ordering, crash between commit and _settle
 - [ ] **L-general-794** `general` open, S: Measure the per-unlock stale-seal scan; flag pictures when an encrypted note is made private. From review-784. Evidence: private_files.py after_grant starts _stale_sealed every unlock; manager_private.py embed_media skipped when content already ciphertext
 - [ ] **L-general-795** `general` open, S: Editing N objects on a private board loads the board's entry once per object (full row), not once. From L-general-789 review item 6. Evidence: database.py:_sealed_owner_private session.get(Entry, board_id): 14 full entries SELECTs for a 12-object commit on a private board (measured)
+- [ ] **L-general-796** `general` open, M: [med] Check lock order of _settling against the write transaction in _seal_if_private and private_space._seal_files. From 163 review item 6. Evidence: src/tessellate/api/routes_captions.py:62 _seal_if_private holds private_files._settling across a DB read while a request may hold the write transaction (possible lock inversion)
 
 ## Owner calls
 

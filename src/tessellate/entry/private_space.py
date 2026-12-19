@@ -134,53 +134,57 @@ def seal_entry(session: Session, entry: Entry) -> bool:
         sealed = True
     _seal_files(_entry_files(session, entry), True)
     if entry.is_board:
-        seal_board_items(session, entry)
+        seal_board_items(session, entry, hide_log=True)
     return sealed
 
 
-def seal_board_items(session: Session, entry: Entry) -> None:
+def seal_board_items(session: Session, entry: Entry, *, hide_log: bool = False) -> None:
     """A board or map turned private: its existing objects and sketches, their
     logged states and its cached picture. `manager_private.set_private` calls
-    this for every route that makes a board private (L-whiteboard-163)."""
+    this for every route that makes a board private (L-whiteboard-163).
+    `hide_log`: a private space also stops the board's own lines naming it."""
     session.flush()
     for item in _board_items(session, entry.id):
         seal_row(item, every_column=True)
-    _seal_board_log(session, entry.id, key=_key())
+    _item_log(session, entry.id, _key(), seal=True)
+    if hide_log:
+        session.execute(
+            update(AuditLog)
+            .where(AuditLog.entity_type == "board", AuditLog.entity_id == entry.id)
+            .values(detail="a private board", payload=None)
+        )
     _forget_thumb(entry.id)
 
 
 def unseal_board_items(session: Session, entry: Entry) -> None:
-    """The reverse: its objects and sketches written back plain."""
+    """The reverse: its objects, sketches and their logged states written back
+    plain, so an undo or replay never writes a sealed value into an open board."""
     session.flush()
     for item in _board_items(session, entry.id):
         unseal_row(item)
+    _item_log(session, entry.id, _key(), seal=False)
 
 
-def _seal_board_log(session: Session, board_id: int, *, key: bytes) -> None:
-    """The board's items' logged states carry their text: sealed with it, and
-    its own lines stop naming it."""
+def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> None:
+    """The board's items' logged states carry their text: sealed with it and
+    opened with it. Only the rows naming this board are loaded (SQL filter)."""
     from tessellate.core import crypto
+    from tessellate.repo import whiteboard as whiteboard_repo
 
-    session.execute(
-        update(AuditLog)
-        .where(AuditLog.entity_type == "board", AuditLog.entity_id == board_id)
-        .values(detail="a private board", payload=None)
-    )
-    rows = session.scalars(
-        select(AuditLog).where(
-            AuditLog.entity_type.in_(("whiteboard_sketch", "whiteboard_object")), AuditLog.payload.is_not(None)
-        )
-    )
-    for row in rows:
+    for row in whiteboard_repo.logged_rows_on(session, ["whiteboard_sketch", "whiteboard_object"], board_id):
         payload = row.payload if isinstance(row.payload, dict) else None
         if not payload:
             continue
         changed = {}
         for side in ("before", "after"):
             state = payload.get(side)
-            if isinstance(state, dict) and state.get("board_id") == board_id and isinstance(state.get("data"), str):
-                if not crypto.is_encrypted(state["data"]):
-                    changed[side] = {**state, "data": crypto.encrypt(key, state["data"])}
+            if not (isinstance(state, dict) and state.get("board_id") == board_id and isinstance(state.get("data"), str)):
+                continue
+            data = state["data"]
+            if seal and not crypto.is_encrypted(data):
+                changed[side] = {**state, "data": crypto.encrypt(key, data)}
+            elif not seal and crypto.is_encrypted(data):
+                changed[side] = {**state, "data": crypto.decrypt(key, data)}
         if changed:
             row.payload = {**payload, **changed}
 
