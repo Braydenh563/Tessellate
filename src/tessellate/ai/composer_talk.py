@@ -28,7 +28,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, frame_refs, intent, realise, slash, slash_more
+from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
 #: The charts the app can already draw from the notes, in the order offered.
@@ -292,7 +292,7 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     said = _clean(question).rstrip("?!. ")
     if not said:
         return None
-    if asks := follow_items.read(question, history, datetime.combine(today, time(9)))[1] or frame_refs.ask(session, question, history):
+    if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9))):
         return [{"type": "answer", "delta": asks}]
     prev = from_history(history, today)
     held = _SAYING.set((voice, said))

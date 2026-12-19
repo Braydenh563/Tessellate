@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: a rename by sentence reads a kind word with one slip ("rename the gol Learn Spanish to ..."), never an everyday word or a name; the composer reaches `frame_refs` through `follow_items.ask` (composer boundary held at 63).
 - Board sealing helpers move to `entry/private_board.py`, so `manager_private` and `private_space` no longer import each other (import-cycle ratchet green); the act-access fixture names the three rename acts.
 - Privacy: editing many objects on a private board looks the board up once per save, not once per object (L-general-789 review)
 - Privacy: a board written by a sync pull releases the pictures it no longer shows and seals an unchanged background when it arrives private, and a picture freed while the vault was locked is written back plain by the next unlock's sweep (L-general-789 review)

@@ -130,3 +130,19 @@ def test_model_up_reads_the_same(client, session, fake_ollama):
 
 def test_the_rename_goes_through_commands_read():
     assert commands.read("rename the document “Trip plan” to Rome trip", NOW)["intent"] == "doc_rename"
+
+
+@pytest.mark.parametrize(("said", "intent"), [
+    ("rename the gol Learn Spanish to Learn Italian", "goal_rename"),
+    ("rename the gaol Learn Spanish to Learn Italian", "goal_rename"),
+    ("rename the remider Call Sam to Ring Sam", "reminder_rename"),
+    ("rename the documnet Trip plan to Rome trip", "doc_rename"),
+])
+def test_one_slip_in_the_kind_word_still_reads(said, intent):
+    """The typo-routing contract (`test_typo_routing`) reached the rename acts in CI only."""
+    assert rename_acts.read(said)["intent"] == intent
+
+
+@pytest.mark.parametrize("said", ["rename the last note to Spring", "rename the Lisa note to Lisa B", "rename the Harbor note to Harbour"])
+def test_an_everyday_word_or_a_name_is_not_a_slipped_kind(said):
+    assert rename_acts.read(said) is None

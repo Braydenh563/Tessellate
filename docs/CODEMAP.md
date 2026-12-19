@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14698, test files 4301, tests 29975, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14700, test files 4301, tests 29977, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14698)
+## Backend modules (14700)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22945,23 +22945,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_stated_day` | src/tessellate/ai/follow_dates.py:60 |
 | `read` | src/tessellate/ai/follow_dates.py:146 |
 
-### src/tessellate/ai/follow_items.py (13)
+### src/tessellate/ai/follow_items.py (14)
 
 | Name | File:line |
 |---|---|
-| `Shown` | src/tessellate/ai/follow_items.py:30 |
-| `_add` | src/tessellate/ai/follow_items.py:166 |
-| `_last_list` | src/tessellate/ai/follow_items.py:70 |
-| `_make_it` | src/tessellate/ai/follow_items.py:178 |
-| `_named` | src/tessellate/ai/follow_items.py:89 |
-| `_pick` | src/tessellate/ai/follow_items.py:98 |
-| `_remove` | src/tessellate/ai/follow_items.py:117 |
-| `_rename` | src/tessellate/ai/follow_items.py:200 |
-| `_table_items` | src/tessellate/ai/follow_items.py:45 |
-| `_tick` | src/tessellate/ai/follow_items.py:142 |
-| `_which` | src/tessellate/ai/follow_items.py:94 |
-| `read` | src/tessellate/ai/follow_items.py:208 |
-| `shown` | src/tessellate/ai/follow_items.py:53 |
+| `Shown` | src/tessellate/ai/follow_items.py:32 |
+| `_add` | src/tessellate/ai/follow_items.py:168 |
+| `_last_list` | src/tessellate/ai/follow_items.py:72 |
+| `_make_it` | src/tessellate/ai/follow_items.py:180 |
+| `_named` | src/tessellate/ai/follow_items.py:91 |
+| `_pick` | src/tessellate/ai/follow_items.py:100 |
+| `_remove` | src/tessellate/ai/follow_items.py:119 |
+| `_rename` | src/tessellate/ai/follow_items.py:202 |
+| `_table_items` | src/tessellate/ai/follow_items.py:47 |
+| `_tick` | src/tessellate/ai/follow_items.py:144 |
+| `_which` | src/tessellate/ai/follow_items.py:96 |
+| `ask` | src/tessellate/ai/follow_items.py:225 |
+| `read` | src/tessellate/ai/follow_items.py:210 |
+| `shown` | src/tessellate/ai/follow_items.py:55 |
 
 ### src/tessellate/ai/followups.py (3)
 
@@ -25247,17 +25248,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_tidy` | src/tessellate/ai/reminder_suggest.py:85 |
 | `suggest` | src/tessellate/ai/reminder_suggest.py:124 |
 
-### src/tessellate/ai/rename_acts.py (7)
+### src/tessellate/ai/rename_acts.py (8)
 
 | Name | File:line |
 |---|---|
-| `_card` | src/tessellate/ai/rename_acts.py:48 |
-| `_document` | src/tessellate/ai/rename_acts.py:66 |
-| `_goal` | src/tessellate/ai/rename_acts.py:80 |
-| `_reminder` | src/tessellate/ai/rename_acts.py:52 |
-| `plan` | src/tessellate/ai/rename_acts.py:93 |
-| `read` | src/tessellate/ai/rename_acts.py:36 |
-| `run_step` | src/tessellate/ai/rename_acts.py:100 |
+| `_card` | src/tessellate/ai/rename_acts.py:66 |
+| `_document` | src/tessellate/ai/rename_acts.py:84 |
+| `_goal` | src/tessellate/ai/rename_acts.py:98 |
+| `_reminder` | src/tessellate/ai/rename_acts.py:70 |
+| `_slipped_kind` | src/tessellate/ai/rename_acts.py:39 |
+| `plan` | src/tessellate/ai/rename_acts.py:111 |
+| `read` | src/tessellate/ai/rename_acts.py:51 |
+| `run_step` | src/tessellate/ai/rename_acts.py:118 |
 
 ### src/tessellate/ai/repair_turn.py (5)
 
@@ -36885,7 +36887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29975)
+## Tests (29977)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38733,7 +38735,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_forgot_password.py | 29 |
 | tests/test_forgot_password_ui.py | 10 |
 | tests/test_formatting_bar_order_l34.py | 2 |
-| tests/test_frame_acts_l933.py | 12 |
+| tests/test_frame_acts_l933.py | 14 |
 | tests/test_frame_ids_carry_kind_l734.py | 3 |
 | tests/test_frame_refs_follow_on_l932.py | 16 |
 | tests/test_frame_roundtrip_l125.py | 3 |

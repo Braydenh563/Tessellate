@@ -31,15 +31,33 @@ _BARE_FIRST = lazy_compile(rf"{_LEAD}{_KIND}\s+(?P<old>.+?){_TAIL}", re.I)
 _BARE_LAST = lazy_compile(rf"{_LEAD}(?P<old>.+?)\s+{_KIND}{_TAIL}", re.I)
 _INTENT = {"reminder": "reminder_rename", "goal": "goal_rename", "list": "goal_rename", "document": "doc_rename", "doc": "doc_rename"}
 _MAX = 200
+#: A kind word with one slip ("rename the gol Learn Spanish to ..."), kind first only: the typo-routing
+#: contract (`tests/test_typo_routing.py`). An everyday word ("last", "lost") or a name is never read as one.
+_SLIPPED = lazy_compile(rf"{_LEAD}(?P<kind>[a-z]{{3,9}})\s+(?P<old>.+?){_TAIL}", re.I)
+
+
+def _slipped_kind(word: str) -> str | None:
+    """The kind word `word` is one slip from, or None."""
+    from tessellate.ai.common_words import WORDS
+    from tessellate.ai.spelling import distance
+
+    low = word.lower()
+    if low in WORDS or word[:1].isupper():  # a name ("Lisa") is the title, not a slipped "list"
+        return None
+    near = [k for k in ("reminder", "goal", "list", "document") if abs(len(k) - len(low)) <= 1 and distance(low, k) <= 1.0]
+    return near[0] if len(near) == 1 else None
 
 
 def read(text: str) -> dict | None:
     """The rename `text` is, or None."""
     said = " ".join((text or "").split())
     found = _QUOTED.match(said) or _BARE_FIRST.match(said) or _BARE_LAST.match(said)
-    if not found:
+    kind = found.group("kind").lower() if found else None
+    if not found and (found := _SLIPPED.match(said)):
+        kind = _slipped_kind(found.group("kind"))
+    if not found or kind is None:
         return None
-    kind, old, new = found.group("kind").lower(), found.group("old").strip(" “”\""), found.group("new").strip()[:_MAX]
+    old, new = found.group("old").strip(" “”\""), found.group("new").strip()[:_MAX]
     if not old or not new:
         return None
     return {"intent": _INTENT[kind], "kind": kind, "old": old, "new": new}
