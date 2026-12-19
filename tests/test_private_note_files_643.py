@@ -45,8 +45,10 @@ def _note(client, private: bool) -> int:
     return entry["id"]
 
 
-def _attach(client, entry_id: int, canary: bytes) -> int:
-    got = client.post(f"/entries/{entry_id}/files", files={"file": ("lab.txt", b"Lab result " + canary, "text/plain")})
+def _attach(client, entry_id: int, canary: bytes, headers: dict | None = None) -> int:
+    got = client.post(
+        f"/entries/{entry_id}/files", files={"file": ("lab.txt", b"Lab result " + canary, "text/plain")}, headers=headers
+    )
     assert got.status_code == 201, got.text
     return got.json()["attachments"][-1]["id"]
 
@@ -179,3 +181,110 @@ def test_the_next_unlock_seals_what_an_older_version_left_plain(signed_in):
     jobs.join_threads(10.0)
     assert sealed_files.is_sealed(path)
     assert _uploads_hits(CANARY_Y) == []
+
+
+def _space_with_private_note(client) -> tuple[str, int, int]:
+    """An ordinary space made private around a note that was private on its own."""
+    space = client.post("/spaces", json={"name": "Vault", "is_private": False}).json()["id"]
+    note = client.post("/entries", json={"content": "lab visit"}, headers={"X-Workspace-ID": space}).json()["id"]
+    assert client.post(f"/entries/{note}/privacy", json={"private": True}).json()["is_private"] is True
+    file_id = _attach(client, note, CANARY_X, headers={"X-Workspace-ID": space})
+    got = client.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    assert got.status_code == 200, got.text
+    assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    from tessellate.core.database import Attachment, impersonate_workspace
+
+    with deps.get_db().session() as session, impersonate_workspace(session, ""):
+        assert session.get(Attachment, file_id).workspace_id == space  # the space owns the file row
+    return space, note, file_id
+
+
+def test_a_space_made_ordinary_keeps_a_note_private_on_its_own_sealed(signed_in):
+    """Review of L-general-643: "Make them ordinary" unsealed every file the
+    space held, a note private in its own right included."""
+    client = signed_in
+    space, _note_id, file_id = _space_with_private_note(client)
+    off = client.put(f"/spaces/{space}/private", json={"private": False, "keep_private": False})
+    assert off.status_code == 200, off.text
+    _assert_nowhere_in_clear(client, CANARY_X)
+    assert client.get(f"/files/{file_id}").content == b"Lab result " + CANARY_X
+
+
+def test_a_private_space_deleted_into_an_ordinary_one_keeps_a_private_notes_file_sealed(signed_in):
+    client = signed_in
+    space, _note_id, file_id = _space_with_private_note(client)
+    gone = client.delete(f"/spaces/{space}", params={"move_to": "default"})
+    assert gone.status_code == 200, gone.text
+    assert _uploads_hits(CANARY_X) == []
+    assert client.get(f"/files/{file_id}").content == b"Lab result " + CANARY_X
+
+
+def test_a_failed_commit_leaves_the_files_as_the_database_says(signed_in):
+    """Review of L-general-643: the files were rewritten before the commit, so
+    a rollback left a public note with a sealed file (and the other way)."""
+    from sqlalchemy import event
+
+    from tessellate.core.database import Entry
+    from tessellate.entry import manager_private
+
+    client = signed_in
+    entry_id = _note(client, private=False)
+    file_id = _attach(client, entry_id, CANARY_Y)
+    path = deps.get_config().uploads_dir / _raw_attachment(file_id)[3]
+
+    def refuse(_session):
+        raise RuntimeError("the disk refused the commit")
+
+    with vault.request_scope(client.token), deps.get_db().session() as session:
+        entry = session.get(Entry, entry_id)
+        assert manager_private.set_private(session, entry, True)
+        event.listen(session, "before_commit", refuse)
+        with pytest.raises(RuntimeError):
+            session.commit()
+        session.rollback()
+        event.remove(session, "before_commit", refuse)
+    assert not sealed_files.is_sealed(path), "the note is still public, so its file stays plain"
+    assert client.get(f"/entries/{entry_id}").json()["is_private"] is False
+
+    client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    assert sealed_files.is_sealed(path)
+    with vault.request_scope(client.token), deps.get_db().session() as session:
+        entry = session.get(Entry, entry_id)
+        assert manager_private.set_private(session, entry, False)
+        event.listen(session, "before_commit", refuse)
+        with pytest.raises(RuntimeError):
+            session.commit()
+        session.rollback()
+        event.remove(session, "before_commit", refuse)
+    assert sealed_files.is_sealed(path), "the note is still private, so its file stays sealed"
+    assert _uploads_hits(CANARY_Y) == []
+
+
+def test_the_sweep_leaves_a_note_made_public_since_alone(signed_in):
+    """seal_legacy reads which notes are private as it seals, not from a list
+    taken before: a note made ordinary in between is not sealed again."""
+    from tessellate.entry import private_files
+
+    client = signed_in
+    entry_id = _note(client, private=True)
+    file_id = _attach(client, entry_id, CANARY_Y)
+    path = deps.get_config().uploads_dir / _raw_attachment(file_id)[3]
+    with vault.request_scope(client.token):
+        sealed_files.unseal(path)
+    real = private_files._plain_rows
+    calls = []
+
+    def then_public(session):
+        found = real(session)
+        if not calls:
+            calls.append(1)
+            assert client.post(f"/entries/{entry_id}/privacy", json={"private": False}).status_code == 200
+        return found
+
+    private_files._plain_rows = then_public
+    try:
+        with vault.request_scope(client.token):
+            assert private_files.seal_legacy() == 0
+    finally:
+        private_files._plain_rows = real
+    assert not sealed_files.is_sealed(path)

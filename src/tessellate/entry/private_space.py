@@ -353,11 +353,26 @@ def seal_space_members(session: Session, space_id: str) -> int:
     return count
 
 
+def _not_privately_noted(session: Session, rows: list) -> list:
+    """`rows` less the files of notes private in their own right (private and
+    not by the space), which stay sealed with their note (L-general-643)."""
+    from tessellate.core.database import impersonate_workspace
+
+    def own(row) -> bool:  # noqa: ANN001
+        if not isinstance(row, Attachment) or row.entry_id is None:
+            return False
+        with impersonate_workspace(session, ""):
+            note = session.get(Entry, row.entry_id)
+        return note is not None and bool(note.is_private) and not note.sealed_by_space
+
+    return [row for row in rows if not own(row)]
+
+
 def unseal_space_members(session: Session, space_id: str) -> int:
     """"Make them ordinary": everything the space sealed, nothing else."""
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
-    owned = _owned_rows(session, space_id)
+    owned = _not_privately_noted(session, _owned_rows(session, space_id))
     for row in owned:
         unseal_row(row)
     _seal_files(owned, False)
@@ -368,7 +383,7 @@ def unseal_space_files(session: Session, space_id: str) -> int:
     """The files of a private space's own rows written back plain, and nothing
     else: its rows move out to an ordinary space that has no key to read them
     with (L-world-class-670)."""
-    return _seal_files(_owned_rows(session, space_id), False)
+    return _seal_files(_not_privately_noted(session, _owned_rows(session, space_id)), False)
 
 
 def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int]]:
