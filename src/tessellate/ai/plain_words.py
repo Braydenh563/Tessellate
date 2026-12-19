@@ -25,15 +25,16 @@ PLAIN: frozenset[str] = frozenset(
 #: shared with a category is no evidence the note belongs there (L-general-596:
 #: "ask", "booked", "due" and "online" each filed a note at 85%). They still
 #: score; they just never count as a telling word on their own. Kept apart from
-#: `PLAIN` so the statistics and search keep seeing them.
+#: `PLAIN` so the statistics and search keep seeing them. Topic words (session,
+#: service, work, read, pay, minutes) are left off: they do tell; "exercise" stays
+#: on, as a gym and a homework word alike.
 EVERYDAY: frozenset[str] = frozenset(
     """
-    ask asked asking book booked booking bring brought buy call called check checked
-    day days due early end evening fine finish finished first friday good idea ideas
-    last later list long look main monday month months morning new next night old
-    online order ordered plan planned pay put read ready remember round saturday
-    send sent service session set sets sunday start started take thing this thursday
-    time times tuesday wednesday week weekly weekend weeks work year years minute
-    minutes hour hours exercise exercises update used use want wanted way whole
+    ask asked asking booked booking bring brought buy call called check checked
+    day days due early end evening fine finish finished first friday good idea
+    ideas last later long look main monday month months morning new next night
+    old online put ready remember round saturday send sent sunday start started
+    take thing this thursday time times tuesday wednesday week weekly weekend
+    weeks year years update used use want wanted way whole exercise exercises
     """.split()
 )

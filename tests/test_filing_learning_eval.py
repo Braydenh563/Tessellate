@@ -65,9 +65,9 @@ def test_twenty_corrections_are_measured_on_notes_they_did_not_teach(session):
     held, before, after = _gain(session)
     print(f"\nFILING EVAL: {before}/{held} ({round(100 * before / held)}%) -> {after}/{held} ({round(100 * after / held)}%)")
     assert held == len(_tag_eval.NOTES) - TAUGHT
-    #: 43 until L-general-596: a note filed on one everyday word ("due") now waits, the price of no
-    #: wrong filing at 85% on a common word (42 of 47, 89%).
-    assert before == 42, "the baseline moved: re-measure before trusting the gate below"
+    #: Still 43 after L-general-596: topic words (minutes, session, service) were kept off the
+    #: everyday list after review, so "Morning run, 5km in 27 minutes" files again.
+    assert before == 43, "the baseline moved: re-measure before trusting the gate below"
     assert after >= before, "corrections must never lower accuracy"
 
 
