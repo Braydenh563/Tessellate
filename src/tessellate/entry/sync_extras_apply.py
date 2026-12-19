@@ -26,7 +26,8 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, events, sync_state
+from tessellate.core import crypto, events, sealed_files, sync_state, vault
+from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -319,7 +320,12 @@ class Apply:
         stored = f"{uuid.uuid4().hex}{Path(name).suffix[:12].lower()}"
         uploads = self.data_dir / "uploads"
         uploads.mkdir(parents=True, exist_ok=True)
-        (uploads / stored).write_bytes(data)
+        #: L-general-786: a private note's file is sealed as it lands while the key is held; without
+        #: it, plain until the next unlock's sweep (`entry/private_files.after_grant`) seals it.
+        if note_private(self.session, note) and vault.key() is not None:
+            sealed_files.append(uploads / stored, data, sealed=True)
+        else:
+            (uploads / stored).write_bytes(data)
         att = Attachment(entry_id=note, filename=name, stored_name=stored,
                          mime=str(item.get("mime") or "application/octet-stream")[:100], size=len(data))
         self.session.add(att)

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Privacy: a private note's file stays sealed when its private space is made ordinary or deleted, its bytes are rewritten only once the note's privacy change is saved, and a file synced in for a private note arrives sealed (L-general-643 review, L-general-786)
 - Privacy: a file attached to a private note is sealed like the note: its bytes in `uploads/` and its extracted text, caption and reading are stored encrypted, so neither a backup nor the bundle carries them in clear; making a note private seals its files and making it ordinary opens them, a locked vault refuses to attach to or serve them, and the first unlock seals files an older version left plain (L-general-643)
 - Diagram builder: the dialog grows with the window through one large-dialog size rule (`.dialog-large`, clamped on vw and dvh) instead of a fixed 76 rem by 48 rem cap (L-ui-modernisation-478)
 - Documents: a code file made from New, or an md document switched to a code type, has the code editor at once (monospace, full width, run panel, Ctrl+J and Ctrl+Shift+Enter) instead of after a reopen; a rebuilt editor state resets what the view believes it has applied, and a type change rebuilds the code editor's slot too (L-documents-278)

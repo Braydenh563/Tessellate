@@ -23,15 +23,18 @@ import logging
 import threading
 from pathlib import Path
 
-from sqlalchemy import select, text
+from sqlalchemy import event, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, sealed_files, vault
 from tessellate.core.database import Attachment, Entry, impersonate_workspace, seal_row, unseal_row
+from tessellate.core.database_base import note_private
 
 logger = logging.getLogger(__name__)
 
 _COLUMNS = ("ocr_text", "caption", "vision_ocr_text")
+#: `session.info` key: attachment ids whose files follow the commit.
+_PENDING = "private_files_pending"
 _running = threading.Lock()
 
 
@@ -49,14 +52,20 @@ def _rows(session: Session, entry: Entry) -> list[Attachment]:
         return list(session.scalars(select(Attachment).where(Attachment.entry_id == entry.id)))
 
 
+def _queue(session: Session, row: Attachment) -> None:
+    """The file follows its row once the transaction lands (`_settle`), never
+    before: a rollback must not leave a public note's file sealed, or a
+    private note's plain (review of L-general-643)."""
+    if row.id is not None:
+        session.info.setdefault(_PENDING, set()).add(row.id)
+
+
 def seal(session: Session, entry: Entry) -> int:
-    """The note was made private: its files' text and bytes sealed. How many files."""
+    """The note was made private: its files' text sealed now, their bytes after the commit. How many files."""
     rows = _rows(session, entry)
     for row in rows:
         seal_row(row, every_column=True)
-        path = _path(row.stored_name)
-        if path is not None:
-            sealed_files.seal(path)
+        _queue(session, row)
     return len(rows)
 
 
@@ -68,10 +77,46 @@ def unseal(session: Session, entry: Entry) -> int:
     rows = _rows(session, entry)
     for row in rows:
         unseal_row(row)
-        path = _path(row.stored_name)
-        if path is not None:
-            sealed_files.unseal(path)
+        _queue(session, row)
     return len(rows)
+
+
+#: Whether a file should be sealed, read from what was committed: its note is
+#: private or its space is (the rule `database._sealed_owner_private` keeps).
+_WANTED = text(
+    "SELECT a.stored_name, e.is_private OR COALESCE((SELECT s.is_private FROM spaces s "
+    "WHERE s.id = COALESCE(a.workspace_id, 'default')), 0) "
+    "FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE a.id = :id"
+)
+
+
+def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
+    """Bring each file into line with the committed rows. A file the key
+    cannot reach now (the vault locked) is left; the next grant's sweep seals
+    what is still plain."""
+    with bind.connect() as conn:
+        for attachment_id in sorted(ids):
+            found = conn.execute(_WANTED, {"id": attachment_id}).first()
+            path = _path(found[0]) if found is not None else None
+            if path is None:
+                continue
+            try:
+                sealed_files.seal(path) if found[1] else sealed_files.unseal(path)
+            except sealed_files.SealedError:
+                logger.warning("a private note's file was left as it was: the key is not loaded")
+
+
+@event.listens_for(Session, "after_commit")
+def _settle_after_commit(session: Session) -> None:
+    ids = session.info.pop(_PENDING, None)
+    if ids:
+        _settle(session.get_bind(), ids)
+
+
+@event.listens_for(Session, "after_soft_rollback")
+def _forget_after_rollback(session: Session, previous_transaction) -> None:  # noqa: ANN001
+    if not previous_transaction.nested:
+        session.info.pop(_PENDING, None)
 
 
 def _plain_rows(session: Session) -> list[int]:
@@ -94,24 +139,28 @@ def _plain_rows(session: Session) -> list[int]:
 
 def seal_legacy() -> int:
     """Seal every private note's file an older version left plain. Needs the
-    key (`vault.key()`); returns how many files it changed."""
+    key (`vault.key()`); returns how many files it changed. Each note's
+    privacy is read again just before its row is sealed (a note made ordinary
+    since the list was taken is left), and the files are rewritten after the
+    commit, outside the write transaction."""
     from tessellate.core import deps
 
     if vault.key() is None:
         return 0
     with deps.get_db().session() as session:
         ids = _plain_rows(session)
+        session.rollback()  # end the read, so the checks below see later commits
+        sealed = 0
         with impersonate_workspace(session, ""):
             for attachment_id in ids:
                 row = session.get(Attachment, attachment_id)
-                if row is None:
+                if row is None or not note_private(session, row.entry_id):
                     continue
                 seal_row(row, every_column=True)
-                path = _path(row.stored_name)
-                if path is not None:
-                    sealed_files.seal(path)
+                _queue(session, row)
+                sealed += 1
         session.commit()
-    return len(ids)
+    return sealed
 
 
 def _sweep(token: str) -> None:
