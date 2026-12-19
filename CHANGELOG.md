@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Dashboard greetings (L-chat-765 review): a greeting is said to one person (no "team", "class", "viewers"), every line is true for its whole time of day, no line states a fact the app cannot know, the name is added only where it reads naturally, a custom persona's own-name line reads right for any name, and the dead time slots in `persona_voices.fill` are gone
 - Dashboard greetings: a persona greeting is a whole sentence ("Good evening, matey." or a reviewed line in that voice), never a time phrase, an interjection and an address joined by machine ("Yawn, Brayden."); the fragment builder is removed and a lint checks every line of every voice (L-chat-765)
 - Privacy: a picture pasted into a private note is sealed like the note: its bytes in `media/` and its name, OCR text, caption and vision reading are stored encrypted and left out of search while any private note (on its own or in a private space) embeds it, and written back plain once none does (made ordinary, edited out or purged); a locked vault refuses it, and pictures an older version left plain are sealed at the next unlock (L-general-784)
 - Privacy: a private note's file stays sealed when its private space is made ordinary or deleted, its bytes are rewritten only once the note's privacy change is saved, and a file synced in for a private note arrives sealed (L-general-643 review, L-general-786)

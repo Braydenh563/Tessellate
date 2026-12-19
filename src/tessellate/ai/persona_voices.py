@@ -25,7 +25,7 @@ MOODS: dict[str, dict[str, str]] = {**persona_moods.MOODS, **persona_moods_more.
 NAMES: tuple[str, ...] = (*ROLES, *MOODS)
 
 
-_SLOT = re.compile(r"\{([iamcbIAMCBtT])(\d?)\}")
+_SLOT = re.compile(r"\{([iamcbIAMCB])(\d?)\}")
 
 
 def _split(text: str) -> tuple[str, ...]:
@@ -36,12 +36,12 @@ def _record(name: str) -> dict[str, str]:
     return ROLES.get(name) or MOODS[name]
 
 
-def fill(shape: str, parts: dict[str, str], time: str = "") -> str:
-    """`shape` with `parts` (a role or mood record) and `time` put in its slots."""
+def fill(shape: str, parts: dict[str, str]) -> str:
+    """`shape` with `parts` (a role or mood record) put in its slots."""
     def put(match: re.Match[str]) -> str:
         key, n = match.group(1), match.group(2)
-        word = time if key in "tT" else _split(parts[key.lower()])[int(n)]
-        return word[:1].upper() + word[1:] if key.isupper() else word[:1].lower() + word[1:] if key == "t" else word
+        word = _split(parts[key.lower()])[int(n)]
+        return word[:1].upper() + word[1:] if key.isupper() else word
     return _SLOT.sub(put, shape)
 
 

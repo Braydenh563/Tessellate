@@ -16,10 +16,33 @@ from tessellate.ai import persona_voices as pv
 _T = gh._T
 
 
+#: Addresses that name a group, or that no one calls a person they welcome: a
+#: greeting is said to one person ("Good afternoon, team." was said to one).
+_NOT_ONE = frozenset("team class everyone everybody folks crew tribe fam patient counsel noob man sister brother".split())
+#: Singular, warm ones for the voices whose own list was mostly a group's.
+#: Each is also read as an address by `address._MORE_ADDRESS`.
+EXTRA_ADDRESSES: dict[str, tuple[str, ...]] = {
+    "anchor": ("dear viewer", "my friend"),
+    "commentator": ("champion", "my friend"),
+    "influencer": ("bestie", "beautiful"),
+    "hippie": ("friend", "good soul"),
+    "teacher": ("dear student",),
+    "astronaut": ("fellow traveller",),
+}
+
+
+def _one(address: str) -> bool:
+    """Whether `address` calls one person: no group word, no plural last word."""
+    low = address.lower()
+    last = low.split()[-1]
+    return low != "you" and not low.startswith("the ") and not (_NOT_ONE & set(low.split())) and not (last.endswith("s") and not last.endswith("ss")) and " at home" not in low
+
+
 def _addresses(name: str) -> tuple[str, ...]:
-    """A voice's own ways to address you, fit after a comma: never "you" alone, never "the court"."""
-    record = pv._record(name)
-    return tuple(a for a in pv._split(record["a"]) if a.lower() != "you" and not a.lower().startswith("the "))
+    """A voice's own ways to address one person, fit after a comma: never "you"
+    alone, never "the court", never a group ("team", "viewers", "besties")."""
+    own = tuple(a for a in pv._split(pv._record(name)["a"]) if _one(a))
+    return tuple(dict.fromkeys((*own, *EXTRA_ADDRESSES.get(name, ()))))
 
 
 def _fill(templates: tuple[str, ...], name: str, turn: int = 0) -> tuple[str, ...]:
