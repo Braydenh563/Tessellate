@@ -651,7 +651,7 @@
       const startX = event.clientX;
       const startWidth = panel().getBoundingClientRect().width;
       //: Dragging left (a negative delta) widens it: the mirror of a sidebar.
-      trackSeparatorValue.drag((e) => docProseApplyWidth(startWidth - (e.clientX - startX)));
+      trackSeparatorValue.drag((e) => docProseApplyWidth(startWidth - (e.clientX - startX)), null, event);
     });
     handle.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? 40 : 12;

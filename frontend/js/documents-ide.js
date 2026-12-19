@@ -342,7 +342,7 @@
       const start = dom.getBoundingClientRect().height;
       //: Dragging up (a negative delta) makes it taller: the panel grows away
       //: from its bottom edge, which stays put.
-      trackSeparatorValue.drag((e) => docIdeRunApply(dom, start - (e.clientY - startY)), () => view.requestMeasure());
+      trackSeparatorValue.drag((e) => docIdeRunApply(dom, start - (e.clientY - startY)), () => view.requestMeasure(), event);
     });
     handle.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? 64 : 16;

@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-16 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9819, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14618, test files 4276, tests 29797, plan headings 705, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9819, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14618, test files 4276, tests 29798, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9819)
 
@@ -570,22 +570,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `applySidebarSheetMode` | frontend/js/sidebar-resize.js:220 |
 | `applySidebarWidth` | frontend/js/sidebar-resize.js:96 |
-| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:533 |
+| `applyWebPanelWidth` | frontend/js/sidebar-resize.js:556 |
 | `eachSidebar` | frontend/js/sidebar-resize.js:197 |
-| `initResizableSidebars` | frontend/js/sidebar-resize.js:475 |
+| `initResizableSidebars` | frontend/js/sidebar-resize.js:498 |
 | `initSidebarSheetDismissal` | frontend/js/sidebar-resize.js:283 |
 | `layoutIsStacked` | frontend/js/sidebar-resize.js:42 |
-| `makeSidebarResizable` | frontend/js/sidebar-resize.js:341 |
-| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:570 |
-| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:551 |
+| `makeSidebarResizable` | frontend/js/sidebar-resize.js:373 |
+| `makeWebPanelResizable` | frontend/js/sidebar-resize.js:593 |
+| `resetWebPanelWidth` | frontend/js/sidebar-resize.js:574 |
 | `setSidebarSheet` | frontend/js/sidebar-resize.js:214 |
 | `sidebarDefault` | frontend/js/sidebar-resize.js:23 |
 | `sidebarFittedWidth` | frontend/js/sidebar-resize.js:82 |
 | `sidebarWidth` | frontend/js/sidebar-resize.js:25 |
 | `syncSidebarInert` | frontend/js/sidebar-resize.js:210 |
 | `trackSeparatorValue` | frontend/js/sidebar-resize.js:318 |
-| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:517 |
-| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:527 |
+| `webPanelIsNarrow` | frontend/js/sidebar-resize.js:540 |
+| `webPanelMaxWidth` | frontend/js/sidebar-resize.js:550 |
 | `wireInPlaceSheetDismissal` | frontend/js/sidebar-resize.js:265 |
 
 ### frontend/js/sheets-selects.js (31)
@@ -5781,32 +5781,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmApplySpellcheck` | frontend/js/documents-view.js:492 |
-| `docCmChanged` | frontend/js/documents-view.js:897 |
-| `docCmDrawFor` | frontend/js/documents-view.js:810 |
-| `docCmExtensions` | frontend/js/documents-view.js:352 |
-| `docCmGutter` | frontend/js/documents-view.js:933 |
-| `docCmKeymap` | frontend/js/documents-view.js:184 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:904 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:681 |
-| `docCmSpellcheck` | frontend/js/documents-view.js:481 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:843 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:919 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:878 |
-| `docCmUpdate` | frontend/js/documents-view.js:504 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:868 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:915 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:622 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:776 |
-| `docIdeCall` | frontend/js/documents-view.js:335 |
-| `docProseChord` | frontend/js/documents-view.js:166 |
-| `docRedoChord` | frontend/js/documents-view.js:127 |
-| `docTableCellClick` | frontend/js/documents-view.js:297 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:819 |
-| `docWatchAppearance` | frontend/js/documents-view.js:794 |
-| `ensureDocEditor` | frontend/js/documents-view.js:735 |
-| `mountDocEditor` | frontend/js/documents-view.js:704 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:967 |
+| `docCmApplySpellcheck` | frontend/js/documents-view.js:474 |
+| `docCmChanged` | frontend/js/documents-view.js:879 |
+| `docCmDrawFor` | frontend/js/documents-view.js:792 |
+| `docCmExtensions` | frontend/js/documents-view.js:334 |
+| `docCmGutter` | frontend/js/documents-view.js:915 |
+| `docCmKeymap` | frontend/js/documents-view.js:166 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:886 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:663 |
+| `docCmSpellcheck` | frontend/js/documents-view.js:463 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:825 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:901 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:860 |
+| `docCmUpdate` | frontend/js/documents-view.js:486 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:850 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:897 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:604 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:758 |
+| `docIdeCall` | frontend/js/documents-view.js:317 |
+| `docProseChord` | frontend/js/documents-view.js:148 |
+| `docRedoChord` | frontend/js/documents-view.js:109 |
+| `docTableCellClick` | frontend/js/documents-view.js:279 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:801 |
+| `docWatchAppearance` | frontend/js/documents-view.js:776 |
+| `ensureDocEditor` | frontend/js/documents-view.js:717 |
+| `mountDocEditor` | frontend/js/documents-view.js:686 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:949 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -36763,7 +36763,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29797)
+## Tests (29798)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39016,7 +39016,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_companion_forced_1110.py | 4 |
 | tests/test_lag_companion_layouts_439.py | 1 |
 | tests/test_lag_dash_spans_1741.py | 3 |
-| tests/test_lag_diagram_reads_1766.py | 10 |
+| tests/test_lag_diagram_reads_1766.py | 11 |
 | tests/test_lag_extension_404.py | 5 |
 | tests/test_lag_follow_announce_1591.py | 2 |
 | tests/test_lag_follow_idle_1741.py | 4 |
@@ -41472,12 +41472,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:890 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4351 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4096 |
-| Needs hardware | docs/roadmap/LEDGER.md:61 |
+| Needs hardware | docs/roadmap/LEDGER.md:206 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:57 |
+| Owner calls | docs/roadmap/LEDGER.md:202 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4268 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3985 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4419 |
@@ -41660,7 +41660,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:71 |
+| Plan session briefs | docs/roadmap/LEDGER.md:216 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:619 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2566 |
@@ -41721,26 +41721,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4121 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:87 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:171 |
-| documents | docs/roadmap/LEDGER.md:31 |
-| documents | docs/roadmap/LEDGER.md:111 |
-| general | docs/roadmap/LEDGER.md:45 |
+| chat | docs/roadmap/LEDGER.md:30 |
+| chat | docs/roadmap/LEDGER.md:232 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:316 |
+| documents | docs/roadmap/LEDGER.md:109 |
+| documents | docs/roadmap/LEDGER.md:256 |
+| general | docs/roadmap/LEDGER.md:158 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:75 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:183 |
+| graph | docs/roadmap/LEDGER.md:220 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:328 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4113 |
-| mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:123 |
-| timeline | docs/roadmap/LEDGER.md:40 |
-| timeline | docs/roadmap/LEDGER.md:147 |
-| ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:135 |
-| whiteboard | docs/roadmap/LEDGER.md:29 |
-| whiteboard | docs/roadmap/LEDGER.md:99 |
-| world-class | docs/roadmap/LEDGER.md:42 |
-| world-class | docs/roadmap/LEDGER.md:159 |
+| mindmap | docs/roadmap/LEDGER.md:141 |
+| mindmap | docs/roadmap/LEDGER.md:268 |
+| timeline | docs/roadmap/LEDGER.md:153 |
+| timeline | docs/roadmap/LEDGER.md:292 |
+| ui-modernisation | docs/roadmap/LEDGER.md:143 |
+| ui-modernisation | docs/roadmap/LEDGER.md:280 |
+| whiteboard | docs/roadmap/LEDGER.md:93 |
+| whiteboard | docs/roadmap/LEDGER.md:244 |
+| world-class | docs/roadmap/LEDGER.md:155 |
+| world-class | docs/roadmap/LEDGER.md:304 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2734 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2785 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2892 |
