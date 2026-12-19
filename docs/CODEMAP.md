@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14668, test files 4294, tests 29920, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14669, test files 4294, tests 29920, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -16747,8 +16747,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/dismiss` | POST | `dismiss_insight` | src/tessellate/api/routes_insights.py:557 |
 | `/dismissed` | GET | `dismissed_suggestions` | src/tessellate/api/routes_inbox.py:206 |
 | `/dismissed/clear` | POST | `clear_dismissed_suggestions` | src/tessellate/api/routes_inbox.py:220 |
-| `/dismissed/item/restore` | POST | `restore_one_dismissed` | src/tessellate/api/routes_inbox.py:398 |
-| `/dismissed/items` | GET | `dismissed_items` | src/tessellate/api/routes_inbox.py:350 |
+| `/dismissed/item/restore` | POST | `restore_one_dismissed` | src/tessellate/api/routes_inbox.py:404 |
+| `/dismissed/items` | GET | `dismissed_items` | src/tessellate/api/routes_inbox.py:356 |
 | `/dismissed/restore` | POST | `restore_dismissed_suggestions` | src/tessellate/api/routes_inbox.py:243 |
 | `/documents/run-jobs` | POST | `start_run_job` | src/tessellate/api/run_sandbox.py:358 |
 | `/documents/run-jobs/{job_id}` | DELETE | `end_run_job` | src/tessellate/api/run_sandbox.py:378 |
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14668)
+## Backend modules (14669)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29579,7 +29579,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `import_report_page` | src/tessellate/api/routes_import.py:301 |
 | `open_batch` | src/tessellate/api/routes_import.py:112 |
 
-### src/tessellate/api/routes_inbox.py (25)
+### src/tessellate/api/routes_inbox.py (26)
 
 | Name | File:line |
 |---|---|
@@ -29587,13 +29587,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `DismissedRestore` | src/tessellate/api/routes_inbox.py:176 |
 | `MergeAccept` | src/tessellate/api/routes_inbox.py:126 |
 | `TypeDecision` | src/tessellate/api/routes_inbox.py:146 |
-| `_dismissal_label` | src/tessellate/api/routes_inbox.py:325 |
+| `_dismissal_label` | src/tessellate/api/routes_inbox.py:333 |
 | `_entity_name` | src/tessellate/api/routes_inbox.py:305 |
 | `_merges` | src/tessellate/api/routes_inbox.py:50 |
+| `_names_a_private_note` | src/tessellate/api/routes_inbox.py:325 |
 | `_note_name` | src/tessellate/api/routes_inbox.py:294 |
 | `_pair_key` | src/tessellate/api/routes_inbox.py:312 |
-| `_restore_note_tag` | src/tessellate/api/routes_inbox.py:387 |
-| `_restore_pair` | src/tessellate/api/routes_inbox.py:371 |
+| `_restore_note_tag` | src/tessellate/api/routes_inbox.py:393 |
+| `_restore_pair` | src/tessellate/api/routes_inbox.py:377 |
 | `_sentence` | src/tessellate/api/routes_inbox.py:68 |
 | `_subject` | src/tessellate/api/routes_inbox.py:320 |
 | `_tension_keys` | src/tessellate/api/routes_inbox.py:199 |
@@ -29603,10 +29604,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `accept_merge` | src/tessellate/api/routes_inbox.py:133 |
 | `accept_type` | src/tessellate/api/routes_inbox.py:152 |
 | `clear_dismissed_suggestions` | src/tessellate/api/routes_inbox.py:221 |
-| `dismissed_items` | src/tessellate/api/routes_inbox.py:351 |
+| `dismissed_items` | src/tessellate/api/routes_inbox.py:357 |
 | `dismissed_suggestions` | src/tessellate/api/routes_inbox.py:207 |
 | `restore_dismissed_suggestions` | src/tessellate/api/routes_inbox.py:244 |
-| `restore_one_dismissed` | src/tessellate/api/routes_inbox.py:399 |
+| `restore_one_dismissed` | src/tessellate/api/routes_inbox.py:405 |
 | `suggestions` | src/tessellate/api/routes_inbox.py:120 |
 
 ### src/tessellate/api/routes_insights.py (40)
