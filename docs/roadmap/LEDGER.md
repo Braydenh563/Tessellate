@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 169 | 0 | 12 | 50 | 169 |
-| all | 0 | 555 | 0 | 24 | 231 | 555 |
+| general | 0 | 168 | 0 | 12 | 50 | 168 |
+| all | 0 | 554 | 0 | 24 | 231 | 554 |
 
 ## Dispatch
 
@@ -626,7 +626,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-783** `general` open, S: [low] Tool audit tidy: one duplicate line, ids read as note ids for every tool, the (how) suffix. From reviewer on highs batch 2, 2026-12-19. Evidence: tool_run.py computes touched_note_ids twice in a row; migration e5c8a3f7b2d4 reads every tool's ids as note ids (could over-scrub detail text, never rows); a scrubbed row loses its (how) suffix.
 - [ ] **L-general-784** `general` open, M: [high] A picture pasted into a private note (a /media upload embedded in its text) keeps its bytes in media/ and its ocr_text, caption and vision reading in clear: L-general-643 sealed attachments by the note's privacy, not MediaUpload rows, which are shared by filename between notes (media_gc.sealed_only, MediaUpload.in_private_note). Fix: seal a MediaUpload while any private note embeds it (flag_private_media already marks them), unseal when none does, with the same canary test. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/api/routes_files.py:1256 seals a /media upload by space only (read, not run)
 - [ ] **L-general-785** `general` open, S: [medium] Deleting a private note's file stashes its row in undo-bin/<token>/ as JSON with ocr_text, caption and vision_ocr_text decrypted, kept 14 days in clear (not in backups). Same for a private space's file. Fix: stash the raw column values (ciphertext) or drop the readings for a sealed row. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/api/routes_files.py:1066 undo_bin.row_dict reads the decrypted columns (read, not run)
-- [ ] **L-general-786** `general` open, S: [medium] A file synced in from the other computer for a private note (or a private space) lands plain in uploads/ until the next unlock's sweep (entry/private_files.after_grant) seals it. Fix: seal on arrival when the key is held, else keep the sweep as the backstop. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/entry/sync_extras_apply.py:322 writes arrivals plain (read, not run)
 
 ## Owner calls
 
