@@ -11,8 +11,10 @@ tests on it."""
 
 from __future__ import annotations
 
+import gc
 import sys
 import time
+import tracemalloc
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -191,9 +193,14 @@ def wall_time() -> Iterator[Wall]:
 
 
 class Cpu:
-    """CPU seconds (this thread) the `with cpu_time()` block used (`took`), set on exit."""
+    """CPU seconds (this thread) the `with cpu_time()` block used (`took`), set on exit.
+    `why` says what else was billed to the block (L-general-570: a budget
+    missed 55 times over on one CI leg and nothing recorded the cause): the
+    collector's share and count, and any tracer, profiler or allocation
+    tracing left on. Put it in the assertion message of a budget."""
 
     took = 0.0
+    why = ""
 
 
 @contextmanager
@@ -204,11 +211,27 @@ def cpu_time() -> Iterator[Cpu]:
     inflate a process-wide figure. Waiting costs none, so never use it for a
     block that is meant to wait."""
     cpu = Cpu()
+    spent = {"at": 0.0, "s": 0.0, "n": 0, "full": 0}
+
+    def collector(phase: str, info: dict) -> None:
+        if phase == "start":
+            spent["at"] = time.thread_time()
+        else:
+            spent["s"] += time.thread_time() - spent["at"]
+            spent["n"] += 1
+            spent["full"] += info.get("generation") == 2
+
+    gc.callbacks.append(collector)
     started = time.thread_time()
     try:
         yield cpu
     finally:
         cpu.took = time.thread_time() - started
+        gc.callbacks.remove(collector)
+        cpu.why = (
+            f"collector {spent['s'] * 1000:.0f} ms in {spent['n']} runs ({spent['full']} full, counts {gc.get_count()}), "
+            f"trace {sys.gettrace() is not None}, profile {sys.getprofile() is not None}, tracemalloc {tracemalloc.is_tracing()}"
+        )
 
 
 def cpu_seconds() -> float:
