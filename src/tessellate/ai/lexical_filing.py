@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import plain_words
+from tessellate.ai import filing_evidence, plain_words
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
 
@@ -418,12 +418,10 @@ PREF_AUTO_FILE_SENSITIVE = "auto_file_sensitive"
 #: The preference that holds an unsure filing for the person (the owner,
 #: 2026-11-11, HANDOVER decision 6). Off by default.
 PREF_ASK_WHEN_UNSURE = "ask_when_unsure"
-#: With it on, a filing under this confidence is not applied; the note waits
-#: and the top choices are offered. The number is the one shown on the chip
-#: (words 50 to 85, calibrated for a model's pick). On the 120-note fixture,
-#: leave one out, 4 of the 11 wrong filings sit under 70 beside 20 right
-#: ones: it asks about about a third of what it files, and about a third of
-#: its mistakes.
+#: With it on, a filing under this confidence waits and the top choices are
+#: offered; the number is the chip's (words 50 to 85, calibrated for a model's
+#: pick). On the 120-note fixture, leave one out, it asks about a third of
+#: what it files, and about a third of its mistakes (4 of 11 wrong, 20 right).
 UNSURE_LINE = 70
 #: Said where a note waits because of that setting.
 ASK_WHY = "You asked to be asked when it is not sure, so it waits for you to choose."
@@ -441,6 +439,7 @@ class Candidate:
     named: bool
     #: Note topics the person's own corrections send here (decision 7).
     lexicon: list[str] = field(default_factory=list)
+    evidence: int = 0  # `filing_evidence`: what the confidence may claim
 
     @property
     def why(self) -> str:
@@ -753,11 +752,11 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         score += LEXICON_VOTE * sum(read.note_topics[t] * share for t, share in taught.items()) / (sum(read.note_topics.values()) or 1.0)
     if score <= 0:
         return None
-    return Candidate(
+    candidate = Candidate(
         name=name, score=score,
-        words=sorted(contributions, key=contributions.__getitem__, reverse=True),
-        #: Only the topics that are this category's own, not a stray
-        #: phrase one of its notes once said ("smoke alarm" in Cooking).
+        #: Telling words first (the why line quotes three; "ask" is not one).
+        words=sorted(contributions, key=lambda w: (w in plain_words.EVERYDAY, -contributions[w])),
+        #: Only this category's own topics, not a stray phrase ("smoke alarm" in Cooking).
         topics={
             topic: read.hits[topic]
             for topic in sorted(read.hits, key=lambda t: -profile.get(t, 0.0))
@@ -765,6 +764,8 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         },
         notes=count, named=named, lexicon=list(taught),
     )
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums)
+    return candidate
 
 
 def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
@@ -776,9 +777,9 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
     decision.margin = best.score - runner_up
     if not (best.score >= FILE_SCORE and best.score >= FILE_LEAD * runner_up and (best.notes >= MIN_EXAMPLES or best.named)):
         return
-    share = best.score / sum(c.score for c in ranked)
-    #: Kept between 50 and 85, as before: this is word overlap.
-    decision.confidence = max(50, min(85, round(40 + 50 * share)))
+    if best.evidence < filing_evidence.MIN_EVIDENCE:
+        return
+    decision.confidence = filing_evidence.confidence(best.evidence, best.score / sum(c.score for c in ranked))
     sensitive_here = decision.sensitive or next((t for t in best.topics if t in sensitive_set), None)
     if sensitive_here and not _auto_file_sensitive():
         decision.sensitive = sensitive_here
