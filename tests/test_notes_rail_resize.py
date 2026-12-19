@@ -57,7 +57,10 @@ def test_the_handle_is_a_keyboard_reachable_separator_on_fine_pointers_only() ->
     assert 'setAttribute("role", "separator")' in js and 'setAttribute("tabindex", "0")' in js
     assert "(pointer: fine) and (min-width: 600px)" in js
     assert "prefs.set(NOTES_RAIL_W_KEY" in js and "catch" in js, "kept per device, storage may be blocked"
-    assert "setPointerCapture" in js and "ResizeObserver" not in js.split("wireNotesRailResize")[1]
+    # The pointer capture moved into the shared drag helper with INBOX 1921 (q):
+    # the rail hands it the pointerdown (tests/test_lag_diagram_reads_1766.py pins the capture).
+    assert "trackSeparatorValue.drag(" in js and "null, event)" in js
+    assert "ResizeObserver" not in js.split("wireNotesRailResize")[1]
 
 
 def test_the_width_is_the_grid_track_and_the_handle_follows_the_rail() -> None:
