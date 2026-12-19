@@ -9101,3 +9101,20 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
         if nav >= 0 and dock >= 0 and nav < dock:
             early.append(name)
     assert not early, early
+
+
+def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
+    """L-ui-modernisation-478: the diagram builder stayed 1188 px wide at 1440 and at 2560.
+
+    `.dialog-large` is the one size rule for a builder-class dialog, clamped on the window (vw for
+    the width, dvh for the height), so a larger window gives the picture more room. The diagram
+    dialog wears it and keeps no width or height of its own."""
+
+    lazy = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.dialog-large\s*\{([^}]*)\}", lazy)
+    assert rule and re.search(r"width:[^;]*vw", rule.group(1)) and re.search(r"height:[^;]*dvh", rule.group(1))
+    embed = (ROOT / "frontend" / "js" / "diagram-embed.js").read_text(encoding="utf-8")
+    assert '"card modal-card space-dialog dgm-dialog dialog-large"' in embed
+    base = re.search(r"\n\.dgm-dialog\s*\{([^}]*)\}", lazy)
+    assert base and not re.search(r"(?<![a-z-])(width|height):", base.group(1))
+    assert "`.dialog-large`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")

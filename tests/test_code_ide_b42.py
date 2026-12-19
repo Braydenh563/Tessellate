@@ -175,3 +175,29 @@ def test_no_class_is_written_onto_the_engines_own_dom() -> None:
     assert 'editorAttributes.of({ class: "doc-content-code" })' in ide
     sync = _function(documents_text(), "syncDocFileType")
     assert 'docBoxEl()?.classList.toggle("doc-content-code", code)' in sync
+
+
+def test_a_file_type_change_rebuilds_the_ide_slot_too() -> None:
+    """L-documents-278: CodeMirror keeps a nested compartment's content when the parent is reconfigured.
+
+    A blank page of a code type, or an md document switched to one, reconfigured only the code
+    compartment, so the IDE slot kept the prose pass (no `doc-content-code`, no run panel). The
+    slot is reconfigured after the code tools on every type or view change, and is exported for it."""
+
+    ide = IDE_JS.read_text(encoding="utf-8")
+    assert "{ reconfigure: docIdeReconfigure }" in ide
+    text = documents_text()
+    assert "docIdeExtensions?.reconfigure()" in _function(text, "docCmSyncFileType")
+    assert "docIdeExtensions?.reconfigure()" in _function(text, "docCmSyncLanguage")
+
+
+def test_a_rebuilt_state_resets_the_applied_memo() -> None:
+    """L-documents-278: `setState` builds fresh compartments, so the memo of what was applied must follow it.
+
+    The blank page of a code type, opened after another code file, found its type "already applied"
+    and kept the prose editor."""
+
+    text = documents_text()
+    assert text.count("docCmStateBuilt();") == 2
+    assert "docCmChanged(" in _function(text, "docCmStateBuilt")
+    assert "Object.assign(window, {" in text and "docCmStateBuilt," not in text
