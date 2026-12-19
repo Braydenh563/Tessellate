@@ -2,7 +2,7 @@
 
 Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4286, tests 29839, plan headings 705, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4287, tests 29842, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9820)
 
@@ -28016,57 +28016,57 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_NoModel` | src/tessellate/api/chat_turn.py:136 |
-| `_chat_reply` | src/tessellate/api/chat_turn.py:89 |
-| `_checks_grounding` | src/tessellate/api/chat_turn.py:483 |
-| `_cited_scope` | src/tessellate/api/chat_turn.py:384 |
-| `_composed_support` | src/tessellate/api/chat_turn.py:447 |
-| `_composes_offline` | src/tessellate/api/chat_turn.py:208 |
-| `_detect_intent` | src/tessellate/api/chat_turn.py:43 |
-| `_empty_recall` | src/tessellate/api/chat_turn.py:509 |
-| `_engine_answers` | src/tessellate/api/chat_turn.py:493 |
-| `_facts_turn` | src/tessellate/api/chat_turn.py:580 |
-| `_find_act_facts` | src/tessellate/api/chat_turn.py:569 |
-| `_flush_held` | src/tessellate/api/chat_turn.py:673 |
-| `_fold_break` | src/tessellate/api/chat_turn.py:624 |
-| `_fold_event` | src/tessellate/api/chat_turn.py:635 |
-| `_frame_events` | src/tessellate/api/chat_turn.py:472 |
-| `_framed_scope` | src/tessellate/api/chat_turn.py:400 |
-| `_insight_level` | src/tessellate/api/chat_turn.py:220 |
-| `_insight_memory` | src/tessellate/api/chat_turn.py:363 |
-| `_is_composing` | src/tessellate/api/chat_turn.py:521 |
-| `_live_grounder` | src/tessellate/api/chat_turn.py:659 |
-| `_log_question` | src/tessellate/api/chat_turn.py:64 |
-| `_may_digest` | src/tessellate/api/chat_turn.py:377 |
-| `_meaning_loading` | src/tessellate/api/chat_turn.py:231 |
-| `_model_by_task` | src/tessellate/api/chat_turn.py:192 |
-| `_model_stream_events` | src/tessellate/api/chat_turn.py:281 |
-| `_names_a_note_word` | src/tessellate/api/chat_turn.py:778 |
-| `_not_again` | src/tessellate/api/chat_turn.py:452 |
-| `_note_kind` | src/tessellate/api/chat_turn.py:613 |
-| `_note_with_hint` | src/tessellate/api/chat_turn.py:746 |
-| `_notes_first` | src/tessellate/api/chat_turn.py:795 |
-| `_notes_messages` | src/tessellate/api/chat_turn.py:251 |
-| `_own_words` | src/tessellate/api/chat_turn.py:430 |
-| `_relay_events` | src/tessellate/api/chat_turn.py:687 |
-| `_said_plainly_instead` | src/tessellate/api/chat_turn.py:421 |
-| `_scrubbed_answer` | src/tessellate/api/chat_turn.py:681 |
-| `_searched_question` | src/tessellate/api/chat_turn.py:476 |
-| `_slot_cue` | src/tessellate/api/chat_turn.py:435 |
-| `_social_line` | src/tessellate/api/chat_turn.py:788 |
-| `_trim_answer` | src/tessellate/api/chat_turn.py:728 |
-| `_uncut` | src/tessellate/api/chat_turn.py:565 |
-| `_verdicts` | src/tessellate/api/chat_turn.py:351 |
-| `_visible_elsewhere` | src/tessellate/api/chat_turn.py:441 |
-| `_why` | src/tessellate/api/chat_turn.py:752 |
-| `_will_answer` | src/tessellate/api/chat_turn.py:535 |
-| `_with_frame` | src/tessellate/api/chat_turn.py:462 |
-| `model_chips` | src/tessellate/api/chat_turn.py:548 |
-| `model_may_run` | src/tessellate/api/chat_turn.py:172 |
-| `one_turn_models` | src/tessellate/api/chat_turn.py:183 |
-| `one_turn_provider` | src/tessellate/api/chat_turn.py:177 |
-| `save_power` | src/tessellate/api/chat_turn.py:155 |
-| `save_power_events` | src/tessellate/api/chat_turn.py:165 |
+| `_NoModel` | src/tessellate/api/chat_turn.py:129 |
+| `_chat_reply` | src/tessellate/api/chat_turn.py:82 |
+| `_checks_grounding` | src/tessellate/api/chat_turn.py:476 |
+| `_cited_scope` | src/tessellate/api/chat_turn.py:377 |
+| `_composed_support` | src/tessellate/api/chat_turn.py:440 |
+| `_composes_offline` | src/tessellate/api/chat_turn.py:201 |
+| `_detect_intent` | src/tessellate/api/chat_turn.py:42 |
+| `_empty_recall` | src/tessellate/api/chat_turn.py:502 |
+| `_engine_answers` | src/tessellate/api/chat_turn.py:486 |
+| `_facts_turn` | src/tessellate/api/chat_turn.py:573 |
+| `_find_act_facts` | src/tessellate/api/chat_turn.py:562 |
+| `_flush_held` | src/tessellate/api/chat_turn.py:666 |
+| `_fold_break` | src/tessellate/api/chat_turn.py:617 |
+| `_fold_event` | src/tessellate/api/chat_turn.py:628 |
+| `_frame_events` | src/tessellate/api/chat_turn.py:465 |
+| `_framed_scope` | src/tessellate/api/chat_turn.py:393 |
+| `_insight_level` | src/tessellate/api/chat_turn.py:213 |
+| `_insight_memory` | src/tessellate/api/chat_turn.py:356 |
+| `_is_composing` | src/tessellate/api/chat_turn.py:514 |
+| `_live_grounder` | src/tessellate/api/chat_turn.py:652 |
+| `_log_question` | src/tessellate/api/chat_turn.py:63 |
+| `_may_digest` | src/tessellate/api/chat_turn.py:370 |
+| `_meaning_loading` | src/tessellate/api/chat_turn.py:224 |
+| `_model_by_task` | src/tessellate/api/chat_turn.py:185 |
+| `_model_stream_events` | src/tessellate/api/chat_turn.py:274 |
+| `_names_a_note_word` | src/tessellate/api/chat_turn.py:771 |
+| `_not_again` | src/tessellate/api/chat_turn.py:445 |
+| `_note_kind` | src/tessellate/api/chat_turn.py:606 |
+| `_note_with_hint` | src/tessellate/api/chat_turn.py:739 |
+| `_notes_first` | src/tessellate/api/chat_turn.py:788 |
+| `_notes_messages` | src/tessellate/api/chat_turn.py:244 |
+| `_own_words` | src/tessellate/api/chat_turn.py:423 |
+| `_relay_events` | src/tessellate/api/chat_turn.py:680 |
+| `_said_plainly_instead` | src/tessellate/api/chat_turn.py:414 |
+| `_scrubbed_answer` | src/tessellate/api/chat_turn.py:674 |
+| `_searched_question` | src/tessellate/api/chat_turn.py:469 |
+| `_slot_cue` | src/tessellate/api/chat_turn.py:428 |
+| `_social_line` | src/tessellate/api/chat_turn.py:781 |
+| `_trim_answer` | src/tessellate/api/chat_turn.py:721 |
+| `_uncut` | src/tessellate/api/chat_turn.py:558 |
+| `_verdicts` | src/tessellate/api/chat_turn.py:344 |
+| `_visible_elsewhere` | src/tessellate/api/chat_turn.py:434 |
+| `_why` | src/tessellate/api/chat_turn.py:745 |
+| `_will_answer` | src/tessellate/api/chat_turn.py:528 |
+| `_with_frame` | src/tessellate/api/chat_turn.py:455 |
+| `model_chips` | src/tessellate/api/chat_turn.py:541 |
+| `model_may_run` | src/tessellate/api/chat_turn.py:165 |
+| `one_turn_models` | src/tessellate/api/chat_turn.py:176 |
+| `one_turn_provider` | src/tessellate/api/chat_turn.py:170 |
+| `save_power` | src/tessellate/api/chat_turn.py:148 |
+| `save_power_events` | src/tessellate/api/chat_turn.py:158 |
 
 ### src/tessellate/api/chat_turn_change.py (1)
 
@@ -36783,7 +36783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29839)
+## Tests (29842)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37346,6 +37346,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_plan_recount.py | 2 |
 | tests/test_chat_pull_and_page_177_178.py | 2 |
 | tests/test_chat_question_queries_1102.py | 2 |
+| tests/test_chat_question_sinks_637.py | 3 |
 | tests/test_chat_queue_1321.py | 2 |
 | tests/test_chat_quiz_flow_l301.py | 9 |
 | tests/test_chat_quiz_library_l285.py | 7 |
@@ -41502,12 +41503,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:890 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4351 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4096 |
-| Needs hardware | docs/roadmap/LEDGER.md:427 |
+| Needs hardware | docs/roadmap/LEDGER.md:426 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:423 |
+| Owner calls | docs/roadmap/LEDGER.md:422 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4268 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3985 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4419 |
@@ -41690,7 +41691,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:437 |
+| Plan session briefs | docs/roadmap/LEDGER.md:436 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:619 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2566 |
@@ -41752,25 +41753,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:47 |
-| chat | docs/roadmap/LEDGER.md:453 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:537 |
+| chat | docs/roadmap/LEDGER.md:452 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:536 |
 | documents | docs/roadmap/LEDGER.md:226 |
-| documents | docs/roadmap/LEDGER.md:477 |
+| documents | docs/roadmap/LEDGER.md:476 |
 | general | docs/roadmap/LEDGER.md:310 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:441 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:549 |
+| graph | docs/roadmap/LEDGER.md:440 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:548 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4113 |
 | mindmap | docs/roadmap/LEDGER.md:266 |
-| mindmap | docs/roadmap/LEDGER.md:489 |
+| mindmap | docs/roadmap/LEDGER.md:488 |
 | timeline | docs/roadmap/LEDGER.md:305 |
-| timeline | docs/roadmap/LEDGER.md:513 |
+| timeline | docs/roadmap/LEDGER.md:512 |
 | ui-modernisation | docs/roadmap/LEDGER.md:268 |
-| ui-modernisation | docs/roadmap/LEDGER.md:501 |
+| ui-modernisation | docs/roadmap/LEDGER.md:500 |
 | whiteboard | docs/roadmap/LEDGER.md:196 |
-| whiteboard | docs/roadmap/LEDGER.md:465 |
+| whiteboard | docs/roadmap/LEDGER.md:464 |
 | world-class | docs/roadmap/LEDGER.md:307 |
-| world-class | docs/roadmap/LEDGER.md:525 |
+| world-class | docs/roadmap/LEDGER.md:524 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2734 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2785 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2892 |

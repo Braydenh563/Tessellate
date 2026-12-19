@@ -970,19 +970,19 @@ def _diagram_events(req: _StreamRequest, prepared: dict) -> list | None:
 
 
 def _run_title(req) -> str:  # noqa: ANN001
-    """The process ledger's words for this turn (INBOX 805): what was asked,
-    in the asker's words, cut to a line. A trailing backslash or quote a
-    paste left on the question is not part of it."""
+    """The process ledger's words for this turn (INBOX 805): what kind of turn and how long the question was.
+
+    Not the question itself (L-general-637): the title is copied into the run ledger, its log lines and backups,
+    none of which seal a person's words. The question stays in the audit row that Ask again and Activity read."""
     if private_turn.active():
         return "Private chat"
-    asked = " ".join(str(getattr(req.body, "question", "") or "").split()).strip("\\'\" ")
-    if len(asked) > 60:
-        asked = asked[:59] + "…"
+    asked = len(" ".join(str(getattr(req.body, "question", "") or "").split()).strip("\\'\" "))
+    size = f"question of {asked} characters" if asked else "no question"
     if req.skill:
         name = str(req.skill.get("name") or req.skill.get("title") or "a skill")
-        return f"Running {name}" + (f": '{asked}'" if asked else "")
+        return f"Running {name}" + (f", {size}" if asked else "")
     agent = req.use_tools and not getattr(req.body, "notes_only", False)
-    return f"{'Agent: ' if agent else 'Answering '}'{asked}'"
+    return f"{'Agent' if agent else 'Answering'}, {size}"
 
 
 def _slash_chart(session: Session, name: str) -> dict | None:

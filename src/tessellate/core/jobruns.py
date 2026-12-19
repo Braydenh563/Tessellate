@@ -348,7 +348,7 @@ class Run:
     ) -> None:
         self.kind = kind
         self.id = f"run-{next(_ids)}"
-        #: The plain words for this one run ("Answering 'what is a mouse'"),
+        #: The plain words for this one run ("Answering, question of 18 characters"),
         #: where the kind's label says only what sort of job it is.
         self.title = _clip(title) or KINDS.get(kind, kind)
         self.origin = origin or origin_now()

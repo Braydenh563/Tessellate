@@ -130,7 +130,7 @@ function renderStatusBar() {
   const slot = $("status-task");
   slot.classList.toggle("hidden", !task);
   if (task) {
-    //: "2 running: Answering 'what is a mouse'" (INBOX 805): how many, and
+    //: "2 running: Answering, question of 18 characters" (INBOX 805): how many, and
     //: the newest concern by name. The ring is the shared working mark
     //: (`ph:spin`), which only breathes under reduced motion.
     const count = backgroundTasks.length;

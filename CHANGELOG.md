@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Privacy: a chat question is no longer copied into Settings, Logs or the run ledger; both say how long the question was ("Answering, question of 44 characters") while the audit row keeps it for Ask again and Activity (L-general-637)
 - Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)
 - Privacy: an AI tool call that touches a private note, or one in a private space, logs the tool's name only (`edit_note (private note)`) instead of its arguments, making a note private scrubs the rows made before, and a migration scrubs the rows already stored; the audit log no longer keeps note text in the clear (L-general-646)
 - Chat: a confirm card reads the call's arguments the way the tool does, so `archive_note {"id": 3}` says "Archive note 3" and presses on note 3; a call that names nothing to act on, or that the tool would refuse, gets no card and the model is told what is missing; a chat pin reads "Pin the chat #N" (L-chat-808).

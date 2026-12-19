@@ -41,7 +41,7 @@
     const row = document.createElement("div");
     row.className = "entry-meta";
     const name = document.createElement("strong");
-    //: The run's own words ("Answering 'what is a mouse'") over its kind's.
+    //: The run's own words ("Answering, question of 18 characters") over its kind's.
     name.textContent = job.title || job.label;
     row.appendChild(name);
     if (job.finished) {

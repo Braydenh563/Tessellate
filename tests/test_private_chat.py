@@ -169,4 +169,4 @@ def test_the_ledger_names_the_run_without_the_question(ai_client, fake_ollama, b
 
     with private_turn.scope(True):
         assert chat_said._run_title(_Req) == "Private chat"
-    assert "my secret question" in chat_said._run_title(_Req)
+    assert chat_said._run_title(_Req) == "Agent, question of 18 characters"  # L-general-637: its length, never its words
