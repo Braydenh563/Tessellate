@@ -24,6 +24,11 @@ def _lines(prompt: str, persona: str = "", facts=FACTS) -> set[str]:
     return {gv.compose(datetime(2026, 11, day, hour, 5, tzinfo=ZONE), facts, voice)[0] for day in range(1, 29) for hour in range(24)}
 
 
+def _pool(voice: str) -> set[str]:
+    """A table voice's lines as the banner says them: a whole sentence, its final mark taken off."""
+    return {gv._marked(p)[0] for s in tables.SLOTS[voice].values() for p in s}
+
+
 def _builtin(name: str) -> str:
     return next(p["prompt"] for p in librarian.BUILTIN_PERSONAS if p["name"] == name)
 
@@ -73,7 +78,7 @@ def test_tone_words_pick_and_two_cues_blend():
     blend = gv.voice_of("A cheerful pirate.", "x").names
     assert set(blend) == {"cheerful", "pirate"}
     lines = _lines("A cheerful pirate.", "x")
-    assert lines & {p for s in tables.SLOTS["pirate"].values() for p in s} and lines & {p for s in tables.SLOTS["cheerful"].values() for p in s}
+    assert lines & _pool("pirate") and lines & _pool("cheerful")
 
 
 def test_the_name_placeholder_asks_for_the_users_name():
@@ -82,9 +87,9 @@ def test_the_name_placeholder_asks_for_the_users_name():
 
 
 def test_a_custom_persona_speaks_its_own_name_and_a_built_in_does_not():
-    assert "Pirate here" in _lines(PIRATE, "Pirate")
-    assert not any(line.endswith(" here") for line in _lines(_builtin("Coach"), "Coach"))
-    assert not any(line.endswith(" here") for line in _lines(PIRATE, "<script>x</script>"))
+    assert "Pirate is here and ready to help" in _lines(PIRATE, "Pirate")
+    assert not any(line.endswith(" is here and ready to help") for line in _lines(_builtin("Coach"), "Coach"))
+    assert not any(line.endswith(" is here and ready to help") for line in _lines(PIRATE, "<script>x</script>"))
 
 
 def test_personas_off_is_atlas():
@@ -132,13 +137,7 @@ def no_model(monkeypatch):
 
 def test_route_speaks_as_the_banner_persona_and_regenerate_rotates(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Pirate", "prompt": PIRATE}], "dashboard_persona": "Pirate"})
-    pool = {p for s in tables.SLOTS["pirate"].values() for p in s} | set(tables.ANY["pirate"]) | {"Pirate here"}
-    #: The voice's own welcomes built from its parts count too (the owner,
-    #: 2026-12-07: "personas should also be obvious on dashboard greetings").
-    from tessellate.ai import persona_build
-
-    names = gv.voice_of(PIRATE, "Pirate").names
-    pool |= {p for slot in tables.SLOTS["pirate"] for p in persona_build.greetings(names, slot)}
+    pool = _pool("pirate") | {gv._marked(p)[0] for p in tables.ANY["pirate"]} | {"Pirate is here and ready to help"}
     seen = []
     for n in range(4):
         body = ai_client.get(f"/insights/greeting?block=morning&rotate={n}").json()

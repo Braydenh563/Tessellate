@@ -29,7 +29,7 @@ from tessellate.ai import persona_voices as pv
 from tessellate.ai import persona_words
 
 NAME_PLACEHOLDER = "{name}"
-#: A custom persona's own name stands in one frame ("Pirate here"): plain words only.
+#: A custom persona's own name stands in one sentence ("Pirate is here and ready to help"): plain words only.
 _OWN_NAME = re.compile(r"[A-Za-z][A-Za-z' -]{0,18}[A-Za-z]")
 _WORDS = re.compile(r"[a-z]{3,}")
 
@@ -133,7 +133,8 @@ def _unread(own: str, prompt: str) -> tuple[str, ...]:
 
 
 def _marked(line: str) -> tuple[str, str]:
-    return (line[:-1], "?") if line.endswith("?") else (line, ".")
+    """A whole sentence as (phrase, mark): the banner adds the name between the two."""
+    return (line[:-1], "?") if line.endswith("?") else (line.removesuffix("."), ".")
 
 
 def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
@@ -148,21 +149,8 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
         else:
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
     if voice.who:
-        plain.append((f"{voice.who} here", "."))
+        plain.append((f"{voice.who} is here and ready to help", "."))
     return list(dict.fromkeys(plain)), list(dict.fromkeys(context))
-
-
-def _with_built(hand: list[tuple[str, str]], voice: Voice, slot: str, rng: random.Random) -> list[tuple[str, str]]:
-    """A persona's hand lines, each followed by two welcomes built from its
-    parts (`persona_build.greetings`, the owner 2026-12-07: "personas should
-    also be obvious on dashboard greetings"), from a start the day draws."""
-    from tessellate.ai import persona_build
-
-    made = list(persona_build.greetings(voice.names, slot))
-    rng.shuffle(made)
-    order = list(dict.fromkeys(line for j, first in enumerate(hand) for line in (first, *((m, ".") for m in made[2 * j:2 * j + 2]))))
-    start = rng.randrange(len(order)) if order else 0
-    return order[start:] + order[:start]
 
 
 def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 0) -> tuple[str, str]:
@@ -177,8 +165,6 @@ def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 
     rng = random.Random(f"{now.date().isoformat()}|{now.hour}|{'+'.join(voice.names)}{'|' + voice.mark if persona else ''}")
     rng.shuffle(plain)
     rng.shuffle(context)
-    if persona:
-        plain = _with_built(plain, voice, slot, rng)
     order: list[tuple[str, str]] = []
     first, second = (context, plain) if rng.random() < 0.5 else (plain, context)
     for i in range(max(len(first), len(second))):
