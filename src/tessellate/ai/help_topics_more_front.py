@@ -468,17 +468,17 @@ FRONT_TOPICS: list[dict] = [
             "Notes, Goals holds your goals and lists. A goal has steps you tick "
             "off, a progress bar and an optional target day; a list is for anything "
             "you cross off. New goal takes a name, term, target day and steps; New list a name. The add "
-            "line at the foot of a card adds a step, the box ticks it and the cross removes "
+            "line on a card adds a step, the box ticks it and the cross removes "
             "it. A card's menu renames, dates, finishes or deletes it. The bar filters them. "
-            "Chat does the same in words, with no model too, each with "
+            "Chat does these in words, no model needed, with "
             "Confirm and Undo: make a goal called Learn Spanish with steps vocab and "
             "verbs, add grammar to the Learn Spanish goal, tick vocab on the Learn Spanish "
             "goal, finish the Learn Spanish goal, delete the Learn Spanish goal, delete the list \"Groceries\", rename the goal Learn Spanish to Learn Italian; add milk to the shopping list, how far "
             "am I on my goals. With no model, "
             "what goals do I have lists each with X of Y done, and what's left on a goal "
             "names its open steps; with no goals here, notes tagged or titled goal answer. "
-            "The Dashboard's Goals widget shows each open goal's progress. An open goal's target day is on the agenda and in the Dashboard's due count. "
-            "Say a step with a day, like remind me about Fix the graph friday, and it becomes a reminder; ticking the reminder ticks the step. Link a note with link the Harbor report note to the Learn Spanish goal (or to a step: to vocab on the goal; unlink takes it off); a card lists its notes, and what notes are on the Learn Spanish goal answers. A list can repeat daily, weekly or monthly from Repeat in its menu: at each period it rolls over, ticks clear, every line stays and past periods are kept under History; chat says make the Chores list repeat weekly, stop the Chores list repeating, what are my repeating lists. A goal has a term (short, medium, long or someday): set it from Term in the card's menu (No term clears it); the Term bar above the cards filters by it; chat says make the Learn Spanish goal long term, what are my long term goals."
+            "The Dashboard's Goals widget shows each open goal's progress; its target day is on the agenda and in the due count. "
+            "Say a step with a day, like remind me about Fix the graph friday, and it becomes a reminder; ticking the reminder ticks the step. Link a note with link the Harbor report note to the Learn Spanish goal (or to a step: to vocab on the goal; unlink takes it off); a card lists its notes, and what notes are on the Learn Spanish goal answers. A list can repeat daily, weekly or monthly from Repeat in its menu: each period it rolls over: ticks clear, lines stay, past periods go under History; chat says make the Chores list repeat weekly, stop the Chores list repeating, what are my repeating lists. A goal has a term (short, medium, long or someday): set it from Term in the card's menu (No term clears it); the Term bar above the cards filters by it; chat says make the Learn Spanish goal long term, what are my long term goals."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
