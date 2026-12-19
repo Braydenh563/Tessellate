@@ -23,6 +23,13 @@
   function toolConsentRemembers(event) {
     return !event.removes && !event.tainted && !event.outbound;
   }
+
+  //: A pressed card wrote, so Regenerate on its answer asks first (`confirmRerun`, chat-edit.js), as a composer act's card
+  //: does. "Allow always" ran the second `create_note` of a regenerated answer with no card at all and made a duplicate.
+  function toolConsentMarkWrote(card) {
+    const answer = card.closest?.(".msg");
+    if (answer) answer.dataset.wrote = "1";
+  }
   // TOOL-ALWAYS-END
 
   //: The tools whose card draws the edit as a suggestion, and where the text it replaces lives.
@@ -162,6 +169,7 @@
           body: JSON.stringify({ name: event.name, arguments: event.arguments, consent_id: event.consent_id || null, skip_hunks: skip }),
         });
         chatHistoryToSend.settle(card, event, "done");
+        toolConsentMarkWrote(card);
         const said = always ? "ph:check-circle Allowed for this chat: " : "ph:check-circle ";
         //: A tool's label carries its own glyph; the chip leads with the tick, so the glyph goes.
         card.replaceWith(toolChip(`${said}${String(result.label || event.label || event.name).replace(/^ph:[\w-]+ /, "")}`));
