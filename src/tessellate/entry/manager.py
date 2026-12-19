@@ -674,8 +674,7 @@ def update_entry(
     was_auto = (getattr(entry, "filing_state", "") or "") in (AUTO_FILED, STAND_IN, WORDS_FILED)
     # L-general-609: a private note leaves no words in the audit log. The row's
     # `entity_id` is enough to find it; the reader asks the note, not the row.
-    # Asked of the Space table here, not through `entry.private_space`: that
-    # module reaches back to this one, and the import cycle lint counts it.
+    # Asked of the Space table: `entry.private_space` imports back to here (cycle lint).
     sealed = bool(entry.is_private) or bool(
         entry.workspace_id and session.scalar(select(Space.is_private).where(Space.id == entry.workspace_id))
     )
