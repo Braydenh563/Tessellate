@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
+| ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 169 | 0 | 12 | 50 | 169 |
-| all | 0 | 554 | 0 | 24 | 231 | 554 |
+| all | 0 | 555 | 0 | 24 | 231 | 555 |
 
 ## Dispatch
 
@@ -437,6 +437,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-542** `ui-modernisation` open, M: Fold the nine shell width breakpoints between 1100 and 1500 onto the 600, 820 and 1100 scale. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-3, area design-system, impact 1. Evidence: A resize crossing one restyles about 2,900 elements; needs a design pass; not in LEDGER; L-ui-modernisation-406
 - [ ] **L-ui-modernisation-543** `ui-modernisation` open, S: Make the Library All dock and its items share one panel look like the other sub-tabs. From BACKLOG audit 2026-12-19, BL-asked-for-by-the-2, area design-system, impact 2. Evidence: Measure then use DESIGN.md's dock recipe; no HISTORY or LEDGER entry; not in LEDGER
 - [ ] **L-ui-modernisation-544** `ui-modernisation` open, S: Diagram builder palette: find the view where 8 palette buttons wrap at 720 and 360 (audit UX-02), then make them nowrap in an auto-fill grid. From uifix agent, from L-ui-modernisation-478 (UX-02). Evidence: diagram-lazy.css:411 .dgm-shelf is nowrap: measured one row of 8 buttons at 1440, 720 and 360 (38, 54, 54 px; tiles 28, 44, 44 px); no wrap reproduced, the audit's two and three lines not found; the Add library .dgm-lib-tiles (diagram-lazy.css:46) wraps but is hidden in the dialog
+- [ ] **L-ui-modernisation-545** `ui-modernisation` open, S: Reviewer follow-ups on the large dialog recipe and the code IDE fix. From reviewer of 26463025 and cb22ad93, 2026-12-19. Evidence: docs/DESIGN.md:141 sits in the radius table though it is a size recipe; .dialog-large lives in frontend/css/diagram-lazy.css:1579 so a second dialog gets no size unless that file loads (no lint); tests/test_code_ide_b42.py L-documents-278 tests are source-text only, add a Playwright sweep of create and type switch (class, 1120 px, one run panel)
 
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so
