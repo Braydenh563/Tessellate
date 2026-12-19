@@ -276,13 +276,17 @@ def file_of(row: object):  # noqa: ANN201  # Path | None
 def _seal_files(rows: list, sealed: bool) -> int:
     """L-world-class-52: the bytes go with the row, sealed or written back plain."""
     from tessellate.core import sealed_files
+    from tessellate.entry import private_files
 
     _key()
     count = 0
-    for row in rows:
-        path = file_of(row)
-        if path is not None:
-            count += int(sealed_files.seal(path) if sealed else sealed_files.unseal(path))
+    # L-general-792: the sweep and the request path write a file's seal under
+    # this lock; a space's own seal is a writer too.
+    with private_files._settling:
+        for row in rows:
+            path = file_of(row)
+            if path is not None:
+                count += int(sealed_files.seal(path) if sealed else sealed_files.unseal(path))
     return count
 
 
