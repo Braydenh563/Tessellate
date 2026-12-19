@@ -156,7 +156,10 @@ def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
     for (content,) in found:
         try:
             readable = crypto.decrypt(key, content) if crypto.is_encrypted(content) else content
-        except Exception:  # noqa: BLE001  # one that does not open with this key: unknown, so nothing is released
+        except crypto.DecryptionError:
+            # One that does not open with this key: unknown, so nothing is released
+            # now; the next unlock's sweep settles it.
+            logger.debug("a private note did not open with this key; pictures kept sealed")
             return None
         names |= media_names(readable)
     return names

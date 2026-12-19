@@ -34977,25 +34977,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:213 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:216 |
 | `_path` | src/tessellate/entry/private_files.py:53 |
-| `_plain_media` | src/tessellate/entry/private_files.py:236 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:218 |
+| `_plain_media` | src/tessellate/entry/private_files.py:239 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:221 |
 | `_privately_embedded` | src/tessellate/entry/private_files.py:146 |
 | `_queue` | src/tessellate/entry/private_files.py:69 |
 | `_rows` | src/tessellate/entry/private_files.py:64 |
-| `_settle` | src/tessellate/entry/private_files.py:185 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:206 |
-| `_stale_sealed` | src/tessellate/entry/private_files.py:253 |
-| `_sweep` | src/tessellate/entry/private_files.py:311 |
+| `_settle` | src/tessellate/entry/private_files.py:188 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:209 |
+| `_stale_sealed` | src/tessellate/entry/private_files.py:256 |
+| `_sweep` | src/tessellate/entry/private_files.py:314 |
 | `_uploads` | src/tessellate/entry/private_files.py:120 |
-| `after_grant` | src/tessellate/entry/private_files.py:323 |
+| `after_grant` | src/tessellate/entry/private_files.py:326 |
 | `edited` | src/tessellate/entry/private_files.py:138 |
 | `embed_media` | src/tessellate/entry/private_files.py:125 |
 | `media_names` | src/tessellate/entry/private_files.py:115 |
-| `release_media` | src/tessellate/entry/private_files.py:165 |
+| `release_media` | src/tessellate/entry/private_files.py:168 |
 | `seal` | src/tessellate/entry/private_files.py:78 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:274 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:277 |
 | `unseal` | src/tessellate/entry/private_files.py:87 |
 
 ### src/tessellate/entry/private_space.py (35)
