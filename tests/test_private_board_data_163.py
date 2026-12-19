@@ -69,3 +69,27 @@ def test_a_locked_vault_refuses_to_make_a_board_private_and_changes_nothing(sign
     refused = client.post(f"/entries/{board}/privacy", json={"private": True})
     assert refused.status_code == 409, refused.text
     assert WORD in _raw_text(board)
+
+
+def test_a_copy_of_a_private_board_is_private_with_its_data_and_pictures_sealed(signed_in):  # noqa: F811
+    from tests.test_private_note_media_784 import _assert_sealed
+
+    client = signed_in
+    board, upload_id, name = _board_with_content(client)
+    _privacy(client, board, True)
+    made = client.post(f"/whiteboard/boards/{board}/duplicate")
+    assert made.status_code == 201, made.text
+    copy = made.json()["id"]
+    raw = _raw_text(copy)
+    assert WORD not in raw and name not in raw
+    assert client.get(f"/entries/{copy}").json()["is_private"] is True
+    assert WORD in str(client.get(f"/whiteboard/?board_id={copy}").json())
+    _assert_sealed(client, upload_id, name)
+
+
+def test_a_copy_of_an_ordinary_board_stays_ordinary(signed_in):  # noqa: F811
+    client = signed_in
+    board, _upload_id, _name = _board_with_content(client)
+    copy = client.post(f"/whiteboard/boards/{board}/duplicate").json()["id"]
+    assert WORD in _raw_text(copy)
+    assert client.get(f"/entries/{copy}").json()["is_private"] is False

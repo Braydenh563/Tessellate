@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [0.8.0] - 2026-12-13
 - Privacy (L-whiteboard-163): a board or map made private through the note Private switch now seals its existing objects, sketches and logged states (and its pictures), and making it ordinary opens them; board settings still stay plain (L-whiteboard-164).
 - Privacy: a private space's file seal and a kept recording's seal take the same lock as the unlock sweep (L-general-792), so a sweep cannot write a plain file after a space turns private.
+- Privacy: duplicating a private board or map gives a private copy, its objects, sketches and pictures sealed (L-whiteboard-163).
 - Chat (L-chat-932): a follow-on about the one reminder, goal or document the last answer used ("move it to Friday", "delete it", "open it") is read from the frame's typed refs (`ai/frame_refs.py`, through `take_up_offer`, so a model up or down reads the same refs) and proposed with its Confirm card; renaming one and opening a goal have no act yet (L-chat-933).
 - Privacy: the unlock sweep that settles private pictures and a request making one private now take one lock, so a picture made private while the sweep runs is no longer written back plain (L-general-792)
 - Privacy: a picture on a private board or map (a board object or the board background naming a /media upload) is sealed like one in a private note, its bytes and its caption; it is sealed when the board is made private or the picture is added, and written back plain when no private board or note shows it any more (L-general-789)

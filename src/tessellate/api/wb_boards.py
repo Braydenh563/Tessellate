@@ -16,7 +16,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from sqlalchemy.orm import Session
 from tessellate.entry.manager import update_entry
-from tessellate.entry.manager_text import apply_title, extract_title
+from tessellate.entry import manager_private
+from tessellate.entry.manager_text import apply_title, extract_title, readable_content
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
 from tessellate.api import paging
@@ -310,7 +311,7 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
     # which is where a board's title lives (see `rename_board`).
     _require_board(db, board_id)
     source = deps.get_or_404(db, Entry, board_id, "That board could not be found.")
-    title = extract_title(source.content) or "Untitled board"
+    title = extract_title(readable_content(source)) or "Untitled board"
     copy = Entry(content=f"# {title} (copy)", is_board=True)
     # A copy of a map is a map. Copying the settings blob wholesale (rather
     # than reading the two fields and writing them back) is what keeps that
@@ -371,6 +372,15 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
     for obj in sources:
         if obj.parent_id is not None and obj.parent_id in copied_by_source:
             copied_by_source[obj.id].parent_id = copied_by_source[obj.parent_id].id
+
+    if source.is_private:
+        # A copy of a private board is private: its text and pictures are sealed
+        # by the same path as the Private switch (L-whiteboard-163). A locked
+        # vault could not have read the source; refuse rather than save plain.
+        whiteboard_repo.flush(db)
+        if not manager_private.set_private(db, copy, True):
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
 
     # One event, not one per copied row: a duplicate is one action, and the
     # copy's own items each replay from the state recorded here.
