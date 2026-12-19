@@ -204,7 +204,10 @@ def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
     for (content,) in found:
         try:
             readable = crypto.decrypt(key, content) if crypto.is_encrypted(content) else content
-        except Exception:  # noqa: BLE001  # one that does not open with this key: unknown, so nothing is released
+        except crypto.DecryptionError:
+            # One that does not open with this key: unknown, so nothing is released
+            # now; the next unlock's sweep settles it.
+            logger.debug("a private note did not open with this key; pictures kept sealed")
             return None
         names |= media_names(readable)
     # L-general-789: a private board's pictures and background.
@@ -213,7 +216,8 @@ def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
             text("SELECT o.data FROM whiteboard_objects o JOIN entries e ON e.id = o.board_id WHERE e.is_private = 1")
         ):
             names |= media_names(_readable(key, data))
-    except Exception:  # noqa: BLE001  # as above: unknown, so nothing is released
+    except crypto.DecryptionError:
+        logger.debug("a private board's object did not open with this key; pictures kept sealed")
         return None
     for (settings,) in session.connection().execute(
         text("SELECT board_settings FROM entries WHERE is_private = 1 AND is_board = 1")
