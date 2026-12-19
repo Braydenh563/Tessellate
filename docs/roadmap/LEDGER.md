@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 190 | 0 | 5 | 55 | 190 |
+| chat | 0 | 191 | 0 | 5 | 55 | 191 |
 | whiteboard | 0 | 36 | 0 | 1 | 6 | 36 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 171 | 0 | 13 | 50 | 171 |
-| all | 0 | 556 | 0 | 25 | 231 | 556 |
+| all | 0 | 557 | 0 | 25 | 231 | 557 |
 
 ## Dispatch
 
@@ -25,7 +25,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 | Area | Rows | Impact 3, 2, 1 | Sizes S, M, L | First rows |
 | --- | --- | --- | --- | --- |
-| chat-ai | 126 rows | 67, 46, 13 | 41, 79, 6 | L-chat-865, L-chat-866, L-chat-671 |
+| chat-ai | 127 rows | 67, 47, 13 | 42, 79, 6 | L-chat-865, L-chat-866, L-chat-671 |
 | general | 52 rows | 39, 12, 1 | 17, 32, 3 | L-general-553, L-general-554, L-general-555 |
 | documents | 43 rows | 32, 4, 7 | 1, 40, 2 | L-documents-303, L-documents-240, L-documents-241 |
 | whiteboard | 37 rows | 15, 9, 13 | 1, 36, 0 | L-whiteboard-120, L-whiteboard-121, L-whiteboard-122 |
@@ -276,6 +276,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-929** `chat` open, S: Atlas greeting pool is still short phrases: rewrite greeting_compose.PHRASES as whole sentences and add Atlas to the sentence lint. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_compose.py:31 PHRASES, :49 WEEKDAY_PHRASES (Atlas pool: 'Still up', 'Early start', 'Burning the midnight oil' are phrases, not sentences; tests/test_greeting_sentences_l765.py lints persona voices only)
 - [ ] **L-chat-930** `chat` open, S: Role voices (45, e.g. detective, chef) have only 2 hand lines and 6 address templates per slot: add hour-specific hand sentences per role. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_hand.py ROLE_HELLO (2 lines per role), SLOT_TEMPLATES (6 per slot, address only): 45 role voices are generic by hour
 - [ ] **L-chat-931** `chat` open, S: Greeting addresses: gender-neutral pass over persona 'a' parts, and name-gating for a {name} prompt (names_you is not gated by address.reads_with_name). From L-chat-765 review, greet2. Evidence: src/tessellate/ai/persona_roles*.py record 'a' parts: dude, brah, bro, sister, brother, my liege are gendered guesses said to one person
+- [ ] **L-chat-935** `chat` open, S: 300-word compose budget flakes on CI 3.11 leg 1. From hub 4, PR 391 CI on dda5145e. Evidence: Tests (Python 3.11, leg 1) job 155950663580: test_composer_long_input::test_a_300_word_message_is_composed_quickly took 3.99 s CPU against the 2 s cap after a warm-up call; locally 4 ms warm (head and f5aab1d5 alike), 0.34 s for the whole test; the same test passed on 3.12 and 3.13 legs of 7d97045f. Find what the leg's tail makes cold again (a cleared lru_cache, a lazy regex or word list rebuilt) or whether 3.11 alone is slow; never raise the cap.
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
