@@ -32,7 +32,7 @@ def test_a_write_that_changes_existing_text_parks_with_nothing_outside_read(monk
     ran, confirms = _run(monkeypatch, [
         {"name": "edit_note", "arguments": {"note_id": 5, "content": "replaced"}},
         {"name": "rename_tag", "arguments": {"old": "a", "new": "b"}},
-        {"name": "unlink_notes", "arguments": {"note_a": 1, "note_b": 2}},
+        {"name": "unlink_notes", "arguments": {"note_id": 1, "other_note_id": 2}},
     ])
     assert ran == [], ran
     assert confirms == ["edit_note", "rename_tag", "unlink_notes"], confirms

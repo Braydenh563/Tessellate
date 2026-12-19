@@ -1,0 +1,56 @@
+"""What a tool call's audit row may say (L-general-646).
+
+The row used to carry `<tool> <the arguments as JSON, first 200 characters>`: an `edit_note` or `create_note` put the
+note's new text in a clear column that `_encrypt_history` never reaches, so the words outlived the note's privacy and
+reached `/audit/export.csv` and every backup. A call that touches a private note, or a note in a private space, now
+logs the tool's name only; every call records which notes it touched (ids, not words) in the row's payload, so sealing a
+note later can find and scrub the rows made before it was sealed (`manager_private.scrub_tool_details`).
+"""
+
+from __future__ import annotations
+
+import json
+
+from sqlalchemy.orm import Session
+
+#: Arguments that name a note, or several.
+_NOTE_ARGUMENTS = ("note_id", "note_ids", "ids", "other_note_id", "other_note_ids")
+
+#: What the row says in place of the arguments for a private note.
+SEALED_DETAIL = "(private note)"
+
+
+def _collect(value: object, into: set[int]) -> None:
+    if isinstance(value, bool):
+        return
+    if isinstance(value, int):
+        into.add(value)
+    elif isinstance(value, str) and value.strip().isdigit():
+        into.add(int(value))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _collect(item, into)
+
+
+def touched_note_ids(name: str, arguments: dict | None, result: object) -> list[int]:
+    """The notes this call named, or made: the ids in its arguments and, for a note tool, in what it handed back."""
+    found: set[int] = set()
+    for key in _NOTE_ARGUMENTS:
+        _collect((arguments or {}).get(key), found)
+    if isinstance(result, dict) and "note" in name:
+        _collect(result.get("id"), found)
+        undo = result.get("undo")
+        if isinstance(undo, dict) and isinstance(undo.get("arguments"), dict):
+            for key in _NOTE_ARGUMENTS:
+                _collect(undo["arguments"].get(key), found)
+    return sorted(found)
+
+
+def audit_detail(session: Session, name: str, arguments: dict | None, note_ids: list[int], how: str = "") -> str:
+    """The row's `detail`: the arguments, unless a private note is among the ones touched."""
+    from tessellate.ai.learning import sealed_entry_ids
+
+    suffix = f" ({how})" if how else ""
+    if note_ids and sealed_entry_ids(session, note_ids):
+        return f"{name} {SEALED_DETAIL}{suffix}"
+    return f"{name} {json.dumps(arguments or {})[:200]}{suffix}"

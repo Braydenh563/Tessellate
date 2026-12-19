@@ -66,6 +66,17 @@ window.setLabel = (el, label) => {
 //: block a desk note never has).
 window.withTitle = (content, title) => ((title || "").trim() ? `# ${title.trim()}\n\n${content.replace(/^\n+/, "")}` : content);
 
+//: The note limit check the card runs before Save (`captureNeedsWords.overLimit`, capture-ask.js, which this page does
+//: not load; without it Save threw "captureNeedsWords is not defined" and no note was ever sent). Same limit as
+//: MAX_NOTE_CONTENT (api/schemas.py); the card passes its own `show`.
+window.captureNeedsWords = {
+  overLimit: (text, show) => {
+    const over = text.length - 500000;
+    if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
+    return over > 0;
+  },
+};
+
 //: The Appearance choices the app's window saved in this browser's storage
 //: (the window shares it), read the way `appearancePref` reads them.
 window.appearancePref = (key, fallback) => prefs.get(key, null) ?? fallback;

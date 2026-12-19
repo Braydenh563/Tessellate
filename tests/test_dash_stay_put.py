@@ -25,6 +25,13 @@ def _read() -> str:
     return DASH[start : DASH.index("\n};\n", start) + 4]
 
 
+def _let_go() -> str:
+    """`sizeDashWidgets.letGo = ...;` (L-ui-modernisation-477: a new grid width lets the placements go for the read)."""
+    widgets = frontend_text("dashboard-widgets.js")
+    start = widgets.index("sizeDashWidgets.letGo = ")
+    return widgets[start : widgets.index("\n};\n", start) + 4]
+
+
 def test_each_card_is_placed_in_a_kept_column() -> None:
     body = _fn("sizeDashWidgets")
     assert "card.style.gridColumn = " in body and "card.style.gridRowStart = " in body
@@ -93,6 +100,7 @@ def test_columns_are_the_same_whatever_loads_first_or_how_tall() -> None:
         _fn("sizeDashWidgetSpan")
         + _fn("sizeDashWidgets")
         + _read()
+        + _let_go()
         + """
 sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();

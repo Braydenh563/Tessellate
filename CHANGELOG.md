@@ -6,6 +6,12 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
+- Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)
+- Privacy: an AI tool call that touches a private note, or one in a private space, logs the tool's name only (`edit_note (private note)`) instead of its arguments, making a note private scrubs the rows made before, and a migration scrubs the rows already stored; the audit log no longer keeps note text in the clear (L-general-646)
+- Chat: a confirm card reads the call's arguments the way the tool does, so `archive_note {"id": 3}` says "Archive note 3" and presses on note 3; a call that names nothing to act on, or that the tool would refuse, gets no card and the model is told what is missing; a chat pin reads "Pin the chat #N" (L-chat-808).
+- Chat: Regenerate asks before re-running an answer whose confirm card was pressed, "Allow always for this chat" included, so it no longer makes a second note without a card (L-chat-807).
+- Desktop companion: the Quick note saves again; Save threw "captureNeedsWords is not defined" and sent nothing, and a test now fails for any app global the note card calls that the companion page does not load (L-chat-803).
 - CI: the per-interaction budget test times the work a route does (process CPU), so other test workers on the same cores no longer fail it; no cap moved (L-general-571).
 - Chat: an answer built from a reminder, goal or document no longer sends that item's id as a note id to the next turn, the chips and the Also panel; the frame carries it as a typed reference instead (L-chat-734).
 - Chat: "delete it", "pin it" or "open it" right after a confirmed act means the note that act made or renamed, not the note the answer before cited; after an act that made no note it asks which (L-chat-731).

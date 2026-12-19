@@ -245,6 +245,25 @@ def scrub_excerpts(session: Session, entry_id: int) -> int:
     return scrubbed
 
 
+def scrub_tool_details(session: Session, entry_id: int) -> int:
+    """L-general-646: take a note's words out of the audit rows of AI tool calls that touched it.
+
+    A tool call logs `<tool> <arguments>`, and an `edit_note` carries the new text. The row's payload names the notes
+    it touched (ids only), so sealing a note finds them; the row stays as `<tool> (private note)`.
+    """
+    from tessellate.ai.tools.tool_audit import SEALED_DETAIL
+    from tessellate.core.database_models_more import AuditLog
+
+    scrubbed = 0
+    for row in session.scalars(select(AuditLog).where(AuditLog.action == "ai_tool", AuditLog.payload.is_not(None))):
+        ids = row.payload.get("note_ids") if isinstance(row.payload, dict) else None
+        if not isinstance(ids, list) or entry_id not in ids or SEALED_DETAIL in (row.detail or ""):
+            continue
+        row.detail = f"{(row.detail or '').split(' ', 1)[0]} {SEALED_DETAIL}"
+        scrubbed += 1
+    return scrubbed
+
+
 def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> int:
     """SEC-14: no stored answer goes on quoting a note that is now private.
 
@@ -336,6 +355,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
             # Before the text is sealed: the redaction looks for its sentences.
             _redact_answers_quoting(session, entry.id, entry.content)
             scrub_excerpts(session, entry.id)
+            scrub_tool_details(session, entry.id)
             flag_private_media(session, entry.content)
             entry.content = crypto.encrypt(key, entry.content)
         entry.is_private = True
