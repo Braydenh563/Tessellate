@@ -116,3 +116,51 @@ def test_a_thank_you_that_is_part_of_the_sentence_stays(go):
 
     assert question_noise.drop_courtesy("write a thank you") == "write a thank you"
     assert question_noise.drop_courtesy("gym routine thanks") == "gym routine"
+
+
+# --- L-chat-796: changing persona by asking, in the plain phrasings ------------------------------
+
+PERSONA_PHRASES = [
+    ("switch to coach", "Coach"), ("use atlas again", "Atlas"), ("go back to atlas", "Atlas"),
+    ("make coach the active persona", "Coach"), ("be the analyst", "Analyst"), ("answer as coach", "Coach"),
+    ("change your persona to coach", "Coach"), ("i want the analyst", "Analyst"), ("persona coach", "Coach"),
+    ("change who answers to analyst", "Analyst"), ("speak as the coach", "Coach"), ("coach mode", "Coach"),
+    ("switch to coach, thanks", "Coach"), ("please go back to atlas", "Atlas"),
+]
+
+
+@pytest.mark.parametrize(("question", "name"), PERSONA_PHRASES)
+def test_a_plain_persona_change_is_the_persona_card(go, question, name):
+    said, events = go(question)
+    assert f"Switch the persona to {name}" in said
+    assert any(e.get("type") == "act" for e in events)
+
+
+@pytest.mark.parametrize("question", ["turn personas off", "stop using personas", "personas off"])
+def test_personas_off_is_the_setting_card(go, question):
+    said, events = go(question)
+    assert "personas" in said.lower()
+    steps = [s for e in events if e.get("type") == "act" for s in e.get("steps", [])]
+    assert any(s["arguments"].get("key") == "personas_off" and s["arguments"].get("value") is True for s in steps)
+
+
+def test_the_personas_off_step_sets_the_preference(session):
+    from tessellate.ai import app_acts
+    from tessellate.core import deps
+
+    app_acts.run_step(session, "set_setting", {"store": "server", "key": "personas_off", "value": True, "previous": False})
+    assert deps.get_config().get_preference("personas_off", False) is True
+
+
+@pytest.mark.parametrize("question", ["coach", "what did I write about coach", "use enumerate", "coach notes"])
+def test_a_note_titled_coach_is_still_searched(client, session, monkeypatch, question):
+    from tessellate.entry import manager
+
+    seed_1030.seed(session)
+    manager.create_entry(session, "# Coach\nMeeting the coach on Thursday about the relay team.", tags=[])
+    session.commit()
+    said, events = seed_1030.asker(client, monkeypatch)(question)
+    assert "Switch the persona" not in said
+    assert not any(e.get("type") == "act" for e in events)
+    if "enumerate" not in question:
+        assert "coach" in said.lower()

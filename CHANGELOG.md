@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: changing persona by asking works in the plain phrasings ("switch to coach", "use atlas again", "go back to atlas", "be the analyst", "answer as coach", "coach mode", "persona coach"), for real persona names only; "turn personas off" and "stop using personas" set the personas-off preference; a note titled "coach" is still searched (L-chat-796)
 - Chat: a request that ends in "thanks" or "thank you" ("hide the companion, thanks", "gym routine thanks") is routed as the request, not answered as thanks and dropped; a message that is only thanks is still thanks (L-chat-795)
 - Chat: a question with no subject word ("harder", "again", "what can't you do?") no longer answers with "Your five newest notes"; the newest-notes fallback answers only a time or a who / where / how-much with nothing to look for, "what can't you do?" is the tour, and the rest ask what was meant (L-chat-740)
 - Chat: a demonstrative with its own noun phrase ("that uni friend of a friend") and a question about Atlas itself ("what do you do??") no longer take the last answer's subject or note, so each reads the same alone or after another turn (L-chat-736)
