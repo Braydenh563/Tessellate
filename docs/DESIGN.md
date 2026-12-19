@@ -138,6 +138,7 @@ rounded square drawn in a pill is the tell.
 
 | The container | The control's corner | Token |
 | --- | --- | --- |
+| A builder-class dialog that should use the room a big window gives (the diagram builder, L-ui-modernisation-478: `.dgm-host` 1188 x 563 at 1440 and at 2560) | **`.dialog-large`** on the dialog card (diagram-lazy.css, moves to the boot file when a second builder dialog wears it): width `min(96vw, max(76rem, 85vw), 120rem)` and height `min(92dvh, max(48rem, 88dvh), 80rem)` clamped on the window, never a `min(Nrem, 96vw)` of its own; a phone's full-screen override stays the dialog's own | `test_a_builder_dialog_takes_the_large_sheet_size_not_a_rem_cap` in `tests/test_ui_recipes.py` |
 | A pill or a round well (`--radius-pill`): the table bar's "Copy, more, close", the board's zoom pill, the selection bar | Fully round | `--radius-in-pill` |
 | A choice-control track (`--radius-choice`) padded by one `--space-1`: the timeline's week well | The track's corner minus that padding, never under the button corner | `--radius-in-choice` |
 | A button-cornered strip (`--radius-md`) padded by one `--space-1`: the graph's zoom strip | The strip's corner minus that padding, never under the chip corner | `--radius-in-md` |

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Diagram builder: the dialog grows with the window through one large-dialog size rule (`.dialog-large`, clamped on vw and dvh) instead of a fixed 76 rem by 48 rem cap (L-ui-modernisation-478)
 - Documents: a code file made from New, or an md document switched to a code type, has the code editor at once (monospace, full width, run panel, Ctrl+J and Ctrl+Shift+Enter) instead of after a reopen; a rebuilt editor state resets what the view believes it has applied, and a type change rebuilds the code editor's slot too (L-documents-278)
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
 - Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)
