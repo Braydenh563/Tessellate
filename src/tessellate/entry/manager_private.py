@@ -28,7 +28,7 @@ from tessellate.core.database import (
 from tessellate.core import events
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import private_files
+from tessellate.entry import private_board, private_files
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -391,7 +391,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         _seal_link_reasons(session, entry, key)
         private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
         if entry.is_board:  # L-whiteboard-163: and a board's objects, sketches and log
-            importlib.import_module("tessellate.entry.private_space").seal_board_items(session, entry)
+            private_board.seal_board_items(session, entry, key)
     else:
         if crypto.is_encrypted(entry.content):
             entry.content = crypto.decrypt(key, entry.content)
@@ -400,7 +400,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         _unseal_link_reasons(session, entry)
         private_files.unseal(session, entry)
         if entry.is_board:
-            importlib.import_module("tessellate.entry.private_space").unseal_board_items(session, entry)
+            private_board.unseal_board_items(session, entry, key)
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).
     search_index = importlib.import_module("tessellate.search.index")
