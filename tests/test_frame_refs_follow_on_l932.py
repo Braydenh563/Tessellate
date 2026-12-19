@@ -80,7 +80,7 @@ def test_the_reading(session, question, kind, want):
 
 @pytest.mark.parametrize(
     "question",
-    ["what is it", "move it", "delete it from the list", "rename it to Ring Sam", "tell me about Friday", "open the boiler note"],
+    ["what is it", "move it", "delete it from the list", "tell me about Friday", "open the boiler note"],
 )
 def test_left_alone(session, question):
     row = _reminder(session)
@@ -177,11 +177,12 @@ def test_duplicate_titles_ask_which_and_pick_none(client, session):
     assert {session.get(Reminder, a.id).deleted_at, session.get(Reminder, b.id).deleted_at} == {None}
 
 
-def test_a_framed_list_is_not_a_goal(session):
+def test_a_framed_list_is_read_as_a_list(session):
+    """L-chat-934: the list's own words (kind first), never "the X list", which reads as a note."""
     row = Goal(title="Groceries", kind="list")
     session.add(row)
     session.commit()
-    assert frame_refs.read(session, "delete it", _history("goal", row.id)) is None
+    assert frame_refs.read(session, "delete it", _history("goal", row.id)) == "delete the list “Groceries”"
 
 
 def _sealed(session, workspace):

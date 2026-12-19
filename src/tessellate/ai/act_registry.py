@@ -90,7 +90,7 @@ CONFIRM_INTENTS = frozenset({
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
     "board_rename", "board_copy", "note_export", "set_setting", "study_open", "topic_rename", "topic_merge",
     "make_template", "template_section", "delete_template",
-    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace",
+    "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace", "reminder_rename", "goal_rename", "doc_rename",
 })
 
 
@@ -261,8 +261,14 @@ _ACTS = (
         "tick vocab on the Learn Spanish goal", ("step", "goal"), "edit_goals"),
     Act("goal_finish", "change", "finish or reopen a goal", "Names a goal; it is marked achieved (or open again) after you confirm, and Undo reverses it.",
         "finish the Learn Spanish goal", ("goal",), "edit_goals"),
-    Act("goal_delete", "delete", "delete a goal", "Names a goal; it goes with its steps after you confirm, and Undo makes it again.",
+    Act("goal_delete", "delete", "delete a goal or list", "Names a goal, or a list with its kind first (delete the list “Groceries”); it goes with its steps after you confirm, and Undo makes it again.",
         "delete the Learn Spanish goal", ("goal",), "edit_goals"),
+    Act("goal_rename", "rename", "rename a goal or list", "Names a goal or list and its new name; it is renamed after you confirm, and Undo puts the old name back.",
+        "rename the goal Learn Spanish to Learn Italian", ("old", "new"), "edit_goals"),
+    Act("reminder_rename", "rename", "rename a reminder", "Names a reminder and its new words; they change after you confirm, and Undo puts the old words back. The time stays.",
+        "rename the reminder Call Sam to Ring Sam", ("old", "new"), "rename_reminder"),
+    Act("doc_rename", "rename", "rename a document", "Names a document and its new title; it is renamed after you confirm, and Undo puts the old title back.",
+        "rename the document Trip plan to Rome trip", ("old", "new"), "rename_document"),
     Act("goal_link", "link", "link a note to a goal", "Names a note and a goal, or one of its steps (unlink takes it off); it is linked after you confirm, and Undo reverses it.",
         "link the Harbor report note to the Learn Spanish goal", ("note", "goal"), "edit_goals"),
     Act("goal_set", "change", "repeat a list or set a goal's term", "Names a list and how often it repeats (daily, weekly, monthly), or a goal and its term (short, medium, long, someday); it changes after you confirm, and Undo reverses it.",
@@ -307,7 +313,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
     "delete_tag": ("delete_tag",), "edit_board_item": ("board_words",),
     "edit_chats": ("chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder"),
-    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "reminder"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
+    "edit_document": ("doc_append", "doc_replace"), "edit_goals": ("make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "goal_rename", "reminder"), "edit_note": ("edit_text", "append", "rename", "to_reminders"),
     "generate_diagram": ("make_diagram",), "link_map_nodes": ("map_link",), "link_notes": ("link",),
     "map_from_note": ("make_map",), "merge_categories": ("merge_categories",), "move_board_item": ("board_move",),
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
@@ -403,7 +409,7 @@ _BOARD_INTENTS = frozenset({
 
 #: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
 _APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
-_OWN_TOPIC_INTENTS = frozenset({"topic_rename", "topic_merge", "set_setting", "study_open", "board_rename", "board_copy", "note_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
+_OWN_TOPIC_INTENTS = frozenset({"doc_rename", "goal_rename", "topic_rename", "topic_merge", "set_setting", "study_open", "board_rename", "board_copy", "note_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
 
 
 def guide_topic() -> dict:
@@ -599,7 +605,7 @@ ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),
     "make_template": ("templates",), "template_section": ("templates",), "delete_template": ("templates",), "show_template": ("templates",),
-    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",),
+    "make_goal": ("goals-lists",), "goal_step": ("goals-lists",), "goal_tick": ("goals-lists",), "goal_finish": ("goals-lists",), "goal_delete": ("goals-lists",), "goal_link": ("goals-lists",), "goal_set": ("goals-lists",), "goal_rename": ("goals-lists",), "reminder_rename": ("reminders", "tasks"), "doc_rename": ("documents",),
     "delete_document": ("documents",), "doc_append": ("documents",), "doc_replace": ("documents",), "delete_skill": ("skills",), "board_card": ("whiteboard",), "make_map": ("mind-maps",), "board_shape": ("whiteboard",), "board_library": ("whiteboard",), "board_link": ("whiteboard",), "board_move": ("whiteboard",), "board_words": ("whiteboard",), "board_remove": ("whiteboard",), "board_restore": ("whiteboard",), "map_node": ("mind-maps",), "map_link": ("mind-maps",), "make_diagram": ("whiteboard",), "make_document": ("documents",), "make_skill": ("skills",), "check_learned": ("memory",), "set_theme": ("appearance",), "remember": ("memory",), "counter": ("capture",),
     #: Not pin: Favourites says what a pinned note is, not how to pin one, so
     #: the act's line leads "how do I pin a note" and Favourites follows.

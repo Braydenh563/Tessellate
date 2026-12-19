@@ -473,7 +473,7 @@ FRONT_TOPICS: list[dict] = [
             "Chat does the same in words, with no model too, each with "
             "Confirm and Undo: make a goal called Learn Spanish with steps vocab and "
             "verbs, add grammar to the Learn Spanish goal, tick vocab on the Learn Spanish "
-            "goal, finish the Learn Spanish goal, delete the Learn Spanish goal; add milk to the shopping list, how far "
+            "goal, finish the Learn Spanish goal, delete the Learn Spanish goal, delete the list \"Groceries\", rename the goal Learn Spanish to Learn Italian; add milk to the shopping list, how far "
             "am I on my goals. With no model, "
             "what goals do I have lists each with X of Y done, and what's left on a goal "
             "names its open steps; with no goals here, notes tagged or titled goal answer. "
