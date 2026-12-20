@@ -9339,3 +9339,27 @@ def test_one_top_bar_glyph_names_one_destination():
     bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
     assert len(set(tabs)) == len(tabs), tabs
     assert bell not in tabs, bell
+
+
+def test_every_library_tab_stands_on_one_card_glass_panel():
+    """L-chat-722: All's grid sat on the page ground while the other tabs stood on a `.card.glass` panel.
+
+    Each Library view holds one panel that contains its dock and its list; the All view's panel closes after the
+    empty state, and no stylesheet strips the panel from All at any width (a `#tab-library .library-controls`
+    rule once made it bare under 1100px).
+    """
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    views = re.findall(r'<div id="(library-view-[a-z]+)" class="library-view-section[^"]*">', html)
+    assert {"library-view-documents", "library-view-docs", "library-view-media", "library-view-links",
+            "library-view-recordings", "library-view-contents", "library-view-skills"} <= set(views)
+    for view in ("library-view-documents", "library-view-docs", "library-view-media", "library-view-links",
+                 "library-view-recordings", "library-view-contents"):
+        body = html[html.index(f'id="{view}"'):]
+        assert re.match(r'[^>]*>\s*<section class="card[^"]*glass', body, re.S), view
+    all_view = html[html.index('id="library-view-documents"'):html.index('id="library-view-docs"')]
+    assert all_view.count("<section") == 1 and all_view.count("</section>") == 1
+    assert all_view.index('id="library-grid"') < all_view.index("</section>")
+    assert all_view.index('id="library-empty"') < all_view.index("</section>")
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert not re.search(r"#tab-library \.library-controls\s*\{", css)
+    assert not re.search(r"library-controls\s*\{\s*display: contents", css)

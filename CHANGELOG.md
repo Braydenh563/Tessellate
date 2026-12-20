@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: the All tab sits on the same solid panel as the other eight tabs (L-chat-722).
 - Chat: the pick-up offer has Open it, Go through it and Not now chips; yes, sure, ok or go on takes it up; Go through it shows the note's open checklist items one at a time with Done, Skip and Edit; the offer is made only when the answer cited the open note, or on a greeting or what's next (L-chat-700).
 - Chat: "flashcards from my notes" makes a deck even while a model is running; a deck reply is kept whatever its opening line says (L-chat-703).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
