@@ -1117,11 +1117,11 @@
     }
     if (quiet) return;
     //: One notice, with the Undo and long enough to use: the toast the control
-    //: raised for its own change (a "Saved", found by its enter animation still
-    //: running) makes way for this one, which waits for it.
+    //: raised for its own change (a "Saved", found by its age: `toastAt`, stamped when it was drawn;
+    //: `getAnimations()` here forced a layout of the whole page, 87 to 189 ms per change, L-general-649) makes way for this one, which waits for it.
     settingFresh.last.timer = setTimeout(() => {
       for (const note of toastHost().querySelectorAll(".toast:not(.error)")) {
-        if (note.getAnimations().some((a) => a.currentTime < 700)) note.remove();
+        if (Date.now() - (note.toastAt || 0) < 700) note.remove();
       }
       toastAction(change.label, "Undo", () => settingsHistoryUndo(change), { ms: 10000, record: false });
     }, 600);

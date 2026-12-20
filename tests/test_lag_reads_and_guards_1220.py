@@ -1,0 +1,29 @@
+"""Small guards from the 2026-12-19 deep audits: a forced layout read each change, a board that is gone."""
+
+from pathlib import Path
+
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+
+
+def _read(name: str) -> str:
+    return (JS / name).read_text(encoding="utf-8")
+
+
+def test_a_settings_change_finds_its_own_toast_by_age_not_by_getanimations() -> None:
+    """L-general-649: `note.getAnimations()` read the whole page's style and layout (87 to 189 ms per change)."""
+    body = _read("settings-data.js")
+    assert "getAnimations" not in body.split("settingFresh.last.timer = setTimeout", 1)[1][:400]
+    assert "Date.now() - (note.toastAt || 0) < 700" in body
+
+
+def test_the_skeleton_memory_reads_in_an_idle_moment() -> None:
+    """L-general-652: the 80 ms timer forced 227 ms of layout at 4x while Settings opened."""
+    body = _read("notes-list-load.js")
+    assert "requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 })" in body
+
+
+def test_choosing_a_tool_with_no_board_on_screen_does_not_throw() -> None:
+    """L-ui-modernisation-501: `boardEl()` is null once the board is gone; six page errors at whiteboard-render.js:430."""
+    body = _read("whiteboard-render.js")
+    fn = body[body.index("function updateWbCursor()"):][:600]
+    assert "if (!board) return;" in fn and "boardEl().setAttribute" not in fn

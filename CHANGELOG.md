@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Perf and guards: a Settings change no longer reads `getAnimations()` on every toast, the notes list remembers its skeleton height in an idle moment, and picking a whiteboard tool with no board on screen no longer throws (L-general-649, 652, L-ui-modernisation-501)
 - Ask: the Matching records column always shows and says "No matching records." when nothing matched (L-ui-modernisation-474)
 - Goals: the empty state has New goal and New list buttons (L-ui-modernisation-475)
 - Editor: the `[[` link menu says "No notes yet" or "No match" instead of closing on nothing (L-ui-modernisation-476)
