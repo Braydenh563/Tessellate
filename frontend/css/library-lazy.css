@@ -13589,9 +13589,14 @@ button.ghost.doc-template-choice.wb-template-choice {
   color: var(--accent-text);
 }
 
+.ocr-dock .ocr-regions-toggle[aria-disabled="true"],
+#ocr-read-page[aria-disabled="true"],
+:is(#ocr-copy-all, #ocr-to-chat, #ocr-to-note)[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
 .ocr-dock .ocr-regions-toggle[aria-disabled="true"] {
   color: var(--muted);
-  opacity: 0.6;
 }
 
 /* **Zoom, one strip** (the graph zoom's recipe: a button-cornered strip

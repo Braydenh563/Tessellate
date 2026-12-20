@@ -80,10 +80,11 @@ async function ocrLoadReadersNow() {
   //: Nothing can read text (no Tesseract, no RapidOCR, no vision model): the one
   //: optional-package notice (extra-notice.js), "the quickest way", with Install
   //: that turns to Undo once pressed, closable. `needed: false` keeps it only
-  //: for an install pressed here, so its Undo outlives the first repaint.
+  //: for an install pressed here, so its Undo outlives the first repaint. With no reader at all the empty state
+  //: is the one notice (its line and Install), so this banner is not drawn on top of it (L-general-883).
   const ocrHead = $("ocr-workspace")?.querySelector(".ocr-head");
   if (ocrHead && ocrReaders.engine && !ocrCan("tesseract")) {
-    extraNoticeMount(ocrHead, "rapidocr", { fresh: true, needed: !ocrReaders.vision && !ocrReaders.ocr });
+    extraNoticeMount(ocrHead, "rapidocr", { fresh: true, needed: false });
   } else {
     ocrHead?.querySelector(":scope > .extra-notice")?.remove();
   }
