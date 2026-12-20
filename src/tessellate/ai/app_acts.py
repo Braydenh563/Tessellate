@@ -74,6 +74,7 @@ SETTINGS: dict[str, dict] = {
     "desktop_companion": {"store": "server", "key": "desktop_companion", "on": True, "off": False, "noun": "the desktop companion", "default": False},
     "spelling": {"store": "server", "key": "spelling_variant", "on": "auto", "off": "off", "noun": "spell check", "default": "auto"},
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
+    #: Inverted on purpose: the stored key is `personas_off`, so "on" (personas shown) stores False and "off" stores True.
     "personas": {"store": "server", "key": "personas_off", "on": False, "off": True, "noun": "personas", "default": False},
     "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
 }
