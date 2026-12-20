@@ -132,3 +132,15 @@ def test_with_a_model_the_same_total_and_rows_are_its_facts(session, seeded):
 
     said = "".join(e.get("delta", "") for e in chat_extra.record_events(session, "how much did I spend on coffee", now=NOW) or [])
     assert said.split("\n")[0] == "Coffee in December comes to 18:" and said.count("#/notes/") == 3, said
+
+
+def test_a_second_figure_after_and_is_for_what_follows_it():
+    """"Spent $84 on groceries this week and $35 on fuel": the $35 is fuel's.
+    The words before it belong to the $84's clause (gold item 15, INBOX 810)."""
+    from tessellate.ai import composer_money_records as m
+
+    note = {"id": 17, "content": "Spent $84 on groceries this week and $35 on fuel. Trying to keep food under $100 a week.",
+            "created_at": "2026-09-29T10:00:00", "category": "Finance", "tags": []}
+    rows = {(r.category, r.amount) for r in m.of_note(note) if r.kind == "spent"}
+    assert ("groceries", 84.0) in rows and ("fuel", 35.0) in rows
+    assert ("groceries", 35.0) not in rows

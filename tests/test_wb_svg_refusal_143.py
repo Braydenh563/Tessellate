@@ -35,11 +35,15 @@ def _place(name: str, kind: str) -> dict:
     text = frontend_text("whiteboard-pointer-more.js")
     fn = re.search(r"^( *)async function wbPlaceUploadedImage\(.*?^\1}\n", text, re.MULTILINE | re.DOTALL)
     assert fn, "wbPlaceUploadedImage is gone"
+    #: The refusal words live in their own helper, run with the placer (the placer stays short enough for test_board_only_media's window).
+    refusal = re.search(r"^( *)function wbPictureRefusal\(.*?^\1}\n", text, re.MULTILINE | re.DOTALL)
+    assert refusal, "wbPictureRefusal is gone"
     script = (
         "const said = []; let sent = 0; const toast = (m, kind) => said.push([m, kind]);\n"
         "const wbFmtState = {}; const wbPictureCap = 1e9; const wbPictureTooBig = () => {}; const authHeaders = () => ({});\n"
         "class FormData { append() {} }\n"
         "const apiJson = async () => { sent += 1; return { url: '/media/x.png' }; }; const wbPlaceImageUrl = async () => {};\n"
+        + refusal.group(0)
         + fn.group(0)
         + f"wbPlaceUploadedImage({{ name: {json.dumps(name)}, type: {json.dumps(kind)}, size: 10 }}, 0, 0)"
         ".then(() => console.log(JSON.stringify({ said, sent })));\n"
