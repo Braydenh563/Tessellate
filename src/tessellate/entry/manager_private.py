@@ -25,7 +25,7 @@ from tessellate.core.database import (
     EntryLink,
     EntryRevision,
 )
-from tessellate.core import events
+from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry import private_board, private_files
@@ -482,3 +482,30 @@ def scrub_private_leftovers(session: Session) -> None:
 # text. It's the cheapest way to build a real web of notes: no AI, no dialog,
 # no leaving the keyboard, and it's what makes the graph fill itself instead
 # of waiting for someone to link things by hand.
+
+
+# --- Private boards' settings, sealed at an unlock (L-whiteboard-164) ----------
+
+
+def _seal_board_settings(token: str) -> None:
+    from tessellate.core import deps, vault
+
+    try:
+        with vault.acting_for(token), deps.get_db().session() as session:
+            if private_board.seal_plain_settings(session):
+                session.commit()
+    except Exception:  # noqa: BLE001  # the vault locked part way: the next unlock tries again
+        logging.getLogger(__name__).warning("sealing private board settings stopped part way", exc_info=True)
+
+
+def seal_board_settings_after_grant(token: str) -> None:
+    """A session was granted the key: seal any private board's settings an older
+    version left plain, on a thread as that session so the unlock is not held."""
+    from tessellate.core import deps, jobs
+
+    if deps._db is None:  # a key granted with no notebook open (a script)
+        return
+    jobs.thread("seal-private-board-settings", lambda: _seal_board_settings(token))
+
+
+vault.granted_hooks.append(seal_board_settings_after_grant)

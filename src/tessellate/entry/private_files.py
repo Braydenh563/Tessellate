@@ -186,7 +186,10 @@ def board_media(session: Session, board_ids: list[int], *, flush: bool = True) -
     marks = ", ".join(f":b{i}" for i in range(len(board_ids)))
     args = {f"b{i}": board_id for i, board_id in enumerate(board_ids)}
     for (settings,) in conn.execute(text(f"SELECT board_settings FROM entries WHERE id IN ({marks})"), args):
-        names |= media_names(settings)
+        # L-whiteboard-165: a private board's settings are sealed (L-whiteboard-164).
+        if crypto.is_encrypted(settings) and key is None:
+            continue
+        names |= media_names(_readable(key, settings))  # type: ignore[arg-type]
     for (data,) in conn.execute(text(f"SELECT data FROM whiteboard_objects WHERE board_id IN ({marks})"), args):
         if crypto.is_encrypted(data) and key is None:
             continue
@@ -219,13 +222,14 @@ def _privately_embedded(session: Session, skip: int | None) -> set[str] | None:
             text("SELECT o.data FROM whiteboard_objects o JOIN entries e ON e.id = o.board_id WHERE e.is_private = 1")
         ):
             names |= media_names(_readable(key, data))
+        # L-whiteboard-165: and its settings (the background), sealed since L-whiteboard-164.
+        for (settings,) in session.connection().execute(
+            text("SELECT board_settings FROM entries WHERE is_private = 1 AND is_board = 1")
+        ):
+            names |= media_names(_readable(key, settings))
     except crypto.DecryptionError:
         logger.debug("a private board's object did not open with this key; pictures kept sealed")
         return None
-    for (settings,) in session.connection().execute(
-        text("SELECT board_settings FROM entries WHERE is_private = 1 AND is_board = 1")
-    ):
-        names |= media_names(settings)
     return names
 
 

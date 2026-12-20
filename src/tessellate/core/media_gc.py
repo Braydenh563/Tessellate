@@ -36,7 +36,7 @@ from tessellate.core.database import (
     MediaUpload,
     WhiteboardObject,
 )
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, private_board
 
 # Same shape routes_whiteboard.py's own MEDIA_URL_RE validates on the way in, 
 # kept independent (not imported) since this only ever reads, never resolves
@@ -79,7 +79,11 @@ def _locked_board_data(session: Session) -> bool:
     if vault.key() is not None:
         return False
     raw = type_coerce(WhiteboardObject.data, Text)
-    return session.scalar(select(WhiteboardObject.id).where(raw.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None
+    if session.scalar(select(WhiteboardObject.id).where(raw.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None:
+        return True
+    # L-whiteboard-164: a private board's settings (its background) are sealed too.
+    sealed = type_coerce(private_board.SETTINGS_COLUMN, Text)
+    return session.scalar(select(Entry.id).where(sealed.startswith(crypto.PREFIX, autoescape=True)).limit(1)) is not None
 
 
 def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
@@ -108,8 +112,8 @@ def _referenced_filenames(session: Session) -> tuple[set[str], bool]:
     #: decision 24, FEAT-06): before this, setting one made the upload an
     #: orphan, and "clean up orphaned media" deleted it.
     #: A binned note counts (L-ui-modernisation-74): the bin restores it with its pictures.
-    for entry in session.scalars(select(Entry).where(_could_name_a_file(Entry.board_settings))):
-        referenced.update(referenced_names(entry.board_settings or ""))
+    for entry in session.scalars(select(Entry).where(_could_name_a_file(private_board.SETTINGS_COLUMN))):
+        referenced.update(referenced_names(private_board.settings_text(entry) or ""))
 
     #: A picture saved in the board library (decision 25), the bin's too: an
     #: item there can be restored or placed, and its picture has to be there.
@@ -182,8 +186,8 @@ def _board_uses(session: Session, note) -> None:  # noqa: ANN001
             note(name, "board", obj.board_id, "Whiteboard")
 
     #: A binned note counts (L-ui-modernisation-74): the bin restores it with its pictures.
-    for entry in session.scalars(select(Entry).where(_could_name_a_file(Entry.board_settings))):
-        for name in referenced_names(entry.board_settings or ""):
+    for entry in session.scalars(select(Entry).where(_could_name_a_file(private_board.SETTINGS_COLUMN))):
+        for name in referenced_names(private_board.settings_text(entry) or ""):
             note(name, "board", entry.id, "Board background")
 
     for item in session.scalars(select(BoardLibraryItem)):

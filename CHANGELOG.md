@@ -6,11 +6,13 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Private boards: the picture sweep reads a private board's sealed settings, so its background is never released back to plain (L-whiteboard-165).
 - Private pictures: the stale-seal scan keeps a cursor per database and starts again at a stale file it found; a note sealed under another key still goes private (review of L-general-794).
 - Privacy: a note already stored sealed seals its pictures when made private, and the per-unlock stale-seal scan looks at a slice of 500 files per kind (109 ms of CPU on 4000 files before) with a wrapping cursor (L-general-794)
 - Tests (L-general-793): a private picture is released on edit only when its last private reference goes, a purge scans after the row is deleted, and a crash between commit and file write leaves the picture settled by the next sweep
 - A companion that finishes a move under a far, still mouse leaves the hit test again: the move's end re-marks the pointer (`data-nmb-far` false to true 4 s after a move, sweep; L-general-799).
 - Editing N objects on a private board looks the board up once per flush, one column, not a full entry per object (13 to 2 entries SELECTs for 12 objects; L-general-795).
+- Privacy: a private board's or map's settings (layer names, background picture, theme) are sealed in the database like its objects, read through one accessor in `entry/private_board.py` (raw `.board_settings` readers outside it: 25 to 0, `tests/test_private_board_settings_164.py`); older private boards are sealed at the next unlock; a write to a private row with the vault locked answers 423 instead of 500 (L-whiteboard-164)
 - Chat: a rename by sentence reads a kind word with one slip ("rename the gol Learn Spanish to ..."), never an everyday word or a name; the composer reaches `frame_refs` through `follow_items.ask` (composer boundary held at 63).
 - Board sealing helpers move to `entry/private_board.py`, so `manager_private` and `private_space` no longer import each other (import-cycle ratchet green); the act-access fixture names the three rename acts.
 - Fixed: a right-click on the companion while it poofs or walks opens its menu every time: a move puts it back in the hit test at once (`data-nmb-far` was left on under a still mouse) and its own menu's focused row no longer makes it dodge click-through (L-general-797, companionmenu sweep, CI on PR 391)

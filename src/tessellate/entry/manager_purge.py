@@ -17,6 +17,8 @@ from datetime import timedelta
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
+from tessellate.entry import private_board
+
 from pathlib import Path
 
 from tessellate.core.database import (
@@ -53,7 +55,7 @@ from tessellate.entry.manager_text import readable_content
 def board_type_of(entry: Entry | None) -> str:
     """"map" or "board" for a note that is one.
 
-    A one-line read of `Entry.board_settings`, duplicated from
+    A one-line read of the board settings, duplicated from
     `routes_whiteboard._board_settings` rather than imported: `entry/manager`
     is the layer the API sits on top of, and importing an API module from
     here would invert that (and, in practice, import a router at delete time).
@@ -68,13 +70,7 @@ def board_type_of(entry: Entry | None) -> str:
     """
     if entry is None:
         return "board"
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        return "board"
-    if not isinstance(parsed, dict):
-        return "board"
-    return "map" if parsed.get("type") == "map" else "board"
+    return "map" if private_board.settings_of(entry).get("type") == "map" else "board"
 
 
 def _board_type_of(session: Session, board_id: int) -> str:
