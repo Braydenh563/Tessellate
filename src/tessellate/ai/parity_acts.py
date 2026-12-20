@@ -16,7 +16,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import object_acts
+from tessellate.ai import fact_acts, object_acts
 
 INTENTS = frozenset({"delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "run_skill"})
 
@@ -345,6 +345,8 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, helpers: di
         return _merge(session, parsed, helper)
     if intent == "delete_tag":
         return _delete_tag(session, parsed, helper)
+    if intent == "edit_text" and "fact" in parsed:
+        return fact_acts.plan(session, parsed, _find_replace, helpers)
     if intent == "edit_text":
         return _edit_text(session, parsed, note_ids, helpers)
     if intent == "run_skill":
