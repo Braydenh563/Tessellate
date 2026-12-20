@@ -47,6 +47,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import filing_evidence, note_shape, plain_words
+from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
 
@@ -56,7 +57,10 @@ from tessellate.entry.manager import UNCATEGORISED
 #: otherwise dominate a short note.
 _STOP = plain_words.PLAIN
 
-_WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
+#: Latin letters with accents stay in their word ("pequeña"); a run of Han, kana or Hangul has no
+#: spaces, so it is read as overlapping pairs, which is how its notes find each other (L-general-606).
+_WORD = re.compile(r"[a-z0-9\u00c0-\u024f]+(?:'[a-z]+)?")
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]+")
 
 #: A tag is a label the person chose, so it says more than a word in passing.
 TAG_WEIGHT = 3
@@ -94,6 +98,8 @@ def tokens(text: str) -> list[str]:
     """Lower-case words, stop words out, a light plural fold ("squats" and
     "squat" are one word), digits kept ("5x5" is a gym word)."""
     out = []
+    for run in _CJK.findall(text or ""):
+        out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
     for word in _WORD.findall((text or "").lower()):
         word = word.replace("'", "")
         if len(word) < 2 or word in _STOP:
@@ -435,6 +441,10 @@ COMPOSITE_WITHIN = 0.9
 LEXICON_WEIGHT = 3.0
 LEXICON_MAX = 3
 LEXICON_VOTE = 1.5
+#: One move out of a named category is a lesson, but not yet a rule: it counts this much, short
+#: of `LEXICON_MAX`, so it takes a second agreeing move to decide a note alone (L-general-611). A
+#: Tidy merge is still firm at once.
+LEXICON_MOVE = 2
 #: The preference that lets a sensitive note file itself (decision 6).
 PREF_AUTO_FILE_SENSITIVE = "auto_file_sensitive"
 #: The preference that holds an unsure filing for the person (the owner,
@@ -447,103 +457,6 @@ PREF_ASK_WHEN_UNSURE = "ask_when_unsure"
 UNSURE_LINE = 70
 #: Said where a note waits because of that setting.
 ASK_WHY = "You asked to be asked when it is not sure, so it waits for you to choose."
-
-
-@dataclass
-class Candidate:
-    name: str
-    score: float
-    #: The note's words it shares with the category's notes, most telling first.
-    words: list[str]
-    #: Pack topics the note and the category share, with the note's phrases.
-    topics: dict[str, list[str]]
-    notes: int
-    named: bool
-    #: Note topics the person's own corrections send here (decision 7).
-    lexicon: list[str] = field(default_factory=list)
-    evidence: int = 0  # `filing_evidence`: what the confidence may claim
-
-    @property
-    def why(self) -> str:
-        return _why_line(self)
-
-
-@dataclass
-class Proposal:
-    """A category the notebook does not have, from the pack (decision 2):
-    shown with its reason and a one-tap accept, never made by itself."""
-
-    name: str
-    phrases: list[str]
-    sensitive: bool
-    #: What the note reads as by its shape (`note_shape`), when that is why it is proposed.
-    shape: str = ""
-
-    @property
-    def why(self) -> str:
-        if self.shape:
-            return f"It reads like {self.shape} ({_quote_list(self.phrases[-1:])}), and none of your categories holds that."
-        return f"Nothing you have fits; it mentions {_quote_list(self.phrases[:3])}, which the topic list files as {self.name}."
-
-
-@dataclass
-class Decision:
-    ranked: list[Candidate]
-    filed: Candidate | None
-    confidence: int = 0
-    margin: float = 0.0
-    proposal: Proposal | None = None
-    #: The sensitive topic the note reads as, when it does (decision 6).
-    sensitive: str | None = None
-    #: It would have filed, and was held back because it is sensitive.
-    held: bool = False
-    #: It would have filed, and waits because the person asked to be asked
-    #: when it is unsure (`ask_when_unsure`). `ranked[0]` is what it would have filed.
-    unsure: bool = False
-
-
-_OPEN, _CLOSE = chr(0x201C), chr(0x201D)
-
-
-def _quote_list(words: list[str]) -> str:
-    quoted = [f"{_OPEN}{word}{_CLOSE}" for word in words]
-    if len(quoted) <= 1:
-        return "".join(quoted)
-    return ", ".join(quoted[:-1]) + " and " + quoted[-1]
-
-
-def _lexicon_line(candidate: Candidate) -> str:
-    """The reason when a lexicon topic decided it."""
-    topic = candidate.lexicon[0]
-    said = candidate.topics.get(topic) or []
-    mentions = f"It mentions {_quote_list(said[:2])} ({topic})" if said else f"It reads as {topic}"
-    return f"{mentions}, which you file under {candidate.name}."
-
-
-def _phrases_line(candidate: Candidate, phrases: list[str], topics: list[str], joins: str) -> str:
-    """"It mentions “squat” (Fitness), like the 9 notes in Gym." """
-    about = _quote_list(phrases[:3])
-    #: A topic named by the very word quoted ("cooking (Cooking)") adds nothing, and
-    #: read beside a category of another name it looked like a contradiction (audit 1031 N7).
-    if {t.casefold() for t in topics[:2]} != {p.casefold() for p in phrases[:3]}:
-        about += f" ({', '.join(topics[:2])})"
-    return f"It mentions {about}, like {joins}."
-
-
-def _why_line(candidate: Candidate) -> str:
-    """"It mentions “squat” and “deadlift” (Fitness), like the 9 notes in
-    Gym." The words shared, the notes it joins, the measure that decided."""
-    joins = f"the {candidate.notes} note{'s' if candidate.notes != 1 else ''} in {candidate.name}"
-    if candidate.lexicon:
-        return _lexicon_line(candidate)
-    phrases: list[str] = []
-    for said in candidate.topics.values():
-        phrases.extend(p for p in said if p not in phrases)
-    if phrases:
-        return _phrases_line(candidate, phrases, list(candidate.topics), joins)
-    if candidate.words:
-        return f"It shares {_quote_list(candidate.words[:3])} with {joins}."
-    return f"It says {candidate.name}." if candidate.named else f"It reads like {joins}."
 
 
 def _cosine(a: dict[str, float], b: dict[str, float]) -> float:
@@ -729,7 +642,7 @@ def _taught_share(sent: dict[str, int], name: str, topic: str, profiles: dict) -
     sent to one category while another's notes already say it is not that
     category's word alone (L-world-class-650)."""
     if sent[name] >= LEXICON_MAX:
-        return 1.0  # said firmly (a move out of a category, a merge, three refiles)
+        return 1.0  # said firmly (two moves out of a category, a merge, three refiles)
     own = {c: max(p.get(topic, 0.0), 0.0) for c, p in profiles.items()}
     return (sent[name] + own.get(name, 0.0)) / (sum(sent.values()) + sum(own.values()))
 
@@ -852,10 +765,7 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     note_topics = taxonomy.topic_weights(content, hits)
     sensitive_set = taxonomy.sensitive_topics()
     strong = taxonomy.strong_topics(content, hits)
-    shape = note_shape.shape_of(content)
-    if shape is not None:
-        _unused, strong = _by_shape(shape[0], note_topics, strong)
-        hits = {**hits, shape[0]: [*hits.get(shape[0], []), shape[1]]}
+    shape, hits, strong = _with_shape(content, hits, note_topics, strong)
     sensitive = sensitive_subject(content, hits)
     if not wanted and not hits:
         return Decision(ranked=[], filed=None, sensitive=sensitive)
@@ -868,19 +778,37 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     if not held:
         return _with_proposal(Decision(ranked=[], filed=None, sensitive=sensitive), held, strong, hits, sensitive_set)
     covered = shape is not None and _holds_topic(shape[0], held, profiles)
-    if covered and shape[0] in note_shape.HOLDS:
-        #: A category that holds the shape's topic gets it said; one that does not is judged as before.
-        note_topics, _unused = _by_shape(shape[0], note_topics, strong)
+    note_topics = _shape_said(shape, covered, note_topics, strong)
     read = _note_read(session, (wanted, hits, note_topics, strong, knn_votes), query_bag, (idf, sums, lengths, profiles), stray)
     ranked = [c for c in (_candidate_for(name, count, read) for name, count in held.items()) if c is not None]
     ranked.sort(key=lambda c: c.score, reverse=True)
     decision = Decision(ranked=ranked, filed=None, sensitive=sensitive)
     if ranked:
         _file_if_clear(decision, sensitive_set)
-        if shape is not None and shape[0] in note_shape.HOLDS and decision.filed is not None and not covered:
-            #: A receipt, an event or a garden job no category holds is not the category its items name.
-            decision.filed, decision.confidence = None, 0
+        _unfile_uncovered(decision, shape, covered)
     return _with_proposal(decision, held, strong, hits, sensitive_set, shape and shape[0])
+
+
+def _shape_said(shape: tuple | None, covered: bool, note_topics: dict, strong: dict) -> dict:
+    """A category that holds the shape's topic gets it said; one that does not is judged as before."""
+    if covered and shape[0] in note_shape.HOLDS:
+        return _by_shape(shape[0], note_topics, strong)[0]
+    return note_topics
+
+
+def _unfile_uncovered(decision: Decision, shape: tuple | None, covered: bool) -> None:
+    """A receipt, an event or a garden job no category holds is not the category its items name."""
+    if shape is not None and shape[0] in note_shape.HOLDS and decision.filed is not None and not covered:
+        decision.filed, decision.confidence = None, 0
+
+
+def _with_shape(content: str, hits: dict, note_topics: dict, strong: dict) -> tuple:
+    """`(shape, hits, strong)` with the note's shape topic counted as a strong one (L-general-598)."""
+    shape = note_shape.shape_of(content)
+    if shape is None:
+        return None, hits, strong
+    _unused, strong = _by_shape(shape[0], note_topics, strong)
+    return shape, {**hits, shape[0]: [*hits.get(shape[0], []), shape[1]]}, strong
 
 
 #: A close call offers the categories within this share of the best one's
@@ -931,6 +859,10 @@ def filing_call(session: Session, content: str, exclude_entry_id: int | None = N
     return FilingCall(None, _waits_why(decision.unsure, held, choices), choices, held, decision.proposal)
 
 
+#: A note whose words match nothing in the notebook (another language, a new subject).
+NO_WORDS_WHY = "No words in this note match your notebook yet, so it waits for you to choose."
+
+
 def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -> str:
     """Why a note waits for the person: asked (the setting), sensitive, a close call, or unsure."""
     if unsure and not held:
@@ -939,7 +871,7 @@ def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -
         return f"It reads as {held}, so it waits for you to choose."
     if len(choices) > 1:
         return f"A close call between {_and_list([name for name, _ in choices])}, so it waits for you to choose."
-    return "Not sure enough to file it, so it waits for you to choose." if choices else ""
+    return "Not sure enough to file it, so it waits for you to choose." if choices else NO_WORDS_WHY
 
 
 def _and_list(names: list[str]) -> str:
@@ -1017,7 +949,7 @@ def personal_lexicon(session: Session) -> dict[str, dict[str, int]]:
                 #: A move out of a named category ("Work, not Software")
                 #: says the old filing was wrong: it counts as firmly as a
                 #: Tidy merge; a note filed from nowhere counts once.
-                sent[to] = sent.get(to, 0) + (1 if correction.from_value in (None, "", UNCATEGORISED) else LEXICON_MAX)
+                sent[to] = sent.get(to, 0) + (1 if correction.from_value in (None, "", UNCATEGORISED) else LEXICON_MOVE)
         for correction in learning.corrections(session, kind="alias"):
             topic = str(correction.subject.get("topic") or "")
             if topic and correction.to_value:

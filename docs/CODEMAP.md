@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14747, test files 4318, tests 30071, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14752, test files 4318, tests 30077, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9830)
 
@@ -2897,7 +2897,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `categoryColourName` | frontend/js/categories-panel.js:937 |
+| `categoryColourName` | frontend/js/categories-panel.js:942 |
 | `chooseCategorySheet` | frontend/js/categories-panel.js:579 |
 | `chooseNoteCategory` | frontend/js/categories-panel.js:853 |
 | `colourCategoriesFromPanel` | frontend/js/categories-panel.js:469 |
@@ -2907,25 +2907,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawCategoryTidy` | frontend/js/categories-panel.js:278 |
 | `drawManageCategoryFooter` | frontend/js/categories-panel.js:399 |
 | `drawManageCategoryRows` | frontend/js/categories-panel.js:174 |
-| `dropEmptyCategory` | frontend/js/categories-panel.js:920 |
-| `foldSide` | frontend/js/categories-panel.js:1146 |
+| `dropEmptyCategory` | frontend/js/categories-panel.js:925 |
+| `foldSide` | frontend/js/categories-panel.js:1151 |
 | `manageCatHead` | frontend/js/categories-panel.js:148 |
 | `mergeCategoriesFromPanel` | frontend/js/categories-panel.js:517 |
 | `mergeCategoryFromPanel` | frontend/js/categories-panel.js:612 |
 | `moveNotesToCategory` | frontend/js/categories-panel.js:894 |
-| `offerCategoryUndo` | frontend/js/categories-panel.js:1034 |
+| `offerCategoryUndo` | frontend/js/categories-panel.js:1039 |
 | `openManageCategories` | frontend/js/categories-panel.js:22 |
-| `pickCategoryColour` | frontend/js/categories-panel.js:994 |
-| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1044 |
+| `pickCategoryColour` | frontend/js/categories-panel.js:999 |
+| `refreshAfterCategoryChange` | frontend/js/categories-panel.js:1049 |
 | `renameCategory` | frontend/js/categories-panel.js:782 |
 | `restoreCategoryMoves` | frontend/js/categories-panel.js:830 |
-| `saveCategoryColour` | frontend/js/categories-panel.js:986 |
+| `saveCategoryColour` | frontend/js/categories-panel.js:991 |
 | `showCategoryNotes` | frontend/js/categories-panel.js:340 |
-| `sidebarEmptyRows` | frontend/js/categories-panel.js:1104 |
-| `sidebarFoldSet` | frontend/js/categories-panel.js:1069 |
-| `sidebarFoldsWire` | frontend/js/categories-panel.js:1082 |
+| `sidebarEmptyRows` | frontend/js/categories-panel.js:1109 |
+| `sidebarFoldSet` | frontend/js/categories-panel.js:1074 |
+| `sidebarFoldsWire` | frontend/js/categories-panel.js:1087 |
 | `splitCategoryFromPanel` | frontend/js/categories-panel.js:658 |
-| `swatchPicker` | frontend/js/categories-panel.js:939 |
+| `swatchPicker` | frontend/js/categories-panel.js:944 |
 | `wireManageCategoryKeys` | frontend/js/categories-panel.js:361 |
 
 ### frontend/js/chat-agent-late.js (4)
@@ -16596,7 +16596,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | DELETE | `forget_everything` | src/tessellate/api/routes_learned.py:299 |
 |  | GET | `list_ask_history` | src/tessellate/api/routes_ask_history.py:49 |
 |  | GET | `list_bookmarks` | src/tessellate/api/routes_bookmarks.py:91 |
-|  | GET | `list_categories` | src/tessellate/api/routes_categories.py:141 |
+|  | GET | `list_categories` | src/tessellate/api/routes_categories.py:143 |
 |  | GET | `list_conversations` | src/tessellate/api/routes_conversations.py:542 |
 |  | GET | `list_documents` | src/tessellate/api/routes_documents.py:444 |
 |  | GET | `list_duplicates` | src/tessellate/api/routes_duplicates.py:90 |
@@ -16620,7 +16620,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `chat` | src/tessellate/api/routes_chat.py:58 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
 |  | POST | `create_bookmark` | src/tessellate/api/routes_bookmarks.py:197 |
-|  | POST | `create_category` | src/tessellate/api/routes_categories.py:153 |
+|  | POST | `create_category` | src/tessellate/api/routes_categories.py:155 |
 |  | POST | `create_conversation` | src/tessellate/api/routes_conversations.py:668 |
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:552 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:151 |
@@ -17004,7 +17004,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:133 |
 | `/most-accessed` | GET | `most_accessed` | src/tessellate/api/routes_entries.py:499 |
 | `/most-opened` | GET | `most_opened` | src/tessellate/api/routes_vision.py:116 |
-| `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:163 |
+| `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:165 |
 | `/near/{entry_id}` | GET | `near` | src/tessellate/api/routes_resurface.py:155 |
 | `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:54 |
 | `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:141 |
@@ -17261,12 +17261,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{bookmark_id}/icon` | GET | `bookmark_icon` | src/tessellate/api/routes_bookmarks.py:253 |
 | `/{bookmark_id}/refresh` | POST | `refresh_bookmark` | src/tessellate/api/routes_bookmarks.py:231 |
 | `/{bookmark_id}/text` | GET | `bookmark_text` | src/tessellate/api/routes_bookmarks.py:283 |
-| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:356 |
-| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:345 |
-| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:334 |
-| `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:171 |
-| `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:185 |
-| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:298 |
+| `/{category_id}` | DELETE | `delete_category` | src/tessellate/api/routes_categories.py:372 |
+| `/{category_id}` | PUT | `rename_category` | src/tessellate/api/routes_categories.py:361 |
+| `/{category_id}/colour` | PUT | `set_category_colour` | src/tessellate/api/routes_categories.py:350 |
+| `/{category_id}/merge` | POST | `merge_category` | src/tessellate/api/routes_categories.py:187 |
+| `/{category_id}/split` | POST | `split_category` | src/tessellate/api/routes_categories.py:201 |
+| `/{category_id}/split/propose` | POST | `propose_split` | src/tessellate/api/routes_categories.py:314 |
 | `/{conversation_id}` | DELETE | `delete_conversation` | src/tessellate/api/routes_conversations.py:1292 |
 | `/{conversation_id}` | GET | `get_conversation` | src/tessellate/api/routes_conversations.py:775 |
 | `/{conversation_id}` | PUT | `rename_conversation` | src/tessellate/api/routes_conversations.py:1263 |
@@ -17393,7 +17393,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14747)
+## Backend modules (14752)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22887,6 +22887,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `calibrated` | src/tessellate/ai/filing_certainty.py:61 |
 | `shown` | src/tessellate/ai/filing_certainty.py:81 |
 
+### src/tessellate/ai/filing_decision.py (7)
+
+| Name | File:line |
+|---|---|
+| `Candidate` | src/tessellate/ai/filing_decision.py:11 |
+| `Decision` | src/tessellate/ai/filing_decision.py:48 |
+| `Proposal` | src/tessellate/ai/filing_decision.py:30 |
+| `_lexicon_line` | src/tessellate/ai/filing_decision.py:73 |
+| `_phrases_line` | src/tessellate/ai/filing_decision.py:81 |
+| `_quote_list` | src/tessellate/ai/filing_decision.py:66 |
+| `_why_line` | src/tessellate/ai/filing_decision.py:91 |
+
 ### src/tessellate/ai/filing_evidence.py (2)
 
 | Name | File:line |
@@ -23551,77 +23563,73 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `signal_weights` | src/tessellate/ai/learning.py:521 |
 | `unsealed_rows` | src/tessellate/ai/learning.py:194 |
 
-### src/tessellate/ai/lexical_filing.py (67)
+### src/tessellate/ai/lexical_filing.py (63)
 
 | Name | File:line |
 |---|---|
-| `Candidate` | src/tessellate/ai/lexical_filing.py:453 |
-| `Decision` | src/tessellate/ai/lexical_filing.py:490 |
-| `FilingCall` | src/tessellate/ai/lexical_filing.py:894 |
-| `LexicalMatch` | src/tessellate/ai/lexical_filing.py:147 |
-| `Proposal` | src/tessellate/ai/lexical_filing.py:472 |
-| `_Corpus` | src/tessellate/ai/lexical_filing.py:1182 |
-| `_Doc` | src/tessellate/ai/lexical_filing.py:1150 |
-| `_NoteRead` | src/tessellate/ai/lexical_filing.py:659 |
-| `_and_list` | src/tessellate/ai/lexical_filing.py:945 |
-| `_auto_file_sensitive` | src/tessellate/ai/lexical_filing.py:643 |
-| `_by_shape` | src/tessellate/ai/lexical_filing.py:1046 |
-| `_candidate_for` | src/tessellate/ai/lexical_filing.py:764 |
-| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:1095 |
-| `_category_sums` | src/tessellate/ai/lexical_filing.py:691 |
-| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1408 |
-| `_corpus_view` | src/tessellate/ai/lexical_filing.py:709 |
-| `_cosine` | src/tessellate/ai/lexical_filing.py:549 |
-| `_file_if_clear` | src/tessellate/ai/lexical_filing.py:799 |
-| `_fileable` | src/tessellate/ai/lexical_filing.py:293 |
-| `_holds_topic` | src/tessellate/ai/lexical_filing.py:1056 |
-| `_lexicon_line` | src/tessellate/ai/lexical_filing.py:515 |
-| `_make_doc` | src/tessellate/ai/lexical_filing.py:1326 |
-| `_name_said` | src/tessellate/ai/lexical_filing.py:564 |
-| `_name_votes` | src/tessellate/ai/lexical_filing.py:303 |
-| `_name_words` | src/tessellate/ai/lexical_filing.py:559 |
-| `_note_read` | src/tessellate/ai/lexical_filing.py:829 |
-| `_phrases_line` | src/tessellate/ai/lexical_filing.py:523 |
-| `_preference` | src/tessellate/ai/lexical_filing.py:633 |
-| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:1030 |
-| `_quote_list` | src/tessellate/ai/lexical_filing.py:508 |
-| `_read_as` | src/tessellate/ai/lexical_filing.py:578 |
-| `_read_stale` | src/tessellate/ai/lexical_filing.py:1391 |
-| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1361 |
-| `_scope` | src/tessellate/ai/lexical_filing.py:1437 |
-| `_scope_key` | src/tessellate/ai/lexical_filing.py:1449 |
-| `_stray_weights` | src/tessellate/ai/lexical_filing.py:267 |
-| `_tag_words` | src/tessellate/ai/lexical_filing.py:1322 |
-| `_tags` | src/tessellate/ai/lexical_filing.py:156 |
-| `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:677 |
-| `_tally` | src/tessellate/ai/lexical_filing.py:336 |
-| `_taught_share` | src/tessellate/ai/lexical_filing.py:726 |
-| `_taught_topics` | src/tessellate/ai/lexical_filing.py:745 |
-| `_taught_weight` | src/tessellate/ai/lexical_filing.py:737 |
-| `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:310 |
-| `_topic_shares` | src/tessellate/ai/lexical_filing.py:257 |
-| `_twin_ids` | src/tessellate/ai/lexical_filing.py:321 |
-| `_waits_why` | src/tessellate/ai/lexical_filing.py:934 |
-| `_why_line` | src/tessellate/ai/lexical_filing.py:533 |
-| `_with_proposal` | src/tessellate/ai/lexical_filing.py:1069 |
-| `_word_counts` | src/tessellate/ai/lexical_filing.py:822 |
-| `ask_when_unsure` | src/tessellate/ai/lexical_filing.py:647 |
-| `candidates_line` | src/tessellate/ai/lexical_filing.py:949 |
-| `category_profiles` | src/tessellate/ai/lexical_filing.py:957 |
-| `category_support` | src/tessellate/ai/lexical_filing.py:178 |
-| `clean` | src/tessellate/ai/lexical_filing.py:129 |
-| `decide` | src/tessellate/ai/lexical_filing.py:842 |
-| `filing_call` | src/tessellate/ai/lexical_filing.py:918 |
-| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1455 |
-| `holds_sensitive` | src/tessellate/ai/lexical_filing.py:588 |
-| `is_unsure` | src/tessellate/ai/lexical_filing.py:652 |
-| `lexical_category` | src/tessellate/ai/lexical_filing.py:164 |
-| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:993 |
-| `sensitive_subject` | src/tessellate/ai/lexical_filing.py:618 |
-| `suggest_categories` | src/tessellate/ai/lexical_filing.py:210 |
-| `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:220 |
-| `tokens` | src/tessellate/ai/lexical_filing.py:93 |
-| `topic_overlap` | src/tessellate/ai/lexical_filing.py:983 |
+| `FilingCall` | src/tessellate/ai/lexical_filing.py:822 |
+| `LexicalMatch` | src/tessellate/ai/lexical_filing.py:153 |
+| `_Corpus` | src/tessellate/ai/lexical_filing.py:1114 |
+| `_Doc` | src/tessellate/ai/lexical_filing.py:1082 |
+| `_NoteRead` | src/tessellate/ai/lexical_filing.py:572 |
+| `_and_list` | src/tessellate/ai/lexical_filing.py:877 |
+| `_auto_file_sensitive` | src/tessellate/ai/lexical_filing.py:556 |
+| `_by_shape` | src/tessellate/ai/lexical_filing.py:978 |
+| `_candidate_for` | src/tessellate/ai/lexical_filing.py:677 |
+| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:1027 |
+| `_category_sums` | src/tessellate/ai/lexical_filing.py:604 |
+| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1340 |
+| `_corpus_view` | src/tessellate/ai/lexical_filing.py:622 |
+| `_cosine` | src/tessellate/ai/lexical_filing.py:462 |
+| `_file_if_clear` | src/tessellate/ai/lexical_filing.py:712 |
+| `_fileable` | src/tessellate/ai/lexical_filing.py:299 |
+| `_holds_topic` | src/tessellate/ai/lexical_filing.py:988 |
+| `_make_doc` | src/tessellate/ai/lexical_filing.py:1258 |
+| `_name_said` | src/tessellate/ai/lexical_filing.py:477 |
+| `_name_votes` | src/tessellate/ai/lexical_filing.py:309 |
+| `_name_words` | src/tessellate/ai/lexical_filing.py:472 |
+| `_note_read` | src/tessellate/ai/lexical_filing.py:742 |
+| `_preference` | src/tessellate/ai/lexical_filing.py:546 |
+| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:962 |
+| `_read_as` | src/tessellate/ai/lexical_filing.py:491 |
+| `_read_stale` | src/tessellate/ai/lexical_filing.py:1323 |
+| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1293 |
+| `_scope` | src/tessellate/ai/lexical_filing.py:1369 |
+| `_scope_key` | src/tessellate/ai/lexical_filing.py:1381 |
+| `_shape_said` | src/tessellate/ai/lexical_filing.py:792 |
+| `_stray_weights` | src/tessellate/ai/lexical_filing.py:273 |
+| `_tag_words` | src/tessellate/ai/lexical_filing.py:1254 |
+| `_tags` | src/tessellate/ai/lexical_filing.py:162 |
+| `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:590 |
+| `_tally` | src/tessellate/ai/lexical_filing.py:342 |
+| `_taught_share` | src/tessellate/ai/lexical_filing.py:639 |
+| `_taught_topics` | src/tessellate/ai/lexical_filing.py:658 |
+| `_taught_weight` | src/tessellate/ai/lexical_filing.py:650 |
+| `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:316 |
+| `_topic_shares` | src/tessellate/ai/lexical_filing.py:263 |
+| `_twin_ids` | src/tessellate/ai/lexical_filing.py:327 |
+| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:799 |
+| `_waits_why` | src/tessellate/ai/lexical_filing.py:866 |
+| `_with_proposal` | src/tessellate/ai/lexical_filing.py:1001 |
+| `_with_shape` | src/tessellate/ai/lexical_filing.py:805 |
+| `_word_counts` | src/tessellate/ai/lexical_filing.py:735 |
+| `ask_when_unsure` | src/tessellate/ai/lexical_filing.py:560 |
+| `candidates_line` | src/tessellate/ai/lexical_filing.py:881 |
+| `category_profiles` | src/tessellate/ai/lexical_filing.py:889 |
+| `category_support` | src/tessellate/ai/lexical_filing.py:184 |
+| `clean` | src/tessellate/ai/lexical_filing.py:135 |
+| `decide` | src/tessellate/ai/lexical_filing.py:755 |
+| `filing_call` | src/tessellate/ai/lexical_filing.py:846 |
+| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1387 |
+| `holds_sensitive` | src/tessellate/ai/lexical_filing.py:501 |
+| `is_unsure` | src/tessellate/ai/lexical_filing.py:565 |
+| `lexical_category` | src/tessellate/ai/lexical_filing.py:170 |
+| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:925 |
+| `sensitive_subject` | src/tessellate/ai/lexical_filing.py:531 |
+| `suggest_categories` | src/tessellate/ai/lexical_filing.py:216 |
+| `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:226 |
+| `tokens` | src/tessellate/ai/lexical_filing.py:97 |
+| `topic_overlap` | src/tessellate/ai/lexical_filing.py:915 |
 
 ### src/tessellate/ai/librarian.py (41)
 
@@ -28736,33 +28744,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `start` | src/tessellate/api/routes_captions.py:109 |
 | `stop` | src/tessellate/api/routes_captions.py:153 |
 
-### src/tessellate/api/routes_categories.py (23)
+### src/tessellate/api/routes_categories.py (24)
 
 | Name | File:line |
 |---|---|
-| `ColourBody` | src/tessellate/api/routes_categories.py:59 |
-| `CreateBody` | src/tessellate/api/routes_categories.py:82 |
-| `MergeBody` | src/tessellate/api/routes_categories.py:87 |
-| `MoveBody` | src/tessellate/api/routes_categories.py:91 |
-| `RenameBody` | src/tessellate/api/routes_categories.py:43 |
-| `SplitBody` | src/tessellate/api/routes_categories.py:101 |
-| `_ai_groups` | src/tessellate/api/routes_categories.py:263 |
-| `_ask_split` | src/tessellate/api/routes_categories.py:216 |
-| `_clean_groups` | src/tessellate/api/routes_categories.py:247 |
-| `_existing_category` | src/tessellate/api/routes_categories.py:106 |
-| `_move` | src/tessellate/api/routes_categories.py:128 |
-| `_same_space` | src/tessellate/api/routes_categories.py:113 |
-| `_split_json` | src/tessellate/api/routes_categories.py:235 |
-| `_tag_groups` | src/tessellate/api/routes_categories.py:282 |
-| `create_category` | src/tessellate/api/routes_categories.py:154 |
-| `delete_category` | src/tessellate/api/routes_categories.py:357 |
-| `list_categories` | src/tessellate/api/routes_categories.py:142 |
-| `merge_category` | src/tessellate/api/routes_categories.py:172 |
-| `move_notes` | src/tessellate/api/routes_categories.py:164 |
-| `propose_split` | src/tessellate/api/routes_categories.py:299 |
-| `rename_category` | src/tessellate/api/routes_categories.py:346 |
-| `set_category_colour` | src/tessellate/api/routes_categories.py:335 |
-| `split_category` | src/tessellate/api/routes_categories.py:186 |
+| `ColourBody` | src/tessellate/api/routes_categories.py:61 |
+| `CreateBody` | src/tessellate/api/routes_categories.py:84 |
+| `MergeBody` | src/tessellate/api/routes_categories.py:89 |
+| `MoveBody` | src/tessellate/api/routes_categories.py:93 |
+| `RenameBody` | src/tessellate/api/routes_categories.py:45 |
+| `SplitBody` | src/tessellate/api/routes_categories.py:103 |
+| `_ai_groups` | src/tessellate/api/routes_categories.py:279 |
+| `_ask_split` | src/tessellate/api/routes_categories.py:232 |
+| `_clean_groups` | src/tessellate/api/routes_categories.py:263 |
+| `_existing_category` | src/tessellate/api/routes_categories.py:108 |
+| `_learned` | src/tessellate/api/routes_categories.py:174 |
+| `_move` | src/tessellate/api/routes_categories.py:130 |
+| `_same_space` | src/tessellate/api/routes_categories.py:115 |
+| `_split_json` | src/tessellate/api/routes_categories.py:251 |
+| `_tag_groups` | src/tessellate/api/routes_categories.py:298 |
+| `create_category` | src/tessellate/api/routes_categories.py:156 |
+| `delete_category` | src/tessellate/api/routes_categories.py:373 |
+| `list_categories` | src/tessellate/api/routes_categories.py:144 |
+| `merge_category` | src/tessellate/api/routes_categories.py:188 |
+| `move_notes` | src/tessellate/api/routes_categories.py:166 |
+| `propose_split` | src/tessellate/api/routes_categories.py:315 |
+| `rename_category` | src/tessellate/api/routes_categories.py:362 |
+| `set_category_colour` | src/tessellate/api/routes_categories.py:351 |
+| `split_category` | src/tessellate/api/routes_categories.py:202 |
 
 ### src/tessellate/api/routes_chat.py (3)
 
@@ -35644,20 +35653,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `restore_turn` | src/tessellate/repo/ask_history.py:80 |
 | `visible_notes` | src/tessellate/repo/ask_history.py:54 |
 
-### src/tessellate/repo/audit.py (10)
+### src/tessellate/repo/audit.py (11)
 
 | Name | File:line |
 |---|---|
-| `clear_type` | src/tessellate/repo/audit.py:97 |
-| `delete` | src/tessellate/repo/audit.py:36 |
+| `clear_type` | src/tessellate/repo/audit.py:102 |
+| `delete` | src/tessellate/repo/audit.py:41 |
 | `delete_corrections` | src/tessellate/repo/audit.py:25 |
-| `delete_event` | src/tessellate/repo/audit.py:41 |
-| `delete_fact_corrections` | src/tessellate/repo/audit.py:101 |
+| `delete_event` | src/tessellate/repo/audit.py:46 |
+| `delete_fact_corrections` | src/tessellate/repo/audit.py:106 |
 | `events_page` | src/tessellate/repo/audit.py:16 |
-| `export_page` | src/tessellate/repo/audit.py:73 |
-| `feed` | src/tessellate/repo/audit.py:82 |
-| `find` | src/tessellate/repo/audit.py:31 |
-| `not_private` | src/tessellate/repo/audit.py:50 |
+| `export_page` | src/tessellate/repo/audit.py:78 |
+| `feed` | src/tessellate/repo/audit.py:87 |
+| `find` | src/tessellate/repo/audit.py:36 |
+| `newest_correction_id` | src/tessellate/repo/audit.py:31 |
+| `not_private` | src/tessellate/repo/audit.py:55 |
 
 ### src/tessellate/repo/auth.py (4)
 
@@ -36969,7 +36979,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30071)
+## Tests (30077)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38754,7 +38764,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_sketches_only.py | 2 |
 | tests/test_filing_standin_watch.py | 1 |
 | tests/test_filing_sweep.py | 2 |
-| tests/test_filing_words_561.py | 8 |
+| tests/test_filing_words_561.py | 14 |
 | tests/test_filter_meaning_l628.py | 7 |
 | tests/test_final_pass_bugs.py | 5 |
 | tests/test_find_every_tab.py | 3 |
@@ -41689,12 +41699,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:702 |
+| Needs hardware | docs/roadmap/LEDGER.md:700 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:675 |
+| Owner calls | docs/roadmap/LEDGER.md:673 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -41877,7 +41887,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:933 |
+| Plan session briefs | docs/roadmap/LEDGER.md:931 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -41934,25 +41944,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:949 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1033 |
+| chat | docs/roadmap/LEDGER.md:947 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1031 |
 | documents | docs/roadmap/LEDGER.md:340 |
-| documents | docs/roadmap/LEDGER.md:973 |
+| documents | docs/roadmap/LEDGER.md:971 |
 | general | docs/roadmap/LEDGER.md:494 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:937 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1045 |
+| graph | docs/roadmap/LEDGER.md:935 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1043 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:408 |
-| mindmap | docs/roadmap/LEDGER.md:985 |
+| mindmap | docs/roadmap/LEDGER.md:983 |
 | timeline | docs/roadmap/LEDGER.md:477 |
-| timeline | docs/roadmap/LEDGER.md:1009 |
+| timeline | docs/roadmap/LEDGER.md:1007 |
 | ui-modernisation | docs/roadmap/LEDGER.md:414 |
-| ui-modernisation | docs/roadmap/LEDGER.md:997 |
+| ui-modernisation | docs/roadmap/LEDGER.md:995 |
 | whiteboard | docs/roadmap/LEDGER.md:305 |
-| whiteboard | docs/roadmap/LEDGER.md:961 |
+| whiteboard | docs/roadmap/LEDGER.md:959 |
 | world-class | docs/roadmap/LEDGER.md:481 |
-| world-class | docs/roadmap/LEDGER.md:1021 |
+| world-class | docs/roadmap/LEDGER.md:1019 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

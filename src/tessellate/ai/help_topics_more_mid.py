@@ -440,7 +440,7 @@ MID_TOPICS.extend(
                 "count after a name shows its notes. A category chip on a note opens "
                 "Show notes in the category, Move to another category and Manage "
                 "categories; dragging a note's category label onto another "
-                "category moves it too."
+                "category moves it too. Moving a note Atlas filed teaches it (Learned: X goes to Y); Undo takes it back."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
