@@ -20065,7 +20065,7 @@ input[type="color"].wb-mixed {
 }
 
 /* L-documents-246: the print dialog's live preview sheet (size, orientation, margin, head and foot, style). */
-.doc-print-sheet {
+.doc-print-page {
   align-self: center;
   box-sizing: border-box;
   display: flex;
@@ -20080,7 +20080,7 @@ input[type="color"].wb-mixed {
   color: var(--muted);
 }
 
-.doc-print-sheet-text {
+.doc-print-page-text {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -20088,29 +20088,29 @@ input[type="color"].wb-mixed {
   overflow: hidden;
 }
 
-.doc-print-sheet-text > * {
+.doc-print-page-text > * {
   display: block;
   padding-block: var(--space-1);
   border-radius: var(--radius-sm);
   background: var(--border);
 }
 
-.doc-print-sheet-text > b {
+.doc-print-page-text > b {
   width: 55%;
   padding-block: var(--space-1);
   background: var(--muted);
 }
 
-.doc-print-sheet[data-style="report"] .doc-print-sheet-text > b {
+.doc-print-page[data-style="report"] .doc-print-page-text > b {
   border-bottom: 1px solid var(--text);
 }
 
-.doc-print-sheet[data-style="academic"] .doc-print-sheet-text > i {
+.doc-print-page[data-style="academic"] .doc-print-page-text > i {
   padding-block: var(--space-1);
 }
 
-.doc-print-sheet-head,
-.doc-print-sheet-foot {
+.doc-print-page-head,
+.doc-print-page-foot {
   padding-block: var(--space-1);
   text-align: center;
   overflow: hidden;

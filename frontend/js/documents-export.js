@@ -503,9 +503,9 @@ main { max-width: none; margin: 0; }
       //: The live preview: a miniature sheet in the chosen size, orientation and margin, with the head
       //: and foot lines when they will print, and the style's face.
       const sheet = document.createElement("div");
-      sheet.className = "doc-print-sheet";
+      sheet.className = "doc-print-page";
       sheet.setAttribute("aria-hidden", "true");
-      sheet.innerHTML = '<div class="doc-print-sheet-head"></div><div class="doc-print-sheet-text"><b></b><i></i><i></i><i></i><i class="short"></i></div><div class="doc-print-sheet-foot"></div>';
+      sheet.innerHTML = '<div class="doc-print-page-head"></div><div class="doc-print-page-text"><b></b><i></i><i></i><i></i><i class="short"></i></div><div class="doc-print-page-foot"></div>';
       function paintSheet() {
         const wide = setup.orientation === "landscape";
         const [w, h] = setup.size === "Letter" ? [216, 279] : [210, 297];
@@ -517,8 +517,8 @@ main { max-width: none; margin: 0; }
         sheet.style.padding = `${(widthRem * parseFloat(DOC_PRINT_MARGINS[setup.margin]) / (wide ? h : w)).toFixed(3)}rem`;
         sheet.dataset.style = setup.style;
         const marks = setup.numbers && docPrintMarginBoxes();
-        sheet.querySelector(".doc-print-sheet-head").textContent = marks ? (currentDoc?.title || "Title") : "";
-        sheet.querySelector(".doc-print-sheet-foot").textContent = marks ? "1 / 1" : "";
+        sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";
+        sheet.querySelector(".doc-print-page-foot").textContent = marks ? "1 / 1" : "";
       }
       const numbers = document.createElement("label");
       numbers.className = "setting-check doc-print-numbers";
