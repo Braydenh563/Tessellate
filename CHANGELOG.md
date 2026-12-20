@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Search (L-general-797): a first page ranks the notebook once, not twice, and writes snippets and explanations only for the rows it returns (the search share of a request, CPU p50, 17.4 to 12.1 ms on the 500-note fixture; the "30 of 152" count is unchanged).
 - Imports: App imports that name no category are queued for background filing (one job per note, the vault folder joins the name vote, private spaces never); the per-kind filing table records 9 of 12 for imports, 0 before; a 200-note import queues in under 10 s of CPU (L-general-612).
 - Atlas asleep: the nap shuts its eyes like sleep and lying do, the lids drop and the gaze holds at zero (24 of 24 look, state and size combinations shut, 0 of 24 before; L-general-593).
 - Sync: a private board's layers and background arrive re-sealed under the receiving computer's key, not as the sender's ciphertext (they showed as defaults and a later save overwrote them); the export no longer flushes (L-whiteboard-167).
