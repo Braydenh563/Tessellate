@@ -1431,17 +1431,14 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
       if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
       for (const target of [
         field,
-        card.querySelector('.sheet-row[aria-current="true"]'),
-        card.querySelector(".sheet-row"),
+        card.querySelector('.sheet-row[aria-current="true"]'), card.querySelector(".sheet-row"),
         //: An action menu in a sheet lands on its chosen row, else its first: not the header's Close (L-chat-787).
-        card.querySelector('.menu-item[aria-checked="true"]'),
-        card.querySelector(".menu-item"),
+        card.querySelector('.menu-item[aria-checked="true"]'), card.querySelector(".menu-item"),
         card.querySelector("button, [href]"),
         card,
       ]) {
-        if (!target) continue;
-        target.focus?.();
-        if (document.activeElement === target) break;
+        target?.focus?.();
+        if (target && document.activeElement === target) break;
       }
     }
     //: Again once focus has settled the card (a movable panel adopts it and it

@@ -26,13 +26,13 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise, slash_extra, slash_more, slash_repair, tool_history
-from tessellate.ai.slash_more import _made, _more, _notes, _rows, _tags_of, _when_said, _window
+from tessellate.ai.slash_more import _made, _more, _notes, _rows, _tags_of, _window
 from tessellate.ai.slash_table import TABLE
 
 @dataclass(frozen=True)

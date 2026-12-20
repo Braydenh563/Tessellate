@@ -106,5 +106,5 @@
     paint();
   }
 
-  chatSlash.args = chatSlashArgs;
+  ensureModule.slashArgs = chatSlashArgs;
 })();

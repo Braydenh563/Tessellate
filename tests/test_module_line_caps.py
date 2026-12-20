@@ -40,7 +40,7 @@ CAPS = {
     "ai/tools/tool_run.py": 236,
     "ai/tools/tool_schema.py": 342,
     "ai/tools/tool_sets.py": 366,
-    "ai/tools/tool_skills.py": 153,
+    "ai/tools/tool_skills.py": 88,
     "ai/tools/tool_table.py": 1491,
     "ai/tools/tool_turn.py": 346,
     "ai/tools/tool_web.py": 157,
