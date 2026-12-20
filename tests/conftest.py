@@ -594,6 +594,20 @@ def _forget_span_reviews():
 
 
 @pytest.fixture(autouse=True)
+def _forget_greeting_flights():
+    """`routes_insights._GREETING_FLIGHT` keeps a model greeting that ran past
+    `GREETING_WAIT` for the next request of its block: on a slow runner one
+    test's late flight answered the next test's greeting (CI 3.11, a night
+    greeting read "Lunchtime already", a composed one read "ai")."""
+    module = sys.modules.get("tessellate.api.routes_insights")
+    if module is not None:
+        module._GREETING_FLIGHT.clear()
+    yield
+    if module is not None:
+        module._GREETING_FLIGHT.clear()
+
+
+@pytest.fixture(autouse=True)
 def _reset_the_librarian():
     """The librarian's Quit flag and hold are module level (one scheduler per
     process), so a test that pressed Quit left them set for every test after
