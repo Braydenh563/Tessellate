@@ -856,10 +856,12 @@ def test_the_nested_surfaces_are_concentric():
 #: sheet set to what it serves, 250 to 240.
 #: 2026-12-05 (L-ui-modernisation-282): eight 1.5rem hit squares read `--control-h-hit` (which replaced `--cal-head` and
 #: `--swatch-dot`, both 1.5rem): 04 22 to 21, 05 28 to 27, 06 21 to 19, 07 40 to 38, library 31 to 29.
+#: 2026-12-20 (L-world-class-1041): 99 board-only rules moved from 07 to board-lazy.css and one literal went with
+#: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
     "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
     "04-chat-dock-appearance.css": 21, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
-    "07-whiteboard-misc.css": 38, "09-editor.css": 3,
+    "07-whiteboard-misc.css": 37, "09-editor.css": 3, "board-lazy.css": 1,
     "library-lazy.css": 29, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
 }

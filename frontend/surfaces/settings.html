@@ -14,11 +14,6 @@
               <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested</button>
             </nav>
             <p id="ollama-status" class="status is-checking">Checking the models…</p>
-            <!-- The shape of what is coming while the first status is on its
-                 way (`renderSettings`: showSkeletons / clearSkeletons). -->
-            <div id="xn-needle"></div>
-            <div id="xn-localllm"></div>
-            <div id="models-skeleton" class="models-skeleton"></div>
             <!-- One line, and the rest of what used to be here is in the
                  Model backend "?" below. Asked for directly: "areas with
                  excessive paragraph text… replace them with the circle
@@ -27,11 +22,19 @@
                  it is visible at all: the backend is not up, here is the fix. -->
             <!-- The status line above already says it is not running (INBOX
                  464: the pane said "Ollama isn't running" twice, one line
-                 apart), so this line is only the fix. -->
+                 apart), so this line is only the fix. It names Ollama, because the
+                 status line now gives an address and no name, and it sits
+                 right under that line: two package notices used to come
+                 between, leaving "Get it" with nothing to refer to. -->
             <p id="ollama-help" class="muted hidden">
-              <a href="https://ollama.com" target="_blank" rel="noopener">Get it from ollama.com</a>,
+              <a href="https://ollama.com" target="_blank" rel="noopener">Get Ollama from ollama.com</a>,
               then start it.
             </p>
+            <!-- The shape of what is coming while the first status is on its
+                 way (`renderSettings`: showSkeletons / clearSkeletons). -->
+            <div id="xn-needle"></div>
+            <div id="xn-localllm"></div>
+            <div id="models-skeleton" class="models-skeleton"></div>
 
             <!-- Which backend serves the model. Deliberately OUTSIDE
                  #models-config, for the same reason the search-engine box is:

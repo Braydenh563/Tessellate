@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
-| world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 333 | 4 | 8 | 233 | 337 |
+| world-class | 0 | 5 | 0 | 0 | 73 | 5 |
+| general | 0 | 98 | 3 | 4 | 51 | 101 |
+| all | 0 | 332 | 4 | 8 | 233 | 336 |
 
 ## Dispatch
 
@@ -389,6 +389,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1116** `general` open, M: Chat typing: autoGrow forces two scrollHeight reads per keystroke. From w-perf-1220 measurements 2026-12-20. Evidence: settings-panes.js bundle autoGrow, 40 to 95 ms each at 4x, keydown events 160 to 264 ms over 11 keys; measured on the pre-merge base, re-measure after 63320a94
 - [ ] **L-general-1117** `general` open, M: Boot and note-open forced layouts found in passing. From w-perf-1220 measurements 2026-12-20. Evidence: phone-shell.js:494 tabFromTop body.focus 108 ms at boot; phone-shell.js:237 renderBrandLogo timer 113 ms; atlas.js:1544 charactersArrivedTask 46 to 210 ms; note-cards.js:385 fitNoteMetas 50 ms (220 el); navigation-tabs.js chat-arrival timer 39 ms; all at 4x
 - [ ] **L-general-1118** `general` open, M: Three tests red on the merged head 579646a3 plus this branch. From w-perf-1220 measurements 2026-12-20. Evidence: tests/test_atlas_idle_cost_1031.py::test_the_shed_holds_like_still_and_a_walk_never_sheds (holds return line changed); tests/test_entry_writers_whole_1525.py (tasks-view.js:202, :24); tests/test_nested_interactive.py::test_each_fold_help_sits_beside_its_fold_over_a_slot (55 wraps against 53); none touch files this branch changed
+- [ ] **L-general-1301** `general` open, S: Phone Library board rows give the title 69px of a 307px row at 360, after the 72px minimap and 44px tick. Decided: drop the minimap from list rows under 600 wide. From polish worker 2026-12-20. Evidence: library-lazy.css about line 11126 (L-ui-modernisation-438 rules)
 
 ## Owner calls
 
@@ -624,8 +625,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-770** `general` blocked-hardware, S: Retake the README OCR screenshot with Tesseract in the current dark theme. From BACKLOG audit 2026-12-19, BL-blocked-hardware-2.a, area docs-process, impact 1. Evidence: Needs a Tesseract binary (seed-ocr.js removed); L900, L917
 - [ ] **L-ui-modernisation-538** `ui-modernisation` blocked-hardware, S: Verify phone tab scroll-to-top under reduced motion on a device. From BACKLOG audit 2026-12-19, BL-blocked-hardware-2.b, area mobile, impact 1. Evidence: L906 covers safe-area insets only; L-ui-modernisation-18
 - [ ] **L-world-class-1040** `world-class` blocked-hardware, L: Run the remaining world-class device and real-model checks (L916 to L982) one by one. From BACKLOG audit 2026-12-19, BL-blocked-hardware-3.a, area tests-ci, impact 2. Evidence: Each needs a real model, Windows or macOS machine, touch device or a person; the rows are only in BACKLOG (LEDGER has none)
-- [ ] **L-world-class-1041** `world-class` open, M: Boot CSS sits one byte under its budget, so any boot-sheet polish must first win bytes back. From polish worker 2026-12-20. Evidence: tests/test_boot_budget.py measures 150799 of 150800 gzip bytes after 28431187; that fix had to delete a dead margin-left in 03-dashboard-widgets.css to land one rule. Recommendation: move tab-only rules (reminders, whiteboard misc in 07) to a lazy sheet or prune dead declarations to win about 1 kB back; do not raise the cap.
-- [ ] **L-world-class-1042** `world-class` open, S: Reminders heading still clips at 320 wide (82 of 117px). From polish worker 2026-12-20. Evidence: Measured after 4221b7bb: #tab-reminders .dock-identity h2 is 82px wide with scrollWidth 117 at a 320 viewport (117 of 117 at 360, 390 and 599). Recommendation: let the dock's actions fold to icons below 360, or wrap the heading row.
 - [ ] **L-world-class-1560** `world-class` open, M: Atlas delighted and proud tail wag draws 30 times a second at rest. From L-world-class-1034 follow-up, area companions. Evidence: atlasmoodfx (3 runs, per-mood reset): delighted and proud hold 60 paints and 30 layouts a second in about half the runs because their tail state is the flutter wag (atlas-life.js, rigLower flutter), not a calm state, so atlasTailFrame path-draws it at 30 Hz while the mood lasts, rest or not; the other moods sit at 0 to 2 paints. Needs the wag on the compositor (as atlasTailRest does for calm sways) or a rest-time sway, an owner look call because the wag would change.
 - [ ] **L-world-class-1561** `world-class` open, M: Prune the Atlas rest's held-animation list on each mood change. From fx worker 2026-12-20, L-world-class-1034. Evidence: frontend/js/atlas-toss.js: the list of loops held at rest grows by about 7 animations per mood change and is not pruned (worker report, not measured over a long session)
 - [ ] **L-general-771** `general` blocked-hardware, S: Measure ocrScheduleFitDock's forced layout with the real Tesseract engine on a scan at 390 px. From BACKLOG audit 2026-12-19, BL-blocked-hardware-4.a, area performance, impact 1. Evidence: library.js:7682 memoised fit already built; needs the engine and a scanned page; L-general-38

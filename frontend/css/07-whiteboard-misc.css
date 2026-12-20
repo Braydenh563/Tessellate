@@ -1587,10 +1587,6 @@ html.is-farewell {
   color: var(--on-accent);
   box-shadow: none;
 }
-.wb-tool-group button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 /* Per-tool cursor: `data-current-tool` is a styling hook; the cursor image is
    an inline `style.cursor` per tool (`wbCursorForTool`), a real GPU-composited
    cursor rather than a `mousemove`-positioned div (that lagged: "my mouse
@@ -1605,12 +1601,6 @@ html.is-farewell {
 #whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
   :is(.wb-object, .wb-object-grip, .node-card, .wb-map-text, .wb-text-content, .sketch-group) {
   cursor: inherit;
-}
-.wb-sidebar-head h3 {
-  margin: 0;
-}
-#wb-add-note.is-on {
-  border-color: var(--accent);
 }
 /* The "add a preference by hand" row above the list. Measured live during a
    spacing audit: no margin-top meant this sat flush against #memory-budget
@@ -3128,43 +3118,6 @@ summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible
 .wb-context.card.glass {
   background: var(--modal-bg);
 }
-/* --- the whiteboard's panels are one surface each -------------------------
-   Reported twice. INBOX 52, of the bottom tool bar: the controls "feel
-   separate from the panels and not integrated". INBOX 65, of all of them:
-   "the buttons look separate from the panels".
-   Measured before this, at 1440 with a board open: the tool bar painted
-   **16** backgrounds of its own inside one glass surface (fifteen tonal
-   discs plus the accent-filled active tool), and the zoom pill painted
-   three more. A tonal fill is right for a button that sits on a page, where
-   it is the thing that says "this is a control"; inside a floating bar the
-   bar itself already says that, and fifteen filled discs in a row read as
-   fifteen separate objects that happen to share a tray.
-   So: nothing rests filled except the active tool, and the fill comes back
-   under the pointer and on keyboard focus, so the affordance is not lost,
-   only postponed. The group hairlines (--divider) are then the only marks
-   inside the bar.
-   Scoped to the floating panels over the canvas. The board's top bar is a
-   different surface with its own settled recipe, and the page's own buttons
-   are untouched. */
-.whiteboard-floating-panel button.ghost:not(.active):not(:disabled),
-.wb-context button.ghost:not(.active):not(:disabled) {
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
-}
-.whiteboard-floating-panel button.ghost:not(.active):hover,
-.whiteboard-floating-panel button.ghost:not(.active):focus-visible,
-.wb-context button.ghost:not(.active):hover,
-.wb-context button.ghost:not(.active):focus-visible {
-  background: var(--ghost-btn-bg);
-}
-/* A disabled control (undo with nothing to undo) rests flat like the rest and
-   does not light up, which is what "disabled" has to look like once the
-   others have stopped resting filled. */
-.whiteboard-floating-panel button.ghost:disabled {
-  background: none;
-  border-color: transparent;
-}
 /* --- scrollbars ----------------------------------------------------------
    Reported: "the scrollbar in the categories sidebar actually comes out of
    the curved sidebar corners", and the screenshot shows why. That panel was
@@ -3796,18 +3749,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   border: 1px solid transparent;
   color: var(--muted);
 }
-/* And its hover, which it never had (INBOX 405): every one of these took its
-   hover from `button:hover`'s brightness filter, so with the filter gone the
-   graph's zoom buttons measured the same colour hovered as at rest. One step
-   up the same tonal pair `.ghost` uses. The document toolbar paints its own
-   (below), so it is left to it. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled) {
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
-}
 
 /* The summary selectors below also carry the `.fold-summary` exclusion of the disclosure rule further
    down (`summary:not(...):not(.fold-summary, ...)`): without it that rule ties them on weight, wins on
@@ -3888,27 +3829,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
 .advanced-css > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)),
 .task-log > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
-}
-/* **The `.seg button` exclusion the comment above promised and the selector
-   never delivered.** It cannot be written as another `:not()` there: the
-   class is on the *parent*, so it is this override instead, and it took a
-   report to notice: "can you make the notes view mode look joined?"
-   Measured in dark mode before the fix, the notes list/cards toggle had an
-   inactive button at `rgba(255,255,255,0.14)` with a `0.22` border sitting
-   on a segment container of `rgba(255,255,255,0.07)`, the button's own
-   ground was *stronger than the group's*, so the two buttons read as two
-   separate pills rather than one control with a selected half. Exactly the
-   failure the rule above spends three paragraphs promising to avoid.
-   The `:not()` chain is repeated verbatim rather than shortened, and that
-   is not copy-paste: the rule above is (0,5,1), so a tidy
-   `.seg > button.icon-only:not(.active)` at (0,3,1) loses to it and changes
-   nothing: measured, the fill was still there. Matching the chain puts
-   this at (0,6,1), which also keeps it above `.seg button.active`'s own
-   fill, the state this control exists to show. */
-.seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool),
-.seg > button.icon-button:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
-  background: transparent;
-  border-color: transparent;
 }
 /* The small "×" that detaches a chip: a faint disc, so it reads as a button
    rather than as punctuation sitting inside the label. */
@@ -4449,34 +4369,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .settings-group .setting-dependent:empty {
   display: none;
 }
-/* --- Phase 5: the three things a map says about itself ---------------------
-   MINDMAP_PLAN.md §5 items 18, 19 and 21. All three float over the canvas
-   beside `.wb-gestures` rather than joining the top bar, which is already
-   fifteen controls wide (measured, scratchpad/ui-sweeps/docks.js): a state
-   about what the canvas is showing belongs where the canvas is. They sit on
-   `.card.glass`, the app's own floating-panel recipe, so they are the same
-   surface as the overview and the gesture strip rather than a fourth one. */
-.wb-map-focus {
-  position: absolute;
-  z-index: 2;
-  /* **Below the top bar, not under it.** Measured the hard way: at
-     `top: var(--space-4)` this bar rendered inside `#wb-topbar`'s box, and the
-     sweep's click on its own + button was refused for four minutes with
-     "#wb-search-toggle ... intercepts pointer events". `--wb-h-topbar` is the
-     bar's real measured height (a ResizeObserver in whiteboard.js publishes
-     it), which is the same clearance the library sidebar takes, so a top bar
-     that wraps on a narrow window moves this with it instead of leaving it
-     behind. */
-  top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: min(38rem, 90%);
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-md);
-}
 /* The focused node's own name, which is the one part of that row that can be
    any length at all. */
 .wb-map-focus-name {
@@ -4485,49 +4377,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.wb-map-legend {
-  position: absolute;
-  z-index: 2;
-  /* Clear of the tool row, which is what `.wb-gestures` does and for the
-     reason recorded there: the row wraps to two or three lines on a narrow
-     board, so a constant puts a panel straight back underneath it. */
-  bottom: calc(0.5rem + var(--wb-h-tools) + var(--space-4));
-  left: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  max-width: 14rem;
-  padding: var(--space-3);
-  font-size: var(--text-base);
-}
-/* The empty map's way back (MINDMAP_PLAN.md §12.0, "a map is never stuck").
-   Centred over the canvas rather than tucked into a corner: at zero nodes the
-   canvas has nothing else on it, and this is the only thing to do next. */
-.wb-map-empty {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  /* Centred by an auto margin between two anchored edges, not by `left: 50%`
-     and a translate: an absolutely positioned box with only `left` set gets
-     shrink-to-fit sized against the space *remaining to its right*, so the
-     half-width version measured 182px inside a 364px board at phone width and
-     wrapped one sentence over five lines. Anchoring both edges gives the box
-     the whole width to size against, and `max-width` then decides. */
-  left: 0;
-  right: 0;
-  width: fit-content;
-  margin-inline: auto;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: min(24rem, 86%);
-  padding: var(--space-5) var(--space-6);
-}
-.wb-map-empty p {
-  margin: 0;
 }
 
 /* A board's actual layout, in miniature. The dots are cards drawn at their
@@ -5070,38 +4919,6 @@ rect.board-minimap-card,
   height: var(--control-h);
   line-height: var(--control-h);
 }
-/* --- held space pans, from any tool --------------------------------------
-   Reported: "the whiteboard is really annoying to use with the tools, I'm
-   constantly having to switch between tools to select and move around."
-   The cursor is not decoration here. Space changes what a drag will do, and a
-   modifier that changes a gesture has to say so *before* the gesture starts, 
-   otherwise "hold space to pan" is a secret only someone who read the help
-   panel knows. `grab` while held, `grabbing` while actually dragging, which
-   is the pair every canvas app uses and the one people already recognise.
-   **On the pan shield, never on the container** (MINDMAP_PLAN 13a-view).
-   `cursor` is inherited, and every topic, link and text box on the board is
-   a descendant of the container: these rules used to read
-   `.whiteboard-container.wb-space-pan *` and the container's own
-   `:active { cursor: grabbing }` (06-timeline-dialogs.css), so each press,
-   release and space key re-styled the whole board. Traced on a 500-topic
-   map, that was a 105 to 135ms style recalculation on the press and again
-   on the release of every hand-tool pan, which was the worst frame of the
-   pan and the whole of what `mapperf.js` measured as pan lag. The shield is
-   one childless element above the three layers, shown only while a pan is
-   possible or running: the cursor the pointer is over is the shield's, so a
-   class on the container restyles one element, and the hit test of every
-   move during the pan stops at it instead of walking the board.
-   It sits in DOM order after the layers with no z-index of its own, so it
-   covers the board and stays under every floating panel, which carry one. */
-.wb-pan-shield {
-  position: absolute;
-  inset: 0;
-  display: none;
-  cursor: grabbing;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
 /* --- the board panel, sorted into the questions it answers ---------------
    Nine controls used to sit in one flow with nothing separating them, so they
    wrapped into a 3x3 grid of mostly unlabelled icons, and two different
@@ -5115,12 +4932,6 @@ rect.board-minimap-card,
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--muted);
-}
-/* The Library toggle is what this panel is mostly used for, so it reads as
-   the panel's own action rather than as the first of nine equal icons. */
-.whiteboard-floating-panel .wb-panel-primary {
-  width: 100%;
-  justify-content: flex-start;
 }
 .library-image-tile {
   position: relative;
@@ -6009,35 +5820,6 @@ body.library-media-selecting
   font-size: var(--text-sm);
   overflow-x: auto;
 }
-.wb-gesture {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  white-space: nowrap;
-}
-.wb-gestures kbd {
-  font-family: var(--mono, ui-monospace, monospace);
-}
-/* **Close sits apart, pinned at the pill's end** (INBOX 562, the owner: "the
-   x button on this isnt properly spaced"). Measured at 1440: the four hints
-   are wider than the pill's 60rem, so the row scrolls and the button ended
-   1px past the pill's right edge, clipped against it with no end padding (a
-   scroller's end padding is not kept for a flex row). Sticky at the end with
-   the pill's own ground, it always shows whole, after a hairline that says
-   it is not a fifth hint, and the hints scroll under it. */
-.wb-gestures {
-  padding-inline-end: 0;
-}
-#wb-gestures-dismiss {
-  position: sticky;
-  right: 0;
-  flex: 0 0 auto;
-  margin-left: calc(var(--space-2) - var(--space-4));
-  padding-inline: var(--space-2) var(--space-3);
-  border-left: 1px solid var(--border);
-  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
-  background: var(--modal-bg);
-}
 /* --- Documents: focus mode --------------------------------------------------
    Same `position: fixed` overlay pattern as the whiteboard's and graph's own
    full-screen toggles (see `#library-view-whiteboard.wb-fullscreen` above),
@@ -6276,102 +6058,6 @@ body.library-media-selecting
     content: none;
   }
 }
-/* And at 320 the save state goes too: the five controls are the pill. */
-/* ================= BOARD NAVIGATOR AND BOARD SEARCH =======================
-   Two ways of getting around a board bigger than the screen. Neither existed:
-   the only `minimap` in this codebase was the static thumbnail drawn on a
-   board's card in Boards & maps, and there was no way at all to find a card
-   by its words once it was laid out on a canvas.
-   Both are popovers rather than new always-on floating panels. The canvas
-   already carries four of those, and this stylesheet's own comments record
-   two separate reports of them colliding with each other and running off
-   narrow screens: a fifth would have made a measured problem worse. */
-.wb-navigator {
-  position: absolute;
-  /* Above the zoom cluster, which is `bottom: 1rem` and measures 50px tall.
-     Anchored to the canvas corner rather than to that panel, because the
-     panel is draggable and a popover chasing it off-screen is worse than one
-     that stays where overviews are looked for. */
-  right: 1rem;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-.wb-navigator-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.wb-navigator-title {
-  flex: 1 1 auto;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink);
-}
-.wb-navigator-map {
-  display: block;
-  /* The SVG carries its own width/height attributes so the projection maths
-     in `wbNavigatorProjection` and the rendered box agree exactly. */
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--inner);
-  cursor: crosshair;
-  touch-action: none; /* so a touch drag pans the board, not the page */
-}
-/* Held: the rectangle is in the hand (`wbNavigatorDragStart`). */
-.wb-navigator-map.is-dragging {
-  cursor: grabbing;
-}
-.wb-navigator-hint {
-  margin: 0;
-  font-size: var(--text-xs);
-}
-
-.wb-search-bar {
-  position: absolute;
-  /* Measured, not guessed: at `top: 1rem` this bar rendered 439x52 at x=500
-     and `#wb-back-to-boards` sits 93x28 at x=674 on the same line, a direct
-     overlap that hid the way back to the board list. Below it instead. */
-  top: 3.75rem;
-  left: 50%;
-  transform: translateX(-50%);
-  /* Over the Format panel's 25, measured with elementFromPoint: at 1000px the
-     panel covered the bar's right 40px, at 700px 280px (the Replace row). */
-  z-index: calc(var(--layer-raised) + 2);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  /* 38rem: the row with the 7rem tag filter and a 168px field (30rem left the filter 23px, its label cut; L-world-class-871). */
-  max-width: min(38rem, 80vw);
-}
-.wb-search-icon {
-  color: var(--muted);
-  flex: 0 0 auto;
-}
-.wb-search-bar input {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-.wb-search-count {
-  flex: 0 0 auto;
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-/* A board is a canvas; the panels over it are the only stacking that matters,
-   so at narrow widths the navigator steps aside rather than covering the
-   tools it is meant to help you reach. */
-@media (max-width: 819.98px) {
-  .wb-navigator {
-    display: none;
-  }
-  .wb-search-bar {
-    max-width: calc(100vw - 2rem);
-  }
-}
 /* --- The selection bar's AI row (editor-inline-ai.js) ---------------------
    L-ui-modernisation-283: the AI at the caret opens inside `.selection-bar`
    rather than as a second positioned card. `is-ai` swaps the formatting row
@@ -6545,31 +6231,6 @@ body.library-media-selecting
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
 }
-/* **A top-bar menu opens above the floating bars** (INBOX 716, the owner, with
-   the View menu over a selected topic: "mindmap node popup tools go in front
-   of dropdown menus"). The menus are inside this bar, and the bar's blurred
-   background makes it a stacking context of its own, so a menu's `z-index:
-   30` only ranks it among the bar's own children: against the topic's bar
-   (`.wb-map-strip`) and the selection bar (`.wb-context`), siblings of this
-   one and above it, the whole bar loses. Measured with `elementFromPoint`
-   over the View menu: the topic's bar answered 68 of 77 points. Lifting the
-   bar only while one of its menus is open keeps the rest of the time exactly
-   as it was, so a topic selected under the top edge still has its bar.
-   The board view is one stacking context with four levels
-   (L-ui-modernisation-263): 1 the top bar and navigator, 2 the panels, rails,
-   strip, selection bar and radial ring, raised + 1 this open bar and the side
-   panels, raised + 2 the search bar; equal levels are settled by document
-   order (the side panels come after this bar, so they still cover it). */
-.wb-topbar:has([data-wb-menu-toggle][aria-expanded="true"]) {
-  z-index: calc(var(--layer-raised) + 1);
-}
-.wb-topbar-left,
-.wb-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-}
 .wb-topbar-left {
   flex: 1 1 auto;
 }
@@ -6663,14 +6324,6 @@ body.library-media-selecting
 .wb-menu-two-col .wb-menu-section[aria-label="Map"] {
   grid-column: 3;
   grid-row: 1 / span 2;
-}
-
-.wb-menu-two-col:has(#wb-view-map-section:not([hidden])) .wb-menu-section[aria-label="Canvas"] {
-  grid-column: 2;
-  grid-row: 2;
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--divider);
 }
 @media (min-width: 820px) {
   .wb-board-menu .wb-menu-item[data-wb-click="wb-fullscreen"] {
@@ -6783,13 +6436,6 @@ body.library-media-selecting
 .wb-topbar {
   margin: 0;
 }
-.wb-search-bar {
-  top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
-}
-.wb-navigator {
-  right: 0.5rem;
-  bottom: calc(var(--space-2) + var(--wb-h-tools) + var(--space-3));
-}
 /* Narrow boards: the top bar's right half wraps under its left half, the
    dock takes the full width, and the zoom cluster lifts above it (its
    `bottom` comes from the 40rem rule in 06-timeline-dialogs.css).
@@ -6813,11 +6459,6 @@ body.library-media-selecting
   .wb-topbar .wb-panel-primary span,
   .wb-topbar #wb-back-to-boards {
     font-size: var(--text-sm);
-  }
-}
-@media (max-width: 819.98px) {
-  .whiteboard-floating-panel.bottom-center {
-    max-width: calc(100% - 1rem);
   }
 }
 /* With a link tool active every card, text box, sticky and shape is a
@@ -6927,19 +6568,6 @@ body.library-media-selecting
   align-items: center;
   gap: var(--space-1);
 }
-.wb-context-label {
-  font-size: var(--text-xs);
-  color: var(--muted);
-  white-space: nowrap;
-}
-#wb-prop-fontsize {
-  width: 4rem;
-  padding: 0 var(--space-1);
-  text-align: center;
-}
-#wb-prop-align {
-  display: contents;
-}
 /* One control height across the bar, from `--target-min`, which is the
    1.75rem its buttons have worn since it was the selection pill and 2.75rem
    below 820 where the pointer is a finger (the touch block near the end of
@@ -6985,23 +6613,9 @@ body.library-media-selecting
   padding-bottom: 0;
   margin-bottom: 0;
 }
-.wb-context input[type="range"] {
-  width: 5.5rem;
-}
-.wb-context select {
-  max-width: 9rem;
-}
 .wb-context .wb-snap-label {
   font-size: var(--text-xs);
   white-space: nowrap;
-}
-/* The "..." menu hangs off the bar rather than the top bar, so it opens
-   under its own button instead of under the board's chrome. */
-.wb-context .wb-board-menu-wrap {
-  position: relative;
-}
-.wb-context-menu {
-  min-width: 15rem;
 }
 /* The swatches and the slider in the bar. The panel rules above are scoped to
    `.whiteboard-floating-panel`, which this is not: it is a pill over the
@@ -7019,17 +6633,6 @@ body.library-media-selecting
   cursor: pointer;
   overflow: hidden;
   flex: none;
-}
-.wb-context input[type="color"].wb-color-picker:hover,
-.wb-context input[type="color"].wb-color-picker:focus-visible {
-  border-color: var(--accent);
-}
-.wb-context input[type="color"]::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.wb-context input[type="color"]::-webkit-color-swatch {
-  border: none;
-  border-radius: 50%;
 }
 /* Top-bar menu toggles: a word and a caret, reading as a menu rather than
    as a button that does something. */
@@ -7130,18 +6733,6 @@ body.library-media-selecting
     flex: 0 1 auto;
   }
 }
-@media (min-width: 48.01rem) {
-  .wb-topbar-right {
-    flex-shrink: 0;
-  }
-}
-@media (max-width: 599.98px) {
-  /* The picker's closed face is the map's name alone here (data-face-narrow),
-     so it takes the chip's room: at 390 the name read "Min...". */
-  #wb-map-chip {
-    display: none;
-  }
-}
 @media (max-width: 76rem) {
   /* Visually hidden, not display:none: the word stays the button's accessible
      name (dog3 item 21: it was the tooltip's description, 'Undo, select,
@@ -7196,22 +6787,6 @@ body.library-media-selecting
     min-width: var(--target-min);
   }
 }
-/* The empty board's card (INBOX 566, the features audit 9.4): one line and
-   the next step, no key list. Still click-through outside the card so an
-   empty board can be drawn on with it up. The keys are the help sheet's. */
-.wb-empty-hint-inner {
-  text-align: left;
-  max-width: 26rem;
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius);
-  background: var(--modal-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-.wb-empty-hint-inner > * {
-  max-width: none;
-  text-align: left;
-}
 
 /* --- notifications -------------------------------------------------------------
    1. At 22rem the tools row (label, picker, two buttons) left the picker
@@ -7253,31 +6828,10 @@ body.library-media-selecting
   justify-content: space-between;
   gap: var(--space-3);
 }
-.wb-help-head .wb-empty-hint-title {
-  margin: 0;
-}
 .wb-help-lead {
   margin: var(--space-1) 0 var(--space-3);
   color: var(--muted);
   font-size: var(--text-sm);
-}
-.wb-empty-hint-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-/* What an emptied board says once its card is put away (audit 1028 B34): the
-   `p.muted.empty-line` recipe, centred on the canvas and click-through so the
-   board can still be drawn on. */
-.wb-empty-cue {
-  position: absolute;
-  inset-inline: var(--space-8);
-  inset-block-start: 50%;
-  margin: 0;
-  text-align: center;
-  pointer-events: none;
-  z-index: 1;
 }
 /* **The board's help and shortcut sheet** (INBOX 566; UX-03). The dialog
    recipe; what is new is the row. The old card set each row `nowrap` with
@@ -8305,12 +7859,6 @@ input[type="file"] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.wb-map-text code {
-  background: var(--chip-bg);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--space-1);
-  font-size: 0.92em;
-}
 /* --- the node edit strip (MINDMAP_PLAN.md §12.1 item 2) ---------------------
    The bar that stands in the board selection bar's place on a map node. Same
    geometry as `.wb-context` above, deliberately: they are the same thing
@@ -8343,125 +7891,6 @@ input[type="file"] {
   box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   white-space: nowrap;
 }
-/* The bar's own controls, which since §13b are the colour well, three menu
-   toggles and the reset: the child combinator, because a menu's rows are
-   inside a `.wb-board-menu` that `escapeAndCapMenu` moves to <body> the
-   moment the canvas would clip it, and a rule that reached into it would
-   dress a control one way in place and another way escaped. Inside a door,
-   the board menus' own row styling applies, wherever the door is. */
-.wb-map-strip > button.icon-only {
-  /* Width follows the touch floor too, or Reset measured 28 by 44 at 390. */
-  height: var(--control-h-dense);
-  width: max(var(--control-h-dense), var(--target-min));
-  min-width: 0;
-  border-radius: var(--radius-pill);
-}
-/* Quiet at rest, tinted under the pointer: the same bargain the selection bar
-   and the floating panels struck, for the same reason (a run of filled discs
-   inside a tray reads as separate objects sharing a tray). `.active` is a
-   control that is currently *on* for this node, which is a fact about the
-   node, not a hover state, so it keeps its fill. */
-.wb-map-strip > button.ghost:not(.active):not(:disabled),
-.wb-map-strip .wb-menu-toggle:not(.active):not(:disabled) {
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
-}
-.wb-map-strip > button.ghost:not(.active):hover,
-.wb-map-strip > button.ghost:not(.active):focus-visible,
-.wb-map-strip .wb-menu-toggle:not(.active):hover,
-.wb-map-strip .wb-menu-toggle:not(.active):focus-visible,
-.wb-map-strip .wb-menu-toggle[aria-expanded="true"] {
-  background: var(--ghost-btn-bg);
-}
-.wb-map-strip .wb-topbar-divider {
-  height: 1rem;
-}
-/* The colour well. The two board pickers are styled by id and the dock's map
-   picker inherits `.whiteboard-floating-panel`'s own sizing; this strip is
-   neither, so without this rule it would draw as the browser's default
-   square swatch beside seven round controls. Same disc the board's pickers
-   are, at the strip's own control height. */
-.wb-map-strip input[type="color"].wb-color-picker {
-  /* The touch floor, as every other strip control (1.75rem at a desk, 44px
-     under 820): it was 28px beside 44px buttons on a phone (INBOX 1354
-     item 5). */
-  width: var(--target-min);
-  height: var(--target-min);
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-  padding: 0;
-  margin: 0;
-  border: 2px solid var(--muted);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.wb-map-strip input[type="color"].wb-color-picker:hover,
-.wb-map-strip input[type="color"].wb-color-picker:focus-visible {
-  border-color: var(--accent);
-}
-.wb-map-strip input[type="color"]::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.wb-map-strip input[type="color"]::-webkit-color-swatch {
-  border: none;
-  border-radius: 50%;
-}
-/* --- the strip's three doors (MINDMAP_PLAN.md §13b) ------------------------
-   Text, Shape and Branch line. The bar held fourteen glyphs in one run and
-   measured 959.4px against a 95px topic; these three say in a word what they
-   hold, and each row inside them labels its own control. The toggle is the
-   top bar's own `.wb-menu-toggle` (a word and a caret, reading as a menu
-   rather than as a button that does something), brought to the strip's own
-   1.75rem control height so it sits on the same line as the colour well. */
-.wb-map-strip .wb-menu-toggle {
-  height: var(--control-h-dense);
-  /* `button.small`'s floor (32px) beat the height above, so the three doors
-     stood 4px taller than the well and the steppers (INBOX 1354 item 5);
-     the touch floor still lifts all of them to 44 under 820. */
-  min-height: var(--target-min);
-  gap: var(--space-1);
-  padding-inline: var(--space-2);
-  font-size: var(--text-sm);
-}
-/* The door's panel. Narrower than the board menus' 17rem, because these hold
-   one section of four rows rather than five sections, and centred under its
-   own toggle rather than pinned to its right edge: a 17rem panel hung off the
-   right of a 60px button on a bar that is itself centred on a topic lands
-   well off to one side of the thing it is about. `escapeAndCapMenu` still
-   takes over whenever the canvas would clip it. */
-.wb-map-strip-menu {
-  width: 21rem;
-  right: auto;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: normal;
-}
-/* Escaped to the window (`action-menu-escaped`), the transform above would be applied to a box that
-   `placeEscapedMenu` has already positioned by its own measured left edge,
-   which would put it half its own width to the left of where it was placed. */
-.wb-map-strip-menu.action-menu-escaped {
-  transform: none;
-}
-/* **A door is a form of one-line rows** (INBOX 665, the owner: "clean up or
-   redesign this bit in the mind map popup"; DESIGN.md "A visual choice in a
-   popup"). Measured before on a themed map at 1440 (`seg665-probe.js`): the
-   Shape door 333px tall, Box and Fill each a pill well wrapping to two lines
-   (rows of 103px), the Text door's icons to three. Now every row is its name
-   in one label column and its control in the next, so the controls of
-   adjacent rows start on one edge, and every control is a menu row's height
-   (`--control-h-lg`, 32px; 44 below 820 and under touch, `--target-min`
-   there). INBOX 610's one press each stays:
-   a choice is a row of previews (`wbMapPickRow`), each an icon-only ghost
-   drawing what it makes, never wrapping. The select stays in the DOM because
-   every listener reads it, put away with `hidden`; the strip is
-   `data-no-select-enhance`, so no `.select-shell` is drawn for it. */
-.wb-map-strip-menu {
-  --wb-map-pick: max(var(--control-h-lg), var(--target-min));
-}
 .wb-map-strip-menu .wb-menu-row {
   grid-template-columns: 5rem minmax(0, 1fr);
   gap: var(--space-2);
@@ -8470,10 +7899,6 @@ input[type="file"] {
 .wb-map-strip-menu .wb-menu-row > :first-child {
   grid-row: 1;
   grid-column: 1;
-}
-.wb-map-strip-menu .wb-menu-row > :not(:first-child) {
-  grid-column: 2;
-  justify-self: start;
 }
 
 .doc-dock-menu-list .menu-item.has-submenu {
@@ -8586,10 +8011,6 @@ input[type="file"] {
   font-size: var(--text-xs);
   line-height: 1.6;
 }
-.wb-map-pick-follow,
-#wb-map-reset {
-  color: var(--muted);
-}
 .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):hover,
 .wb-map-strip-menu .wb-menu-row .wb-map-pick-follow:not(:disabled):is(:focus-visible, :has(:focus-visible)),
 #wb-map-reset:hover,
@@ -8607,13 +8028,6 @@ input[type="file"] {
 .wb-board-menu .wb-panel-group-label,
 .wb-board-menu .wb-menu-row {
   padding-inline: var(--space-5);
-}
-/* The radial map menu (`.wb-map-radial*`): library-lazy.css, for the boot budget. */
-
-/* The arrowhead takes the branch's own colour: `context-stroke` is what
-   makes one marker serve every colour without a marker per branch. */
-#wb-map-arrow path {
-  fill: context-stroke;
 }
 /* The map line's waypoint grip (`.wb-map-edge-handle`, base and hover) moved to library-lazy.css beside its end grips, for the boot budget. */
 /* A cross-link is the edge `parent_id` cannot express: a connection between
@@ -9109,11 +8523,6 @@ input[type="file"] {
      like a broken map, and a phone has no other place that says so. */
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
-  }
-  /* Reminders: List is the view already showing, and with it the row cut
-     the heading to 74px of its 117 at 360. */
-  #reminder-view-toggle > [data-view="list"] {
-    display: none;
   }
   /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
      conversation" on a screen where the conversation is the only thing there.
@@ -10318,23 +9727,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   background: var(--ghost-btn-bg);
   border-radius: var(--radius-sm);
 }
-
-/* **A view toggle's resting half is empty** (the owner, 2026-09-24: the list
-   and cards toggles in Notes and the Library "dont have a clear active
-   state on the default view"). Measured: the resting button carried
-   `--ghost-btn-bg` (12% ink) beside a selected one at 11% ink, the two
-   halves the same grey. 07's rule meant to clear it lost to a later ground;
-   restated here one step stronger, with the hover ground it was missing. */
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):hover,
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
-}
 @media (max-width: 599.98px) {
   :root {
     /* A control-height family member, not a spacing step: it is the size of
@@ -11190,24 +10582,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   }
 }
 
-/* --- the board's bar takes the floor of the whole touch band, not just 600 --
-   It was written in the 600 band with Phase 11 item 7, and the band above it
-   is the one whose own rule reads "below 820 the pointer is a finger"
-   (07-whiteboard-misc.css redeclares `--target-min` at 2.75rem there). The
-   bar was exempt from it by accident, exactly the way `#tab-bar` was:
-   measured on an open board at 768x1180, `--target-min` resolved to 2.75rem
-   and all thirteen of the bar's controls still came back **36px tall**,
-   because the bar declares its own control height and that wins over a token
-   nothing in the bar reads. The icon-only ones had taken the width (44) and
-   not the height, which is how it stayed invisible.
-   It costs one step of height for thirteen targets that can be hit, the same
-   trade item 7 made at 390 (88px to 104px there). */
-@media (max-width: 819.98px), (pointer: coarse) {
-  #wb-topbar :is(button, summary, select) {
-    min-height: var(--target-min);
-  }
-}
-
 /* `#dash-find` (INBOX 436) is a ghost button drawn as the dock's inset field; restated after the quiet rule above so the inset wins. */
 .dock > * > button.ghost.dash-find {
   border: 1px solid var(--border);
@@ -11339,22 +10713,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   border-radius: var(--radius-pill);
   background: var(--ghost-btn-bg);
   transition: background var(--ui-fast) var(--ease-out);
-}
-/* --- the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) ----------------
-   `.wb-rail` is a name for a recipe that was already mostly here rather than a
-   fifth way of drawing a bar: one `.card.glass` panel, `.wb-tool-section`
-   groups separated by a `--divider` hairline (06-timeline-dialogs.css), ghost
-   buttons at one control height with no resting fill and no border of their
-   own except the active tool's (the one-surface rules above, INBOX 52 and 65).
-   What this block adds is the part Phase 1 was missing: the ink swatch's own
-   shape, and the statement of the rule in a selector a lint can see. Measured
-   before it, at 1440 with a board open (`scratchpad/ui-sweeps/whiteboard.js`):
-   27 buttons, all 36px, one painted surface, zero painted borders, and no
-   swatch at all. */
-.wb-rail .wb-tool-section-row {
-  /* The swatch is an `<input>` among buttons; without this it sits on the
-     text baseline of the row rather than on the buttons' centre line. */
-  align-items: center;
 }
 /* The layout picker came down from the top bar (index.html, the Layout
    section) and is the only `<select>` in the rail. Measured at 1px wide on
@@ -11548,40 +10906,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   box-shadow: none;
   color: var(--ink);
 }
-/* The swatch reads as the pen's nib: a round well of the colour with the same
-   ring `#wb-color-picker` has worn since the board panel first had one, so the
-   two places this one setting appears look like the same control. The ring is
-   what keeps a white ink from being a hole in the rail. */
-#wb-rail-ink {
-  /* Transparent, like `#wb-color-picker`: the value is painted by
-     `::-webkit-color-swatch` below, so the element's own background would be
-     a second surface inside the rail and nothing but a UA default. The sweep
-     counts painted backgrounds in the rail for exactly that reason. */
-  background: transparent;
-  width: var(--control-h-body);
-  height: var(--control-h-body);
-  min-width: var(--target-min);
-  min-height: var(--target-min);
-  padding: 0;
-  border: 2px solid var(--muted);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--field-inset);
-  cursor: pointer;
-  overflow: hidden;
-  flex-shrink: 0;
-  margin: 0;
-}
-#wb-rail-ink:hover,
-#wb-rail-ink:focus-visible {
-  border-color: var(--accent);
-}
-#wb-rail-ink::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-#wb-rail-ink::-webkit-color-swatch {
-  border: none;
-  border-radius: 50%;
-}
 /* --- the Library tab's floating action is not the whiteboard's -------------
    Found while measuring the rail's ink swatch at 390x844: the swatch read
    `3a53ca` from y=692 down instead of the ink colour, and `elementFromPoint`
@@ -11660,42 +10984,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 
 .tab-page.tab-revealing > :not(.tab-placeholder) {
   transition: opacity var(--ui-base) var(--ease-out);
-}
-/* ==================== GRIPS AT A CONSTANT SIZE ON SCREEN ==================
-   Measured on a real board: every handle on this canvas was 20px across at
-   2x zoom and 5px at 0.5x. The card and text-box handles are HTML children of
-   `#wb-html-layer`, which carries the board's CSS scale; the sketch and link
-   handles are SVG geometry inside `#wb-zoom-group`, which carries the same
-   scale as an SVG transform. Both kinds are therefore multiplied by `k`, and a
-   grip is a target for a finger rather than part of the drawing: 5px is not
-   grabbable and 20px covers the shape it belongs to.
-   The rule this settles, so the next handle added follows it: **a grip is a
-   constant size on screen, and it stays anchored to the point it grips.**
-   `--wb-inv-zoom` (published once per zoom frame by `wbSyncGridToTransform`,
-   inherited from `#whiteboard-container`) is `1 / k`, so one `scale()` per
-   handle cancels the board's scale exactly. The anchor is whichever point must
-   not move, which differs per family and is the only thing each rule below has
-   to say:
-   - a resize handle is centred on the corner or edge midpoint it moves, so its
-     own centre is the anchor;
-   - a link endpoint handle is centred on the endpoint, likewise;
-   - a rotate handle hangs above the object on a stem whose foot touches the
-     object's top edge, so the foot is the anchor: scaling about the handle's
-     own centre would leave the stem too short to reach, which is the shape of
-     bug that makes a control look detached at one zoom level only. */
-
-/* A connector's label (WHITEBOARD_PLAN decision 13; `wbPaintLinkLabel`): the
-   map's edge-label recipe (`.wb-map-edge-label`) one step larger, because a
-   board's labels are read at a board's zoom: the ink, stroked in the card
-   colour underneath so it reads where it crosses its own line. */
-.wb-link-label {
-  fill: var(--ink);
-  stroke: var(--card);
-  stroke-width: 4;
-  paint-order: stroke;
-  font-family: var(--ui-font);
-  font-size: var(--text-md);
-  user-select: none;
 }
 /* --- Find anything -----------------------------------------------------------
    The universal search dialog (app.js, `openFinder`). INBOX 270. It shares the
@@ -12041,13 +11329,6 @@ button.finder-row:is(:focus-visible, :has(:focus-visible)) {
 .wb-topbar summary:focus-visible,
 .wb-topbar button:is(:focus-visible, :has(:focus-visible)):not(:disabled) {
   background: var(--ghost-btn-bg);
-}
-
-.wb-topbar select,
-.wb-topbar input,
-.wb-topbar .select-shell > .select-opener {
-  height: var(--control-h-lg);
-  border-radius: var(--radius-md);
 }
 
 @media (max-width: 819.98px), (pointer: coarse) {
@@ -12997,13 +12278,6 @@ summary,
   margin-left: 0;
   padding-left: 0;
 }
-.whiteboard-floating-panel[data-dock="side"] .wb-tool-section-row {
-  display: grid;
-  grid-template-columns: repeat(4, 2.25rem);
-  justify-content: space-between;
-  gap: var(--space-1) 0;
-  width: 100%;
-}
 .whiteboard-floating-panel[data-dock="side"] .wb-tool-section-row > .select-shell {
   grid-column: 1 / -1;
   min-width: 0;
@@ -13018,20 +12292,6 @@ summary,
 .finder-card .select-shell {
   font-size: var(--text-sm);
 }
-.wb-sidebar-rail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  flex: none;
-}
-.wb-side-tab {
-  color: var(--muted);
-}
-/* The open tab, from its own state, on the selection's soft ground. */
-#wb-sidebar .wb-side-tab[aria-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
 .wb-sidebar-panel {
   width: 17.5rem;
   min-width: 0;
@@ -13041,18 +12301,6 @@ summary,
   gap: var(--space-2);
   padding: 0 var(--space-1) 0 var(--space-2);
   border-left: 1px solid var(--divider);
-}
-.wb-sidebar-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  flex: none;
-}
-/* Its type is the panel title's (07-whiteboard-misc.css, row 1586). */
-.wb-sidebar-title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
 }
 
 /* **A panel's head is a title; a group's label is the eyebrow** (row 1586).
@@ -13100,19 +12348,6 @@ h3.wb-sidebar-title {
   overscroll-behavior: contain;
   margin: 0;
   padding: 0;
-}
-.wb-lib-keys,
-.wb-lib-note {
-  margin: 0;
-  font-size: var(--text-xs);
-  flex: none;
-}
-.wb-lib-more {
-  margin-top: var(--space-1);
-}
-#wb-add-note.is-on {
-  background: var(--accent-soft);
-  color: var(--accent-text);
 }
 
 /* Selected: the accent fill, and only here.
@@ -13169,15 +12404,6 @@ h3.wb-sidebar-title {
   color: var(--muted);
   opacity: 0.75;
   cursor: default;
-}
-
-/* On stays visible: a toggle that is doing something says so, and this is the
-   one fill the strip keeps besides its fields. */
-.wb-topbar button[aria-expanded="true"],
-.wb-topbar button.is-on,
-.wb-topbar button.active {
-  background: var(--accent-soft);
-  color: var(--accent-text);
 }
 
 /* **A board's menus say what they are at every width.** Below 56rem the
@@ -13498,31 +12724,16 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   margin-bottom: 0;
 }
 
-/* **The link row shares the details line when both fit** (L-world-class-95,
-   the owner's "4 note cards above the fold" at 1093x614). A card with links
-   was 141px there: title, preview, a 26px row of link pills, then the
-   details line under it. The card wraps as rows instead of a column, every
-   part a full row of its own but these two: the links first, then the
-   details at their own max-content width, so when the pair is wider than
-   the card the details drop to the next row, as before, and nothing is
-   hidden or clipped. An open editor keeps the column. */
-#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) {
-  flex-flow: row wrap;
-  align-items: center;
-  column-gap: var(--space-4);
-  --card-part: 0 0 100%;
-}
-
-/* The parts read what the anchor set, so no `:has` rule ends in `*`
-   (tests/test_tab_entry_cost.py). Without links a part keeps the
-   `0 0 auto` it had (measured: every card's height unchanged); `min-width: 0` is the cross axis of the column, so it changes
-   nothing there. The token is paid for by inlining `--cal-hours-min`. */
-#entry-list:not(.is-rows) > li:not(.list-window-sentinel) {
-  --card-part: 0 0 auto;
-}
-
+/* **The details line is always a row of its own** (L-general-1300, the owner
+   with a screenshot, 2026-12-20). For L-world-class-95 the card wrapped as
+   rows and the details shared the link pills' line when the pair fitted, to
+   save a row. Whether it fitted hung on the details' content width, which
+   changes when the date gives way to the actions, so pointing at a card moved
+   its category, confidence and tags up beside the links (measured on one
+   card: links row top 479, details top 480). The card is a column again:
+   pills, then the details under them, in every state. */
 #entry-list:not(.is-rows) > li:not(.list-window-sentinel) > * {
-  flex: var(--card-part);
+  flex: 0 0 auto;
   min-width: 0;
 }
 
@@ -13532,13 +12743,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   margin-top: var(--space-3);
 }
 
-#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) > .entry-meta {
-  /* Shrinks (min-width 0 above): at shrink 0 the line kept its content width
-     inside a 272px card, `fitNoteMetas` saw no overflow to fold, and a
-     suggested tag's buttons sat 43px past the viewport (fonts-a, system
-     font, 1440). */
-  flex: 1 1 auto;
-  width: auto;
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-meta {
   order: 2;
 }
 
@@ -14203,14 +13408,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   #ask h2 {
     flex: 1;
   }
-}
-/* The template gallery's name field: its word over the field, as every
-   dialog field is, with the focus ring's reach added to the gap (INBOX 715:
-   "name text clashes with border"; `.space-dialog label` above is a block,
-   so this row's flex never applied and the word sat on the field's ring). */
-.space-dialog label.wb-template-name-row {
-  display: grid;
-  gap: calc(var(--space-2) + var(--ring-room));
 }
 
 :where(.space-dialog) {
@@ -16500,13 +15697,6 @@ input[type="file"]:active::file-selector-button {
   padding-block: var(--ring-room);
 }
 
-/* A whiteboard side panel's section scrolls (07-whiteboard-misc.css), and its
-   actions are full-width buttons against both edges. */
-.wb-side-section {
-  padding: var(--ring-room);
-  margin: calc(-1 * var(--ring-room));
-}
-
 /* The board sidebar's three lists (Library templates, This map's layers,
    Outline) scroll down and so clip across too: the template tiles lost
    3.6 to 4px of their ring on the left and right, the group head and the
@@ -17880,21 +17070,6 @@ header#top-bar[data-scrolled="1"],
    `flat.keep` and `flat.restore` give each new one its kept time and state, so the swap back is to the same pose. */
 .atl-figure-box[data-atl-flat] > :not(.atl-flat) { display: none; }
 .atl-figure-box > .atl-flat { position: absolute; max-width: none; pointer-events: none; }
-
-/* **A toast never sits on the board's controls** (L-whiteboard-98): the corner
-   a desktop gives it is the zoom cluster, and a phone's bottom is the zoom row
-   and the canvas edge. Over the canvas a toast stands above that cluster, which
-   is one row of controls tall. */
-body.wb-canvas-open #toast-box {
-  top: auto;
-  bottom: calc(var(--status-bar-h) + var(--space-3) + var(--space-9) + var(--space-9));
-}
-@media (max-width: 599.98px) {
-  body.wb-canvas-open:not([data-tab=chat]) #toast-box {
-    top: auto;
-    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px) + var(--space-9) * 3);
-  }
-}
 
 /* A Help group is a fold around its accordion (L-ui-modernisation-384): the topics' own summaries keep the
    accordion's look, not the fold's bold and margin. The fold's head is the group's h3. */

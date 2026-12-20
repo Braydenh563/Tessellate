@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9998, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15133, test files 4535, tests 30910, plan headings 675, app scripts 43, boot scripts 58, script files 651.
+Counts: frontend functions 9998, frontend ids 3028, CSS sections 558, backend routes 818, backend modules 15133, test files 4535, tests 30910, plan headings 675, app scripts 43, boot scripts 58, script files 651.
 
 ## Frontend functions (9998)
 
@@ -13192,102 +13192,102 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 
 | Id | File:line |
 |---|---|
-| `about-address` | frontend/surfaces/settings.html:5852 |
-| `about-build` | frontend/surfaces/settings.html:5853 |
-| `about-copy-details` | frontend/surfaces/settings.html:5861 |
-| `about-data` | frontend/surfaces/settings.html:5855 |
-| `about-emblem` | frontend/surfaces/settings.html:5841 |
-| `about-facts` | frontend/surfaces/settings.html:5850 |
-| `about-force-reload` | frontend/surfaces/settings.html:5865 |
-| `about-github` | frontend/surfaces/settings.html:5858 |
-| `about-install` | frontend/surfaces/settings.html:5875 |
-| `about-install-help` | frontend/surfaces/settings.html:5883 |
-| `about-install-note` | frontend/surfaces/settings.html:5876 |
-| `about-install-row` | frontend/surfaces/settings.html:5874 |
-| `about-motion` | frontend/surfaces/settings.html:5856 |
-| `about-restart` | frontend/surfaces/settings.html:5864 |
-| `about-restart-row` | frontend/surfaces/settings.html:5863 |
-| `about-shortcuts` | frontend/surfaces/settings.html:6300 |
-| `about-started` | frontend/surfaces/settings.html:5854 |
-| `about-tabs` | frontend/surfaces/settings.html:5826 |
-| `about-take-tour` | frontend/surfaces/settings.html:6281 |
-| `about-version` | frontend/surfaces/settings.html:5851 |
-| `accent-custom` | frontend/surfaces/settings.html:1981 |
-| `accent-custom-clear` | frontend/surfaces/settings.html:1982 |
-| `accent-offer` | frontend/surfaces/settings.html:1989 |
-| `accent-offer-dot` | frontend/surfaces/settings.html:1991 |
-| `accent-offer-label` | frontend/surfaces/settings.html:1991 |
-| `accent-offer-text` | frontend/surfaces/settings.html:1990 |
-| `accent-offer-use` | frontend/surfaces/settings.html:1991 |
-| `accent-preview` | frontend/surfaces/settings.html:1983 |
-| `accent-swatches` | frontend/surfaces/settings.html:1971 |
-| `accent-tabs` | frontend/surfaces/settings.html:2001 |
-| `account-allow-lan` | frontend/surfaces/settings.html:5017 |
-| `account-change` | frontend/surfaces/settings.html:5243 |
-| `account-confirm` | frontend/surfaces/settings.html:5240 |
-| `account-current` | frontend/surfaces/settings.html:5234 |
-| `account-domains` | frontend/surfaces/settings.html:5203 |
-| `account-domains-env` | frontend/surfaces/settings.html:5205 |
-| `account-facts` | frontend/surfaces/settings.html:4904 |
-| `account-help` | frontend/surfaces/settings.html:4893 |
-| `account-idle-ttl` | frontend/surfaces/settings.html:5352 |
-| `account-lan-addresses` | frontend/surfaces/settings.html:5036 |
-| `account-lan-allow-here` | frontend/surfaces/settings.html:5030 |
-| `account-lan-any` | frontend/surfaces/settings.html:5055 |
-| `account-lan-ask` | frontend/surfaces/settings.html:5048 |
-| `account-lan-authority` | frontend/surfaces/settings.html:5105 |
-| `account-lan-cert` | frontend/surfaces/settings.html:5099 |
-| `account-lan-cert-expiry` | frontend/surfaces/settings.html:5103 |
-| `account-lan-cert-names` | frontend/surfaces/settings.html:5102 |
-| `account-lan-devices` | frontend/surfaces/settings.html:5084 |
-| `account-lan-devices-help` | frontend/surfaces/settings.html:5081 |
-| `account-lan-download` | frontend/surfaces/settings.html:5107 |
-| `account-lan-fingerprint` | frontend/surfaces/settings.html:5101 |
-| `account-lan-firewall` | frontend/surfaces/settings.html:5039 |
-| `account-lan-firewall-command` | frontend/surfaces/settings.html:5041 |
-| `account-lan-firewall-copy` | frontend/surfaces/settings.html:5043 |
-| `account-lan-handshakes` | frontend/surfaces/settings.html:5068 |
-| `account-lan-held` | frontend/surfaces/settings.html:5027 |
-| `account-lan-held-text` | frontend/surfaces/settings.html:5028 |
-| `account-lan-networks` | frontend/surfaces/settings.html:5086 |
-| `account-lan-pending` | frontend/surfaces/settings.html:5071 |
-| `account-lan-pending-wrap` | frontend/surfaces/settings.html:5069 |
-| `account-lan-plain` | frontend/surfaces/settings.html:5062 |
-| `account-lan-regenerate` | frontend/surfaces/settings.html:5113 |
-| `account-lan-restart` | frontend/surfaces/settings.html:5094 |
-| `account-lan-state` | frontend/surfaces/settings.html:5023 |
-| `account-lan-trust` | frontend/surfaces/settings.html:5046 |
-| `account-lan-untrusted` | frontend/surfaces/settings.html:5091 |
-| `account-lan-untrusted-wrap` | frontend/surfaces/settings.html:5089 |
-| `account-local-name` | frontend/surfaces/settings.html:5197 |
-| `account-local-name-env` | frontend/surfaces/settings.html:5201 |
-| `account-local-name-suffix` | frontend/surfaces/settings.html:5199 |
-| `account-lock-all` | frontend/surfaces/settings.html:5401 |
-| `account-make-all-private` | frontend/surfaces/settings.html:5394 |
-| `account-make-all-status` | frontend/surfaces/settings.html:5397 |
-| `account-names-group` | frontend/surfaces/settings.html:5168 |
-| `account-names-save` | frontend/surfaces/settings.html:5207 |
-| `account-names-status` | frontend/surfaces/settings.html:5208 |
-| `account-new` | frontend/surfaces/settings.html:5237 |
-| `account-password-on-open` | frontend/surfaces/settings.html:4928 |
-| `account-pin-confirm` | frontend/surfaces/settings.html:5284 |
-| `account-pin-fields` | frontend/surfaces/settings.html:5279 |
-| `account-pin-forget` | frontend/surfaces/settings.html:5289 |
-| `account-pin-group` | frontend/surfaces/settings.html:5258 |
-| `account-pin-new` | frontend/surfaces/settings.html:5281 |
-| `account-pin-set` | frontend/surfaces/settings.html:5288 |
-| `account-pin-state` | frontend/surfaces/settings.html:5263 |
-| `account-pin-status` | frontend/surfaces/settings.html:5290 |
-| `account-private-idle` | frontend/surfaces/settings.html:5363 |
-| `account-recovery-make` | frontend/surfaces/settings.html:5437 |
-| `account-recovery-state` | frontend/surfaces/settings.html:5421 |
-| `account-recovery-status` | frontend/surfaces/settings.html:5438 |
-| `account-rekey` | frontend/surfaces/settings.html:5322 |
-| `account-rekey-status` | frontend/surfaces/settings.html:5323 |
-| `account-sessions` | frontend/surfaces/settings.html:5340 |
-| `account-sessions-note` | frontend/surfaces/settings.html:5341 |
-| `account-status` | frontend/surfaces/settings.html:5244 |
-| `account-tabs` | frontend/surfaces/settings.html:4882 |
+| `about-address` | frontend/surfaces/settings.html:5855 |
+| `about-build` | frontend/surfaces/settings.html:5856 |
+| `about-copy-details` | frontend/surfaces/settings.html:5864 |
+| `about-data` | frontend/surfaces/settings.html:5858 |
+| `about-emblem` | frontend/surfaces/settings.html:5844 |
+| `about-facts` | frontend/surfaces/settings.html:5853 |
+| `about-force-reload` | frontend/surfaces/settings.html:5868 |
+| `about-github` | frontend/surfaces/settings.html:5861 |
+| `about-install` | frontend/surfaces/settings.html:5878 |
+| `about-install-help` | frontend/surfaces/settings.html:5886 |
+| `about-install-note` | frontend/surfaces/settings.html:5879 |
+| `about-install-row` | frontend/surfaces/settings.html:5877 |
+| `about-motion` | frontend/surfaces/settings.html:5859 |
+| `about-restart` | frontend/surfaces/settings.html:5867 |
+| `about-restart-row` | frontend/surfaces/settings.html:5866 |
+| `about-shortcuts` | frontend/surfaces/settings.html:6303 |
+| `about-started` | frontend/surfaces/settings.html:5857 |
+| `about-tabs` | frontend/surfaces/settings.html:5829 |
+| `about-take-tour` | frontend/surfaces/settings.html:6284 |
+| `about-version` | frontend/surfaces/settings.html:5854 |
+| `accent-custom` | frontend/surfaces/settings.html:1984 |
+| `accent-custom-clear` | frontend/surfaces/settings.html:1985 |
+| `accent-offer` | frontend/surfaces/settings.html:1992 |
+| `accent-offer-dot` | frontend/surfaces/settings.html:1994 |
+| `accent-offer-label` | frontend/surfaces/settings.html:1994 |
+| `accent-offer-text` | frontend/surfaces/settings.html:1993 |
+| `accent-offer-use` | frontend/surfaces/settings.html:1994 |
+| `accent-preview` | frontend/surfaces/settings.html:1986 |
+| `accent-swatches` | frontend/surfaces/settings.html:1974 |
+| `accent-tabs` | frontend/surfaces/settings.html:2004 |
+| `account-allow-lan` | frontend/surfaces/settings.html:5020 |
+| `account-change` | frontend/surfaces/settings.html:5246 |
+| `account-confirm` | frontend/surfaces/settings.html:5243 |
+| `account-current` | frontend/surfaces/settings.html:5237 |
+| `account-domains` | frontend/surfaces/settings.html:5206 |
+| `account-domains-env` | frontend/surfaces/settings.html:5208 |
+| `account-facts` | frontend/surfaces/settings.html:4907 |
+| `account-help` | frontend/surfaces/settings.html:4896 |
+| `account-idle-ttl` | frontend/surfaces/settings.html:5355 |
+| `account-lan-addresses` | frontend/surfaces/settings.html:5039 |
+| `account-lan-allow-here` | frontend/surfaces/settings.html:5033 |
+| `account-lan-any` | frontend/surfaces/settings.html:5058 |
+| `account-lan-ask` | frontend/surfaces/settings.html:5051 |
+| `account-lan-authority` | frontend/surfaces/settings.html:5108 |
+| `account-lan-cert` | frontend/surfaces/settings.html:5102 |
+| `account-lan-cert-expiry` | frontend/surfaces/settings.html:5106 |
+| `account-lan-cert-names` | frontend/surfaces/settings.html:5105 |
+| `account-lan-devices` | frontend/surfaces/settings.html:5087 |
+| `account-lan-devices-help` | frontend/surfaces/settings.html:5084 |
+| `account-lan-download` | frontend/surfaces/settings.html:5110 |
+| `account-lan-fingerprint` | frontend/surfaces/settings.html:5104 |
+| `account-lan-firewall` | frontend/surfaces/settings.html:5042 |
+| `account-lan-firewall-command` | frontend/surfaces/settings.html:5044 |
+| `account-lan-firewall-copy` | frontend/surfaces/settings.html:5046 |
+| `account-lan-handshakes` | frontend/surfaces/settings.html:5071 |
+| `account-lan-held` | frontend/surfaces/settings.html:5030 |
+| `account-lan-held-text` | frontend/surfaces/settings.html:5031 |
+| `account-lan-networks` | frontend/surfaces/settings.html:5089 |
+| `account-lan-pending` | frontend/surfaces/settings.html:5074 |
+| `account-lan-pending-wrap` | frontend/surfaces/settings.html:5072 |
+| `account-lan-plain` | frontend/surfaces/settings.html:5065 |
+| `account-lan-regenerate` | frontend/surfaces/settings.html:5116 |
+| `account-lan-restart` | frontend/surfaces/settings.html:5097 |
+| `account-lan-state` | frontend/surfaces/settings.html:5026 |
+| `account-lan-trust` | frontend/surfaces/settings.html:5049 |
+| `account-lan-untrusted` | frontend/surfaces/settings.html:5094 |
+| `account-lan-untrusted-wrap` | frontend/surfaces/settings.html:5092 |
+| `account-local-name` | frontend/surfaces/settings.html:5200 |
+| `account-local-name-env` | frontend/surfaces/settings.html:5204 |
+| `account-local-name-suffix` | frontend/surfaces/settings.html:5202 |
+| `account-lock-all` | frontend/surfaces/settings.html:5404 |
+| `account-make-all-private` | frontend/surfaces/settings.html:5397 |
+| `account-make-all-status` | frontend/surfaces/settings.html:5400 |
+| `account-names-group` | frontend/surfaces/settings.html:5171 |
+| `account-names-save` | frontend/surfaces/settings.html:5210 |
+| `account-names-status` | frontend/surfaces/settings.html:5211 |
+| `account-new` | frontend/surfaces/settings.html:5240 |
+| `account-password-on-open` | frontend/surfaces/settings.html:4931 |
+| `account-pin-confirm` | frontend/surfaces/settings.html:5287 |
+| `account-pin-fields` | frontend/surfaces/settings.html:5282 |
+| `account-pin-forget` | frontend/surfaces/settings.html:5292 |
+| `account-pin-group` | frontend/surfaces/settings.html:5261 |
+| `account-pin-new` | frontend/surfaces/settings.html:5284 |
+| `account-pin-set` | frontend/surfaces/settings.html:5291 |
+| `account-pin-state` | frontend/surfaces/settings.html:5266 |
+| `account-pin-status` | frontend/surfaces/settings.html:5293 |
+| `account-private-idle` | frontend/surfaces/settings.html:5366 |
+| `account-recovery-make` | frontend/surfaces/settings.html:5440 |
+| `account-recovery-state` | frontend/surfaces/settings.html:5424 |
+| `account-recovery-status` | frontend/surfaces/settings.html:5441 |
+| `account-rekey` | frontend/surfaces/settings.html:5325 |
+| `account-rekey-status` | frontend/surfaces/settings.html:5326 |
+| `account-sessions` | frontend/surfaces/settings.html:5343 |
+| `account-sessions-note` | frontend/surfaces/settings.html:5344 |
+| `account-status` | frontend/surfaces/settings.html:5247 |
+| `account-tabs` | frontend/surfaces/settings.html:4885 |
 | `activity-count-history` | frontend/index.html:951 |
 | `activity-count-running` | frontend/index.html:949 |
 | `activity-count-runs` | frontend/index.html:950 |
@@ -13308,7 +13308,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `activity-tab-running` | frontend/index.html:949 |
 | `activity-tab-runs` | frontend/index.html:950 |
 | `activity-tabs` | frontend/index.html:948 |
-| `address-names-help` | frontend/surfaces/settings.html:5174 |
+| `address-names-help` | frontend/surfaces/settings.html:5177 |
 | `agent-monitor` | frontend/index.html:909 |
 | `agent-monitor-clear` | frontend/index.html:924 |
 | `agent-monitor-close` | frontend/index.html:929 |
@@ -13324,22 +13324,22 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ai-status-label` | frontend/index.html:9360 |
 | `ai-status-popup` | frontend/index.html:9362 |
 | `ai-status-title` | frontend/index.html:9363 |
-| `always-available-help` | frontend/surfaces/settings.html:3024 |
-| `answer-length-help` | frontend/surfaces/settings.html:954 |
+| `always-available-help` | frontend/surfaces/settings.html:3027 |
+| `answer-length-help` | frontend/surfaces/settings.html:957 |
 | `answered-by` | frontend/index.html:2409 |
-| `app-cache-help` | frontend/surfaces/settings.html:4761 |
+| `app-cache-help` | frontend/surfaces/settings.html:4764 |
 | `app-main` | frontend/index.html:1451 |
-| `app-quit` | frontend/surfaces/settings.html:4126 |
-| `appearance-reset` | frontend/surfaces/settings.html:2839 |
-| `appearance-tabs` | frontend/surfaces/settings.html:1833 |
+| `app-quit` | frontend/surfaces/settings.html:4129 |
+| `appearance-reset` | frontend/surfaces/settings.html:2842 |
+| `appearance-tabs` | frontend/surfaces/settings.html:1836 |
 | `ask` | frontend/index.html:2222 |
 | `ask-answer-foot` | frontend/index.html:2453 |
 | `ask-answer-more` | frontend/index.html:2423 |
 | `ask-answer-related` | frontend/index.html:2454 |
 | `ask-answer-sources` | frontend/index.html:2455 |
-| `ask-answerer-help` | frontend/surfaces/settings.html:135 |
-| `ask-answerer-row` | frontend/surfaces/settings.html:123 |
-| `ask-answerer-select` | frontend/surfaces/settings.html:125 |
+| `ask-answerer-help` | frontend/surfaces/settings.html:138 |
+| `ask-answerer-row` | frontend/surfaces/settings.html:126 |
+| `ask-answerer-select` | frontend/surfaces/settings.html:128 |
 | `ask-as-of` | frontend/index.html:2296 |
 | `ask-as-of-clear` | frontend/index.html:2298 |
 | `ask-as-of-row` | frontend/index.html:2293 |
@@ -13381,69 +13381,69 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ask-trail` | frontend/index.html:2428 |
 | `ask-use-ai` | frontend/index.html:2314 |
 | `ask-why` | frontend/index.html:2457 |
-| `assistant-avatar` | frontend/surfaces/settings.html:2644 |
-| `assistant-avatar-row` | frontend/surfaces/settings.html:2639 |
+| `assistant-avatar` | frontend/surfaces/settings.html:2647 |
+| `assistant-avatar-row` | frontend/surfaces/settings.html:2642 |
 | `atlas-host` | frontend/index.html:556 |
-| `atlas-look` | frontend/surfaces/settings.html:2655 |
-| `atlas-look-row` | frontend/surfaces/settings.html:2650 |
-| `atlas-open` | frontend/surfaces/settings.html:5797 |
-| `atlas-row-help` | frontend/surfaces/settings.html:5800 |
-| `atlas-row-starters` | frontend/surfaces/settings.html:5808 |
-| `atlas-style` | frontend/surfaces/settings.html:2633 |
-| `atlas-style-row` | frontend/surfaces/settings.html:2628 |
+| `atlas-look` | frontend/surfaces/settings.html:2658 |
+| `atlas-look-row` | frontend/surfaces/settings.html:2653 |
+| `atlas-open` | frontend/surfaces/settings.html:5800 |
+| `atlas-row-help` | frontend/surfaces/settings.html:5803 |
+| `atlas-row-starters` | frontend/surfaces/settings.html:5811 |
+| `atlas-style` | frontend/surfaces/settings.html:2636 |
+| `atlas-style-row` | frontend/surfaces/settings.html:2631 |
 | `attach-image` | frontend/index.html:3303 |
 | `attach-note` | frontend/index.html:3222 |
-| `autonomous-ai-help` | frontend/surfaces/settings.html:3826 |
-| `autonomous-review` | frontend/surfaces/settings.html:3998 |
-| `autonomous-review-clear` | frontend/surfaces/settings.html:4003 |
-| `autonomous-review-list` | frontend/surfaces/settings.html:4000 |
-| `autonomous-review-title` | frontend/surfaces/settings.html:3999 |
-| `autonomous-review-undo-all` | frontend/surfaces/settings.html:4004 |
-| `autonomous-settings-panel` | frontend/surfaces/settings.html:3942 |
-| `autonomous-trigger` | frontend/surfaces/settings.html:3989 |
-| `avatar-buddy` | frontend/surfaces/settings.html:2454 |
-| `avatar-buddy-actions` | frontend/surfaces/settings.html:2491 |
-| `avatar-buddy-actions-row` | frontend/surfaces/settings.html:2486 |
-| `avatar-buddy-activities` | frontend/surfaces/settings.html:2607 |
-| `avatar-buddy-activities-fold` | frontend/surfaces/settings.html:2605 |
-| `avatar-buddy-custom` | frontend/surfaces/settings.html:2612 |
-| `avatar-buddy-make` | frontend/surfaces/settings.html:2466 |
-| `avatar-buddy-make-go` | frontend/surfaces/settings.html:2466 |
-| `avatar-buddy-make-text` | frontend/surfaces/settings.html:2466 |
-| `avatar-buddy-motion` | frontend/surfaces/settings.html:2505 |
-| `avatar-buddy-motion-row` | frontend/surfaces/settings.html:2500 |
-| `avatar-buddy-motion-why` | frontend/surfaces/settings.html:2503 |
-| `avatar-buddy-name` | frontend/surfaces/settings.html:2618 |
-| `avatar-buddy-parts` | frontend/surfaces/settings.html:2625 |
-| `avatar-buddy-preset-name` | frontend/surfaces/settings.html:2601 |
-| `avatar-buddy-preset-save` | frontend/surfaces/settings.html:2602 |
-| `avatar-buddy-presets` | frontend/surfaces/settings.html:2599 |
-| `avatar-buddy-presets-fold` | frontend/surfaces/settings.html:2597 |
-| `avatar-buddy-recall` | frontend/surfaces/settings.html:2461 |
-| `avatar-buddy-rest` | frontend/surfaces/settings.html:2526 |
-| `avatar-buddy-rest-help` | frontend/surfaces/settings.html:2532 |
-| `avatar-buddy-rest-row` | frontend/surfaces/settings.html:2514 |
-| `avatar-buddy-row` | frontend/surfaces/settings.html:2448 |
-| `avatar-buddy-showy` | frontend/surfaces/settings.html:2545 |
-| `avatar-buddy-showy-row` | frontend/surfaces/settings.html:2544 |
-| `avatar-buddy-shuffle` | frontend/surfaces/settings.html:2621 |
-| `avatar-buddy-size` | frontend/surfaces/settings.html:2476 |
-| `avatar-buddy-size-row` | frontend/surfaces/settings.html:2471 |
-| `avatar-follow` | frontend/surfaces/settings.html:2441 |
-| `avatar-follow-row` | frontend/surfaces/settings.html:2440 |
-| `avatar-motion` | frontend/surfaces/settings.html:2432 |
-| `avatar-motion-row` | frontend/surfaces/settings.html:2427 |
-| `backend-config` | frontend/surfaces/settings.html:47 |
-| `backend-help` | frontend/surfaces/settings.html:52 |
-| `backup-copy-row` | frontend/surfaces/settings.html:4655 |
-| `backup-list` | frontend/surfaces/settings.html:4641 |
-| `backup-now` | frontend/surfaces/settings.html:4636 |
-| `backup-retention` | frontend/surfaces/settings.html:4649 |
-| `backup-retention-row` | frontend/surfaces/settings.html:4647 |
-| `backup-retention-status` | frontend/surfaces/settings.html:4650 |
-| `backup-schedule` | frontend/surfaces/settings.html:4640 |
-| `backup-status` | frontend/surfaces/settings.html:4637 |
-| `backups-help` | frontend/surfaces/settings.html:4661 |
+| `autonomous-ai-help` | frontend/surfaces/settings.html:3829 |
+| `autonomous-review` | frontend/surfaces/settings.html:4001 |
+| `autonomous-review-clear` | frontend/surfaces/settings.html:4006 |
+| `autonomous-review-list` | frontend/surfaces/settings.html:4003 |
+| `autonomous-review-title` | frontend/surfaces/settings.html:4002 |
+| `autonomous-review-undo-all` | frontend/surfaces/settings.html:4007 |
+| `autonomous-settings-panel` | frontend/surfaces/settings.html:3945 |
+| `autonomous-trigger` | frontend/surfaces/settings.html:3992 |
+| `avatar-buddy` | frontend/surfaces/settings.html:2457 |
+| `avatar-buddy-actions` | frontend/surfaces/settings.html:2494 |
+| `avatar-buddy-actions-row` | frontend/surfaces/settings.html:2489 |
+| `avatar-buddy-activities` | frontend/surfaces/settings.html:2610 |
+| `avatar-buddy-activities-fold` | frontend/surfaces/settings.html:2608 |
+| `avatar-buddy-custom` | frontend/surfaces/settings.html:2615 |
+| `avatar-buddy-make` | frontend/surfaces/settings.html:2469 |
+| `avatar-buddy-make-go` | frontend/surfaces/settings.html:2469 |
+| `avatar-buddy-make-text` | frontend/surfaces/settings.html:2469 |
+| `avatar-buddy-motion` | frontend/surfaces/settings.html:2508 |
+| `avatar-buddy-motion-row` | frontend/surfaces/settings.html:2503 |
+| `avatar-buddy-motion-why` | frontend/surfaces/settings.html:2506 |
+| `avatar-buddy-name` | frontend/surfaces/settings.html:2621 |
+| `avatar-buddy-parts` | frontend/surfaces/settings.html:2628 |
+| `avatar-buddy-preset-name` | frontend/surfaces/settings.html:2604 |
+| `avatar-buddy-preset-save` | frontend/surfaces/settings.html:2605 |
+| `avatar-buddy-presets` | frontend/surfaces/settings.html:2602 |
+| `avatar-buddy-presets-fold` | frontend/surfaces/settings.html:2600 |
+| `avatar-buddy-recall` | frontend/surfaces/settings.html:2464 |
+| `avatar-buddy-rest` | frontend/surfaces/settings.html:2529 |
+| `avatar-buddy-rest-help` | frontend/surfaces/settings.html:2535 |
+| `avatar-buddy-rest-row` | frontend/surfaces/settings.html:2517 |
+| `avatar-buddy-row` | frontend/surfaces/settings.html:2451 |
+| `avatar-buddy-showy` | frontend/surfaces/settings.html:2548 |
+| `avatar-buddy-showy-row` | frontend/surfaces/settings.html:2547 |
+| `avatar-buddy-shuffle` | frontend/surfaces/settings.html:2624 |
+| `avatar-buddy-size` | frontend/surfaces/settings.html:2479 |
+| `avatar-buddy-size-row` | frontend/surfaces/settings.html:2474 |
+| `avatar-follow` | frontend/surfaces/settings.html:2444 |
+| `avatar-follow-row` | frontend/surfaces/settings.html:2443 |
+| `avatar-motion` | frontend/surfaces/settings.html:2435 |
+| `avatar-motion-row` | frontend/surfaces/settings.html:2430 |
+| `backend-config` | frontend/surfaces/settings.html:50 |
+| `backend-help` | frontend/surfaces/settings.html:55 |
+| `backup-copy-row` | frontend/surfaces/settings.html:4658 |
+| `backup-list` | frontend/surfaces/settings.html:4644 |
+| `backup-now` | frontend/surfaces/settings.html:4639 |
+| `backup-retention` | frontend/surfaces/settings.html:4652 |
+| `backup-retention-row` | frontend/surfaces/settings.html:4650 |
+| `backup-retention-status` | frontend/surfaces/settings.html:4653 |
+| `backup-schedule` | frontend/surfaces/settings.html:4643 |
+| `backup-status` | frontend/surfaces/settings.html:4640 |
+| `backups-help` | frontend/surfaces/settings.html:4664 |
 | `batch-bar` | frontend/index.html:2746 |
 | `batch-cancel` | frontend/index.html:2759 |
 | `batch-category-host` | frontend/index.html:2754 |
@@ -13452,24 +13452,24 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `batch-more-host` | frontend/index.html:2758 |
 | `batch-select-all` | frontend/index.html:2748 |
 | `batch-tag` | frontend/index.html:2755 |
-| `battery-mode-help` | frontend/surfaces/settings.html:4023 |
-| `bench-box` | frontend/surfaces/settings.html:424 |
-| `bench-help` | frontend/surfaces/settings.html:430 |
-| `bench-models` | frontend/surfaces/settings.html:445 |
-| `bench-results` | frontend/surfaces/settings.html:455 |
-| `bench-run` | frontend/surfaces/settings.html:447 |
-| `bench-status` | frontend/surfaces/settings.html:454 |
-| `bench-stop` | frontend/surfaces/settings.html:451 |
-| `bg-art-style` | frontend/surfaces/settings.html:2711 |
-| `bg-art-toggle` | frontend/surfaces/settings.html:2693 |
-| `bg-intensity` | frontend/surfaces/settings.html:2737 |
-| `bg-intensity-row` | frontend/surfaces/settings.html:2731 |
-| `bg-intensity-value` | frontend/surfaces/settings.html:2739 |
-| `bg-motion` | frontend/surfaces/settings.html:2723 |
-| `bg-motion-hint` | frontend/surfaces/settings.html:2721 |
-| `bg-motion-row` | frontend/surfaces/settings.html:2714 |
-| `bg-style-hint` | frontend/surfaces/settings.html:2706 |
-| `bg-style-row` | frontend/surfaces/settings.html:2700 |
+| `battery-mode-help` | frontend/surfaces/settings.html:4026 |
+| `bench-box` | frontend/surfaces/settings.html:427 |
+| `bench-help` | frontend/surfaces/settings.html:433 |
+| `bench-models` | frontend/surfaces/settings.html:448 |
+| `bench-results` | frontend/surfaces/settings.html:458 |
+| `bench-run` | frontend/surfaces/settings.html:450 |
+| `bench-status` | frontend/surfaces/settings.html:457 |
+| `bench-stop` | frontend/surfaces/settings.html:454 |
+| `bg-art-style` | frontend/surfaces/settings.html:2714 |
+| `bg-art-toggle` | frontend/surfaces/settings.html:2696 |
+| `bg-intensity` | frontend/surfaces/settings.html:2740 |
+| `bg-intensity-row` | frontend/surfaces/settings.html:2734 |
+| `bg-intensity-value` | frontend/surfaces/settings.html:2742 |
+| `bg-motion` | frontend/surfaces/settings.html:2726 |
+| `bg-motion-hint` | frontend/surfaces/settings.html:2724 |
+| `bg-motion-row` | frontend/surfaces/settings.html:2717 |
+| `bg-style-hint` | frontend/surfaces/settings.html:2709 |
+| `bg-style-row` | frontend/surfaces/settings.html:2703 |
 | `binned-body` | frontend/index.html:10071 |
 | `binned-card` | frontend/index.html:10062 |
 | `binned-close` | frontend/index.html:10066 |
@@ -13507,11 +13507,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `bookmark-view` | frontend/index.html:9044 |
 | `boot-splash` | frontend/index.html:78 |
 | `boot-splash-progress-fill` | frontend/index.html:92 |
-| `border-style-seg` | frontend/surfaces/settings.html:2162 |
+| `border-style-seg` | frontend/surfaces/settings.html:2165 |
 | `brand-logo` | frontend/index.html:114 |
 | `browse` | frontend/index.html:2623 |
-| `builtin-embed-note` | frontend/surfaces/settings.html:639 |
-| `builtin-model-name` | frontend/surfaces/settings.html:634 |
+| `builtin-embed-note` | frontend/surfaces/settings.html:642 |
+| `builtin-model-name` | frontend/surfaces/settings.html:637 |
 | `captions-copy` | frontend/index.html:9336 |
 | `captions-dock` | frontend/index.html:9320 |
 | `captions-help` | frontend/index.html:9337 |
@@ -13523,26 +13523,26 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `captions-translate` | frontend/index.html:9335 |
 | `captions-translated` | frontend/index.html:9332 |
 | `capture` | frontend/index.html:1679 |
-| `capture-anywhere-box` | frontend/surfaces/settings.html:3076 |
-| `capture-anywhere-help` | frontend/surfaces/settings.html:3082 |
+| `capture-anywhere-box` | frontend/surfaces/settings.html:3079 |
+| `capture-anywhere-help` | frontend/surfaces/settings.html:3085 |
 | `capture-bar` | frontend/index.html:2789 |
 | `capture-bar-input` | frontend/index.html:2791 |
 | `capture-bar-list` | frontend/index.html:2795 |
 | `capture-bar-picture` | frontend/index.html:2796 |
 | `capture-bar-row` | frontend/index.html:2790 |
 | `capture-clear` | frontend/index.html:1837 |
-| `capture-command` | frontend/surfaces/settings.html:3103 |
-| `capture-command-copy` | frontend/surfaces/settings.html:3104 |
+| `capture-command` | frontend/surfaces/settings.html:3106 |
+| `capture-command-copy` | frontend/surfaces/settings.html:3107 |
 | `capture-filing-options` | frontend/index.html:1929 |
 | `capture-help` | frontend/index.html:1692 |
 | `capture-help-hint` | frontend/index.html:1704 |
-| `capture-hotkey-row` | frontend/surfaces/settings.html:3097 |
-| `capture-hotkey-status` | frontend/surfaces/settings.html:3101 |
+| `capture-hotkey-row` | frontend/surfaces/settings.html:3100 |
+| `capture-hotkey-status` | frontend/surfaces/settings.html:3104 |
 | `capture-space-hint` | frontend/index.html:1934 |
 | `category-list` | frontend/index.html:1583 |
-| `change-password-help` | frontend/surfaces/settings.html:5225 |
-| `changelog-body` | frontend/surfaces/settings.html:6274 |
-| `changelog-fold` | frontend/surfaces/settings.html:6272 |
+| `change-password-help` | frontend/surfaces/settings.html:5228 |
+| `changelog-body` | frontend/surfaces/settings.html:6277 |
+| `changelog-fold` | frontend/surfaces/settings.html:6275 |
 | `chat-actions-menu` | frontend/index.html:3089 |
 | `chat-active-model` | frontend/index.html:2983 |
 | `chat-agent-hint` | frontend/index.html:3337 |
@@ -13583,11 +13583,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `chat-main` | frontend/index.html:2924 |
 | `chat-messages` | frontend/index.html:3110 |
 | `chat-mode-seg` | frontend/index.html:3426 |
-| `chat-model-apply` | frontend/surfaces/settings.html:118 |
-| `chat-model-note` | frontend/surfaces/settings.html:122 |
+| `chat-model-apply` | frontend/surfaces/settings.html:121 |
+| `chat-model-note` | frontend/surfaces/settings.html:125 |
 | `chat-model-panel` | frontend/index.html:9522 |
-| `chat-model-select` | frontend/surfaces/settings.html:117 |
-| `chat-model-stop` | frontend/surfaces/settings.html:120 |
+| `chat-model-select` | frontend/surfaces/settings.html:120 |
+| `chat-model-stop` | frontend/surfaces/settings.html:123 |
 | `chat-new` | frontend/index.html:2901 |
 | `chat-nudge` | frontend/index.html:3209 |
 | `chat-offline` | frontend/index.html:3156 |
@@ -13612,17 +13612,17 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `chat-voice-slot` | frontend/index.html:3422 |
 | `chat-voice-state` | frontend/index.html:3443 |
 | `chat-web-attachment` | frontend/index.html:3197 |
-| `clear-app-cache` | frontend/surfaces/settings.html:4770 |
-| `clear-box` | frontend/surfaces/settings.html:4786 |
-| `clear-dismissed` | frontend/surfaces/settings.html:4833 |
-| `clear-dismissed-what` | frontend/surfaces/settings.html:4831 |
-| `clear-guide` | frontend/surfaces/settings.html:4826 |
-| `clear-guide-what` | frontend/surfaces/settings.html:4824 |
-| `clear-help` | frontend/surfaces/settings.html:4792 |
-| `clear-previews` | frontend/surfaces/settings.html:4819 |
-| `clear-previews-what` | frontend/surfaces/settings.html:4817 |
-| `clear-recents` | frontend/surfaces/settings.html:4812 |
-| `clear-recents-what` | frontend/surfaces/settings.html:4810 |
+| `clear-app-cache` | frontend/surfaces/settings.html:4773 |
+| `clear-box` | frontend/surfaces/settings.html:4789 |
+| `clear-dismissed` | frontend/surfaces/settings.html:4836 |
+| `clear-dismissed-what` | frontend/surfaces/settings.html:4834 |
+| `clear-guide` | frontend/surfaces/settings.html:4829 |
+| `clear-guide-what` | frontend/surfaces/settings.html:4827 |
+| `clear-help` | frontend/surfaces/settings.html:4795 |
+| `clear-previews` | frontend/surfaces/settings.html:4822 |
+| `clear-previews-what` | frontend/surfaces/settings.html:4820 |
+| `clear-recents` | frontend/surfaces/settings.html:4815 |
+| `clear-recents-what` | frontend/surfaces/settings.html:4813 |
 | `command-palette-attach` | frontend/index.html:708 |
 | `command-palette-attach-input` | frontend/index.html:709 |
 | `command-palette-attachments` | frontend/index.html:716 |
@@ -13642,8 +13642,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `command-palette-use-note` | frontend/index.html:759 |
 | `command-palette-use-note-label` | frontend/index.html:758 |
 | `command-palette-use-note-text` | frontend/index.html:760 |
-| `composer-insight-help` | frontend/surfaces/settings.html:1046 |
-| `composer-voice-help` | frontend/surfaces/settings.html:1021 |
+| `composer-insight-help` | frontend/surfaces/settings.html:1049 |
+| `composer-voice-help` | frontend/surfaces/settings.html:1024 |
 | `connections-card` | frontend/index.html:10032 |
 | `connections-close` | frontend/index.html:10038 |
 | `connections-dock` | frontend/index.html:10036 |
@@ -13665,33 +13665,33 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `contents-outline` | frontend/index.html:9225 |
 | `contents-refresh` | frontend/index.html:9203 |
 | `contents-summary` | frontend/index.html:9223 |
-| `contrast-toggle` | frontend/surfaces/settings.html:2323 |
+| `contrast-toggle` | frontend/surfaces/settings.html:2326 |
 | `conv-browse-all` | frontend/index.html:2920 |
 | `conv-empty` | frontend/index.html:2918 |
 | `conversation-list` | frontend/index.html:2919 |
 | `copy-btn` | frontend/index.html:2419 |
-| `credits-fold` | frontend/surfaces/settings.html:5815 |
-| `credits-list` | frontend/surfaces/settings.html:5818 |
-| `currency-rates-date` | frontend/surfaces/settings.html:876 |
-| `currency-rates-group` | frontend/surfaces/settings.html:861 |
-| `currency-rates-help` | frontend/surfaces/settings.html:866 |
-| `currency-rates-reset` | frontend/surfaces/settings.html:882 |
-| `currency-rates-save` | frontend/surfaces/settings.html:881 |
-| `currency-rates-status` | frontend/surfaces/settings.html:884 |
-| `currency-rates-text` | frontend/surfaces/settings.html:879 |
-| `custom-css` | frontend/surfaces/settings.html:2827 |
-| `custom-css-apply` | frontend/surfaces/settings.html:2830 |
-| `custom-css-clear` | frontend/surfaces/settings.html:2831 |
-| `custom-css-help` | frontend/surfaces/settings.html:2820 |
-| `custom-css-status` | frontend/surfaces/settings.html:2832 |
-| `custom-download` | frontend/surfaces/settings.html:517 |
-| `custom-model-cards` | frontend/surfaces/settings.html:527 |
-| `custom-model-check` | frontend/surfaces/settings.html:524 |
-| `custom-model-name` | frontend/surfaces/settings.html:521 |
-| `custom-model-note` | frontend/surfaces/settings.html:526 |
-| `custom-theme-name` | frontend/surfaces/settings.html:1907 |
-| `custom-theme-save` | frontend/surfaces/settings.html:1911 |
-| `custom-themes` | frontend/surfaces/settings.html:1905 |
+| `credits-fold` | frontend/surfaces/settings.html:5818 |
+| `credits-list` | frontend/surfaces/settings.html:5821 |
+| `currency-rates-date` | frontend/surfaces/settings.html:879 |
+| `currency-rates-group` | frontend/surfaces/settings.html:864 |
+| `currency-rates-help` | frontend/surfaces/settings.html:869 |
+| `currency-rates-reset` | frontend/surfaces/settings.html:885 |
+| `currency-rates-save` | frontend/surfaces/settings.html:884 |
+| `currency-rates-status` | frontend/surfaces/settings.html:887 |
+| `currency-rates-text` | frontend/surfaces/settings.html:882 |
+| `custom-css` | frontend/surfaces/settings.html:2830 |
+| `custom-css-apply` | frontend/surfaces/settings.html:2833 |
+| `custom-css-clear` | frontend/surfaces/settings.html:2834 |
+| `custom-css-help` | frontend/surfaces/settings.html:2823 |
+| `custom-css-status` | frontend/surfaces/settings.html:2835 |
+| `custom-download` | frontend/surfaces/settings.html:520 |
+| `custom-model-cards` | frontend/surfaces/settings.html:530 |
+| `custom-model-check` | frontend/surfaces/settings.html:527 |
+| `custom-model-name` | frontend/surfaces/settings.html:524 |
+| `custom-model-note` | frontend/surfaces/settings.html:529 |
+| `custom-theme-name` | frontend/surfaces/settings.html:1910 |
+| `custom-theme-save` | frontend/surfaces/settings.html:1914 |
+| `custom-themes` | frontend/surfaces/settings.html:1908 |
 | `dash-clock-date` | frontend/index.html:1483 |
 | `dash-clock-time` | frontend/index.html:1482 |
 | `dash-customise` | frontend/index.html:1527 |
@@ -13708,8 +13708,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `dash-hero-emblem` | frontend/index.html:1469 |
 | `dash-hero-new` | frontend/index.html:1479 |
 | `dash-hint` | frontend/index.html:1550 |
-| `dash-mark` | frontend/surfaces/settings.html:2679 |
-| `dash-mark-row` | frontend/surfaces/settings.html:2674 |
+| `dash-mark` | frontend/surfaces/settings.html:2682 |
+| `dash-mark-row` | frontend/surfaces/settings.html:2677 |
 | `dash-more` | frontend/index.html:1537 |
 | `dash-quicklinks` | frontend/index.html:1543 |
 | `dash-start` | frontend/index.html:1526 |
@@ -13718,21 +13718,21 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `dash-widgets-list` | frontend/index.html:1440 |
 | `dash-widgets-open` | frontend/index.html:1556 |
 | `dash-widgets-search` | frontend/index.html:1439 |
-| `dashboard-greeting-regenerate` | frontend/surfaces/settings.html:1071 |
-| `dashboard-greeting-status` | frontend/surfaces/settings.html:1074 |
-| `dashboard-persona-mark` | frontend/surfaces/settings.html:1069 |
-| `dashboard-persona-select` | frontend/surfaces/settings.html:1070 |
-| `data-tabs` | frontend/surfaces/settings.html:4136 |
-| `density-seg` | frontend/surfaces/settings.html:2084 |
-| `desktop-advanced-fold` | frontend/surfaces/settings.html:6260 |
-| `desktop-companion-help` | frontend/surfaces/settings.html:2570 |
-| `desktop-companion-row` | frontend/surfaces/settings.html:2556 |
-| `desktop-console-hint` | frontend/surfaces/settings.html:6226 |
-| `desktop-console-row` | frontend/surfaces/settings.html:6222 |
-| `desktop-tray-hint` | frontend/surfaces/settings.html:6246 |
-| `desktop-tray-row` | frontend/surfaces/settings.html:6242 |
-| `dismissed-list` | frontend/surfaces/settings.html:4836 |
-| `dismissed-toggle` | frontend/surfaces/settings.html:4835 |
+| `dashboard-greeting-regenerate` | frontend/surfaces/settings.html:1074 |
+| `dashboard-greeting-status` | frontend/surfaces/settings.html:1077 |
+| `dashboard-persona-mark` | frontend/surfaces/settings.html:1072 |
+| `dashboard-persona-select` | frontend/surfaces/settings.html:1073 |
+| `data-tabs` | frontend/surfaces/settings.html:4139 |
+| `density-seg` | frontend/surfaces/settings.html:2087 |
+| `desktop-advanced-fold` | frontend/surfaces/settings.html:6263 |
+| `desktop-companion-help` | frontend/surfaces/settings.html:2573 |
+| `desktop-companion-row` | frontend/surfaces/settings.html:2559 |
+| `desktop-console-hint` | frontend/surfaces/settings.html:6229 |
+| `desktop-console-row` | frontend/surfaces/settings.html:6225 |
+| `desktop-tray-hint` | frontend/surfaces/settings.html:6249 |
+| `desktop-tray-row` | frontend/surfaces/settings.html:6245 |
+| `dismissed-list` | frontend/surfaces/settings.html:4839 |
+| `dismissed-toggle` | frontend/surfaces/settings.html:4838 |
 | `doc-ai` | frontend/index.html:5219 |
 | `doc-ai-accept` | frontend/index.html:6011 |
 | `doc-ai-ask-block` | frontend/index.html:5979 |
@@ -14007,32 +14007,32 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `draft-undo` | frontend/index.html:1982 |
 | `draft-versions` | frontend/index.html:2177 |
 | `draft-working` | frontend/index.html:2147 |
-| `duplicate-groups` | frontend/surfaces/settings.html:4393 |
-| `duplicate-status` | frontend/surfaces/settings.html:4391 |
-| `duplicate-threshold` | frontend/surfaces/settings.html:4387 |
-| `duplicate-threshold-value` | frontend/surfaces/settings.html:4389 |
-| `duplicates-help` | frontend/surfaces/settings.html:4376 |
+| `duplicate-groups` | frontend/surfaces/settings.html:4396 |
+| `duplicate-status` | frontend/surfaces/settings.html:4394 |
+| `duplicate-threshold` | frontend/surfaces/settings.html:4390 |
+| `duplicate-threshold-value` | frontend/surfaces/settings.html:4392 |
+| `duplicates-help` | frontend/surfaces/settings.html:4379 |
 | `editor-menu` | frontend/index.html:10541 |
 | `editor-menu-list` | frontend/index.html:10542 |
 | `editor-menu-preview` | frontend/index.html:10544 |
-| `embed-choices` | frontend/surfaces/settings.html:727 |
-| `embed-choices-cache` | frontend/surfaces/settings.html:729 |
-| `embed-choices-status` | frontend/surfaces/settings.html:728 |
-| `embed-found` | frontend/surfaces/settings.html:734 |
-| `embed-found-empty` | frontend/surfaces/settings.html:735 |
-| `embed-legacy` | frontend/surfaces/settings.html:741 |
-| `embed-legacy-box` | frontend/surfaces/settings.html:738 |
-| `embed-pull-go` | frontend/surfaces/settings.html:751 |
-| `embed-pull-name` | frontend/surfaces/settings.html:748 |
-| `embed-pull-status` | frontend/surfaces/settings.html:753 |
-| `embedding-apply` | frontend/surfaces/settings.html:712 |
-| `embedding-error` | frontend/surfaces/settings.html:560 |
-| `embedding-error-fix` | frontend/surfaces/settings.html:569 |
-| `embedding-error-fix-row` | frontend/surfaces/settings.html:568 |
-| `embedding-error-fix-status` | frontend/surfaces/settings.html:572 |
-| `embedding-model-select` | frontend/surfaces/settings.html:711 |
-| `embedding-offline-note` | frontend/surfaces/settings.html:718 |
-| `embedding-ollama-note` | frontend/surfaces/settings.html:714 |
+| `embed-choices` | frontend/surfaces/settings.html:730 |
+| `embed-choices-cache` | frontend/surfaces/settings.html:732 |
+| `embed-choices-status` | frontend/surfaces/settings.html:731 |
+| `embed-found` | frontend/surfaces/settings.html:737 |
+| `embed-found-empty` | frontend/surfaces/settings.html:738 |
+| `embed-legacy` | frontend/surfaces/settings.html:744 |
+| `embed-legacy-box` | frontend/surfaces/settings.html:741 |
+| `embed-pull-go` | frontend/surfaces/settings.html:754 |
+| `embed-pull-name` | frontend/surfaces/settings.html:751 |
+| `embed-pull-status` | frontend/surfaces/settings.html:756 |
+| `embedding-apply` | frontend/surfaces/settings.html:715 |
+| `embedding-error` | frontend/surfaces/settings.html:563 |
+| `embedding-error-fix` | frontend/surfaces/settings.html:572 |
+| `embedding-error-fix-row` | frontend/surfaces/settings.html:571 |
+| `embedding-error-fix-status` | frontend/surfaces/settings.html:575 |
+| `embedding-model-select` | frontend/surfaces/settings.html:714 |
+| `embedding-offline-note` | frontend/surfaces/settings.html:721 |
+| `embedding-ollama-note` | frontend/surfaces/settings.html:717 |
 | `emblem-template` | frontend/index.html:298 |
 | `empty-message` | frontend/index.html:2805 |
 | `entries-heading` | frontend/index.html:2638 |
@@ -14055,27 +14055,27 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `entry-template` | frontend/index.html:1883 |
 | `entry-title` | frontend/index.html:1769 |
 | `entry-view-seg` | frontend/index.html:1823 |
-| `erase-backup` | frontend/surfaces/settings.html:4727 |
-| `erase-backup-status` | frontend/surfaces/settings.html:4728 |
-| `erase-box` | frontend/surfaces/settings.html:4706 |
-| `erase-help` | frontend/surfaces/settings.html:4712 |
-| `erase-password` | frontend/surfaces/settings.html:4736 |
-| `erase-status` | frontend/surfaces/settings.html:4740 |
-| `erase-submit` | frontend/surfaces/settings.html:4739 |
-| `erase-word` | frontend/surfaces/settings.html:4732 |
-| `export-backup-password` | frontend/surfaces/settings.html:4191 |
-| `export-backup-zip` | frontend/surfaces/settings.html:4187 |
-| `export-csv` | frontend/surfaces/settings.html:4184 |
-| `export-folder` | frontend/surfaces/settings.html:4186 |
-| `export-help` | frontend/surfaces/settings.html:4162 |
-| `export-json` | frontend/surfaces/settings.html:4183 |
-| `export-md` | frontend/surfaces/settings.html:4185 |
-| `export-save-dir-row` | frontend/surfaces/settings.html:4213 |
-| `export-save-dir-status` | frontend/surfaces/settings.html:4218 |
-| `exports-empty` | frontend/surfaces/settings.html:4233 |
-| `exports-list` | frontend/surfaces/settings.html:4234 |
-| `exports-recent` | frontend/surfaces/settings.html:4226 |
-| `exports-refresh` | frontend/surfaces/settings.html:4228 |
+| `erase-backup` | frontend/surfaces/settings.html:4730 |
+| `erase-backup-status` | frontend/surfaces/settings.html:4731 |
+| `erase-box` | frontend/surfaces/settings.html:4709 |
+| `erase-help` | frontend/surfaces/settings.html:4715 |
+| `erase-password` | frontend/surfaces/settings.html:4739 |
+| `erase-status` | frontend/surfaces/settings.html:4743 |
+| `erase-submit` | frontend/surfaces/settings.html:4742 |
+| `erase-word` | frontend/surfaces/settings.html:4735 |
+| `export-backup-password` | frontend/surfaces/settings.html:4194 |
+| `export-backup-zip` | frontend/surfaces/settings.html:4190 |
+| `export-csv` | frontend/surfaces/settings.html:4187 |
+| `export-folder` | frontend/surfaces/settings.html:4189 |
+| `export-help` | frontend/surfaces/settings.html:4165 |
+| `export-json` | frontend/surfaces/settings.html:4186 |
+| `export-md` | frontend/surfaces/settings.html:4188 |
+| `export-save-dir-row` | frontend/surfaces/settings.html:4216 |
+| `export-save-dir-status` | frontend/surfaces/settings.html:4221 |
+| `exports-empty` | frontend/surfaces/settings.html:4236 |
+| `exports-list` | frontend/surfaces/settings.html:4237 |
+| `exports-recent` | frontend/surfaces/settings.html:4229 |
+| `exports-refresh` | frontend/surfaces/settings.html:4231 |
 | `extract-cancel` | frontend/index.html:9763 |
 | `extract-close` | frontend/index.html:9753 |
 | `extract-commit` | frontend/index.html:9764 |
@@ -14083,31 +14083,31 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `extract-notes-list` | frontend/index.html:9758 |
 | `extract-panel` | frontend/index.html:9747 |
 | `extract-status` | frontend/index.html:9757 |
-| `extras-bulk-done` | frontend/surfaces/settings.html:2909 |
-| `extras-bulk-install` | frontend/surfaces/settings.html:2906 |
-| `extras-bulk-reinstall` | frontend/surfaces/settings.html:2907 |
-| `extras-bulk-remove` | frontend/surfaces/settings.html:2908 |
-| `extras-bundles` | frontend/surfaces/settings.html:2901 |
-| `extras-list` | frontend/surfaces/settings.html:2912 |
-| `extras-log` | frontend/surfaces/settings.html:2916 |
-| `extras-log-wrap` | frontend/surfaces/settings.html:2914 |
-| `extras-selectbar` | frontend/surfaces/settings.html:2903 |
-| `extras-selected-count` | frontend/surfaces/settings.html:2904 |
-| `extras-status` | frontend/surfaces/settings.html:2913 |
-| `face-look` | frontend/surfaces/settings.html:2667 |
-| `face-look-row` | frontend/surfaces/settings.html:2662 |
-| `feature-models-config` | frontend/surfaces/settings.html:315 |
-| `feature-models-help` | frontend/surfaces/settings.html:343 |
-| `feature-models-list` | frontend/surfaces/settings.html:337 |
-| `feature-models-reset` | frontend/surfaces/settings.html:339 |
-| `feature-models-reset-note` | frontend/surfaces/settings.html:342 |
+| `extras-bulk-done` | frontend/surfaces/settings.html:2912 |
+| `extras-bulk-install` | frontend/surfaces/settings.html:2909 |
+| `extras-bulk-reinstall` | frontend/surfaces/settings.html:2910 |
+| `extras-bulk-remove` | frontend/surfaces/settings.html:2911 |
+| `extras-bundles` | frontend/surfaces/settings.html:2904 |
+| `extras-list` | frontend/surfaces/settings.html:2915 |
+| `extras-log` | frontend/surfaces/settings.html:2919 |
+| `extras-log-wrap` | frontend/surfaces/settings.html:2917 |
+| `extras-selectbar` | frontend/surfaces/settings.html:2906 |
+| `extras-selected-count` | frontend/surfaces/settings.html:2907 |
+| `extras-status` | frontend/surfaces/settings.html:2916 |
+| `face-look` | frontend/surfaces/settings.html:2670 |
+| `face-look-row` | frontend/surfaces/settings.html:2665 |
+| `feature-models-config` | frontend/surfaces/settings.html:318 |
+| `feature-models-help` | frontend/surfaces/settings.html:346 |
+| `feature-models-list` | frontend/surfaces/settings.html:340 |
+| `feature-models-reset` | frontend/surfaces/settings.html:342 |
+| `feature-models-reset-note` | frontend/surfaces/settings.html:345 |
 | `features-card` | frontend/index.html:10445 |
 | `features-close` | frontend/index.html:10449 |
 | `features-count` | frontend/index.html:10461 |
 | `features-list` | frontend/index.html:10462 |
 | `features-overlay` | frontend/index.html:10443 |
 | `features-search` | frontend/index.html:10458 |
-| `find-duplicates` | frontend/surfaces/settings.html:4385 |
+| `find-duplicates` | frontend/surfaces/settings.html:4388 |
 | `finder-answer` | frontend/index.html:893 |
 | `finder-close` | frontend/index.html:823 |
 | `finder-filters` | frontend/index.html:877 |
@@ -14118,26 +14118,26 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `finder-save` | frontend/index.html:821 |
 | `finder-sort` | frontend/index.html:881 |
 | `finder-summary` | frontend/index.html:892 |
-| `font-seg` | frontend/surfaces/settings.html:2066 |
-| `fontsize-seg` | frontend/surfaces/settings.html:2048 |
-| `forgot-password-help` | frontend/surfaces/settings.html:5455 |
-| `general-tabs` | frontend/surfaces/settings.html:3212 |
-| `glass-blur` | frontend/surfaces/settings.html:2290 |
-| `glass-blur-row` | frontend/surfaces/settings.html:2284 |
-| `glass-blur-value` | frontend/surfaces/settings.html:2292 |
-| `glass-controls-row` | frontend/surfaces/settings.html:2265 |
-| `glass-controls-toggle` | frontend/surfaces/settings.html:2266 |
-| `glass-opacity` | frontend/surfaces/settings.html:2309 |
-| `glass-opacity-help` | frontend/surfaces/settings.html:2314 |
-| `glass-opacity-row` | frontend/surfaces/settings.html:2296 |
-| `glass-opacity-value` | frontend/surfaces/settings.html:2311 |
-| `glass-row` | frontend/surfaces/settings.html:2241 |
-| `glass-sheen-row` | frontend/surfaces/settings.html:2257 |
-| `glass-sheen-strength` | frontend/surfaces/settings.html:2278 |
-| `glass-sheen-strength-row` | frontend/surfaces/settings.html:2273 |
-| `glass-sheen-strength-value` | frontend/surfaces/settings.html:2280 |
-| `glass-sheen-toggle` | frontend/surfaces/settings.html:2258 |
-| `glass-toggle` | frontend/surfaces/settings.html:2242 |
+| `font-seg` | frontend/surfaces/settings.html:2069 |
+| `fontsize-seg` | frontend/surfaces/settings.html:2051 |
+| `forgot-password-help` | frontend/surfaces/settings.html:5458 |
+| `general-tabs` | frontend/surfaces/settings.html:3215 |
+| `glass-blur` | frontend/surfaces/settings.html:2293 |
+| `glass-blur-row` | frontend/surfaces/settings.html:2287 |
+| `glass-blur-value` | frontend/surfaces/settings.html:2295 |
+| `glass-controls-row` | frontend/surfaces/settings.html:2268 |
+| `glass-controls-toggle` | frontend/surfaces/settings.html:2269 |
+| `glass-opacity` | frontend/surfaces/settings.html:2312 |
+| `glass-opacity-help` | frontend/surfaces/settings.html:2317 |
+| `glass-opacity-row` | frontend/surfaces/settings.html:2299 |
+| `glass-opacity-value` | frontend/surfaces/settings.html:2314 |
+| `glass-row` | frontend/surfaces/settings.html:2244 |
+| `glass-sheen-row` | frontend/surfaces/settings.html:2260 |
+| `glass-sheen-strength` | frontend/surfaces/settings.html:2281 |
+| `glass-sheen-strength-row` | frontend/surfaces/settings.html:2276 |
+| `glass-sheen-strength-value` | frontend/surfaces/settings.html:2283 |
+| `glass-sheen-toggle` | frontend/surfaces/settings.html:2261 |
+| `glass-toggle` | frontend/surfaces/settings.html:2245 |
 | `global-find-bar` | frontend/index.html:9940 |
 | `global-find-close` | frontend/index.html:9945 |
 | `global-find-count` | frontend/index.html:9942 |
@@ -14345,26 +14345,26 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-zoom-fit` | frontend/index.html:4856 |
 | `graph-zoom-in` | frontend/index.html:4855 |
 | `graph-zoom-out` | frontend/index.html:4854 |
-| `hardware-cancel` | frontend/surfaces/settings.html:491 |
-| `hardware-ram` | frontend/surfaces/settings.html:483 |
-| `hardware-reset` | frontend/surfaces/settings.html:490 |
-| `hardware-vram` | frontend/surfaces/settings.html:486 |
-| `harmony-apply` | frontend/surfaces/settings.html:2036 |
-| `harmony-base` | frontend/surfaces/settings.html:2028 |
-| `harmony-kind` | frontend/surfaces/settings.html:2030 |
-| `harmony-note` | frontend/surfaces/settings.html:2038 |
-| `health-checked` | frontend/surfaces/settings.html:5935 |
-| `health-counts` | frontend/surfaces/settings.html:5989 |
-| `health-data-dir` | frontend/surfaces/settings.html:5948 |
-| `health-db-size` | frontend/surfaces/settings.html:5965 |
-| `health-group` | frontend/surfaces/settings.html:5933 |
-| `health-integrity` | frontend/surfaces/settings.html:5957 |
-| `health-integrity-check` | frontend/surfaces/settings.html:5956 |
-| `health-jobs` | frontend/surfaces/settings.html:5996 |
-| `health-last-backup` | frontend/surfaces/settings.html:5941 |
-| `health-last-error` | frontend/surfaces/settings.html:6024 |
-| `health-latency` | frontend/surfaces/settings.html:6017 |
-| `health-search` | frontend/surfaces/settings.html:6010 |
+| `hardware-cancel` | frontend/surfaces/settings.html:494 |
+| `hardware-ram` | frontend/surfaces/settings.html:486 |
+| `hardware-reset` | frontend/surfaces/settings.html:493 |
+| `hardware-vram` | frontend/surfaces/settings.html:489 |
+| `harmony-apply` | frontend/surfaces/settings.html:2039 |
+| `harmony-base` | frontend/surfaces/settings.html:2031 |
+| `harmony-kind` | frontend/surfaces/settings.html:2033 |
+| `harmony-note` | frontend/surfaces/settings.html:2041 |
+| `health-checked` | frontend/surfaces/settings.html:5938 |
+| `health-counts` | frontend/surfaces/settings.html:5992 |
+| `health-data-dir` | frontend/surfaces/settings.html:5951 |
+| `health-db-size` | frontend/surfaces/settings.html:5968 |
+| `health-group` | frontend/surfaces/settings.html:5936 |
+| `health-integrity` | frontend/surfaces/settings.html:5960 |
+| `health-integrity-check` | frontend/surfaces/settings.html:5959 |
+| `health-jobs` | frontend/surfaces/settings.html:5999 |
+| `health-last-backup` | frontend/surfaces/settings.html:5944 |
+| `health-last-error` | frontend/surfaces/settings.html:6027 |
+| `health-latency` | frontend/surfaces/settings.html:6020 |
+| `health-search` | frontend/surfaces/settings.html:6013 |
 | `help-chat-empty` | frontend/index.html:592 |
 | `help-chat-form` | frontend/index.html:607 |
 | `help-chat-group` | frontend/index.html:558 |
@@ -14374,57 +14374,57 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `help-chat-messages` | frontend/index.html:566 |
 | `help-chat-send` | frontend/index.html:609 |
 | `help-chat-starters` | frontend/index.html:598 |
-| `help-empty` | frontend/surfaces/settings.html:5776 |
-| `help-open-manual` | frontend/surfaces/settings.html:5773 |
-| `help-search` | frontend/surfaces/settings.html:5753 |
-| `help-search-status` | frontend/surfaces/settings.html:5756 |
-| `help-tabs` | frontend/surfaces/settings.html:5720 |
-| `help-topics` | frontend/surfaces/settings.html:5775 |
-| `hf-token-clear-models` | frontend/surfaces/settings.html:533 |
-| `hf-token-clear-search` | frontend/surfaces/settings.html:759 |
-| `hf-token-models` | frontend/surfaces/settings.html:529 |
-| `hf-token-note-models` | frontend/surfaces/settings.html:535 |
-| `hf-token-note-search` | frontend/surfaces/settings.html:761 |
-| `hf-token-save-models` | frontend/surfaces/settings.html:532 |
-| `hf-token-save-search` | frontend/surfaces/settings.html:758 |
-| `hf-token-search` | frontend/surfaces/settings.html:755 |
-| `hide-offline-notice-wrap` | frontend/surfaces/settings.html:93 |
+| `help-empty` | frontend/surfaces/settings.html:5779 |
+| `help-open-manual` | frontend/surfaces/settings.html:5776 |
+| `help-search` | frontend/surfaces/settings.html:5756 |
+| `help-search-status` | frontend/surfaces/settings.html:5759 |
+| `help-tabs` | frontend/surfaces/settings.html:5723 |
+| `help-topics` | frontend/surfaces/settings.html:5778 |
+| `hf-token-clear-models` | frontend/surfaces/settings.html:536 |
+| `hf-token-clear-search` | frontend/surfaces/settings.html:762 |
+| `hf-token-models` | frontend/surfaces/settings.html:532 |
+| `hf-token-note-models` | frontend/surfaces/settings.html:538 |
+| `hf-token-note-search` | frontend/surfaces/settings.html:764 |
+| `hf-token-save-models` | frontend/surfaces/settings.html:535 |
+| `hf-token-save-search` | frontend/surfaces/settings.html:761 |
+| `hf-token-search` | frontend/surfaces/settings.html:758 |
+| `hide-offline-notice-wrap` | frontend/surfaces/settings.html:96 |
 | `history-card` | frontend/index.html:10004 |
 | `history-close` | frontend/index.html:10008 |
 | `history-list` | frontend/index.html:10013 |
 | `history-overlay` | frontend/index.html:10002 |
 | `history-status` | frontend/index.html:10012 |
-| `holiday-region-help` | frontend/surfaces/settings.html:3279 |
+| `holiday-region-help` | frontend/surfaces/settings.html:3282 |
 | `hud` | frontend/index.html:9955 |
-| `import-app-box` | frontend/surfaces/settings.html:4505 |
-| `import-app-help` | frontend/surfaces/settings.html:4511 |
-| `import-app-status` | frontend/surfaces/settings.html:4561 |
-| `import-apple` | frontend/surfaces/settings.html:4550 |
-| `import-apple-file` | frontend/surfaces/settings.html:4548 |
-| `import-dir` | frontend/surfaces/settings.html:4462 |
-| `import-dir-path` | frontend/surfaces/settings.html:4461 |
-| `import-dir-status` | frontend/surfaces/settings.html:4464 |
-| `import-document` | frontend/surfaces/settings.html:4481 |
-| `import-document-file` | frontend/surfaces/settings.html:4480 |
-| `import-document-help` | frontend/surfaces/settings.html:4485 |
-| `import-document-status` | frontend/surfaces/settings.html:4483 |
-| `import-evernote` | frontend/surfaces/settings.html:4547 |
-| `import-evernote-file` | frontend/surfaces/settings.html:4545 |
-| `import-kindle` | frontend/surfaces/settings.html:4556 |
-| `import-kindle-file` | frontend/surfaces/settings.html:4554 |
-| `import-md` | frontend/surfaces/settings.html:4447 |
-| `import-md-files` | frontend/surfaces/settings.html:4446 |
-| `import-md-folder` | frontend/surfaces/settings.html:4448 |
-| `import-md-folder-btn` | frontend/surfaces/settings.html:4451 |
-| `import-md-status` | frontend/surfaces/settings.html:4454 |
-| `import-memorymap` | frontend/surfaces/settings.html:4559 |
-| `import-memorymap-file` | frontend/surfaces/settings.html:4557 |
-| `import-notion` | frontend/surfaces/settings.html:4541 |
-| `import-notion-file` | frontend/surfaces/settings.html:4539 |
-| `import-obsidian` | frontend/surfaces/settings.html:4544 |
-| `import-obsidian-file` | frontend/surfaces/settings.html:4542 |
-| `import-readwise` | frontend/surfaces/settings.html:4553 |
-| `import-readwise-file` | frontend/surfaces/settings.html:4551 |
+| `import-app-box` | frontend/surfaces/settings.html:4508 |
+| `import-app-help` | frontend/surfaces/settings.html:4514 |
+| `import-app-status` | frontend/surfaces/settings.html:4564 |
+| `import-apple` | frontend/surfaces/settings.html:4553 |
+| `import-apple-file` | frontend/surfaces/settings.html:4551 |
+| `import-dir` | frontend/surfaces/settings.html:4465 |
+| `import-dir-path` | frontend/surfaces/settings.html:4464 |
+| `import-dir-status` | frontend/surfaces/settings.html:4467 |
+| `import-document` | frontend/surfaces/settings.html:4484 |
+| `import-document-file` | frontend/surfaces/settings.html:4483 |
+| `import-document-help` | frontend/surfaces/settings.html:4488 |
+| `import-document-status` | frontend/surfaces/settings.html:4486 |
+| `import-evernote` | frontend/surfaces/settings.html:4550 |
+| `import-evernote-file` | frontend/surfaces/settings.html:4548 |
+| `import-kindle` | frontend/surfaces/settings.html:4559 |
+| `import-kindle-file` | frontend/surfaces/settings.html:4557 |
+| `import-md` | frontend/surfaces/settings.html:4450 |
+| `import-md-files` | frontend/surfaces/settings.html:4449 |
+| `import-md-folder` | frontend/surfaces/settings.html:4451 |
+| `import-md-folder-btn` | frontend/surfaces/settings.html:4454 |
+| `import-md-status` | frontend/surfaces/settings.html:4457 |
+| `import-memorymap` | frontend/surfaces/settings.html:4562 |
+| `import-memorymap-file` | frontend/surfaces/settings.html:4560 |
+| `import-notion` | frontend/surfaces/settings.html:4544 |
+| `import-notion-file` | frontend/surfaces/settings.html:4542 |
+| `import-obsidian` | frontend/surfaces/settings.html:4547 |
+| `import-obsidian-file` | frontend/surfaces/settings.html:4545 |
+| `import-readwise` | frontend/surfaces/settings.html:4556 |
+| `import-readwise-file` | frontend/surfaces/settings.html:4554 |
 | `improve-apply` | frontend/index.html:10262 |
 | `improve-btn` | frontend/index.html:1911 |
 | `improve-card` | frontend/index.html:10228 |
@@ -14438,44 +14438,44 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `improve-result` | frontend/index.html:10254 |
 | `improve-retry` | frontend/index.html:10261 |
 | `improve-status` | frontend/index.html:10257 |
-| `installed-box` | frontend/surfaces/settings.html:410 |
-| `installed-list` | frontend/surfaces/settings.html:413 |
-| `integrity-notice` | frontend/surfaces/settings.html:4634 |
-| `job-runs-group` | frontend/surfaces/settings.html:3790 |
-| `job-runs-help` | frontend/surfaces/settings.html:3796 |
-| `job-runs-list` | frontend/surfaces/settings.html:3810 |
-| `lan-help` | frontend/surfaces/settings.html:4953 |
+| `installed-box` | frontend/surfaces/settings.html:413 |
+| `installed-list` | frontend/surfaces/settings.html:416 |
+| `integrity-notice` | frontend/surfaces/settings.html:4637 |
+| `job-runs-group` | frontend/surfaces/settings.html:3793 |
+| `job-runs-help` | frontend/surfaces/settings.html:3799 |
+| `job-runs-list` | frontend/surfaces/settings.html:3813 |
+| `lan-help` | frontend/surfaces/settings.html:4956 |
 | `lan-popover` | frontend/index.html:9509 |
-| `lan-trust-help` | frontend/surfaces/settings.html:5115 |
-| `learned-bulk-delete` | frontend/surfaces/settings.html:1516 |
-| `learned-bulk-done` | frontend/surfaces/settings.html:1517 |
-| `learned-bulk-reset` | frontend/surfaces/settings.html:1515 |
-| `learned-check` | frontend/surfaces/settings.html:1420 |
-| `learned-check-list` | frontend/surfaces/settings.html:1441 |
-| `learned-check-result` | frontend/surfaces/settings.html:1439 |
-| `learned-check-summary` | frontend/surfaces/settings.html:1440 |
-| `learned-check-undo` | frontend/surfaces/settings.html:1443 |
-| `learned-count` | frontend/surfaces/settings.html:1526 |
-| `learned-empty` | frontend/surfaces/settings.html:1521 |
-| `learned-export` | frontend/surfaces/settings.html:1535 |
-| `learned-forget` | frontend/surfaces/settings.html:1536 |
-| `learned-from-you` | frontend/surfaces/settings.html:1434 |
-| `learned-help` | frontend/surfaces/settings.html:1446 |
-| `learned-kind` | frontend/surfaces/settings.html:1502 |
-| `learned-list` | frontend/surfaces/settings.html:1520 |
-| `learned-next` | frontend/surfaces/settings.html:1527 |
-| `learned-pager` | frontend/surfaces/settings.html:1524 |
-| `learned-paused-banner` | frontend/surfaces/settings.html:1483 |
-| `learned-prev` | frontend/surfaces/settings.html:1525 |
-| `learned-run-note` | frontend/surfaces/settings.html:1492 |
-| `learned-run-now` | frontend/surfaces/settings.html:1491 |
-| `learned-search` | frontend/surfaces/settings.html:1505 |
-| `learned-selectbar` | frontend/surfaces/settings.html:1512 |
-| `learned-selected-count` | frontend/surfaces/settings.html:1513 |
-| `learned-status` | frontend/surfaces/settings.html:1508 |
-| `learned-switches` | frontend/surfaces/settings.html:1484 |
-| `learned-switches-group` | frontend/surfaces/settings.html:1480 |
-| `learned-tabs` | frontend/surfaces/settings.html:1424 |
+| `lan-trust-help` | frontend/surfaces/settings.html:5118 |
+| `learned-bulk-delete` | frontend/surfaces/settings.html:1519 |
+| `learned-bulk-done` | frontend/surfaces/settings.html:1520 |
+| `learned-bulk-reset` | frontend/surfaces/settings.html:1518 |
+| `learned-check` | frontend/surfaces/settings.html:1423 |
+| `learned-check-list` | frontend/surfaces/settings.html:1444 |
+| `learned-check-result` | frontend/surfaces/settings.html:1442 |
+| `learned-check-summary` | frontend/surfaces/settings.html:1443 |
+| `learned-check-undo` | frontend/surfaces/settings.html:1446 |
+| `learned-count` | frontend/surfaces/settings.html:1529 |
+| `learned-empty` | frontend/surfaces/settings.html:1524 |
+| `learned-export` | frontend/surfaces/settings.html:1538 |
+| `learned-forget` | frontend/surfaces/settings.html:1539 |
+| `learned-from-you` | frontend/surfaces/settings.html:1437 |
+| `learned-help` | frontend/surfaces/settings.html:1449 |
+| `learned-kind` | frontend/surfaces/settings.html:1505 |
+| `learned-list` | frontend/surfaces/settings.html:1523 |
+| `learned-next` | frontend/surfaces/settings.html:1530 |
+| `learned-pager` | frontend/surfaces/settings.html:1527 |
+| `learned-paused-banner` | frontend/surfaces/settings.html:1486 |
+| `learned-prev` | frontend/surfaces/settings.html:1528 |
+| `learned-run-note` | frontend/surfaces/settings.html:1495 |
+| `learned-run-now` | frontend/surfaces/settings.html:1494 |
+| `learned-search` | frontend/surfaces/settings.html:1508 |
+| `learned-selectbar` | frontend/surfaces/settings.html:1515 |
+| `learned-selected-count` | frontend/surfaces/settings.html:1516 |
+| `learned-status` | frontend/surfaces/settings.html:1511 |
+| `learned-switches` | frontend/surfaces/settings.html:1487 |
+| `learned-switches-group` | frontend/surfaces/settings.html:1483 |
+| `learned-tabs` | frontend/surfaces/settings.html:1427 |
 | `library-activity-export` | frontend/index.html:6382 |
 | `library-activitybar` | frontend/index.html:6379 |
 | `library-batch-more-host` | frontend/index.html:6394 |
@@ -14595,14 +14595,14 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `library-view-whiteboard` | frontend/index.html:6657 |
 | `link-suggest-btn` | frontend/index.html:4692 |
 | `live-region` | frontend/index.html:9958 |
-| `llm-base-url` | frontend/surfaces/settings.html:72 |
-| `llm-privacy-warning` | frontend/surfaces/settings.html:109 |
-| `llm-provider-apply` | frontend/surfaces/settings.html:73 |
-| `llm-provider-note` | frontend/surfaces/settings.html:77 |
-| `llm-provider-select` | frontend/surfaces/settings.html:68 |
-| `llm-provider-status` | frontend/surfaces/settings.html:105 |
-| `local-only-ai` | frontend/surfaces/settings.html:81 |
-| `local-only-wrap` | frontend/surfaces/settings.html:80 |
+| `llm-base-url` | frontend/surfaces/settings.html:75 |
+| `llm-privacy-warning` | frontend/surfaces/settings.html:112 |
+| `llm-provider-apply` | frontend/surfaces/settings.html:76 |
+| `llm-provider-note` | frontend/surfaces/settings.html:80 |
+| `llm-provider-select` | frontend/surfaces/settings.html:71 |
+| `llm-provider-status` | frontend/surfaces/settings.html:108 |
+| `local-only-ai` | frontend/surfaces/settings.html:84 |
+| `local-only-wrap` | frontend/surfaces/settings.html:83 |
 | `lock-btn` | frontend/index.html:288 |
 | `lock-cancel` | frontend/index.html:343 |
 | `lock-card` | frontend/index.html:307 |
@@ -14623,8 +14623,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `lock-lan-cert` | frontend/index.html:359 |
 | `lock-lan-cert-help` | frontend/index.html:365 |
 | `lock-message` | frontend/index.html:310 |
-| `lock-notices-row` | frontend/surfaces/settings.html:5367 |
-| `lock-notices-toggle` | frontend/surfaces/settings.html:5368 |
+| `lock-notices-row` | frontend/surfaces/settings.html:5370 |
+| `lock-notices-toggle` | frontend/surfaces/settings.html:5371 |
 | `lock-overlay` | frontend/index.html:306 |
 | `lock-password` | frontend/index.html:312 |
 | `lock-password-confirm` | frontend/index.html:320 |
@@ -14645,79 +14645,79 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `lock-submit` | frontend/index.html:339 |
 | `lock-title` | frontend/index.html:309 |
 | `lock-weak` | frontend/index.html:338 |
-| `log-filter` | frontend/surfaces/settings.html:5601 |
-| `log-follow` | frontend/surfaces/settings.html:5663 |
-| `log-follow-label` | frontend/surfaces/settings.html:5661 |
-| `log-level` | frontend/surfaces/settings.html:5651 |
-| `log-list` | frontend/surfaces/settings.html:5702 |
-| `log-live` | frontend/surfaces/settings.html:5596 |
-| `log-requests` | frontend/surfaces/settings.html:5659 |
-| `log-source` | frontend/surfaces/settings.html:5643 |
-| `log-terminal` | frontend/surfaces/settings.html:5703 |
-| `log-terminal-hint` | frontend/surfaces/settings.html:5698 |
-| `log-view-toggle` | frontend/surfaces/settings.html:5606 |
-| `logs-bundle` | frontend/surfaces/settings.html:5684 |
-| `logs-clear` | frontend/surfaces/settings.html:5681 |
-| `logs-copy` | frontend/surfaces/settings.html:5680 |
-| `logs-diag-copy` | frontend/surfaces/settings.html:5672 |
-| `logs-diag-save` | frontend/surfaces/settings.html:5674 |
-| `logs-dropped` | frontend/surfaces/settings.html:5701 |
-| `logs-email-bundle` | frontend/surfaces/settings.html:5670 |
-| `logs-empty` | frontend/surfaces/settings.html:5705 |
-| `logs-empty-clear` | frontend/surfaces/settings.html:5709 |
-| `logs-empty-text` | frontend/surfaces/settings.html:5708 |
-| `logs-empty-title` | frontend/surfaces/settings.html:5707 |
-| `logs-filtered-out` | frontend/surfaces/settings.html:5711 |
-| `logs-help` | frontend/surfaces/settings.html:5616 |
-| `logs-help-toggle` | frontend/surfaces/settings.html:5593 |
-| `logs-more-menu` | frontend/surfaces/settings.html:5619 |
-| `logs-refresh` | frontend/surfaces/settings.html:5614 |
-| `logs-sampler` | frontend/surfaces/settings.html:5678 |
-| `look-export` | frontend/surfaces/settings.html:1914 |
-| `look-import` | frontend/surfaces/settings.html:1916 |
-| `look-import-file` | frontend/surfaces/settings.html:1918 |
-| `look-surprise` | frontend/surfaces/settings.html:1949 |
-| `low-power-help` | frontend/surfaces/settings.html:4054 |
-| `maintenance-actions` | frontend/surfaces/settings.html:6066 |
-| `maintenance-doctor` | frontend/surfaces/settings.html:6067 |
-| `maintenance-doctor-rows` | frontend/surfaces/settings.html:6079 |
-| `maintenance-group` | frontend/surfaces/settings.html:6041 |
-| `maintenance-help` | frontend/surfaces/settings.html:6047 |
-| `maintenance-logs` | frontend/surfaces/settings.html:6069 |
-| `maintenance-reinstall` | frontend/surfaces/settings.html:6068 |
-| `maintenance-reinstall-cancel` | frontend/surfaces/settings.html:6076 |
-| `maintenance-reinstall-note` | frontend/surfaces/settings.html:6074 |
-| `maintenance-reinstall-row` | frontend/surfaces/settings.html:6073 |
-| `maintenance-restart` | frontend/surfaces/settings.html:6075 |
-| `maintenance-shortcut` | frontend/surfaces/settings.html:6070 |
-| `maintenance-status` | frontend/surfaces/settings.html:6078 |
-| `maintenance-uninstall` | frontend/surfaces/settings.html:6071 |
+| `log-filter` | frontend/surfaces/settings.html:5604 |
+| `log-follow` | frontend/surfaces/settings.html:5666 |
+| `log-follow-label` | frontend/surfaces/settings.html:5664 |
+| `log-level` | frontend/surfaces/settings.html:5654 |
+| `log-list` | frontend/surfaces/settings.html:5705 |
+| `log-live` | frontend/surfaces/settings.html:5599 |
+| `log-requests` | frontend/surfaces/settings.html:5662 |
+| `log-source` | frontend/surfaces/settings.html:5646 |
+| `log-terminal` | frontend/surfaces/settings.html:5706 |
+| `log-terminal-hint` | frontend/surfaces/settings.html:5701 |
+| `log-view-toggle` | frontend/surfaces/settings.html:5609 |
+| `logs-bundle` | frontend/surfaces/settings.html:5687 |
+| `logs-clear` | frontend/surfaces/settings.html:5684 |
+| `logs-copy` | frontend/surfaces/settings.html:5683 |
+| `logs-diag-copy` | frontend/surfaces/settings.html:5675 |
+| `logs-diag-save` | frontend/surfaces/settings.html:5677 |
+| `logs-dropped` | frontend/surfaces/settings.html:5704 |
+| `logs-email-bundle` | frontend/surfaces/settings.html:5673 |
+| `logs-empty` | frontend/surfaces/settings.html:5708 |
+| `logs-empty-clear` | frontend/surfaces/settings.html:5712 |
+| `logs-empty-text` | frontend/surfaces/settings.html:5711 |
+| `logs-empty-title` | frontend/surfaces/settings.html:5710 |
+| `logs-filtered-out` | frontend/surfaces/settings.html:5714 |
+| `logs-help` | frontend/surfaces/settings.html:5619 |
+| `logs-help-toggle` | frontend/surfaces/settings.html:5596 |
+| `logs-more-menu` | frontend/surfaces/settings.html:5622 |
+| `logs-refresh` | frontend/surfaces/settings.html:5617 |
+| `logs-sampler` | frontend/surfaces/settings.html:5681 |
+| `look-export` | frontend/surfaces/settings.html:1917 |
+| `look-import` | frontend/surfaces/settings.html:1919 |
+| `look-import-file` | frontend/surfaces/settings.html:1921 |
+| `look-surprise` | frontend/surfaces/settings.html:1952 |
+| `low-power-help` | frontend/surfaces/settings.html:4057 |
+| `maintenance-actions` | frontend/surfaces/settings.html:6069 |
+| `maintenance-doctor` | frontend/surfaces/settings.html:6070 |
+| `maintenance-doctor-rows` | frontend/surfaces/settings.html:6082 |
+| `maintenance-group` | frontend/surfaces/settings.html:6044 |
+| `maintenance-help` | frontend/surfaces/settings.html:6050 |
+| `maintenance-logs` | frontend/surfaces/settings.html:6072 |
+| `maintenance-reinstall` | frontend/surfaces/settings.html:6071 |
+| `maintenance-reinstall-cancel` | frontend/surfaces/settings.html:6079 |
+| `maintenance-reinstall-note` | frontend/surfaces/settings.html:6077 |
+| `maintenance-reinstall-row` | frontend/surfaces/settings.html:6076 |
+| `maintenance-restart` | frontend/surfaces/settings.html:6078 |
+| `maintenance-shortcut` | frontend/surfaces/settings.html:6073 |
+| `maintenance-status` | frontend/surfaces/settings.html:6081 |
+| `maintenance-uninstall` | frontend/surfaces/settings.html:6074 |
 | `manage-categories-btn` | frontend/index.html:1574 |
 | `manage-categories-foot` | frontend/index.html:1587 |
-| `mcp-client-cats` | frontend/surfaces/settings.html:1802 |
-| `mcp-client-copy` | frontend/surfaces/settings.html:1817 |
-| `mcp-client-create` | frontend/surfaces/settings.html:1792 |
-| `mcp-client-list` | frontend/surfaces/settings.html:1820 |
-| `mcp-client-made` | frontend/surfaces/settings.html:1813 |
-| `mcp-client-name` | frontend/surfaces/settings.html:1791 |
-| `mcp-client-password` | frontend/surfaces/settings.html:1796 |
-| `mcp-client-snippet` | frontend/surfaces/settings.html:1815 |
-| `mcp-client-tags` | frontend/surfaces/settings.html:1806 |
-| `mcp-client-writes` | frontend/surfaces/settings.html:1809 |
-| `mcp-config-copy` | frontend/surfaces/settings.html:1776 |
-| `mcp-config-group` | frontend/surfaces/settings.html:1717 |
-| `mcp-config-help` | frontend/surfaces/settings.html:1723 |
-| `mcp-config-note` | frontend/surfaces/settings.html:1774 |
-| `mcp-config-snippet` | frontend/surfaces/settings.html:1773 |
-| `mcp-oauth-head` | frontend/surfaces/settings.html:1822 |
-| `mcp-oauth-list` | frontend/surfaces/settings.html:1823 |
-| `mcp-skill-copy` | frontend/surfaces/settings.html:1781 |
-| `mcp-skill-row` | frontend/surfaces/settings.html:1778 |
-| `mcp-skill-snippet` | frontend/surfaces/settings.html:1784 |
-| `mcp-skill-toggle` | frontend/surfaces/settings.html:1783 |
-| `media-orphans-delete` | frontend/surfaces/settings.html:5982 |
-| `media-orphans-line` | frontend/surfaces/settings.html:5980 |
-| `media-orphans-row` | frontend/surfaces/settings.html:5977 |
+| `mcp-client-cats` | frontend/surfaces/settings.html:1805 |
+| `mcp-client-copy` | frontend/surfaces/settings.html:1820 |
+| `mcp-client-create` | frontend/surfaces/settings.html:1795 |
+| `mcp-client-list` | frontend/surfaces/settings.html:1823 |
+| `mcp-client-made` | frontend/surfaces/settings.html:1816 |
+| `mcp-client-name` | frontend/surfaces/settings.html:1794 |
+| `mcp-client-password` | frontend/surfaces/settings.html:1799 |
+| `mcp-client-snippet` | frontend/surfaces/settings.html:1818 |
+| `mcp-client-tags` | frontend/surfaces/settings.html:1809 |
+| `mcp-client-writes` | frontend/surfaces/settings.html:1812 |
+| `mcp-config-copy` | frontend/surfaces/settings.html:1779 |
+| `mcp-config-group` | frontend/surfaces/settings.html:1720 |
+| `mcp-config-help` | frontend/surfaces/settings.html:1726 |
+| `mcp-config-note` | frontend/surfaces/settings.html:1777 |
+| `mcp-config-snippet` | frontend/surfaces/settings.html:1776 |
+| `mcp-oauth-head` | frontend/surfaces/settings.html:1825 |
+| `mcp-oauth-list` | frontend/surfaces/settings.html:1826 |
+| `mcp-skill-copy` | frontend/surfaces/settings.html:1784 |
+| `mcp-skill-row` | frontend/surfaces/settings.html:1781 |
+| `mcp-skill-snippet` | frontend/surfaces/settings.html:1787 |
+| `mcp-skill-toggle` | frontend/surfaces/settings.html:1786 |
+| `media-orphans-delete` | frontend/surfaces/settings.html:5985 |
+| `media-orphans-line` | frontend/surfaces/settings.html:5983 |
+| `media-orphans-row` | frontend/surfaces/settings.html:5980 |
 | `meeting-captions` | frontend/index.html:10363 |
 | `meeting-card` | frontend/index.html:10287 |
 | `meeting-close` | frontend/index.html:10305 |
@@ -14749,31 +14749,31 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `meeting-title` | frontend/index.html:10339 |
 | `meeting-transcript` | frontend/index.html:10401 |
 | `meeting-wave` | frontend/index.html:10383 |
-| `memory-add` | frontend/surfaces/settings.html:1383 |
-| `memory-budget` | frontend/surfaces/settings.html:1375 |
-| `memory-empty` | frontend/surfaces/settings.html:1387 |
-| `memory-help` | frontend/surfaces/settings.html:1344 |
-| `memory-list` | frontend/surfaces/settings.html:1386 |
-| `memory-new` | frontend/surfaces/settings.html:1381 |
-| `memory-status` | frontend/surfaces/settings.html:1385 |
+| `memory-add` | frontend/surfaces/settings.html:1386 |
+| `memory-budget` | frontend/surfaces/settings.html:1378 |
+| `memory-empty` | frontend/surfaces/settings.html:1390 |
+| `memory-help` | frontend/surfaces/settings.html:1347 |
+| `memory-list` | frontend/surfaces/settings.html:1389 |
+| `memory-new` | frontend/surfaces/settings.html:1384 |
+| `memory-status` | frontend/surfaces/settings.html:1388 |
 | `mic-chat` | frontend/index.html:3330 |
 | `mic-note` | frontend/index.html:1907 |
-| `mic-settings` | frontend/surfaces/settings.html:3411 |
-| `mic-settings-controls` | frontend/surfaces/settings.html:3414 |
-| `model-context-help` | frontend/surfaces/settings.html:176 |
-| `model-context-note` | frontend/surfaces/settings.html:175 |
-| `model-context-row` | frontend/surfaces/settings.html:163 |
-| `model-context-window` | frontend/surfaces/settings.html:165 |
-| `model-spec` | frontend/surfaces/settings.html:149 |
-| `model-spec-health` | frontend/surfaces/settings.html:150 |
-| `models-config` | frontend/surfaces/settings.html:113 |
-| `models-skeleton` | frontend/surfaces/settings.html:21 |
+| `mic-settings` | frontend/surfaces/settings.html:3414 |
+| `mic-settings-controls` | frontend/surfaces/settings.html:3417 |
+| `model-context-help` | frontend/surfaces/settings.html:179 |
+| `model-context-note` | frontend/surfaces/settings.html:178 |
+| `model-context-row` | frontend/surfaces/settings.html:166 |
+| `model-context-window` | frontend/surfaces/settings.html:168 |
+| `model-spec` | frontend/surfaces/settings.html:152 |
+| `model-spec-health` | frontend/surfaces/settings.html:153 |
+| `models-config` | frontend/surfaces/settings.html:116 |
+| `models-skeleton` | frontend/surfaces/settings.html:37 |
 | `models-tabs` | frontend/surfaces/settings.html:7 |
 | `most-used` | frontend/index.html:1590 |
 | `most-used-box` | frontend/index.html:1588 |
-| `motion-help` | frontend/surfaces/settings.html:2194 |
-| `motion-row` | frontend/surfaces/settings.html:2366 |
-| `motion-seg` | frontend/surfaces/settings.html:2371 |
+| `motion-help` | frontend/surfaces/settings.html:2197 |
+| `motion-row` | frontend/surfaces/settings.html:2369 |
+| `motion-seg` | frontend/surfaces/settings.html:2374 |
 | `motion-still-sheet` | frontend/index.html:10584 |
 | `nav-group-about` | frontend/index.html:9906 |
 | `nav-group-ai` | frontend/index.html:9862 |
@@ -14782,7 +14782,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `nav-group-system` | frontend/index.html:9899 |
 | `nav-group-you` | frontend/index.html:9874 |
 | `new-chat-btn` | frontend/index.html:2248 |
-| `new-notes-private-row` | frontend/surfaces/settings.html:5384 |
+| `new-notes-private-row` | frontend/surfaces/settings.html:5387 |
 | `no-match-message` | frontend/index.html:2811 |
 | `note-outbox-notice` | frontend/index.html:1758 |
 | `note-outbox-retry` | frontend/index.html:1760 |
@@ -14840,7 +14840,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `notif-mute-toggle` | frontend/index.html:219 |
 | `notif-panel` | frontend/index.html:202 |
 | `notif-unread` | frontend/index.html:216 |
-| `notifications-help` | frontend/surfaces/settings.html:3334 |
+| `notifications-help` | frontend/surfaces/settings.html:3337 |
 | `obj-tray` | frontend/index.html:9507 |
 | `ocr-boxes` | frontend/surfaces/ocr.html:194 |
 | `ocr-caption` | frontend/surfaces/ocr.html:232 |
@@ -14868,10 +14868,10 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ocr-image` | frontend/surfaces/ocr.html:176 |
 | `ocr-live-text` | frontend/surfaces/ocr.html:197 |
 | `ocr-message` | frontend/surfaces/ocr.html:233 |
-| `ocr-model-apply` | frontend/surfaces/settings.html:290 |
-| `ocr-model-help` | frontend/surfaces/settings.html:294 |
-| `ocr-model-note` | frontend/surfaces/settings.html:292 |
-| `ocr-model-select` | frontend/surfaces/settings.html:289 |
+| `ocr-model-apply` | frontend/surfaces/settings.html:293 |
+| `ocr-model-help` | frontend/surfaces/settings.html:297 |
+| `ocr-model-note` | frontend/surfaces/settings.html:295 |
+| `ocr-model-select` | frontend/surfaces/settings.html:292 |
 | `ocr-more` | frontend/surfaces/ocr.html:331 |
 | `ocr-next-page` | frontend/surfaces/ocr.html:30 |
 | `ocr-other-readings` | frontend/surfaces/ocr.html:237 |
@@ -14914,7 +14914,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ocr-zoom-level` | frontend/surfaces/ocr.html:68 |
 | `ocr-zoom-out` | frontend/surfaces/ocr.html:66 |
 | `offline-indicator` | frontend/index.html:9393 |
-| `ollama-help` | frontend/surfaces/settings.html:31 |
+| `ollama-help` | frontend/surfaces/settings.html:29 |
 | `ollama-status` | frontend/surfaces/settings.html:16 |
 | `onboarding-actions` | frontend/index.html:10480 |
 | `onboarding-atlas` | frontend/index.html:10472 |
@@ -14929,179 +14929,179 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `onboarding-slide` | frontend/index.html:10470 |
 | `onboarding-text` | frontend/index.html:10475 |
 | `onboarding-title` | frontend/index.html:10474 |
-| `open-exports-folder` | frontend/surfaces/settings.html:4200 |
-| `open-exports-row` | frontend/surfaces/settings.html:4199 |
-| `packages-embed-link` | frontend/surfaces/settings.html:2978 |
-| `packages-embed-pointer` | frontend/surfaces/settings.html:2977 |
-| `packages-help` | frontend/surfaces/settings.html:2867 |
-| `page-bg-clear` | frontend/surfaces/settings.html:2011 |
-| `page-bg-custom` | frontend/surfaces/settings.html:2010 |
-| `page-wash-row` | frontend/surfaces/settings.html:2249 |
-| `page-wash-toggle` | frontend/surfaces/settings.html:2250 |
+| `open-exports-folder` | frontend/surfaces/settings.html:4203 |
+| `open-exports-row` | frontend/surfaces/settings.html:4202 |
+| `packages-embed-link` | frontend/surfaces/settings.html:2981 |
+| `packages-embed-pointer` | frontend/surfaces/settings.html:2980 |
+| `packages-help` | frontend/surfaces/settings.html:2870 |
+| `page-bg-clear` | frontend/surfaces/settings.html:2014 |
+| `page-bg-custom` | frontend/surfaces/settings.html:2013 |
+| `page-wash-row` | frontend/surfaces/settings.html:2252 |
+| `page-wash-toggle` | frontend/surfaces/settings.html:2253 |
 | `palette-card` | frontend/index.html:9961 |
 | `palette-close` | frontend/index.html:9967 |
 | `palette-count` | frontend/index.html:9970 |
-| `palette-grid` | frontend/surfaces/settings.html:1946 |
+| `palette-grid` | frontend/surfaces/settings.html:1949 |
 | `palette-help` | frontend/index.html:9987 |
 | `palette-input` | frontend/index.html:9964 |
 | `palette-list` | frontend/index.html:9972 |
 | `palette-overlay` | frontend/index.html:9960 |
 | `palette-preview` | frontend/index.html:9973 |
-| `panel-push-row` | frontend/surfaces/settings.html:2399 |
-| `panel-push-toggle` | frontend/surfaces/settings.html:2400 |
-| `panel-restore-row` | frontend/surfaces/settings.html:2407 |
-| `panel-restore-toggle` | frontend/surfaces/settings.html:2408 |
-| `perf-mode` | frontend/surfaces/settings.html:2234 |
-| `perf-mode-hint` | frontend/surfaces/settings.html:2232 |
-| `perf-mode-row` | frontend/surfaces/settings.html:2228 |
-| `persona-add` | frontend/surfaces/settings.html:1084 |
-| `persona-export` | frontend/surfaces/settings.html:1091 |
-| `persona-import` | frontend/surfaces/settings.html:1092 |
-| `persona-import-file` | frontend/surfaces/settings.html:1093 |
-| `persona-list` | frontend/surfaces/settings.html:923 |
-| `persona-name` | frontend/surfaces/settings.html:1079 |
+| `panel-push-row` | frontend/surfaces/settings.html:2402 |
+| `panel-push-toggle` | frontend/surfaces/settings.html:2403 |
+| `panel-restore-row` | frontend/surfaces/settings.html:2410 |
+| `panel-restore-toggle` | frontend/surfaces/settings.html:2411 |
+| `perf-mode` | frontend/surfaces/settings.html:2237 |
+| `perf-mode-hint` | frontend/surfaces/settings.html:2235 |
+| `perf-mode-row` | frontend/surfaces/settings.html:2231 |
+| `persona-add` | frontend/surfaces/settings.html:1087 |
+| `persona-export` | frontend/surfaces/settings.html:1094 |
+| `persona-import` | frontend/surfaces/settings.html:1095 |
+| `persona-import-file` | frontend/surfaces/settings.html:1096 |
+| `persona-list` | frontend/surfaces/settings.html:926 |
+| `persona-name` | frontend/surfaces/settings.html:1082 |
 | `persona-peek` | frontend/index.html:3462 |
 | `persona-peek-panel` | frontend/index.html:3478 |
-| `persona-placeholder-hint` | frontend/surfaces/settings.html:1082 |
-| `persona-prompt` | frontend/surfaces/settings.html:1080 |
+| `persona-placeholder-hint` | frontend/surfaces/settings.html:1085 |
+| `persona-prompt` | frontend/surfaces/settings.html:1083 |
 | `persona-prompt-text` | frontend/index.html:3480 |
 | `persona-select` | frontend/index.html:3445 |
-| `persona-status` | frontend/surfaces/settings.html:1085 |
-| `personal-wording-help` | frontend/surfaces/settings.html:993 |
-| `personas-help` | frontend/surfaces/settings.html:913 |
-| `personas-off-help` | frontend/surfaces/settings.html:974 |
-| `personas-tabs` | frontend/surfaces/settings.html:906 |
+| `persona-status` | frontend/surfaces/settings.html:1088 |
+| `personal-wording-help` | frontend/surfaces/settings.html:996 |
+| `personas-help` | frontend/surfaces/settings.html:916 |
+| `personas-off-help` | frontend/surfaces/settings.html:977 |
+| `personas-tabs` | frontend/surfaces/settings.html:909 |
 | `phone-more-btn` | frontend/index.html:9291 |
 | `phone-tab-dock` | frontend/index.html:9286 |
-| `pick-model-by-task-help` | frontend/surfaces/settings.html:227 |
-| `pin-help` | frontend/surfaces/settings.html:5264 |
+| `pick-model-by-task-help` | frontend/surfaces/settings.html:230 |
+| `pin-help` | frontend/surfaces/settings.html:5267 |
 | `power-saver-indicator` | frontend/index.html:9383 |
-| `pref-ai-first-filing` | frontend/surfaces/settings.html:3892 |
-| `pref-answer-length` | frontend/surfaces/settings.html:940 |
-| `pref-ask-when-unsure` | frontend/surfaces/settings.html:3906 |
-| `pref-auto-caption-images` | frontend/surfaces/settings.html:3934 |
-| `pref-auto-capture` | frontend/surfaces/settings.html:3966 |
-| `pref-auto-dedupe` | frontend/surfaces/settings.html:3952 |
-| `pref-auto-file-sensitive` | frontend/surfaces/settings.html:3899 |
-| `pref-auto-link` | frontend/surfaces/settings.html:3948 |
-| `pref-auto-read-image-text` | frontend/surfaces/settings.html:3938 |
-| `pref-auto-stale-review` | frontend/surfaces/settings.html:3956 |
-| `pref-auto-tag` | frontend/surfaces/settings.html:3944 |
-| `pref-auto-update` | frontend/surfaces/settings.html:6128 |
-| `pref-autocorrect` | frontend/surfaces/settings.html:3369 |
-| `pref-autonomous-interval` | frontend/surfaces/settings.html:3981 |
-| `pref-autonomous-model` | frontend/surfaces/settings.html:3984 |
-| `pref-autonomous-tasks` | frontend/surfaces/settings.html:3844 |
-| `pref-background-filing` | frontend/surfaces/settings.html:3915 |
-| `pref-backup-copy-clear` | frontend/surfaces/settings.html:4658 |
-| `pref-backup-copy-dir` | frontend/surfaces/settings.html:4657 |
-| `pref-battery-mode` | frontend/surfaces/settings.html:4036 |
-| `pref-before-includes-day` | frontend/surfaces/settings.html:3290 |
-| `pref-bin-days` | frontend/surfaces/settings.html:3225 |
-| `pref-birthday` | frontend/surfaces/settings.html:3257 |
-| `pref-capture-hotkey` | frontend/surfaces/settings.html:3099 |
-| `pref-capture-hotkey-on` | frontend/surfaces/settings.html:3098 |
-| `pref-chat-retention` | frontend/surfaces/settings.html:3297 |
-| `pref-check-link-text` | frontend/surfaces/settings.html:3364 |
-| `pref-close-to-tray` | frontend/surfaces/settings.html:6243 |
-| `pref-date-order` | frontend/surfaces/settings.html:3241 |
-| `pref-desktop-companion` | frontend/surfaces/settings.html:2557 |
-| `pref-display-name` | frontend/surfaces/settings.html:3162 |
-| `pref-export-dir` | frontend/surfaces/settings.html:4215 |
-| `pref-export-dir-reset` | frontend/surfaces/settings.html:4216 |
-| `pref-filing-style` | frontend/surfaces/settings.html:3885 |
-| `pref-filing-style-name` | frontend/surfaces/settings.html:3882 |
-| `pref-filing-wait` | frontend/surfaces/settings.html:3929 |
-| `pref-filing-wait-reset` | frontend/surfaces/settings.html:3931 |
-| `pref-hide-offline-notice` | frontend/surfaces/settings.html:94 |
-| `pref-holiday-region` | frontend/surfaces/settings.html:3270 |
-| `pref-holiday-region-row` | frontend/surfaces/settings.html:3268 |
-| `pref-insight` | frontend/surfaces/settings.html:1032 |
-| `pref-learned-audit` | frontend/surfaces/settings.html:1431 |
-| `pref-link-ignored-count` | frontend/surfaces/settings.html:3360 |
-| `pref-link-ignored-reset` | frontend/surfaces/settings.html:3361 |
-| `pref-link-ignored-row` | frontend/surfaces/settings.html:3359 |
-| `pref-link-offers` | frontend/surfaces/settings.html:3355 |
-| `pref-mcp-writes` | frontend/surfaces/settings.html:1769 |
-| `pref-new-notes-private` | frontend/surfaces/settings.html:5385 |
-| `pref-new-window-on-launch` | frontend/surfaces/settings.html:6263 |
-| `pref-notif-mute-except-reminders` | frontend/surfaces/settings.html:3317 |
-| `pref-personal-wording` | frontend/surfaces/settings.html:982 |
-| `pref-personas-off` | frontend/surfaces/settings.html:963 |
-| `pref-pick-model-by-task` | frontend/surfaces/settings.html:218 |
-| `pref-power-animations-battery` | frontend/surfaces/settings.html:4072 |
-| `pref-power-animations-mains` | frontend/surfaces/settings.html:4089 |
-| `pref-power-art-battery` | frontend/surfaces/settings.html:4076 |
-| `pref-power-art-mains` | frontend/surfaces/settings.html:4093 |
-| `pref-power-jobs-battery` | frontend/surfaces/settings.html:4080 |
-| `pref-power-jobs-mains` | frontend/surfaces/settings.html:4097 |
-| `pref-power-warmup-battery` | frontend/surfaces/settings.html:4084 |
-| `pref-power-warmup-mains` | frontend/surfaces/settings.html:4101 |
-| `pref-profile` | frontend/surfaces/settings.html:3177 |
-| `pref-profile-count` | frontend/surfaces/settings.html:3179 |
-| `pref-profile-enabled` | frontend/surfaces/settings.html:3173 |
-| `pref-read-aloud-rate` | frontend/surfaces/settings.html:3444 |
-| `pref-read-aloud-voice` | frontend/surfaces/settings.html:3431 |
-| `pref-read-aloud-voice-name` | frontend/surfaces/settings.html:3438 |
-| `pref-search-min-sim` | frontend/surfaces/settings.html:841 |
-| `pref-search-rerank` | frontend/surfaces/settings.html:688 |
-| `pref-search-reset` | frontend/surfaces/settings.html:848 |
-| `pref-search-suggest` | frontend/surfaces/settings.html:3389 |
-| `pref-search-z-margin` | frontend/surfaces/settings.html:845 |
-| `pref-searxng` | frontend/surfaces/settings.html:3610 |
-| `pref-season-hemisphere` | frontend/surfaces/settings.html:3261 |
-| `pref-semantic-auto-install` | frontend/surfaces/settings.html:646 |
-| `pref-show-console` | frontend/surfaces/settings.html:6223 |
-| `pref-show-thinking-words` | frontend/surfaces/settings.html:2358 |
-| `pref-simple-mode` | frontend/surfaces/settings.html:3479 |
-| `pref-single-keys` | frontend/surfaces/settings.html:3002 |
-| `pref-smart-model-routing` | frontend/surfaces/settings.html:211 |
-| `pref-smart-punctuation` | frontend/surfaces/settings.html:3350 |
-| `pref-style` | frontend/surfaces/settings.html:932 |
-| `pref-time-format` | frontend/surfaces/settings.html:3249 |
-| `pref-update-bar` | frontend/surfaces/settings.html:6104 |
-| `pref-update-beta` | frontend/surfaces/settings.html:6158 |
-| `pref-update-channel-main` | frontend/surfaces/settings.html:6154 |
-| `pref-update-check` | frontend/surfaces/settings.html:6100 |
-| `pref-voice` | frontend/surfaces/settings.html:1005 |
-| `pref-voice-sample` | frontend/surfaces/settings.html:1012 |
-| `pref-warm-search-model` | frontend/surfaces/settings.html:3921 |
-| `pref-web-browser-reads` | frontend/surfaces/settings.html:3579 |
-| `pref-web-expand` | frontend/surfaces/settings.html:3584 |
-| `pref-web-search` | frontend/surfaces/settings.html:3569 |
-| `pref-web-store` | frontend/surfaces/settings.html:3573 |
-| `pref-week-start` | frontend/surfaces/settings.html:3232 |
-| `pref-writing-style` | frontend/surfaces/settings.html:3344 |
-| `preferences-tabs` | frontend/surfaces/settings.html:3115 |
-| `prefs-save` | frontend/surfaces/settings.html:3186 |
-| `prefs-status` | frontend/surfaces/settings.html:3187 |
-| `prefs-unsaved` | frontend/surfaces/settings.html:3188 |
+| `pref-ai-first-filing` | frontend/surfaces/settings.html:3895 |
+| `pref-answer-length` | frontend/surfaces/settings.html:943 |
+| `pref-ask-when-unsure` | frontend/surfaces/settings.html:3909 |
+| `pref-auto-caption-images` | frontend/surfaces/settings.html:3937 |
+| `pref-auto-capture` | frontend/surfaces/settings.html:3969 |
+| `pref-auto-dedupe` | frontend/surfaces/settings.html:3955 |
+| `pref-auto-file-sensitive` | frontend/surfaces/settings.html:3902 |
+| `pref-auto-link` | frontend/surfaces/settings.html:3951 |
+| `pref-auto-read-image-text` | frontend/surfaces/settings.html:3941 |
+| `pref-auto-stale-review` | frontend/surfaces/settings.html:3959 |
+| `pref-auto-tag` | frontend/surfaces/settings.html:3947 |
+| `pref-auto-update` | frontend/surfaces/settings.html:6131 |
+| `pref-autocorrect` | frontend/surfaces/settings.html:3372 |
+| `pref-autonomous-interval` | frontend/surfaces/settings.html:3984 |
+| `pref-autonomous-model` | frontend/surfaces/settings.html:3987 |
+| `pref-autonomous-tasks` | frontend/surfaces/settings.html:3847 |
+| `pref-background-filing` | frontend/surfaces/settings.html:3918 |
+| `pref-backup-copy-clear` | frontend/surfaces/settings.html:4661 |
+| `pref-backup-copy-dir` | frontend/surfaces/settings.html:4660 |
+| `pref-battery-mode` | frontend/surfaces/settings.html:4039 |
+| `pref-before-includes-day` | frontend/surfaces/settings.html:3293 |
+| `pref-bin-days` | frontend/surfaces/settings.html:3228 |
+| `pref-birthday` | frontend/surfaces/settings.html:3260 |
+| `pref-capture-hotkey` | frontend/surfaces/settings.html:3102 |
+| `pref-capture-hotkey-on` | frontend/surfaces/settings.html:3101 |
+| `pref-chat-retention` | frontend/surfaces/settings.html:3300 |
+| `pref-check-link-text` | frontend/surfaces/settings.html:3367 |
+| `pref-close-to-tray` | frontend/surfaces/settings.html:6246 |
+| `pref-date-order` | frontend/surfaces/settings.html:3244 |
+| `pref-desktop-companion` | frontend/surfaces/settings.html:2560 |
+| `pref-display-name` | frontend/surfaces/settings.html:3165 |
+| `pref-export-dir` | frontend/surfaces/settings.html:4218 |
+| `pref-export-dir-reset` | frontend/surfaces/settings.html:4219 |
+| `pref-filing-style` | frontend/surfaces/settings.html:3888 |
+| `pref-filing-style-name` | frontend/surfaces/settings.html:3885 |
+| `pref-filing-wait` | frontend/surfaces/settings.html:3932 |
+| `pref-filing-wait-reset` | frontend/surfaces/settings.html:3934 |
+| `pref-hide-offline-notice` | frontend/surfaces/settings.html:97 |
+| `pref-holiday-region` | frontend/surfaces/settings.html:3273 |
+| `pref-holiday-region-row` | frontend/surfaces/settings.html:3271 |
+| `pref-insight` | frontend/surfaces/settings.html:1035 |
+| `pref-learned-audit` | frontend/surfaces/settings.html:1434 |
+| `pref-link-ignored-count` | frontend/surfaces/settings.html:3363 |
+| `pref-link-ignored-reset` | frontend/surfaces/settings.html:3364 |
+| `pref-link-ignored-row` | frontend/surfaces/settings.html:3362 |
+| `pref-link-offers` | frontend/surfaces/settings.html:3358 |
+| `pref-mcp-writes` | frontend/surfaces/settings.html:1772 |
+| `pref-new-notes-private` | frontend/surfaces/settings.html:5388 |
+| `pref-new-window-on-launch` | frontend/surfaces/settings.html:6266 |
+| `pref-notif-mute-except-reminders` | frontend/surfaces/settings.html:3320 |
+| `pref-personal-wording` | frontend/surfaces/settings.html:985 |
+| `pref-personas-off` | frontend/surfaces/settings.html:966 |
+| `pref-pick-model-by-task` | frontend/surfaces/settings.html:221 |
+| `pref-power-animations-battery` | frontend/surfaces/settings.html:4075 |
+| `pref-power-animations-mains` | frontend/surfaces/settings.html:4092 |
+| `pref-power-art-battery` | frontend/surfaces/settings.html:4079 |
+| `pref-power-art-mains` | frontend/surfaces/settings.html:4096 |
+| `pref-power-jobs-battery` | frontend/surfaces/settings.html:4083 |
+| `pref-power-jobs-mains` | frontend/surfaces/settings.html:4100 |
+| `pref-power-warmup-battery` | frontend/surfaces/settings.html:4087 |
+| `pref-power-warmup-mains` | frontend/surfaces/settings.html:4104 |
+| `pref-profile` | frontend/surfaces/settings.html:3180 |
+| `pref-profile-count` | frontend/surfaces/settings.html:3182 |
+| `pref-profile-enabled` | frontend/surfaces/settings.html:3176 |
+| `pref-read-aloud-rate` | frontend/surfaces/settings.html:3447 |
+| `pref-read-aloud-voice` | frontend/surfaces/settings.html:3434 |
+| `pref-read-aloud-voice-name` | frontend/surfaces/settings.html:3441 |
+| `pref-search-min-sim` | frontend/surfaces/settings.html:844 |
+| `pref-search-rerank` | frontend/surfaces/settings.html:691 |
+| `pref-search-reset` | frontend/surfaces/settings.html:851 |
+| `pref-search-suggest` | frontend/surfaces/settings.html:3392 |
+| `pref-search-z-margin` | frontend/surfaces/settings.html:848 |
+| `pref-searxng` | frontend/surfaces/settings.html:3613 |
+| `pref-season-hemisphere` | frontend/surfaces/settings.html:3264 |
+| `pref-semantic-auto-install` | frontend/surfaces/settings.html:649 |
+| `pref-show-console` | frontend/surfaces/settings.html:6226 |
+| `pref-show-thinking-words` | frontend/surfaces/settings.html:2361 |
+| `pref-simple-mode` | frontend/surfaces/settings.html:3482 |
+| `pref-single-keys` | frontend/surfaces/settings.html:3005 |
+| `pref-smart-model-routing` | frontend/surfaces/settings.html:214 |
+| `pref-smart-punctuation` | frontend/surfaces/settings.html:3353 |
+| `pref-style` | frontend/surfaces/settings.html:935 |
+| `pref-time-format` | frontend/surfaces/settings.html:3252 |
+| `pref-update-bar` | frontend/surfaces/settings.html:6107 |
+| `pref-update-beta` | frontend/surfaces/settings.html:6161 |
+| `pref-update-channel-main` | frontend/surfaces/settings.html:6157 |
+| `pref-update-check` | frontend/surfaces/settings.html:6103 |
+| `pref-voice` | frontend/surfaces/settings.html:1008 |
+| `pref-voice-sample` | frontend/surfaces/settings.html:1015 |
+| `pref-warm-search-model` | frontend/surfaces/settings.html:3924 |
+| `pref-web-browser-reads` | frontend/surfaces/settings.html:3582 |
+| `pref-web-expand` | frontend/surfaces/settings.html:3587 |
+| `pref-web-search` | frontend/surfaces/settings.html:3572 |
+| `pref-web-store` | frontend/surfaces/settings.html:3576 |
+| `pref-week-start` | frontend/surfaces/settings.html:3235 |
+| `pref-writing-style` | frontend/surfaces/settings.html:3347 |
+| `preferences-tabs` | frontend/surfaces/settings.html:3118 |
+| `prefs-save` | frontend/surfaces/settings.html:3189 |
+| `prefs-status` | frontend/surfaces/settings.html:3190 |
+| `prefs-unsaved` | frontend/surfaces/settings.html:3191 |
 | `privacy-chip` | frontend/index.html:196 |
-| `privacy-covers` | frontend/surfaces/settings.html:5502 |
-| `privacy-destinations` | frontend/surfaces/settings.html:5530 |
-| `privacy-empty` | frontend/surfaces/settings.html:5531 |
-| `privacy-help` | frontend/surfaces/settings.html:5501 |
-| `privacy-lan-addresses` | frontend/surfaces/settings.html:5543 |
-| `privacy-listening` | frontend/surfaces/settings.html:5542 |
-| `privacy-model` | frontend/surfaces/settings.html:5536 |
-| `privacy-model-meta` | frontend/surfaces/settings.html:5537 |
-| `privacy-range` | frontend/surfaces/settings.html:5524 |
-| `privacy-range-note` | frontend/surfaces/settings.html:5529 |
-| `privacy-refresh` | frontend/surfaces/settings.html:5553 |
-| `privacy-switches` | frontend/surfaces/settings.html:5549 |
-| `privacy-tabs` | frontend/surfaces/settings.html:5494 |
-| `privacy-verdict` | frontend/surfaces/settings.html:5519 |
-| `privacy-your-data` | frontend/surfaces/settings.html:5500 |
-| `profile-avatar` | frontend/surfaces/settings.html:3125 |
-| `profile-delete` | frontend/surfaces/settings.html:3198 |
-| `profile-head-name` | frontend/surfaces/settings.html:3127 |
-| `profile-look` | frontend/surfaces/settings.html:3131 |
-| `profile-look-parts` | frontend/surfaces/settings.html:3142 |
-| `profile-look-reset` | frontend/surfaces/settings.html:3138 |
-| `profile-look-shuffle` | frontend/surfaces/settings.html:3135 |
-| `progress-motion` | frontend/surfaces/settings.html:2346 |
-| `progress-motion-hint` | frontend/surfaces/settings.html:2344 |
-| `progress-motion-row` | frontend/surfaces/settings.html:2335 |
+| `privacy-covers` | frontend/surfaces/settings.html:5505 |
+| `privacy-destinations` | frontend/surfaces/settings.html:5533 |
+| `privacy-empty` | frontend/surfaces/settings.html:5534 |
+| `privacy-help` | frontend/surfaces/settings.html:5504 |
+| `privacy-lan-addresses` | frontend/surfaces/settings.html:5546 |
+| `privacy-listening` | frontend/surfaces/settings.html:5545 |
+| `privacy-model` | frontend/surfaces/settings.html:5539 |
+| `privacy-model-meta` | frontend/surfaces/settings.html:5540 |
+| `privacy-range` | frontend/surfaces/settings.html:5527 |
+| `privacy-range-note` | frontend/surfaces/settings.html:5532 |
+| `privacy-refresh` | frontend/surfaces/settings.html:5556 |
+| `privacy-switches` | frontend/surfaces/settings.html:5552 |
+| `privacy-tabs` | frontend/surfaces/settings.html:5497 |
+| `privacy-verdict` | frontend/surfaces/settings.html:5522 |
+| `privacy-your-data` | frontend/surfaces/settings.html:5503 |
+| `profile-avatar` | frontend/surfaces/settings.html:3128 |
+| `profile-delete` | frontend/surfaces/settings.html:3201 |
+| `profile-head-name` | frontend/surfaces/settings.html:3130 |
+| `profile-look` | frontend/surfaces/settings.html:3134 |
+| `profile-look-parts` | frontend/surfaces/settings.html:3145 |
+| `profile-look-reset` | frontend/surfaces/settings.html:3141 |
+| `profile-look-shuffle` | frontend/surfaces/settings.html:3138 |
+| `progress-motion` | frontend/surfaces/settings.html:2349 |
+| `progress-motion-hint` | frontend/surfaces/settings.html:2347 |
+| `progress-motion-row` | frontend/surfaces/settings.html:2338 |
 | `question` | frontend/index.html:2304 |
 | `questions` | frontend/index.html:2486 |
 | `questions-ask` | frontend/index.html:2509 |
@@ -15124,19 +15124,19 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `quick-note-text` | frontend/index.html:1244 |
 | `quick-note-title` | frontend/index.html:1217 |
 | `quit-btn` | frontend/index.html:289 |
-| `quit-help` | frontend/surfaces/settings.html:4119 |
-| `radius-slider` | frontend/surfaces/settings.html:2122 |
-| `radius-value` | frontend/surfaces/settings.html:2124 |
+| `quit-help` | frontend/surfaces/settings.html:4122 |
+| `radius-slider` | frontend/surfaces/settings.html:2125 |
+| `radius-value` | frontend/surfaces/settings.html:2127 |
 | `raw-results` | frontend/index.html:2478 |
-| `read-aloud-box` | frontend/surfaces/settings.html:3424 |
-| `read-aloud-help` | frontend/surfaces/settings.html:3451 |
-| `read-leading` | frontend/surfaces/settings.html:2097 |
-| `read-leading-row` | frontend/surfaces/settings.html:2092 |
-| `read-measure` | frontend/surfaces/settings.html:2109 |
-| `read-measure-row` | frontend/surfaces/settings.html:2104 |
-| `recent-changes-box` | frontend/surfaces/settings.html:4848 |
-| `recent-changes-help` | frontend/surfaces/settings.html:4854 |
-| `recent-changes-list` | frontend/surfaces/settings.html:4863 |
+| `read-aloud-box` | frontend/surfaces/settings.html:3427 |
+| `read-aloud-help` | frontend/surfaces/settings.html:3454 |
+| `read-leading` | frontend/surfaces/settings.html:2100 |
+| `read-leading-row` | frontend/surfaces/settings.html:2095 |
+| `read-measure` | frontend/surfaces/settings.html:2112 |
+| `read-measure-row` | frontend/surfaces/settings.html:2107 |
+| `recent-changes-box` | frontend/surfaces/settings.html:4851 |
+| `recent-changes-help` | frontend/surfaces/settings.html:4857 |
+| `recent-changes-list` | frontend/surfaces/settings.html:4866 |
 | `recent-questions` | frontend/index.html:2351 |
 | `recording-dock` | frontend/index.html:9298 |
 | `recording-dock-help` | frontend/index.html:9310 |
@@ -15159,7 +15159,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `recovery-key-done` | frontend/index.html:535 |
 | `recovery-key-download` | frontend/index.html:532 |
 | `recovery-key-error` | frontend/index.html:538 |
-| `recovery-key-help` | frontend/surfaces/settings.html:5422 |
+| `recovery-key-help` | frontend/surfaces/settings.html:5425 |
 | `recovery-key-lead` | frontend/index.html:528 |
 | `recovery-key-make` | frontend/index.html:524 |
 | `recovery-key-offer` | frontend/index.html:520 |
@@ -15167,14 +15167,14 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `recovery-key-skip` | frontend/index.html:523 |
 | `recovery-key-title` | frontend/index.html:492 |
 | `recovery-key-value` | frontend/index.html:529 |
-| `reindex-blurb` | frontend/surfaces/settings.html:798 |
-| `reindex-box` | frontend/surfaces/settings.html:776 |
-| `reindex-help` | frontend/surfaces/settings.html:781 |
-| `reindex-label` | frontend/surfaces/settings.html:791 |
-| `reindex-progress` | frontend/surfaces/settings.html:790 |
-| `reindex-stale` | frontend/surfaces/settings.html:796 |
-| `reindex-start` | frontend/surfaces/settings.html:799 |
-| `rekey-help` | frontend/surfaces/settings.html:5309 |
+| `reindex-blurb` | frontend/surfaces/settings.html:801 |
+| `reindex-box` | frontend/surfaces/settings.html:779 |
+| `reindex-help` | frontend/surfaces/settings.html:784 |
+| `reindex-label` | frontend/surfaces/settings.html:794 |
+| `reindex-progress` | frontend/surfaces/settings.html:793 |
+| `reindex-stale` | frontend/surfaces/settings.html:799 |
+| `reindex-start` | frontend/surfaces/settings.html:802 |
+| `rekey-help` | frontend/surfaces/settings.html:5312 |
 | `reminder-add` | frontend/index.html:6083 |
 | `reminder-clear-done` | frontend/index.html:6184 |
 | `reminder-clock` | frontend/index.html:6035 |
@@ -15213,29 +15213,29 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `reminders-more-menu` | frontend/index.html:6189 |
 | `reminders-new` | frontend/index.html:6211 |
 | `reminders-notif-help` | frontend/index.html:6228 |
-| `reply-motion-row` | frontend/surfaces/settings.html:2391 |
-| `reply-motion-toggle` | frontend/surfaces/settings.html:2392 |
+| `reply-motion-row` | frontend/surfaces/settings.html:2394 |
+| `reply-motion-toggle` | frontend/surfaces/settings.html:2395 |
 | `response-mode-select` | frontend/index.html:3444 |
-| `restore-bundle` | frontend/surfaces/settings.html:4423 |
-| `restore-bundle-file` | frontend/surfaces/settings.html:4422 |
-| `restore-bundle-help` | frontend/surfaces/settings.html:4409 |
-| `restore-bundle-password` | frontend/surfaces/settings.html:4425 |
-| `restore-bundle-status` | frontend/surfaces/settings.html:4428 |
+| `restore-bundle` | frontend/surfaces/settings.html:4426 |
+| `restore-bundle-file` | frontend/surfaces/settings.html:4425 |
+| `restore-bundle-help` | frontend/surfaces/settings.html:4412 |
+| `restore-bundle-password` | frontend/surfaces/settings.html:4428 |
+| `restore-bundle-status` | frontend/surfaces/settings.html:4431 |
 | `retry-btn` | frontend/index.html:2417 |
-| `run-budget-help` | frontend/surfaces/settings.html:1651 |
-| `run-budget-seconds` | frontend/surfaces/settings.html:1683 |
-| `run-budget-status` | frontend/surfaces/settings.html:1686 |
-| `run-budget-tokens` | frontend/surfaces/settings.html:1675 |
-| `running-copies-group` | frontend/surfaces/settings.html:5908 |
-| `running-copies-help` | frontend/surfaces/settings.html:5918 |
-| `running-copies-list` | frontend/surfaces/settings.html:5930 |
-| `running-copies-note` | frontend/surfaces/settings.html:5911 |
-| `sampling-box` | frontend/surfaces/settings.html:384 |
-| `sampling-help` | frontend/surfaces/settings.html:392 |
-| `sampling-model` | frontend/surfaces/settings.html:399 |
-| `sampling-note` | frontend/surfaces/settings.html:407 |
-| `sampling-reset` | frontend/surfaces/settings.html:402 |
-| `sampling-rows` | frontend/surfaces/settings.html:400 |
+| `run-budget-help` | frontend/surfaces/settings.html:1654 |
+| `run-budget-seconds` | frontend/surfaces/settings.html:1686 |
+| `run-budget-status` | frontend/surfaces/settings.html:1689 |
+| `run-budget-tokens` | frontend/surfaces/settings.html:1678 |
+| `running-copies-group` | frontend/surfaces/settings.html:5911 |
+| `running-copies-help` | frontend/surfaces/settings.html:5921 |
+| `running-copies-list` | frontend/surfaces/settings.html:5933 |
+| `running-copies-note` | frontend/surfaces/settings.html:5914 |
+| `sampling-box` | frontend/surfaces/settings.html:387 |
+| `sampling-help` | frontend/surfaces/settings.html:395 |
+| `sampling-model` | frontend/surfaces/settings.html:402 |
+| `sampling-note` | frontend/surfaces/settings.html:410 |
+| `sampling-reset` | frontend/surfaces/settings.html:405 |
+| `sampling-rows` | frontend/surfaces/settings.html:403 |
 | `save-btn` | frontend/index.html:1948 |
 | `save-draft-btn` | frontend/index.html:1945 |
 | `save-search` | frontend/index.html:2659 |
@@ -15243,66 +15243,66 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `saved-finds` | frontend/index.html:1597 |
 | `saved-finds-box` | frontend/index.html:1595 |
 | `saved-searches` | frontend/index.html:2763 |
-| `screensaver-kind` | frontend/surfaces/settings.html:5377 |
-| `search-engine-config` | frontend/surfaces/settings.html:586 |
-| `search-engine-health` | frontend/surfaces/settings.html:556 |
-| `search-engine-help` | frontend/surfaces/settings.html:591 |
+| `screensaver-kind` | frontend/surfaces/settings.html:5380 |
+| `search-engine-config` | frontend/surfaces/settings.html:589 |
+| `search-engine-health` | frontend/surfaces/settings.html:559 |
+| `search-engine-help` | frontend/surfaces/settings.html:594 |
 | `search-help` | frontend/index.html:2639 |
 | `search-help-hint` | frontend/index.html:2766 |
 | `search-mode` | frontend/index.html:2468 |
-| `search-provider-picker` | frontend/surfaces/settings.html:3592 |
-| `search-provider-status` | frontend/surfaces/settings.html:3594 |
-| `search-relevance-group` | frontend/surfaces/settings.html:816 |
-| `search-relevance-help` | frontend/surfaces/settings.html:810 |
-| `search-relevance-intro` | frontend/surfaces/settings.html:827 |
-| `search-rerank-help` | frontend/surfaces/settings.html:697 |
-| `search-suggest-box` | frontend/surfaces/settings.html:3383 |
-| `search-suggest-help` | frontend/surfaces/settings.html:3393 |
-| `searchindex-tabs` | frontend/surfaces/settings.html:550 |
-| `searxng-autostart` | frontend/surfaces/settings.html:3684 |
-| `searxng-backend` | frontend/surfaces/settings.html:3652 |
-| `searxng-detect` | frontend/surfaces/settings.html:3612 |
-| `searxng-help` | frontend/surfaces/settings.html:3617 |
-| `searxng-host-help` | frontend/surfaces/settings.html:3643 |
-| `searxng-host-state` | frontend/surfaces/settings.html:3640 |
-| `searxng-host-status` | frontend/surfaces/settings.html:3672 |
-| `searxng-install-line` | frontend/surfaces/settings.html:3691 |
-| `searxng-install-progress` | frontend/surfaces/settings.html:3689 |
-| `searxng-output` | frontend/surfaces/settings.html:3696 |
-| `searxng-output-fold` | frontend/surfaces/settings.html:3694 |
-| `searxng-port` | frontend/surfaces/settings.html:3655 |
-| `searxng-reinstall` | frontend/surfaces/settings.html:3669 |
-| `searxng-start` | frontend/surfaces/settings.html:3667 |
-| `searxng-status` | frontend/surfaces/settings.html:3615 |
-| `searxng-stop` | frontend/surfaces/settings.html:3668 |
+| `search-provider-picker` | frontend/surfaces/settings.html:3595 |
+| `search-provider-status` | frontend/surfaces/settings.html:3597 |
+| `search-relevance-group` | frontend/surfaces/settings.html:819 |
+| `search-relevance-help` | frontend/surfaces/settings.html:813 |
+| `search-relevance-intro` | frontend/surfaces/settings.html:830 |
+| `search-rerank-help` | frontend/surfaces/settings.html:700 |
+| `search-suggest-box` | frontend/surfaces/settings.html:3386 |
+| `search-suggest-help` | frontend/surfaces/settings.html:3396 |
+| `searchindex-tabs` | frontend/surfaces/settings.html:553 |
+| `searxng-autostart` | frontend/surfaces/settings.html:3687 |
+| `searxng-backend` | frontend/surfaces/settings.html:3655 |
+| `searxng-detect` | frontend/surfaces/settings.html:3615 |
+| `searxng-help` | frontend/surfaces/settings.html:3620 |
+| `searxng-host-help` | frontend/surfaces/settings.html:3646 |
+| `searxng-host-state` | frontend/surfaces/settings.html:3643 |
+| `searxng-host-status` | frontend/surfaces/settings.html:3675 |
+| `searxng-install-line` | frontend/surfaces/settings.html:3694 |
+| `searxng-install-progress` | frontend/surfaces/settings.html:3692 |
+| `searxng-output` | frontend/surfaces/settings.html:3699 |
+| `searxng-output-fold` | frontend/surfaces/settings.html:3697 |
+| `searxng-port` | frontend/surfaces/settings.html:3658 |
+| `searxng-reinstall` | frontend/surfaces/settings.html:3672 |
+| `searxng-start` | frontend/surfaces/settings.html:3670 |
+| `searxng-status` | frontend/surfaces/settings.html:3618 |
+| `searxng-stop` | frontend/surfaces/settings.html:3671 |
 | `select-btn` | frontend/index.html:2689 |
-| `semantic-auto-install-help` | frontend/surfaces/settings.html:656 |
-| `semantic-auto-install-hint` | frontend/surfaces/settings.html:655 |
-| `semantic-auto-install-label` | frontend/surfaces/settings.html:647 |
+| `semantic-auto-install-help` | frontend/surfaces/settings.html:659 |
+| `semantic-auto-install-hint` | frontend/surfaces/settings.html:658 |
+| `semantic-auto-install-label` | frontend/surfaces/settings.html:650 |
 | `semantic-search-toggle` | frontend/index.html:2657 |
-| `sessions-help` | frontend/surfaces/settings.html:5342 |
-| `settings-about` | frontend/surfaces/settings.html:5823 |
-| `settings-account` | frontend/surfaces/settings.html:4871 |
-| `settings-appearance` | frontend/surfaces/settings.html:1830 |
+| `sessions-help` | frontend/surfaces/settings.html:5345 |
+| `settings-about` | frontend/surfaces/settings.html:5826 |
+| `settings-account` | frontend/surfaces/settings.html:4874 |
+| `settings-appearance` | frontend/surfaces/settings.html:1833 |
 | `settings-body-template` | frontend/index.html:9921 |
 | `settings-btn` | frontend/index.html:281 |
 | `settings-close` | frontend/index.html:9832 |
-| `settings-data` | frontend/surfaces/settings.html:4133 |
-| `settings-extras` | frontend/surfaces/settings.html:2853 |
-| `settings-file-export` | frontend/surfaces/settings.html:4269 |
-| `settings-file-group` | frontend/surfaces/settings.html:4246 |
-| `settings-file-help` | frontend/surfaces/settings.html:4252 |
-| `settings-file-import` | frontend/surfaces/settings.html:4272 |
-| `settings-file-input` | frontend/surfaces/settings.html:4275 |
-| `settings-file-status` | frontend/surfaces/settings.html:4278 |
-| `settings-general` | frontend/surfaces/settings.html:3209 |
+| `settings-data` | frontend/surfaces/settings.html:4136 |
+| `settings-extras` | frontend/surfaces/settings.html:2856 |
+| `settings-file-export` | frontend/surfaces/settings.html:4272 |
+| `settings-file-group` | frontend/surfaces/settings.html:4249 |
+| `settings-file-help` | frontend/surfaces/settings.html:4255 |
+| `settings-file-import` | frontend/surfaces/settings.html:4275 |
+| `settings-file-input` | frontend/surfaces/settings.html:4278 |
+| `settings-file-status` | frontend/surfaces/settings.html:4281 |
+| `settings-general` | frontend/surfaces/settings.html:3212 |
 | `settings-guide-btn` | frontend/index.html:9825 |
-| `settings-help` | frontend/surfaces/settings.html:5717 |
-| `settings-learned` | frontend/surfaces/settings.html:1409 |
-| `settings-logs` | frontend/surfaces/settings.html:5559 |
-| `settings-manage-categories` | frontend/surfaces/settings.html:3869 |
-| `settings-manage-tags` | frontend/surfaces/settings.html:3876 |
-| `settings-memory` | frontend/surfaces/settings.html:1333 |
+| `settings-help` | frontend/surfaces/settings.html:5720 |
+| `settings-learned` | frontend/surfaces/settings.html:1412 |
+| `settings-logs` | frontend/surfaces/settings.html:5562 |
+| `settings-manage-categories` | frontend/surfaces/settings.html:3872 |
+| `settings-manage-tags` | frontend/surfaces/settings.html:3879 |
+| `settings-memory` | frontend/surfaces/settings.html:1336 |
 | `settings-modal` | frontend/index.html:9770 |
 | `settings-modal-nav` | frontend/index.html:9827 |
 | `settings-models` | frontend/surfaces/settings.html:4 |
@@ -15312,66 +15312,66 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `settings-nav-forward` | frontend/index.html:9829 |
 | `settings-nav-help` | frontend/index.html:9908 |
 | `settings-nav-models` | frontend/index.html:9864 |
-| `settings-notif-help` | frontend/surfaces/settings.html:3327 |
+| `settings-notif-help` | frontend/surfaces/settings.html:3330 |
 | `settings-peek` | frontend/index.html:9790 |
-| `settings-personas` | frontend/surfaces/settings.html:891 |
-| `settings-preferences` | frontend/surfaces/settings.html:3112 |
-| `settings-privacy` | frontend/surfaces/settings.html:5483 |
+| `settings-personas` | frontend/surfaces/settings.html:894 |
+| `settings-preferences` | frontend/surfaces/settings.html:3115 |
+| `settings-privacy` | frontend/surfaces/settings.html:5486 |
 | `settings-profile-btn` | frontend/index.html:9823 |
 | `settings-results` | frontend/index.html:9854 |
 | `settings-search` | frontend/index.html:9847 |
 | `settings-search-count` | frontend/index.html:9850 |
-| `settings-searchindex` | frontend/surfaces/settings.html:547 |
-| `settings-shortcuts` | frontend/surfaces/settings.html:2982 |
-| `settings-skills` | frontend/surfaces/settings.html:1100 |
-| `settings-skills-help` | frontend/surfaces/settings.html:1125 |
-| `settings-tasks` | frontend/surfaces/settings.html:3722 |
-| `settings-templates` | frontend/surfaces/settings.html:1269 |
-| `settings-tools` | frontend/surfaces/settings.html:1542 |
-| `settings-websearch` | frontend/surfaces/settings.html:3528 |
-| `shadow-intensity` | frontend/surfaces/settings.html:2175 |
-| `shadow-intensity-value` | frontend/surfaces/settings.html:2177 |
+| `settings-searchindex` | frontend/surfaces/settings.html:550 |
+| `settings-shortcuts` | frontend/surfaces/settings.html:2985 |
+| `settings-skills` | frontend/surfaces/settings.html:1103 |
+| `settings-skills-help` | frontend/surfaces/settings.html:1128 |
+| `settings-tasks` | frontend/surfaces/settings.html:3725 |
+| `settings-templates` | frontend/surfaces/settings.html:1272 |
+| `settings-tools` | frontend/surfaces/settings.html:1545 |
+| `settings-websearch` | frontend/surfaces/settings.html:3531 |
+| `shadow-intensity` | frontend/surfaces/settings.html:2178 |
+| `shadow-intensity-value` | frontend/surfaces/settings.html:2180 |
 | `shortcut-head-whiteboard` | frontend/index.html:10172 |
 | `shortcut-list` | frontend/index.html:10113 |
 | `shortcut-list-chord` | frontend/index.html:10155 |
 | `shortcut-list-documents` | frontend/index.html:10168 |
 | `shortcut-list-documents-note` | frontend/index.html:10169 |
-| `shortcut-list-settings` | frontend/surfaces/settings.html:2999 |
+| `shortcut-list-settings` | frontend/surfaces/settings.html:3002 |
 | `shortcut-list-tools` | frontend/index.html:10161 |
 | `shortcut-list-whiteboard` | frontend/index.html:10177 |
 | `shortcut-list-whiteboard-note` | frontend/index.html:10178 |
 | `shortcut-status` | frontend/index.html:10114 |
-| `shortcut-status-settings` | frontend/surfaces/settings.html:3000 |
+| `shortcut-status-settings` | frontend/surfaces/settings.html:3003 |
 | `shortcuts-card` | frontend/index.html:10104 |
 | `shortcuts-close` | frontend/index.html:10108 |
 | `shortcuts-overlay` | frontend/index.html:10100 |
 | `shortcuts-overlay-always-help` | frontend/index.html:10128 |
 | `shortcuts-reset` | frontend/index.html:10116 |
-| `shortcuts-reset-settings` | frontend/surfaces/settings.html:3006 |
-| `shortcuts-tabs` | frontend/surfaces/settings.html:2985 |
-| `show-get-started-btn` | frontend/surfaces/settings.html:5740 |
-| `show-guide-btn` | frontend/surfaces/settings.html:5739 |
+| `shortcuts-reset-settings` | frontend/surfaces/settings.html:3009 |
+| `shortcuts-tabs` | frontend/surfaces/settings.html:2988 |
+| `show-get-started-btn` | frontend/surfaces/settings.html:5743 |
+| `show-guide-btn` | frontend/surfaces/settings.html:5742 |
 | `sidebar` | frontend/index.html:1570 |
 | `sidebar-find` | frontend/index.html:1580 |
-| `sign-in-help` | frontend/surfaces/settings.html:4918 |
-| `simple-mode-box` | frontend/surfaces/settings.html:3473 |
-| `simple-mode-help` | frontend/surfaces/settings.html:3482 |
+| `sign-in-help` | frontend/surfaces/settings.html:4921 |
+| `simple-mode-box` | frontend/surfaces/settings.html:3476 |
+| `simple-mode-help` | frontend/surfaces/settings.html:3485 |
 | `sketch-btn` | frontend/index.html:1906 |
 | `sketch-card` | frontend/index.html:10271 |
 | `sketch-overlay` | frontend/index.html:10270 |
-| `skill-add` | frontend/surfaces/settings.html:1252 |
-| `skill-add-fold` | frontend/surfaces/settings.html:1152 |
-| `skill-cancel` | frontend/surfaces/settings.html:1253 |
-| `skill-description` | frontend/surfaces/settings.html:1155 |
-| `skill-export` | frontend/surfaces/settings.html:1260 |
-| `skill-folder-line` | frontend/surfaces/settings.html:1150 |
-| `skill-import` | frontend/surfaces/settings.html:1261 |
-| `skill-import-file` | frontend/surfaces/settings.html:1262 |
-| `skill-inputs` | frontend/surfaces/settings.html:1165 |
-| `skill-list` | frontend/surfaces/settings.html:1149 |
+| `skill-add` | frontend/surfaces/settings.html:1255 |
+| `skill-add-fold` | frontend/surfaces/settings.html:1155 |
+| `skill-cancel` | frontend/surfaces/settings.html:1256 |
+| `skill-description` | frontend/surfaces/settings.html:1158 |
+| `skill-export` | frontend/surfaces/settings.html:1263 |
+| `skill-folder-line` | frontend/surfaces/settings.html:1153 |
+| `skill-import` | frontend/surfaces/settings.html:1264 |
+| `skill-import-file` | frontend/surfaces/settings.html:1265 |
+| `skill-inputs` | frontend/surfaces/settings.html:1168 |
+| `skill-list` | frontend/surfaces/settings.html:1152 |
 | `skill-manual-toggle` | frontend/index.html:3501 |
-| `skill-name` | frontend/surfaces/settings.html:1154 |
-| `skill-prompt` | frontend/surfaces/settings.html:1157 |
+| `skill-name` | frontend/surfaces/settings.html:1157 |
+| `skill-prompt` | frontend/surfaces/settings.html:1160 |
 | `skill-run-cancel` | frontend/index.html:10088 |
 | `skill-run-card` | frontend/index.html:10084 |
 | `skill-run-description` | frontend/index.html:10092 |
@@ -15379,18 +15379,18 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `skill-run-go` | frontend/index.html:10095 |
 | `skill-run-overlay` | frontend/index.html:10082 |
 | `skill-run-title` | frontend/index.html:10086 |
-| `skill-share` | frontend/surfaces/settings.html:1257 |
-| `skill-status` | frontend/surfaces/settings.html:1254 |
-| `skill-steps` | frontend/surfaces/settings.html:1162 |
-| `skill-tool-list` | frontend/surfaces/settings.html:1190 |
-| `skill-tools-help` | frontend/surfaces/settings.html:1181 |
-| `skill-verify-expect` | frontend/surfaces/settings.html:1231 |
-| `skill-verify-help` | frontend/surfaces/settings.html:1214 |
-| `skill-verify-tool` | frontend/surfaces/settings.html:1229 |
-| `skill-verify-untagged` | frontend/surfaces/settings.html:1241 |
-| `skill-verify-value` | frontend/surfaces/settings.html:1237 |
+| `skill-share` | frontend/surfaces/settings.html:1260 |
+| `skill-status` | frontend/surfaces/settings.html:1257 |
+| `skill-steps` | frontend/surfaces/settings.html:1165 |
+| `skill-tool-list` | frontend/surfaces/settings.html:1193 |
+| `skill-tools-help` | frontend/surfaces/settings.html:1184 |
+| `skill-verify-expect` | frontend/surfaces/settings.html:1234 |
+| `skill-verify-help` | frontend/surfaces/settings.html:1217 |
+| `skill-verify-tool` | frontend/surfaces/settings.html:1232 |
+| `skill-verify-untagged` | frontend/surfaces/settings.html:1244 |
+| `skill-verify-value` | frontend/surfaces/settings.html:1240 |
 | `skills-add-new` | frontend/index.html:6624 |
-| `skills-count` | frontend/surfaces/settings.html:1121 |
+| `skills-count` | frontend/surfaces/settings.html:1124 |
 | `skills-dashboard-list` | frontend/index.html:6636 |
 | `skills-help` | frontend/index.html:6585 |
 | `skills-intro` | frontend/index.html:6628 |
@@ -15401,12 +15401,12 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `skills-search` | frontend/index.html:6595 |
 | `skills-sidebar` | frontend/index.html:6646 |
 | `skills-sort` | frontend/index.html:6617 |
-| `skills-tabs` | frontend/surfaces/settings.html:1120 |
+| `skills-tabs` | frontend/surfaces/settings.html:1123 |
 | `skip-link` | frontend/index.html:108 |
 | `skip-to-list` | frontend/index.html:109 |
-| `small-model-mode` | frontend/surfaces/settings.html:1625 |
-| `small-model-mode-help` | frontend/surfaces/settings.html:1607 |
-| `small-model-mode-status` | frontend/surfaces/settings.html:1632 |
+| `small-model-mode` | frontend/surfaces/settings.html:1628 |
+| `small-model-mode-help` | frontend/surfaces/settings.html:1610 |
+| `small-model-mode-status` | frontend/surfaces/settings.html:1635 |
 | `space-create-dialog` | frontend/index.html:1003 |
 | `space-create-error` | frontend/index.html:1018 |
 | `space-create-form` | frontend/index.html:1012 |
@@ -15440,11 +15440,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `speak-btn` | frontend/index.html:2421 |
 | `status-activity` | frontend/index.html:9382 |
 | `status-agent` | frontend/index.html:9407 |
-| `status-autohide-toggle` | frontend/surfaces/settings.html:2796 |
+| `status-autohide-toggle` | frontend/surfaces/settings.html:2799 |
 | `status-back` | frontend/index.html:9463 |
 | `status-bar` | frontend/index.html:9344 |
-| `status-bar-clock-toggle` | frontend/surfaces/settings.html:2792 |
-| `status-bar-items` | frontend/surfaces/settings.html:2778 |
+| `status-bar-clock-toggle` | frontend/surfaces/settings.html:2795 |
+| `status-bar-items` | frontend/surfaces/settings.html:2781 |
 | `status-clock` | frontend/index.html:9447 |
 | `status-clock-detail` | frontend/index.html:9479 |
 | `status-clock-detail-date` | frontend/index.html:9480 |
@@ -15464,35 +15464,35 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `status-timer` | frontend/index.html:9375 |
 | `status-tray` | frontend/index.html:9423 |
 | `status-undo` | frontend/index.html:9476 |
-| `statusbar-help` | frontend/surfaces/settings.html:2769 |
+| `statusbar-help` | frontend/surfaces/settings.html:2772 |
 | `stop-btn` | frontend/index.html:2339 |
-| `storage-bar` | frontend/surfaces/settings.html:5973 |
-| `storage-legend` | frontend/surfaces/settings.html:5974 |
-| `storage-space-notice` | frontend/surfaces/settings.html:4633 |
-| `suggested-box` | frontend/surfaces/settings.html:469 |
-| `suggested-hardware` | frontend/surfaces/settings.html:476 |
-| `suggested-hardware-edit` | frontend/surfaces/settings.html:477 |
-| `suggested-hardware-form` | frontend/surfaces/settings.html:481 |
-| `suggested-help` | frontend/surfaces/settings.html:493 |
-| `suggested-hide-big` | frontend/surfaces/settings.html:513 |
-| `suggested-hide-wrap` | frontend/surfaces/settings.html:512 |
-| `suggested-list` | frontend/surfaces/settings.html:516 |
-| `suggested-offline` | frontend/surfaces/settings.html:474 |
+| `storage-bar` | frontend/surfaces/settings.html:5976 |
+| `storage-legend` | frontend/surfaces/settings.html:5977 |
+| `storage-space-notice` | frontend/surfaces/settings.html:4636 |
+| `suggested-box` | frontend/surfaces/settings.html:472 |
+| `suggested-hardware` | frontend/surfaces/settings.html:479 |
+| `suggested-hardware-edit` | frontend/surfaces/settings.html:480 |
+| `suggested-hardware-form` | frontend/surfaces/settings.html:484 |
+| `suggested-help` | frontend/surfaces/settings.html:496 |
+| `suggested-hide-big` | frontend/surfaces/settings.html:516 |
+| `suggested-hide-wrap` | frontend/surfaces/settings.html:515 |
+| `suggested-list` | frontend/surfaces/settings.html:519 |
+| `suggested-offline` | frontend/surfaces/settings.html:477 |
 | `suggested-questions` | frontend/index.html:2350 |
-| `sync-address` | frontend/surfaces/settings.html:4334 |
-| `sync-folder-open` | frontend/surfaces/settings.html:4356 |
+| `sync-address` | frontend/surfaces/settings.html:4337 |
+| `sync-folder-open` | frontend/surfaces/settings.html:4359 |
 | `sync-folder-passphrase` | frontend/index.html:9916 |
-| `sync-group` | frontend/surfaces/settings.html:4291 |
-| `sync-help` | frontend/surfaces/settings.html:4297 |
-| `sync-now` | frontend/surfaces/settings.html:4345 |
-| `sync-pair` | frontend/surfaces/settings.html:4338 |
-| `sync-pair-row` | frontend/surfaces/settings.html:4332 |
-| `sync-paired` | frontend/surfaces/settings.html:4341 |
-| `sync-paired-row` | frontend/surfaces/settings.html:4340 |
-| `sync-password` | frontend/surfaces/settings.html:4337 |
-| `sync-reset` | frontend/surfaces/settings.html:4350 |
-| `sync-status` | frontend/surfaces/settings.html:4360 |
-| `sync-unpair` | frontend/surfaces/settings.html:4342 |
+| `sync-group` | frontend/surfaces/settings.html:4294 |
+| `sync-help` | frontend/surfaces/settings.html:4300 |
+| `sync-now` | frontend/surfaces/settings.html:4348 |
+| `sync-pair` | frontend/surfaces/settings.html:4341 |
+| `sync-pair-row` | frontend/surfaces/settings.html:4335 |
+| `sync-paired` | frontend/surfaces/settings.html:4344 |
+| `sync-paired-row` | frontend/surfaces/settings.html:4343 |
+| `sync-password` | frontend/surfaces/settings.html:4340 |
+| `sync-reset` | frontend/surfaces/settings.html:4353 |
+| `sync-status` | frontend/surfaces/settings.html:4363 |
+| `sync-unpair` | frontend/surfaces/settings.html:4345 |
 | `tab-bar` | frontend/index.html:137 |
 | `tab-btn-chat` | frontend/index.html:142 |
 | `tab-btn-dashboard` | frontend/index.html:138 |
@@ -15509,40 +15509,40 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `tab-notes` | frontend/index.html:1566 |
 | `tab-reminders` | frontend/index.html:6029 |
 | `tab-timeline` | frontend/index.html:3628 |
-| `task-history` | frontend/surfaces/settings.html:3773 |
-| `task-history-box` | frontend/surfaces/settings.html:3767 |
-| `task-history-clear` | frontend/surfaces/settings.html:3774 |
-| `task-list` | frontend/surfaces/settings.html:3761 |
+| `task-history` | frontend/surfaces/settings.html:3776 |
+| `task-history-box` | frontend/surfaces/settings.html:3770 |
+| `task-history-clear` | frontend/surfaces/settings.html:3777 |
+| `task-list` | frontend/surfaces/settings.html:3764 |
 | `tasks` | frontend/index.html:2586 |
-| `tasks-ai-group` | frontend/surfaces/settings.html:3820 |
-| `tasks-count` | frontend/surfaces/settings.html:3725 |
-| `tasks-empty` | frontend/surfaces/settings.html:3762 |
+| `tasks-ai-group` | frontend/surfaces/settings.html:3823 |
+| `tasks-count` | frontend/surfaces/settings.html:3728 |
+| `tasks-empty` | frontend/surfaces/settings.html:3765 |
 | `tasks-heading` | frontend/index.html:2589 |
 | `tasks-help-body` | frontend/index.html:2608 |
 | `tasks-help-toggle` | frontend/index.html:2590 |
 | `tasks-list` | frontend/index.html:2619 |
-| `tasks-live-group` | frontend/surfaces/settings.html:3743 |
-| `tasks-live-help` | frontend/surfaces/settings.html:3749 |
+| `tasks-live-group` | frontend/surfaces/settings.html:3746 |
+| `tasks-live-help` | frontend/surfaces/settings.html:3752 |
 | `tasks-new-project` | frontend/index.html:2604 |
 | `tasks-show` | frontend/index.html:2597 |
-| `tasks-tabs` | frontend/surfaces/settings.html:3724 |
-| `template-add` | frontend/surfaces/settings.html:1320 |
-| `template-body` | frontend/surfaces/settings.html:1312 |
-| `template-cancel` | frontend/surfaces/settings.html:1325 |
-| `template-description` | frontend/surfaces/settings.html:1310 |
-| `template-draft` | frontend/surfaces/settings.html:1322 |
-| `template-list` | frontend/surfaces/settings.html:1306 |
-| `template-name` | frontend/surfaces/settings.html:1309 |
-| `template-status` | frontend/surfaces/settings.html:1326 |
-| `templates-help` | frontend/surfaces/settings.html:1284 |
+| `tasks-tabs` | frontend/surfaces/settings.html:3727 |
+| `template-add` | frontend/surfaces/settings.html:1323 |
+| `template-body` | frontend/surfaces/settings.html:1315 |
+| `template-cancel` | frontend/surfaces/settings.html:1328 |
+| `template-description` | frontend/surfaces/settings.html:1313 |
+| `template-draft` | frontend/surfaces/settings.html:1325 |
+| `template-list` | frontend/surfaces/settings.html:1309 |
+| `template-name` | frontend/surfaces/settings.html:1312 |
+| `template-status` | frontend/surfaces/settings.html:1329 |
+| `templates-help` | frontend/surfaces/settings.html:1287 |
 | `theme-btn` | frontend/index.html:280 |
-| `theme-clear-overrides` | frontend/surfaces/settings.html:1926 |
-| `theme-override-note` | frontend/surfaces/settings.html:1876 |
-| `theme-presets` | frontend/surfaces/settings.html:1870 |
-| `theme-reset` | frontend/surfaces/settings.html:1923 |
-| `theme-seg` | frontend/surfaces/settings.html:1959 |
-| `theme-surprise` | frontend/surfaces/settings.html:1872 |
-| `themes-help` | frontend/surfaces/settings.html:1857 |
+| `theme-clear-overrides` | frontend/surfaces/settings.html:1929 |
+| `theme-override-note` | frontend/surfaces/settings.html:1879 |
+| `theme-presets` | frontend/surfaces/settings.html:1873 |
+| `theme-reset` | frontend/surfaces/settings.html:1926 |
+| `theme-seg` | frontend/surfaces/settings.html:1962 |
+| `theme-surprise` | frontend/surfaces/settings.html:1875 |
+| `themes-help` | frontend/surfaces/settings.html:1860 |
 | `thinking-box` | frontend/index.html:2431 |
 | `timeline-band` | frontend/index.html:3723 |
 | `timeline-band-section` | frontend/index.html:3721 |
@@ -15609,17 +15609,17 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `timeline-view-table` | frontend/index.html:3689 |
 | `timeline-year` | frontend/index.html:3832 |
 | `toast-box` | frontend/index.html:9949 |
-| `tool-count` | frontend/surfaces/settings.html:1703 |
-| `tool-filter` | frontend/surfaces/settings.html:1701 |
-| `tool-filter-empty` | frontend/surfaces/settings.html:1706 |
-| `tool-focus-auto` | frontend/surfaces/settings.html:1577 |
-| `tool-focus-help` | frontend/surfaces/settings.html:1567 |
-| `tool-focus-status` | frontend/surfaces/settings.html:1586 |
-| `tool-list` | frontend/surfaces/settings.html:1705 |
-| `tools-allowed-group` | frontend/surfaces/settings.html:1689 |
-| `tools-budget-group` | frontend/surfaces/settings.html:1645 |
-| `tools-offered-group` | frontend/surfaces/settings.html:1561 |
-| `tools-tabs` | frontend/surfaces/settings.html:1547 |
+| `tool-count` | frontend/surfaces/settings.html:1706 |
+| `tool-filter` | frontend/surfaces/settings.html:1704 |
+| `tool-filter-empty` | frontend/surfaces/settings.html:1709 |
+| `tool-focus-auto` | frontend/surfaces/settings.html:1580 |
+| `tool-focus-help` | frontend/surfaces/settings.html:1570 |
+| `tool-focus-status` | frontend/surfaces/settings.html:1589 |
+| `tool-list` | frontend/surfaces/settings.html:1708 |
+| `tools-allowed-group` | frontend/surfaces/settings.html:1692 |
+| `tools-budget-group` | frontend/surfaces/settings.html:1648 |
+| `tools-offered-group` | frontend/surfaces/settings.html:1564 |
+| `tools-tabs` | frontend/surfaces/settings.html:1550 |
 | `tools-toggle` | frontend/index.html:3367 |
 | `top-bar` | frontend/index.html:113 |
 | `tour-back` | frontend/index.html:10527 |
@@ -15632,49 +15632,49 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `tour-close` | frontend/index.html:10518 |
 | `tour-count` | frontend/index.html:10517 |
 | `tour-next` | frontend/index.html:10528 |
-| `tour-replay-buttons` | frontend/surfaces/settings.html:5744 |
+| `tour-replay-buttons` | frontend/surfaces/settings.html:5747 |
 | `tour-section` | frontend/index.html:10515 |
 | `tour-skip` | frontend/index.html:10525 |
 | `tour-spot` | frontend/index.html:10508 |
-| `tour-start-btn` | frontend/surfaces/settings.html:5738 |
+| `tour-start-btn` | frontend/surfaces/settings.html:5741 |
 | `tour-text` | frontend/index.html:10523 |
 | `tour-title` | frontend/index.html:10522 |
-| `ui-motion-row` | frontend/surfaces/settings.html:2381 |
-| `ui-motion-toggle` | frontend/surfaces/settings.html:2382 |
+| `ui-motion-row` | frontend/surfaces/settings.html:2384 |
+| `ui-motion-toggle` | frontend/surfaces/settings.html:2385 |
 | `undo-history-menu` | frontend/index.html:9515 |
-| `update-apply-now` | frontend/surfaces/settings.html:6115 |
-| `update-channel-help` | frontend/surfaces/settings.html:6168 |
-| `update-check-now` | frontend/surfaces/settings.html:6108 |
-| `update-check-row` | frontend/surfaces/settings.html:6107 |
-| `update-check-status` | frontend/surfaces/settings.html:6116 |
-| `update-install-version` | frontend/surfaces/settings.html:6208 |
-| `update-show-versions` | frontend/surfaces/settings.html:6206 |
-| `update-version-row` | frontend/surfaces/settings.html:6205 |
-| `update-version-select` | frontend/surfaces/settings.html:6207 |
-| `update-version-status` | frontend/surfaces/settings.html:6210 |
-| `usage-box` | frontend/surfaces/settings.html:3499 |
-| `usage-clear` | frontend/surfaces/settings.html:3518 |
-| `usage-help` | frontend/surfaces/settings.html:3505 |
-| `usage-most` | frontend/surfaces/settings.html:3515 |
-| `usage-unused` | frontend/surfaces/settings.html:3516 |
-| `utility-model-apply` | frontend/surfaces/settings.html:203 |
-| `utility-model-help` | frontend/surfaces/settings.html:236 |
-| `utility-model-note` | frontend/surfaces/settings.html:208 |
-| `utility-model-select` | frontend/surfaces/settings.html:202 |
-| `vision-model-apply` | frontend/surfaces/settings.html:260 |
-| `vision-model-help` | frontend/surfaces/settings.html:264 |
-| `vision-model-note` | frontend/surfaces/settings.html:262 |
-| `vision-model-select` | frontend/surfaces/settings.html:259 |
-| `voice-language-row` | frontend/surfaces/settings.html:2943 |
-| `voice-language-select` | frontend/surfaces/settings.html:2945 |
-| `voice-model-note` | frontend/surfaces/settings.html:2934 |
-| `voice-model-remove` | frontend/surfaces/settings.html:2935 |
-| `voice-model-select` | frontend/surfaces/settings.html:2924 |
-| `voice-model-state` | frontend/surfaces/settings.html:2933 |
-| `voice-model-wrap` | frontend/surfaces/settings.html:2922 |
-| `voice-skip-silence` | frontend/surfaces/settings.html:2940 |
-| `voice-skip-silence-row` | frontend/surfaces/settings.html:2939 |
-| `voice-vocabulary` | frontend/surfaces/settings.html:2970 |
+| `update-apply-now` | frontend/surfaces/settings.html:6118 |
+| `update-channel-help` | frontend/surfaces/settings.html:6171 |
+| `update-check-now` | frontend/surfaces/settings.html:6111 |
+| `update-check-row` | frontend/surfaces/settings.html:6110 |
+| `update-check-status` | frontend/surfaces/settings.html:6119 |
+| `update-install-version` | frontend/surfaces/settings.html:6211 |
+| `update-show-versions` | frontend/surfaces/settings.html:6209 |
+| `update-version-row` | frontend/surfaces/settings.html:6208 |
+| `update-version-select` | frontend/surfaces/settings.html:6210 |
+| `update-version-status` | frontend/surfaces/settings.html:6213 |
+| `usage-box` | frontend/surfaces/settings.html:3502 |
+| `usage-clear` | frontend/surfaces/settings.html:3521 |
+| `usage-help` | frontend/surfaces/settings.html:3508 |
+| `usage-most` | frontend/surfaces/settings.html:3518 |
+| `usage-unused` | frontend/surfaces/settings.html:3519 |
+| `utility-model-apply` | frontend/surfaces/settings.html:206 |
+| `utility-model-help` | frontend/surfaces/settings.html:239 |
+| `utility-model-note` | frontend/surfaces/settings.html:211 |
+| `utility-model-select` | frontend/surfaces/settings.html:205 |
+| `vision-model-apply` | frontend/surfaces/settings.html:263 |
+| `vision-model-help` | frontend/surfaces/settings.html:267 |
+| `vision-model-note` | frontend/surfaces/settings.html:265 |
+| `vision-model-select` | frontend/surfaces/settings.html:262 |
+| `voice-language-row` | frontend/surfaces/settings.html:2946 |
+| `voice-language-select` | frontend/surfaces/settings.html:2948 |
+| `voice-model-note` | frontend/surfaces/settings.html:2937 |
+| `voice-model-remove` | frontend/surfaces/settings.html:2938 |
+| `voice-model-select` | frontend/surfaces/settings.html:2927 |
+| `voice-model-state` | frontend/surfaces/settings.html:2936 |
+| `voice-model-wrap` | frontend/surfaces/settings.html:2925 |
+| `voice-skip-silence` | frontend/surfaces/settings.html:2943 |
+| `voice-skip-silence-row` | frontend/surfaces/settings.html:2942 |
+| `voice-vocabulary` | frontend/surfaces/settings.html:2973 |
 | `wb-add-image` | frontend/index.html:7545 |
 | `wb-add-note` | frontend/index.html:7304 |
 | `wb-add-sticker` | frontend/index.html:7552 |
@@ -16171,12 +16171,12 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `wb-zoom-in` | frontend/index.html:7655 |
 | `wb-zoom-level` | frontend/index.html:7654 |
 | `wb-zoom-out` | frontend/index.html:7653 |
-| `web-clip-bookmarklet` | frontend/surfaces/settings.html:4601 |
-| `web-clip-box` | frontend/surfaces/settings.html:4574 |
-| `web-clip-copy` | frontend/surfaces/settings.html:4603 |
-| `web-clip-help` | frontend/surfaces/settings.html:4585 |
-| `web-clip-status` | frontend/surfaces/settings.html:4610 |
-| `web-clip-try` | frontend/surfaces/settings.html:4607 |
+| `web-clip-bookmarklet` | frontend/surfaces/settings.html:4604 |
+| `web-clip-box` | frontend/surfaces/settings.html:4577 |
+| `web-clip-copy` | frontend/surfaces/settings.html:4606 |
+| `web-clip-help` | frontend/surfaces/settings.html:4588 |
+| `web-clip-status` | frontend/surfaces/settings.html:4613 |
+| `web-clip-try` | frontend/surfaces/settings.html:4610 |
 | `web-engine-dot` | frontend/index.html:3549 |
 | `web-panel` | frontend/index.html:3540 |
 | `web-panel-close` | frontend/index.html:3554 |
@@ -16202,26 +16202,26 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `web-search-toggle` | frontend/index.html:3370 |
 | `web-status` | frontend/index.html:3569 |
 | `web-stop` | frontend/index.html:3566 |
-| `web-store-clear` | frontend/surfaces/settings.html:3577 |
-| `websearch-help` | frontend/surfaces/settings.html:3545 |
-| `websearch-tabs` | frontend/surfaces/settings.html:3539 |
+| `web-store-clear` | frontend/surfaces/settings.html:3580 |
+| `websearch-help` | frontend/surfaces/settings.html:3548 |
+| `websearch-tabs` | frontend/surfaces/settings.html:3542 |
 | `whiteboard-container` | frontend/index.html:6879 |
 | `writing-room` | frontend/index.html:1955 |
 | `writing-room-heading` | frontend/index.html:1961 |
-| `xn-documents` | frontend/surfaces/settings.html:4478 |
+| `xn-documents` | frontend/surfaces/settings.html:4481 |
 | `xn-languagetool` | frontend/index.html:9666 |
-| `xn-localllm` | frontend/surfaces/settings.html:20 |
-| `xn-needle` | frontend/surfaces/settings.html:19 |
-| `xn-semantic` | frontend/surfaces/settings.html:559 |
+| `xn-localllm` | frontend/surfaces/settings.html:36 |
+| `xn-needle` | frontend/surfaces/settings.html:35 |
+| `xn-semantic` | frontend/surfaces/settings.html:562 |
 | `xn-speakers` | frontend/index.html:9159 |
 | `xn-voice` | frontend/index.html:1870 |
-| `zoom-in` | frontend/surfaces/settings.html:2150 |
-| `zoom-out` | frontend/surfaces/settings.html:2146 |
-| `zoom-reset` | frontend/surfaces/settings.html:2153 |
-| `zoom-slider` | frontend/surfaces/settings.html:2148 |
-| `zoom-value` | frontend/surfaces/settings.html:2152 |
+| `zoom-in` | frontend/surfaces/settings.html:2153 |
+| `zoom-out` | frontend/surfaces/settings.html:2149 |
+| `zoom-reset` | frontend/surfaces/settings.html:2156 |
+| `zoom-slider` | frontend/surfaces/settings.html:2151 |
+| `zoom-value` | frontend/surfaces/settings.html:2155 |
 
-## CSS sections (557)
+## CSS sections (558)
 
 Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 
@@ -16229,61 +16229,61 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |---|---|
 | "Tools it can use": the row, measured against a normal one | frontend/css/03-dashboard-widgets.css:4686 |
 | "how are these connected?" | frontend/css/02-chat-graph.css:3779 |
-| 1. One menu row | frontend/css/07-whiteboard-misc.css:14257 |
-| 1. touch targets, one step, one block | frontend/css/07-whiteboard-misc.css:9338 |
-| 2. A disclosure inside a card is a header, not a button | frontend/css/07-whiteboard-misc.css:11084 |
-| 2. the safe area | frontend/css/07-whiteboard-misc.css:9539 |
-| 3. A dock is one bar, and its controls belong to it | frontend/css/07-whiteboard-misc.css:10941 |
-| 4. One gap between an icon and the label it leads | frontend/css/07-whiteboard-misc.css:12862 |
-| 5. The Write-with-AI footers are one row, primary on the right | frontend/css/07-whiteboard-misc.css:10733 |
-| 6. One toggle-row recipe: the switch says on, not the row | frontend/css/07-whiteboard-misc.css:11468 |
-| 7. Meta looks like meta | frontend/css/07-whiteboard-misc.css:3593 |
+| 1. One menu row | frontend/css/07-whiteboard-misc.css:13454 |
+| 1. touch targets, one step, one block | frontend/css/07-whiteboard-misc.css:8747 |
+| 2. A disclosure inside a card is a header, not a button | frontend/css/07-whiteboard-misc.css:10476 |
+| 2. the safe area | frontend/css/07-whiteboard-misc.css:8948 |
+| 3. A dock is one bar, and its controls belong to it | frontend/css/07-whiteboard-misc.css:10333 |
+| 4. One gap between an icon and the label it leads | frontend/css/07-whiteboard-misc.css:12143 |
+| 5. The Write-with-AI footers are one row, primary on the right | frontend/css/07-whiteboard-misc.css:10125 |
+| 6. One toggle-row recipe: the switch says on, not the row | frontend/css/07-whiteboard-misc.css:10826 |
+| 7. Meta looks like meta | frontend/css/07-whiteboard-misc.css:3546 |
 | 8. A panel head is identity, one fact, then the actions, and it does not | frontend/css/01-forms-settings.css:1117 |
 | A CALMER TOP, NOTHING TAKEN AWAY (Full view) | frontend/css/03-dashboard-widgets.css:4859 |
-| A card's date is in the same corner on every card (INBOX 719) | frontend/css/07-whiteboard-misc.css:17104 |
-| A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:13939 |
-| A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:15740 |
+| A card's date is in the same corner on every card (INBOX 719) | frontend/css/07-whiteboard-misc.css:16294 |
+| A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:13144 |
+| A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:14937 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:578 |
 | A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:15076 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1264 |
-| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:16797 |
-| A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8999 |
+| A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:15987 |
+| A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:8413 |
 | A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3415 |
-| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17264 |
-| A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17086 |
+| A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16454 |
+| A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:16276 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2825 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4255 |
-| Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14684 |
+| Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13881 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5597 |
-| BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6280 |
+| BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:437 |
 | BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5404 |
 | Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5990 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:14137 |
-| Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:15313 |
-| Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2274 |
-| Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4681 |
+| Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:14510 |
+| Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2264 |
+| Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4530 |
 | Carbon: near-monochrome, minimal colour, maximum text contrast. | frontend/css/05-sidebars-themes.css:3317 |
 | Chat sources: every card reads from the top | frontend/css/02-chat-graph.css:4696 |
 | Chat: the user's bubble as a quiet surface, not an accent slab | frontend/css/04-chat-dock-appearance.css:2615 |
 | Columns and image options (DOCUMENTS_PLAN Phase 3 item 5) | frontend/css/09-editor.css:353 |
 | Curated palettes (Settings, Appearance, Theme) | frontend/css/05-sidebars-themes.css:3074 |
-| Documents: focus mode | frontend/css/07-whiteboard-misc.css:6041 |
+| Documents: focus mode | frontend/css/07-whiteboard-misc.css:5823 |
 | Editorial paper: off-white paper, black type, one red-orange for what | frontend/css/05-sidebars-themes.css:3475 |
 | Ember: warm oranges over a dim ground. Best in the evening. | frontend/css/05-sidebars-themes.css:3247 |
 | Files as a reading list | frontend/css/library-lazy.css:11564 |
 | Files sub-tab: rows, not cards | frontend/css/library-lazy.css:11591 |
-| Find anything | frontend/css/07-whiteboard-misc.css:11700 |
+| Find anything | frontend/css/07-whiteboard-misc.css:10988 |
 | Find anything, de-vibecoded | frontend/css/search-lazy.css:128 |
 | Find anything: group heads read as heads | frontend/css/search-lazy.css:140 |
 | Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5770 |
 | GLASS THAT DOES NOT COST WHAT IT USED TO | frontend/css/03-dashboard-widgets.css:534 |
-| GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/07-whiteboard-misc.css:11664 |
-| Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:8986 |
-| Help & guide: the topics box and the "Ask the guide" box are two | frontend/css/07-whiteboard-misc.css:14680 |
+| GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/board-lazy.css:889 |
+| Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:8400 |
+| Help & guide: the topics box and the "Ask the guide" box are two | frontend/css/07-whiteboard-misc.css:13877 |
 | INBOX 1717: browser zoom (the window at 125 to 200 %) | frontend/css/09-editor.css:902 |
-| INBOX 68: the board and map previews | frontend/css/07-whiteboard-misc.css:13663 |
-| Icons | frontend/css/07-whiteboard-misc.css:1800 |
-| LAST OF THE COMPONENT FILES: CORRECTIONS THAT MUST LOAD AFTER ALL OF THEM | frontend/css/07-whiteboard-misc.css:14606 |
+| INBOX 68: the board and map previews | frontend/css/07-whiteboard-misc.css:12868 |
+| Icons | frontend/css/07-whiteboard-misc.css:1790 |
+| LAST OF THE COMPONENT FILES: CORRECTIONS THAT MUST LOAD AFTER ALL OF THEM | frontend/css/07-whiteboard-misc.css:13803 |
 | LAST OF THE COMPONENT FILES: RESPONSIVE RULES THAT MUST LOAD AFTER ALL OF THEM | frontend/css/09-editor.css:1266 |
 | Lagoon: indigo and teal together | frontend/css/05-sidebars-themes.css:3195 |
 | Library -> Contents: an outline (INBOX 496) | frontend/css/01-forms-settings.css:2530 |
@@ -16300,39 +16300,39 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ocean: cool teal and deep blue. Crisp rather than cosy. | frontend/css/05-sidebars-themes.css:3160 |
 | On paper (DOCUMENTS_PLAN Phase 5 item 4, the print stylesheet) | frontend/css/09-editor.css:1054 |
 | On this day | frontend/css/03-dashboard-widgets.css:4636 |
-| One sidebar row recipe for every rail (INBOX 702) | frontend/css/07-whiteboard-misc.css:17053 |
-| One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:17174 |
-| PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:8105 |
+| One sidebar row recipe for every rail (INBOX 702) | frontend/css/07-whiteboard-misc.css:16243 |
+| One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:16364 |
+| PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:7659 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3087 |
 | Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5917 |
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1276 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:827 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:957 |
-| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:17666 |
+| Phase 11 item 12: a note row designed for a thumb | frontend/css/07-whiteboard-misc.css:16856 |
 | Phase 11 item 12: one bar at the foot of a phone, not two | frontend/css/09-editor.css:1448 |
 | Phase 11 item 12: the status bar on a tablet is a touch bar | frontend/css/09-editor.css:1431 |
 | Phase 11 item 1: the phone top bar is three controls, not six | frontend/css/10-responsive.css:427 |
-| Phase 11 item 2: a row swiped, star right and bin left | frontend/css/07-whiteboard-misc.css:15955 |
+| Phase 11 item 2: a row swiped, star right and bin left | frontend/css/07-whiteboard-misc.css:15152 |
 | Phase 11 item 2: the note page, the sheet recipe's `page` variant | frontend/css/09-editor.css:1498 |
 | Phase 11 item 3: the chat composer on a phone | frontend/css/09-editor.css:1217 |
-| Phase 11 item 4: the graph's controls are one sheet on a phone | frontend/css/07-whiteboard-misc.css:12719 |
-| Phase 11 item 5: the Library reader as the page | frontend/css/07-whiteboard-misc.css:9979 |
+| Phase 11 item 4: the graph's controls are one sheet on a phone | frontend/css/07-whiteboard-misc.css:12000 |
+| Phase 11 item 5: the Library reader as the page | frontend/css/07-whiteboard-misc.css:9388 |
 | Phase 11 item 7: the whiteboard and the mind map on a phone | frontend/css/09-editor.css:1552 |
-| Phase 11 item 9: 44px targets, the ones the docks sweep cannot see | frontend/css/07-whiteboard-misc.css:15199 |
-| Phase 11 item 9: no hover-only affordance | frontend/css/07-whiteboard-misc.css:6226 |
+| Phase 11 item 9: 44px targets, the ones the docks sweep cannot see | frontend/css/07-whiteboard-misc.css:14396 |
+| Phase 11 item 9: no hover-only affordance | frontend/css/07-whiteboard-misc.css:6008 |
 | Phase 11 items 2 and 3: no rail on a phone, an opener in the head | frontend/css/09-editor.css:1463 |
 | Phase 5: quick access + toasts | frontend/css/01-forms-settings.css:2806 |
-| Phase 5: the three things a map says about itself | frontend/css/07-whiteboard-misc.css:4452 |
+| Phase 5: the three things a map says about itself | frontend/css/board-lazy.css:298 |
 | Phones (roadmap §8: the layout had breakpoints but had never been driven at | frontend/css/05-sidebars-themes.css:3834 |
 | Placed at the end of this file on purpose. A panel keeps its original class | frontend/css/03-dashboard-widgets.css:4374 |
 | Plum: deep violet and magenta. The most saturated. | frontend/css/05-sidebars-themes.css:3282 |
-| Progress that keeps moving (INBOX 95) | frontend/css/07-whiteboard-misc.css:15012 |
+| Progress that keeps moving (INBOX 95) | frontend/css/07-whiteboard-misc.css:14209 |
 | Quick access, and arranging it (INBOX 461) | frontend/css/03-dashboard-widgets.css:1763 |
 | Quiet utilitarian: the default look (UI_MODERNISATION_PLAN decisions, | frontend/css/05-sidebars-themes.css:3425 |
-| RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:9260 |
+| RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:8669 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9904 |
 | Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6620 |
-| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:16354 |
+| Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:15551 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3390 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1520 |
 | Rules that used to be inline style="" attributes. | frontend/css/06-timeline-dialogs.css:749 |
@@ -16342,16 +16342,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | SKILLS TAB | frontend/css/library-lazy.css:7695 |
 | Sage: quiet greens. The calmest of the set. | frontend/css/05-sidebars-themes.css:3125 |
 | Sans-serif system font override (macOS fix) | frontend/css/00-tokens-shell.css:1277 |
-| Settings at phone width: nothing scrolls sideways (Phase 5.1, 390px) | frontend/css/07-whiteboard-misc.css:8169 |
-| Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7936 |
+| Settings at phone width: nothing scrolls sideways (Phase 5.1, 390px) | frontend/css/07-whiteboard-misc.css:7723 |
+| Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7490 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1134 |
-| Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10772 |
+| Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10164 |
 | Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:561 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5203 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:260 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5639 |
-| THE OCR WORKSPACE | frontend/css/07-whiteboard-misc.css:5416 |
-| THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/07-whiteboard-misc.css:13219 |
+| THE OCR WORKSPACE | frontend/css/07-whiteboard-misc.css:5227 |
+| THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/07-whiteboard-misc.css:12445 |
 | THE SHELL BANDS (UI_MODERNISATION_PLAN decision 19) | frontend/css/10-responsive.css:1 |
 | THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5686 |
 | THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5104 |
@@ -16363,32 +16363,32 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:14109 |
 | The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13590 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:63 |
-| The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:13625 |
-| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:16702 |
+| The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:12830 |
+| The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:15892 |
 | The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6099 |
-| The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:9449 |
-| The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:14234 |
+| The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:8858 |
+| The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:13431 |
 | The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2) | frontend/css/09-editor.css:1 |
-| The five whiteboard menus (Insert, Edit, Arrange, View, Board) | frontend/css/07-whiteboard-misc.css:8547 |
+| The five whiteboard menus (Insert, Edit, Arrange, View, Board) | frontend/css/07-whiteboard-misc.css:7972 |
 | The glyph tab row | frontend/css/popup-anatomy-lazy.css:19 |
-| The guide panel as one surface (INBOX 270 part 4, the redesign) | frontend/css/07-whiteboard-misc.css:14781 |
+| The guide panel as one surface (INBOX 270 part 4, the redesign) | frontend/css/07-whiteboard-misc.css:13978 |
 | The head's glyph | frontend/css/popup-anatomy-lazy.css:11 |
 | The iPhone (phone-1011) | frontend/css/09-editor.css:1661 |
-| The last icon-to-label gap family | frontend/css/07-whiteboard-misc.css:4037 |
-| The last two head rows that were not on the bar recipe | frontend/css/07-whiteboard-misc.css:11523 |
+| The last icon-to-label gap family | frontend/css/07-whiteboard-misc.css:3957 |
+| The last two head rows that were not on the bar recipe | frontend/css/07-whiteboard-misc.css:10881 |
 | The m guide: one panel of key rows | frontend/css/chord-guide-lazy.css:26 |
 | The note surface (DOCUMENTS_PLAN Phase 8): one editor everywhere | frontend/css/09-editor.css:779 |
 | The properties panel (DOCUMENTS_PLAN Phase 3 item 4) | frontend/css/09-editor.css:116 |
 | The reference's glass, the parts that keep the words readable | frontend/css/popup-anatomy-lazy.css:165 |
 | The second level: `.tabs-line` (INBOX 522) | frontend/css/05-sidebars-themes.css:3986 |
-| The selection bar's AI row (editor-inline-ai.js) | frontend/css/07-whiteboard-misc.css:6375 |
-| The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:14154 |
-| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:17649 |
+| The selection bar's AI row (editor-inline-ai.js) | frontend/css/07-whiteboard-misc.css:6061 |
+| The surface model pickers on a phone | frontend/css/07-whiteboard-misc.css:13359 |
+| The target floor (audit 1031 class 28): WCAG 2.5.8's 24 px. Each control | frontend/css/07-whiteboard-misc.css:16839 |
 | The thumb bar (DESIGN.md's recipe index: a bar of actions above the | frontend/css/09-editor.css:712 |
-| The two dialogs reported as off the modal recipe | frontend/css/07-whiteboard-misc.css:4093 |
-| The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:4945 |
+| The two dialogs reported as off the modal recipe | frontend/css/07-whiteboard-misc.css:4013 |
+| The two rows that still wrapped at 1024 | frontend/css/07-whiteboard-misc.css:4794 |
 | The viewer's chrome (INBOX 1300 C30) | frontend/css/lightbox-lazy.css:180 |
-| The whiteboard top bar's controls | frontend/css/07-whiteboard-misc.css:11019 |
+| The whiteboard top bar's controls | frontend/css/07-whiteboard-misc.css:10411 |
 | Timeline rows with a snippet: mark and time on the title's line | frontend/css/06-timeline-dialogs.css:363 |
 | Timeline: the density strip (TIMELINE_PLAN.md Phase 3) | frontend/css/06-timeline-dialogs.css:373 |
 | Timeline: the feed (TIMELINE_PLAN.md Phase 1) | frontend/css/06-timeline-dialogs.css:1 |
@@ -16413,47 +16413,47 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Wave O: AI Tools toggles | frontend/css/03-dashboard-widgets.css:705 |
 | Wave O: brand logo + a more present background | frontend/css/03-dashboard-widgets.css:273 |
 | Wave O: expanded appearance (theme/size/density/glass) | frontend/css/03-dashboard-widgets.css:332 |
-| Whiteboard chrome, restructured: one top bar, a centred tool dock, a | frontend/css/07-whiteboard-misc.css:6509 |
-| Wrap and zoom sweep of the mind map and the Dashboard (owner, 2026-11-11) | frontend/css/07-whiteboard-misc.css:2840 |
+| Whiteboard chrome, restructured: one top bar, a centred tool dock, a | frontend/css/07-whiteboard-misc.css:6195 |
+| Wrap and zoom sweep of the mind map and the Dashboard (owner, 2026-11-11) | frontend/css/07-whiteboard-misc.css:2830 |
 | Writing pace | frontend/css/03-dashboard-widgets.css:4645 |
 | [[wiki links]] | frontend/css/05-sidebars-themes.css:837 |
-| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:17839 |
+| `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:17029 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:413 |
 | `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1967 |
 | a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9255 |
 | a board or a map as an object in a note (INBOX 309) | frontend/css/05-sidebars-themes.css:1751 |
 | a callout that folds (REDESIGN.md §R7.3 item 3) | frontend/css/05-sidebars-themes.css:1392 |
 | a card that opens does not inflate the six beside it | frontend/css/00-tokens-shell.css:2283 |
-| a chip lane scrolls without drawing a scrollbar | frontend/css/07-whiteboard-misc.css:3510 |
-| a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13479 |
-| a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3529 |
-| a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3089 |
+| a chip lane scrolls without drawing a scrollbar | frontend/css/07-whiteboard-misc.css:3463 |
+| a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:12705 |
+| a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3482 |
+| a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3079 |
 | a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1530 |
-| a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3057 |
+| a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3047 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:754 |
-| a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15228 |
+| a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:14425 |
 | a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1417 |
-| a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15119 |
-| a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11277 |
-| a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4386 |
+| a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:14316 |
+| a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:10651 |
+| a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4306 |
 | a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17503 |
 | a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:13205 |
-| a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/07-whiteboard-misc.css:9665 |
+| a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/07-whiteboard-misc.css:9074 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5696 |
-| a named item in a Settings list: title, label, facts | frontend/css/07-whiteboard-misc.css:13817 |
-| a narrow measure for prose, wide chrome around it | frontend/css/07-whiteboard-misc.css:5167 |
+| a named item in a Settings list: title, label, facts | frontend/css/07-whiteboard-misc.css:13022 |
+| a narrow measure for prose, wide chrome around it | frontend/css/07-whiteboard-misc.css:4978 |
 | a note's connections: one pill each, its menu inside it | frontend/css/01-forms-settings.css:2384 |
-| a notice: one line the app says about what is on screen | frontend/css/07-whiteboard-misc.css:4057 |
+| a notice: one line the app says about what is on screen | frontend/css/07-whiteboard-misc.css:3977 |
 | a poke, a look, a large view and a companion (avatars.js) | frontend/css/01-forms-settings.css:3809 |
 | a segmented choice inside a dialog | frontend/css/06-timeline-dialogs.css:1156 |
-| a settings group that says what depends on what | frontend/css/07-whiteboard-misc.css:4406 |
-| a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3940 |
-| a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:14727 |
+| a settings group that says what depends on what | frontend/css/07-whiteboard-misc.css:4326 |
+| a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3860 |
+| a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:13924 |
 | a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:13239 |
 | a stored file that is no longer stored | frontend/css/02-chat-graph.css:4201 |
 | a traced path (§9) | frontend/css/graph-lazy.css:5 |
 | a turn that is still working says so, for as long as it is | frontend/css/03-dashboard-widgets.css:4456 |
-| a zone that cannot shrink says so, instead of spilling | frontend/css/07-whiteboard-misc.css:14079 |
+| a zone that cannot shrink says so, instead of spilling | frontend/css/07-whiteboard-misc.css:13284 |
 | account & security | frontend/css/01-forms-settings.css:3511 |
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1920 |
 | activity log | frontend/css/01-forms-settings.css:2781 |
@@ -16467,12 +16467,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | back / forward through pages | frontend/css/00-tokens-shell.css:3279 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2800 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:95 |
-| band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:9596 |
+| band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:9005 |
 | band 3 (600 to 820): the tab strip fits on its own row | frontend/css/10-responsive.css:13 |
-| band 3: 600-820, iPad portrait, and the sheet that band 4 inherits | frontend/css/07-whiteboard-misc.css:9823 |
-| band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:16059 |
-| band 4: an icon-only chip is still a target (Phase 11) | frontend/css/07-whiteboard-misc.css:14042 |
-| band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:10180 |
+| band 3: 600-820, iPad portrait, and the sheet that band 4 inherits | frontend/css/07-whiteboard-misc.css:9232 |
+| band 4 (under 600): the editor's own targets (DOCUMENTS_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:15256 |
+| band 4: an icon-only chip is still a target (Phase 11) | frontend/css/07-whiteboard-misc.css:13247 |
+| band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:9589 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1391 |
 | board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19651 |
@@ -16487,13 +16487,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | chat, de-vibecoded | frontend/css/04-chat-dock-appearance.css:3937 |
 | chat: an organised sidebar, readable code, correctable answers | frontend/css/05-sidebars-themes.css:2576 |
 | choice controls, the owner's 2026-09-24 pass (INBOX 409, 411) | frontend/css/03-dashboard-widgets.css:3977 |
-| column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3324 |
+| column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3277 |
 | compressing a long conversation (§35I) | frontend/css/02-chat-graph.css:886 |
 | curated themes | frontend/css/01-forms-settings.css:3547 |
 | dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5947 |
 | dashboard + reminders (Wave D) | frontend/css/01-forms-settings.css:3712 |
 | dashboard quick links | frontend/css/03-dashboard-widgets.css:1558 |
-| dashboard widgets, de-vibecoded | frontend/css/07-whiteboard-misc.css:5150 |
+| dashboard widgets, de-vibecoded | frontend/css/07-whiteboard-misc.css:4961 |
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:2069 |
 | documents tab | frontend/css/04-chat-dock-appearance.css:3919 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:2959 |
@@ -16504,51 +16504,52 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | empty states that sit where they should | frontend/css/06-timeline-dialogs.css:387 |
 | entry actions + links (Phase 4) | frontend/css/01-forms-settings.css:2350 |
 | entry lists | frontend/css/01-forms-settings.css:1478 |
-| every control in a dock takes the touch floor | frontend/css/07-whiteboard-misc.css:10885 |
-| every menu scrolls down, never sideways, and never runs off the page | frontend/css/07-whiteboard-misc.css:7824 |
-| fields answer the pointer too | frontend/css/07-whiteboard-misc.css:3242 |
+| every control in a dock takes the touch floor | frontend/css/07-whiteboard-misc.css:10277 |
+| every menu scrolls down, never sideways, and never runs off the page | frontend/css/07-whiteboard-misc.css:7378 |
+| fields answer the pointer too | frontend/css/07-whiteboard-misc.css:3195 |
 | filter help (the list inside `#search-help-hint`, a `.help-body`) | frontend/css/05-sidebars-themes.css:712 |
 | finding a setting (§36B) | frontend/css/06-timeline-dialogs.css:1468 |
 | finding your way about inside Settings (INBOX 444) | frontend/css/01-forms-settings.css:5792 |
 | first-run onboarding tour | frontend/css/04-chat-dock-appearance.css:2444 |
 | forms | frontend/css/01-forms-settings.css:228 |
 | glass reaches the floating chrome that sat outside it | frontend/css/02-chat-graph.css:5404 |
-| glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:7922 |
+| glass restraint (UI_MODERNISATION_PLAN.md, Phase 3) | frontend/css/07-whiteboard-misc.css:7476 |
 | graph minimap | frontend/css/02-chat-graph.css:3601 |
 | graph polish | frontend/css/03-dashboard-widgets.css:3750 |
 | graph: physics sliders + node popup | frontend/css/04-chat-dock-appearance.css:1573 |
 | heading hierarchy (§35L) | frontend/css/01-forms-settings.css:1 |
-| held space pans, from any tool | frontend/css/07-whiteboard-misc.css:5073 |
+| held space pans, from any tool | frontend/css/board-lazy.css:369 |
 | help | frontend/css/sketch-pad.css:615 |
 | help guide accordion | frontend/css/04-chat-dock-appearance.css:2534 |
 | help mini AI chat (item 40's second half) | frontend/css/04-chat-dock-appearance.css:2556 |
-| icon-only buttons are square, everywhere | frontend/css/07-whiteboard-misc.css:3009 |
-| left-aligned button lists stay left-aligned | frontend/css/07-whiteboard-misc.css:3298 |
-| line numbers for any textarea (UI_MODERNISATION_PLAN Phase 7.2) | frontend/css/07-whiteboard-misc.css:8118 |
+| icon-only buttons are square, everywhere | frontend/css/07-whiteboard-misc.css:2999 |
+| left-aligned button lists stay left-aligned | frontend/css/07-whiteboard-misc.css:3251 |
+| line numbers for any textarea (UI_MODERNISATION_PLAN Phase 7.2) | frontend/css/07-whiteboard-misc.css:7672 |
 | live clock (reminders tab) | frontend/css/01-forms-settings.css:3713 |
 | lock screen (Phase 4) | frontend/css/01-forms-settings.css:2218 |
-| map nodes and their edges (MINDMAP_PLAN.md §5, Phase 2) | frontend/css/07-whiteboard-misc.css:8254 |
+| map nodes and their edges (MINDMAP_PLAN.md §5, Phase 2) | frontend/css/07-whiteboard-misc.css:7808 |
 | markdown tables | frontend/css/04-chat-dock-appearance.css:1945 |
 | meeting notes (§17) | frontend/css/02-chat-graph.css:1524 |
 | model cards: the Models screen's suggested downloads (INBOX 444) | frontend/css/01-forms-settings.css:5955 |
 | motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:94 |
-| motion: a heavy page's first visit (INBOX 580) | frontend/css/07-whiteboard-misc.css:11651 |
+| motion: a heavy page's first visit (INBOX 580) | frontend/css/07-whiteboard-misc.css:10975 |
 | motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:85 |
 | motion: a hover eases (2026-10-05) | frontend/css/04-chat-dock-appearance.css:6453 |
-| motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:16034 |
+| motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:15231 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1297 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:50 |
 | motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:398 |
-| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:16170 |
+| motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:15367 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:18086 |
-| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:16248 |
-| motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:10147 |
+| motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:15445 |
+| motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:9556 |
 | motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:18081 |
-| motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:15884 |
+| motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:15081 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2554 |
-| motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:16292 |
-| motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:16330 |
+| motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:15489 |
+| motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:15527 |
+| moved from 07-whiteboard-misc.css (L-world-class-1041): rules only an open board reads | frontend/css/board-lazy.css:217 |
 | moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16431 |
 | moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14885 |
 | moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:8905 |
@@ -16575,26 +16576,26 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | note card density (§36B) | frontend/css/06-timeline-dialogs.css:1699 |
 | note history | frontend/css/05-sidebars-themes.css:1873 |
 | notes page polish | frontend/css/03-dashboard-widgets.css:2134 |
-| nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3729 |
-| notifications | frontend/css/07-whiteboard-misc.css:7216 |
+| nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3682 |
+| notifications | frontend/css/07-whiteboard-misc.css:6791 |
 | numbered citations inside an answer | frontend/css/02-chat-graph.css:3841 |
 | one column of full-width cards, with the phone's tighter gap | frontend/css/library-lazy.css:909 |
-| one control height per Library header row | frontend/css/07-whiteboard-misc.css:5377 |
+| one control height per Library header row | frontend/css/07-whiteboard-misc.css:5188 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:4994 |
 | one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6522 |
-| one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15813 |
+| one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15010 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:4957 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2235 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3458 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1768 |
-| page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2191 |
+| page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2181 |
 | previews on the Library's document and board cards | frontend/css/library-lazy.css:10832 |
 | radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1335 |
 | reading a scan against its own pages | frontend/css/lightbox-lazy.css:82 |
 | rebindable shortcuts | frontend/css/05-sidebars-themes.css:766 |
 | reminders page polish | frontend/css/03-dashboard-widgets.css:2874 |
 | reminders, de-vibecoded | frontend/css/03-dashboard-widgets.css:3001 |
-| reminders: "when" is one decision, so it is one group | frontend/css/07-whiteboard-misc.css:3258 |
+| reminders: "when" is one decision, so it is one group | frontend/css/07-whiteboard-misc.css:3211 |
 | resizable sidebars | frontend/css/05-sidebars-themes.css:1904 |
 | results: the list-row recipe | frontend/css/03-dashboard-widgets.css:1287 |
 | rich markdown blocks (tables, quotes, rules, task lists) | frontend/css/01-forms-settings.css:1307 |
@@ -16603,7 +16604,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | rules recovered from inline style attributes (audit of §40) | frontend/css/07-whiteboard-misc.css:503 |
 | saved filters | frontend/css/05-sidebars-themes.css:725 |
 | screen-reader-only announcements | frontend/css/04-chat-dock-appearance.css:2870 |
-| scrollbars | frontend/css/07-whiteboard-misc.css:3168 |
+| scrollbars | frontend/css/07-whiteboard-misc.css:3121 |
 | search match highlighting | frontend/css/05-sidebars-themes.css:420 |
 | settings / model manager | frontend/css/01-forms-settings.css:2174 |
 | settings modal + logs (Wave A) | frontend/css/01-forms-settings.css:3296 |
@@ -16612,8 +16613,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | settings: one column for every "?", and a pane title that is a title | frontend/css/04-chat-dock-appearance.css:4914 |
 | sidebar | frontend/css/01-forms-settings.css:115 |
 | sidebar heading rows | frontend/css/05-sidebars-themes.css:97 |
-| space dialogs | frontend/css/07-whiteboard-misc.css:2066 |
-| space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1861 |
+| space dialogs | frontend/css/07-whiteboard-misc.css:2056 |
+| space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1851 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2014 |
 | status and foot | frontend/css/sketch-pad.css:520 |
 | sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19515 |
@@ -16625,43 +16626,43 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20064 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1626 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1314 |
-| the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2575 |
-| the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5273 |
+| the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2565 |
+| the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5084 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:21 |
 | the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18402 |
-| the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:12349 |
-| the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:12393 |
-| the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:15060 |
-| the HUD: a momentary readout, not a notification | frontend/css/07-whiteboard-misc.css:7671 |
+| the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:11630 |
+| the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:11674 |
+| the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:14257 |
+| the HUD: a momentary readout, not a notification | frontend/css/07-whiteboard-misc.css:7225 |
 | the Library (§4, §36F) | frontend/css/library-lazy.css:18 |
-| the Library on a phone (BACKLOG §116.1 item 3) | frontend/css/07-whiteboard-misc.css:8634 |
-| the Library tab's floating action is not the whiteboard's | frontend/css/07-whiteboard-misc.css:11585 |
+| the Library on a phone (BACKLOG §116.1 item 3) | frontend/css/07-whiteboard-misc.css:8048 |
+| the Library tab's floating action is not the whiteboard's | frontend/css/07-whiteboard-misc.css:10909 |
 | the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:12940 |
-| the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/07-whiteboard-misc.css:14570 |
+| the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/07-whiteboard-misc.css:13767 |
 | the Library, second pass: cards in reading order, one anatomy | frontend/css/library-lazy.css:9441 |
-| the OCR rail's own switch | frontend/css/07-whiteboard-misc.css:6458 |
+| the OCR rail's own switch | frontend/css/07-whiteboard-misc.css:6144 |
 | the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") | frontend/css/board-lazy.css:44 |
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1195 |
 | the Sources panel | frontend/css/02-chat-graph.css:4456 |
-| the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:15149 |
-| the agent activity panel: nothing scrolls sideways, nothing folds onto | frontend/css/07-whiteboard-misc.css:11050 |
+| the accessible card: the title opens it (INBOX 433) | frontend/css/07-whiteboard-misc.css:14346 |
+| the agent activity panel: nothing scrolls sideways, nothing folds onto | frontend/css/07-whiteboard-misc.css:10442 |
 | the agent's run, as a timeline | frontend/css/02-chat-graph.css:676 |
 | the app emblem, reused across the UI | frontend/css/03-dashboard-widgets.css:3181 |
 | the app's one help popover | frontend/css/03-dashboard-widgets.css:4383 |
-| the app's own dropdown | frontend/css/07-whiteboard-misc.css:3351 |
-| the arrange zone, once it is inside the overflow menu | frontend/css/07-whiteboard-misc.css:9614 |
+| the app's own dropdown | frontend/css/07-whiteboard-misc.css:3304 |
+| the arrange zone, once it is inside the overflow menu | frontend/css/07-whiteboard-misc.css:9023 |
 | the assistant's head and its three verbs (the owner, 2026-09-24: | frontend/css/04-chat-dock-appearance.css:4876 |
 | the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:8789 |
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:492 |
 | the bar's three zones | frontend/css/00-tokens-shell.css:2403 |
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1176 |
-| the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:5105 |
+| the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:4922 |
 | the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:17984 |
-| the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/07-whiteboard-misc.css:11193 |
+| the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/board-lazy.css:822 |
 | the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:17124 |
-| the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8683 |
-| the bottom docks | frontend/css/07-whiteboard-misc.css:9566 |
+| the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8097 |
+| the bottom docks | frontend/css/07-whiteboard-misc.css:8975 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6631 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1424 |
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:4998 |
@@ -16672,118 +16673,118 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:886 |
 | the composer, as one surface | frontend/css/04-chat-dock-appearance.css:5278 |
 | the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) | frontend/css/04-chat-dock-appearance.css:280 |
-| the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:6868 |
+| the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:6509 |
 | the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:17157 |
-| the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:12504 |
-| the dashboard's greeting banner, on a phone | frontend/css/07-whiteboard-misc.css:10819 |
-| the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:10696 |
-| the dashboard's three densities | frontend/css/07-whiteboard-misc.css:12208 |
+| the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:11785 |
+| the dashboard's greeting banner, on a phone | frontend/css/07-whiteboard-misc.css:10211 |
+| the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:10088 |
+| the dashboard's three densities | frontend/css/07-whiteboard-misc.css:11489 |
 | the desk's own rows (WORLD_CLASS_PLAN D16) | frontend/css/04-chat-dock-appearance.css:3749 |
 | the dialog | frontend/css/sketch-pad.css:9 |
-| the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8696 |
+| the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8110 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4236 |
-| the dock row below 1100 | frontend/css/07-whiteboard-misc.css:9750 |
+| the dock row below 1100 | frontend/css/07-whiteboard-misc.css:9159 |
 | the document editor's instruments | frontend/css/05-sidebars-themes.css:4489 |
 | the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:14622 |
-| the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:5300 |
+| the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:5111 |
 | the documents editor | frontend/css/library-lazy.css:13032 |
-| the documents sidebar's vertical budget (§41) | frontend/css/07-whiteboard-misc.css:1631 |
+| the documents sidebar's vertical budget (§41) | frontend/css/07-whiteboard-misc.css:1621 |
 | the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:14678 |
 | the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) | frontend/css/board-lazy.css:6 |
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4795 |
 | the field: the glyph inside, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1080 |
-| the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:15683 |
+| the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:14880 |
 | the file type picker (INBOX 1482) | frontend/css/library-lazy.css:18025 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3765 |
-| the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:15269 |
-| the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:13274 |
+| the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:14466 |
+| the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:12500 |
 | the formatting strip says what the caret is already in | frontend/css/09-editor.css:1155 |
 | the glass card | frontend/css/00-tokens-shell.css:2976 |
-| the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:10203 |
+| the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) | frontend/css/07-whiteboard-misc.css:9612 |
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/03-dashboard-widgets.css:3846 |
 | the graph's legend: one container, not a pill in a box | frontend/css/03-dashboard-widgets.css:3831 |
 | the graph's options panel | frontend/css/07-whiteboard-misc.css:1168 |
 | the guided tour (DESIGN.md, "A guided tour step") | frontend/css/04-chat-dock-appearance.css:5744 |
 | the head: identity, one fact as a dot, an all-icon group | frontend/css/03-dashboard-widgets.css:1020 |
-| the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7856 |
+| the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7410 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1236 |
 | the lightbox on a phone (INBOX 430) | frontend/css/02-chat-graph.css:3120 |
 | the live action line | frontend/css/02-chat-graph.css:4232 |
-| the lock screen | frontend/css/07-whiteboard-misc.css:15282 |
+| the lock screen | frontend/css/07-whiteboard-misc.css:14479 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:823 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5020 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12717 |
-| the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8314 |
+| the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:7862 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19677 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1616 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1792 |
-| the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:5058 |
+| the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:4907 |
 | the one generating animation | frontend/css/01-forms-settings.css:4899 |
 | the one map chip (MINDMAP_PLAN.md §5 item 12) | frontend/css/05-sidebars-themes.css:858 |
-| the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:7883 |
+| the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:7437 |
 | the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1774 |
 | the overview strip | frontend/css/library-lazy.css:48 |
 | the pad | frontend/css/sketch-pad.css:42 |
-| the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:11610 |
+| the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:10934 |
 | the page shell (§35L) | frontend/css/00-tokens-shell.css:2794 |
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1230 |
 | the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5290 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3646 |
-| the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:10601 |
+| the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:9993 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
 | the reader: one scroller, the page set as prose | frontend/css/03-dashboard-widgets.css:1441 |
-| the reply head on Ask's answer, the draft and the guide (INBOX 471) | frontend/css/07-whiteboard-misc.css:7654 |
+| the reply head on Ask's answer, the draft and the guide (INBOX 471) | frontend/css/07-whiteboard-misc.css:7208 |
 | the rich picker (rich-picker.js; DESIGN.md's recipe index) | frontend/css/05-sidebars-themes.css:949 |
 | the run list (AGENT_SKILLS_REFORM.md, Phase C) | frontend/css/07-whiteboard-misc.css:898 |
 | the run list (AGENT_SKILLS_REFORM.md, Phase C) | frontend/css/agent-runs-lazy.css:4 |
 | the scroll container (§36A) | frontend/css/00-tokens-shell.css:1114 |
 | the selection tick in Rows (INBOX 426 z, image 91) | frontend/css/library-lazy.css:9155 |
-| the selection tick, in the app's own language | frontend/css/07-whiteboard-misc.css:4155 |
-| the settings jump list | frontend/css/07-whiteboard-misc.css:10838 |
+| the selection tick, in the app's own language | frontend/css/07-whiteboard-misc.css:4075 |
+| the settings jump list | frontend/css/07-whiteboard-misc.css:10230 |
 | the settings sheet takes the touch floor | frontend/css/01-forms-settings.css:5629 |
 | the spine | frontend/css/library-lazy.css:254 |
-| the spine on the other edge (MINDMAP_PLAN.md §13e) | frontend/css/07-whiteboard-misc.css:8270 |
+| the spine on the other edge (MINDMAP_PLAN.md §13e) | frontend/css/07-whiteboard-misc.css:7824 |
 | the status bar (§36D) | frontend/css/00-tokens-shell.css:2321 |
 | the status bar from 820 to 959: one item fewer | frontend/css/10-responsive.css:487 |
 | the status bar on a small phone | frontend/css/00-tokens-shell.css:2649 |
 | the status bar's Other devices icon and panel (INBOX 896) | frontend/css/lan-lazy.css:77 |
 | the status line and the recent searches | frontend/css/03-dashboard-widgets.css:1151 |
 | the step group (Perplexity's "Finished N steps") | frontend/css/02-chat-graph.css:4305 |
-| the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/07-whiteboard-misc.css:8413 |
+| the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/board-lazy.css:737 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1951 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1524 |
 | the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4781 |
-| the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:8084 |
-| the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7707 |
+| the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:7638 |
+| the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7261 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:251 |
-| the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/07-whiteboard-misc.css:11343 |
+| the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/board-lazy.css:839 |
 | the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2851 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4759 |
 | the trace strip | frontend/css/04-chat-dock-appearance.css:1 |
 | the two radio-backed segmented bars | frontend/css/03-dashboard-widgets.css:3870 |
-| the two whiteboard controls that never joined the strip | frontend/css/07-whiteboard-misc.css:2935 |
+| the two whiteboard controls that never joined the strip | frontend/css/07-whiteboard-misc.css:2925 |
 | the web-search engine picker | frontend/css/04-chat-dock-appearance.css:2701 |
-| the whiteboard top bar and the documents editor join the families | frontend/css/07-whiteboard-misc.css:7956 |
-| the whiteboard's panels are one surface each | frontend/css/07-whiteboard-misc.css:3131 |
-| the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:10656 |
+| the whiteboard top bar and the documents editor join the families | frontend/css/07-whiteboard-misc.css:7510 |
+| the whiteboard's panels are one surface each | frontend/css/board-lazy.css:228 |
+| the whiteboard's tools become a bottom strip | frontend/css/07-whiteboard-misc.css:10048 |
 | the writing room | frontend/css/04-chat-dock-appearance.css:3545 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1848 |
 | tools and page | frontend/css/sketch-pad.css:413 |
 | top bar polish | frontend/css/05-sidebars-themes.css:4283 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1687 |
-| two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:10093 |
-| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:17324 |
+| two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:9502 |
+| type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:16514 |
 | user-tunable corner rounding | frontend/css/04-chat-dock-appearance.css:1974 |
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:985 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2804 |
 | what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:385 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1461 |
-| what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5336 |
+| what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5147 |
 | what the answering model is | frontend/css/02-chat-graph.css:4817 |
-| what the phone block assumed, and the sheet undoes | frontend/css/07-whiteboard-misc.css:10104 |
+| what the phone block assumed, and the sheet undoes | frontend/css/07-whiteboard-misc.css:9513 |
 | whiteboard fixes (§41) | frontend/css/07-whiteboard-misc.css:1577 |
 | whiteboard objects: images and text boxes, neither tied to a note | frontend/css/07-whiteboard-misc.css:1 |
-| widget picker modal (roadmap §26) | frontend/css/07-whiteboard-misc.css:2784 |
+| widget picker modal (roadmap §26) | frontend/css/07-whiteboard-misc.css:2774 |
 
 ### Lines per stylesheet
 
@@ -16796,7 +16797,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/04-chat-dock-appearance.css | 6740 |
 | frontend/css/05-sidebars-themes.css | 6175 |
 | frontend/css/06-timeline-dialogs.css | 3755 |
-| frontend/css/07-whiteboard-misc.css | 17907 |
+| frontend/css/07-whiteboard-misc.css | 17082 |
 | frontend/css/09-editor.css | 1734 |
 | frontend/css/10-responsive.css | 640 |
 | frontend/css/agent-runs-lazy.css | 223 |
@@ -16805,7 +16806,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
 | frontend/css/atlas-lazy.css | 1533 |
-| frontend/css/board-lazy.css | 215 |
+| frontend/css/board-lazy.css | 1016 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
 | frontend/css/characters-lazy.css | 4688 |
@@ -16852,10 +16853,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/nav-history-lazy.css | 169 |
 | frontend/css/objmove-lazy.css | 186 |
 | frontend/css/offline-split-lazy.css | 73 |
-| frontend/css/panel-movable-lazy.css | 232 |
+| frontend/css/panel-movable-lazy.css | 236 |
 | frontend/css/plain-head-lazy.css | 17 |
 | frontend/css/popup-anatomy-lazy.css | 189 |
-| frontend/css/questions-lazy.css | 103 |
+| frontend/css/questions-lazy.css | 109 |
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 64 |
 | frontend/css/recovery-lazy.css | 112 |
@@ -42827,12 +42828,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:401 |
+| Needs hardware | docs/roadmap/LEDGER.md:402 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:393 |
+| Owner calls | docs/roadmap/LEDGER.md:394 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43015,7 +43016,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:658 |
+| Plan session briefs | docs/roadmap/LEDGER.md:657 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43073,25 +43074,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:71 |
-| chat | docs/roadmap/LEDGER.md:674 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:758 |
+| chat | docs/roadmap/LEDGER.md:673 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:757 |
 | documents | docs/roadmap/LEDGER.md:236 |
-| documents | docs/roadmap/LEDGER.md:698 |
+| documents | docs/roadmap/LEDGER.md:697 |
 | general | docs/roadmap/LEDGER.md:304 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:662 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:770 |
+| graph | docs/roadmap/LEDGER.md:661 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:769 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:260 |
-| mindmap | docs/roadmap/LEDGER.md:710 |
+| mindmap | docs/roadmap/LEDGER.md:709 |
 | timeline | docs/roadmap/LEDGER.md:292 |
-| timeline | docs/roadmap/LEDGER.md:734 |
+| timeline | docs/roadmap/LEDGER.md:733 |
 | ui-modernisation | docs/roadmap/LEDGER.md:265 |
-| ui-modernisation | docs/roadmap/LEDGER.md:722 |
+| ui-modernisation | docs/roadmap/LEDGER.md:721 |
 | whiteboard | docs/roadmap/LEDGER.md:226 |
-| whiteboard | docs/roadmap/LEDGER.md:686 |
+| whiteboard | docs/roadmap/LEDGER.md:685 |
 | world-class | docs/roadmap/LEDGER.md:297 |
-| world-class | docs/roadmap/LEDGER.md:746 |
+| world-class | docs/roadmap/LEDGER.md:745 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

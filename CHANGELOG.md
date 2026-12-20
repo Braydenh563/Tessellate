@@ -317,6 +317,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: opening it no longer forces layout in the pane tabs, the fold help or the editor hint (L-general-1108)
 - Tabs: a tab switch no longer forces layout in the graph wiring or the page focus (L-general-1107)
 - Appearance Reset no longer freezes the click while it restyles the page. (L-general-564)
+- Notes: on a card with links the category, confidence and tags are always on their own row under the link pills; pointing at a card could pull them up beside the links, because the two shared a line whenever they fitted (L-general-1300; a card with one short link is 151px tall, as cards with two already were)
+- Lists: an empty state inside a list no longer tints under the pointer as if it were a row; on Questions the "No open questions" block lit up accent blue across the whole panel, with a pointer cursor
+- Reminders: on a phone the view switch in the More menu shows List and Calendar again (List was hidden, 0px wide, so Calendar had no way back); the heading still reads in full, 117 of 117px at 320 and 360 wide, which closes L-world-class-1042
+- Panels: the resize grip in a movable panel's corner is two hairlines set 5px in; it was two 4.5px bands that the card's rounded corner cut. The grab square is unchanged (28px)
+- CSS (L-world-class-1041): 99 rules that only an open board reads left the boot sheet `07-whiteboard-misc.css` for `board-lazy.css`, which loads with the board; the boot CSS is 1,748 bytes smaller gzipped (150,770 to 149,022 of a 150,800 cap) and the board looks the same (computed styles compared before and after at 1440 light and 360 dark)
+- Settings, Models: the fix for a stopped Ollama reads "Get Ollama from ollama.com, then start it." and sits right under the status line; it read "Get it from" two notices further down, with nothing for "it" to mean
+- Dashboard: on a new notebook the banner and the search bar each run the full width again; they sat side by side as two half-width cards, 102 and 109px tall
+- First steps: the name saves on leaving the field as well as on Enter, and the phone keyboard's key reads Done
+- Reminders: an empty list says "Add one with New reminder" below 1100 wide, where the form is a sheet behind that button; it said "Add one above" with nothing above it
+- Reminders: on a phone the list's heading reads "Your reminders" in full (it was cut to "Your re...", 74px of 117 at 360 wide); the view switch keeps only its calendar half there, since the List half is the view already showing
 - Documents: the / menu no longer opens inside a code block, a code span or the front matter (L-documents-270)
 - Documents: a drawn mermaid diagram is described to a screen reader by the labels in it (L-documents-275)
 - Documents: L-documents-269 (menu covered by a sections bar) does not reproduce at 1440x900 or 1280x720; the small-window case is L-documents-311
