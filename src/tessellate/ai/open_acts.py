@@ -135,7 +135,7 @@ def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
     from tessellate.core.database import Entry
 
     entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))
-    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "board_settings", None)]
+    return [{"kind": "note", "id": e.id, "title": study.title_of(e.content or "", size=120)} for e in entries if e.id not in board_ids and not getattr(e, "is_board", False)]
 
 
 def _candidates(session: Session, kind: str | None) -> list[dict]:

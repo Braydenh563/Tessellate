@@ -122,7 +122,7 @@ def test_a_blink_eases_and_both_eyes_close_together(spr: sp.SpriteSet) -> None:
 def test_half_lids_are_light_except_asleep() -> None:
     for kind, look in faces.EXPRESSIONS.items():
         cover = look.lid * 2 * faces.EYE_RY - (faces.EYE_RY - faces.IRIS_TOP)  # px of the iris the lid hides at full strength
-        if kind in ("sleepy", "blink"):
+        if kind in ("sleepy", "blink", "asleep"):  # asleep (L-general-801) is shut on purpose, as the name of this test excepts
             continue
         assert cover <= faces.IRIS_H / 3 + 1e-6, (kind, cover)
 

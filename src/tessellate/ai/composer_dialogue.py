@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -173,7 +173,7 @@ def refers_back(question: str) -> bool:
     question with a name, a number or a time window of its own, nor one that
     compares: those stand alone."""
     q = " ".join((question or "").split()).rstrip("?.! ")
-    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or rec.without_windows(q) != q:
+    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or composer_stands_alone.stands_alone(q) or rec.without_windows(q) != q:
         return False
     if re.search(r"\b[A-Z][a-z]|\d|\b(?:compare|versus|vs|than|between)\b", q[1:]):
         return False
@@ -649,7 +649,7 @@ def _follow_pronoun(text: str, previous: str, last: dict, turns: list[dict]) -> 
     kind = _pronoun_kind(text)
     if not kind:
         return _NOT_THIS
-    if _DEMONSTRATIVE_THING.search(text):
+    if _DEMONSTRATIVE_THING.search(text) or composer_stands_alone.own_phrase(text):
         return None
     bound = _bound_pronoun(text, kind, previous, last, turns)
     if bound is not None:

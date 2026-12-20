@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import events
+from tessellate.core import events, question_seal
 from tessellate.core.database import (
     LIKE_ESCAPE,
     Attachment,
@@ -233,13 +233,42 @@ def activity(session: Session, q: str, limit: int) -> list:
         pattern = f"%{like_escape(q)}%"
         query = query.where(
             or_(
-                AuditLog.detail.ilike(pattern, escape=LIKE_ESCAPE),
+                and_(AuditLog.detail.ilike(pattern, escape=LIKE_ESCAPE), _plain_words(session)),
+                AuditLog.id.in_(_sealed_questions_matching(session, q)),
                 Entry.content.ilike(pattern, escape=LIKE_ESCAPE),
             )
         )
     return session.execute(
         query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)
     ).all()
+
+
+_QUESTIONS = sorted(question_seal.QUESTION_ACTIONS)
+
+
+def _plain_words(session: Session):  # noqa: ANN202
+    """The rows whose stored `detail` is words a search may match: never
+    ciphertext, never the question placeholder, and no question at all while
+    it is hidden from this caller (an older plain one included, L-general-804)."""
+    sealed = question_seal.sealed(AuditLog.detail)
+    question = AuditLog.action.in_(_QUESTIONS)
+    if question_seal.hiding(session):
+        return and_(~sealed, ~question)
+    return and_(~sealed, ~and_(question, AuditLog.detail == question_seal.QUESTION_HIDDEN))
+
+
+def _sealed_questions_matching(session: Session, q: str) -> list[int]:
+    """Sealed questions match in Python, decrypted by the column on load,
+    the newest `SEARCH_CAP` of them (L-general-637); none while locked."""
+    if question_seal.hiding(session):
+        return []
+    rows = session.execute(
+        select(AuditLog.id, AuditLog.detail)
+        .where(AuditLog.action.in_(_QUESTIONS), question_seal.sealed(AuditLog.detail))
+        .order_by(AuditLog.id.desc())
+        .limit(question_seal.SEARCH_CAP)
+    ).all()
+    return [row_id for row_id, detail in rows if question_seal.matches(detail, q)]
 
 
 def found_media(session: Session, ids: list[int] | None, limit: int) -> list[MediaUpload]:

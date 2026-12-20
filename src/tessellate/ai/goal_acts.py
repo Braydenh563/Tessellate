@@ -34,6 +34,8 @@ _MARK = lazy_compile(rf"{_LEAD}mark\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_
 _FINISH = lazy_compile(rf"{_LEAD}(?P<verb>finish|reopen|re-open)\s+{_G}\W*$", re.I)
 _FINISH_MARK = lazy_compile(rf"{_LEAD}mark\s+{_G}\s+(?:as\s+)?(?P<state>done|complete|finished)\W*$", re.I)
 _DELETE = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+{_G}\W*$", re.I)
+#: "delete the list “Groceries”": kind first, so "delete the groceries list" stays a note's to read (L-chat-934).
+_DELETE_LIST = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+(?:the\s+|my\s+)?list\s+[“\"](?P<g>[^”\"]+)[”\"]\W*$", re.I)
 
 
 _LINK = lazy_compile(
@@ -101,6 +103,8 @@ def read(text: str) -> dict | None:
         return {"intent": "goal_finish", "goal": found.group("g").strip(), "done": True}
     if found := _FINISH.match(said):
         return {"intent": "goal_finish", "goal": found.group("g").strip(), "done": found.group("verb").lower() == "finish"}
+    if found := _DELETE_LIST.match(said):
+        return {"intent": "goal_delete", "goal": found.group("g").strip(), "kind": "list"}
     if found := _DELETE.match(said):
         return {"intent": "goal_delete", "goal": found.group("g").strip()}
     return None
@@ -216,7 +220,9 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if intent == "goal_finish":
         return _plan_finish(goal, parsed, c)
     if intent == "goal_delete":
-        return _card(c, f"Delete the goal “{title}”", {"action": "delete", "goal": str(goal.id)})
+        if parsed.get("kind") == "list" and goal.kind != "list":
+            return {"line": f"“{title}” is a goal, not a list."}
+        return _card(c, f"Delete the {goal.kind} “{title}”", {"action": "delete", "goal": str(goal.id)})
     return _plan_tick(session, goal, parsed, c)
 
 

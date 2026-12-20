@@ -268,7 +268,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     first choice of Agent with no model shows one line under the composer."""
     
     js = frontend_text("status.js")
-    assert '"Agent, app tools only. With no model' in js
+    assert '"Agent: the app\'s own tools only"' in js and "Agent mode with no model uses the app's own tools" in frontend_text("chat.js")
     assert "function showAgentNoModelHint(" in js and 'prefs.has("agentNoModelHint")' in js
     html = re.sub(r"<!--.*?-->", "", INDEX.read_text(encoding="utf-8"), flags=re.S)
     assert 'id="chat-agent-hint"' in html and 'role="status"' in html

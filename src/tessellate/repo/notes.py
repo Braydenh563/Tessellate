@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision
+from tessellate.entry import private_board
 
 
 def find(session: Session, entry_id: int) -> Entry | None:
@@ -42,7 +43,7 @@ def child_ids(session: Session, parent_id: int) -> list[int]:
 def board_count(session: Session) -> int:
     """Live entries that carry board settings (maps and boards)."""
     return (
-        session.scalar(select(func.count(Entry.id)).where(Entry.is_deleted == False, Entry.board_settings.is_not(None)))  # noqa: E712
+        session.scalar(select(func.count(Entry.id)).where(Entry.is_deleted == False, private_board.SETTINGS_COLUMN.is_not(None)))  # noqa: E712
         or 0
     )
 

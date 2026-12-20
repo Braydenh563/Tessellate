@@ -28,6 +28,11 @@ def delete_corrections(session: Session, ids: list[int]) -> None:
         session.delete(row)
 
 
+def newest_correction_id(session: Session) -> int:
+    """The id of the latest `correction` event, 0 when there is none."""
+    return session.scalar(select(func.max(AuditLog.id)).where(AuditLog.action == "correction")) or 0
+
+
 def find(session: Session, event_id: int) -> AuditLog | None:
     """One audit row by id, or None."""
     return session.get(AuditLog, event_id)

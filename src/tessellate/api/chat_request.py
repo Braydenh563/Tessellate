@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
+from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -474,10 +474,10 @@ def take_up_offer(req: _StreamRequest) -> bool:
     now = config.user_now(deps.get_config())
     offered = composer_talk.accepted_offer(req.question, req.history, now)
     req.offer_yes = offered is not None and consent.says(req.question) == "yes"
-    cited = offered or composer_talk.cited_question(req.question, req.history, now)
-    if cited is not None:
-        req.question = _bind_cited(req.session, req.body, cited)
-    return False
+    cited = offered or frame_refs.read(req.session, req.question, req.history) or composer_talk.cited_question(req.question, req.history, now)
+    made = None if cited is not None else frame_refs.note_act(req.session, req.question, req.history, req.body.note_ids, now)  # "it" by id (L-chat-944); True: no follow-on rewrite
+    req.question = made or (cited and _bind_cited(req.session, req.body, cited)) or req.question
+    return made is not None
 
 
 def _titled_note(session: Session, body: ChatRequest, name: str) -> bool:

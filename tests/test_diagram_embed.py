@@ -80,7 +80,8 @@ def test_the_live_figure_has_edit_as_blocks_and_replaces_only_its_range():
 def test_the_builder_opens_in_a_dialog_with_the_dialog_head_and_hands_back_the_source():
     assert 'diagramEmbed: ["/js/diagram-embed.js"]' in MERMAID and "async function openDiagramBuilder(options)" in MERMAID
     assert "openDiagramBuilder" in MERMAID.split("Object.assign(window,")[1]
-    assert "dialogHead(title, () => finish(false))" in EMBED and 'el("div", "card modal-card space-dialog dgm-dialog")' in EMBED
+    assert "dialogHead(title, () => finish(false))" in EMBED and 'el("div", "card modal-card space-dialog dgm-dialog dialog-large")' in EMBED
+    #: dialog-large since L-ui-modernisation-478: the builder grows with the window, not a rem cap.
     #: The overlay recipe, not a native <dialog>: a modal <dialog> sits above the sheets and menus it opens.
     assert "showModal" not in EMBED and 'el("dialog"' not in EMBED and "wireBackdropClose(overlay" in EMBED
     # Intent unchanged: Done hands over the source and whether it changed; the New diagram window adds its title as a third argument (DD-12, 1107).

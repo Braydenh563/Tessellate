@@ -349,6 +349,7 @@ _SURFACES = {
     "chat": "chat", "the chat": "chat", "library": "library", "the library": "library", "documents": "library",
     "timeline": "timeline", "the timeline": "timeline", "calendar": "timeline", "the calendar": "timeline", "reminders": "reminders",
     "my reminders": "reminders", "the reminders": "reminders", "notes": "notes", "my notes": "notes",
+    "goals": "goals",
 }
 
 

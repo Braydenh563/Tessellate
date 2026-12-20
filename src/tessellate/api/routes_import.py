@@ -32,7 +32,7 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, import_report, manager
+from tessellate.entry import app_import, export_folder, filing_background, import_report, manager
 
 #: Files in one request: a vault picked as a folder is many files.
 MAX_FILES = 5000
@@ -289,6 +289,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         job.label = f"Import from {label}"  # the finished line's name
     manager.log_action(session, "imported", "data", detail=f"{source} x{written['imported']}")
     session.commit()
+    if source != "memorymap":  # a notebook folder's notes were filed where they were exported
+        filing_background._queue_filing_many(made)  # committed first: the thread reads them
     if written["imported"]:
         deps.mark_index_stale(written["imported"])
     written.pop("idmap", None)

@@ -530,13 +530,9 @@ def _entry_kind(entry) -> str:  # noqa: ANN001
     """
     if not bool(getattr(entry, "is_board", False)):
         return "note"
-    try:
-        parsed = json.loads(getattr(entry, "board_settings", None) or "{}")
-    except (TypeError, ValueError):
-        return "board"
-    if isinstance(parsed, dict) and parsed.get("type") == "map":
-        return "map"
-    return "board"
+    from tessellate.entry import private_board  # lazily: the index sits under the entry layer
+
+    return "map" if private_board.settings_of(entry).get("type") == "map" else "board"
 
 
 def _board_words(entry) -> str:  # noqa: ANN001

@@ -341,6 +341,36 @@ def drop_filler(text: str) -> str:
     return kept if re.search(r"\w", kept) else text
 
 
+#: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a
+#: fixed order, anchored at the end, so it stays linear (CodeQL).
+_COURTESY_TAIL = re.compile(
+    r"[\s,;:.!-]+(?:(?:and|ok|okay|cheers)\s+)?(?P<closer>thanks|thank you|thx|ty|cheers|ta|much appreciated)"
+    r"(?:\s+(?:a lot|so much|very much|heaps|again|mate|in advance|kindly))?[\s.!]*$",
+    re.I,
+)
+#: Words a request cannot end on, so "thank you" after one of them is part of the sentence ("write a thank you").
+_OPEN_END = frozenset("a an the my your our their of for to say said send sent write wrote with and or about from by in on at is are was got get see saw".split())
+#: Closers that are also names or words (who is Ty, what is cheers): dropped only after a comma or stop.
+_BARE_CLOSERS = frozenset("ty ta cheers".split())  # one string: a quoted name reads as an icon name to scripts/subset_phosphor.py
+
+
+def drop_courtesy(text: str) -> str:
+    """`text` without a "thanks" or "thank you" that closes a request ("hide the companion, thanks" is
+    "hide the companion"), so the request is routed and not read as thanks (L-chat-795). A message that is
+    only thanks, or only pleasantries ("ok thanks"), stays whole: the closer lane answers it. A closer
+    after a question mark is already read as the question's."""
+    found = _COURTESY_TAIL.search(text or "")
+    if not found:
+        return text
+    if found.group("closer").lower() in _BARE_CLOSERS and not re.match(r"\s*[,;:.!-]", found.group(0)):
+        return text
+    rest = text[: found.start()].rstrip(" ,;:.!-")
+    last = rest.split()[-1].lower() if rest.split() else ""
+    if not rest or not re.search(r"[^\W\d_]{2}", rest) or last in _OPEN_END or social_kind(rest):
+        return text
+    return re.sub(r"[\s,;:-]+(?:please|pls|plz)$", "", rest, flags=re.I)
+
+
 #: "r u an ai??", "are you a real person", "am I talking to a bot", "who are
 #: you", "what are you": a question about what it is talking to, answered by
 #: Atlas about itself, never searched for in the notes or on the web (INBOX

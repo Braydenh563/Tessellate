@@ -244,7 +244,9 @@ def record(
         payload["from"] = from_value
     if to_value is not None:
         payload["to"] = to_value
-    if excerpt:
+    # L-general-665: the writer's half of the L-609 rule, for every kind that
+    # quotes a note: a private note's words are never stored in the first place.
+    if excerpt and not sealed_entry_ids(session, [subject.get("entry_id")]):
         payload["excerpt"] = " ".join(excerpt.split())[:200]
     row = AuditLog(
         action="correction",

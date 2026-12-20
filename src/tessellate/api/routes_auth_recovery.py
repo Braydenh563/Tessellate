@@ -19,6 +19,7 @@ from tessellate.core import (
     password_reset,
     reset_code,
     pinstore,
+    sealed_rekey,
     sync_state,
     vault,
 )
@@ -57,6 +58,30 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 class RotateVaultKeyBody(BaseModel):
     current_password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
+
+
+def _reencrypted(entries: list, old_key: bytes, new_key: bytes) -> tuple[list, int]:
+    """(entry, plaintext, new ciphertext) for each note the old key opens, each
+    checked under the new key, and the count left as it was (see the route)."""
+    rewritten = []
+    sealed = 0
+    for entry in entries:
+        try:
+            plaintext = crypto.decrypt(old_key, entry.content)
+        except crypto.DecryptionError:
+            sealed += 1
+            continue
+        rewritten.append((entry, plaintext, crypto.encrypt(new_key, plaintext)))
+
+    # Verify the round trip against the REAL ciphertext just produced, not a
+    # throwaway marker, before any of it becomes the only copy on disk.
+    for entry, plaintext, new_ciphertext in rewritten:
+        if crypto.decrypt(new_key, new_ciphertext) != plaintext:
+            raise HTTPException(
+                status_code=500,
+                detail="The re-encrypted notes did not check out, so nothing was changed.",
+            )
+    return rewritten, sealed
 
 
 @router.post("/rotate-vault-key", dependencies=[Depends(require_unlock)])
@@ -141,24 +166,7 @@ def rotate_vault_key(
     # the current key before the re-key and after it, so nothing that could
     # be read becomes unreadable. Its ciphertext is not touched, so its own
     # old key (in an old backup's vault row) still opens it.
-    rewritten = []
-    sealed = 0
-    for entry in private_entries:
-        try:
-            plaintext = crypto.decrypt(old_key, entry.content)
-        except crypto.DecryptionError:
-            sealed += 1
-            continue
-        rewritten.append((entry, plaintext, crypto.encrypt(new_key, plaintext)))
-
-    # Verify the round trip against the REAL ciphertext just produced, not a
-    # throwaway marker, before any of it becomes the only copy on disk.
-    for entry, plaintext, new_ciphertext in rewritten:
-        if crypto.decrypt(new_key, new_ciphertext) != plaintext:
-            raise HTTPException(
-                status_code=500,
-                detail="The re-encrypted notes did not check out, so nothing was changed.",
-            )
+    rewritten, sealed = _reencrypted(private_entries, old_key, new_key)
 
     for entry, _plaintext, new_ciphertext in rewritten:
         entry.content = new_ciphertext
@@ -178,10 +186,21 @@ def rotate_vault_key(
         session, "edited", "vault",
         detail=f"encryption key rotated ({len(rewritten)} note(s) re-encrypted)",
     )
+    # L-general-850: the sealed files follow after the commit, from a marker
+    # written first, so a rotation cut off anywhere is finished, never lost.
+    data_dir = get_config().data_dir
+    if not sealed_rekey.begin(data_dir, old_key, new_key):
+        # An earlier rotation's files could not all be moved yet (a full disk):
+        # a new key now would leave some under a key nothing keeps.
+        raise HTTPException(
+            status_code=409,
+            detail="Some private files are still moving to the last key. Free some disk space and try again.",
+        )
     session.commit()  # one transaction: every note and the vault row, or none
 
-    # Only now, after the commit that made it real, does memory follow.
-    vault.set_key(new_key)
+    # Only now, after the commit that made it real, does memory follow, with
+    # every sealed file's lock held, and the files move onto the new key.
+    files_left = sealed_rekey.carry(data_dir, old_key, new_key, swap=lambda: vault.set_key(new_key))
     # The PIN wraps the old key, which is what a re-key exists to retire.
     pinstore.forget(get_config().data_dir)
     hellostore.forget(get_config().data_dir)  # bound the same way as the PIN
@@ -202,6 +221,7 @@ def rotate_vault_key(
         "rotated": True,
         "notes_reencrypted": len(rewritten),
         "notes_sealed": sealed,
+        "files_left": files_left,
         "token": token,
         "other_sessions_ended": ended,
         "recovery_key": recovery_key,

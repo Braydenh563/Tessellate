@@ -17,7 +17,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.core import deps
-from tessellate.core.database import EmbeddingRecord
+from tessellate.core.database import Category, EmbeddingRecord
 from tessellate.entry import manager
 from tessellate.search import search_manager
 from tests.fakes import FakeEmbeddingService, FakeOllama, GarbageOllama
@@ -105,6 +105,8 @@ def test_janitor_falls_back_to_centroid_match_with_no_model(session, app_state):
 
 
 def test_janitor_asks_llm_when_no_match(session, app_state):
+    session.add(Category(name="Shopping"))  # a model's new name is only a chip (L-general-600)
+    session.commit()
     embeddings = FakeEmbeddingService()
     ollama = FakeOllama()
     category, confidence, method = janitor.categorise(
@@ -460,6 +462,8 @@ def test_with_ai_first_filing_off_the_model_still_decides_what_vectors_cannot(
     session, app_state
 ):
     """Off is not "stop using the AI" - it is only a reordering."""
+    session.add(Category(name="Shopping"))  # a model's new name is only a chip (L-general-600)
+    session.commit()
     embeddings = FakeEmbeddingService()
     ollama = FakeOllama()
     deps.get_config().set_preference("ai_first_filing", False)

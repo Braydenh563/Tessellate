@@ -487,7 +487,14 @@
       ],
       "competing_cues_any": [
         "book appointment",
-        "reserve"
+        "reserve",
+        "book the",
+        "book a",
+        "book your",
+        "book my",
+        "book tickets",
+        "book before",
+        "to book"
       ],
       "on_conflict": "abstain_or_retain_alternatives",
       "status": "declarative_only_not_executed"
