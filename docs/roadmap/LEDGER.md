@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 41 | 0 | 1 | 3 | 41 |
+| documents | 0 | 40 | 0 | 1 | 3 | 40 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 356 | 2 | 8 | 233 | 358 |
+| all | 0 | 355 | 2 | 8 | 233 | 357 |
 
 ## Dispatch
 
@@ -295,7 +295,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-312** `documents` open, M: Screensaver home scene: a richer environment for the companion (props, time of day, the chosen background) beyond the first walk-and-rest slice. From L-documents-265. Evidence: Slice built in L-documents-264: companion walks a floor and rests, plays its idle acts, still kind and reduced motion draw it at rest. Not built: props, scene drawn from the chosen background, activity set.
 - [ ] **L-documents-313** `documents` open, M: Editor ... menu taller than the window: cap its height and scroll it. From worker documents 1220, L-documents-269 repro. Evidence: sweep: at 800x600 the editor ... menu (#doc-dock-menu, 12 items) has 3 items off-screen or under the status bar, at 390x800 7 of 21
 - [ ] **L-documents-315** `documents` open, M: Page view for print: paper size, margins and page breaks drawn in the editor (zoom, column width and sidebar sizing are built). From L-documents-245.
-- [ ] **L-documents-316** `documents` open, M: Export formats (Markdown, PDF, Word, HTML, plain text) chosen from the one print dialog, with the same style choice. From L-documents-246.
 - [ ] **L-documents-317** `documents` open, S: Dock command: Go to heading, a keyboard-reachable list of the document's headings. From L-documents-248.
 - [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 - [ ] **L-documents-319** `documents` open, M: Full screen as an app-wide toggle: F11 outside the editor, a top-bar button, the command palette and the View menu, state kept apart from the focus view. From L-documents-258.

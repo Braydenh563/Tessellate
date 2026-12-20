@@ -192,7 +192,25 @@
   //: The open document to a .docx: the markdown rendered by the app's own
   //: renderer, then walked into docx's paragraphs, so a heading, a list or a
   //: table means in Word what it means on screen.
-  async function docWordBlob(D, title, text) {
+  //: The print dialog's page for the file (L-documents-316): its size and margins in twips (a millimetre is 56.69 of them),
+  //: the same two tables the sheet and the print rule read. A portrait size is given and the orientation turns it.
+  function docWordPage(D, setup) {
+    if (!setup) return {};
+    const [width, height] = setup.size === "Letter" ? [12240, 15840] : [11906, 16838];
+    const edge = Math.round(parseFloat(docPrintSetupRead.margins[setup.margin]) * 56.69);
+    return { page: { size: { width, height, orientation: setup.orientation === "landscape" ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top: edge, right: edge, bottom: edge, left: edge } } };
+  }
+
+  //: The dialog's style as Word's default styles: report rules the headings, academic sets a serif, open leading and justified lines.
+  function docWordStyle(D, style) {
+    const rule = { border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: "888888", space: 2 } }, keepNext: true };
+    if (style === "report") return { heading1: { paragraph: rule }, heading2: { paragraph: rule }, heading3: { paragraph: { keepNext: true } } };
+    if (style !== "academic") return {};
+    const serif = { run: { font: "Georgia" }, paragraph: { keepNext: true } };
+    return { document: { run: { font: "Georgia" }, paragraph: { alignment: D.AlignmentType.JUSTIFIED, spacing: { line: 408 } } }, heading1: serif, heading2: serif, heading3: serif };
+  }
+
+  async function docWordBlob(D, title, text, setup = null) {
     const marked = docWordMarkSuggestions(text);
     const holder = document.createElement("div");
     //: A table's bar is added when table-block.js is in; waited for here so the strip below takes it out.
@@ -227,6 +245,7 @@
       creator: "Tessellate",
       title: title || "Document",
       styles: {
+        default: docWordStyle(D, setup?.style),
         paragraphStyles: [
           { id: DOC_WORD_CODE_STYLE, name: DOC_WORD_CODE_STYLE, basedOn: "Normal", run: { font: "Consolas" }, paragraph: { spacing: { before: 0, after: 0 } } },
           ...[...ctx.langs].map((lang) => ({ id: `${DOC_WORD_CODE_STYLE}-${lang}`, name: `${DOC_WORD_CODE_STYLE} ${lang}`, basedOn: DOC_WORD_CODE_STYLE })),
@@ -235,7 +254,7 @@
       numbering: { config: [{ reference: "mm-numbered", levels }] },
       footnotes: ctx.footnotes,
       features: { updateFields: Boolean(ctx.toc) },
-      sections: docWordSections(D, children),
+      sections: docWordSections(D, children).map((section) => ({ ...section, properties: { ...section.properties, ...docWordPage(D, setup) } })),
     });
     return D.Packer.toBlob(doc);
   }
@@ -348,10 +367,10 @@
   };
 
   //: Markdown to a .docx saved under `title`: the document's own export, and a note or a chat answer (L-documents-183).
-  async function docWordSave(title, text) {
+  async function docWordSave(title, text, setup = null) {
     try {
       const D = await docWordLib("docx");
-      const blob = await docWordBlob(D, title, text);
+      const blob = await docWordBlob(D, title, text, setup);
       await saveFile(docExportName(title, "docx"), blob);
       return true;
     } catch (error) {
@@ -360,10 +379,10 @@
     }
   }
 
-  async function docWordExport() {
+  async function docWordExport(setup = null) {
     if (!currentDoc) return false;
     //: Remarks leave as footnotes, as in the .md and HTML exports: the raw `%%…%%` was written as text (L-documents-189).
-    return docWordSave(currentDoc.title, docCommentFootnotes(docCmView ? docStr(docCmView.state.doc) : currentDoc.content || ""));
+    return docWordSave(currentDoc.title, docCommentFootnotes(docCmView ? docStr(docCmView.state.doc) : currentDoc.content || ""), setup);
   }
 
   //: A text node's words, split where a suggestion opens or closes.
