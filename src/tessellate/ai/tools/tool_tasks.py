@@ -119,7 +119,7 @@ def _edit_tasks(session: Session, args: dict) -> dict:
 
 LIST_TASKS_SPEC = ToolSpec(
     "list_tasks",
-    "The checklist tasks in the notes (lines like - [ ] buy milk), open by default.",
+    "The checklist tasks in the notes, open by default. A task is a line like - [ ] buy milk.",
     {
         "type": "object",
         "properties": {"status": {"type": "string", "enum": ["open", "done", "someday", "all"]}, "note_id": {"type": "integer"}},
