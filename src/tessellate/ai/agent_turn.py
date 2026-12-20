@@ -759,6 +759,8 @@ class _TurnState:
     #: The person started this run with its writes listed (plan or skill): a
     #: change to existing text runs, a removal still parks (`needs_confirm`).
     approved: bool = False
+    #: L-chat-841: writes are described, not run (`tools.dry_run_result`).
+    dry_run: bool = False
     #: Which write tools ran, so a claim can be checked against the action that
     #: would have made it true rather than against the turn as a whole.
     ran_writes: set[str] = field(default_factory=set)

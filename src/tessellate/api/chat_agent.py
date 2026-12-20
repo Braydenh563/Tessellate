@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from collections.abc import Iterator
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
@@ -19,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from tessellate.ai import acts, budget as run_budget, commands, composer_compose, consent_store, skill_runner, starter_acts, tools
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
-from tessellate.api.chat_request import _StreamRequest, _in_full, _small_model_mode
+from tessellate.api.chat_request import ChatRequest, _StreamRequest, _in_full, _small_model_mode
 from tessellate.core import deps, stream_steps
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
@@ -34,6 +35,16 @@ def _starter_read(req: _StreamRequest, model_ready: bool) -> tuple[str, dict] | 
     if model_ready or req.skill or req.body.notes_only:
         return None
     return starter_acts.read(req.question)
+
+
+_DRY_RUN_LEAD = re.compile(r"\s*dry[ -]?run\s*:\s*(?=\S)", re.I)
+
+
+def with_dry_run(body: ChatRequest) -> ChatRequest:
+    """L-chat-841: "dry run: <ask>" is the agent describing what it would change, changing nothing."""
+    if lead := _DRY_RUN_LEAD.match(body.question):
+        body.dry_run, body.question = True, body.question[lead.end() :]
+    return body
 
 
 def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterator[dict]:  # noqa: ANN001
@@ -92,6 +103,7 @@ def _agent_events(req: _StreamRequest, prepared: dict, tools_provider) -> Iterat
             images=req.images,
             image_context=req.image_context,
             why=_in_full(req),
+            dry_run=req.body.dry_run,
             **shared,
         )
     return agent_events

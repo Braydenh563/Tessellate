@@ -170,9 +170,8 @@ class ChatRequest(BaseModel):
     persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
     #: Regenerate as <persona>: the person asked for it, so an edit ask is written in it too (`persona_scope`).
     persona_asked: bool = False
-    # Agent mode: may the model call tools to change things?
-    # None → the saved "tools_enabled" preference (default on).
-    use_tools: bool | None = None
+    use_tools: bool | None = None  # Agent mode; None is the saved "tools_enabled" preference (default on)
+    dry_run: bool = False  # L-chat-841: the agent says what each write would do and changes nothing
     # How much effort this turn is worth (§11): "quick", "normal" or
     # "detailed". None → the saved "response_mode" preference. Carries the
     # reply cap, the temperature, the thinking toggle and a length hint, so
