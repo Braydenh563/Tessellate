@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15079, test files 4473, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15079, test files 4473, tests 30671, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -37616,38 +37616,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `WebSearchError` | src/tessellate/search/websearch.py:111 |
-| `_assert_external` | src/tessellate/search/websearch.py:725 |
-| `_blocks_from_markdown` | src/tessellate/search/websearch.py:1048 |
+| `_assert_external` | src/tessellate/search/websearch.py:726 |
+| `_blocks_from_markdown` | src/tessellate/search/websearch.py:1049 |
 | `_cache_get` | src/tessellate/search/websearch.py:122 |
 | `_cache_put` | src/tessellate/search/websearch.py:133 |
 | `_checked_origin` | src/tessellate/search/websearch.py:168 |
-| `_content_body` | src/tessellate/search/websearch.py:950 |
-| `_fetch_page` | src/tessellate/search/websearch.py:848 |
-| `_first_matches` | src/tessellate/search/websearch.py:670 |
-| `_get_external` | src/tessellate/search/websearch.py:747 |
-| `_host_addresses` | src/tessellate/search/websearch.py:703 |
+| `_content_body` | src/tessellate/search/websearch.py:951 |
+| `_fetch_page` | src/tessellate/search/websearch.py:849 |
+| `_first_matches` | src/tessellate/search/websearch.py:671 |
+| `_get_external` | src/tessellate/search/websearch.py:748 |
+| `_host_addresses` | src/tessellate/search/websearch.py:704 |
 | `_is_challenge` | src/tessellate/search/websearch.py:453 |
-| `_page_links` | src/tessellate/search/websearch.py:967 |
-| `_page_title` | src/tessellate/search/websearch.py:1039 |
-| `_parse_results` | src/tessellate/search/websearch.py:678 |
+| `_page_links` | src/tessellate/search/websearch.py:968 |
+| `_page_title` | src/tessellate/search/websearch.py:1040 |
+| `_parse_results` | src/tessellate/search/websearch.py:679 |
 | `_private_session` | src/tessellate/search/websearch.py:75 |
-| `_readable_blocks` | src/tessellate/search/websearch.py:996 |
-| `_readable_text` | src/tessellate/search/websearch.py:1075 |
-| `_real_url` | src/tessellate/search/websearch.py:644 |
+| `_readable_blocks` | src/tessellate/search/websearch.py:997 |
+| `_readable_text` | src/tessellate/search/websearch.py:1076 |
+| `_real_url` | src/tessellate/search/websearch.py:645 |
 | `_search_duckduckgo` | src/tessellate/search/websearch.py:568 |
 | `_search_searxng` | src/tessellate/search/websearch.py:461 |
 | `_searxng_target` | src/tessellate/search/websearch.py:194 |
-| `_split_url` | src/tessellate/search/websearch.py:804 |
-| `_strip_tags` | src/tessellate/search/websearch.py:640 |
+| `_split_url` | src/tessellate/search/websearch.py:805 |
+| `_strip_tags` | src/tessellate/search/websearch.py:641 |
 | `_upstream_engines` | src/tessellate/search/websearch.py:536 |
 | `answered_by` | src/tessellate/search/websearch.py:332 |
 | `clear_cache` | src/tessellate/search/websearch.py:139 |
 | `discover_searxng` | src/tessellate/search/websearch.py:264 |
 | `domain_of` | src/tessellate/search/websearch.py:272 |
-| `fetch_readable` | src/tessellate/search/websearch.py:888 |
-| `fetch_readable_cached` | src/tessellate/search/websearch.py:834 |
+| `fetch_readable` | src/tessellate/search/websearch.py:889 |
+| `fetch_readable_cached` | src/tessellate/search/websearch.py:835 |
 | `normalise_provider` | src/tessellate/search/websearch.py:340 |
-| `prefetch_readable` | src/tessellate/search/websearch.py:826 |
+| `prefetch_readable` | src/tessellate/search/websearch.py:827 |
 | `probe_searxng` | src/tessellate/search/websearch.py:236 |
 | `search_web` | src/tessellate/search/websearch.py:365 |
 | `settings_from` | src/tessellate/search/websearch.py:350 |
@@ -37670,7 +37670,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30670)
+## Tests (30671)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42069,7 +42069,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_webimage_topic.py | 10 |
 | tests/test_weblink_inline_lmm7.py | 5 |
 | tests/test_websearch_api.py | 9 |
-| tests/test_websearch_diagnosis.py | 23 |
+| tests/test_websearch_diagnosis.py | 24 |
 | tests/test_websearch_privacy.py | 25 |
 | tests/test_websearch_privacy_copy.py | 6 |
 | tests/test_websearch_reader.py | 7 |
@@ -42548,12 +42548,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:450 |
+| Needs hardware | docs/roadmap/LEDGER.md:449 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:443 |
+| Owner calls | docs/roadmap/LEDGER.md:442 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42736,7 +42736,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:681 |
+| Plan session briefs | docs/roadmap/LEDGER.md:680 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42794,25 +42794,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:697 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:781 |
-| documents | docs/roadmap/LEDGER.md:255 |
-| documents | docs/roadmap/LEDGER.md:721 |
-| general | docs/roadmap/LEDGER.md:351 |
+| chat | docs/roadmap/LEDGER.md:696 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:780 |
+| documents | docs/roadmap/LEDGER.md:254 |
+| documents | docs/roadmap/LEDGER.md:720 |
+| general | docs/roadmap/LEDGER.md:350 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:685 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:793 |
+| graph | docs/roadmap/LEDGER.md:684 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:792 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:304 |
-| mindmap | docs/roadmap/LEDGER.md:733 |
-| timeline | docs/roadmap/LEDGER.md:338 |
-| timeline | docs/roadmap/LEDGER.md:757 |
-| ui-modernisation | docs/roadmap/LEDGER.md:309 |
-| ui-modernisation | docs/roadmap/LEDGER.md:745 |
-| whiteboard | docs/roadmap/LEDGER.md:247 |
-| whiteboard | docs/roadmap/LEDGER.md:709 |
-| world-class | docs/roadmap/LEDGER.md:342 |
-| world-class | docs/roadmap/LEDGER.md:769 |
+| mindmap | docs/roadmap/LEDGER.md:303 |
+| mindmap | docs/roadmap/LEDGER.md:732 |
+| timeline | docs/roadmap/LEDGER.md:337 |
+| timeline | docs/roadmap/LEDGER.md:756 |
+| ui-modernisation | docs/roadmap/LEDGER.md:308 |
+| ui-modernisation | docs/roadmap/LEDGER.md:744 |
+| whiteboard | docs/roadmap/LEDGER.md:246 |
+| whiteboard | docs/roadmap/LEDGER.md:708 |
+| world-class | docs/roadmap/LEDGER.md:341 |
+| world-class | docs/roadmap/LEDGER.md:768 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

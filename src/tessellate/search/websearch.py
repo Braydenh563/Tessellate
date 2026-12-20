@@ -616,8 +616,9 @@ def _search_duckduckgo(query: str, limit: int) -> list[dict]:
                 "DuckDuckGo served a challenge page (matched %r), not results", hit
             )
             raise WebSearchError(
-                "DuckDuckGo is rate-limiting this app rather than returning "
-                "results, and no SearXNG instance was found on this machine. "
+                "DuckDuckGo answered with a check page instead of results, "
+                "which usually means it is rate-limiting this app, and no "
+                "SearXNG instance was found on this machine. "
                 "Waiting a few minutes usually clears it; running your own "
                 "SearXNG avoids it entirely, and Settings, Web search has a "
                 "one-press install for it."

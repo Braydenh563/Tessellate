@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The web panel's SearXNG notice says searches go to DuckDuckGo until it is installed, and a failed search says what came back (a check page) before guessing the cause (L-chat-794).
 - Chat now recognises settings and capability asks before note search: companion hide, show, size, quiet and who, answer length, web search off, plus honest answers for the model, web search and privacy, and a table of answer styles (shorter, more detailed, no jokes) with their opposites; "right now" no longer cuts the object of a command (L-chat-797, L-chat-798, L-chat-799, L-chat-801).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
