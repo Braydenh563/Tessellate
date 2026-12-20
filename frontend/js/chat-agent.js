@@ -409,23 +409,6 @@ function paintAssistantHeads(root = document) {
   }
 }
 
-//: An edit's lines out and in (`agent._change_diff`), on the diff recipe
-//: the confirm card already draws (`.diff-viewer`).
-function changeDiff(diff) {
-  const viewer = document.createElement("div");
-  viewer.className = "diff-viewer";
-  for (const [kind, sign] of [["removed", "-"], ["added", "+"]]) {
-    for (const line of diff[kind] || []) {
-      const el = document.createElement("div");
-      el.className = `diff-${kind}`;
-      el.textContent = `${sign} ${line}`;
-      viewer.appendChild(el);
-    }
-  }
-  if (diff.more) viewer.append(`${nounCount(diff.more, "more line", "more lines")} changed`);
-  return viewer;
-}
-
 //: **A run's write goes on the app-wide undo stack** (row 4, WORLD_CLASS
 //: decision 53): Ctrl+Z after a run takes back its last write, and a run
 //: stopped at step 2 leaves step 1's writes there. Redo runs the call again
@@ -720,7 +703,6 @@ const MAX_DRAFT_VERSIONS = 12;
 //: Matches `MAX_SOURCES` in api/routes_drafts.py, which is the one that
 //: actually binds: this only stops the picker offering a seventh.
 const DRAFT_MAX_SOURCES = 6;
-
 
 function saveDraftLocally() {
   try {

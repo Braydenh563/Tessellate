@@ -612,6 +612,12 @@ main { max-width: none; margin: 0; }
     setTimeout(() => window.print(), 150);
   }
 
+  //: The dialog's Word choice: the writer is fetched here, on the first press, and the file is made with the dialog's page and style.
+  async function docWordVia(setup) {
+    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", () => docWordVia(setup)] });
+    return docWordExport(setup);
+  }
+
   // PDF via the browser's own print dialog: it renders the preview exactly as
   // shown and every platform already has "Save as PDF" there. Bundling a PDF
   // engine would add a heavy dependency to produce a worse-looking result.

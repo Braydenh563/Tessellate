@@ -611,7 +611,7 @@
   //: function rather than a `let`: `docFocusFill` can run before this part of
   //: the file has, and a `let` would be in its temporal dead zone then.
   function docDesktopFs() {
-    return appFsState();
+    return appFullscreen.state();
   }
 
   function docFocusSyncFullscreen() {
@@ -627,7 +627,7 @@
 
   async function docFocusToggleFullscreen() {
     if (docDesktopFs().available) {
-      if (await appDesktopFsToggle()) {
+      if (await appFullscreen.desktopToggle()) {
         docFocusOwnsFullscreen = docDesktopFs().full;
       } else {
         toast("Full screen is not available in this window.", "info");
@@ -691,7 +691,7 @@
   Object.assign(window, { docReadingModes, docReadingPlugin, docTypewriterExtension, docFocusOn, DOC_FOCUS_NARROW, setDocFocusSidebar, toggleDocFocus, docFocusKit: {
     //: What doc-view.js reads at call time (one name, the shared scope's names are capped); `ownsFullscreen` reads or sets the full-screen claim.
     textSizes: DOC_TEXT_SIZES, setTypography: applyDocTypography, typographyNow: docTypographyNow, desktopFs: docDesktopFs,
-    desktopFsToggle: appDesktopFsToggle, syncFullscreen: docFocusSyncFullscreen, ownsFullscreen: (value) => (value === undefined ? docFocusOwnsFullscreen : (docFocusOwnsFullscreen = value)),
+    desktopFsToggle: appFullscreen.desktopToggle, syncFullscreen: docFocusSyncFullscreen, ownsFullscreen: (value) => (value === undefined ? docFocusOwnsFullscreen : (docFocusOwnsFullscreen = value)),
   } });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).

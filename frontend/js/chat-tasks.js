@@ -251,5 +251,16 @@
     if ((item.lines || []).length) li.appendChild(taskRunFold(item.run_id || item.at, item.lines, item.started, "finished"));
     return li;
   }
+  // Filters only re-draw what is already held, they never refetch, so changing
+  // one mid-incident cannot lose the records you were looking at.
+  //: **A finished task's log** (Background tasks' history, its Logs button):
+  //: Logs, with the filter set to the most particular words the row has, the
+  //: package or model in its brackets ("fastembed"), else the
+  //: model it names, else its label. A log line names what it worked on, not
+  //: the sentence the row says, so the brackets are tried first.
+  function taskLogButton(item) {
+    return rowActions([{ label: "ph:scroll Logs", title: "Open the log, filtered to this run", run: () => openTaskLog(item) }], "Logs");
+  }
+
   Object.assign(window, { renderTaskHistory, renderTasks });
 })();

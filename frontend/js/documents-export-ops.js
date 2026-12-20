@@ -72,12 +72,6 @@
     return docExportVia("docx");
   }
 
-  //: The dialog's Word choice: the writer is fetched here, on the first press, and the file is made with the dialog's page and style.
-  async function docWordVia(setup) {
-    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", () => docWordVia(setup)] });
-    return docWordExport(setup);
-  }
-
   //: The same fetch, name and save as the zip and the Word file (audit FE-16:
   //: this was a second copy of `downloadDocumentExport`).
   function exportDocumentMarkdown() {
@@ -475,7 +469,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, downloadDocumentExport, docWordVia, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

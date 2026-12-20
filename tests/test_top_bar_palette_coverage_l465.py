@@ -19,7 +19,7 @@ ROW = {
     "privacy-chip": 'reveal: "settings:privacy"',
     "notif-btn": "act: () => openNotifications()",
     "theme-btn": 'chord: "toggleTheme"',
-    "fullscreen-btn": "act: () => appToggleFullscreen()",
+    "fullscreen-btn": "act: () => appFullscreen.toggle()",
     "settings-btn": "act: () => openSettingsModal()",
     "lock-btn": "act: lockNow",
     "quit-btn": "act: () => quitApp()",

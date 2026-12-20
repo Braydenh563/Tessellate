@@ -13,7 +13,7 @@ HTML = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
 def test_one_state_serves_the_bar_and_the_editor_button() -> None:
     assert "function appFsState()" in WIRING
     body = FOCUS[FOCUS.index("function docDesktopFs()"):]
-    assert body[: body.index("}")].strip().endswith("return appFsState();"), "the editor reads the app's state, not its own copy"
+    assert body[: body.index("}")].strip().endswith("return appFullscreen.state();"), "the editor reads the app's state, not its own copy"
 
 
 def test_f11_is_the_editors_while_a_document_is_on_screen() -> None:
@@ -26,9 +26,9 @@ def test_f11_is_the_editors_while_a_document_is_on_screen() -> None:
 def test_the_bar_button_and_the_palette_row_call_the_one_toggle() -> None:
     assert 'id="fullscreen-btn"' in HTML and 'aria-pressed="false"' in HTML
     assert '$("fullscreen-btn")?.addEventListener("click", appToggleFullscreen)' in WIRING
-    assert "act: () => appToggleFullscreen()" in FEATURES
+    assert "act: () => appFullscreen.toggle()" in FEATURES
 
 
 def test_the_editors_focus_view_gives_back_only_what_it_took() -> None:
     toggle = WIRING[WIRING.index("async function appToggleFullscreen()"):]
-    assert "docFocusOwnsFullscreen" not in toggle[: toggle.index("\n}\n")], "a full screen taken from the bar is not the editor's to release"
+    assert "docFocusOwnsFullscreen" not in toggle[: toggle.index("\n  }\n")], "a full screen taken from the bar is not the editor's to release"

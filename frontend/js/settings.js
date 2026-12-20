@@ -179,7 +179,6 @@ function showSettingsSection(name, settle = false) {
   }, 2);
 }
 
-
 // Peek fades the settings panel so a colour change is visible on the page
 // behind it. Two details make it work: the fade is on the BACKGROUND via
 // color-mix rather than element opacity (opacity would fade the swatches and
@@ -611,7 +610,6 @@ function currentAccentHex() {
   );
 }
 
-
 // Which accent the app actually wears, decided in one place.
 //
 // Two bugs came out of not having this. Both were reported as "with a theme
@@ -994,7 +992,6 @@ function hslToHex(h, s, l) {
   const to = (v) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
   return `#${to(r)}${to(g)}${to(b)}`;
 }
-
 
 // "#rrggbb" -> "r, g, b" so a custom colour can drive rgba() softs.
 function hexToRgbParts(hex) {
@@ -1408,7 +1405,6 @@ function applyThemeChoice(choice, remember = true) {
   scheduleThemeArt();
 }
 
-
 // --- curated palettes -------------------------------------------------------------
 // The palette is a look; Mode (light/dark/system) is a separate axis. Every
 // palette defines both, so picking "Parchment" never also decides whether
@@ -1515,7 +1511,6 @@ function activePalette() {
   const saved = appearancePref("palette");
   return PALETTES.some((p) => p.id === saved) ? saved : "default";
 }
-
 
 // --- generative background ---------------------------------------------------------
 //
@@ -1624,7 +1619,6 @@ function startBgArt() {
   startBgArt.drawn = key;
   bgArtRun(run);
 }
-
 
 $("theme-btn").addEventListener("click", toggleTheme);
 $("theme-btn").addEventListener("contextmenu", (e) => { e.preventDefault(); openAppearancePanel(); });
@@ -1737,17 +1731,6 @@ document.addEventListener("click", (event) => {
   switchTab(link.dataset.gotoTab);
 });
 
-// Filters only re-draw what is already held, they never refetch, so changing
-// one mid-incident cannot lose the records you were looking at.
-//: **A finished task's log** (Background tasks' history, its Logs button):
-//: Logs, with the filter set to the most particular words the row has, the
-//: package or model in its brackets ("fastembed"), else the
-//: model it names, else its label. A log line names what it worked on, not
-//: the sentence the row says, so the brackets are tried first.
-function taskLogButton(item) {
-  return rowActions([{ label: "ph:scroll Logs", title: "Open the log, filtered to this run", run: () => openTaskLog(item) }], "Logs");
-}
-
 let logFilterDebounceTimeout;
 
 // --- initial paint (relocated from app.js's own top-level wiring) ----------
@@ -1786,7 +1769,6 @@ if (bgArtOn()) startBgArt();
 // app.js's own): draw once everything this file owns is defined too.
 renderBrandLogo();
 
-
 // --- the Guide's name (the chat itself is help-chat.js, a lazy bundle; its title and line are there too) ----
 //: The guide's name, read from here everywhere the interface says it
 //: (CHAT_PLAN.md decision 15). `help_chat.GUIDE_NAME` is the same word on the
@@ -1802,7 +1784,6 @@ const GUIDE_NAME = AI_NAME;
 $("settings-guide-btn")?.addEventListener("click", () => openHelpChat());
 //: The avatar in the Settings head is the way to the profile from every pane.
 $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("preferences"));
-
 
 // --- Last run of each job (INBOX 438) ------------------------------------------
 //
@@ -1910,7 +1891,6 @@ async function refreshJobRuns() {
   const running = lines.some((el) => el.dataset.jobRunning === "1" && el.offsetParent);
   if (running && authToken()) jobRunsTimer = setTimeout(refreshJobRuns, 2000);
 }
-
 
 // After a button inside a block with a line is pressed, the line is asked
 // again until it changes: it then shows "Running…" and keeps itself fresh, or
