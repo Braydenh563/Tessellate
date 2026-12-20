@@ -60,6 +60,20 @@
     return tokens.inkFloor;
   }
 
+  //: **A dot too small for its rim holds 3:1 itself** (L-graph-102): under `GC_LOD_PX` a note is a flat
+  //: disc with no rim, and the automatic colours are 1.0 to 2.7 on the light ground (1,833 of 2,000 notes
+  //: at fit, 1440x900). Its colour is eased toward the ink until it reads (`gcTess.readable`); a larger
+  //: dot keeps its colour and the rim that already clears. Once per colour per token read.
+  function gcLodInk(s, colour) {
+    const tokens = GC.s.gcTokens;
+    const memo = (tokens.lodInk ||= new Map());
+    if (memo.has(colour)) return memo.get(colour);
+    gcInkFloor(s);
+    const shown = tokens.ground ? gcTess.readable(colour, `rgb(${tokens.ground.join(",")})`, tokens.ink) : colour;
+    memo.set(colour, shown);
+    return shown;
+  }
+
   //: **Every colour rule's lines hold 3:1, not ink's alone** (L-graph-60: under Colour by Age a pale blue line
   //: peaked at 1.36:1 in light). A line's colour, a tint or a token, gets its own floor, and one that cannot reach
   //: 3:1 at full strength is mixed toward the ink a tenth at a time until it can. Once per colour per token read.
@@ -565,5 +579,5 @@
     return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
   }
 
-  Object.assign(GC, { gcArcSky, gcDraw, gcTreePath });
+  Object.assign(GC, { gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

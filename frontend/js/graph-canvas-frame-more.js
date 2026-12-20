@@ -153,7 +153,7 @@
     }
     for (const batch of lodPaths.values()) {
       ctx.globalAlpha = batch.alpha;
-      ctx.fillStyle = batch.colour;
+      ctx.fillStyle = GC.gcLodInk(s, batch.colour);
       ctx.fill(batch.path);
     }
     if (!over) s.lodNodes = lodNodes;
