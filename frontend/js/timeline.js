@@ -259,7 +259,7 @@ const TIMELINE_KINDS = [
   //: kind names both rather than leaving a map under "Boards" alone.
   { key: "board", label: "Boards and maps", glyph: "ph-tree-structure" },
   { key: "document", label: "Documents", glyph: "ph-file-text" },
-  { key: "reminder", label: "Reminders", glyph: "ph-bell" },
+  { key: "reminder", label: "Reminders", glyph: "ph-alarm" },
   //: An open goal with a target day, on that day (L-timeline-15).
   { key: "goal", label: "Goals", glyph: "ph-target" },
 ];

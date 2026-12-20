@@ -9274,3 +9274,13 @@ def test_the_recipe_index_titles_are_unique():
     assert len(needs) > 100
     repeated = sorted({n for n in needs if needs.count(n) > 1})
     assert not repeated, repeated
+
+
+def test_one_top_bar_glyph_names_one_destination():
+    """L-ui-modernisation-612: no two top-bar tabs, and no tab and the bell, share a glyph."""
+    html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    tabs = re.findall(r'<button role="tab" id="tab-btn-[a-z-]+".*?<i class="ph (ph-[a-z-]+) tab-icon"', html, re.S)
+    assert len(tabs) == 7
+    bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
+    assert len(set(tabs)) == len(tabs), tabs
+    assert bell not in tabs, bell

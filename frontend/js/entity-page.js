@@ -10,7 +10,7 @@
 
 (() => {
   const ENTITY_KIND_WORDS = { person: "Person", place: "Place", project: "Project", organisation: "Organisation", thing: "Thing" };
-  const ENTITY_KIND_ICONS = { person: "ph-user", place: "ph-map-pin", project: "ph-kanban", organisation: "ph-buildings", thing: "ph-cube", task: "ph-square", reminder: "ph-bell", revised: "ph-pencil-simple", new: "ph-plus", dropped: "ph-minus" };
+  const ENTITY_KIND_ICONS = { person: "ph-user", place: "ph-map-pin", project: "ph-kanban", organisation: "ph-buildings", thing: "ph-cube", task: "ph-square", reminder: "ph-alarm", revised: "ph-pencil-simple", new: "ph-plus", dropped: "ph-minus" };
   const ENTITY_CHANGE_WORDS = { revised: "Changed", new: "Added", dropped: "Dropped" };
 
   function entityIcon(kind) {

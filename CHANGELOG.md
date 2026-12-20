@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The Reminders tab, timeline kind and entity glyph use the alarm so the bell names Notifications only; a lint keeps one top-bar glyph per destination (L-ui-modernisation-612).
 - .start-step tiles align to the start like every other tile (L-ui-modernisation-489).
 - DESIGN.md recipe index: three repeated rows removed and a lint that each need appears once (L-ui-modernisation-490).
 - The holiday regions route already answers an empty labelled list when the holidays package is missing (L-general-648); a test now pins it (L-ui-modernisation-503).
