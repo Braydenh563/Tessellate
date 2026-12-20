@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ledger: collections (L-general-696) closed as already built under the name groups (L-world-class-172): note_groups and note_group_members, /groups routes, kebab "Add to a group…", sidebar Groups, `group:` filter, Undo, Guide topic; tests/test_note_memberships.py
 - Notes: the quick note takes a pasted highlight with its source address and title (Source button): saved as a quote with its link, and the card shows the source chip (L-general-704; quick-note-source.js, tests/test_quick_note_source.py)
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
 - Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)
