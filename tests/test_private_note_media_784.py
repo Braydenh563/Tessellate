@@ -414,7 +414,8 @@ def test_purge_scans_after_the_rows_are_gone_and_names_the_pictures_before(signe
     monkeypatch.setattr(private_files, "release_media", watching)
     client.delete(f"/entries/{entry_id}")
     seen.clear()  # the bin's own call, if any
-    assert client.delete(f"/entries/{entry_id}/purge").status_code == 200
+    purged = client.delete(f"/entries/{entry_id}/purge")
+    assert purged.status_code == 200
     assert seen["names"] == {name}
     assert seen["row_left"] == 0
     _assert_plain(upload_id, name)
