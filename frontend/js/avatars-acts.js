@@ -248,6 +248,10 @@
     starpile: { ms: 6000, w: 1, cool: 240000, poses: ["stand", "sit"], atlas: true, desk: true },
     cardnap: { ms: 9000, w: 0.8, cool: 300000, poses: ["sit"], atlas: true, desk: true },
     wavepointer: { ms: 2400, w: 1.2, cool: 150000, poses: ["stand"], atlas: true, desk: true },
+    //: L-general-743: a shudder that settles, a rub of the eyes and a nod-off with a start awake, each the desk's too (`atl-ds-*`, atlas-lazy.css).
+    shudder: { ms: 1800, w: 0.3, cool: 300000, poses: ["stand"], atlas: true, desk: true },
+    rubeyes: { ms: 2200, w: 0.3, cool: 240000, poses: ["stand", "sit"], atlas: true, desk: true },
+    nodoff: { ms: 4000, w: 0.25, cool: 300000, poses: ["stand", "sit"], atlas: true, desk: true },
     //: E5 (OPEN.md Tier E): the desk's dinner, bubbles and knitting; the hour weights come from the catalogue (`day`).
     dinner: { ms: 25000, w: 3, cool: 420000, poses: ["stand", "sit"], atlas: true, desk: true },
     bubbles: { ms: 9500, w: 1.2, cool: 180000, poses: ["stand"], atlas: true, desk: true },

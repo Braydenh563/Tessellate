@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: three new small idle acts on both sides, a shudder that settles, a rub of the eyes and a nod-off with a start awake (1.8 to 4 s, low weight, sleepy and night leaning), each moving the arms, head, eyes and tail in the app and keyed on the desk (L-general-743).
 - Companion: the generated figure and the one made from your name mark now take tea, stars and knitting as presence spells, each with a prop of its own (a mug, a night sky, a strip of knitting), drawn only during the act and held still under reduced motion (L-chat-915).
 - Desk companion: the one made from your own figure now dangles its legs, kicks, hangs by one hand and meditates instead of drawing the sit and the hang; the five pictures are made from its captured frames, the seat line stays the sit's, and a figure whose frames cannot be read keeps the old fallback (L-chat-916).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
