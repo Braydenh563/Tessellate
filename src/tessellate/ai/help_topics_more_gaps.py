@@ -317,3 +317,19 @@ GAPS_TOPICS.append({
     "badge": {"label": "Documents", "tab": "documents"},
 })
 GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert; Print, Page setup"}
+#: L-documents-254: columns on a selection or the whole document, and the page break command.
+GAPS_TOPICS.append({
+    "id": "document-columns",
+    "keywords": ("columns", "two columns", "three columns", "remove columns", "columns property", "page break", "newpage", "new page", "newspaper columns"),
+    "body": (
+        "In a document, Insert (the / menu) and the command palette have Columns and Page break. "
+        "Columns with lines selected wraps those whole lines in a two-column block, split at the blank line nearest the middle; the block is plain text, :::columns, :::column and :::. "
+        "With the caret inside a block, Columns offers Two columns, Three columns and Remove columns, which takes the block apart and keeps the text in order. "
+        "To set the whole document in columns, open its properties (Insert, Properties) and choose Two columns or Three columns in the columns row; that writes columns: 2 or columns: 3 in the front matter, and One column removes it. "
+        "The whole-document columns show in Read view and in print or PDF, with headings kept whole, and tables, code blocks and the title across every column. Editing stays one column. "
+        "Page break writes \\newpage on a paragraph of its own: Live view draws it as a Page break rule while the caret is elsewhere, Read view shows a thin dashed rule, and a print or PDF starts a new page there with no rule. "
+        "Page break has no key of its own: Ctrl+Enter already leaves a table and runs a cell in a code file."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-columns"] = {"title": "Columns and page breaks", "path": "A document, Insert, Columns and Page break; Properties, columns"}

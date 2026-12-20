@@ -1062,6 +1062,14 @@ def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> Non
     assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
     assert "Different first page" in frontend_text("documents-print.js")
     assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")
+def test_columns_and_page_break_are_in_the_guide_and_the_app() -> None:
+    """L-documents-254: the Columns and Page break commands, the columns property and the no-key note are in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Two columns", "Remove columns", "columns: 2", "Editing stays one column", "Page break has no key"):
+        assert words in text, words
+    commands = with_pieces("documents-commands.js")
+    assert 'id: "columns"' in commands and 'id: "page-break"' in commands
+    assert "Columns for the whole document" in frontend_text("documents-columns.js")
 def test_alignment_and_video_are_in_the_guide_in_the_controls_words() -> None:
     """L-documents-260: the bar's Align menu, the four palette commands and Insert, Video are named in the Guide as they are labelled."""
     from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META

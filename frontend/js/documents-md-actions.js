@@ -112,6 +112,9 @@
     references: { custom: "notes", note: "references" },
     citekey: { custom: "notes", note: "cite-key" },
     signature: { custom: "notes", note: "signature" },
+    //: L-documents-254, run by documents-columns.js (`docColumnsRun`).
+    columnsel: { custom: "columns", note: "columns" },
+    pagebreak: { custom: "columns", note: "page-break" },
     indent: { custom: "indent" },
     outdent: { custom: "outdent" },
     undo: { custom: "undo" },
@@ -438,6 +441,10 @@
         box.setSelectionRange(done.caret, done.caret);
         finishMarkdownEdit(box, boxId);
       });
+      return;
+    }
+    if (action.custom === "columns") {
+      docColumnsRun(action.note, box, () => finishMarkdownEdit(box, boxId));
       return;
     }
     if (action.custom === "footnote" || action.custom === "notes") {

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Columns wraps selected lines in a `:::columns` block or changes and removes one at the caret, a `columns: 2` or `3` property sets Read view and print in columns, and Page break is in Insert and the palette with Live drawing it as a labelled rule (L-documents-254).
 - Documents: paragraphs align left, centre, right or justified (saved as `<p align>`, drawn in Read and Live, kept in print) from the formatting bar's Align menu and the palette; Insert, Video adds an uploaded mp4 or webm as a plain link that Read plays (L-documents-260).
 - Documents: Footnote (Ctrl+Alt+E) renumbers every numbered footnote in reading order, with Renumber footnotes, Citation by key, a refreshable References list and a Signature block in Insert; the print dialog gains Different first page, Mirror odd and even pages and a Number format (L-documents-251).
 - Documents: the AI panel gets an Ask mode that answers questions from the document alone, with its own per-document thread you can clear, undo and redo (L-documents-300).

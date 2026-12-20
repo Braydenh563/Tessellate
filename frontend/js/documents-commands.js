@@ -66,6 +66,11 @@
     { id: "insert-equation", icon: "ph:function", label: "Insert an equation", keys: "Alt+=", prose: true,
       run: () => applyMarkdown("equation") },
     //: L-documents-251, run by documents-notes.js. Ctrl+Alt+F is Replace's, so footnote takes Word's endnote key.
+    //: L-documents-254. Ctrl+Enter is a table's exit and a code file's run-cell, so the page break has no chord.
+    { id: "columns", icon: "ph:columns", label: "Columns: wrap the selected lines, or change the block the caret is in", keys: "none", prose: true,
+      run: () => applyMarkdown("columnsel") },
+    { id: "page-break", icon: "ph:file-dashed", label: "Page break: what follows starts a new page when printed", keys: "none", prose: true,
+      run: () => applyMarkdown("pagebreak") },
     { id: "insert-footnote", icon: "ph:push-pin", label: "Insert a footnote", keys: "Ctrl+Alt+E", prose: true,
       run: () => applyMarkdown("footnote") },
     { id: "renumber-footnotes", icon: "ph:list-numbers", label: "Renumber footnotes in reading order", keys: "none", prose: true,
