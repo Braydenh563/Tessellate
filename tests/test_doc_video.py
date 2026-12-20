@@ -67,7 +67,8 @@ def test_the_picker_offers_video_and_both_views_draw_a_player():
         (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
         for name in ("image-layout.js", "notes-list.js")
     )
-    assert 'input.accept = "image/*,video/mp4,video/webm,.mp4,.webm"' in js
+    # One picker for both buttons since L-documents-68: the video button offers only videos, the image one both.
+    assert 'input.accept = video ? "video/mp4,video/webm,.mp4,.webm" : "image/*,video/mp4,video/webm,.mp4,.webm"' in js
     assert 'player.preload = "metadata"' in js and "player.controls = true" in js
     assert "imageLayout.isVideo(this.src)" in js, "Live draws it"
     assert "window.imageLayout?.isVideo(imageUrl)" in js, "Read draws it"

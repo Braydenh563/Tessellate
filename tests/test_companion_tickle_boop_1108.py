@@ -115,7 +115,7 @@ const document = {{ hidden: false }};
 const how = {{ v: "pout" }};
 const nameMarkBuddyClickReaction = () => how.v, nameMarkReact = () => log.push("react"), atlasPlay = () => {{}};
 const nameMarkBuddyPout = () => log.push("pout"), nameMarkBuddyWake = () => log.push("wake"), nameMarkBuddyAct = (a) => log.push("act:" + a);
-const nameMarkBuddyEase = () => {{}}, nameMarkBuddyRelease = () => {{}}, nameMarkLine = () => "line";
+const nameMarkBuddyEase = () => {{}}, nameMarkBuddyRelease = () => {{}}, nameMarkLine = () => "line", nameMarkBuddyRemark = () => {{}};
 const NMB_POUT_MS = 1, NMB_GRUMPY_MS = 1;
 const buddy = {{ dataset: {{}}, classList: {{ contains: () => false, remove() {{}}, add() {{}} }}, querySelector: () => ({{ animate: () => log.push("bounce") }}) }};
 const face = {{ querySelector: () => null }};

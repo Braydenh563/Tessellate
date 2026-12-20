@@ -84,7 +84,12 @@ def test_a_paint_moves_the_dots_it_has() -> None:
     assert "dots.replaceChildren(" not in paint
     assert "edgesGroup.replaceChildren(" not in paint
     assert 'graphMinimapChildren(dots,' in paint
-    assert 'graphMinimapChildren(edgesGroup,' in paint
+    # The edges are drawn by `graphMinimapPaint.lines` and `.arcs` now; each reuses its elements, and clears the group only
+    # when the layout kind changes (`dataset.kind`), never on a plain repaint.
+    graph = _source("graph.js")
+    assert 'graphMinimapChildren(edgesGroup, ends.length / 2, "line"' in graph
+    assert 'graphMinimapChildren(edgesGroup, arcLinks.length, "path"' in graph
+    assert 'if (edgesGroup.dataset.kind === "arc") {' in graph and 'if (edgesGroup.dataset.kind !== "arc") {' in graph
     assert "createElementNS" not in paint.split("const here")[0]
     assert "el[key] === value" in _body(_source("graph.js"), "graphMinimapSet")
 

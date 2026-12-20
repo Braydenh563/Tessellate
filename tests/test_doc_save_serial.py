@@ -52,6 +52,11 @@ function docSetStatusText(node, t) { node.textContent = t; }
 function docStampSaved() {}
 function toast() {}
 function docRunAfterSave() {}
+function docMaxChars() { return 1e9; } // the type's own limit (L-documents-291); far above these texts
+let docSaveFailedSaid = false, serverUnreachable = false; // the failure sentence's state (L-documents-272)
+function docRetrySave() {}
+function docFillBlankTitle() {}
+function docResolveConflict() {}
 function renderDocList() {}
 function keepDocEditLocally() { kept.push(text); }
 function forgetDocEditLocally(id) { forgot.push(id); }

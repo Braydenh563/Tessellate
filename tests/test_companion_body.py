@@ -213,7 +213,7 @@ def test_atlas_plays_its_own_three_acts() -> None:
         assert f"nmb-act-{act}" in CSS, act
     assert "Object.assign(NAME_MARK_BUDDY_ACTS, NMB_ATLAS_ACTS);" in AV
     # Only Atlas picks them, and each has its switch in What it does.
-    assert "if (spec.atlas && !nmb.atlasLook) w = 0;" in AV
+    assert "if (spec.atlas && !spec.plain && !nmb.atlasLook) w = 0;" in AV  # `plain` acts (bf83a480) play on any face
     # The same switch covers its tossed star (companion-menu.js's mind, B88c).
     assert '["atlas", "Atlas juggles stars, reads its map and meditates", [...Object.keys(NMB_ATLAS_ACTS), "toss"]],' in AV
 
@@ -224,7 +224,7 @@ def test_the_large_view_asks_for_an_act() -> None:
     # the row wraps inside the card at 1440 and 390.
     acts = _fn(MENU, "nameMarkViewerActs")
     assert 'chip(label, "nm-viewer-act", () => {' in acts
-    assert "spec.poses.includes(nmb.pose)" in acts and "(spec.atlas && !atlas)" in acts
+    assert "spec.poses.includes(nmb.pose)" in acts and "(spec.atlas && !spec.plain && !atlas)" in acts
     assert "if (nameMarkBuddyAsleep(buddy)) nameMarkBuddyWake(true);" in acts and "nameMarkBuddyAct(act);" in acts
     # The owner, 2026-11-04: "if atlas is sleeping, when I choose to do the expressions in the enlarged window, it't eyes
     # stay shut". Atlas's face dozes on its own mood, so the chip wakes that too, quickly, before the body's slow wake.

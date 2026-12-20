@@ -126,12 +126,14 @@ def test_the_facts_line_of_a_card_with_links_can_shrink():
     saw no overflow to fold, and a suggested tag's buttons sat 43px past the viewport
     (fonts-a, system font, 1440: errors.js 'off-screen: .suggested-tag-take')."""
     css = sheets("07-whiteboard-misc.css")
-    rule = re.search(
-        r":has\(> \.entry-links\) > \.entry-meta \{(.*?)\n\}", css, re.S
-    )
-    assert rule, "the card-with-links meta rule moved"
-    flex = re.search(r"^\s*flex:\s*(\d+) (\d+) auto;", rule.group(1), re.M)
-    assert flex and flex.group(2) == "1", flex and flex.group(0)
+    # The intent held, the means moved (L-general-1300): the card with links is a column again, so the line is no longer a
+    # flex item that must shrink along a row. It takes the card's width (no flex basis of its own) and every part of the
+    # card has `min-width: 0`, so the line is never wider than the card and `fitNoteMetas` sees the overflow to fold.
+    part = re.search(r"#entry-list:not\(\.is-rows\) > li:not\(\.list-window-sentinel\) > \* \{(.*?)\}", css, re.S)
+    assert part and re.search(r"^\s*min-width:\s*0;", part.group(1), re.M), "the card's parts can shrink to its width"
+    meta = re.search(r"li:not\(\.list-window-sentinel, :has\(textarea\)\) > \.entry-meta \{(.*?)\}", css, re.S)
+    assert meta, "the card-with-links meta rule moved"
+    assert "flex:" not in meta.group(1), "the line takes the card's width"
 
 
 def test_the_edited_suffix_goes_before_any_fact_loses_its_words():

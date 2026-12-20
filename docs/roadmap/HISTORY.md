@@ -58,6 +58,12 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Moved from the plans, 2026-12-20 (LEDGER L-general-1763)
+
+### Source-pin tests re-pointed (L-general-1763, built)
+
+About 40 tests that pinned JS or CSS text the merged workers had moved or renamed now read the code that does the job (atlas, companion, document, graph, library, note card, palette, sheet and selection pins), intent unchanged. Three were real regressions and the behaviour was restored, not the test: the board library thumbnail regex was quadratic again (linear form back in `whiteboard-boards.js`), the Ask Atlas chip had lost its "opens Chat with this question" title (`chat.js`), and the pinned-chat-context topic hijacked "list my pinned notes with a slash command" (keyword narrowed in `help_topics_more_mid_late.py`). Every file in the list passes alone, serially.
+
 ## Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-845)
 
 ### Tiered memory, 2026-12-20 (L-chat-845, built)

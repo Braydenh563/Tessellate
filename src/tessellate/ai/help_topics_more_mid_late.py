@@ -129,7 +129,7 @@ MID_LATE_TOPICS.extend(
         {
             "id": "pinned-chat-context",
             "keywords": (
-                "keep in every chat", "pin a note to chat", "pinned note", "pinned context", "always in chat",
+                "keep in every chat", "pin a note to chat", "pinned note in chat", "pinned context", "always in chat",
                 "stop keeping in chat", "chat always knows", "remember this note in chat",
             ),
             "body": (
