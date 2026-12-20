@@ -10,7 +10,7 @@ from tessellate.ai.tools._common import ToolError, ToolSpec
 from tessellate.repo import goals
 from tessellate.repo.goals import Invalid
 
-ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete", "remind", "unremind", "link_note", "unlink_note", "set_term", "set_repeat")
+ACTIONS = ("make_goal", "make_list", "add", "tick", "untick", "remove", "finish", "reopen", "delete", "remind", "unremind", "link_note", "unlink_note", "set_term", "set_repeat", "rename")
 
 
 def _list_goals(session: Session, args: dict) -> dict:
@@ -133,6 +133,11 @@ def _edit_goals(session: Session, args: dict) -> dict:
             session.commit()
             return {"id": goal.id, "deleted": True, "label": f"ph:trash Deleted the {gone['kind']} “{gone['title'][:50]}”", "undo": _undo(action="make_" + gone["kind"], goal=gone["title"], target_date=gone["target_date"], items=[{"text": i["text"], "done": i["done"]} for i in gone["items"]],
                                                                                                                                                       term=gone["term"], repeat=gone["repeat"], period_start=gone["period_start"], history=gone["history"])}
+        if action == "rename":
+            before = goal.title
+            goals.update(session, goal.id, title=str(args.get("value") or ""))
+            session.commit()
+            return {"id": goal.id, "label": f"ph:pencil Renamed the {goal.kind} “{before[:50]}” to “{goal.title[:50]}”", "undo": _undo(action="rename", goal=str(goal.id), value=before)}
         if action in ("set_term", "set_repeat"):
             return _setting(session, goal, action, args)
         if action in ("link_note", "unlink_note"):

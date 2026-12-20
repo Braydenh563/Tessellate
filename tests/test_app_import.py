@@ -10,7 +10,7 @@ import zipfile
 import pytest
 
 from tessellate.core.database import Entry
-from tessellate.entry import app_import, manager
+from tessellate.entry import app_import, filing_background, manager
 
 
 def _zip(members: dict[str, str]) -> bytes:
@@ -196,6 +196,7 @@ def test_a_big_import_commits_in_batches_and_reads_each_note_for_dates_once(clie
     commits: list[int] = []
     real_dates = manager.record_dates
     real_commit = Session.commit
+    monkeypatch.setattr(filing_background, "_queue_filing", lambda entry: None)  # the import's own commits are counted
     monkeypatch.setattr(manager, "record_dates", lambda s, e: (reads.append(e.id), real_dates(s, e))[1])
     monkeypatch.setattr(Session, "commit", lambda self: (commits.append(1), real_commit(self))[1])
     body = _post(client, "obsidian", "vault.zip", _many(250)).json()

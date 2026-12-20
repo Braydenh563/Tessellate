@@ -350,7 +350,8 @@ function replaceMissingMedia(img) {
   //: Measured. Opening a text file (a .md attachment) in the workspace sets `img.src` to that file's own url before the text branch of `ocrLoadPage` runs, the browser cannot decode markdown as an image, this listener fired and `img.replaceWith(gone)` deleted `#ocr-image` from the document. After that the stage held `SPAN.media-missing` and no `<img>` at all, for the rest of the session: every later open threw "Cannot set properties of null (setting 'src')" at `ocrLoadPage`, so clicking the next file's name opened a workspace that never showed the page. CLAUDE.md's own shape: the damage lands nowhere near the code that caused it.
   //:
   //: Hidden rather than replaced, so nothing draws a torn-page glyph and the element the app is holding on to is still there. The surfaces that own such an image say what happened in their own words (`#ocr-message`), and they unhide it themselves the moment a page really loads.
-  if (img.id) {
+  //: The lightbox's one image is such an element too (L-general-790): swapped for a span it was gone for every later open, and a sealed picture could not come back when the vault opened.
+  if (img.id || img.closest(".lightbox")) {
     img.classList.add("hidden");
     return;
   }
@@ -380,6 +381,16 @@ function replaceMissingMedia(img) {
   img.replaceWith(gone);
 }
 
+//: **A sealed picture is not a missing one** (L-general-790). A picture a private note shares with a readable one
+//: is refused (423) while the vault is locked, and fails like a deleted file. locked-picture.js (lazy) asks the
+//: server and swaps in its "Locked picture" tile; true here means it has the picture and the caller leaves it
+//: be, so "deleted", the hidden thumbnail and the Notes list's placeholder all wait for its answer.
+async function keptAsLockedPicture(img) {
+  if (typeof vaultOpen === "undefined" || vaultOpen === true || img.closest(".lightbox")) return false;
+  if (!(img.getAttribute("src") || "").startsWith("/media/")) return false;
+  return (await lazyScript("/js/locked-picture.js")) && lockedPictureHolds(img);
+}
+
 //: **After the image's own handler, never before it.** A capturing listener
 //: on the document runs ahead of every listener on the image itself, so an
 //: image that had its own answer to a failure (a Library file tile's first
@@ -394,8 +405,8 @@ document.addEventListener(
   (event) => {
     const img = event.target;
     if (!(img instanceof HTMLImageElement)) return;
-    setTimeout(() => {
-      if (img.isConnected) replaceMissingMedia(img);
+    setTimeout(async () => {
+      if (img.isConnected && !(await keptAsLockedPicture(img)) && img.isConnected) replaceMissingMedia(img);
     }, 0);
   },
   true,

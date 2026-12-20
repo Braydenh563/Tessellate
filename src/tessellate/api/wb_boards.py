@@ -15,8 +15,10 @@ from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from sqlalchemy.orm import Session
+from tessellate.entry import private_board
 from tessellate.entry.manager import update_entry
-from tessellate.entry.manager_text import apply_title, extract_title
+from tessellate.entry import manager_private
+from tessellate.entry.manager_text import apply_title, extract_title, readable_content
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
 from tessellate.api import paging
@@ -97,7 +99,7 @@ def list_boards(
 
     `?type=map` (or `board`) narrows it to one kind, the Library's Maps
     chip. Filtered in Python rather than in SQL because a board's type lives
-    inside a JSON settings blob (`Entry.board_settings`), and because this
+    inside a JSON settings blob (`board_settings`), and because this
     function already materialises every board to build its preview: the list
     is tens of rows long, not thousands. An unknown value returns nothing
     rather than everything: a filter that silently ignores itself reads as
@@ -310,13 +312,20 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
     # which is where a board's title lives (see `rename_board`).
     _require_board(db, board_id)
     source = deps.get_or_404(db, Entry, board_id, "That board could not be found.")
-    title = extract_title(source.content) or "Untitled board"
+    title = extract_title(readable_content(source)) or "Untitled board"
     copy = Entry(content=f"# {title} (copy)", is_board=True)
     # A copy of a map is a map. Copying the settings blob wholesale (rather
     # than reading the two fields and writing them back) is what keeps that
     # true for every board-level setting added after this line was written.
-    copy.board_settings = source.board_settings
+    private_board.put_settings_text(copy, private_board.settings_text(source))
     whiteboard_repo.add_row(db, copy)  # flushed: the new board needs its id before anything can point at it
+    if source.is_private:
+        # A copy of a private board is private before any item lands in it, so
+        # no object's text is ever flushed plain (L-whiteboard-163, the Private
+        # switch's own path). A locked vault could not have read the source.
+        if not manager_private.set_private(db, copy, True):
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Unlock the app first: the encryption key isn't loaded.")
 
     nodes = whiteboard_repo.rows_on(db, WhiteboardNode, board_id)
     for node in nodes:
@@ -372,6 +381,10 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
         if obj.parent_id is not None and obj.parent_id in copied_by_source:
             copied_by_source[obj.id].parent_id = copied_by_source[obj.parent_id].id
 
+    if source.is_private:
+        # The copy's pictures are embedded and queued now that its items exist.
+        manager_private.private_files.seal(db, copy)
+
     # One event, not one per copied row: a duplicate is one action, and the
     # copy's own items each replay from the state recorded here.
     events.record(
@@ -387,6 +400,8 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
         },
     )
     db.commit()
+    if source.is_private:
+        manager_private.scrub_private_leftovers(db)  # SEC-03, as the Private switch does
     db.refresh(copy)
     board_type, layout = _board_settings(copy)
     return BoardOut(

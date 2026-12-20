@@ -379,7 +379,21 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
     #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
     return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
-            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
+            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req))
+
+
+def _focus_events(req: _StreamRequest) -> list[dict] | None:
+    """"What room?" right after an answer: the framed note's own place, amount or sentence (L-chat-938), model or none."""
+    from tessellate.ai import ask_focus
+
+    typed = req.body.question or ""  # as typed: a follow-on reading may have rewritten `req.question`
+    #: A note the user attached is what the turn is about; one a follow-on reading bound is the framed note itself.
+    attached = [i for i in req.body.note_ids or [] if i not in (_last_frame(req).get("note_ids") or [])]
+    now = user_now(deps.get_config()).replace(tzinfo=None)
+    found = None if attached else ask_focus.events(req.session, typed, req.history, now)
+    #: A day the answer named is the frame's, as a composed answer's is: "is it soon" counts from it.
+    days = composer_dialogue._frame_days(found[0]["delta"], now.date()) if found else []
+    return [{**e, "frame": {**e["frame"], "dates": days}} if days and e["type"] == "frame" else e for e in found] if found else None
 
 
 def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
@@ -402,7 +416,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
     if not req.skill:
-        found = _this_note_events(req) or _extra_events(req, follow)
+        found = _this_note_events(req) or _focus_events(req) or _extra_events(req, follow)
         if found is not None:
             return found
     link = composer_web.url_in(question)

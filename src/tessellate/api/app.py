@@ -38,7 +38,7 @@ from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update
+from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update, vault_scope
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -1092,7 +1092,7 @@ MIDDLEWARE: tuple[Layer, ...] = (
         "Innermost, so it sees real Content-Length headers and its minimum_size works (above).",
     ),
     Layer(security.OriginCheckMiddleware, dict, "Refuses a cross-origin request before anything reads it."),
-    Layer(routes_auth.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
+    Layer(vault_scope.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
     Layer(security.HostCheckMiddleware, dict, "LAN mode's rebinding guard: a no-op on loopback (core/netbind.py)."),
     Layer(SpaceGuard, dict, "Refuses a request whose workspace header names no space (422, audit 1031 BK3)."),
     Layer(RequestPulse, dict, "Counts requests in flight, which a restore waits on."),

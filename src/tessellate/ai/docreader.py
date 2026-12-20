@@ -200,15 +200,18 @@ def _read_private(session, row, path: Path, handed: tuple[str, str] | None) -> N
 
 
 def _fill_if_empty(session, model, row_id: int, field: str, value: str, **also) -> bool:  # noqa: ANN001
-    """Set `field` (and `also`) only where `field` is still NULL or empty. True if it wrote."""
-    from sqlalchemy import or_, update
+    """Set `field` (and `also`) only where `field` is still NULL or empty. True if it wrote.
+    Never on a file whose note went private while it was read: a bulk update
+    skips the sealing hook, so it would land plain (L-general-643)."""
+    from sqlalchemy import or_, select, update
+
+    from tessellate.core.database import Entry
 
     column = getattr(model, field)
-    result = session.execute(
-        update(model)
-        .where(model.id == row_id, or_(column.is_(None), column == ""))
-        .values({field: value, **also})
-    )
+    still_plain = [model.id == row_id, or_(column.is_(None), column == "")]
+    if hasattr(model, "entry_id"):
+        still_plain.append(model.entry_id.not_in(select(Entry.id).where(Entry.is_private.is_(True))))
+    result = session.execute(update(model).where(*still_plain).values({field: value, **also}))
     session.commit()
     return bool(result.rowcount)
 

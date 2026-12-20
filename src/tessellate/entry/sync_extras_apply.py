@@ -26,7 +26,8 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, events, sync_state
+from tessellate.core import crypto, events, sealed_files, sync_state, vault
+from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -37,7 +38,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import export_folder, manager, sync_extras, sync_keys
+from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, withdraw, withdraw_verdict
@@ -248,12 +249,21 @@ class Apply:
 
     # --- boards ----------------------------------------------------------------
 
-    def _board_words(self, item: dict) -> tuple[dict, str] | None:
+    def _board_words(self, item: dict) -> tuple[dict, str, str | None] | None:
+        """The board's rows, text and settings as they are stored here, or
+        `None` while any of the three does not open: they wait together, so
+        they never disagree (L-whiteboard-168)."""
         canvas = item.get("canvas") if isinstance(item.get("canvas"), dict) else {}
         content = item.get("content") or ""
+        settings = item.get("board_settings")
         if item.get("is_private"):
             canvas, content = self._opened_canvas(canvas), _opened(content, self.both)
-        return None if canvas is None or content is None else (canvas, content)
+            if isinstance(settings, str) and settings:
+                # Opened with the sender's key (the flush seals them with this one's, L-whiteboard-167).
+                settings = _plain(settings, self.both[0]) if self.both is not None else None
+                if settings is None:
+                    return None
+        return None if canvas is None or content is None else (canvas, content, settings)
 
     def board(self, item: dict) -> str:
         if item.get("withheld") is True:
@@ -278,10 +288,13 @@ class Apply:
         manager.log_action(self.session, "created" if created else "edited", "entry", board.id, "from the other computer")
         return "applied"
 
-    def _write_board(self, board: Entry, item: dict, canvas: dict, content: str) -> None:
-        board.content, board.board_settings = content, item.get("board_settings")
+    def _write_board(self, board: Entry, item: dict, canvas: dict, content: str, settings: str | None) -> None:
+        board.content = content
+        private_board.put_settings_text(board, settings)
         board.is_private, board.is_deleted = bool(item.get("is_private")), bool(item.get("is_deleted"))
         board.deleted_at, board.archived_at = _when(item.get("deleted_at")), _when(item.get("archived_at"))
+        # The bulk deletes below skip the flush hook: what the board showed is looked at before the commit (L-general-789).
+        private_files.queue_release(self.session, private_files.board_media(self.session, [board.id], flush=False))
         for _, model in reversed(sync_extras.CANVAS):
             self.session.execute(delete(model).where(model.board_id == board.id))
         refs = item.get("refs") if isinstance(item.get("refs"), dict) else {}
@@ -319,7 +332,12 @@ class Apply:
         stored = f"{uuid.uuid4().hex}{Path(name).suffix[:12].lower()}"
         uploads = self.data_dir / "uploads"
         uploads.mkdir(parents=True, exist_ok=True)
-        (uploads / stored).write_bytes(data)
+        #: L-general-786: a private note's file is sealed as it lands while the key is held; without
+        #: it, plain until the next unlock's sweep (`entry/private_files.after_grant`) seals it.
+        if note_private(self.session, note) and vault.key() is not None:
+            sealed_files.append(uploads / stored, data, sealed=True)
+        else:
+            (uploads / stored).write_bytes(data)
         att = Attachment(entry_id=note, filename=name, stored_name=stored,
                          mime=str(item.get("mime") or "application/octet-stream")[:100], size=len(data))
         self.session.add(att)

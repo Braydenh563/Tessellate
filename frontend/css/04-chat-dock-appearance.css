@@ -2969,10 +2969,12 @@ span > .chip {
    Scoped to rows that actually have actions, "All" and "Uncategorised" have
    no `.category-actions` and nothing to reveal, so their count must not
    vanish on hover. */
-#category-list li:has(.category-actions):hover .count,
-#category-list li:has(.category-actions):focus-within .count {
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
+@media (hover: hover) {
+  #category-list li:has(.category-actions):hover .count,
+  #category-list li:has(.category-actions):focus-within .count {
+    opacity: 0;
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
 }
 
 /* Touch has no hover, so the controls are simply always there, which used

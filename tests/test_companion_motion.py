@@ -1569,7 +1569,8 @@ def test_atlas_pupils_stay_inside_its_eyes():
     assert "Math.max(-1, Math.min(1, (dx / reach)" not in aim
     css = sheets(*FORMER_08)
     assert "#nm-buddy .nm-atlas .nm-eyes { translate: none !important; }" in css
-    assert "#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }" in css
+    # The same rule also centres them asleep (L-general-593 widened the list; attend and watch stay in it).
+    assert "#nm-buddy:is(.nmb-attend, .nmb-watch, .nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }" in css
     iris = re.search(r"#nm-buddy:is\(\.nmb-attend, \.nmb-watch\) \.nm-atlas \.atl-iris \{ translate: calc\(var\(--nmb-ex\) \* ([0-9.]+)px\) calc\(var\(--nmb-ey\) \* ([0-9.]+)px\)", css)
     assert iris, "the iris follows the aim"
     gx, gy = float(iris.group(1)), float(iris.group(2))

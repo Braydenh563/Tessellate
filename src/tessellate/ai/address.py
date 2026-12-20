@@ -138,7 +138,10 @@ def greet(text: str, name: str, history: list[dict] | None) -> str:
 
 
 #: Words a hand-written persona line calls you by that no record's `a` part lists.
-_MORE_ADDRESS = ("captain", "early bird", "hearty", "our hero", "sir or madam", "young apprentice", "traveller")
+_MORE_ADDRESS = (
+    "captain", "early bird", "hearty", "our hero", "sir or madam", "young apprentice", "traveller", "night owl",
+    "dear viewer", "champion", "beautiful", "bestie", "good soul", "dear student", "fellow traveller",
+)
 
 
 @cache
@@ -193,13 +196,35 @@ def one_address(phrase: str, name: str, append: bool) -> tuple[str, bool]:
 _LAST: dict = {"day": None, "named": False}
 
 
-def dashboard_append(name: str, mark: str, today: date, slot: str) -> bool:
+#: Short greetings that take ", Name" ("Good morning, Alex."): an opener, then nothing that is a clause.
+_OPENER = re.compile(
+    r"^(?:good (?:morning|afternoon|evening|day|to see you)|nice to see you|morning|afternoon|evening|hello(?: again| there)?|hi|hey|"
+    r"welcome(?: back| aboard| home| in)?|greetings|ahoy|salutations|well met)\b(?P<rest>.*)$",
+    re.I,
+)
+_CLAUSE = re.compile(r"\b(?:i|i'm|we|let's|you|you're|your|is|are|am|was|will|and|but|so|because|if|for|that|to|the)\b", re.I)
+
+
+def reads_with_name(phrase: str) -> bool:
+    """Whether ", Name" can follow `phrase` and read as a greeting: a short opener
+    ("Good morning", "Welcome back", "Good to see you this morning") with no clause
+    after it. A sentence that ends in a clause ("I am so glad you came") would have
+    the name bolted on, so the banner leaves the name off it."""
+    found = _OPENER.match(phrase.strip().rstrip(".?"))
+    if not found or "," in phrase:
+        return False
+    rest = found.group("rest").strip()
+    return len(phrase.split()) <= 6 and not _CLAUSE.search(rest.removeprefix("to see you").strip())
+
+
+def dashboard_append(name: str, mark: str, today: date, slot: str, phrase: str = "", persona: bool = False) -> bool:
     """Whether a composed greeting takes the name: always for the first of the
     day, then about one in three, never on a question (it reads as a challenge:
-    "Work on your mind lately, Alex?") and never twice running."""
+    "Work on your mind lately, Alex?") and never twice running. A persona's whole
+    sentence takes it only where it reads naturally (`reads_with_name`)."""
     if not name:
         return True  # nothing to append: the page adds no name it does not have
-    if mark == "?":
+    if mark == "?" or (persona and phrase and not (reads_with_name(phrase) or addressed(phrase))):
         return False
     first = _LAST["day"] != today
     named = first or (not _LAST["named"] and sum(map(ord, f"{today}|{slot}")) % 3 == 0)

@@ -547,6 +547,9 @@
   const WB_GRAMMAR_KEPT = 400;
   const WB_GRAMMAR_PER_PASS = 24;
   const wbGrammar = { found: new Map(), queue: new Set(), timer: 0, down: false, asks: 0 };
+  //: A pan or zoom in progress (`wbMarkMoving`'s class, 180ms past the last step): a wheel zoom holds no pointer down,
+  //: and each answer landing in it repainted labels (36ms of a 20-step zoom at 250 topics, 4x).
+  wbGrammar.moving = () => Boolean(document.getElementById("wb-canvas-view")?.classList.contains("wb-moving"));
   document.addEventListener("pointerdown", () => { wbGrammar.down = true; }, true);
   document.addEventListener("pointerup", () => { wbGrammar.down = false; }, true);
   document.addEventListener("pointercancel", () => { wbGrammar.down = false; }, true);
@@ -559,11 +562,17 @@
   async function wbGrammarRun() {
     wbGrammar.timer = 0;
     if (wbGrammar.down) return wbGrammarSoon();
+    if (wbGrammar.moving()) return wbGrammarSoon();
     if (!wbGrammarAvailable()) return wbGrammar.queue.clear();
     const texts = [...wbGrammar.queue].slice(0, WB_GRAMMAR_PER_PASS);
     for (const text of texts) wbGrammar.queue.delete(text);
     if (wbGrammar.found.size > WB_GRAMMAR_KEPT) wbGrammar.found.clear();
     for (const text of texts) {
+      //: The board began to move mid-pass: the labels not yet asked go back and wait for it to rest (L-whiteboard-144).
+      if (wbGrammar.moving()) {
+        for (const later of texts.splice(texts.indexOf(text))) wbGrammar.queue.add(later);
+        break;
+      }
       wbGrammar.asks += 1;
       //: Harper's answer is kept at once and repainted; LanguageTool's replaces it when it joins.
       const keep = (lints) => {

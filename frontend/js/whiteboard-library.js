@@ -484,12 +484,13 @@
     details.append(summary);
     const grid = document.createElement("div");
     grid.className = "wb-lib-grid";
-    grid.setAttribute("role", "group");
-    grid.setAttribute("aria-label", title);
     //: **A closed fold draws its tiles when it is opened** (INBOX 1726, `whiteboard-library.js
     //: Response.json.then 94ms`; 86.7ms at 4x, 220 tiles with their thumbnails, 196 behind a closed
     //: fold): the header and its count are all a closed group shows.
+    //: The grid, not the list of folds, is the listbox its tiles are options of (L-whiteboard-140).
     const fill = () => {
+      if (entries.length) grid.setAttribute("role", "listbox");
+      if (entries.length) grid.setAttribute("aria-label", title);
       for (const entry of entries) grid.append(wbLibTile(entry));
     };
     if (details.open) fill();
@@ -650,7 +651,6 @@
     tile.classList.add("is-active");
     tile.tabIndex = 0;
     tile.setAttribute("aria-selected", "true");
-    list.setAttribute("aria-activedescendant", tile.id);
     if (focus) tile.focus({ preventScroll: false });
   }
 
