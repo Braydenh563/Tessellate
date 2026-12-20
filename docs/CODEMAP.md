@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14753, test files 4320, tests 30087, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14770, test files 4321, tests 30096, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9830)
 
@@ -17029,7 +17029,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:525 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
 | `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:640 |
-| `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:490 |
+| `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:510 |
 | `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1225 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:452 |
 | `/personas/suggest-thinking-words` | POST | `suggest_persona_thinking_words` | src/tessellate/api/routes_settings.py:180 |
@@ -17094,9 +17094,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/recordings/{recording_id}/transcript.srt` | GET | `transcript_srt` | src/tessellate/api/routes_recordings.py:726 |
 | `/recordings/{recording_id}/transcript.vtt` | GET | `transcript_vtt` | src/tessellate/api/routes_recordings.py:731 |
 | `/recordings/{recording_id}/trim` | POST | `trim_recording` | src/tessellate/api/routes_recordings.py:263 |
-| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:329 |
-| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:252 |
-| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:299 |
+| `/recover` | POST | `recover` | src/tessellate/api/routes_auth_recovery.py:349 |
+| `/recovery-key` | POST | `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:272 |
+| `/recovery-key/save` | POST | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:319 |
 | `/recycle-bin/empty` | POST | `empty_recycle_bin` | src/tessellate/api/routes_settings_audit.py:315 |
 | `/redo` | POST | `redo` | src/tessellate/api/routes_learned_audit.py:82 |
 | `/reference-counts` | GET | `entry_reference_counts` | src/tessellate/api/routes_entries.py:535 |
@@ -17105,9 +17105,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/remarks` | GET | `remarks` | src/tessellate/api/routes_insights.py:467 |
 | `/rename` | POST | `rename_folder` | src/tessellate/api/routes_chat_folders.py:85 |
 | `/rename` | POST | `rename_tag` | src/tessellate/api/routes_tags.py:73 |
-| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:452 |
-| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:384 |
-| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:427 |
+| `/reset` | POST | `reset` | src/tessellate/api/routes_auth_recovery.py:472 |
+| `/reset-code` | POST | `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:404 |
+| `/reset-code/open-logs` | POST | `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:447 |
 | `/restore` | POST | `restore` | src/tessellate/api/routes_library_meta.py:52 |
 | `/restore` | POST | `restore` | src/tessellate/api/routes_usage.py:44 |
 | `/restore` | POST | `restore_ask_turns` | src/tessellate/api/routes_ask_history.py:220 |
@@ -17115,7 +17115,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/restore` | POST | `restore_tags` | src/tessellate/api/routes_tags.py:115 |
 | `/review-queue` | GET | `review_queue` | src/tessellate/api/routes_vision.py:89 |
 | `/review-queue/{entry_id}/accept` | POST | `accept_filing` | src/tessellate/api/routes_vision.py:98 |
-| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:62 |
+| `/rotate-vault-key` | POST | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:87 |
 | `/run` | POST | `run_check` | src/tessellate/api/routes_learned_audit.py:23 |
 | `/run` | POST | `run_now` | src/tessellate/api/routes_night.py:50 |
 | `/running-copies` | GET | `running_copies_list` | src/tessellate/api/routes_tasks.py:937 |
@@ -17393,7 +17393,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14753)
+## Backend modules (14770)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28470,26 +28470,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `trust_network` | src/tessellate/api/routes_auth_lan.py:210 |
 | `untrust_network` | src/tessellate/api/routes_auth_lan.py:229 |
 
-### src/tessellate/api/routes_auth_recovery.py (16)
+### src/tessellate/api/routes_auth_recovery.py (17)
 
 | Name | File:line |
 |---|---|
-| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:221 |
-| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:217 |
-| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:226 |
-| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:58 |
-| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:290 |
-| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:240 |
-| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:232 |
-| `_stderr_log_name` | src/tessellate/api/routes_auth_recovery.py:409 |
-| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:253 |
-| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:428 |
-| `password_check` | src/tessellate/api/routes_auth_recovery.py:491 |
-| `recover` | src/tessellate/api/routes_auth_recovery.py:330 |
-| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:385 |
-| `reset` | src/tessellate/api/routes_auth_recovery.py:453 |
-| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:63 |
-| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:300 |
+| `RecoverBody` | src/tessellate/api/routes_auth_recovery.py:241 |
+| `RecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:237 |
+| `ResetBody` | src/tessellate/api/routes_auth_recovery.py:246 |
+| `RotateVaultKeyBody` | src/tessellate/api/routes_auth_recovery.py:59 |
+| `SaveRecoveryKeyBody` | src/tessellate/api/routes_auth_recovery.py:310 |
+| `_end_sessions_and_issue` | src/tessellate/api/routes_auth_recovery.py:260 |
+| `_reencrypted` | src/tessellate/api/routes_auth_recovery.py:63 |
+| `_refuse_unless_this_computer` | src/tessellate/api/routes_auth_recovery.py:252 |
+| `_stderr_log_name` | src/tessellate/api/routes_auth_recovery.py:429 |
+| `make_recovery_key` | src/tessellate/api/routes_auth_recovery.py:273 |
+| `open_reset_code_logs` | src/tessellate/api/routes_auth_recovery.py:448 |
+| `password_check` | src/tessellate/api/routes_auth_recovery.py:511 |
+| `recover` | src/tessellate/api/routes_auth_recovery.py:350 |
+| `request_reset_code` | src/tessellate/api/routes_auth_recovery.py:405 |
+| `reset` | src/tessellate/api/routes_auth_recovery.py:473 |
+| `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:88 |
+| `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:320 |
 
 ### src/tessellate/api/routes_auth_sessions.py (5)
 
@@ -33984,57 +33985,78 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `LooksSealed` | src/tessellate/core/sealed_files.py:87 |
-| `SealedChanged` | src/tessellate/core/sealed_files.py:83 |
-| `SealedDamaged` | src/tessellate/core/sealed_files.py:79 |
-| `SealedError` | src/tessellate/core/sealed_files.py:71 |
-| `SealedLocked` | src/tessellate/core/sealed_files.py:75 |
-| `_PlainView` | src/tessellate/core/sealed_files.py:267 |
-| `_aad` | src/tessellate/core/sealed_files.py:137 |
-| `_append_sealed` | src/tessellate/core/sealed_files.py:441 |
-| `_encrypt` | src/tessellate/core/sealed_files.py:184 |
-| `_frames` | src/tessellate/core/sealed_files.py:141 |
-| `_fsync_folder` | src/tessellate/core/sealed_files.py:482 |
-| `_key` | src/tessellate/core/sealed_files.py:110 |
-| `_last_body` | src/tessellate/core/sealed_files.py:436 |
-| `_layout` | src/tessellate/core/sealed_files.py:166 |
-| `_lock_for` | src/tessellate/core/sealed_files.py:103 |
-| `_open_frame` | src/tessellate/core/sealed_files.py:196 |
-| `_open_snapshot_last` | src/tessellate/core/sealed_files.py:239 |
-| `_remember` | src/tessellate/core/sealed_files.py:179 |
-| `_replace` | src/tessellate/core/sealed_files.py:502 |
-| `_reseal_not_final` | src/tessellate/core/sealed_files.py:472 |
-| `_rewrite` | src/tessellate/core/sealed_files.py:513 |
-| `_size` | src/tessellate/core/sealed_files.py:405 |
-| `_stamp` | src/tessellate/core/sealed_files.py:566 |
-| `_stream` | src/tessellate/core/sealed_files.py:251 |
-| `_tmp_root` | src/tessellate/core/sealed_files.py:560 |
-| `_unset_data_dir` | src/tessellate/core/sealed_files.py:551 |
-| `_wait` | src/tessellate/core/sealed_files.py:605 |
-| `_watch` | src/tessellate/core/sealed_files.py:647 |
-| `_whole` | src/tessellate/core/sealed_files.py:155 |
-| `_write_new_sealed` | src/tessellate/core/sealed_files.py:423 |
-| `append` | src/tessellate/core/sealed_files.py:382 |
-| `end_readers` | src/tessellate/core/sealed_files.py:623 |
-| `end_readers_now` | src/tessellate/core/sealed_files.py:642 |
-| `for_background` | src/tessellate/core/sealed_files.py:662 |
-| `is_sealed` | src/tessellate/core/sealed_files.py:119 |
-| `iter_plain` | src/tessellate/core/sealed_files.py:234 |
-| `open_plain` | src/tessellate/core/sealed_files.py:214 |
-| `opened` | src/tessellate/core/sealed_files.py:328 |
-| `plain_file` | src/tessellate/core/sealed_files.py:132 |
-| `plain_size` | src/tessellate/core/sealed_files.py:363 |
-| `private_picture` | src/tessellate/core/sealed_files.py:727 |
-| `read` | src/tessellate/core/sealed_files.py:354 |
-| `read_range` | src/tessellate/core/sealed_files.py:371 |
-| `readable` | src/tessellate/core/sealed_files.py:572 |
-| `seal` | src/tessellate/core/sealed_files.py:529 |
-| `seal_bytes` | src/tessellate/core/sealed_files.py:209 |
-| `sweep_leftovers` | src/tessellate/core/sealed_files.py:704 |
-| `unseal` | src/tessellate/core/sealed_files.py:539 |
-| `wanted` | src/tessellate/core/sealed_files.py:719 |
-| `wanted_for_note` | src/tessellate/core/sealed_files.py:733 |
-| `write_new_sealed` | src/tessellate/core/sealed_files.py:415 |
+| `LooksSealed` | src/tessellate/core/sealed_files.py:89 |
+| `SealedChanged` | src/tessellate/core/sealed_files.py:85 |
+| `SealedDamaged` | src/tessellate/core/sealed_files.py:81 |
+| `SealedError` | src/tessellate/core/sealed_files.py:73 |
+| `SealedLocked` | src/tessellate/core/sealed_files.py:77 |
+| `_PlainView` | src/tessellate/core/sealed_files.py:269 |
+| `_aad` | src/tessellate/core/sealed_files.py:139 |
+| `_append_sealed` | src/tessellate/core/sealed_files.py:443 |
+| `_encrypt` | src/tessellate/core/sealed_files.py:186 |
+| `_frames` | src/tessellate/core/sealed_files.py:143 |
+| `_fsync_folder` | src/tessellate/core/sealed_files.py:484 |
+| `_key` | src/tessellate/core/sealed_files.py:112 |
+| `_last_body` | src/tessellate/core/sealed_files.py:438 |
+| `_layout` | src/tessellate/core/sealed_files.py:168 |
+| `_lock_for` | src/tessellate/core/sealed_files.py:105 |
+| `_open_frame` | src/tessellate/core/sealed_files.py:198 |
+| `_open_snapshot_last` | src/tessellate/core/sealed_files.py:241 |
+| `_remember` | src/tessellate/core/sealed_files.py:181 |
+| `_replace` | src/tessellate/core/sealed_files.py:504 |
+| `_reseal_not_final` | src/tessellate/core/sealed_files.py:474 |
+| `_rewrite` | src/tessellate/core/sealed_files.py:515 |
+| `_size` | src/tessellate/core/sealed_files.py:407 |
+| `_stamp` | src/tessellate/core/sealed_files.py:568 |
+| `_stream` | src/tessellate/core/sealed_files.py:253 |
+| `_tmp_root` | src/tessellate/core/sealed_files.py:562 |
+| `_unset_data_dir` | src/tessellate/core/sealed_files.py:553 |
+| `_wait` | src/tessellate/core/sealed_files.py:607 |
+| `_watch` | src/tessellate/core/sealed_files.py:649 |
+| `_whole` | src/tessellate/core/sealed_files.py:157 |
+| `_write_new_sealed` | src/tessellate/core/sealed_files.py:425 |
+| `append` | src/tessellate/core/sealed_files.py:384 |
+| `end_readers` | src/tessellate/core/sealed_files.py:625 |
+| `end_readers_now` | src/tessellate/core/sealed_files.py:644 |
+| `for_background` | src/tessellate/core/sealed_files.py:664 |
+| `is_sealed` | src/tessellate/core/sealed_files.py:121 |
+| `iter_plain` | src/tessellate/core/sealed_files.py:236 |
+| `open_plain` | src/tessellate/core/sealed_files.py:216 |
+| `opened` | src/tessellate/core/sealed_files.py:330 |
+| `plain_file` | src/tessellate/core/sealed_files.py:134 |
+| `plain_size` | src/tessellate/core/sealed_files.py:365 |
+| `private_picture` | src/tessellate/core/sealed_files.py:729 |
+| `read` | src/tessellate/core/sealed_files.py:356 |
+| `read_range` | src/tessellate/core/sealed_files.py:373 |
+| `readable` | src/tessellate/core/sealed_files.py:574 |
+| `seal` | src/tessellate/core/sealed_files.py:531 |
+| `seal_bytes` | src/tessellate/core/sealed_files.py:211 |
+| `sweep_leftovers` | src/tessellate/core/sealed_files.py:706 |
+| `unseal` | src/tessellate/core/sealed_files.py:541 |
+| `wanted` | src/tessellate/core/sealed_files.py:721 |
+| `wanted_for_note` | src/tessellate/core/sealed_files.py:735 |
+| `write_new_sealed` | src/tessellate/core/sealed_files.py:417 |
+
+### src/tessellate/core/sealed_rekey.py (16)
+
+| Name | File:line |
+|---|---|
+| `CopyMismatch` | src/tessellate/core/sealed_rekey.py:87 |
+| `_carry_one` | src/tessellate/core/sealed_rekey.py:151 |
+| `_digest_of` | src/tessellate/core/sealed_rekey.py:103 |
+| `_drop_marker` | src/tessellate/core/sealed_rekey.py:71 |
+| `_marker` | src/tessellate/core/sealed_rekey.py:47 |
+| `_move` | src/tessellate/core/sealed_rekey.py:135 |
+| `_old_key` | src/tessellate/core/sealed_rekey.py:62 |
+| `_opens` | src/tessellate/core/sealed_rekey.py:91 |
+| `_reseal_into` | src/tessellate/core/sealed_rekey.py:113 |
+| `_sealed_paths` | src/tessellate/core/sealed_rekey.py:76 |
+| `_swap` | src/tessellate/core/sealed_rekey.py:130 |
+| `_write_marker` | src/tessellate/core/sealed_rekey.py:51 |
+| `after_grant` | src/tessellate/core/sealed_rekey.py:209 |
+| `begin` | src/tessellate/core/sealed_rekey.py:199 |
+| `carry` | src/tessellate/core/sealed_rekey.py:167 |
+| `resume` | src/tessellate/core/sealed_rekey.py:188 |
 
 ### src/tessellate/core/secrets_store.py (6)
 
@@ -36980,7 +37002,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30087)
+## Tests (30096)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40402,6 +40424,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sealed_ocr_671.py | 7 |
 | tests/test_sealed_owner_lookup_795.py | 1 |
 | tests/test_sealed_readers.py | 3 |
+| tests/test_sealed_rekey_850.py | 9 |
 | tests/test_sealed_title_cache_1111.py | 2 |
 | tests/test_sealed_trim_stream_g74.py | 5 |
 | tests/test_sealed_writes_670.py | 12 |
@@ -41702,12 +41725,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:698 |
+| Needs hardware | docs/roadmap/LEDGER.md:697 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:671 |
+| Owner calls | docs/roadmap/LEDGER.md:670 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -41890,7 +41913,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:929 |
+| Plan session briefs | docs/roadmap/LEDGER.md:928 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -41947,25 +41970,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:945 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1029 |
+| chat | docs/roadmap/LEDGER.md:944 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1028 |
 | documents | docs/roadmap/LEDGER.md:340 |
-| documents | docs/roadmap/LEDGER.md:969 |
+| documents | docs/roadmap/LEDGER.md:968 |
 | general | docs/roadmap/LEDGER.md:494 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:933 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1041 |
+| graph | docs/roadmap/LEDGER.md:932 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1040 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:408 |
-| mindmap | docs/roadmap/LEDGER.md:981 |
+| mindmap | docs/roadmap/LEDGER.md:980 |
 | timeline | docs/roadmap/LEDGER.md:477 |
-| timeline | docs/roadmap/LEDGER.md:1005 |
+| timeline | docs/roadmap/LEDGER.md:1004 |
 | ui-modernisation | docs/roadmap/LEDGER.md:414 |
-| ui-modernisation | docs/roadmap/LEDGER.md:993 |
+| ui-modernisation | docs/roadmap/LEDGER.md:992 |
 | whiteboard | docs/roadmap/LEDGER.md:305 |
-| whiteboard | docs/roadmap/LEDGER.md:957 |
+| whiteboard | docs/roadmap/LEDGER.md:956 |
 | world-class | docs/roadmap/LEDGER.md:481 |
-| world-class | docs/roadmap/LEDGER.md:1017 |
+| world-class | docs/roadmap/LEDGER.md:1016 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
