@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 56 | 0 | 1 | 25 | 56 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 180 | 0 | 2 | 49 | 180 |
-| all | 0 | 598 | 0 | 3 | 230 | 598 |
+| general | 0 | 179 | 0 | 2 | 49 | 179 |
+| all | 0 | 597 | 0 | 3 | 230 | 597 |
 
 ## Dispatch
 
@@ -576,7 +576,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-656** `general` open, S: [low] Click, Enter, click on the lock sends 3 `/auth/unlock` requests; no in-flight guard on submit. From deep audit shell 2026-12-19, S-09, low bug. Evidence: network log of `#lock-submit` Verified: run. Fix (the class): disable submit while a request is pending
 - [ ] **L-general-657** `general` open, S: [low] Notes list at 390: each row has about 5 targets under the phone `--target-min` of 44 (board chip 160x24, category chip 104x24, tag chips 46-55x24, add-tag 47x24, More actions 44x32); library-card-title 41x44. 24 px passes WCAG 2.5.8 only. From deep audit shell 2026-12-19, S-10, low ui. Evidence: getBoundingClientRect at 390 Verified: run. Fix (the class): pad the hit area to the token on phone
 - [ ] **L-general-658** `general` open, S: [low] Timeline calendar: `n` opens the add input; Esc then leaves focus on BODY instead of the day cell. From deep audit shell 2026-12-19, S-11, low ux. Evidence: `timeline-calendar.js:778-799` keys; activeElement after Esc Verified: run. Fix (the class): restore focus to the day cell on close
-- [ ] **L-general-659** `general` open, S: [low] Completing a reminder with its checkbox gives no toast with Undo (only the hidden Ctrl+Z via `pushUndo`); snooze, recurring complete and notifications Clear do. From deep audit shell 2026-12-19, S-12, low ux. Evidence: `shell-reminders.js:1552-1560` `reminderPutUndoably` Verified: run and code. Fix (the class): one undo toast on every complete
 - [ ] **L-general-660** `general` open, M: [low] Re-importing your own Markdown export into the same notebook duplicates every note (49 imported, `already: 0`); board stubs import as empty "# Board N" notes. Dedupe only sees earlier imports. From deep audit shell 2026-12-19, S-13, low bug. Evidence: POST /import/markdown with export-md.zip files Verified: run. Fix (the class): dedupe by title plus created date, skip board stubs on export or import
 - [ ] **L-general-661** `general` open, S: [low] JSON export has no importer (`/import/app` needs a `source`); goals and lists have no export outside the full bundle and are not named in the "not in it" caveat at `settings.html:4044`. From deep audit shell 2026-12-19, S-14, low missing. Evidence: /export/json keys: categories, entries, links, private_notes, relation_types Verified: run and code. Fix (the class): name goals and lists in the caveat, or add them to the export
 - [ ] **L-general-663** `general` open, S: [low] Settings re-opens after a page reload (restore behaviour); a reload meant to reset the view lands in a modal. Related to INBOX 1907. From deep audit shell 2026-12-19, S-16, low ux. Evidence: d8b.js reload Verified: run. Fix (the class): decide whether Settings should persist across reload

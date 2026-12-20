@@ -154,3 +154,9 @@ def test_unlock_focuses_the_open_tab_and_the_more_button_names_its_sheet():
     wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
     assert '[role="tab"][aria-selected="true"]' in wiring and "L-general-655" in wiring
     assert "overlay.id = `sheet-${name}`" in (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+
+
+def test_completing_a_reminder_gives_an_undo_toast():
+    """L-general-659: the checkbox's complete says so with Undo, like snooze and delete."""
+    js = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    assert "L-general-659" in js and 'toastAction(`${checkbox.checked ? "Completed" : "Reopened"}' in js
