@@ -15,7 +15,7 @@ from tessellate.api.wb_model import WhiteboardObjectData
 ROOT = Path(__file__).resolve().parents[1]
 MORE = (ROOT / "frontend" / "js" / "whiteboard-map-stamps.js").read_text(encoding="utf-8")
 MAP = frontend_text("whiteboard-map.js")
-WB = frontend_text("whiteboard.js")
+REMOVE = frontend_text("whiteboard-map-more.js")
 CMD = frontend_text("whiteboard-commands.js")
 
 
@@ -54,5 +54,5 @@ def test_the_draw_is_one_undo_step_and_removal_clears_the_set() -> None:
     assert "wbMapLazy.setBox(" in MAP and "boundary_set" in MAP
     draw = MORE.split("async function wbBoundaryDraw(")[1].split("\n  }\n")[0]
     assert "wbMapSetStructure(" in draw and "boundary_set" in draw
-    assert "boundary: null, boundary_label: null, boundary_set: null" in WB
+    assert "boundary: null, boundary_label: null, boundary_set: null" in REMOVE
     assert 'id: "boundary-set"' in CMD and "wbMapLazy.boundaryDraw()" in CMD
