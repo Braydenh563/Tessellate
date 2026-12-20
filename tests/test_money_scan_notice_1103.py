@@ -1,6 +1,6 @@
 """L-chat-1103 part 3: a whole-notebook scan that stops at its cap says older notes were left out.
 
-The cap (`composer_money.SCAN_HITS`) is not raised; the answer owns up to it."""
+The cap (`composer_money_scan.SCAN_HITS`) is not raised; the answer owns up to it."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import json
 from datetime import datetime
 
 from tessellate.ai import composer_money
+from tessellate.ai import composer_money_scan
 from tessellate.entry import manager
 from tests._clock import pin_clock
 
@@ -32,9 +33,9 @@ def _seed(session, count: int) -> None:
 
 def test_a_scan_past_the_cap_says_older_spending_was_left_out(client, session, monkeypatch):
     pin_clock(monkeypatch, NOW)
-    _seed(session, composer_money.SCAN_HITS + 50)
+    _seed(session, composer_money_scan.SCAN_HITS + 50)
     text = _ask(client, "how much did I spend on coffee")
-    assert "Older spending was left out" in text and str(composer_money.SCAN_HITS) in text, text
+    assert "Older spending was left out" in text and str(composer_money_scan.SCAN_HITS) in text, text
 
 
 def test_a_notebook_inside_the_cap_adds_no_notice(client, session, monkeypatch):
@@ -45,7 +46,7 @@ def test_a_notebook_inside_the_cap_adds_no_notice(client, session, monkeypatch):
 
 def test_exactly_the_cap_is_not_left_out(client, session, monkeypatch):
     pin_clock(monkeypatch, NOW)
-    _seed(session, composer_money.SCAN_HITS)
+    _seed(session, composer_money_scan.SCAN_HITS)
     assert "left out" not in _ask(client, "how much did I spend on coffee")
 
 
@@ -54,11 +55,11 @@ def test_the_scan_reports_one_more_than_it_keeps():
         def __init__(self, i):
             self.content = f"Spent £{i} on tea"
 
-    notes = [_Note(i) for i in range(composer_money.SCAN_HITS + 1)]
+    notes = [_Note(i) for i in range(composer_money_scan.SCAN_HITS + 1)]
     page = lambda limit, offset: notes[offset : offset + limit]  # noqa: E731
     kept = composer_money.recorded_notes(page)
-    assert len(kept) == composer_money.SCAN_HITS and kept.left_out
-    assert not composer_money.recorded_notes(lambda limit, offset: notes[: composer_money.SCAN_HITS][offset : offset + limit]).left_out
+    assert len(kept) == composer_money_scan.SCAN_HITS and kept.left_out
+    assert not composer_money.recorded_notes(lambda limit, offset: notes[: composer_money_scan.SCAN_HITS][offset : offset + limit]).left_out
 
 
 def test_amounts_with_no_match_for_the_subject_say_they_could_not_tell(client, session, monkeypatch):

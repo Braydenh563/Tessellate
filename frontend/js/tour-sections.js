@@ -100,12 +100,14 @@
           text: "Search your notes, documents, files and the app itself from one box.",
         },
         {
-          target: "#dash-grid > .dash-widget:not(.dash-hidden)",
-          side: "top",
+          target: "#dash-grid > .dash-widget:not(.dash-hidden) > .row",
+          side: "bottom",
           tab: "dashboard",
           title: "Widgets",
-          //: One widget, not the grid: the grid is every widget at once (2,684px
-          //: tall at 390), so no side had room and the card covered its own cut-out.
+          //: The first widget's title row, not the widget or the grid: the grid is
+          //: every widget at once (2,684px tall at 390), and one widget filled with
+          //: notes is taller than the window too (CI sweeps-b on b833bff4), so no
+          //: side had room and the card covered its own cut-out. The head is one line.
           text: "Each card is a widget. Customise lets you add, move and remove them.",
           or: "#dash-customise",
           orText: "With no widgets shown, Customise adds them back, and moves and removes them.",

@@ -70,7 +70,7 @@ def test_a_chat_is_found_by_meaning_when_no_word_matches(session, monkeypatch):
 
 def test_the_composer_path_uses_the_same_recall(session, monkeypatch):
     _chats(session)
-    monkeypatch.setattr(deps, "get_embeddings", lambda: FakeEmbeddings())
+    monkeypatch.setattr(deps, "get_embeddings", FakeEmbeddings)
     said = parity_reads._history(session, "about holiday plans")
     assert "Trip" in said and "Dinner" not in said
 

@@ -16,7 +16,7 @@ from tessellate.ai.composer_study import Ctx, Reply
 
 # Read through this front door (the one the boundary test counts): `composer_walk` by the walk route,
 # `composer_happened` by the period recaps, `composer_realise_check` by the chat route's last mend, the records readers by their routes and tests.
-__all__ = ["composer_walk", "composer_happened", "composer_realise_check", "composer_query", "composer_records", "composer_sources", "composer_money_rows", "composer_topics"]
+__all__ = ["composer_records_floor", "composer_follow_rank", "composer_walk", "composer_happened", "composer_realise_check", "composer_query", "composer_records", "composer_sources", "composer_money_rows", "composer_topics"]
 
 _OPEN_IT = re.compile(
     r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?:open|show|go to|take me to|pull up|bring up|jump to|let me see)\s+"

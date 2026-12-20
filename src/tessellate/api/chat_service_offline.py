@@ -13,11 +13,10 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, question_noise
 from tessellate.ai import (
     intent,
     librarian,
-    question_noise,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.api import chat_extra, chat_recent, chat_unsure, chat_service_walk
@@ -365,6 +364,8 @@ def _with_lapsed(text: str, current: list, result: dict, req: _StreamRequest) ->
 def _bare_small_talk(req: _StreamRequest, prepared: dict) -> bool:
     """A short hello, thanks or goodbye and nothing else: the one small talk the app answers well alone."""
     asked = (req.question or "").strip()
+    if question_noise.catching_up(asked):
+        return False  # "hey what's been happening?" opens with a hello but asks for the recap: the model is handed it
     return len(asked.split()) <= 4 and composer_smalltalk.social_kind(asked, prepared["intent"]) in ("greeting", "morning", "thanks", "bye")
 
 
@@ -372,6 +373,10 @@ def _bare_small_talk_events(req: _StreamRequest, prepared: dict) -> list[dict] |
     """A bare hello, thanks or goodbye costs no model round (L-chat-791): the app's own line, instant, in the persona's voice."""
     if req.body.notes_only or not _bare_small_talk(req, prepared):
         return None  # the Ask box's hello is `_small_talk_events`' hint or composed line, not a chat reply
+    #: A tapped hello ("heyy") or a persona's aside is the same line the no-model chat says (decision 75).
+    recent, seed = _reply_seed(req)
+    if (own := chat_extra._hello_or_aside(req.body.question or "", _composer_voice(), recent, seed, req.history or [], _persona(req))) is not None:
+        return own
     return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
 
 

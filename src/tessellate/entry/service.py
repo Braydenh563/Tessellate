@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category, sensitive_rules
+from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
@@ -504,7 +504,7 @@ def _words_pick_first(entry, category: str, call, explained: list) -> tuple[list
     and the line says the note waits, never that category's reason: a pick the person
     asked to be asked about, one the words would file by now on a note left unfiled at
     its save (L-general-875), or one an edit moved the words to (L-general-616)."""
-    asked = lexical_filing.ask_when_unsure()
+    asked = lexical_hold.ask_when_unsure()
     by_words = (getattr(entry, "filing_state", "") or "") == manager.WORDS_FILED
     if call.category and call.category != category and (asked or category == manager.UNCATEGORISED or by_words):
         explained = [(call.category, call.why)] + [row for row in explained if row[0] != call.category]

@@ -53,7 +53,8 @@ def test_find_anything_puts_the_named_place_above_content() -> None:
     assert re.search(r"place: Boolean\(command\.place\)", actions)
     sorted_ = search[search.index("function finderSorted(") :][:900]
     assert "b.place" in sorted_ and "a.place" in sorted_
-    render = search[search.index("function finderRender(") :][:4000]
+    start = search.index("function finderRender(")
+    render = search[start : search.index("\n}\n", start)]  # the whole function: it grew past the old 4000-character window
     assert "rows = [...rows].sort((a, b) => finderGroupAt(a) - finderGroupAt(b));" in render
     group_at = search[search.index("function finderGroupAt(") :][:200]
     assert "if (hit.place) return -1;" in group_at

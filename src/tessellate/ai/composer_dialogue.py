@@ -26,10 +26,10 @@ from tessellate.ai.composer_read import NoteView
 from tessellate.core import clock
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
-
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_turn_frame import FRAME_ITEMS, FRAME_NOTES, FRAME_TEXT, _CALENDAR_NAMES, _LINKED, _LIST_LINE, _MARKS, _NAME, _PLACE_CUE, _SPAN_EDGE, _SPAN_VERB, _THIRD_PERSON, _frame_days, _frame_ids, _frame_refs, _noun_span, _person, _place, _plain, turn_frame  # noqa: F401  # moved whole (L-chat-928)
+from tessellate.ai.composer_turn_frame import _frame_days, turn_frame
+__all__ = ["_frame_days", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
 
 
 # --- what to ask next -----------------------------------------------------------

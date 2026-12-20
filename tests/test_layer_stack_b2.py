@@ -79,7 +79,7 @@ def test_the_lock_tier_is_the_top_and_the_splash_its_top():
     shows; the chord guide and the drag ghost and its grip sit just under it,
     over every menu and the toast."""
     splash, chord = z_of(".boot-splash"), z_of(".chord-guide")
-    ghost, grip = _js_layer("obj-drag.js", "ghost"), _js_layer("obj-drag.js", "grip")
+    ghost, grip = _js_layer("obj-drag.js", "ghost"), _js_layer("obj-drag.js", "node")  # the grip is `node` in obj-drag.js now
     assert z_of("#toast-box") < chord <= grip < ghost < splash
     assert chord == grip
 

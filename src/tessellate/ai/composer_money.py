@@ -18,7 +18,10 @@ from datetime import date, timedelta
 from typing import NamedTuple
 
 from tessellate.ai import composer_money_scan
-from tessellate.ai.composer_money_scan import SCAN_HITS, SCAN_PAGE, Scanned, left_out_line  # noqa: F401
+#: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
+from tessellate.ai.composer_money_scan import Scanned, left_out_line
+
+__all__ = ["left_out_line"]
 from tessellate.ai import composer, composer_frame, composer_lists, recognise
 from tessellate.core.lazyre import lazy_compile
 

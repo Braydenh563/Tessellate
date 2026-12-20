@@ -268,10 +268,14 @@ def test_23_the_timeline_date_drops_this_years_year_and_the_column_follows():
     """390: 11 of 94 titles ended in an ellipsis, with 128px of Date column spent on "Dec 14, 2026"."""
     js = frontend_text("timeline.js")
     assert "TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: \"numeric\", month: \"short\" })" in js
-    start = js.index("function timelineTableRow(")
-    body = js[start : js.index("\n}\n", start)]
+    #: The row moved to timeline-scrubber.js and its hover text to `TIMELINE_ROW_FULL_DATE.hover` (same behaviour, a size cap).
+    scrub = frontend_text("timeline-scrubber.js")
+    start = scrub.index("function timelineTableRow(")
+    body = scrub[start : scrub.index("\n}\n", start)]
     assert "TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when)" in body
-    assert "TIMELINE_ROW_FULL_DATE.format(row.when)}. Written" in body, "the hover keeps the whole date"
+    assert "time.title = TIMELINE_ROW_FULL_DATE.hover(row)" in body
+    hover = js[js.index("TIMELINE_ROW_FULL_DATE.hover = ") :]
+    assert "TIMELINE_ROW_FULL_DATE.format(row.when)}. Written" in hover, "the hover keeps the whole date"
     assert 'classList.toggle("timeline-this-year"' in js
     css = _css("06-timeline-dialogs.css")
     assert "width: 5rem" in _body(css, ".timeline-table.timeline-this-year th:nth-child(2)")

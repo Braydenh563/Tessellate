@@ -76,8 +76,9 @@ def test_the_widgets_step_points_at_one_widget_not_the_whole_grid():
     """Source text: L-ui-modernisation-435. `#dash-grid` is every widget at
     once, 2,684px tall at 390 (measured), so no side of the window had room
     for the card and it covered its own cut-out (toursteps.js, CI at 1440 and
-    390). The step lights the first shown widget, and Customise when the grid
-    has none."""
-    block = _step_block("#dash-grid > .dash-widget:not(.dash-hidden)")
+    390), and one widget full of notes outgrew the window too (CI sweeps-b,
+    b833bff4). The step lights the first shown widget's title row, and
+    Customise when the grid has none."""
+    block = _step_block("#dash-grid > .dash-widget:not(.dash-hidden) > .row")
     assert 'or: "#dash-customise"' in block
     assert 'target: "#dash-grid"' not in TOUR

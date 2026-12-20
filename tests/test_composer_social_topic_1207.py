@@ -20,7 +20,7 @@ import re
 
 import pytest
 
-from tessellate.ai import composer_dialogue, composer_digest_lines
+from tessellate.ai import composer_turn_frame, composer_digest_lines
 from tessellate.entry import manager
 from tests._clock import SUITE_NOW, pin_clock
 
@@ -142,13 +142,13 @@ def test_these_and_those_start_a_sentence():
 def test_a_title_word_the_question_typed_in_lower_case_is_no_person():
     """(e): "What does Social like?": the guide's title is title case and its body says "her"."""
     lead = {"content": GUIDE, "title": "The Complete Social Skills Guide"}
-    assert composer_dialogue._person("social skill notes", lead) == ""  # noqa: SLF001
+    assert composer_turn_frame._person("social skill notes", lead) == ""  # noqa: SLF001
 
 
 def test_a_name_the_note_writes_as_a_name_is_still_the_person():
     """The rule (e) narrows: Anna is named mid-sentence and the question asks after her."""
     lead = {"content": "# Anna\n\nBirthday on 3 May. She likes tulips and I asked Anna about the party.", "title": "Anna"}
-    assert composer_dialogue._person("what does anna like", lead) == "Anna"  # noqa: SLF001
+    assert composer_turn_frame._person("what does anna like", lead) == "Anna"  # noqa: SLF001
 
 
 def test_no_follow_on_treats_the_category_as_a_person(client, session):

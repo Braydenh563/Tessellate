@@ -12,7 +12,7 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import composer, composer_dialogue
+from tessellate.ai import composer, composer_turn_frame
 
 TODAY = date(2026, 12, 19)
 
@@ -24,7 +24,7 @@ def _note(i, title, content, kind=None):
 
 def _frame(question, notes):
     result = composer.compose(question, notes, today=TODAY)
-    return result, composer_dialogue.turn_frame(question, result, notes, TODAY)
+    return result, composer_turn_frame.turn_frame(question, result, notes, TODAY)
 
 
 @pytest.mark.parametrize("kind", ["reminder", "goal", "document"])

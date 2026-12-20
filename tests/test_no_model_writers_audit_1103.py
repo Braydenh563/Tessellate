@@ -21,7 +21,8 @@ def test_formal_never_leaves_a_comma_before_the_stop(text):
 def test_tidy_and_formal_are_settled_after_one_pass(text):
     for write in (composer_tidy.tidy, composer_tidy.formally):
         once = write(text)
-        assert write(once) == once, (write.__name__, text, once)
+        twice = write(once)
+        assert twice == once, (write.__name__, text, once)
 
 
 @pytest.mark.parametrize("draft", ["Dinner with Sam on friday at 7. Bring wine.", "## Plan\n- a\n- b", "# \n\nbody text here", "   ", "a"])

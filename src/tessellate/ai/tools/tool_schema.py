@@ -95,7 +95,8 @@ def with_relation_types(offered: list[dict], session: Session) -> list[dict]:
 # prompt, the retrieved notes, the history and the answer, and tool RESULTS,
 # which is what makes a generous share a false economy: schemas the model never
 # calls cost the same as ones it does.
-TOOL_SCHEMA_WINDOW_SHARE = 0.25
+#: 0.27, was 0.25, with `context.TOOL_SCHEMA_SHARE`: the toolbox grew to 33,123 chars, over a 32k model's 32,768.
+TOOL_SCHEMA_WINDOW_SHARE = 0.27
 
 #: Below this much room for schemas, the model is a small one (roughly: a 3B
 #: on a 4k window) and the tools below come off the list.

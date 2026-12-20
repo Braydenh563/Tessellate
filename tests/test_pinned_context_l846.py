@@ -78,14 +78,14 @@ def test_a_pinned_note_already_matched_is_not_doubled(client, session):
 def test_the_prompt_clips_a_pinned_note_and_says_it_is_pinned() -> None:
     note = {"id": 7, "content": "x" * 5000, "pinned": True, "category": "General"}
     text = librarian.note_for_prompt(note)
-    assert len(text) < chat_pinned.PINNED_NOTE_CHARS + 400
+    assert len(text) < librarian.PINNED_NOTE_CHARS + 400
     messages = agent_turn.build_agent_messages("hi", [note])
     assert "(pinned by me)" in messages[-1]["content"]
     assert "(pinned by me)" in librarian.build_messages("hi", [note])[-1]["content"]
 
 
 def test_the_whole_pinned_block_has_a_hard_ceiling() -> None:
-    assert chat_pinned.MAX_PINNED * chat_pinned.PINNED_NOTE_CHARS <= 1_500
+    assert chat_pinned.MAX_PINNED * librarian.PINNED_NOTE_CHARS <= 1_500
 
 
 def test_an_old_database_without_the_column_upgrades_to_false(tmp_path) -> None:

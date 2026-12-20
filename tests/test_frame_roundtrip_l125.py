@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from tessellate.ai import composer_dialogue
+from tessellate.ai import composer_turn_frame
 
 FRAME = {
     "note_ids": [3, 4],
@@ -52,5 +52,5 @@ def test_empty_frame_is_not_stored(client):
 def test_frame_subject_is_a_noun_phrase(asked, subject):
     result = {"text": "x", "grounding": [{"note_id": 1}]}
     notes = [{"source_id": 1, "title": "Note"}]
-    frame = composer_dialogue.turn_frame(asked, result, notes, date(2026, 11, 10))
+    frame = composer_turn_frame.turn_frame(asked, result, notes, date(2026, 11, 10))
     assert frame["subject"].lower() == subject.lower()

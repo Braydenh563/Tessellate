@@ -64,7 +64,8 @@ def test_each_picture_differs_from_the_pose_it_used_to_fall_back_to(made) -> Non
     _s, folder = made
     for name in DERIVED:
         base = Image.open(folder / f"{sprites.EXTRA_FALLBACK[name]}.png")
-        assert differs(Image.open(folder / f"{name}.png"), base), name
+        moved = differs(Image.open(folder / f"{name}.png"), base)
+        assert moved, name
 
 
 def test_the_seat_line_stays_the_sits_and_the_hem_hangs_under_it(made) -> None:
@@ -77,7 +78,8 @@ def test_the_seat_line_stays_the_sits_and_the_hem_hangs_under_it(made) -> None:
         assert abs(b[1] - sit[1]) <= 1, (name, b, sit)  # the head is where the sit's is
         # nothing above the hip moves: the seat is the sit's line, within 1 logical px
         above = (0, 0, Image.open(folder / "sit.png").size[0], 140)
-        assert not differs(Image.open(folder / f"{name}.png").crop(above), Image.open(folder / "sit.png").crop(above)), name
+        seat_moved = differs(Image.open(folder / f"{name}.png").crop(above), Image.open(folder / "sit.png").crop(above))
+        assert not seat_moved, name
     m = box[("meditate", False)]
     assert abs(m[3] - sit[3]) <= 1 and abs(m[1] - sit[1]) <= 1
 

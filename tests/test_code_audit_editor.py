@@ -27,7 +27,7 @@ def test_assistant_clips_to_the_routes_cap_and_says_so():
 
 
 def test_prompt_dialog_checks_a_value_in_place():
-    assert "check = null" in _read("app.js")
+    assert "check = null" in _read("dialogs.js")
     assert "check: (text)" in _read("documents-code-tools.js")
 
 

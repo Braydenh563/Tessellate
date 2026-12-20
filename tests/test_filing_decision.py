@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 
 from tessellate.ai import lexical_filing, taxonomy
+from tessellate.ai import lexical_hold
 from tessellate.core import deps
 from tessellate.entry import manager
 
@@ -98,7 +99,7 @@ def test_a_sensitive_note_waits_unless_settings_lets_it_file(session) -> None:
     decision = lexical_filing.decide(session, text)
     assert decision.held and decision.filed is None and decision.ranked[0].name == "Health"
     assert lexical_filing.lexical_category(session, text) is None
-    deps.get_config().set_preference(lexical_filing.PREF_AUTO_FILE_SENSITIVE, True)
+    deps.get_config().set_preference(lexical_hold.PREF_AUTO_FILE_SENSITIVE, True)
     match = lexical_filing.lexical_category(session, text)
     assert match is not None and match.name == "Health"
 
@@ -138,7 +139,7 @@ def test_the_hold_applies_to_the_embedder_and_the_model_too(session, monkeypatch
     monkeypatch.setattr(janitor, "_ask_llm", lambda *a, **k: ("Health", 90, "llm"))
     held = janitor.categorise(session, text, object(), object(), object())
     assert held == (manager.UNCATEGORISED, 0, "none"), held
-    deps.get_config().set_preference(lexical_filing.PREF_AUTO_FILE_SENSITIVE, True)
+    deps.get_config().set_preference(lexical_hold.PREF_AUTO_FILE_SENSITIVE, True)
     assert janitor.categorise(session, text, object(), object(), object())[0] == "Health"
 
 

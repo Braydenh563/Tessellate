@@ -10,7 +10,6 @@ from __future__ import annotations
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai.librarian import PINNED_NOTE_CHARS  # noqa: F401  (re-exported: the one budget, read here and by the prompt)
 from tessellate.core.database import Entry
 from tessellate.repo import notes as notes_repo
 

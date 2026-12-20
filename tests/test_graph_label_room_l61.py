@@ -81,5 +81,5 @@ def test_a_phone_name_with_room_is_longer_than_fourteen() -> None:
 
 def test_the_label_items_pass_the_room_to_the_cut() -> None:
     items = _function("gcLabelItems")
-    assert "gcLabelRooms(f, labelled, drawn)" in items
+    assert "gcLabelRooms(f, seatable, drawn)" in items  # only the ranked head becomes items (L-graph-97)
     assert "gcLabelText(node, s, rooms && rooms.get(node))" in items

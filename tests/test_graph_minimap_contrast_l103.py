@@ -34,7 +34,7 @@ def test_every_category_colour_holds_three_to_one_and_a_clear_one_is_left_alone(
             f"const palette = {json.dumps(PALETTE)}, ground = {json.dumps(ground)}, ink = {json.dumps(ink)};",
             "const rgb = (c) => { const h = c.match(/^#(..)(..)(..)$/); return h ? h.slice(1).map((v) => parseInt(v, 16)) : c.match(/[\\d.]+/g).map(Number); };",
             "console.log(JSON.stringify(palette.map((c) => { const out = window.gcTess.readable(c, ground, ink); "
-            "return [c, out, window.gcTess.contrast(rgb(c), rgb(ground)), window.gcTess.contrast(rgb(out), rgb(ground))]; })));",
+            + "return [c, out, window.gcTess.contrast(rgb(c), rgb(ground)), window.gcTess.contrast(rgb(out), rgb(ground))]; })));",
         ]
     )
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=60)

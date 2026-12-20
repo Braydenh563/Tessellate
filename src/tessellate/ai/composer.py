@@ -104,7 +104,7 @@ from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _re
 
 #: Where one message's questions part (`asked_parts`, `MAX_PARTS`; `split_parts` is read there) is `composer_long`'s, with the rest of long input.
 from tessellate.ai.composer_long import MAX_PARTS, asked_parts  # noqa: E402
-from tessellate.ai.composer_fit import CLARIFY_RATIO, MAX_READINGS, READINGS_WORDS, _best_sentences, _called, _clarify, _fit_terms, _fitted_term, _meant, _near_words, _readings  # noqa: E402,F401  # moved whole (L-chat-928)
+from tessellate.ai.composer_fit import _clarify, _fit_terms, _readings  # noqa: E402
 
 
 def focus(text: str) -> str:

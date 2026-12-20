@@ -19,6 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from tessellate.ai import janitor, model_category
+from tessellate.ai import filing_pace
 from tessellate.core import companion_events, deps, jobs
 from tessellate.core.database import Entry
 from tessellate.entry import (
@@ -114,7 +115,7 @@ def _decide_filing(session: Session, body, parent, late=None) -> tuple[str, int,
         #: request holds a database connection while the model thinks, and the
         #: unbounded wait it had (three minutes) let twenty at once fill the pool.
         wait = min(janitor.filing_deadline(), FOREGROUND_FILING_SECONDS)
-        if janitor.model_ran_past(deps.get_ollama(), wait):
+        if filing_pace.model_ran_past(deps.get_ollama(), wait):
             wait = SLOW_MODEL_WAIT_SECONDS
         category, confidence, filed_by = filing_background._file_entry_now(
             session, body.content, on_late_llm=late, model_deadline=wait, release_session=True

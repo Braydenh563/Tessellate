@@ -543,6 +543,10 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         "caption": None,
         # Added with a picture's or text box's own keep-proportions switch (INBOX 1313, plan row 5).
         "keep_ratio": None,
+        # Added with a picture's alt text, a boundary's fill and a topic's sticky words (wb_model.py); None on a text box.
+        "alt": None,
+        "boundary_fill": None,
+        "topic_sticky": None,
         # And with a picture's crop to a shape (INBOX 1313, plan row 13).
         "crop": None,
         # And with a picture's rectangle crop (Trim edges).
