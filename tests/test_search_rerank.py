@@ -105,3 +105,25 @@ def test_settings_has_the_switch_with_help():
     html = (ROOT / "frontend/surfaces/settings.html").read_text()
     assert 'id="pref-search-rerank"' in html and 'data-help-for="search-rerank-help"' in html
     assert 'id="search-rerank-help"' in html
+
+
+def test_engine_search_runs_the_rerank_pass_only_when_switched_on(session, monkeypatch):
+    """L-chat-840: the engine's own `search` and `search_with_reach` call the seam (fake transport)."""
+    from tessellate.entry import manager
+    from tessellate.search import engine
+
+    for text in ("kiln glaze firing notes", "kiln shelf loading notes", "kiln wash recipe notes"):
+        manager.create_entry(session, text)
+    session.commit()
+    model = _Model("[3, 2, 1]")
+    monkeypatch.setattr(deps, "get_ollama", lambda: model)
+    assert engine.search(session, "kiln", ctx=None, hybrid=False) and not model.calls
+    config = deps.get_config()
+    config.set_preference("search_rerank_enabled", True)
+    try:
+        assert engine.search(session, "kiln", ctx=None, hybrid=False)
+        assert len(model.calls) == 1
+        engine.search_with_reach(session, "kiln", ctx=None, reach=50, hybrid=False)
+        assert len(model.calls) == 2
+    finally:
+        config.set_preference("search_rerank_enabled", False)
