@@ -85,20 +85,6 @@ def test_every_library_empty_state_has_a_title_and_one_sentence():
     assert '"Nothing here yet"' in js
 
 
-def test_the_setup_slide_is_short_and_offers_the_ai_setup():
-    """The welcome's setup card stacked two marks, repeated the first card's
-    privacy sentence, said "0.0 MB so far", and had no way from "Ollama
-    isn't running" to where a model is connected."""
-    js = frontend_text("onboarding.js")
-    diag = js.split("async function loadOnboardingDiagnostics(")[1].split("\nfunction ")[0]
-    assert "nothing here leaves this machine" not in diag
-    assert "MB so far" not in diag
-    offers = js.split("function renderOnboardingActions(")[1].split("\nfunction ")[0]
-    assert 'openSettingsModal("models")' in offers and "!models.ollama_running" in offers
-    slide = js.split("function renderOnboardingSlide(")[1].split("\nfunction ")[0]
-    assert '$("onboarding-icon").classList.add("hidden")' in slide
-
-
 def test_chat_suggestions_with_no_model_go_to_ask():
     """With no model the Chat box is disabled, but its "Try asking" chips
     still sent, and a model-less chat answered "I couldn't find any saved
@@ -135,16 +121,10 @@ def test_first_run_surfaces_take_turns():
 
 
 def test_a_first_run_surface_waits_for_settings_to_close():
-    """Scan 2026-10-11: the welcome's "Connect a model" opens Settings, and the
-    recovery-key offer then drew over it (measured on a fresh data dir). The
-    queue's "is something open" test names the Settings modal."""
+    """Scan 2026-10-11: a first-run surface drew over the Settings modal. The queue's "is something open" test
+    names it. (L-chat-956: the welcome no longer has a "Connect a model" button that opens Settings.)"""
     body = frontend_text("onboarding.js").split("function firstRunSurfaceOpen()")[1].split("\n}\n")[0]
     assert 'shown("settings-modal")' in body
-    # ...and the welcome's button opens Settings before it closes the welcome,
-    # because Settings loads lazily and the queue would otherwise see a clear
-    # screen in between.
-    offers = frontend_text("onboarding.js").split("Connect a model")[1][:700]
-    assert offers.index('openSettingsModal("models")') < offers.index("closeOnboarding()")
 
 
 def test_the_tour_card_is_hidden_until_placed():
@@ -184,12 +164,10 @@ def test_the_no_chats_line_sits_under_its_heading():
 
 
 def test_first_setup_says_it_needs_the_internet_once():
-    """Brief 40: a fresh clone on a train met pip errors with no warning."""
+    """Brief 40: a fresh clone on a train met pip errors with no warning.
+    The welcome no longer downloads anything (L-chat-956); the README and INSTALL say it, and the sizes stay true."""
     from tessellate.core import extras
 
-    js = frontend_text("onboarding.js")
-    assert "The first setup downloads the search model and the packages you chose" in js
-    assert "after that Tessellate works offline." in js
     # fastembed replaced torch on 2026-10-27: the search extra is about 60 MB, not 2 GB.
     assert extras.download_mb(extras.EXTRAS_BY_ID["semantic"]) == 60
     assert extras.download_mb(extras.EXTRAS_BY_ID["documents"]) > 0

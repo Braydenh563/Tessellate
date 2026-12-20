@@ -1,4 +1,4 @@
-"""The empty notebook's dashboard line is the next action (L-chat-957): "Write your first note", a button that
+"""Source text: the empty notebook's dashboard line is the next action (L-chat-957): "Write your first note", a button that
 opens a new note with the capture field focused (`startNewNote`)."""
 
 from pathlib import Path

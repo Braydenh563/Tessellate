@@ -188,9 +188,3 @@ def test_1400_a_worded_small_button_is_named_by_its_words():
 def test_1401_most_used_follows_a_write():
     body = _fn(frontend_text("notes-list.js"), "refreshEntries")
     assert 'if (typeof loadMostUsed === "function") loadMostUsed().catch(() => {});' in body
-
-
-def test_1461_an_empty_notebook_is_offered_its_notes_from_elsewhere():
-    body = _fn(frontend_text("onboarding.js"), "renderOnboardingActions")
-    assert '"ph:file-arrow-up Bring in your notes"' in body
-    assert 'closeOnboarding(false);\n        openSettingsModal("data", "import-md");' in body

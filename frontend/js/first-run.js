@@ -95,7 +95,7 @@
     input.id = "first-steps-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    input.placeholder = "Your first name";
+    input.placeholder = "Your name";
     input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
     text.append(title, input);
     form.append(glyph, text);
