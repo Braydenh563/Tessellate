@@ -45,7 +45,9 @@ def test_a_450_note_money_question_sends_at_most_the_scan_cap(client, session, m
     assert "Coffee 447 £448, Coffee 446 £447" in text and f"and {sent - composer_lists.LIST_MOST} more notes." in text, text
     assert len(text) < 600, len(text)
     assert 0 < grounding < 300_000, grounding
-    assert len(rows) == sent and {row["sentence"] for row in rows} == {text}, len(rows)
+    #: L-chat-1103: a capped scan adds its own paragraph saying older notes were left out; the sum is the sentence every row cites.
+    assert text.endswith(f"I read the newest {sent} notes that record an amount."), text[-120:]
+    assert len(rows) == sent and {row["sentence"] for row in rows} == {text.split("\n\n")[0]}, len(rows)
 
 
 def test_a_sum_of_a_few_notes_still_names_each(client, session, monkeypatch):
