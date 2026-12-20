@@ -528,13 +528,34 @@ def _charted(req: _StreamRequest):  # noqa: ANN202
     return composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
 
 
+def _reads_follow_ons(req: _StreamRequest) -> bool:
+    """Whether the composer reads this turn against the one before: it answers the turn, and no note was
+    attached to it. An attached note is what "it" means, not the answer before (L-chat-960); one the
+    frame already holds is the same subject."""
+    attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
+    if attached or (req.body.as_of and composer_dialogue.said_plainly(req.question)):  # as of a day, "what did I write" is that notebook
+        return False
+    return bool(req.body.notes_only and req.body.answer_from == "notes") or not req.ollama.is_running()
+
+
+def _offer_taken(req: _StreamRequest) -> bool:
+    """`take_up_offer`; then an act that names its note by id ("tag note 2 home", or "tag it home" bound to
+    the one attached note) drops the attachment, which would make it a question about that note (L-chat-960)."""
+    from tessellate.ai import frame_refs
+
+    taken = take_up_offer(req)
+    if req.body.note_ids and frame_refs.names_note(req.question, user_now(deps.get_config())):
+        req.body.note_ids = []
+    return taken
+
+
 def _follow_up(req: _StreamRequest):
     """The follow-on the turn before gives this one: a spoken act stands in
     for the question itself; a composed turn's "tell me more" is
     `composer.follow_on`'s; None otherwise."""
     if acts_on_listed_task(req.question, req.history, user_now(deps.get_config())):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
-    composed = ((req.body.notes_only and req.body.answer_from == "notes") or not req.ollama.is_running()) and not (req.body.as_of and composer_dialogue.said_plainly(req.question))  # as of a day, "what did I write" is that notebook
+    composed = _reads_follow_ons(req)
     more = composer.follow_on(req.question, req.history) if composed else None
     #: "go on" after "Say yes to start a mixed quiz" takes the offer (L-chat-301), not more of the pick.
     if more is not None and more.kind == "more" and not composer_talk.study_yes(req.question, req.history):
@@ -543,7 +564,7 @@ def _follow_up(req: _StreamRequest):
         #: name its objects (audit 1030 Z53), "more" after a summary was
         #: rewritten to "tell me more about the Lecture 5 note" and searched.
         return more
-    if take_up_offer(req):
+    if _offer_taken(req):
         return None
     spoken = _spoken_act(req) if req.history and not req.ollama.is_running() else None
     if spoken is not None:

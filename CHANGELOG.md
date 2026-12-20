@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat: an act said with one note attached runs on that note with its usual card ("tag it home", "pin it", "delete it", "add buy milk to it": 0 of 5 gave a card, now 5 of 5), an act that names its note by id is done whatever is attached, and "it" in a question is the attached note, not the answer before (L-chat-960, `ai/frame_refs.py`, `tests/test_it_after_made_l944.py`).
 - Chat: with a model on, a follow-up that names no thing of its own ("what time?", "is a calculator allowed?") is read from the note the last answer framed and keeps that frame, as with no model; it fetched 2 to 4 notes, now the 1 framed note (L-chat-961, `api/chat_service_scope.py`, `tests/test_follow_up_subject_l938.py`).
 - Tests: the inverse-zoom readers list names the mind map's 44 px touch areas (L-whiteboard-138), which take the value from their row or chevron and stay out of the zoom sheet, and the frame test follows L-whiteboard-144's kept canvas size.
 - Filing: the first note of an empty notebook no longer says "No words in this note match your notebook yet" (there is nothing to match yet); its save line says no AI model is running again, as before L-general-606 (E2E first-run on 24e7af37).
