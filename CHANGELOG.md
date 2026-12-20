@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: "do I need to follow up on anything?" is the open-loops ask (due reminders, open tasks, goals), not a word match on a note about follow-up questions (L-chat-676)
 - Chat: a short correction after a list answer ("that's a map tho") redoes that question with the kind named, not a fresh word search (L-chat-675)
 - Chat: "my top 3 most used documents" ranks the kind by last edit and says no usage record is kept; "the last board I edited" answers the last whiteboard and names a newer mind map beside it (L-chat-673, L-chat-674)
 - Documents: one word count for a document, the editor's dock count (markdown marks left out), in the list, the card and the read tool (L-chat-672)
