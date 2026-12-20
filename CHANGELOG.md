@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Privacy (review of L-general-637 and L-general-791): with no vault a chat question is kept as before and Ask again works (hub decision 2026-12-20: no key, and the notes are plain too); with a vault the Ask history question is sealed too, older plain questions are sealed by the sweep after the next unlock and read as hidden while locked (L-general-804), a lock between the log write and the commit stores 'question hidden' instead of failing the turn, Activity and Ask history search read sealed questions while unlocked and never match the placeholder, a question is never folded into a write's payload, and the chat and run log lines give the question's length, not its words; a rolled-back picture release is not read again and a read still running is not queued twice
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13

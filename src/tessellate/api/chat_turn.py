@@ -33,7 +33,6 @@ from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _eve
 from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
 from tessellate.core import deps, private_turn
 from tessellate.core.config import user_now
-from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import visible_notes
@@ -76,13 +75,10 @@ def _log_question(session: Session, found: "_Found", question: str, surface: str
         chat_pool_repo.count_reads(session, used)
     manager.log_action(session, "queried", surface, detail=question)
     session.commit()
+    #: The question is the person's own words, sealed in the log row; the
+    #: terminal and the in-app viewer cannot be sealed, so they get its length (L-general-637).
     logging.getLogger("tessellate.chat").info(
-        "chat: %d note(s) via %s search for %r",
-        len(found.entries),
-        found.mode,
-        # The question is the user's own text, and it reaches the terminal as
-        # well as the in-app viewer, a bare %r of it can forge a log line.
-        safe_value(question, 80),
+        "chat: %d note(s) via %s search for a question of %d characters", len(found.entries), found.mode, len(question)
     )
 
 

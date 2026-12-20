@@ -221,7 +221,7 @@ def _private_words(session: Session, action: str, entity_type: str, entity_id: i
     """`detail` and `payload` as the log may keep them for this row."""
     if entity_id is not None and entity_type in _PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
         return _PRIVATE_LABELS[entity_type], None
-    return question_seal.of(action, detail[:500] if detail else detail), payload  # a label, not a copy of the input (L-general-483)
+    return question_seal.of(session, action, detail[:500] if detail else detail), payload  # a label, not a copy of the input (L-general-483)
 
 
 def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
@@ -255,7 +255,7 @@ def record(
     if _suppress.get() or (private_turn.active() and _turn_bookkeeping(action, entity_type)):
         return None
     stack = _writes.get()
-    scope = stack[-1] if stack else None
+    scope = stack[-1] if stack and action not in question_seal.QUESTION_ACTIONS else None  # a question is never folded into a JSON payload no key seals (L-general-637)
     claims = (
         scope is not None
         and scope.owner is None

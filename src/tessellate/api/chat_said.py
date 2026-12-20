@@ -29,7 +29,7 @@ from tessellate.entry import manager
 from tessellate.api import chat_extra, chat_items, chat_recent, chat_related
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.core import clock, deps, private_turn
+from tessellate.core import clock, deps, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -78,7 +78,7 @@ def _save_ask_turn(
     chat_pool_repo.add_ask_turn(
         session,
         AskTurn(
-            question=question,
+            question=question_seal.seal(session, question, question_seal.TURN_HIDDEN),  # sealed whenever a vault exists (L-general-637)
             answer=answer,
             #: A note's id, or "kind:source:id" for a document, recording or other item (`chat_items.ref`).
             raw_result_ids=json.dumps([chat_items.ref(r) for r in prepared["raw_results"]]),

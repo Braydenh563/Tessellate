@@ -34,7 +34,7 @@ from tessellate.ai import (
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
-from tessellate.core import activity, deps, model_gate, private_turn
+from tessellate.core import activity, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
@@ -642,7 +642,7 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
     with model_gate.interactive():
         yield from activity.tracked_stream(
             "generation", label, _lines_for(req), title=_run_title(req), stop_event=req.stop,
-            stopped_line=activity.STOPPED_DONE,
+            stopped_line=activity.STOPPED_DONE, log_title=question_seal.run_log_title(_run_title(req), req.body.question),
         )
 
 

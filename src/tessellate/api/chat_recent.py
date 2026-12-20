@@ -69,6 +69,8 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
     history writes a `cleared` row, and walking back stops there; forgetting
     one chip writes a `forgot` row naming it, which hides the earlier askings
     of that question and not a later one."""
+    if question_seal.hiding(session):
+        return []  # locked: a sealed question reads as the placeholder, an older plain one is hidden too (L-general-804)
     rows = chat_pool_repo.ask_log(session, ("queried", "forgot", "cleared", "remembered"), ASK_SURFACE, 100)
     questions: list[str] = []
     forgotten: set[str] = set()

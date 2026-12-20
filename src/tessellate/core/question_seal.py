@@ -1,21 +1,120 @@
-"""A typed question in the audit log is kept only sealed (L-general-637, owner 2026-12-20).
+"""A typed question is kept sealed once a vault exists (L-general-637, owner 2026-12-20).
 
-`queried` rows (and the `forgot` row that names one) hold the person's own words.
-They go in sealed with the vault key; Ask again and Activity read them while it is
-open. With no key (no vault set up) nothing is kept in the clear: the placeholder
-is stored, which is also what a locked read shows (`AuditLog.detail`'s `locked`).
+`queried` rows (and the `forgot` row that names one) hold the person's own words,
+as does `AskTurn.question`. With a vault they go in sealed with its key; Ask again,
+Activity and the Ask history read them while it is open. Locked, nothing is
+written in the clear (the placeholder is), and an older plain row reads as hidden
+too, until the sweep after the next grant seals it (`seal_legacy`, L-general-804).
+With no vault there is no key and the notes themselves are plain, so the question
+is kept as it always was and Ask again works (hub decision 2026-12-20).
 """
 
 from __future__ import annotations
 
+from sqlalchemy import func, text
+from sqlalchemy.orm import Session
+
 QUESTION_ACTIONS = frozenset({"queried", "forgot"})
 QUESTION_HIDDEN = "question hidden"
+#: `AskTurn.question`'s locked words (its `SealedText(locked=...)`).
+TURN_HIDDEN = "A private question"
+#: Rows the sweep rewrites per commit, and sealed rows a search decrypts.
+BATCH = 500
+SEARCH_CAP = 2000
 
 
-def of(action: str, detail):  # noqa: ANN001, ANN201
+def _vault_exists(session: Session) -> bool:
+    from tessellate.core import vault
+
+    with session.no_autoflush:  # called mid-write: a lookup must not flush the caller's rows
+        return vault.exists(session)
+
+
+def seal(session: Session, words, hidden: str = QUESTION_HIDDEN):  # noqa: ANN001, ANN201
+    """`words` as a question column may store them now."""
+    if not words:
+        return words
+    from tessellate.core.database_base import LinkReason, SealOrHide
+
+    if LinkReason.key_source() is not None:
+        return SealOrHide(words)  # a lock before the flush stores the placeholder, never refuses
+    return hidden if _vault_exists(session) else words
+
+
+def of(session: Session, action: str, detail):  # noqa: ANN001, ANN201
     """`detail` as the log may store it for this action."""
-    if action not in QUESTION_ACTIONS or not detail:
-        return detail
-    from tessellate.core.database_base import LinkReason, SealMe
+    return seal(session, detail) if action in QUESTION_ACTIONS else detail
 
-    return SealMe(detail) if LinkReason.key_source() is not None else QUESTION_HIDDEN
+
+def hiding(session: Session) -> bool:
+    """Whether a question reads as hidden for this caller: a vault exists and
+    its key is not theirs. A sealed value already reads as the placeholder; an
+    older plain one must too."""
+    from tessellate.core.database_base import LinkReason
+
+    return LinkReason.key_source() is None and _vault_exists(session)
+
+
+def shown(action: str, detail, hidden_now: bool):  # noqa: ANN001, ANN201
+    """An audit row's `detail` as a reader may show it (`hidden_now` from `hiding`)."""
+    return QUESTION_HIDDEN if hidden_now and action in QUESTION_ACTIONS and detail else detail
+
+
+def run_log_title(title: str, question) -> str:  # noqa: ANN001
+    """A run title as the app log says it: the length, never the words (L-general-804).
+    "" (the title itself) for a title that quotes nothing, as a private chat's."""
+    words = " ".join(str(question or "").split())
+    if not words or " '" not in title:
+        return ""
+    head = title.split(" '", 1)[0]  # "Answering", "Agent:", "Running <skill>:"
+    return f"{head} a question of {len(words)} characters"
+
+
+def sealed(column):  # noqa: ANN001, ANN201
+    """`column` holds ciphertext: its stored head, compared without a LIKE pattern."""
+    from tessellate.core import crypto
+
+    return func.substr(column, 1, len(crypto.PREFIX)) == crypto.PREFIX
+
+
+def matches(value, term: str) -> bool:  # noqa: ANN001
+    """A decrypted question matching a search, never its placeholder."""
+    return bool(value) and value not in (QUESTION_HIDDEN, TURN_HIDDEN) and term.casefold() in value.casefold()
+
+
+_PLAIN_AUDIT = text(
+    "SELECT id, detail FROM audit_log WHERE action IN ('queried', 'forgot') AND detail IS NOT NULL"
+    " AND detail != '' AND detail != :hidden AND substr(detail, 1, :n) != :prefix LIMIT :batch"
+)
+_PLAIN_TURNS = text(
+    "SELECT id, question FROM ask_turns WHERE question IS NOT NULL AND question != '' AND question != :hidden"
+    " AND substr(question, 1, :n) != :prefix LIMIT :batch"
+)
+_SEAL_AUDIT = text("UPDATE audit_log SET detail = :sealed WHERE id = :id")
+_SEAL_TURN = text("UPDATE ask_turns SET question = :sealed WHERE id = :id")
+
+
+def seal_legacy() -> int:
+    """Seal every question an older version (or a vault set up later) left
+    plain, `BATCH` rows per commit; returns how many. Needs the key
+    (`vault.key()`), read again per batch, so a lock part way stops the sweep
+    and the next grant carries on. Raw SQL: the space hook would narrow an
+    ORM read of `ask_turns` to one space, and the value is the same text."""
+    from tessellate.core import crypto, deps, vault
+
+    sealed = 0
+    with deps.get_db().session() as session:
+        if not vault.exists(session):
+            return 0
+        for find, write in ((_PLAIN_AUDIT, _SEAL_AUDIT), (_PLAIN_TURNS, _SEAL_TURN)):
+            hidden = QUESTION_HIDDEN if find is _PLAIN_AUDIT else TURN_HIDDEN
+            while (key := vault.key()) is not None:
+                rows = session.execute(
+                    find, {"hidden": hidden, "n": len(crypto.PREFIX), "prefix": crypto.PREFIX, "batch": BATCH}
+                ).all()
+                if not rows:
+                    break
+                session.execute(write, [{"id": row_id, "sealed": crypto.encrypt(key, words)} for row_id, words in rows])
+                session.commit()
+                sealed += len(rows)
+    return sealed
