@@ -12,6 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.ai import janitor
+from tessellate.entry import cleantext
 from tessellate.api.app import create_app
 from tessellate.core import deps
 from tessellate.core.database import Category
@@ -57,7 +58,7 @@ def test_clean_category_name_strips_markup_and_controls(raw, clean):
 
 
 def test_clean_category_name_caps_the_length():
-    assert len(manager.clean_category_name("A" * 300)) == manager.CATEGORY_NAME_MAX == 40
+    assert len(manager.clean_category_name("A" * 300)) == cleantext.CATEGORY_NAME_MAX == 40
 
 
 @pytest.mark.parametrize("raw", ["", "   ", "<>", "Uncategorised", "uncategorized", " UNCATEGORISED ", None])

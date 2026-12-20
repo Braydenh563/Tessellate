@@ -38,6 +38,8 @@ writing a second one.
 """
 from __future__ import annotations
 
+import functools
+
 import importlib
 import itertools
 import json
@@ -64,7 +66,7 @@ from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
 from tessellate.search import related_pass, search_manager, title_rank
-from tessellate.search.scored import MIN_SCORE, WEIGHTS, Scored, normalised_bm25, score_for  # noqa: F401
+from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
 
@@ -1526,14 +1528,18 @@ def search_with_reach(
     this page was cut from already holds that number whenever words chose the
     candidates; only a filter with no words reads deeper for a deeper limit,
     and that one is counted when asked, without writing a hit."""
-    ranked, terms, by_limit = _ranked(session, q, ctx, limit, hybrid, kinds, CANDIDATE_DEPTH)
+    found = _ranked(session, q, ctx, limit, hybrid, kinds, CANDIDATE_DEPTH)
+    count = functools.partial(_reach_count, found, session, q, ctx, limit, reach, hybrid, kinds)
+    return [_hit_for(scored, found[1]) for scored in found[0][:limit]], count
 
-    def count() -> int:
-        if by_limit and max(CANDIDATE_DEPTH, reach) > max(CANDIDATE_DEPTH, limit):
-            return min(len(_ranked(session, q, ctx, reach, hybrid, kinds, CANDIDATE_DEPTH)[0]), reach)
-        return min(len(ranked), reach)
 
-    return [_hit_for(scored, terms) for scored in ranked[:limit]], count
+def _reach_count(found: tuple, session: Session, q: str, ctx: dict | None, limit: int, reach: int, hybrid: bool, kinds: list[str] | None) -> int:
+    """How many hits a search `reach` deep returns: the ranking already in hand
+    unless a filter with no words would read deeper for the deeper limit."""
+    ranked, _terms, by_limit = found
+    if by_limit and max(CANDIDATE_DEPTH, reach) > max(CANDIDATE_DEPTH, limit):
+        return min(len(_ranked(session, q, ctx, reach, hybrid, kinds, CANDIDATE_DEPTH)[0]), reach)
+    return min(len(ranked), reach)
 
 
 #: Notes meaning alone may add to a search: a handful at the end of the
