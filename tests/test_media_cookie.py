@@ -264,3 +264,26 @@ def test_the_viewer_asks_for_a_link_in_the_desktop_window():
     view = frontend_text("lightbox-view.js")
     body = view[view.index('"Open in a new tab"'):][:1200]
     assert "/auth/media-link" in body and "desktopShell()" in body
+
+
+def test_a_sealed_picture_loads_by_cookie_once_the_session_unlocked_the_vault(client):
+    """L-general-790: an `<img>` sends the media cookie, never X-Auth-Token. The request was served
+    as a session with no token, which the vault never grants, so a picture sealed by a private note
+    answered 423 to the tile's own retry even after Unlock. The ticket names the session."""
+    from tessellate.core import vault
+
+    token = _setup(client)
+    head = {"X-Auth-Token": token}
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 32
+    url = client.post("/media/upload", files={"file": ("p.png", png, "image/png")}, headers=head).json()["url"]
+    note = client.post("/entries", json={"content": f"s ![]({url})"}, headers=head).json()
+    sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True}, headers=head)
+    assert sealed.status_code == 200
+    client.post("/entries", json={"content": f"plain ![]({url})"}, headers=head)
+    client.post("/auth/lock", headers=head)
+    client.cookies.clear()
+    fresh = client.post("/auth/unlock", json={"password": "correct horse"}).json()["token"]
+    vault.close()
+    client.post("/auth/unlock-vault", json={"password": "correct horse"}, headers={"X-Auth-Token": fresh})
+    by_cookie = client.get(url)
+    assert by_cookie.content == png, "cookie only, no header"

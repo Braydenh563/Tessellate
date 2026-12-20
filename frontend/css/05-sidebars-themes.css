@@ -523,6 +523,15 @@ select.ai-unavailable,
   max-width: 24rem;
   margin: var(--space-2) 0;
 }
+.locked-picture {
+  display: inline-flex;
+  padding: var(--space-4) var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
 /* The tint says the kind before the words do; the facts line says it in
    words, so the colour is never the only signal. */
 .att-card[data-kind="pdf"] {

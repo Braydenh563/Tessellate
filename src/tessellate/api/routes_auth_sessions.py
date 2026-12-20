@@ -15,7 +15,10 @@ from tessellate.core.deps import get_config
 from tessellate.api.routes_auth import (
     _SESSION_IDLE_TTL,
     _SESSION_MAX_AGE,
+    MEDIA_COOKIE,
+    MEDIA_COOKIE_PATHS,
     _active_tokens,
+    _media_tickets,
     _forget_dead_tickets,
     _session_meta,
     _sweep_expired,
@@ -83,3 +86,39 @@ def end_session(body: SessionEndBody, x_auth_token: str | None = Header(default=
     if not _active_tokens:
         vault.close()
     return {"ended": True, "active_sessions": len(_active_tokens)}
+
+
+class VaultScope:
+    """Serve each request as the session its X-Auth-Token names.
+
+    Pure ASGI rather than `BaseHTTPMiddleware`, so the context variable is set
+    in the request's own task and everything under it (the threadpool a sync
+    route runs in, a streaming body's iterator) reads the same session. What
+    it grants is decided in `core/vault.py`; this only says who is asking.
+    A request with no header is served as a session with no token, which is
+    never granted anything.
+    """
+
+    def __init__(self, app) -> None:  # noqa: ANN001  # an ASGI app
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
+        if scope.get("type") != "http":
+            await self.app(scope, receive, send)
+            return
+        token = None
+        cookie = ""
+        for name, value in scope.get("headers") or ():
+            if name == b"x-auth-token":
+                token = value.decode("latin-1")
+                break
+            if name == b"cookie":
+                cookie = value.decode("latin-1")
+        #: A picture or file load (`<img src>`) sends the media cookie, never the header. The
+        #: ticket names the session it was minted for, so those routes read as that session: a
+        #: sealed picture then opens after Unlock instead of answering 423 forever (L-general-790).
+        if token is None and cookie and scope.get("path", "").startswith(MEDIA_COOKIE_PATHS):
+            ticket = next((p.partition("=")[2] for p in cookie.split("; ") if p.startswith(f"{MEDIA_COOKIE}=")), "")
+            token = _media_tickets.get(ticket)
+        with vault.request_scope(token):
+            await self.app(scope, receive, send)
