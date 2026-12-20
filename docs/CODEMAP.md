@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9928, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4489, tests 30717, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9929, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4489, tests 30717, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9928)
+## Frontend functions (9929)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -161,43 +161,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:592 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1296 |
-| `buildMenuItemButton` | frontend/js/menus.js:1203 |
+| `afterMenuExit` | frontend/js/menus.js:593 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1297 |
+| `buildMenuItemButton` | frontend/js/menus.js:1204 |
 | `cardOpener` | frontend/js/menus.js:211 |
 | `closeActionMenus` | frontend/js/menus.js:131 |
 | `closeActionMenusAfterScroll` | frontend/js/menus.js:70 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:60 |
-| `docBacklinkContext` | frontend/js/menus.js:1052 |
+| `docBacklinkContext` | frontend/js/menus.js:1053 |
 | `dragFlag` | frontend/js/menus.js:33 |
-| `dropMenuFromTopLayer` | frontend/js/menus.js:753 |
-| `escapeAndCapMenu` | frontend/js/menus.js:641 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:540 |
-| `escapeMenuInto` | frontend/js/menus.js:738 |
-| `escapeMenuToBody` | frontend/js/menus.js:562 |
-| `fitActionMenuInWindow` | frontend/js/menus.js:264 |
-| `focusMenuItem` | frontend/js/menus.js:408 |
-| `historyActorLabel` | frontend/js/menus.js:1466 |
-| `isEditConflict` | frontend/js/menus.js:1461 |
-| `liftMenuToTopLayer` | frontend/js/menus.js:743 |
-| `menuClippingAncestor` | frontend/js/menus.js:422 |
-| `menuExitMs` | frontend/js/menus.js:599 |
-| `menuFocusAnchor` | frontend/js/menus.js:1233 |
-| `menuFocusSettle` | frontend/js/menus.js:1240 |
-| `menuFoot` | frontend/js/menus.js:230 |
-| `menuLeftFor` | frontend/js/menus.js:438 |
-| `menuSidePlan` | frontend/js/menus.js:243 |
+| `dropMenuFromTopLayer` | frontend/js/menus.js:754 |
+| `escapeAndCapMenu` | frontend/js/menus.js:642 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:541 |
+| `escapeMenuInto` | frontend/js/menus.js:739 |
+| `escapeMenuToBody` | frontend/js/menus.js:563 |
+| `fitActionMenuInWindow` | frontend/js/menus.js:265 |
+| `focusMenuItem` | frontend/js/menus.js:409 |
+| `historyActorLabel` | frontend/js/menus.js:1467 |
+| `isEditConflict` | frontend/js/menus.js:1462 |
+| `liftMenuToTopLayer` | frontend/js/menus.js:744 |
+| `menuClippingAncestor` | frontend/js/menus.js:423 |
+| `menuExitMs` | frontend/js/menus.js:600 |
+| `menuFocusAnchor` | frontend/js/menus.js:1234 |
+| `menuFocusSettle` | frontend/js/menus.js:1241 |
+| `menuFoot` | frontend/js/menus.js:231 |
+| `menuLeftFor` | frontend/js/menus.js:439 |
+| `menuSidePlan` | frontend/js/menus.js:244 |
 | `nearestScrollParent` | frontend/js/menus.js:187 |
-| `openActionMenu` | frontend/js/menus.js:294 |
-| `placeEscapedMenu` | frontend/js/menus.js:471 |
-| `promptSegmentField` | frontend/js/menus.js:1521 |
-| `refitOpenMenu` | frontend/js/menus.js:286 |
-| `restoreEscapedMenu` | frontend/js/menus.js:606 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:587 |
-| `sizeEscapedSelect` | frontend/js/menus.js:701 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:761 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:1037 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1110 |
+| `openActionMenu` | frontend/js/menus.js:295 |
+| `placeEscapedMenu` | frontend/js/menus.js:472 |
+| `promptSegmentField` | frontend/js/menus.js:1522 |
+| `refitOpenMenu` | frontend/js/menus.js:287 |
+| `restoreEscapedMenu` | frontend/js/menus.js:607 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:588 |
+| `sizeEscapedSelect` | frontend/js/menus.js:702 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:762 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:1038 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1111 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -7110,24 +7110,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `libraryMetaProperty` | frontend/js/library-bulk.js:164 |
 | `libraryMetaTags` | frontend/js/library-bulk.js:42 |
 
-### frontend/js/library-cards.js (14)
+### frontend/js/library-cards.js (15)
 
 | Name | File:line |
 |---|---|
 | `activityDetailText` | frontend/js/library-cards.js:81 |
 | `activitySettingValue` | frontend/js/library-cards.js:65 |
-| `closeBinnedReader` | frontend/js/library-cards.js:490 |
-| `ensureLibraryGridStop` | frontend/js/library-cards.js:339 |
-| `flashLibraryItem` | frontend/js/library-cards.js:542 |
-| `libraryCard` | frontend/js/library-cards.js:99 |
+| `closeBinnedReader` | frontend/js/library-cards.js:516 |
+| `ensureLibraryGridStop` | frontend/js/library-cards.js:331 |
+| `flashLibraryItem` | frontend/js/library-cards.js:568 |
+| `libraryCard` | frontend/js/library-cards.js:101 |
+| `libraryGridWire` | frontend/js/library-cards.js:345 |
 | `libraryTitleAndPreview` | frontend/js/library-cards.js:17 |
-| `openBinnedNote` | frontend/js/library-cards.js:461 |
-| `openLibraryItem` | frontend/js/library-cards.js:363 |
-| `refreshLibraryPhrase` | frontend/js/library-cards.js:623 |
-| `refreshLibraryServerSearch` | frontend/js/library-cards.js:594 |
-| `runLibrarySearch` | frontend/js/library-cards.js:638 |
-| `setLibraryCardStop` | frontend/js/library-cards.js:335 |
-| `syncLibraryFilterButton` | frontend/js/library-cards.js:680 |
+| `openBinnedNote` | frontend/js/library-cards.js:487 |
+| `openLibraryItem` | frontend/js/library-cards.js:389 |
+| `refreshLibraryPhrase` | frontend/js/library-cards.js:649 |
+| `refreshLibraryServerSearch` | frontend/js/library-cards.js:620 |
+| `runLibrarySearch` | frontend/js/library-cards.js:664 |
+| `setLibraryCardStop` | frontend/js/library-cards.js:327 |
+| `syncLibraryFilterButton` | frontend/js/library-cards.js:706 |
 
 ### frontend/js/library-contents-more.js (10)
 
@@ -42605,12 +42606,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:443 |
+| Needs hardware | docs/roadmap/LEDGER.md:441 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:435 |
+| Owner calls | docs/roadmap/LEDGER.md:433 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42793,7 +42794,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:682 |
+| Plan session briefs | docs/roadmap/LEDGER.md:680 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42851,25 +42852,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:698 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:782 |
+| chat | docs/roadmap/LEDGER.md:696 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:780 |
 | documents | docs/roadmap/LEDGER.md:260 |
-| documents | docs/roadmap/LEDGER.md:722 |
+| documents | docs/roadmap/LEDGER.md:720 |
 | general | docs/roadmap/LEDGER.md:352 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:686 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:794 |
+| graph | docs/roadmap/LEDGER.md:684 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:792 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:306 |
-| mindmap | docs/roadmap/LEDGER.md:734 |
+| mindmap | docs/roadmap/LEDGER.md:732 |
 | timeline | docs/roadmap/LEDGER.md:339 |
-| timeline | docs/roadmap/LEDGER.md:758 |
+| timeline | docs/roadmap/LEDGER.md:756 |
 | ui-modernisation | docs/roadmap/LEDGER.md:311 |
-| ui-modernisation | docs/roadmap/LEDGER.md:746 |
+| ui-modernisation | docs/roadmap/LEDGER.md:744 |
 | whiteboard | docs/roadmap/LEDGER.md:252 |
-| whiteboard | docs/roadmap/LEDGER.md:710 |
+| whiteboard | docs/roadmap/LEDGER.md:708 |
 | world-class | docs/roadmap/LEDGER.md:343 |
-| world-class | docs/roadmap/LEDGER.md:770 |
+| world-class | docs/roadmap/LEDGER.md:768 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

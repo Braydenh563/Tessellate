@@ -96,6 +96,8 @@ const LIBRARY_EMPTY_SAYS = {
   shelved: "Nothing archived yet.",
 };
 
+//: What the grid's delegated listeners need of a card: its item, and the rows and name of its ⋯ menu.
+const libraryCardRecords = new WeakMap();
 function libraryCard(item) {
   // An `<article>` rather than a `<button>`: the card carries its own ⋯ menu,
   // and a button inside a button is invalid markup that browsers resolve by
@@ -128,8 +130,6 @@ function libraryCard(item) {
     tick.title = "Select";
     tick.checked = librarySelection.has(libraryKeyOf(item));
     tick.setAttribute("aria-label", `Select ${item.title}`);
-    tick.addEventListener("click", (event) => event.stopPropagation());
-    tick.addEventListener("change", () => toggleLibrarySelection(item, tick.checked));
     top.appendChild(tick);
   }
   const icon = document.createElement("span");
@@ -247,28 +247,20 @@ function libraryCard(item) {
   //: reader lands on, and it says the kind and the category as the card did.
   //: The visible words first, then the kind and the category (SH4): the name
   //: has to contain what is on the card, or voice control cannot say it.
-  cardOpener(title, () => openLibraryItem(item), `${title.textContent}, ${kindWord.toLowerCase()}${item.detail ? `, ${item.detail}` : ""}`);
+  cardOpener(title, null, `${title.textContent}, ${kindWord.toLowerCase()}${item.detail ? `, ${item.detail}` : ""}`);
 
   const actions = withLibraryCopyActions(libraryActions(item), item.kind, item.title, item.id);
+  //: **A card holds no listeners and no menu** (L-general-673: 8 listeners and a prebuilt `.action-menu` a card). Its
+  //: ⋯ is the stub opener (`kebabMenu(null)`), swapped for the real menu on the first press (`libraryGridWire`,
+  //: below); `rowMenu` keeps the rows for a right-click and F2 before that.
+  const label = `Actions for ${item.title}`;
   if (actions.length) {
-    //: The rows are built on the first open, in the capture phase so before `objKebabRows` counts them (audit 1029
-    //: X15: 43 of a card's 55 nodes). `rowMenu` keeps the items for a right-click and F2.
-    const label = `Actions for ${item.title}`;
-    const menu = kebabMenu([], label);
-    menu.rowMenu = { items: actions, ariaLabel: label };
-    menu.addEventListener("click", () => kebabMenu.rows(menu.lastChild, actions), { capture: true, once: true });
-    menu.classList.add("library-card-menu");
-  // The menu is inside the card and the card is a click target, so every click
-  // in the menu would also open the thing. Stopped here rather than on each
-  // item: the opener, the popup's padding and its backdrop are all inside this
-  // element, and only one of the three is a button.
-    menu.addEventListener("click", (event) => event.stopPropagation());
-    card.appendChild(menu);
+    const stub = kebabMenu(null, label);
+    stub.rowMenu = { items: actions, ariaLabel: label };
+    stub.classList.add("library-card-menu");
+    card.appendChild(stub);
   }
-
-  //: A press on the title's overlay bubbles here, as one on the thumbnail
-  //: or a preview link does; the tick and the ⋯ stop theirs.
-  card.addEventListener("click", () => openLibraryItem(item));
+  libraryCardRecords.set(card, { item, actions, label });
   card.dataset.stopKey = libraryKeyOf(item);
   setLibraryCardStop(card, false);
   return card;
@@ -347,16 +339,50 @@ document.addEventListener("documents-undone", () => {
   if ($("library-grid")?.offsetParent) loadLibrary();
 });
 //: `onSurface`: a bare `$` here built the whole Library page (589 elements) at the load of a Documents open.
-onSurface("library", () => $("library-grid").addEventListener("focusin", (event) => {
-  const card = event.target.closest?.(".library-card");
-  if (!card || card.querySelector(".card-open")?.tabIndex === 0) return;
-  const grid = event.currentTarget;
-  for (const open of grid.querySelectorAll(".library-card .card-open[tabindex='0']")) {
-    setLibraryCardStop(open.closest(".library-card"), false);
-  }
-  setLibraryCardStop(card, true);
-  grid.dataset.stopKey = card.dataset.stopKey || "";
-}));
+onSurface("library", () => libraryGridWire($("library-grid")));
+//: **One set of listeners for every card** (L-general-673; the focus stop, the press, the tick, the title's keys and the
+//: ⋯). A press on the tick or the ⋯ is that control's own and never opens the card, as the listeners it replaces stopped it.
+function libraryGridWire(grid) {
+  grid.addEventListener("click", (event) => {
+    const card = event.target.closest?.(".library-card");
+    const rec = card && libraryCardRecords.get(card);
+    if (!rec) return;
+    const menu = event.target.closest(".library-card-menu");
+    if (menu || event.target.closest(".library-card-tick")) {
+      event.stopPropagation();
+      //: Built once: an open menu leaves its wrap for the page (`wireEscapedActionMenu`), so the wrap is no test of it.
+      if (menu && !rec.built) {
+        rec.built = true;
+        const real = kebabMenu(rec.actions, rec.label);
+        real.classList.add("library-card-menu");
+        real.firstElementChild.tabIndex = menu.firstElementChild.tabIndex;
+        menu.replaceWith(real);
+        real.firstElementChild.click();
+      }
+      return;
+    }
+    openLibraryItem(rec.item);
+  });
+  grid.addEventListener("change", (event) => {
+    const rec = libraryCardRecords.get(event.target.closest?.(".library-card"));
+    if (rec && event.target.classList.contains("library-card-tick")) toggleLibrarySelection(rec.item, event.target.checked);
+  });
+  grid.addEventListener("keydown", (event) => {
+    const rec = libraryCardRecords.get(event.target.closest?.(".library-card"));
+    if (!rec || !event.target.classList.contains("card-open") || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    openLibraryItem(rec.item);
+  });
+  grid.addEventListener("focusin", (event) => {
+    const card = event.target.closest?.(".library-card");
+    if (!card || card.querySelector(".card-open")?.tabIndex === 0) return;
+    for (const open of grid.querySelectorAll(".library-card .card-open[tabindex='0']")) {
+      setLibraryCardStop(open.closest(".library-card"), false);
+    }
+    setLibraryCardStop(card, true);
+    grid.dataset.stopKey = card.dataset.stopKey || "";
+  });
+}
 
 // Each kind opens where it is actually worked on. The Library finds things; it
 // is not a fifth editor.
