@@ -128,7 +128,9 @@ def test_touch_hit_areas_reach_44_and_the_phone_source_takes_the_room():
     coarse = CSS[CSS.index("@media (pointer: coarse) {\n  .dgm-handle {") :]
     coarse = coarse[: coarse.index("\n}\n") + 3]
     assert ".dgm-handle::after" in coarse and "inset: -12px;" in coarse
-    assert ".dgm-split-handle.sidebar-resize::after" in coarse and "calc((var(--space-5) - 44px) / 2)" in coarse
+    # The stated intent moved (L-ui-modernisation-500): the hit area is `--target-min` (44 under touch) and is no longer phone-only, so a mouse gets 24.
+    assert ".dgm-split-handle" not in coarse
+    assert ".dgm-split-handle.sidebar-resize::after {" in CSS and "calc((var(--space-5) - var(--target-min)) / 2)" in CSS
     assert '.dgm-dialog[data-view="source"] .dgm-srcwrap {\n    flex: 1 1 9rem;' in CSS
     assert '.dgm-dialog[data-view="source"] .dgm-host {\n    flex: 0 0 auto;' in CSS
 

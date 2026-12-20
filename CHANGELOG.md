@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Prose capped at 72 characters wide (Settings, Library and Reminders notes were 118 to 238 at 1920); the diagram divider's hit area is `--target-min` across for a mouse too; the Doctor's Re-index button no longer breaks the Settings bundle at load (L-ui-modernisation-500, 606).
+
 - Diagram list: a connector label ("· Yes") no longer breaks onto two lines (38px to 19px, same line as its target). The Chat header New chat card no longer reproduces: ghost buttons, transparent border, one 1px panel.
 - Note cards draw the gist only when it is not the note's own opening line (no more title-twice). The rail's Search everything and the dock's Filter notes differ in scope and label, so both stay.
 - Narrow docks keep their title whole (no find zone: identity never shrinks below its text, controls wrap only if needed); pointer phones drop the empty reminder action row (card 106px to about 80px).
