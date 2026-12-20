@@ -12293,8 +12293,8 @@ body .chip.item-label,
   border-radius: var(--radius-sm);
   padding: 0 var(--space-2);
 }
-/* 608: at 420 and under the doorway is its glyph (aria-label names it). */
-@media (max-width: 420px) {
+@media (max-width: 599.98px) {
+  /* 608: on a phone the doorway is its glyph (aria-label names it). */
   .dash-find-text {
     display: none;
   }
@@ -12302,8 +12302,6 @@ body .chip.item-label,
     width: var(--target-min);
     justify-content: center;
   }
-}
-@media (max-width: 599.98px) {
   /* The hint names a chord a phone has no keyboard for. */
   .dash-find-keys {
     display: none;

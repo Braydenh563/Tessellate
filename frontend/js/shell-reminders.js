@@ -534,12 +534,6 @@ onViewportResize({
 // the wrong place.
 const SCROLL_EDGE_BARS = "header#top-bar, .dock, .notes-subtabs, .library-subtabs";
 
-// How close a bar's bottom edge has to be to the top of the scrolling region
-// to count as "the bar over it". A few pixels of margin between the two is
-// normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
-// height is not, and means the bar belongs to something else.
-const SCROLL_EDGE_GAP = 24;
-
 // Regions that have actually scrolled at least once. Switching tabs has to
 // restore the effect on a page that was left mid-scroll, and re-scanning
 // every element of a page for scrollability on each tab change is a lot of
@@ -562,6 +556,11 @@ const scrollEdgeLastState = new WeakMap();
 const scrollEdgeOwner = new WeakMap();
 
 function markScrollEdge(region, force = false) {
+  // How close a bar's bottom edge has to be to the top of the scrolling region
+  // to count as "the bar over it". A few pixels of margin between the two is
+  // normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
+  // height is not, and means the bar belongs to something else.
+  const SCROLL_EDGE_GAP = 24;
   if (!region || typeof region.getBoundingClientRect !== "function") return;
   const wasScrolled = scrollEdgeLastState.get(region);
   const nowScrolled = region.scrollTop > 1;

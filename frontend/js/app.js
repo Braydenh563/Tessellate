@@ -18,9 +18,9 @@
 // Settings, Logs alongside the server's records.
 
 const browserLogs = [];
-const MAX_BROWSER_LOGS = 500;
 
 function recordBrowserLog(level, parts) {
+  const MAX_BROWSER_LOGS = 500;
   const record = {
     time: new Date().toISOString(),
     level,

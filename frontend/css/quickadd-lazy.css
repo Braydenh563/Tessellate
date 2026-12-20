@@ -25,28 +25,6 @@
   margin-bottom: var(--space-4);
 }
 
-/* The editable chips (L-ui-modernisation-621): the reading's day, time, repeat
-   and priority as chips holding a native control each, so a wrong one is
-   set where it is shown. The control wears the chip, not a field's box. */
-.qa-edit {
-  display: contents;
-}
-.qa-edit-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  cursor: pointer;
-}
-.qa-edit-chip :is(input, select) {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  box-shadow: none;
-}
-
 .qa-ask {
   font-size: var(--text-sm);
   color: var(--ink);

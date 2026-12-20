@@ -26,13 +26,12 @@ function initNotesSubtabs() {
 
 //: The Library's strip: one Tab stop (the selected tab), the arrows, Home and End move between tabs like the top bar (L-general-882).
 //: The strip is markup of a lazy surface, so both listeners sit on the document; a click, however it came (`.click()` from a link included), moves the stop to its tab.
-const librarySubtabs = (event) => event.target.closest?.("#library-subtabs");
 document.addEventListener("click", (event) => {
-  const strip = librarySubtabs(event), hit = event.target.closest('[role="tab"]');
+  const strip = event.target.closest?.("#library-subtabs"), hit = event.target.closest('[role="tab"]');
   if (strip && hit) strip.querySelectorAll('[role="tab"]').forEach((b) => (b.tabIndex = b === hit ? 0 : -1));
 }, true);
 document.addEventListener("keydown", (event) => {
-  const strip = librarySubtabs(event);
+  const strip = event.target.closest?.("#library-subtabs");
   const all = strip ? [...strip.querySelectorAll('[role="tab"]')] : [];
   const at = all.indexOf(document.activeElement);
   const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[event.key];

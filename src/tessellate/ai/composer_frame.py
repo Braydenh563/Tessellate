@@ -467,13 +467,10 @@ thoughts update status agenda outcome outcomes result results quote tip tips rea
 
 def note_title(content: object, *, size: int = 80) -> str:
     """**The one reader of a note's name from its text** (second eye F13: eight
-    readers named one note eight ways): `study.title_of`, which takes the text
-    or a note dict. "" for a note with no words; a caller that wants
-    "Untitled" says so itself."""
+    readers named one note eight ways): `study.note_title`, the composer's door to it."""
     from tessellate.ai import study
 
-    #: "Ice Breakers:" over its list is named "Ice Breakers": a label's colon is not part of a name (L-chat-481).
-    return study.title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
+    return study.note_title(content, size=size)
 
 
 def note_label(note: dict) -> str:
