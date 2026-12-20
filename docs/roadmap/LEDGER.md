@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 205 | 0 | 5 | 55 | 205 |
+| chat | 0 | 204 | 0 | 5 | 55 | 204 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 579 | 0 | 24 | 230 | 579 |
+| all | 0 | 578 | 0 | 24 | 230 | 578 |
 
 ## Dispatch
 
@@ -92,7 +92,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-679** `chat` open, M: INBOX 1920 (h.1): The owner, ~14:45Z: "the composer needs soooo much more capability and still cant comply to the majority of my questions or requests. it needs to be . From INBOX 1920 (h.1), owner 2026-12-16. Evidence: The owner, ~14:45Z: "the composer needs soooo much more capability and still cant comply to the majority of my questions or requests. it needs to be exact and capable which it barely is rn". Recommendation (taken): measure it. Build a graded ask corpus (every ask the owner has sent in 1906, 1908, 1917 and 1920, every suggestion chip and starter the app offers, and a few hundred everyday asks across lists, sorts, counts, superlatives, dates, tasks, follow-ons, corrections, quizzes and edits), each with its expected answer shape over a fixed notebook like the owner's; report the share answered exactly, and work the misses by family (router, resolver, answer writer) until most of them pass, the number in HANDOVER after every merge. No ask in the corpus may answer from an unrelated word match.
 - [ ] **L-chat-680** `chat` open, M: INBOX 1920 (i): The owner, ~14:28Z, after 1921 (m): "same with chats as well too". An image pasted or dropped into Chat or Ask is the conversation's own by default: . From INBOX 1920 (i), owner 2026-12-16. Evidence: The owner, ~14:28Z, after 1921 (m): "same with chats as well too". An image pasted or dropped into Chat or Ask is the conversation's own by default: read for that reply only when the person asks about it, no OCR, caption or image library entry kept; a right-click "Add to the image library" (and "Read the text", "Caption it") does that later. The same Settings switch as 1921 (m) covers documents, boards and Chat.
 - [ ] **L-chat-681** `chat` open, M: INBOX 1920 (j): The owner, 2026-12-16 ~14:35Z, a second Chat transcript (Analyst persona, composer), five misses for the (h) pass:. From INBOX 1920 (j), owner 2026-12-16. Evidence: The owner, 2026-12-16 ~14:35Z, a second Chat transcript (Analyst persona, composer), five misses for the (h) pass:
-- [ ] **L-chat-682** `chat` open, M: INBOX 1920 (j.1): "Show my open tasks" answered "You have no reminders waiting." with an Open Reminders link. Tasks are the unticked checklist items in notes and . From INBOX 1920 (j.1), owner 2026-12-16. Evidence: "Show my open tasks" answered "You have no reminders waiting." with an Open Reminders link. Tasks are the unticked checklist items in notes and documents (windows-playtest and test-checklist have many) plus goal steps left, then reminders; list them grouped by source with links.
 - [ ] **L-chat-683** `chat` open, M: INBOX 1920 (j.2): "what do you do??" answered with a random note ("your uni days this week are tuesday and thursday") between "Interesting. Straight from the summary" . From INBOX 1920 (j.2), owner 2026-12-16. Evidence: "what do you do??" answered with a random note ("your uni days this week are tuesday and thursday") between "Interesting. Straight from the summary" and "Data logged.". It is the capability question: what the composer can do, a few examples drawn from this notebook, and how a model adds to it.
 - [ ] **L-chat-684** `chat` open, M: INBOX 1920 (j.3): The persona's tics ("Interesting.", "Data logged.") are wrapped round a wrong answer and read as noise; a persona flourish goes on a real answer . From INBOX 1920 (j.3), owner 2026-12-16. Evidence: The persona's tics ("Interesting.", "Data logged.") are wrapped round a wrong answer and read as noise; a persona flourish goes on a real answer only, and never on a miss or a fallback.
 - [ ] **L-chat-685** `chat` open, M: INBOX 1920 (j.4): Quiz "Fill the gap: ____ The split follows this structure: Pull, Push, Legs, ..." blanks a heading ("Training split", from the hint "starts with T . From INBOX 1920 (j.4), owner 2026-12-16. Evidence: Quiz "Fill the gap: ____ The split follows this structure: Pull, Push, Legs, ..." blanks a heading ("Training split", from the hint "starts with T and is 2 words") that is not part of the sentence. A gap is cut only from inside one sentence, never a heading or a label before it, and the sentence must read whole with the answer put back.
