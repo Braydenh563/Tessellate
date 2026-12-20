@@ -9262,3 +9262,10 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
     assert not grew, f"a title over {TITLE_MAX} characters (file: found, allowed): {grew}; shorten it and move the sentence behind data-help-for"
     stale = {f: (found.get(f, 0), n) for f, n in baseline.items() if found.get(f, 0) < n}
     assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"
+
+
+def test_the_open_acts_are_a_bare_chip_row():
+    js = (ROOT / "frontend/js/reply-kit.js").read_text(encoding="utf-8")
+    body = js[js.index("function replyOpenPanel("):js.index("function replyStatsPanel(")]
+    assert "replyPanelShell" not in body and "reply-open-kind" not in body and "reply-open-row" not in body
+    assert '"ghost small reply-open-button"' in body and "data-item-anchor" in body

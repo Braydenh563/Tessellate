@@ -25,6 +25,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+
+- Chat: the "Open it" block is a bare row of ghost chips and is dropped for an item the answer already shows as a card.
 - Chat: "do I need to follow up on anything?" is the open-loops ask (due reminders, open tasks, goals), not a word match on a note about follow-up questions (L-chat-676)
 - Chat: a short correction after a list answer ("that's a map tho") redoes that question with the kind named, not a fresh word search (L-chat-675)
 - Chat: "my top 3 most used documents" ranks the kind by last edit and says no usage record is kept; "the last board I edited" answers the last whiteboard and names a newer mind map beside it (L-chat-673, L-chat-674)
