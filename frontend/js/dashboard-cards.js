@@ -10,6 +10,16 @@ function paintDashFact() {
   el.hidden = !el.textContent;
 }
 
+//: The empty notebook's line is the action: it opens a new note with the capture field focused (L-chat-957).
+function dashFirstNoteBit(bit) {
+  const go = document.createElement("button");
+  go.type = "button";
+  go.className = "ghost small";
+  go.textContent = bit.textContent;
+  go.addEventListener("click", () => startNewNote());
+  bit.replaceChildren(go);
+}
+
 async function renderStatsWidget(body) {
   const stats = await fetchDashStats();
   const total = document.createElement("p");

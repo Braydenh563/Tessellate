@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9927, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15078, test files 4482, tests 30680, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9928, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15078, test files 4483, tests 30682, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9927)
+## Frontend functions (9928)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1386,33 +1386,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderStreakWidget` | frontend/js/dashboard-widgets.js:722 |
 | `stopArt` | frontend/js/dashboard-widgets.js:672 |
 
-### frontend/js/dashboard-cards.js (23)
+### frontend/js/dashboard-cards.js (24)
 
 | Name | File:line |
 |---|---|
-| `firstNoteImage` | frontend/js/dashboard-cards.js:57 |
-| `generateDigest` | frontend/js/dashboard-cards.js:326 |
-| `loadDigestCache` | frontend/js/dashboard-cards.js:312 |
-| `miniEntryList` | frontend/js/dashboard-cards.js:94 |
-| `noteRowFile` | frontend/js/dashboard-cards.js:89 |
-| `noteRowImage` | frontend/js/dashboard-cards.js:74 |
+| `dashFirstNoteBit` | frontend/js/dashboard-cards.js:14 |
+| `firstNoteImage` | frontend/js/dashboard-cards.js:67 |
+| `generateDigest` | frontend/js/dashboard-cards.js:336 |
+| `loadDigestCache` | frontend/js/dashboard-cards.js:322 |
+| `miniEntryList` | frontend/js/dashboard-cards.js:104 |
+| `noteRowFile` | frontend/js/dashboard-cards.js:99 |
+| `noteRowImage` | frontend/js/dashboard-cards.js:84 |
 | `paintDashFact` | frontend/js/dashboard-cards.js:6 |
-| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:683 |
-| `renderDigestWidget` | frontend/js/dashboard-cards.js:374 |
-| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:563 |
-| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:230 |
-| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:193 |
-| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:219 |
-| `renderPinnedWidget` | frontend/js/dashboard-cards.js:188 |
-| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:281 |
-| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:475 |
-| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:249 |
-| `renderRemindersWidget` | frontend/js/dashboard-cards.js:487 |
-| `renderReviewWidget` | frontend/js/dashboard-cards.js:198 |
-| `renderStatsWidget` | frontend/js/dashboard-cards.js:13 |
-| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:260 |
-| `streamDigest` | frontend/js/dashboard-cards.js:346 |
-| `todayStamp` | frontend/js/dashboard-cards.js:308 |
+| `renderCategoriesWidget` | frontend/js/dashboard-cards.js:693 |
+| `renderDigestWidget` | frontend/js/dashboard-cards.js:384 |
+| `renderHeatmapWidget` | frontend/js/dashboard-cards.js:573 |
+| `renderMostLinkedWidget` | frontend/js/dashboard-cards.js:240 |
+| `renderMostOpenedWidget` | frontend/js/dashboard-cards.js:203 |
+| `renderMostUsedWidget` | frontend/js/dashboard-cards.js:229 |
+| `renderPinnedWidget` | frontend/js/dashboard-cards.js:198 |
+| `renderQuestionsWidget` | frontend/js/dashboard-cards.js:291 |
+| `renderQuickCaptureWidget` | frontend/js/dashboard-cards.js:485 |
+| `renderRecentNotesWidget` | frontend/js/dashboard-cards.js:259 |
+| `renderRemindersWidget` | frontend/js/dashboard-cards.js:497 |
+| `renderReviewWidget` | frontend/js/dashboard-cards.js:208 |
+| `renderStatsWidget` | frontend/js/dashboard-cards.js:23 |
+| `renderTopTagsWidget` | frontend/js/dashboard-cards.js:270 |
+| `streamDigest` | frontend/js/dashboard-cards.js:356 |
+| `todayStamp` | frontend/js/dashboard-cards.js:318 |
 
 ### frontend/js/dashboard-focus.js (18)
 
@@ -37683,7 +37684,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30680)
+## Tests (30682)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39539,6 +39540,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_finding_keys_listed_l_ui14.py | 2 |
 | tests/test_finding_quoted_fix.py | 2 |
 | tests/test_first_impressions_496.py | 7 |
+| tests/test_first_note_hero.py | 2 |
 | tests/test_first_note_says_search_model_loading.py | 2 |
 | tests/test_first_open_fetch.py | 10 |
 | tests/test_first_press_warm_391.py | 4 |

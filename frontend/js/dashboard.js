@@ -525,11 +525,10 @@ async function renderDashSubmessage() {
   ]);
   const bits = [];
   if (space) bits.push(["space", space]);
-  if (composed) bits.push(["notes", composed]);
-  else if (stats && !space) {
-    const n = noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
-    bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
-  }
+  const n = stats && noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
+  if (n === 0 && !space) bits.push(["first", "Write your first note."]);
+  else if (composed) bits.push(["notes", composed]);
+  else if (stats && !space) bits.push(["notes", `You have ${nounCount(n, "note")}`]);
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
   const counted = dashGlanceFacts({ reminders, goals }).find((f) => f.id === "due");
   if (counted.today + counted.overdue) bits.push(["reminders", counted.say]);
@@ -561,6 +560,7 @@ async function renderDashSubmessage() {
       if (whole) bit.title = whole;
       //: B84: its words open its notes; its ⋯ asks if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
+      if (kind === "first") dashFirstNoteBit(bit);
       return bit;
     })
   );
