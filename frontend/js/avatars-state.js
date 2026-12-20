@@ -32,7 +32,7 @@
       return nmb.absent && nameMarkBuddyMotion().mode !== "full";
     },
     //: Far moves (companion-travel.js, lazy): the player it sets, the last move, a move to force, and what a move has out.
-    travelPlay: null, poseWas: "", travelLast: "", travelForce: "", travelFx: [], travelTimers: [],
+    travelPlay: null, menuAsked: false, poseWas: "", travelLast: "", travelForce: "", travelFx: [], travelTimers: [],
     x: NaN, y: NaN, pose: "", legs: "", perch: "", tab: "", act: "", lastAct: "", timer: 0,
     lastInput: Date.now(), lastCheer: 0, lastPoke: 0, pointer: null, watchTimer: 0, watchAt: 0,
     cueTimer: 0, startledAt: 0, errandTimer: 0, readingErrand: false, shyAt: 0, shyTimer: 0, readTimer: 0, keyAt: 0, keyRun: 0,
