@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
-| timeline | 0 | 2 | 0 | 0 | 6 | 2 |
+| timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 357 | 2 | 8 | 233 | 359 |
+| general | 0 | 84 | 2 | 4 | 51 | 86 |
+| all | 0 | 359 | 2 | 8 | 233 | 361 |
 
 ## Dispatch
 
@@ -338,6 +338,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so
 - [ ] **L-timeline-23** `timeline` open, M: Log contact interactions as calendar events with start, end, place and people. From BACKLOG audit 2026-12-19, BL-contact-book-own-2, area timeline, impact 3. Evidence: no contacts feature
+- [ ] **L-timeline-30** `timeline` open, S: Companion on Timeline: hanging from the top bar it covers a day button of the day strip. From perchall at 1440x900, worker e2eb 2026-12-20. Evidence: Two of two full local runs (deepflows seed): timeline hang/hang on the top bar at 364,39 reads over button.ghost.small, a .timeline-day button of the day strip (strip box 360,121 1058x44, button top 125.4). A probe at rest found the hang shape ending at y 120 and the seven day buttons inside nmb.covers, so nameMarkBuddyHits (4px gap) passes while the sweep sees over 2px of overlap: the drawn shape at the sweep's read is longer than the one the placement used. CI passed perchall on 579646a, so the seed's week matters.
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
@@ -437,6 +438,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1103** `general` open, M: Companion direction, rest of L-general-876: after a save the in-app figure says where the note was filed with Move; both figures pause timers when the tab is hidden or the person is typing; the desktop figure says the top remark on a click (with L-chat-804). From L-general-876 leftover, worker g2b2 2026-12-20. Evidence: In-app click now asks /insights/remarks (companion-remark.js nameMarkBuddyAsk); the desk overlay and the after-save line are not built
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
 - [ ] **L-general-1104** `general` open, S: Tooling left from L-general-1008: radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-1008 remainder, worker g2bleft 2026-12-20. Evidence: complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
+- [ ] **L-general-1106** `general` open, M: Companion: a dock perch that goes with its Library sub-tab can leave it floating in the air for the rest of the visit (intermittent). From perchall, CI job 156246754430 (2026-12-20). Evidence: CI once: library/Images, Files, AI skills, Bookmarks and Contents all read dock/float on nothing, gap air, at 1138,589 (11 fails that run); the next CI run on 579646a passed perchall and two local runs passed every Library step. The float is set by avatars-follow.js when the glued panel goes (g.lost) and the 250ms beat should re-place it; the beat stands down while busy, out of sight (nmb.owed, paid only by nameMarkBuddySeen) or on a visit. Not reproduced: start by logging which guard in nameMarkBuddyBeat returned.
 
 ## Owner calls
 
