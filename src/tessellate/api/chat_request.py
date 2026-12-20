@@ -842,6 +842,7 @@ class _StreamRequest:
     #: The screen-aware next step ("Shall we carry on with ..."), sent as its own `tip` event so it is never
     #: part of the answer's saved, copied or spoken text (audit 1028 E52).
     tip: str = ""
+    tip_note: int = 0  # the open note the tip offers to pick up; chips and a `pickup` frame make it doable (`chat_service_walk`)
     #: A bare yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the
     #: yes is the consent, so its act runs with no second card (`_follow_up`).
     offer_yes: bool = False

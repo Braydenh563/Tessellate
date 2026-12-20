@@ -167,3 +167,21 @@ def block_end(text: str) -> int:
             return min(len(source), offset + len(line) + 1)
         offset += len(line) + 1
     return 0
+
+
+#: What makes a span or token a path or identifier rather than words: a backslash, a slash with a
+#: dot or a second slash, a dotted or snake_case name, a wildcard, a drive (L-chat-718).
+_PATHLIKE = lazy_compile(r"\\|[A-Za-z]:|\*|\w_\w|[A-Za-z]\.[A-Za-z]|/[^/\s]*/|\w/[^/\s]*\.\w")
+_SPAN = lazy_compile(r"`([^`\n]*)`")
+#: A bare path outside a span ("C:\Users\me", "src/app/main.py"): stricter, since a bare "e.g." or "github.com" is a word.
+_TOKEN = lazy_compile(r"\S*\\\S*|\S+/\S+/\S+")
+
+
+def prose(text: str) -> str:
+    """`text` with its path-like code spans and path-like bare tokens blanked (L-chat-718, the owner 2026-12-14).
+
+    "uni classes" was answered from a document whose only hit was "Classes" in a registry path in
+    inline code. A path or an identifier is a name for a machine, not a word of the person's, so
+    matching reads past it. A span with plain words ("`git rebase`") is still prose."""
+    text = _SPAN.sub(lambda m: " " if _PATHLIKE.search(m.group(1)) else m.group(0), text or "")
+    return _TOKEN.sub(" ", text)

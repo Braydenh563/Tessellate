@@ -64,9 +64,12 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
     }
     if (item.group) lastGroup = item.group;
     const button = document.createElement("button");
-    button.className = "menu-item";
+    //: `disabled` mutes a row without blocking it (`kebabMenu`'s rule: `run` still fires), `current` marks the chosen one.
+    button.className = item.disabled ? "menu-item menu-item-unavailable" : "menu-item";
     button.setAttribute("role", "menuitem");
     setLabel(button, item.label);
+    if (item.disabled) button.setAttribute("aria-disabled", "true");
+    if (item.current) button.setAttribute("aria-current", "true");
     if (item.title) button.title = item.title;
     if (item.description) button.setAttribute("aria-description", item.description);
     menuRowFits(button, item.title || "");

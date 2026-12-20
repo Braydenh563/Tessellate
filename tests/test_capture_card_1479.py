@@ -176,7 +176,8 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     row = INDEX[INDEX.index('id="capture-bar-row"') :]
     assert row.index('id="capture-bar-input"') < row.index('id="capture-bar-picture"')
     button = re.search(r'<button[^>]*id="capture-bar-picture"[^>]*>', row).group(0)
-    assert 'aria-label="Add pictures' in button and 'title="Add pictures or files"' in button
+    # L-chat-728: named for what it takes (files, not only pictures) and drawn as the paperclip
+    assert 'aria-label="Attach files to a new note"' in button and 'title="Attach files"' in button
     # the picker opens on the click itself (L-chat-727): the lazy file's fetch spent the click's
     # activation, so the browser refused the picker it opened afterwards
     notes = frontend_text("notes-list.js")

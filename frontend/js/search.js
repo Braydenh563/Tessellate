@@ -255,6 +255,8 @@ async function finderSearch(append = false) {
   if (!finderKind) {
     const found = hits.length ? {} : { ...(body.found || {}) };
     for (const hit of hits) found[hit.kind] = (found[hit.kind] || 0) + 1;
+    //: Actions are matched here, so their count is exact: the row ranks and shows it like any other kind's.
+    found.action = actions.length;
     for (const [kind, total] of Object.entries(body.counts || {})) {
       if (!total) found[kind] = 0;
     }
@@ -417,67 +419,8 @@ async function finderFeatureOffer(query) {
   };
 }
 
-//: **Built once, updated in place.** Every search refreshes the counts, and a
-//: first version rebuilt the whole row to show them. Measured: the chip you
-//: had just pressed was replaced by a new node a moment later, so it reported
-//: itself unpressed to anything reading it, and a keyboard user lost focus to
-//: <body> on every filter change. The row is furniture; only its numbers and
-//: its pressed state change.
-function finderRenderFilters() {
-  const bar = document.getElementById("finder-filters");
-  if (!bar) return;
-  edgeFadeWire(bar);
-  const wanted = [
-    { key: "", label: "Everything", count: null },
-    ...FINDER_KINDS.map((kind) => ({
-      key: kind.key,
-      label: kind.many.charAt(0).toUpperCase() + kind.many.slice(1),
-      //: A kind with nothing indexed still gets a chip, showing its own zero,
-      //: because "there are no files" is an answer and a missing chip is not.
-      //: Actions are counted by whatever the current query matches, so they
-      //: carry no number at all rather than a misleading one.
-      count: kind.key === "action" ? null : finderCounts[kind.key] ?? 0,
-    })),
-  ];
-  if (!bar.children.length) {
-    for (const row of wanted) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      //: `.library-chip`, the app's own interactive filter chip
-      //: (UI_MODERNISATION_PLAN Phase 2), not `.chip`, which is a *display*
-      //: chip: accent-soft, 0.75rem, weight 600, meant for a status label.
-      //: Reported with a screenshot: eight of them in a row read as eight
-      //: badges rather than eight controls, at a size nothing else here uses.
-      chip.className = "library-chip finder-chip";
-      chip.dataset.kind = row.key;
-      chip.addEventListener("click", () => {
-        finderKind = finderKind === row.key ? "" : row.key;
-        finderSearch();
-      });
-      bar.appendChild(chip);
-    }
-  }
-  [...bar.children].forEach((chip, index) => {
-    const row = wanted[index];
-    if (!row) return;
-    //: **A count only once there is something to count.** The chips used to
-    //: read "Notes 0, Documents 0, Boards 0" before a single character had
-    //: been typed, which is eight confident zeroes about a notebook nobody
-    //: had searched: they are the index's counts for the *query*, and with
-    //: no query they mean nothing. Reported with a screenshot.
-    const showCount = row.count != null && finderQuery.trim();
-    chip.textContent = showCount ? `${row.label} ${row.count}` : row.label;
-    //: Kept, by the decision above ("there are no files" is an answer), but
-    //: quieter: a zero is a fact, not a filter worth reaching for.
-    chip.classList.toggle("is-zero", Boolean(showCount && row.count === 0 && finderKind !== row.key));
-    //: `aria-pressed`, not a class alone: this is a filter that is on or off
-    //: and a screen reader has to hear which. `.active` is the class the
-    //: chip recipe paints from, and it is painted from the same fact rather
-    //: than being the fact.
-    chip.setAttribute("aria-pressed", String(finderKind === row.key));
-    chip.classList.toggle("active", finderKind === row.key);
-  });
-}
+//: The kind row (Everything, the kinds found by count, More) is drawn by search-kinds.js (L-chat-724).
+const finderRenderFilters = () => finderState.filters.render();
 
 //: Where a row's group goes when grouped by kind: a place named in full first
 //: (L-ui-modernisation-32), then the chips' order, an unknown kind last.

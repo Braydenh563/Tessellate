@@ -7540,7 +7540,7 @@ def test_an_offer_with_a_dismiss_is_the_split_chip() -> None:
 
 # --- A row of chips that scrolls sideways (INBOX 1578) ------------------------
 
-_SCROLL_ROW_MEMBERS = (".finder-filters", ".library-filters", ".wb-map-templates-row", ".launch-row")
+_SCROLL_ROW_MEMBERS = (".library-filters", ".wb-map-templates-row", ".launch-row")
 
 
 def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
@@ -7558,7 +7558,8 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
         for classes in re.findall(r'(?:class="|className = ")([^"]*\bscroll-row\b(?!-)[^"]*)"', path.read_text(encoding="utf-8")):
             seen += 1
             assert "edge-fade" in classes.split(), (path.name, classes)
-    assert seen >= 5, seen
+    # L-chat-724: Find anything's kind row no longer scrolls (one row, a More menu), so it left the recipe
+    assert seen >= 4, seen
     # no rule for a member of the recipe hides its bar
     for css in CSS:
         for sel, body in _rules(css.read_text(encoding="utf-8")):
@@ -9377,3 +9378,27 @@ def test_a_file_under_a_job_wears_the_media_busy_chip():
     # The tile-only rules live in the Library's lazy sheet: in the boot sheets they put boot CSS over its gzip cap.
     css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
     assert ".media-busy-host:empty" in css and "var(--space-2)" in css.split(".library-image-frame > .media-busy-host")[1][:200]
+
+
+def test_every_library_tab_stands_on_one_card_glass_panel():
+    """L-chat-722: All's grid sat on the page ground while the other tabs stood on a `.card.glass` panel.
+
+    Each Library view holds one panel that contains its dock and its list; the All view's panel closes after the
+    empty state, and no stylesheet strips the panel from All at any width (a `#tab-library .library-controls`
+    rule once made it bare under 1100px).
+    """
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    views = re.findall(r'<div id="(library-view-[a-z]+)" class="library-view-section[^"]*">', html)
+    assert {"library-view-documents", "library-view-docs", "library-view-media", "library-view-links",
+            "library-view-recordings", "library-view-contents", "library-view-skills"} <= set(views)
+    for view in ("library-view-documents", "library-view-docs", "library-view-media", "library-view-links",
+                 "library-view-recordings", "library-view-contents"):
+        body = html[html.index(f'id="{view}"'):]
+        assert re.match(r'[^>]*>\s*<section class="card[^"]*glass', body, re.S), view
+    all_view = html[html.index('id="library-view-documents"'):html.index('id="library-view-docs"')]
+    assert all_view.count("<section") == 1 and all_view.count("</section>") == 1
+    assert all_view.index('id="library-grid"') < all_view.index("</section>")
+    assert all_view.index('id="library-empty"') < all_view.index("</section>")
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert not re.search(r"#tab-library \.library-controls\s*\{", css)
+    assert not re.search(r"library-controls\s*\{\s*display: contents", css)

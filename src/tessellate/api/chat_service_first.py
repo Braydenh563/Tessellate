@@ -19,7 +19,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_extra, chat_service_scope, study_sets
+from tessellate.api import chat_extra, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -344,6 +344,9 @@ def _quiz_said(events: list[dict]) -> bool:
     score, an ask for a source or a deck), not an older reader's answer to a
     message that only looked like a reply."""
     said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
+    #: A deck is cards, whatever its opener says ("12 cards across 4 notes" held none of the words below).
+    if "**Q:**" in said and "**A:**" in said:
+        return True
     return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "tag or note", "category or a note", "category or note", "quiz yet", "to study from", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes "))
 
 
@@ -407,6 +410,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw:
         return None
     question = req.question or ""
+    if (walked := chat_service_walk.events(req)) is not None:
+        return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
     if not _app_answers(req, ollama_running):
@@ -547,10 +552,19 @@ def _offer_taken(req: _StreamRequest) -> bool:
     the one attached note) drops the attachment, which would make it a question about that note (L-chat-960)."""
     from tessellate.ai import frame_refs
 
+    chat_service_walk.rewrite(req)
     taken = take_up_offer(req)
     if req.body.note_ids and frame_refs.names_note(req.question, user_now(deps.get_config())):
         req.body.note_ids = []
     return taken
+
+
+def _order_them(req: _StreamRequest) -> str | None:
+    """"Order them by words" read against the list the turn before asked for, or None."""
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    turns = [t for t in req.history or [] if str(t.get("question") or "").strip()]
+    return composer_extra.composer_follow_rank.order_them(req.question, str(turns[-1]["question"])) if turns and _reads_follow_ons(req) else None
 
 
 def _follow_up(req: _StreamRequest):
@@ -568,6 +582,9 @@ def _follow_up(req: _StreamRequest):
         #: name its objects (audit 1030 Z53), "more" after a summary was
         #: rewritten to "tell me more about the Lecture 5 note" and searched.
         return more
+    if ordered := _order_them(req):
+        req.question = req.body.question = ordered  # "order them by words" is "order my documents by words", asked as that (L-chat-708)
+        return None
     if _offer_taken(req):
         return None
     spoken = _spoken_act(req) if req.history and not req.ollama.is_running() else None

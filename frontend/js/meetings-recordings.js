@@ -48,6 +48,7 @@
       body = await apiJson(`/recordings?limit=500${q ? `&q=${encodeURIComponent(q)}` : ""}`);
       if (ask !== recordingsAsk) return;
     } catch {
+      clearSkeletons(list);
       const failed = list.appendChild(document.createElement("li"));
       list.replaceChildren(failed);
       failed.className = "empty-state recordings-empty";
@@ -61,6 +62,7 @@
     if (!q) nounCount.dock?.("library-recordings", rows.length, "recording");
     const was = document.activeElement;
     const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
+    clearSkeletons(list);
     list.replaceChildren(...rows.map(recordingRow));
     resizeNextFrame(recordingsPaintJob);
     if (!rows.length) list.appendChild(recordingsEmpty(q ? "match" : "none"));

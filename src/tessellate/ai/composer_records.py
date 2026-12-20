@@ -97,7 +97,9 @@ _HIGH = re.compile(r"\b(?:biggest|largest|longest|highest|most|maximum|max|top|h
 _LOW = re.compile(r"\b(?:smallest|shortest|lowest|least|minimum|min|fewest|bottom|lightest)\b", re.I)
 _SUM = re.compile(r"\b(?:in total|total(?:led)?|sum(?! up)(?: of)?|altogether|combined)\b", re.I)  # "sum up" is a summary
 _AVG = re.compile(r"\b(?:average|mean|on average|typical)\b", re.I)
-_SORT = re.compile(r"\b(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?)\s+(?:them\s+)?(?:by|on)\s+(?P<c>[\w ]{2,30}?)(?:\s+(?P<d>asc\w*|desc\w*|a to z|z to a|low(?:est)? first|high(?:est)? first|small(?:est)? first|big(?:gest)? first))?(?=$|[,.?]|\s+(?:and|as|with|in|from|then)\b)", re.I)
+#: How a sort is said as a range ("from highest to lowest", "most to fewest"): the first end leads (L-chat-708).
+_RANGE = r"(?:from\s+)?(?:(?:the\s+)?(?:high|most|big|large|long)\w*\s+(?:\w+\s+)?to\s+(?:the\s+)?(?:low|least|fewest|small|short)\w*|(?:the\s+)?(?:low|least|fewest|small|short)\w*\s+(?:\w+\s+)?to\s+(?:the\s+)?(?:high|most|big|large|long)\w*)"
+_SORT = re.compile(r"\b(?:(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?|list)\s+(?:them\s+)?(?:(?:my|the|all|all my|all the)\s+)?(?:[a-z]+\s+)?(?:by|on|in))\s+(?:the\s+)?(?:number of\s+)?(?P<c>[\w ]{2,30}?)(?:[\s,]+(?P<d>asc\w*|desc\w*|a to z|z to a|low(?:est)? first|high(?:est)? first|small(?:est)? first|big(?:gest)? first|" + _RANGE + r"))?(?=$|[,.?]|\s+(?:and|as|with|in|from|then)\b)", re.I)
 _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|for every|each|every|broken down by|split by)\s+(?P<g>month|year|day|week|[\w ]{2,20}?)(?=$|[,.?]|\s+(?:and|as|with|in|from|then|sorted|oldest|newest)\b)", re.I)
 _JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
 _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
@@ -275,7 +277,7 @@ def read(question: str, today: date, *, kind: re.Pattern[str], words: dict[str, 
     only = "changes" if _CHANGES.search(rest) else "reversed" if _REVERSED.search(rest) else ""
     return Query(
         subject=subject(rest, kind), start=start, end=end, period=period, order=order, pick=_pick(rest, order),
-        count=bool(_COUNT.search(rest)), only=only, source="meeting" if _MEETING.search(rest) else "",
+        count=bool(_COUNT.search(_SORT.sub(" ", rest))), only=only, source="meeting" if _MEETING.search(rest) else "",
         shape="table" if table else "list", columns=columns(rest, words or {}) if table else (), listed=bool(_LIST.search(rest)),
     )
 
@@ -309,7 +311,8 @@ def _sort(text: str, src: Source) -> tuple[str, str]:
     if found:
         col = _named(found.group("c"), src.words())
         said = (found.group("d") or "").lower()
-        way = "desc" if said.startswith(("desc", "z to", "high", "big")) else "asc" if said else ""
+        #: A range leads with the end it starts at ("from highest to lowest" is descending).
+        way = "desc" if said.startswith(("desc", "z to", "high", "big")) or _HIGH.match(said.removeprefix("from ").removeprefix("the ")) else "asc" if said else ""
         if col:
             return col, way or ("asc" if src.columns[col].type in ("text", "word") else "desc")
     return "", ""

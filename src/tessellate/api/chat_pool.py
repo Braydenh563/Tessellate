@@ -519,7 +519,12 @@ def _raw_results(session: Session, found: _Found, notes: list[dict] | None = Non
     #: Every kind, not only notes (the owner, 2026-12-13): the documents the answer read and the
     #: items the question matched. Where the note search fell back to the newest notes, they lead.
     items = _source_boards(session, found, notes or []) + chat_items.document_rows(session, notes or []) + found.items
-    return items + rows if found.mode in ("recent", "none") else rows + items
+    #: A Chat record is matched through its own quoted prompt text, so it ranks below the notes
+    #: even where the newest notes lead (L-chat-718).
+    chats = [i for i in items if getattr(i, "kind", None) == "chat"]
+    items = [i for i in items if getattr(i, "kind", None) != "chat"]
+    lead = found.mode in ("recent", "none")
+    return (items + rows if lead else rows + items) + chats
 
 
 #: A grounding row's kinds that are rows of the notes table (a board and a map are too).

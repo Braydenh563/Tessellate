@@ -5123,12 +5123,13 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-/* A note template's page (INBOX 410) is its text as the Capture box will hold
-   it: plain, with its own line breaks, not rendered markdown. */
-.note-template-text {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* A note template's page (INBOX 410, L-chat-720) is the note as it will read,
+   drawn by the note renderer: headings, checklists, callouts and tables as
+   themselves. The row beside it leads its name with a glyph (inside the name,
+   so it takes the name's colour and needs no layout of its own). */
+/* A picture, not a table to use: the renderer's Copy bar has nothing to offer here. */
+.note-template-page .code-bar {
+  display: none;
 }
 .doc-template-page .md-h1,
 .doc-template-page .md-h2,

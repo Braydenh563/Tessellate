@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_pick, chat_web
+from tessellate.api import chat_chips, chat_items, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -212,6 +212,7 @@ def _with_next_step(text: str, size: str, req: _StreamRequest, cited: list[str] 
     aware = composer_aware.closing(_awareness(req), f"{seed}:{req.question}", recent, related=not cited, asked=req.question or "", cited=cited or ()) if req.body.screen else ""
     if aware:
         req.tip = aware
+        req.tip_note = (req.body.open_note_id or 0) if composer_aware.resumes(_awareness(req), aware) else 0
         return text, []
     if not named:
         return text, []
@@ -258,10 +259,12 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _in_persona(req, result, text, missed=missed)
     #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).
     text, link = feature_link.with_link(req.question, text, follow)
-    events: list = [*(chat_web.nothing_found_meta(prepared) if missed else _cited_records(prepared, result)), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
+    chat_service_walk.with_pickup(req, result)
+    events: list = [*_records_meta(req, prepared, result, missed), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]
+    suggested = [*chat_service_walk.offer_chips(req), *suggested]
     if result["grounding"]:
         _name_documents(req.session, result["grounding"])
         chat_items.sourced(result["grounding"], prepared["notes"])
@@ -294,6 +297,32 @@ def _cited_records(prepared: dict, result: dict) -> list[dict]:
         return []
     prepared.update(raw_results=rows_now, search_mode="named")
     return [meta_event(web=False, search_mode="named", composed=True, raw_results=[lean_row(r.model_dump(mode="json")) for r in rows_now])]
+
+
+def _records_meta(req: _StreamRequest, prepared: dict, result: dict, missed: bool) -> list[dict]:
+    """The meta event that settles Matching records for a composed answer, or none when the search's stands."""
+    if missed:
+        return chat_web.nothing_found_meta(prepared)
+    return _cited_records(prepared, result) or _floored_records(req, prepared, result)
+
+
+def _floored_records(req: _StreamRequest, prepared: dict, result: dict) -> list[dict]:
+    """Matching records cut at the answer's own floor: a note found by meaning alone, that the answer
+    neither cites nor holds a word of the subject in, is not listed beside it (L-chat-698). [] when nothing is cut."""
+    rows = result.get("grounding") or []
+    if not rows or prepared.get("search_mode") in ("recent", "none", "named", "dated", "window", "stats"):
+        return []
+    cited = {row.get("note_id") for row in rows}
+    dumped = [r.model_dump(mode="json") for r in prepared["raw_results"]]
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    out = composer_extra.composer_records_floor.below_floor(req.question, dumped, cited)
+    if not out:
+        return []
+    kept = [r for r, d in zip(prepared["raw_results"], dumped, strict=True) if not (d.get("kind") in (None, "", "note") and d["id"] in out)]
+    prepared.update(raw_results=kept)
+    return [meta_event(web=False, search_mode=prepared["search_mode"], composed=True, match_info=prepared["match_info"],
+                       connected_ids=sorted(prepared["connected_ids"]), raw_results=[lean_row(r.model_dump(mode="json")) for r in kept])]
 
 
 def _said_none_or_missed(result: dict) -> tuple[bool, bool]:

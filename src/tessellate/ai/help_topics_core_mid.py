@@ -380,8 +380,8 @@ MID_TOPICS: list[dict] = [
             "starter",
         ),
         "body": (
-            "Capture has templates: pick one from No template above the box and "
-            "the note starts with its outline. Save your own from Settings, "
+            "Capture has templates: Template above the box lists them with a preview of the note as it will read; "
+            "Use this template starts the note with its outline. Save your own from Settings, "
             "Templates (New template in the pane's bar), where Draft with Atlas writes a template from its name "
             "and one line (press it again for another version; nothing is saved "
             "until you add it). The picker's Manage templates opens that page. Chat "

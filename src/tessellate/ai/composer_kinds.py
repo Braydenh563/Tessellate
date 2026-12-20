@@ -614,6 +614,25 @@ def picked(session: Session, typed: str, now: datetime) -> str | None:
     return f"{lead}\n\n- {_name(kind, pick['id'], pick['title'])}"
 
 
+#: "surprise me": one thing from the notebook, not a question back (L-chat-708).
+_SURPRISE = re.compile(r"^(?:(?:please|pls|can you|could you)\s+)*(?:surprise me|show me something random|pick something (?:for me|at random))\W*$", re.I)
+
+
+def surprised(session: Session, typed: str, now: datetime) -> str | None:
+    """"Surprise me": one note or document, picked as /random picks a note (by the clock, so a pinned clock
+    pins the pick), never an answer from nothing: an empty notebook says so."""
+    from tessellate.core.database import Entry
+
+    if not _SURPRISE.match(" ".join(str(typed or "").split())):
+        return None
+    notes = session.scalars(select(Entry).where(Entry.is_board == False, Entry.is_deleted == False, Entry.is_private == False).order_by(Entry.id)).all()  # noqa: E712
+    pool = [("note", e.id, activity._title_of(e.content)) for e in notes] + [("document", r["id"], r["title"]) for r in sorted(_documents(session, "document"), key=lambda r: r["id"])]
+    if not pool:
+        return "You have no notes or documents yet, so there is nothing to pick. Make a note with “note:” and your words."
+    kind, ident, title = pool[int(now.timestamp() * 1000) % len(pool)]
+    return f"Here is one of your {len(pool)} notes and documents, picked at random:\n\n- {_name(kind, ident, title)}"
+
+
 def not_a_list(typed: str) -> bool:
     """"A random board" (one picked) or "notes with a table" (a content filter, `composer_holding`): never the
     records list of the kind named."""
@@ -700,7 +719,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), about(session, typed)):
+    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None

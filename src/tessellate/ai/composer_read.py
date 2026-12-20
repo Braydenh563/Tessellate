@@ -18,7 +18,7 @@ from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _words
-from tessellate.core.docmeta import block_end
+from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -324,7 +324,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
         space = cut.rfind(" ")
         text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
     text = _raise_first(text)
-    words = _words(text)
+    words = _words(prose(text))
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
     #: reads as noise quoted on its own. A list item is read inside its list,
     #: where "Crash reporting" is a whole entry.
@@ -545,7 +545,7 @@ def _table_row(view: NoteView, content: str, line_start: int, line: str, header:
     unit = _unit(view, content, inner_start, inner_end, "item", None)
     if unit:
         unit.text = " ".join(c for c in (cell.strip() for cell in unit.text.split("|")) if c)
-        unit.words = _words(unit.text)
+        unit.words = _words(prose(unit.text))
         unit.cells, unit.columns = cells, view.table_head
         view.sentences.append(unit)
 
@@ -686,7 +686,7 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     view.title_words = set(_words(title))
     filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
     view.filed_words = set(_words(" ".join(filed)))
-    view.words = set(_words(content))
+    view.words = set(_words(prose(content)))
     _read_title(view, content, front, body_start, title)
     _read_lines(view, content, body_start)
     for i, sentence in enumerate(view.sentences):

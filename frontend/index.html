@@ -834,6 +834,7 @@
           two found it. A note you open from a result has your words marked.
         </p>
         <p>Point at a result to see its handle, then drag it onto the chat, a board, a document or the tray.</p>
+        <p>The kinds under the box stay on one line: the ones your words found come first with how many, and More holds the rest.</p>
         <p>To run a command or go to a place, the command palette (Ctrl+K) is quicker.</p>
         <p>
           Narrow it with operators, alone or together:
@@ -850,7 +851,7 @@
           <li><code>-word</code> leaves out anything that says it; <code>-tag:work</code>, <code>-kind:</code>, <code>-is:</code> or <code>-title:</code> leave out what matches</li>
         </ul>
         <p>
-          Spaces, saved searches and filters, templates, flashcard and quiz sets and meetings are found by name too, and each has its own chip. A saved snippet opens on the snippet.
+          Spaces, saved searches and filters, templates, flashcard and quiz sets and meetings are found by name too, and each is a kind in the row under the box. A saved snippet opens on the snippet.
           Up and Down walk the results, Enter opens one, Escape closes.
           The star saves the search as a row in the Notes sidebar.
           The suggestions under the box close on Escape, on a click outside
@@ -876,7 +877,7 @@
            after an auto margin, the way every other toolbar in this app puts
            its odd control out at the edge. -->
       <div class="finder-controls">
-        <div class="finder-filters library-filters edge-fade scroll-row" id="finder-filters"
+        <div class="finder-filters library-filters" id="finder-filters"
           role="group" aria-label="Filter by kind"></div>
         <label class="finder-sort" for="finder-sort">
           <span class="muted text-sm">Sort</span>
@@ -1143,8 +1144,8 @@
     </div>
   </sheet-host>
   <!-- The Capture box's own template picker (INBOX 410), the same recipe as
-       the dialog above: radio rows, the chosen template's text beside them
-       (`showNoteTemplatePreview`, through the `noteTemplateFill` the button
+       the dialog above: rows with a glyph and a line each, the chosen template
+       drawn by the note renderer beside them (`showNoteTemplatePreview`, through the `noteTemplateFill` the button
        uses), and only Use this template, Enter or a double click fills the
        box. Built by `openNoteTemplateDialog` in app.js. -->
   <sheet-host id="note-template-dialog" class="space-dialog doc-ai-history-dialog doc-template-dialog"
@@ -1155,7 +1156,7 @@
         <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="note-template-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <p class="muted">Fills the Capture box; every line is yours to change. Today's date is filled in.</p>
+    <p class="muted">The preview shows the note as it will read. It fills the Capture box; every line is yours to change, and today's date is filled in.</p>
     <div class="doc-template-body">
       <ul id="note-template-list" class="doc-ai-history-list" role="radiogroup" aria-label="Templates"></ul>
       <div id="note-template-preview" class="doc-template-preview" aria-hidden="true" inert></div>
@@ -1899,8 +1900,8 @@ Link to another note with [[its first few words]]."></textarea>
             <button id="entry-template" class="ghost" type="button" aria-haspopup="dialog"
               title="Start from a template"><i class="ph ph-layout ph-lead" aria-hidden="true"></i> Template</button>
             <button id="entry-attach-file" class="ghost" type="button"
-              title="Attach an image or file" aria-label="Attach an image or file"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach</button>
-            <input id="entry-attach-file-input" aria-label="Attach a file to this note" title="Attach a file to this note" type="file" multiple class="hidden">
+              title="Attach files" aria-label="Attach files"><i class="ph ph-paperclip ph-lead" aria-hidden="true"></i> Attach files</button>
+            <input id="entry-attach-file-input" aria-label="Choose files to attach to this note" title="Choose files to attach to this note" type="file" multiple class="hidden">
             <!-- The other half of "attach": something already in the
                  library, not a new upload. Reported directly: "I also want
                  to be able to attach images that are already in the image
@@ -2815,7 +2816,7 @@ Link to another note with [[its first few words]]."></textarea>
               <!-- The Note / To-do seg left the row (INBOX 1572): at rest the bar is one quiet line, and
                    To-do is an icon that opens the card in that mode. The card keeps the seg. -->
               <button type="button" id="capture-bar-list" class="ghost icon-only capture-bar-icon capture-bar-list" title="Write a to-do list" aria-label="Start a to-do list"><i class="ph ph-check-square" aria-hidden="true"></i></button>
-              <button type="button" id="capture-bar-picture" class="ghost icon-only capture-bar-icon capture-bar-picture" title="Add pictures or files" aria-label="Add pictures or files to a new note"><i class="ph ph-image" aria-hidden="true"></i></button>
+              <button type="button" id="capture-bar-picture" class="ghost icon-only capture-bar-icon capture-bar-picture" title="Attach files" aria-label="Attach files to a new note"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
             </div>
           </div>
           <ul id="entry-list" class="entry-list"></ul>

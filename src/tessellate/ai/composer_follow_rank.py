@@ -47,3 +47,18 @@ def app_verb(text: str) -> bool:
 
     #: "split that between 2" is the calculator's, not the app's Split (test_composer_figures_1110).
     return bool(act_registry.app_verb(text)) and not re.search(r"\d", text)
+
+
+#: "Order them by words" after a list: "them" is the kind the list was of, so it is asked again as
+#: "order my documents by words" (L-chat-708).
+_ORDER_THEM = lazy_compile(
+    r"^(?:(?:ok(?:ay)?|and|so|now|can you|could you|please)[, ]+)*(?P<verb>sort|order|rank|arrange)\s+(?:them|these|those)\s+(?P<rest>(?:by|on|in)\b.+)$", re.I
+)
+_LISTED_KIND = lazy_compile(r"\b(documents|notes)\b", re.I)
+
+
+def order_them(text: str, previous: str) -> str | None:
+    """The question "order them by words" means after `previous` listed documents or notes, else None."""
+    got = _ORDER_THEM.match((text or "").strip().rstrip(" ?.!"))
+    kinds = _LISTED_KIND.findall(previous or "") if got else []
+    return f"{got.group('verb').lower()} my {kinds[-1].lower()} {got.group('rest')}" if kinds else None

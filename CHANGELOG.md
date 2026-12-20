@@ -6,6 +6,16 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Sweeps: canvasconventions follows the shipped keys (Ctrl+1 is 100%, Ctrl+0 fits) and focuses the canvas before Tab on a topic, as a press does (sweeps-c red on e4bb8c71)
 - Sweeps: the leaks sweep waits for the first Library visit's paced one-time document-editor warm (`libraryWarmDocEngine.settled`), which on a slow runner landed after round one and read as 86 listeners a round; reproduced at 4x CPU (160 a round), now flat
+- Ask: documents sort by word count highest first, them stays the documents after a list, and surprise me picks a note or document instead of answering from nothing (L-chat-708).
+- Search and Chat: a document is no longer matched or quoted for a word inside a file path or identifier in its code, and Chat records rank below notes (L-chat-718).
+- Chat: Matching records no longer list a note that has none of the question's words and was not used in the answer (L-chat-698).
+- Capture: the template picker previews the note as it will read, with a glyph and a one-line description on every row (L-chat-720).
+- Find anything: the kind tabs are one row that never wraps; kinds with matches come first with counts, the rest sit in a More menu, and Sort stays at the end (L-chat-724).
+- Capture: attaching is one paperclip button labelled Attach files, and the note editor's picker takes the same file types as the capture bar and Chat (L-chat-728, closes L-chat-726).
+- Recordings: the tab shows placeholder rows the moment it opens instead of waiting for the list (L-chat-723).
+- Library: the All tab sits on the same solid panel as the other eight tabs (L-chat-722).
+- Chat: the pick-up offer has Open it, Go through it and Not now chips; yes, sure, ok or go on takes it up; Go through it shows the note's open checklist items one at a time with Done, Skip and Edit; the offer is made only when the answer cited the open note, or on a greeting or what's next (L-chat-700).
+- Chat: "flashcards from my notes" makes a deck even while a model is running; a deck reply is kept whatever its opening line says (L-chat-703).
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
 - Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)
 - Privacy: a pair fact on another note no longer keeps a private note's words, and set_private has its event decorator back (L-general-1105; comments sealing decided, L-whiteboard-204)
