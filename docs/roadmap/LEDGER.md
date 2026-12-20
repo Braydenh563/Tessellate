@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 179 | 0 | 2 | 49 | 179 |
-| all | 0 | 603 | 0 | 2 | 230 | 603 |
+| general | 0 | 177 | 1 | 2 | 49 | 178 |
+| all | 0 | 601 | 1 | 2 | 230 | 602 |
 
 ## Dispatch
 
@@ -605,7 +605,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-686** `general` open, S: Add the missing dashboard quick-access buttons. From BACKLOG audit 2026-12-19, BL-16-2, area dashboard, impact 1. Evidence: Audit done per entry; no list of which are missing found, check against the dashboard
 - [ ] **L-general-689** `general` open, M: Announce dynamic regions to screen readers through the live region beyond the graph. From BACKLOG audit 2026-12-19, BL-19-4, area accessibility, impact 3. Evidence: announce and #live-region exist; entry says most of the app announces nothing; a real screen reader check is still owner-side
 - [ ] **L-general-694** `general` open, L: Sixty-four named tests and sweeps to confirm still open, each its own small check. From BACKLOG audit 2026-12-19, BL-22-16, area tests-ci, impact 2. Evidence: Sampled twelve against LEDGER.md and INBOX.md, none present; entry says confirm which are still open first (split when triaged)
-- [ ] **L-general-695** `general` open, L: Multi-category notes: entry_categories join table and janitor rule for two matching centroids. From BACKLOG audit 2026-12-19, BL-23-1, area filing, impact 3. Evidence: grep core/database for entry_categories empty
+- [ ] **L-general-695** `general` partly, L: Multi-category notes: entry_categories join table and janitor rule for two matching centroids. From BACKLOG audit 2026-12-19, BL-23-1, area filing, impact 3. Evidence: the join table and the by-hand second categories are built (EntryCategory, L-world-class-173; entry/memberships.py); left: the janitor rule that adds a second category when two centroids match (CentroidMatch carries only the best; ai/janitor.py _best_centroid_match, the filing caller), with a margin, the excluded set, an Undo and tests
 - [ ] **L-general-696** `general` open, M: Collections: hand-made groups with a join table and no AI. From BACKLOG audit 2026-12-19, BL-23-2, area notes, impact 2. Evidence: No collections table in core/database.py
 - [ ] **L-general-697** `general` open, M: Forgotten connections widget: one background suggestion of two distant related notes. From BACKLOG audit 2026-12-19, BL-24-4, area dashboard, impact 2. Evidence: ai/facts.py:112 JUDGED_KINDS has no connection kind; renderNightWidget dash-night.js:197 shows other findings
 - [ ] **L-general-698** `general` open, S: Audit which dashboard widgets render markdown before adding more. From BACKLOG audit 2026-12-19, BL-24-5, area dashboard, impact 1. Evidence: No audit found; dash widgets strip markers per BL-22-9
@@ -638,7 +638,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-749** `general` open, M: Scheduled briefing setting: time and frequency, written once when due. From BACKLOG audit 2026-12-19, BL-morning-briefing-2, area shell-settings, impact 2. Evidence: not found
 - [ ] **L-general-750** `general` open, M: Reminder fields: description, location, people. From BACKLOG audit 2026-12-19, BL-reminders-detail-1, area notes, impact 3. Evidence: Reminder model database.py:1477 lacks them
 - [ ] **L-general-751** `general` open, M: Reminder importance level, set by hand, AI and composer. From BACKLOG audit 2026-12-19, BL-reminders-detail-3, area notes, impact 3. Evidence: only priority low normal high exists
-- [ ] **L-general-758** `general` open, M: Show a before and after diff for each undoable change in the background librarian's last pass. From BACKLOG audit 2026-12-19, BL-placed-from-idea-12, area filing, impact 2. Evidence: ai/autonomous.py:135-151 chose review-after with per-item Undo over a dry run; last_pass() holds changes; no diff in frontend/js/chat-tasks.js; not in LEDGER
 - [ ] **L-general-759** `general` open, S: Sweep orphaned attachments on the background pass as vectors and board cards are. From BACKLOG audit 2026-12-19, BL-placed-from-idea-13, area performance, impact 2. Evidence: ai/autonomous.py:760-761 sweeps vectors and board cards only; clean_orphaned_media is a route (api/routes_files.py:1500); not in LEDGER
 - [ ] **L-general-763** `general` open, S: Measure the notebook folder's size split and compress it only if text is a large share. From BACKLOG audit 2026-12-19, BL-placed-from-idea-16, area performance, impact 1. Evidence: Packed vectors built (HISTORY L-world-class-174, tests/test_packed_vectors.py); whole-notebook compression undecided; not in LEDGER (L-general-706 is from the 2026-12-19 audit)
 - [ ] **L-general-772** `general` open, M: Run reach.js depth 3 and 4 in SHARD2 passes of 600 s each on a quiet machine. From BACKLOG audit 2026-12-19, BL-blocked-hardware-5, area tests-ci, impact 1. Evidence: scratchpad/ui-sweeps/reach.js takes SHARD2=i/n; about 40 runs needed; no LEDGER row; L-general-77
