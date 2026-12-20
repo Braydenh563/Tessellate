@@ -7,8 +7,20 @@ from __future__ import annotations
 
 import zipfile
 
+import pytest
+
 from tessellate.ai import tools
+from tessellate.core import crypto, vault
 from tessellate.core.database import Entry, Reminder, utcnow
+
+
+@pytest.fixture()
+def unlocked_vault():
+    # A private row cannot be written while the vault is locked (SealedWriteRefused).
+    vault.close()
+    vault.set_key(crypto.new_dek())
+    yield
+    vault.close()
 
 
 def _reminder(session, text="Call mum"):
@@ -40,7 +52,7 @@ def test_delete_reminder_is_destructive_so_it_asks_first():
     assert spec.destructive
 
 
-def test_export_notes_zips_a_tag_and_leaves_private_notes_out(session, app_state):
+def test_export_notes_zips_a_tag_and_leaves_private_notes_out(session, app_state, unlocked_vault):
     session.add_all([Entry(content="# Boiler\n\nService due.", tags='["home"]'), Entry(content="# Secret\n\nhome", tags='["home"]', is_private=True)])
     session.commit()
     out = tools.execute_tool(session, "export_notes", {"tag": "home"})
@@ -51,7 +63,7 @@ def test_export_notes_zips_a_tag_and_leaves_private_notes_out(session, app_state
     assert "Boiler" in text and "Secret" not in text
 
 
-def test_export_notes_by_ids_refuses_a_private_one_and_nothing_is_written(session):
+def test_export_notes_by_ids_refuses_a_private_one_and_nothing_is_written(session, unlocked_vault):
     private = Entry(content="# Secret", is_private=True)
     session.add(private)
     session.commit()
