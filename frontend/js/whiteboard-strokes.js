@@ -1,6 +1,19 @@
 (() => {
   // Pen strokes: the pointer handlers that draw, finish and abandon a stroke, carved from initWhiteboard (L634).
   // Wrapped: initWhiteboard calls it once, passing the names it shares; nothing here runs at load.
+  //: **Palm rejection by pointerType** (L-whiteboard-153): while a pen is in use (seen in the last 4 s, or in range
+  //: over the board) a finger or palm landing on the board draws nothing, and a touch with a contact wider than
+  //: 30px is a palm whatever else is true. A finger alone, with no pen about, still draws.
+  const penSeen = { at: 0 };
+  const WB_PALM_MS = 4000;
+  const WB_PALM_PX = 30;
+  function wbIsPalm(e) {
+    if (e.pointerType === "pen") penSeen.at = performance.now();
+    if (e.pointerType !== "touch" || !WB_BRUSH_TOOLS.has(window.currentTool)) return false;
+    const palm = Math.max(e.width || 0, e.height || 0) > WB_PALM_PX || performance.now() - penSeen.at < WB_PALM_MS;
+    if (palm) { e.stopPropagation(); e.preventDefault(); }
+    return palm;
+  }
   function wbInitStrokes({ wbPen, getLogicalMouse, zoomK }) {
     // On the container, not `svgCanvas`, the same reasoning the eraser
     // listener above already follows. `svgCanvas` only ever sees a
@@ -12,7 +25,7 @@
     // and, with the card/object drags above now filtered out while a brush
     // tool is active, nothing else claims the gesture first.
     wbInstances.on("pointerdown", (e) => {
-      if (!WB_BRUSH_TOOLS.has(window.currentTool)) return;
+      if (wbIsPalm(e) || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
       e.stopPropagation();
       wbPen.drawing = true;
       const [x, y] = getLogicalMouse(e);
@@ -71,7 +84,7 @@
       return wbFmtState.inkMore.outline(wbPen.data, tool, width, ink.pointer, last);
     }
     wbInstances.on("pointermove", (e) => {
-      if (!wbPen.drawing || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
+      if (wbIsPalm(e) || !wbPen.drawing || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
       e.stopPropagation();
       let [x, y] = getLogicalMouse(e);
       const tool = window.currentTool;

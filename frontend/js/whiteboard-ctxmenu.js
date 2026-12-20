@@ -445,9 +445,9 @@
     }
     //: Into the library's "Yours" (decision 25): the rows the table says apply.
     subItem("Library", (sub) => {
+      wbFmtState.imageLibraryRow?.(sub);
       for (const id of ["save-selection", "update-from-library", "unlink-library", "save-branch", "save-shape", "save-style", "save-preset", "save-palette"]) {
-        const row = wbCommandMenuRow(id);
-        if (row) sub(...row);
+        const row = wbCommandMenuRow(id); if (row) sub(...row);
       }
     });
     //: The rows the Arrange menu also has come from `WB_COMMANDS`, so the two

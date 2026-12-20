@@ -13184,8 +13184,14 @@ body.printing-doc #doc-preview p,
   line-height: 1;
 }
 
-.wb-object.wb-sticker:not(:hover, .wb-selected) .wb-object-grip {
-  opacity: 0;
+/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125. */
+@media (hover: hover) and (pointer: fine) {
+  .wb-object:not(:hover, :focus-within, .wb-selected) > .wb-object-grip {
+    opacity: 0;
+  }
+  .wb-object > .wb-object-grip {
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
 }
 
 /* --- drag to delete (INBOX 660) -------------------------------------------
@@ -14149,6 +14155,31 @@ button.ghost.doc-template-choice.wb-template-choice {
 
 .wb-library-item-title {
   font-weight: 600;
+}
+
+/* The library's note card in the board's Notes list (L-whiteboard-126): a name, one quiet gist line, then kind and
+   date; a picture sits as a small square to the left. */
+.wb-library-item-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-library-item.has-thumb {
+  display: grid;
+  grid-template-columns: var(--control-h-touch) minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+.wb-library-item-thumb {
+  grid-row: 1 / span 3;
+  width: var(--control-h-touch);
+  height: var(--control-h-touch);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.wb-library-item.has-thumb > :not(.wb-library-item-thumb) {
+  grid-column: 2;
 }
 
 .wb-library-item-preview {

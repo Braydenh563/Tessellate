@@ -464,13 +464,15 @@
     const seg = el("div", "seg dgm-views");
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", "Diagram view");
-    for (const [name, label] of [["canvas", "Picture"], ["blocks", "List"], ["source", "Source"]]) {
-      const b = smallButton(label, { canvas: "Picture first: the drawing is wide, with a narrow list of its blocks beside it", blocks: "List first: the blocks list is wide, with the drawing beside it", source: "The diagram as text, with its picture" }[name], () => {
+    for (const [name, label, icon] of [["canvas", "Picture", "image"], ["blocks", "List", "list-bullets"], ["source", "Source", "code"]]) {
+      //: An icon and the word; the word hides under 720px (CSS) and the name stays as the label (L-whiteboard-133).
+      const b = smallButton(`ph:${icon} ${label}`, { canvas: "Picture first: the drawing is wide, with a narrow list of its blocks beside it", blocks: "List first: the blocks list is wide, with the drawing beside it", source: "The diagram as text, with its picture" }[name], () => {
         //: A phone shows the picture alone, and its blocks are a sheet (the dock's list button): the List view opens that sheet, not a view that shows nothing new.
         const sheet = name === "blocks" && phone.matches ? pane?.root?.querySelector(".dgm-listbtn") : null;
         sheet ? sheet.click() : view(name);
       });
       b.dataset.view = name;
+      b.setAttribute("aria-label", label);
       seg.append(b);
     }
     let timer = 0;
@@ -551,7 +553,7 @@
     const go = smallButton("Done", "Keep the diagram", () => finish(true), false);
     go.classList.add("accent");
     //: The door's dialog also opens a diagram that exists (1679 slice 9): `existing.pick()` answers a row or nothing, `existing.open(row)` shows it.
-    const known = existing ? smallButton("ph:folder-open Open an existing diagram", "Leave this one and open a diagram you already made", async () => {
+    const known = existing ? smallButton("ph:folder-open Open...", "Open an existing diagram: leave this one and open a diagram you already made", async () => {
       const row = await existing.pick();
       //: Opening another diagram leaves this one, so it asks as Cancel does (a reviewer found it dropped edits silently).
       if (!row || closing || !(await mayDiscard())) return;

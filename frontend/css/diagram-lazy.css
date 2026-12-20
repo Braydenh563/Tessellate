@@ -325,6 +325,20 @@
   user-select: text;
 }
 
+/* The "pick a block in the list" line for the kinds whose picture is not clickable: a muted one-liner in the
+   picture's lower corner, taking no row (L-whiteboard-132). */
+.dgm-picture[data-pic-hint]::after {
+  content: attr(data-pic-hint);
+  position: absolute;
+  inset: auto var(--space-3) var(--space-2) var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
 /* The stage (diagram-view.js): the picture, which scrolls, and the zoom bar, which stays in its corner. */
 .dgm-stage {
   position: relative;
@@ -2034,6 +2048,30 @@
   align-self: center;
   margin-inline-end: auto;
   font-size: var(--text-xs);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* The foot is one line per control at every width (L-whiteboard-133): no label wraps, the views are one row of three,
+   icons only under 720px, and the note leaves before it would wrap. */
+.dgm-views {
+  flex-wrap: nowrap;
+}
+
+.dgm-dialog .space-dialog-actions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 819.98px) {
+  .dgm-viewnote {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .dgm-views .ph-text {
+    display: none;
+  }
 }
 
 @media (max-width: 599.98px) {
