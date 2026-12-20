@@ -562,8 +562,9 @@
     try {
       const made = await apiJson("/mcp-clients", {
         method: "POST",
-        body: JSON.stringify({ name: field.value.trim() || "An app", writes: $("mcp-client-writes").checked, scope: mcpScope() }),
+        body: JSON.stringify({ name: field.value.trim() || "An app", writes: $("mcp-client-writes").checked, scope: mcpScope(), current_password: $("mcp-client-password").value || null }),
       });
+      $("mcp-client-password").value = "";
       const text = JSON.stringify({ mcpServers: { tessellate: { type: "http", url: `${location.origin}/mcp`, headers: { Authorization: `Bearer ${made.token}` } } } }, null, 2);
       $("mcp-client-snippet").textContent = text;
       $("mcp-client-copy").onclick = () => copyToClipboard(text, $("mcp-client-copy"));

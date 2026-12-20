@@ -25,13 +25,19 @@ FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "filing30.json").read
 FLOOR = 26
 
 
-def _file_all(session) -> list[tuple[str, str, str, int, str]]:
+#: The notes filed one after another into a notebook the person filed by hand (the app: its notes are
+#: `user_filed`, each saved note joins the corpus before the next is read), L-general-1001. The app
+#: measured 24 of 30 here against 26 of the same notes read all at once over auto-filed seeds; 26 once the price a night, the verb book and a rival of everyday words stopped costing the lead.
+FLOOR_CUMULATIVE = 26
+
+
+def _file_all(session, by_hand: bool = False, cumulative: bool = False) -> list[tuple[str, str, str, int, str]]:
     from tests.fakes import FakeEmbeddingService, FakeOllama
 
     deps.override_ai(ollama=FakeOllama(running=False), embeddings=FakeEmbeddingService(available=False))
     lexical_filing.forget_corpus()
     for note in FIXTURE["seeded"]:
-        manager.create_entry(session, note["content"], category_name=note["category"], tags=[])
+        manager.create_entry(session, note["content"], category_name=note["category"], tags=[]).user_filed = by_hand
     session.commit()
     rows = []
     for note in FIXTURE["notes"]:
@@ -39,11 +45,14 @@ def _file_all(session) -> list[tuple[str, str, str, int, str]]:
             session, note["content"], deps.get_embeddings(), deps.get_model_manager(), deps.get_ollama()
         )
         rows.append((note["want"], category or manager.UNCATEGORISED, method, confidence, note["content"]))
+        if cumulative:
+            manager.create_entry(session, note["content"], category_name=category or manager.UNCATEGORISED, tags=[])
+            session.commit()
     return rows
 
 
-def score(session) -> tuple[int, list[tuple[str, str, str, int, str]]]:
-    rows = _file_all(session)
+def score(session, by_hand: bool = False, cumulative: bool = False) -> tuple[int, list[tuple[str, str, str, int, str]]]:
+    rows = _file_all(session, by_hand, cumulative)
     return sum(got in want.split("|") for want, got, *_ in rows), rows
 
 
@@ -59,6 +68,16 @@ def test_filing_with_no_model_scores_at_least_the_floor(app_state, session):
         print(mark, got, confidence, method, "|", want, "|", content[:50].replace("\n", " / "))
     print(f"\nFILING30: {right} of {len(rows)}")
     assert right >= FLOOR
+
+
+def test_filing_one_note_after_another_over_a_hand_filed_notebook_scores_at_least_its_floor(app_state, session):
+    """L-general-1001: the app files in save order over notes the person filed, so each filed note
+    joins the vote of the next. Measured 24 of 30 before (Sleep 7.5 hours, felt great and the Kyoto ryokan note waited)."""
+    right, rows = score(session, by_hand=True, cumulative=True)
+    for want, got, method, confidence, content in rows:
+        print("OK " if got in want.split("|") else "BAD", got, confidence, method, "|", want, "|", content[:50].replace("\n", " / "))
+    print(f"\nFILING30 CUMULATIVE: {right} of {len(rows)}")
+    assert right >= FLOOR_CUMULATIVE
 
 
 def test_a_note_left_unfiled_that_the_words_would_now_file_says_it_waits(app_state, session):

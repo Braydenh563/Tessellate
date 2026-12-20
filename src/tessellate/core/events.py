@@ -43,7 +43,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import private_turn, question_seal
+from tessellate.core import private_turn, question_seal, sealed_tags
 from tessellate.core.database import (
     Entry,
     EntryRevision,
@@ -221,7 +221,7 @@ def _private_words(session: Session, action: str, entity_type: str, entity_id: i
     """`detail` and `payload` as the log may keep them for this row."""
     if entity_id is not None and entity_type in _PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
         return _PRIVATE_LABELS[entity_type], None
-    return question_seal.of(session, action, detail[:500] if detail else detail), payload  # a label, not a copy of the input (L-general-483)
+    return question_seal.of(session, action, detail[:500] if detail else detail), sealed_tags.sealed_in(session, entity_type, entity_id, payload)  # L-general-779; a label, not a copy of the input (L-general-483)
 
 
 def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
@@ -965,7 +965,7 @@ def _write_fields(session: Session, entry: Entry, target: dict[str, Any]) -> Non
         session.add(EntryRevision(entry_id=entry.id, content=entry.content, tags=entry.tags or "[]"))
     for key, value in target.items():
         if key == "tags":
-            entry.tags = json.dumps(value if isinstance(value, list) else [])
+            entry.tags = sealed_tags.stored(value, entry.tags)
         elif key in ("deleted_at", "archived_at"):
             setattr(entry, key, datetime.fromisoformat(value) if value else None)
         elif key == "is_deleted":

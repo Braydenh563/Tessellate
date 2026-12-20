@@ -54,7 +54,7 @@ def test_listing_and_status_never_start_java_or_the_network(client, monkeypatch)
     monkeypatch.setattr(subprocess, "Popen", refuse)
     assert _row(client, "languagetool")["installed"] is False
     reply = client.post("/grammar/languagetool", json={"text": "He go home."}).json()
-    assert reply == {"available": False, "matches": []}
+    assert reply == {"available": False, "matches": [], "max_chars": languagetool.MAX_CHARS}
 
 
 def test_without_java_the_install_is_refused_with_the_reason(client, monkeypatch):
@@ -370,3 +370,67 @@ def test_a_tree_that_unpacks_past_its_byte_or_file_budget_is_refused(tmp_path, m
                 raise AssertionError(f"{name} was not enforced")
         monkeypatch.undo()
     assert "unpacked_too_big" in extra_downloads.REASONS
+
+
+def test_the_server_names_its_cap_and_refuses_text_over_it(client, monkeypatch):
+    """L-general-669, server side: the reply names the cap the page must stay under."""
+    monkeypatch.setattr(languagetool, "available", lambda: True)
+    monkeypatch.setattr(languagetool, "check", lambda text, language="en-US": [])
+    ok = client.post("/grammar/languagetool", json={"text": "x" * languagetool.MAX_CHARS}).json()
+    assert ok["max_chars"] == languagetool.MAX_CHARS
+    over = client.post("/grammar/languagetool", json={"text": "x" * (languagetool.MAX_CHARS + 1)})
+    assert over.status_code == 422
+
+
+def _lt_run(script: str) -> dict:
+    head = (
+        'global.window = {docSpell: {}}; global.$ = () => null; global.docSpellingVariant = () => "us";\n'
+        "const sent = [];\n"
+    )
+    tail = 'eval(require("fs").readFileSync(process.argv[1], "utf8"));\n'
+    path = str(ROOT / "frontend/js/documents-languagetool.js")
+    out = subprocess.run(["node", "-e", head + tail + script, path], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_the_page_never_sends_more_than_the_cap_and_maps_batched_matches_back():
+    """L-general-669, page side: a 134 KB document goes in batches under the cap (default
+    100,000 until a reply names it), a cap named by the server is obeyed, and a paragraph that
+    alone is over the cap is not sent."""
+    got = _lt_run(r"""
+    let cap = 100000;
+    global.apiJson = async (u, o) => { const b = JSON.parse(o.body); sent.push(b.text.length);
+      return {available: true, max_chars: cap, matches: [...b.text.matchAll(/bad/g)].map((m) => ({start: m.index, end: m.index + 3, message: "m", suggestions: []}))}; };
+    const lt = window.docSpell.languageTool;
+    (async () => {
+      const big = Array.from({length: 150}, (_, i) => "bad " + "word ".repeat(199) + "end" + i).join("\n");
+      const r = await lt([], big);
+      const first = sent.slice();
+      const starts = r.map((l) => l.start);
+      const exact = starts.every((s) => big.slice(s, s + 3) === "bad");
+      sent.length = 0; cap = 500;
+      await lt([], "tiny bad");
+      sent.length = 0;
+      const more = Array.from({length: 10}, (_, i) => "bad " + "y".repeat(100) + i).join("\n") + "\n" + "z".repeat(900);
+      await lt([], more);
+      console.log(JSON.stringify({bigLen: big.length, first, n: r.length, exact, small: sent}));
+    })();
+    """)
+    assert got["bigLen"] > 100_000
+    assert len(got["first"]) >= 2 and max(got["first"]) <= 100_000
+    assert got["n"] == 150 and got["exact"]
+    assert got["small"] and max(got["small"]) <= 500
+    assert 900 not in got["small"]
+
+
+def test_a_refusal_from_the_server_stops_the_page_asking_again():
+    got = _lt_run(r"""
+    global.apiJson = async (u, o) => { sent.push(1); throw Object.assign(new Error("too long"), {status: 422}); };
+    const lt = window.docSpell.languageTool;
+    (async () => {
+      await lt([], "one bad line");
+      await lt([], "two bad lines\nmore");
+      console.log(JSON.stringify({sent: sent.length}));
+    })();
+    """)
+    assert got["sent"] == 1
