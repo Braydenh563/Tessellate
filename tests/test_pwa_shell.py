@@ -443,10 +443,9 @@ def test_the_install_prompt_is_held_and_the_row_follows_installed_state():
 def test_the_install_row_has_a_guide_topic():
     from tessellate.ai import help_topics_more as more
 
-    topic = next(t for t in more.EXTRA_TOPICS if t["id"] == "install-app") if hasattr(more, "EXTRA_TOPICS") else None
-    if topic is None:  # the list's name is not part of this test's contract
-        topic = next(
-            t for value in vars(more).values() if isinstance(value, list)
-            for t in value if isinstance(t, dict) and t.get("id") == "install-app"
-        )
+    # The topic list's name is not part of this test's contract: it is found in whichever list holds it (it moved from EXTRA_TOPICS).
+    topic = next(
+        t for value in vars(more).values() if isinstance(value, list)
+        for t in value if isinstance(t, dict) and t.get("id") == "install-app"
+    )
     assert "Add to Home Screen" in topic["body"] and "Retry" in topic["body"]

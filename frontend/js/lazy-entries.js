@@ -107,9 +107,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-options.js", //: The Format panel's Board section; reads `wbSetBackground` and `onSurface` at run time only.
     "/js/whiteboard-export-more.js", //: PNG resolution and embedded board, the HTML page; pure, joins `wbFmtState` (whiteboard-format.js).
     "/js/whiteboard-keys.js",
-    "/js/whiteboard-toolbar.js", //: One tab stop per section of the tool rail, arrows inside it; needs `onSurface` and `wbFmtState`.
-    "/js/whiteboard-workspace.js", //: Edit inside a group and saved panel layouts; names whiteboard.js, whiteboard-library.js and whiteboard-format.js at run time only.
-    "/js/whiteboard-layers-more.js",
+    "/js/whiteboard-workspace.js", //: Edit inside a group and saved panel layouts, the layer order rows (`wbFmtState.layersMore`) and the tool rail's one tab stop per section, arrows inside it (needs `onSurface` and `wbFmtState`); names whiteboard.js, whiteboard-library.js and whiteboard-format.js at run time only.
     "/js/whiteboard-draw-more.js",
     "/js/whiteboard-arrange-more.js", //: After whiteboard-draw-more.js: it reads that file's loop sides at run time.
     "/js/whiteboard-layouts-more.js", //: After whiteboard-arrange-more.js: the board Layout menu and the lane stack; names whiteboard.js at run time only.
@@ -121,10 +119,8 @@ Object.assign(LAZY_MODULES, {
     "/vendor/perfect-freehand/perfect-freehand.min.js", //: Before whiteboard-ink-more.js: it sets `window.perfectFreehand` (MIT, 5 KB).
     "/js/whiteboard-ink-more.js", //: Free-line hollow ends, smoothed pen strokes, shape clean-up, replay and the GIF; joins `wbFmtState` (whiteboard-format.js), names whiteboard.js at run time only.
     "/js/whiteboard-ink-recognise.js", //: Turns a rough stroke into a clean shape; pure, joins `wbFmtState` and runs after whiteboard-ink-more.js.
-    "/js/whiteboard-ink-replay.js", //: Replay ink and its GIF; joins `wbFmtState`, names whiteboard.js at run time only.
-    "/js/whiteboard-pdf.js", //: A PDF dropped on a board, placed as pages or kept as one object; joins `wbFmtState`, names whiteboard.js at run time only.
-    "/js/whiteboard-svg.js", //: An SVG dropped on a board: cleaned by the server, a PNG when it cannot be; joins `wbFmtState`.
-    "/js/whiteboard-gif.js", //: The animated-GIF writer; pure, joins `wbFmtState`.
+    "/js/whiteboard-ink-replay.js", //: Replay ink, its GIF and the GIF writer (pure); joins `wbFmtState`, names whiteboard.js at run time only.
+    "/js/whiteboard-pdf.js", //: A PDF or an SVG dropped on a board (a PDF as pages or one object; an SVG cleaned by the server, a PNG when it cannot be); joins `wbFmtState`, names whiteboard.js at run time only.
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",

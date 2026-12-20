@@ -305,7 +305,7 @@
     }
     const li = document.createElement("li");
     li.dataset.id = entry.id;
-    if (rowEnterIds && rowEnterIds.size && !rowEnterIds.has(String(entry.id))) li.classList.add("row-enter");
+    if (rowEnterIds?.size && !rowEnterIds.has(String(entry.id))) li.classList.add("row-enter");
     //: `options.host`, the list or sheet the card goes into, runs its controls; else the card does.
     rowHost(options.host || li);
     if (entry.id === linkSource) li.classList.add("link-source");

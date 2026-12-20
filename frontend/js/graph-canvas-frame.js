@@ -130,16 +130,19 @@
     const cam = s.transform || d3.zoomIdentity;
     s.drawnCamera = { x: cam.x, y: cam.y, k: cam.k };
     //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
-    if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
+    const whole = !s.paintMode;
+    if (whole) [s.baseKeep, s.baseKey] = [s.baseKey, null];
     if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
-    if (!s.paintMode && GC.gcDrawLabels.frame(s)) return GC.gcHoverLayerHide(s);
-    if (!s.paintMode && gcDrawComposed(s)) return;
-    if (!s.paintMode) GC.gcHoverLayerHide(s);
+    if (whole) {
+      if (GC.gcDrawLabels.frame(s)) return GC.gcHoverLayerHide(s);
+      if (gcDrawComposed(s)) return;
+      GC.gcHoverLayerHide(s);
+    }
     s.strokeMoving = Boolean(s.layoutRunning || s.dragNode);
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
     const over = s.paintMode === "over";
-    const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
+    const layer = ["rest", "dim", "still"].includes(s.paintMode);
     //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
     const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
     //: **A frame on a hidden canvas paints nothing** (L-graph-81): the first one is drawn only so the fit
@@ -248,7 +251,7 @@
       !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
       !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
-    if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
+    if (!["dim", "still"].includes(s.paintMode) && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over) gcFitWhenSeated(s, placedLabels);
     if (!over && s.revealAfterFit && !(s.fitCheck > 0)) {
       s.revealAfterFit = false;

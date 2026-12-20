@@ -71,7 +71,8 @@ def test_a_right_press_on_a_card_keeps_its_menu() -> None:
 
 
 def test_the_box_select_takes_the_plain_drag() -> None:
-    start = SOURCE.index('if (!place && e.pointerType === "touch") return;')
+    # (L-whiteboard-134: the touch line now arms the long-press marquee before it returns, so the button check follows a block.)
+    start = SOURCE.index('if (!place && e.pointerType === "touch") {')
     assert "function wbPansOnLeftDrag(" not in SOURCE
-    assert "if (e.button !== 0 || !e.isPrimary) return;" in SOURCE[start : start + 500]
+    assert "if (e.button !== 0 || !e.isPrimary) return;" in SOURCE[start : start + 1000]
     assert "wbSelectFrameAt(...getLogicalMouse(e)" in SOURCE

@@ -24,7 +24,7 @@ function ocrRenderRegions(body) {
   const hasReading = body.source !== "text-file" && (ocrWorkspaceRegions.length > 0
     || ocrWorkspaceReadings.some((r) => r.in_regions)
     || Boolean((body.text || "").trim())
-    || (Array.isArray(body.pages) && body.pages.some((page) => (page?.text || "").trim())));
+    || Boolean(body.pages?.some?.((page) => (page?.text || "").trim())));
   $("ocr-delete-reading")?.classList.toggle("hidden", !hasReading);
   //: **"Clean up repeated lines"** (INBOX 423f). Cleans the whole media row's
   //: stored fields (`vision_ocr_text`/`ocr_text`), not a PDF's per-page
@@ -58,7 +58,7 @@ function ocrRenderRegions(body) {
   //: (and any edit). Nothing re-runs by itself: changing the reader or the
   //: language only changes what the next press does.
   const readLabel = $("ocr-read-page-label");
-  if (readLabel && hasReading && body.source !== "text-file") {
+  if (readLabel && hasReading) {
     readLabel.textContent = ocrIsPdf(ocrWorkspaceCurrent) ? "Read this page again" : "Read again";
   }
   //: Editing is for a reading of one picture. A PDF's pages are separate
@@ -101,7 +101,7 @@ function ocrRenderRegions(body) {
   //: wrong or missing model is visible here rather than only in Settings
   //: (asked for: readings "need to use the right models that are set in
   //: settings… properly manageable").
-  if (body.source === "reading" || body.source === "vision") {
+  if (["reading", "vision"].includes(body.source)) {
     //: The reader that wrote the text on screen, from the stored reading the
     //: server marked as the source of these sections, not the picker's
     //: current choice: the picker may name the other engine by now.

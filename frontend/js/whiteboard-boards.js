@@ -104,7 +104,7 @@
         meta.className = "wb-library-item-meta";
         meta.textContent = [(entry.category && entry.category !== "Uncategorised" ? entry.category : "Note"), shortDate(entry.edited_at || entry.created_at)].filter(Boolean).join(" \u00b7 ");
         li.append(meta);
-        const inline = /!\[[^\]]*\]\((\/media\/[^)\s]+)\)/.exec(entry.content || "")?.[1];
+        const inline = /!\[[^[\]\n]*\]\((\/media\/[^)\s]+)\)/.exec(entry.content || "")?.[1];
         const file = (entry.attachments || []).find((a) => a.is_image);
         if (inline || file) {
           const thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "wb-library-item-thumb" });

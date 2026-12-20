@@ -1254,7 +1254,7 @@
     //: content really needs rather than the size it was culled at. The next
     //: cull (queued at the end of the render) puts it back if it is still
     //: off screen.
-    if (this.classList.contains("wb-culled")) this.classList.remove("wb-culled");
+    this.classList.remove("wb-culled");
     const el = d3.select(this);
     this.style.transform = wbItemTransform(d);
     this.style.width = `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`;
@@ -1271,8 +1271,7 @@
       const turned = pix.turn === 90 || pix.turn === 270;
       //: The border is an outline drawn inside the box, so the picture keeps its size.
       const edge = d.data.border_width > 0 ? d.data.border_width : 0;
-      this.style.outline = edge ? `${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}` : "";
-      this.style.outlineOffset = edge ? `-${edge}px` : "";
+      [this.style.outline, this.style.outlineOffset] = edge ? [`${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}`, `-${edge}px`] : ["", ""];
       el.select("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture").style("border-radius", d.data.radii ? "inherit" : null)
         .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
         .style("transform", pix.transform || null).style("filter", pix.filter || null)
@@ -1316,7 +1315,7 @@
       el.classed("wb-sticker", sticker);
       //: Up and down the box (the Format panel's Vertical row): the
       //: stylesheet centres or bottoms the text from this.
-      if (d.data.valign === "middle" || d.data.valign === "bottom") this.dataset.valign = d.data.valign;
+      if (["middle", "bottom"].includes(d.data.valign)) this.dataset.valign = d.data.valign;
       else delete this.dataset.valign;
       //: A card with a fill and no ink of its own takes the ink that reads
       //: on that fill (`wbCoreInkFor`), not the theme's: a dark blue card in

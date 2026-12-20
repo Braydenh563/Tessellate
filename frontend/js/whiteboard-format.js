@@ -172,9 +172,7 @@
       case "shadow": return Boolean(s ? s.shadow : o?.shadow);
       case "tshadow": case "glass": case "fillimg": return wbFmtState.effects?.value(entry, field) ?? null;
       //: Empty (not 0) when the item set none, so the field shows the default as a placeholder.
-      case "shx": return (s || o)?.shadow_x ?? "";
-      case "shy": return (s || o)?.shadow_y ?? "";
-      case "shb": return (s || o)?.shadow_blur ?? "";
+      case "shx": case "shy": case "shb": return (s || o)?.[{ shx: "shadow_x", shy: "shadow_y", shb: "shadow_blur" }[field]] ?? "";
       case "r0": case "r1": case "r2": case "r3": return o?.radii?.[Number(field[1])] ?? "";
       case "pad": return o?.pad ?? "";
       case "rough": return wbDrawsRough(s, false);
@@ -1069,7 +1067,7 @@
     on("wb-fmt-replace-file", "change", async (e) => {
       const file = e.target.files?.[0];
       e.target.value = "";
-      if (!file || !file.type?.startsWith("image/")) return;
+      if (!file?.type?.startsWith("image/")) return;
       if (file.size > 50 * 1024 * 1024) return toast("That picture is over 50 MB. Pick a smaller one.");
       try {
         const url = await wbInstances.outbox.upload(file); // offline: kept on this tab, sent with the save (L-whiteboard-118)
@@ -1154,10 +1152,10 @@
       const move = (name, from, dx, dy) => {
         const next = from.slice();
         const w = frame.offsetWidth || 1, h = frame.offsetHeight || 1;
-        if (name.includes("n")) next[0] = from[0] + (dy / h) * 100;
-        if (name.includes("s")) next[2] = from[2] - (dy / h) * 100;
-        if (name.includes("w")) next[3] = from[3] + (dx / w) * 100;
-        if (name.includes("e")) next[1] = from[1] - (dx / w) * 100;
+        //: Each edge a grip name holds moves by the drag along its axis: [letter, trim slot, sign, drag, size].
+        for (const [edge, slot, sign, drag, size] of [["n", 0, 1, dy, h], ["s", 2, -1, dy, h], ["w", 3, 1, dx, w], ["e", 1, -1, dx, w]]) {
+          if (name.includes(edge)) next[slot] = from[slot] + sign * (drag / size) * 100;
+        }
         const clamped = next.map((v) => Math.max(0, Math.min(90, v)));
         return fits(clamped) ? clamped : from;
       };

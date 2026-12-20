@@ -4,13 +4,20 @@ LZW decoded here, in Python, so the encoder is checked against an independent re
 from __future__ import annotations
 
 import json
+import re
 import random
 import shutil
 import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, script_file_text
+
+
+def _gif_scope() -> str:
+    """The writer's own scope: it was folded into whiteboard-ink-replay.js (the boards pack's request ratchet), after the replay's."""
+    text = script_file_text("whiteboard-ink-replay.js")
+    return text[re.search(r"\(\(\) => \{\n\s*// whiteboard-gif.js:", text).start() :]
 
 
 def _encode(width, height, frames, **extra):
@@ -19,7 +26,7 @@ def _encode(width, height, frames, **extra):
         pytest.skip("node is not installed")
     args = json.dumps({"width": width, "height": height, "frames": frames, **extra})
     script = (
-        "const wbFmtState = {};\n" + frontend_text("whiteboard-gif.js")
+        "const wbFmtState = {};\n" + _gif_scope()
         + f"\nconst a = {args}; a.frames = a.frames.map((f) => Uint8ClampedArray.from(f));"
         + "\nconsole.log(JSON.stringify([...wbFmtState.gif.encode(a)]));"
     )
@@ -117,4 +124,4 @@ def test_a_transparent_pixel_is_the_white_ground():
 
 
 def test_the_writer_is_lazy_loaded_with_the_board():
-    assert "/js/whiteboard-gif.js" in frontend_text("lazy-entries.js")
+    assert "/js/whiteboard-ink-replay.js" in frontend_text("lazy-entries.js") and "whiteboard-gif.js" not in frontend_text("lazy-entries.js")

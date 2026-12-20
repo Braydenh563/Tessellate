@@ -135,7 +135,7 @@
       subItem("Content", sub => {
         //: A task (MINDMAP_PLAN.md decision 15): made here, ticked by its box.
         const task = mapNode.data?.task;
-        if (task === "open" || task === "done") {
+        if (["open", "done"].includes(task)) {
           sub(task === "done" ? "Mark as not done" : "Mark as done", "Or press the box on the topic", () =>
             wbMapToggleTaskDone(mapNode.id)
           );

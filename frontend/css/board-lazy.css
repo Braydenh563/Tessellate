@@ -198,7 +198,7 @@
   }
   #wb-map-templates-dismiss {
     order: 1;
-    flex: 1 0 auto;
+    flex: none;
   }
   .wb-map-first-hint {
     order: 2;

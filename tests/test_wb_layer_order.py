@@ -7,6 +7,7 @@ whiteboard.js, so the order it sets is the order the board paints."""
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,6 +18,13 @@ from tests import _js_scope
 from tests._app_js import frontend_text, script_file_text
 
 ROOT = Path(__file__).resolve().parents[1]
+def _layers_scope(read=script_file_text) -> str:
+    """The layer rows' own scope: whiteboard-layers-more.js was folded into whiteboard-workspace.js (the boards pack's request ratchet)."""
+    text = read("whiteboard-workspace.js")
+    scope = text[re.search(r"\(\(\) => \{\n\s*// whiteboard-layers-more.js:", text).start() :]
+    return scope[: re.search(r"\(\(\) => \{\n\s*// whiteboard-toolbar.js:", scope).start()]  # the tool rail's scope follows it
+
+
 WB = frontend_text("whiteboard.js")
 
 
@@ -49,7 +57,7 @@ def _run(state: dict, *, front: bool) -> dict:
     if not node:
         pytest.skip("node is not installed")
     fns = "".join(_function(n) for n in ("wbStackBand", "wbStackCompare", "wbStackOrder", "wbZOrderPeers", "wbSetZOrder", "wbWriteZ"))
-    script = SCRIPT % {"state": json.dumps(state), "fns": fns, "src": frontend_text("whiteboard-layers-more.js"), "front": json.dumps(front)}
+    script = SCRIPT % {"state": json.dumps(state), "fns": fns, "src": _layers_scope(), "front": json.dumps(front)}
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)
 
@@ -95,10 +103,10 @@ def test_the_layer_menu_the_bundle_and_the_help_agree():
     menu = library[library.index("function wbNamedLayerMenu(") :]
     menu = menu[: menu.index("\n}\n")]
     assert "...wbFmtState.layersMore.rows(layer)," in menu
-    src = script_file_text("whiteboard-layers-more.js")
+    src = _layers_scope(script_file_text)
     for words in ("Bring the layer to the front", "Send the layer to the back", "Duplicate the layer"):
         assert words in src
-    assert "/js/whiteboard-layers-more.js" in script_file_text("lazy-entries.js")
+    assert "/js/whiteboard-workspace.js" in script_file_text("lazy-entries.js") and "whiteboard-layers-more.js" not in script_file_text("lazy-entries.js")
     assert _js_scope.is_wrapped(src) and _js_scope.global_names(src) == set()
     #: Duplicate is one Undo step: the copy, the new layer and the move are bundled.
     assert 'action: "batch"' in src and "wbStacks.undo.splice(mark)" in src  # L-whiteboard-52: read through the wbStacks surface

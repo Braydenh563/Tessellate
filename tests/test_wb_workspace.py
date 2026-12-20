@@ -6,6 +6,7 @@ whiteboard-workspace.js runs in node against a stand-in for the page and the boa
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -72,13 +73,20 @@ ITEMS = [
 ]
 
 
+def _workspace_scope() -> str:
+    """The workspace scope alone: the layer rows and the tool rail were folded into the same file (the boards pack's request
+    count only goes down), each its own closure, and their loads need the page this stand-in does not have."""
+    text = script_file_text("whiteboard-workspace.js")
+    return text[: re.search(r"\(\(\) => \{\n\s*// whiteboard-layers-more\.js:", text).start()]
+
+
 def _run(body: str, *, selection=None, active="null", store=None, prompt="null") -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
     script = SCRIPT % {
         "items": json.dumps(ITEMS), "selection": json.dumps(selection or []), "active": active, "store": json.dumps(store or {}),
-        "prompt": prompt, "src": frontend_text("whiteboard-workspace.js"), "body": body,
+        "prompt": prompt, "src": _workspace_scope(), "body": body,
     }
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)

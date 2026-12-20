@@ -60,7 +60,8 @@ def test_agent_guide_and_find_are_icons_at_every_width():
     # The words stay in the accessibility tree (clipped, never display: none),
     # and each button is named by its word and explained by its title.
     rule = "#status-bar :is(#status-agent, #status-guide, #status-find) > span"
-    bodies = _rules(rule)
+    # The rule shares its hidden recipe with `.doc-status:empty` (boot budget merge), so the selector list is read, not the rule's whole head.
+    bodies = [m.group(1) for m in re.finditer(r"(?m)^" + re.escape(rule) + r",\n[^{]*\{([^}]*)\}", CSS)] + _rules(rule)
     assert any("clip-path: inset(50%);" in b for b in bodies)
     for name in ("Agent", "Guide", "Find"):
         assert f'setAttribute("aria-label", "{name}")' in STATUS, name
