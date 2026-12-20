@@ -776,7 +776,7 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     query_bag = _word_counts(wanted)
     lengths, held, profiles, sums, idf = _corpus_view(session, names, exclude_entry_id, query_bag)
     if not held:
-        return _with_proposal(Decision(ranked=[], filed=None, sensitive=sensitive), held, strong, hits, sensitive_set)
+        return _with_proposal(Decision(ranked=[], filed=None, sensitive=sensitive, nothing_filed=True), held, strong, hits, sensitive_set)
     covered = shape is not None and _holds_topic(shape[0], held, profiles)
     note_topics = _shape_said(shape, covered, note_topics, strong)
     read = _note_read(session, (wanted, hits, note_topics, strong, knn_votes), query_bag, (idf, sums, lengths, profiles), stray)
@@ -856,7 +856,7 @@ def filing_call(session: Session, content: str, exclude_entry_id: int | None = N
     best = ranked[0].score if ranked else 0.0
     choices = [(c.name, c.why) for c in ranked if c.score >= CHOICE_WITHIN * best][:CHOICES]
     held = decision.sensitive if decision.held or (choices and decision.sensitive) else None
-    return FilingCall(None, _waits_why(decision.unsure, held, choices), choices, held, decision.proposal)
+    return FilingCall(None, "" if decision.nothing_filed and not held else _waits_why(decision.unsure, held, choices), choices, held, decision.proposal)
 
 
 #: A note whose words match nothing in the notebook (another language, a new subject).

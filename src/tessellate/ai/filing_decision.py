@@ -58,6 +58,9 @@ class Decision:
     #: It would have filed, and waits because the person asked to be asked
     #: when it is unsure (`ask_when_unsure`). `ranked[0]` is what it would have filed.
     unsure: bool = False
+    #: No category holds a note yet: there is nothing for the words to match,
+    #: so "no words match" is not why the note waits (the save line says why).
+    nothing_filed: bool = False
 
 
 _OPEN, _CLOSE = chr(0x201C), chr(0x201D)

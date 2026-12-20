@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14754, test files 4320, tests 30087, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14754, test files 4320, tests 30089, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9830)
 
@@ -22894,10 +22894,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Candidate` | src/tessellate/ai/filing_decision.py:11 |
 | `Decision` | src/tessellate/ai/filing_decision.py:48 |
 | `Proposal` | src/tessellate/ai/filing_decision.py:30 |
-| `_lexicon_line` | src/tessellate/ai/filing_decision.py:73 |
-| `_phrases_line` | src/tessellate/ai/filing_decision.py:81 |
-| `_quote_list` | src/tessellate/ai/filing_decision.py:66 |
-| `_why_line` | src/tessellate/ai/filing_decision.py:91 |
+| `_lexicon_line` | src/tessellate/ai/filing_decision.py:76 |
+| `_phrases_line` | src/tessellate/ai/filing_decision.py:84 |
+| `_quote_list` | src/tessellate/ai/filing_decision.py:69 |
+| `_why_line` | src/tessellate/ai/filing_decision.py:94 |
 
 ### src/tessellate/ai/filing_evidence.py (2)
 
@@ -36981,7 +36981,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30087)
+## Tests (30089)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38754,7 +38754,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_certainty.py | 18 |
 | tests/test_filing_certainty_evals.py | 1 |
 | tests/test_filing_common_word.py | 3 |
-| tests/test_filing_decision.py | 9 |
+| tests/test_filing_decision.py | 10 |
 | tests/test_filing_evidence_wired.py | 6 |
 | tests/test_filing_held_out_c.py | 2 |
 | tests/test_filing_kinds.py | 6 |
@@ -38766,7 +38766,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_sketches_only.py | 2 |
 | tests/test_filing_standin_watch.py | 1 |
 | tests/test_filing_sweep.py | 2 |
-| tests/test_filing_words_561.py | 14 |
+| tests/test_filing_words_561.py | 15 |
 | tests/test_filter_meaning_l628.py | 7 |
 | tests/test_final_pass_bugs.py | 5 |
 | tests/test_find_every_tab.py | 3 |

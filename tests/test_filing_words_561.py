@@ -215,3 +215,11 @@ def test_a_note_with_no_matching_words_says_so_and_recents_are_labelled(session)
     session.commit()
     names, reasons, *_ = service._offered_categories(session, note, "Uncategorised")[:2]
     assert names and all(reasons[n].startswith("A category you used recently") for n in names)
+
+
+def test_an_empty_notebook_gives_no_words_reason_so_the_model_line_shows(session) -> None:
+    # With nothing filed there is nothing for the words to match, so "no words
+    # match your notebook" is not the reason the note waits; the save line
+    # says no model is running instead (tests-e2e first-run, CI 24e7af37).
+    call = lexical_filing.filing_call(session, "First note: the spare key is under the blue pot")
+    assert call.category is None and call.why == ""

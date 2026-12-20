@@ -140,3 +140,14 @@ def test_the_hold_applies_to_the_embedder_and_the_model_too(session, monkeypatch
     assert held == (manager.UNCATEGORISED, 0, "none"), held
     deps.get_config().set_preference(lexical_filing.PREF_AUTO_FILE_SENSITIVE, True)
     assert janitor.categorise(session, text, object(), object(), object())[0] == "Health"
+
+
+def test_the_first_note_of_an_empty_notebook_gives_no_waits_reason(client) -> None:
+    # The save line then says no model is running (tests-e2e first-run spec).
+    first = client.post("/entries", json={"content": "First note: the spare key is under the blue pot"}).json()
+    status = client.get(f"/entries/{first['id']}/filing").json()
+    for _ in range(200):
+        if status["filing_state"] != "pending":
+            break
+        status = client.get(f"/entries/{first['id']}/filing").json()
+    assert status["filed_by"] == "none" and status["waits_why"] == ""
