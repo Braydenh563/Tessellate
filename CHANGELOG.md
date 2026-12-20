@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- LEDGER row L-general-1112 holds the leg 2 CI failures the tests worker left; CODEMAP regenerated.
 - Tests: the request-carried model call is checked on Improve writing, since the dashboard greeting is the app's own since L-chat-811.
 - Settings: the capture hotkey's on switch is looked up once and skipped when its row is not drawn (L-general-999).
 - Tests: the app importer's attachment write is placed in the sealed-files lint; its files already go through export_folder's sealing writer.

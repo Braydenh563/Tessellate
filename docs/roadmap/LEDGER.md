@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 89 | 2 | 4 | 51 | 91 |
-| all | 0 | 365 | 2 | 8 | 233 | 367 |
+| general | 0 | 90 | 2 | 4 | 51 | 92 |
+| all | 0 | 366 | 2 | 8 | 233 | 368 |
 
 ## Dispatch
 
@@ -437,6 +437,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1103** `general` open, M: Companion direction, rest of L-general-876: after a save the in-app figure says where the note was filed with Move; both figures pause timers when the tab is hidden or the person is typing; the desktop figure says the top remark on a click (with L-chat-804). From L-general-876 leftover, worker g2b2 2026-12-20. Evidence: In-app click now asks /insights/remarks (companion-remark.js nameMarkBuddyAsk); the desk overlay and the after-save line are not built
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
 - [ ] **L-general-1104** `general` open, S: Tooling left from L-general-1008: radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-1008 remainder, worker g2bleft 2026-12-20. Evidence: complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
+- [ ] **L-general-1112** `general` open, L: Leg 2 CI failures left after the tests worker: each test against its source change. From CI Tests 3.11 leg 2 on 579646a3, worker tests 2026-12-20. Evidence: serial run: 31 source-text failures left (composer ask_threads/l219/howto delete/z34/g7 greeting; companion atlas idle/shape lids/tickle boop/branch count nameMarkBuddyAct 102>100; doc_conflict_banner x4; settings b57; undo_store docWatchLock; wb touch marquee/tiny grips/width sweep/boundary_set/left drag; kebab sheet x2; nested_interactive 55>53; code_editing indentUnit; diagram foot; graph label room; no_report dictation; static_warm boards pack 189>186)
 
 ## Owner calls
 
