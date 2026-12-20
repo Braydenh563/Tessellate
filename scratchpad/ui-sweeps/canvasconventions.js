@@ -519,10 +519,11 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
       `k ${k0.k.toFixed(2)} to ${k1.k.toFixed(2)}, board point drift ${Math.round(under1.x - under0.x)},${Math.round(under1.y - under0.y)}`);
     await page.evaluate(() => d3.select(document.getElementById("whiteboard-container")).call(wbZoom.transform, d3.zoomIdentity.translate(-200, -100).scale(2)));
     await wait(300);
-    await page.keyboard.press("Control+0");
+    // Ctrl+0 fits everything and Ctrl+1 is 100% (whiteboard-shapes.js WB_ZOOM_KEYS, test_manual_parity).
+    await page.keyboard.press("Control+1");
     await wait(600);
     k1 = await cam();
-    check("Ctrl+0 zooms to 100%", near(k1.k, 1, 0.001), `k ${k1.k}`);
+    check("Ctrl+1 zooms to 100%", near(k1.k, 1, 0.001), `k ${k1.k}`);
     await page.keyboard.press("Control+Equal");
     await wait(500);
     const kIn = (await cam()).k;
@@ -624,6 +625,9 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     await select("object", branch1);
     await wait(300);
     let n0 = await topics();
+    // A person who picked the topic had pressed on the canvas, which focuses it; a bare
+    // selectWbItem does not, and Tab with focus on another control is Tab (INBOX 445).
+    await page.evaluate(() => document.getElementById("whiteboard-container").focus({ preventScroll: true }));
     await page.keyboard.press("Tab");
     await wait(1200);
     await page.keyboard.press("Escape");
