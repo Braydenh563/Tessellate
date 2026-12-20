@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: the suggestions panel stacks a row at its narrowest width with the flagged word in full and the reason on up to two lines (it showed "c..." and "prog..."), and Harper's "canonical dictionary spelling" message reads "Usually written ..." (L-documents-268).
 - Documents: the editor now ends one gap above the status bar (14.4px, was 49.6px): the status line's zero margin sat inside a hover:none block, so a mouse kept the paragraph margin on an empty line (L-documents-259).
 - Documents: a document titled .env (or any bare dotfile such as .gitignore) downloads under that name as plain text, not as env.txt.
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
