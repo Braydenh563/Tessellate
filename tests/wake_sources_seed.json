@@ -27,7 +27,7 @@
  "avatars-views.js::raf": 2,
  "avatars-world.js::raf": 1,
  "bg-art.js::interval": 1,
- "bg-art.js::raf": 2,
+ "bg-art.js::raf": 1,
  "captions.js::interval": 1,
  "captions.js::raf": 1,
  "capture-ask.js::raf": 1,

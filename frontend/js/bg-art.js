@@ -1521,6 +1521,34 @@
     }, "image/png");
   }
 
+  // A timestamp gate: the browser offers every display frame, and a frame
+  // is drawn only when a thirtieth (or twentieth) of a second has passed.
+  // `last` advances by whole intervals, so the rate holds steady instead of
+  // drifting down to every other offer at the edge.
+  //: **One wake per frame drawn** (L-general-633): the loop took every display frame, 60 a second, to draw 15 or 30.
+  //: It sleeps to just short of the next due frame (12 ms early, which the gate allows), so the frame it then takes is the one it draws.
+  function bgArtLoop(style, draw) {
+    let raf = 0, wait = 0, looping = false, last = 0;
+    const again = () => { if (looping) raf = requestAnimationFrame(tick); };
+    function tick(now) {
+      if (!looping) return;
+      // A style may ask for fewer (the mesh moves too slowly to need more than fifteen), never more.
+      const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
+      if (!last || now - last >= interval - 12) {
+        last = last && now - last < interval * 2 ? last + interval : now;
+        draw();
+      }
+      const sleep = Math.floor(last + interval - performance.now() - 12);
+      if (sleep >= 8) wait = setTimeout(again, sleep);
+      else again();
+    }
+    return {
+      isLooping: () => looping,
+      loop() { if (!looping) { looping = true; last = 0; again(); } },
+      noLoop() { looping = false; cancelAnimationFrame(raf); clearTimeout(wait); },
+    };
+  }
+
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
@@ -1617,7 +1645,7 @@
     document.body.appendChild(canvas);
     if (twin) document.body.appendChild(twin.canvas);
     retire();
-    let raf = 0, looping = false, last = 0;
+    const run = bgArtLoop(style, () => handle.draw());
     const handle = {
       drawingContext: g,
       // Called by the loop through the handle, so a measurement can wrap it
@@ -1634,17 +1662,7 @@
         }
         style.frame(surface.frameCount * 0.01);
       },
-      isLooping: () => looping,
-      loop() {
-        if (looping) return;
-        looping = true;
-        last = 0;
-        raf = requestAnimationFrame(tick);
-      },
-      noLoop() {
-        looping = false;
-        cancelAnimationFrame(raf);
-      },
+      isLooping: run.isLooping, loop: run.loop, noLoop: run.noLoop,
       remove() {
         handle.noLoop();
         canvas.remove();
@@ -1676,20 +1694,6 @@
         if (twin && !twin.canvas.isConnected) document.body.appendChild(twin.canvas);
       },
     };
-    // A timestamp gate: the browser offers every display frame, and a frame
-    // is drawn only when a thirtieth (or twentieth) of a second has passed.
-    // `last` advances by whole intervals, so the rate holds steady instead of
-    // drifting down to every other offer at the edge.
-    function tick(now) {
-      if (!looping) return;
-      raf = requestAnimationFrame(tick);
-      // A style may ask for fewer (the mesh moves too slowly to need more
-      // than fifteen), never more.
-      const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
-      if (last && now - last < interval - 1) return;
-      last = last && now - last < interval * 2 ? last + interval : now;
-      handle.draw();
-    }
     bgArtInstance = handle;
     handle.draw();
     bgArtWatch();

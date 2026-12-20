@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Background art wakes the page once for each frame it draws, not on every screen refresh (L-general-633).
 - A note that waits now offers its categories on the toast too, one tap each, from the same list as the Capture tab (L-general-614).
 - The filing measurements run again: an arrival-order eval with hand corrections is a test with a floor, and the short-note eval uses the app's own embedding engine (L-general-608).
 - Health and money notes have a way out of waiting: file two by hand into one category and the saved line offers to file that topic there from now on, listed with Stop in Settings. The line names the setting, and a birthday no longer waits (L-general-599).
