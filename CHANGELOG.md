@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- An empty notebook is a fact every persona's greeting carries, and the empty chat's starters work with nothing saved (L-chat-792)
 - A bare hello, thanks or goodbye is answered by the app at once with a model running, no model round (L-chat-791)
 - Under a persona, who are you, which persona and what personas are there are answered by the persona from the persona list, not note search (L-chat-800)
 - The capability text a model is handed names no speaker either (same cause as 769); help topic title Atlas, the guide kept as the feature's name (L-chat-790)

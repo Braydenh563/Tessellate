@@ -25,6 +25,7 @@ from datetime import datetime
 
 from tessellate.ai import address
 from tessellate.ai import greeting_compose as gc
+from tessellate.ai import greeting_empty
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_voices as pv
 from tessellate.ai import persona_words
@@ -121,6 +122,10 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
             context += gc._context_phrases(facts, slot)
         else:
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
+    own = [_marked(line) for name in voice.names for line in greeting_empty.EMPTY.get(name, ())]
+    if facts.total == 0 and own and "atlas" not in voice.names:
+        #: An empty notebook is a fact every voice carries in its own words (L-chat-792), not a full notebook's lines.
+        return list(dict.fromkeys(own)), []
     if voice.who:
         plain.append((f"This is {voice.who}, and you are welcome here", "."))
     if voice.names_you:

@@ -144,6 +144,15 @@ STARTER_SUGGESTIONS = [
 ]
 
 
+#: Shown when the notebook has no notes at all (L-chat-792): each one works with nothing saved, unlike
+#: "What have I saved recently?", which can only answer "Nothing yet".
+EMPTY_STARTERS = [
+    "Write my first note",
+    "What can you do?",
+    "How do I get started?",
+]
+
+
 def _about(name: str) -> str:
     """A category name as the object of "What have I saved about ...?".
 
