@@ -821,6 +821,19 @@ BRIEF_PER_NOTE = 4
 #: A note whose quoted parts come to this share of it goes whole: the cut
 #: would save a few characters and cost the model the sentences around them.
 BRIEF_WHOLE = 0.8
+#: A quoted sentence costs about this many characters of the notes' share of the window.
+BRIEF_SENTENCE_CHARS = 250
+BRIEF_POINTS_MAX = 48
+
+
+def brief_limits(notes_chars: int | None) -> tuple[int, int]:
+    """`(points, per note)` for a model whose window leaves `notes_chars` for the
+    notes: a long note is not cut to four sentences when the window holds forty
+    (L-chat-814). No window known: the fixed 12 and 4."""
+    if not notes_chars:
+        return BRIEF_POINTS, BRIEF_PER_NOTE
+    points = min(BRIEF_POINTS_MAX, max(BRIEF_POINTS, notes_chars // BRIEF_SENTENCE_CHARS))
+    return points, max(BRIEF_PER_NOTE, points // 3)
 
 
 def _add_matching(by_note: dict, view: NoteView, terms: list[str]) -> None:
@@ -855,6 +868,7 @@ def brief(
     recent: bool = False,
     embed=None,  # noqa: ANN001
     composed: dict | None = None,
+    notes_chars: int | None = None,
 ) -> dict | None:
     """The notes a running model reads, composed (CHAT_PLAN, "the composer
     everywhere" 9 and 10, the owner: "the composer should be used to lessen
@@ -880,6 +894,9 @@ def brief(
     or no sentence chosen at all (the composer has no reading of the question,
     and the notes as they are are the honest fallback).
 
+    `notes_chars` is the notes' share of the model's window (`context.plan`):
+    the sentences quoted grow with it (`brief_limits`).
+
     `composed` is `compose()`'s result for the same question, when the caller
     has it (the route does: it shows it while the model writes).
 
@@ -892,11 +909,12 @@ def brief(
     views = _briefable_views(notes)
     candidates = list(views.values())
     pool = sorted(_score(shape, terms, candidates, carrier=True), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
+    points, per_note = brief_limits(notes_chars)
     chosen = select(
         shape, terms, candidates,
-        limit=BRIEF_POINTS, carrier=True,
+        limit=points, carrier=True,
         meaning=_Meaning(pool, embed, {_stem(t) for t in terms}),
-        per_note=BRIEF_PER_NOTE,
+        per_note=per_note,
     )
     if not chosen:
         return None

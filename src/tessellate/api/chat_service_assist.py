@@ -96,6 +96,19 @@ def _composer_embed():  # noqa: ANN202
         return None
 
 
+def _notes_share(req, prepared: dict) -> int | None:  # noqa: ANN001
+    """The notes' share of this turn's model window, in characters, or None
+    when the model's window is not known (the brief keeps its fixed size)."""
+    try:
+        budget = librarian.plan_budget(
+            req.model_manager.chat_model(), req.ollama, prepared["style"], prepared["profile"], req.persona_prompt, req.mode
+        )
+        return budget.notes_chars if budget else None
+    except Exception:  # noqa: BLE001  # no window is a state, not an error
+        logging.getLogger("tessellate.chat").debug("brief: no window size", exc_info=True)
+        return None
+
+
 def _assist(req: _StreamRequest, prepared: dict) -> None:
     """The composer's two parts in a turn a model answers (CHAT_PLAN, "the
     composer everywhere" 9 and 10; the owner, 2026-10-06: "ai should still be
@@ -133,7 +146,10 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
             register=_cs()._chat_voice(req),
             style=_composer_style(),
         )
-        packed = composer.brief(req.question, prepared["notes"], recent=recent, embed=embed, composed=composed)
+        packed = composer.brief(
+            req.question, prepared["notes"], recent=recent, embed=embed, composed=composed,
+            notes_chars=_notes_share(req, prepared),
+        )
     except Exception:  # noqa: BLE001  # the model answers from the notes as they are
         logging.getLogger("tessellate.chat").exception("chat: the composer's brief failed")
         return

@@ -25,6 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+- Chat: the brief quotes as many sentences as the model's window allows, not a fixed 12 (4 per note). (L-chat-814)
 - Tasks: a model request has Stop on Tasks as on Activity; one MODEL_CALL_KINDS list decides both. (L-chat-809)
 - Models: a download that has received nothing for 30 s says so on its card. (L-chat-813)
 - Models: Stop on a download that has gone quiet ends it within a second and closes the connection. (L-chat-812)
