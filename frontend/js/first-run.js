@@ -95,12 +95,23 @@
     input.id = "first-steps-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    input.placeholder = "Your first name, then Enter";
+    //: Short enough to show whole after the tile's own "Your name": "Your first
+    //: name, then Enter" was 171px in a field with 49 to give in the
+    //: three-column card ("Your firs") and 135 at 360 wide.
+    input.placeholder = "Type it";
+    input.enterKeyHint = "done";
     input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
     text.append(title, input);
     form.append(glyph, text);
+    //: Leaving the field with a name in it saves it too: Enter is not on show
+    //: anywhere, and a phone's keyboard may offer no key for it.
+    input.addEventListener("change", () => {
+      if (input.value.trim() && form.isConnected) form.requestSubmit();
+    });
+    let saving = false;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (saving) return;
       const name = input.value.trim();
       //: Said, not silent, and focus kept on the step (audit 1030 Y9).
       if (!name) {
@@ -108,9 +119,11 @@
         input.focus();
         return;
       }
+      saving = true;
       try {
         prefsCache = await apiJson("/preferences", { method: "PUT", noHistory: true, body: JSON.stringify({ display_name: name }) });
       } catch (err) {
+        saving = false;
         toast(`Your name could not be saved: ${err.message}`, true);
         return;
       }

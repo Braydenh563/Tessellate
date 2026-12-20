@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
 - Dashboard: on a new notebook the banner and the search bar each run the full width again; they sat side by side as two half-width cards, 102 and 109px tall
+- First steps: the name field's hint shows whole ("Type it"; the old one was 171px in a field with 49 to give) and the name saves on leaving the field as well as on Enter
 - Reminders: an empty list says "Add one with New reminder" below 1100 wide, where the form is a sheet behind that button; it said "Add one above" with nothing above it
 - Reminders: on a phone the list's heading reads "Your reminders" in full (it was cut to "Your re...", 74px of 117 at 360 wide); the view switch keeps only its calendar half there, since the List half is the view already showing
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
