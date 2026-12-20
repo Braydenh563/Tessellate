@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 85 | 4 | 5 | 52 | 89 |
-| all | 0 | 271 | 5 | 10 | 236 | 276 |
+| general | 0 | 84 | 4 | 5 | 52 | 88 |
+| all | 0 | 270 | 5 | 10 | 236 | 275 |
 
 ## Dispatch
 
@@ -332,7 +332,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
 - [ ] **L-general-1762** `general` open, M: Leftover CI failures by surface: whiteboard, prompt budget, board instances, PWA shell, movable panel, unslop, overlay presence, answer object. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_whiteboard*, test_prompt_budget (2), test_wb_instances, test_pwa_shell, test_panel_movable, test_unslop_1103, test_overlay_presence_1692, test_ask_answer_object fail alone
 - [ ] **L-general-1763** `general` open, L: About 60 JS source-pin tests name code the merged workers moved or renamed: re-point each at the code that does the job now, intent unchanged. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_doc_conflict_banner (7), test_atlas_vitals (3), test_atlas_rig_ramp (3), test_graph_feel, test_small_fixes, test_forced_layout, test_ide_shell and more; list in scratchpad/ci-triage.md
-- [ ] **L-general-1764** `general` open, M: Lints and ratchets outside the lint set red after the merges: fix at the cause, never widen. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: icon_picker, no_ui_emoji (avatars-mood.js), one_reader, one_colon_per_sentence_948, archive_links, hover_grounds_have_a_radius, settings_surface_760 (regenerate data-ids), js_branch_count, surface_template_budget, perf_2000, static_warm_333, catalogue_reveal, notes_polish_132, wiki_links_alias (routes_graph._preview_line gone)
 - [ ] **L-general-1765** `general` open, S: Recheck act parity for export_notes (mapped to the note-export act as an approximation) and find test_address_g7_1110's order leak (passes alone, fails in the leg). From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_act_parity_l288; test_address_g7_1110
 
 ## Owner calls
