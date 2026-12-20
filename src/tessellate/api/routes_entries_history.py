@@ -21,7 +21,7 @@ from tessellate.api.routes_entries import (
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
-from tessellate.core import deps, events
+from tessellate.core import deps, events, sealed_tags
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, private_space
 from tessellate.entry import manager_text
@@ -186,7 +186,7 @@ def entry_history(
                 # private note's history is readable while unlocked and not
                 # otherwise.
                 "content": editing.readable(at_the_time.get("content") or ""),
-                "tags": at_the_time.get("tags") or [],
+                "tags": sealed_tags.tags_in(at_the_time.get("tags")) or [],
                 # Whether this event's values were dropped by the compactor
                 # (`events.compact`), so the sheet can say "the text from this
                 # change is no longer kept" rather than render a row with no
@@ -252,8 +252,8 @@ def restore_event(
     manager.record_revision(session, entry)
     if "content" in state:
         entry.content = restored
-    if "tags" in state:
-        entry.tags = json.dumps(state["tags"])
+    if "tags" in state and sealed_tags.tags_in(state["tags"]) is not None:
+        entry.tags = json.dumps(sealed_tags.tags_in(state["tags"]))
     manager.mark_edited(entry)
     manager.log_action(
         session,

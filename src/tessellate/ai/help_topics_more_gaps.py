@@ -98,7 +98,8 @@ GAPS_TOPICS.extend([
         "body": (
             "Private notes are encrypted at rest with a key made from your unlock "
             "password; without it their words cannot be read from the data folder. "
-            "Their tags are not: a private note's tags show in the tag list and a backup. "
+            "Their tags are sealed the same way: while the app is locked they are not in the tag list, "
+            "and a backup holds them only as ciphertext (copies made before this stay as they were). "
             "Other notes are stored as they are written, in the data folder on your "
             "computer, so your disk's own encryption is what keeps them. A full "
             "backup can be sealed with a password (Settings, Import & export). A "
