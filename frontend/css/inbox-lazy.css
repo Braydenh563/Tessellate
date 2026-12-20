@@ -191,7 +191,6 @@
   font-size: var(--text-sm);
 }
 .entity-filter {
-  flex: 0 0 auto;
   margin: 0;
 }
 .relation-type-row {

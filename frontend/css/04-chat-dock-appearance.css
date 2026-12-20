@@ -6008,58 +6008,20 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   gap: var(--space-2);
 }
 
-/* One control height and one radius for the field and the button beside
-   it: the button floor (32px, 44 under touch) and `--radius-md`. */
-.manage-cat-tools > button,
-.manage-cat-search > .manage-cat-filter {
-  height: max(var(--target-min), var(--button-min-h));
+/* The button beside the field takes the field's own height (the recipe's
+   `--control-h-lg`, `--target-min` under touch). */
+.manage-cat-tools > button {
+  height: max(var(--target-min), var(--control-h-lg));
   min-height: 0;
   border-radius: var(--radius-md);
 }
 
-.manage-cat-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.manage-cat-search > .manage-cat-filter {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  padding-block: 0;
-  padding-inline: calc(var(--space-3) + 1rem + var(--space-3)) var(--space-3);
-}
-
-.manage-cat-search-icon {
-  position: absolute;
-  inset-inline-start: var(--space-3);
-  font-size: var(--text-body);
-  color: var(--muted);
-  pointer-events: none;
-}
-
-/* The clear's lane is reserved only while it shows: reserved always, it
-   cut "Filter categories" to "Filter categorie" at 390. */
-.manage-cat-search:has(> .manage-cat-clear:not(.hidden)) > .manage-cat-filter {
-  padding-inline-end: calc(var(--space-1) + max(var(--target-min), var(--button-min-h)));
-}
-
+/* The field is the `.search-field` well; the clear sits in it at its end and
+   takes a lane only while it shows. */
 .manage-cat-search > .manage-cat-clear {
-  position: absolute;
-  inset-inline-end: var(--space-1);
-  height: calc(max(var(--target-min), var(--button-min-h)) - 2 * var(--space-1));
+  flex: 0 0 auto;
+  height: calc(var(--control-h-lg) - 2 * var(--space-2));
   min-height: 0;
-}
-
-/* One ring: the outline laid over the field's own edge rather than 2px
-   outside an accent border. */
-.manage-cat-search > .manage-cat-filter:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
-  border-color: transparent;
 }
 
 .manage-cat-scroll {

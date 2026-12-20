@@ -2878,7 +2878,6 @@ li.link-source {
   align-items: center;
   margin-bottom: var(--space-3);
 }
-.ask-history-toolbar > input,
 .ask-history-toolbar > label,
 .ask-history-toolbar > button:not(.menu-item) {
   height: var(--control-h);
@@ -2886,7 +2885,7 @@ li.link-source {
   padding-block: 0;
   margin: 0;
 }
-#ask-history-search {
+.ask-history-toolbar > .search-field {
   flex: 1;
   min-width: 0;
 }
@@ -3192,7 +3191,7 @@ body.notebook-locked #toast-box {
 #global-find-bar.hidden {
   display: none;
 }
-#global-find-input {
+.global-find-field {
   width: 16rem;
   max-width: 40vw;
 }
@@ -5097,8 +5096,7 @@ select {
    `input` rule) would push the slider out of the row entirely. */
 /* Two classes, not one: `.row input { flex: 1 }` is (0,1,1) and beats a lone
    class, which is why the first attempt measured 206px wide, a five-character
-   box taking a third of the row. Same specificity trap this file's own
-   `.lightbox-find` comment records. */
+   box taking a third of the row. */
 .sampling-controls .sampling-number {
   flex: none;
   width: 5.5rem;
@@ -5659,13 +5657,6 @@ select {
    sits in a settings row (a slider's reset, the zoom steppers, a backup's
    delete) takes the row's height as a square rather than the 28px of
    `.small.icon-only`, which stood 4px short of the field beside it. */
-#settings-modal .settings-search {
-  /* The floor as well as the height: the nav is a scrolling flex column,
-     and a field with a height alone was shrunk to its 18px line. */
-  height: var(--settings-control-h);
-  min-height: var(--settings-control-h);
-  padding-block: 0;
-}
 #settings-modal .modal-nav button {
   min-height: var(--settings-control-h);
   padding-block: 0;
@@ -5683,7 +5674,6 @@ select {
   #settings-modal .setting-check,
   #settings-modal .check-row,
   #settings-modal .provider-option,
-  #settings-modal .settings-search,
   #settings-modal .modal-nav button {
     min-height: var(--target-min);
   }
@@ -5899,7 +5889,7 @@ select {
   color: var(--ink);
   font-weight: 600;
 }
-#settings-nav:has(.settings-search:not(:placeholder-shown)) .settings-nav-groups {
+#settings-nav:has(#settings-search:not(:placeholder-shown)) .settings-nav-groups {
   display: none;
 }
 

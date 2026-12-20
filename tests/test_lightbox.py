@@ -258,9 +258,9 @@ def test_the_lightbox_row_is_one_height():
     """"These elements in the lightbox aren't the same height" (Copy text,
     Save, Find in document). Measured at 1440 on a PDF: Save 32, Find 28, the
     ⋯ 28; after, all 32 (44 under touch, as before)."""
-    css = (ROOT / "frontend" / "css" / "02-chat-graph.css").read_text(encoding="utf-8")
-    rule = css[css.index(".lightbox .lightbox-find {") :]
-    assert "min-height: max(2rem, var(--target-min));" in rule[: rule.index("\n}")]
+    #: The find box is the `.search-field` well (L-ui-modernisation-486), whose height is
+    #: `--control-h-lg` (2rem) and `--target-min` under touch: the same two numbers as the buttons.
+    assert 'lb.findBox.className = "search-field lightbox-find hidden";' in frontend_text("lightbox-doc.js")
     view = frontend_text("lightbox-view.js")
     assert 'opener.style.minHeight = opener.style.minWidth = "max(2rem, var(--target-min))";' in view
 

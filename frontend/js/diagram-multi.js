@@ -198,7 +198,7 @@
     // --- find ---------------------------------------------------------------------
     const bar = h.el("div", "dock dgm-find hidden");
     bar.setAttribute("role", "search");
-    const field = h.el("input", "search-field");
+    const field = h.el("input", "");
     field.type = "search";
     field.placeholder = "Find a block";
     field.setAttribute("aria-label", "Find a block");
@@ -206,7 +206,7 @@
     count.setAttribute("aria-hidden", "true");
     const shut = smallButton("ph:x", "Close find, Escape", () => close());
     shut.setAttribute("aria-label", "Close find");
-    bar.append(field, count, shut);
+    bar.append(searchFieldWrap(field), count, shut);
     (S.fig.parentElement || S.fig).append(bar);
     let hits = [];
     let at = -1;

@@ -3031,55 +3031,12 @@ html {
     max-height: 40vh;
   }
 }
-/* Overrides the generic `input[type="search"]` rule (01-forms-settings.css),
-   which is sized for a standalone form field, full-width padding and a
-   bottom margin meant to separate stacked fields. Neither belongs in a
-   toolbar row: the margin pushed this input's box taller than its sibling
-   `.lightbox-action` buttons (which use `button.small`'s `--target-min`
-   floor with no margin at all), so the row read as two different control
-   heights sitting on two different baselines. Matching `button.small`'s own
-   floor and padding, rather than inventing a third height, is what makes
-   this row read as one toolbar instead of a form field parked among
-   buttons.
-   **Scoped to `.lightbox` because the version without it never applied, and
-   the row was reported tall a second time.** The rule it means to beat is
-   `input[type="search"]` in the selector list above, (0,1,1). A bare
-   `.lightbox-find` is (0,1,0), so it lost `padding` and `margin-bottom`, the
-   only two declarations it existed for, no matter which file came last;
-   `min-height` was the one thing it won because nothing else set it. Measured
-   in Chromium before this change: 40.38px tall with `padding: 7.2px` and a
-   live `margin-bottom: 7.2px`, in a row whose zoom label and match count are
-   24px: the input's own box overhanging the row by 8px at the bottom on top
-   of being taller. Adding the ancestor takes it to (0,2,0), and a class
-   outranks an element regardless of order, so this cannot quietly lose again
-   the way the first attempt did. */
+/* The viewer's find box is the `.search-field` well; in a centred toolbar it
+   asks for 14rem and yields under pressure (`flex-basis`, not `max-width`), no
+   grow, since it is a box and not the row's filler. */
 .lightbox .lightbox-find {
-  /* `flex-basis`, not `max-width`. The form-field rule leaves the input at
-     `width: 100%`, which in a flex row is a *demand* for the whole row;
-     `max-width` capped that demand at 14rem but left it rigid, so the input
-     could never give a pixel back when the row ran short. A basis of the same
-     14rem with `shrink: 1` asks for exactly as much and yields under
-     pressure: the same pattern the editor's find field once used. No `grow`: this is a search box in a
-     centred toolbar, not the row's filler.
-     This does not stop the row wrapping, and it is not meant to.
-     `.lightbox-actions` is `flex-wrap: wrap` on purpose, and flexbox wraps
-     before it shrinks: a narrow row still puts the search on its own line,
-     which is the right answer for a toolbar that has to survive an unknown
-     number of buttons. Measured on a 387px row, where it does exactly that. */
   flex: 0 1 14rem;
   min-width: 6rem;
-  /* The buttons' 2rem as well as the touch floor (the owner, 2026-10-10:
-     "These elements in the lightbox aren't the same height"; measured at
-     1440: Save 32px, this 28px). */
-  min-height: max(2rem, var(--target-min));
-  margin-bottom: 0;
-  padding: 0 var(--space-3);
-  /* The last thing separating this from its neighbours once the box matched:
-     the form-field rule leaves an input at `font: inherit` (16px), and every
-     `.lightbox-action` beside it is `button.small` at 0.85rem. Same number,
-     not a token, because it is `button.small` specifically that this row has
-     to read level with, the point of the whole rule. */
-  font-size: var(--text-md);
 }
 .lightbox-action.hidden,
 .lightbox-page-label.hidden,
@@ -5294,10 +5251,9 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   gap: var(--space-2);
   min-height: max(var(--control-h), var(--target-min));
 }
-.graph-group-add-row > input {
+.graph-group-add-row > .search-field {
   flex: 1 1 auto;
   min-width: 0;
-  margin: 0;
 }
 
 .graph-group-add-row {

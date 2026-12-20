@@ -297,8 +297,7 @@
         card.classList.add("inbox-card");
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "entity-filter";
-        filter.placeholder = "Filter names";
+                filter.placeholder = "Filter names";
         filter.setAttribute("aria-label", "Filter names");
         const list = document.createElement("div");
         list.className = "sheet-list inbox-body";
@@ -338,7 +337,7 @@
         };
         filter.addEventListener("input", draw);
         draw();
-        card.append(filter, list);
+        card.append(searchFieldWrap(filter, "entity-filter"), list);
       },
     });
   }

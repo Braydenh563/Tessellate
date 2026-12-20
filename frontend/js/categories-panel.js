@@ -62,16 +62,16 @@
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "manage-cat-filter";
+        filter.className = "search-field-input";
         filter.placeholder = "Filter categories";
         filter.setAttribute("aria-label", "Filter categories");
         //: A search field says so: a leading magnifier, and a clear that shows
         //: once there is something to clear (the owner: "the filter has no
         //: search icon").
         const search = document.createElement("span");
-        search.className = "manage-cat-search";
+        search.className = "search-field manage-cat-search";
         const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass manage-cat-search-icon";
+        glass.className = "ph ph-magnifying-glass search-field-icon";
         glass.setAttribute("aria-hidden", "true");
         const clear = smallButton("ph:x", "Clear the filter", () => {
           filter.value = "";

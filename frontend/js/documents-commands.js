@@ -569,7 +569,7 @@
     if (filterBox) {
       const wanted = headings.length >= DOC_OUTLINE_FILTER_FROM;
       if (!wanted && filterBox.value) filterBox.value = "";
-      filterBox.classList.toggle("hidden", !wanted);
+      filterBox.closest(".search-field").classList.toggle("hidden", !wanted);
     }
     //: **Nothing the rows show has changed, so the rows stay.** This runs on
     //: every pause in the typing, and typing inside a paragraph changes no

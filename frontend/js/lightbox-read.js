@@ -72,7 +72,7 @@
       //: Find-in-document searches the *rendered* body, so it has nothing to
       //: work on while the source is showing, and leaving it up would offer a
       //: search that silently matches nothing.
-      lb.find.classList.toggle("hidden", on);
+      lb.findBox.classList.toggle("hidden", on);
       lb.findCount.classList.add("hidden");
       lb.editFileBtn.classList.toggle("hidden", on);
       saveFileBtn.classList.toggle("hidden", !on);
@@ -190,7 +190,7 @@
       if (docPreviewOn) {
         clearDocPreview();
         lb.docBody.classList.remove("hidden");
-        lb.find.classList.remove("hidden");
+        lb.findBox.classList.remove("hidden");
         return;
       }
       if (!lb.lightboxPreviewSource) return;
@@ -209,7 +209,7 @@
       lb.docBody.classList.add("hidden");
       //: Find-in-document reads the rendered *source* listing; the frame is a
       //: separate document this page deliberately cannot reach into.
-      lb.find.classList.add("hidden");
+      lb.findBox.classList.add("hidden");
       lb.findCount.classList.add("hidden");
       lb.previewHtmlBtn.setAttribute("aria-pressed", "true");
       setLabel(lb.previewHtmlBtn, "ph:code Show source");

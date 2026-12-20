@@ -83,11 +83,17 @@
     // Find within the document. Deliberately a filter over the rendered text
     // rather than the browser's own Ctrl+F: this panel scrolls inside a
     // dialog, and the native find has no idea the rest of the page is inert.
+    lb.findBox = document.createElement("div");
+    lb.findBox.className = "search-field lightbox-find hidden";
+    const findGlass = document.createElement("i");
+    findGlass.className = "ph ph-magnifying-glass search-field-icon";
+    findGlass.setAttribute("aria-hidden", "true");
     lb.find = document.createElement("input");
     lb.find.type = "search";
-    lb.find.className = "lightbox-find hidden";
+    lb.find.className = "search-field-input";
     lb.find.placeholder = "Find in document";
     lb.find.setAttribute("aria-label", "Find in document");
+    lb.findBox.append(findGlass, lb.find);
     lb.findCount = document.createElement("span");
     lb.findCount.className = "muted lightbox-find-count hidden";
     lb.clearFind = () => {
@@ -143,7 +149,7 @@
       lb.findCount.classList.remove("hidden");
       lb.docBody.querySelector("mark.lightbox-hit")?.scrollIntoView({ block: "center" });
     });
-    lb.actions.append(lb.find, lb.findCount);
+    lb.actions.append(lb.findBox, lb.findCount);
   }
   LightboxParts.docs = lightboxDocumentPanel;
 
@@ -188,7 +194,7 @@
       lb.clearDocPreview();
       lb.previewHtmlBtn.classList.add("hidden");
       lb.clearFind();
-      lb.find.classList.remove("hidden");
+      lb.findBox.classList.remove("hidden");
     }
 
     async function showDocument(item, name, attachmentId) {
@@ -219,7 +225,7 @@
         lb.doc.classList.toggle("lightbox-doc-split", hasPages);
         lb.pdfPages.classList.toggle("hidden", !hasPages);
         lb.docBody.classList.remove("hidden");
-        lb.find.classList.remove("hidden");
+        lb.findBox.classList.remove("hidden");
         lb.showZoomControls(hasPages);
         if (!hasPages) lb.setZoom(1);
         setLabel(lb.docBody, "ph:spin Reading…");
@@ -241,7 +247,7 @@
           lb.docNote.textContent =
             "This file can't be previewed here. Use Save to open it in another app.";
           lb.docNote.classList.remove("hidden");
-          lb.find.classList.add("hidden");
+          lb.findBox.classList.add("hidden");
           return;
         }
         lb.docBody.replaceChildren();
@@ -357,7 +363,7 @@
         if (info?.locked) info = await askPdfPassword(infoUrl.replace("/pdf-info", "/pdf-unlock"));
         if (info && info.available && info.pages > 0) {
           lb.docBody.classList.add("hidden");
-          lb.find.classList.add("hidden"); // nothing here is text to search yet
+          lb.findBox.classList.add("hidden"); // nothing here is text to search yet
           //: The identity the OCR workspace needs, built here because this is
           //: the one place that knows whether the open file is an attachment or
           //: a media upload. `original_name` rather than the stored name: the
@@ -507,7 +513,7 @@
       lb.exportTextBtn.classList.add("hidden");
       lb.clearDocPreview();
       lb.previewHtmlBtn.classList.add("hidden");
-      lb.find.classList.add("hidden");
+      lb.findBox.classList.add("hidden");
       lb.findCount.classList.add("hidden");
       lb.showZoomControls(true);
       lb.img.alt = item.filename || "";

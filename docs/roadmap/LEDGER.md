@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 21 | 0 | 4 | 25 | 21 |
+| ui-modernisation | 0 | 20 | 0 | 4 | 25 | 20 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 86 | 2 | 4 | 50 | 88 |
-| all | 0 | 360 | 2 | 9 | 231 | 362 |
+| all | 0 | 359 | 2 | 9 | 231 | 361 |
 
 ## Dispatch
 
@@ -314,7 +314,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-470** `ui-modernisation` open, L: Whole-app UI and UX refinement pass. From owner 2026-12-16 ~16:20Z to 17:25Z (chat, via the hub); plan in HANDOVER's top note. Evidence: Owner: "I feel like the app needs a full general ui and ux upgrade and refinement." deep-audit-ux on every surface, both themes, 360 to 2560 widths, keyboard and touch; fixes by docs/DESIGN.md recipes.
 - [ ] **L-ui-modernisation-480** `ui-modernisation` owner-call, S: [med] Mind map opens unfitted. Worker w-d2a-1220 2026-12-20: opening already frames (`wbFrameMapOnOpen`, a fit or 1:1 on the root below `WB_MAP_OPEN_MIN_SCALE`, so the 65% phone floor cut topics on purpose); the open question is the resize: `wbRefitIfFitted` skips a map that opened at 1:1 (`wbFit.on` false), and reframing on every resize would snap a view the person panned. Owner: reframe a map on resize only while its root is hidden under the chrome, or leave it? From deep audit ux 2026-12-19, UX-04, med bug. Evidence: 390: 2 of 3 topics cut at the edges at 65%; 1440 after resize root at x 110, branch under the tool strip (x < 54); light Verified: run. Fix (the class): fit-to-content on open and on resize, shared with the board's zoom to fit, padded by the tool strip
 - [ ] **L-ui-modernisation-484** `ui-modernisation` open, L: [med] 650 spacing literals bypass `--density` and the lint cannot see them. From deep audit ux 2026-12-19, UX-08, med consistency. Evidence: margin, padding, gap with raw rem or px (0.4rem x110, 0.25rem x101, ...); 01-forms-settings 106, 05-sidebars-themes 102, 02-chat-graph 100, 03-dashboard-widgets 89; tests/test_style_scale.py accepts on-scale literals Verified: code. Fix (the class): `var(--space-*)` required for spacing in test_style_scale; codemod the literals
-- [ ] **L-ui-modernisation-486** `ui-modernisation` open, M: [med] Search fields: 14 of 35 skip the recipe. From deep audit ux 2026-12-19, UX-10, med consistency. Evidence: finder-input, #settings-search (bordered, no magnifier), wb-template-search, dash-widgets-search, ask-history-search, web-query, graph-group-query, doc-outline-filter, wb-search-input, global-find-input, ocr-find, learned-search, tool-filter, index.html:3319 Verified: code + run (Settings). Fix (the class): `.search-field-input` everywhere plus a lint in tests/test_ui_recipes.py
 - [ ] **L-ui-modernisation-492** `ui-modernisation` open, M: [med] No-model state said three ways, plus two more indicators. From deep audit ux 2026-12-19, UX-16, med consistency. Evidence: Chat "No model connected...", Ask "Ollama is not answering at http://127.0.0.1:11434...", Settings "Nothing answered at ..."; plus "Model: off" and the AI switch; Connect mid-banner (ends x 1107 of 1392) Verified: run. Fix (the class): one no-model banner recipe and copy; 1906 a open, re-verified
 - [ ] **L-ui-modernisation-505** `ui-modernisation` open, M: Settings pane switches under 50 ms via one checkVisibility helper replacing offsetParent checks. From BACKLOG audit 2026-12-19, BL-11-4, area performance, impact 2. Evidence: Two failed attempts and the blocker named in entry (settings-wiring.js:579, settings-find.js:297); L-world-class-622 not open
 - [ ] **L-ui-modernisation-507** `ui-modernisation` open, M: Per-surface font choice (UI, note body, code). From BACKLOG audit 2026-12-19, BL-15-1, area shell-settings, impact 2. Evidence: Atkinson Hyperlegible built (settings.html:2025 value readable); per-surface pair not in 00-tokens-shell.css

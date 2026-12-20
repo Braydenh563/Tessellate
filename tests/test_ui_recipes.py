@@ -3431,8 +3431,8 @@ def test_a_search_and_read_pane_is_one_field_one_list_and_one_scroller() -> None
         "the engine dot carries its words as a title and an accessible name: colour is never the only signal"
     )
 
-    field = re.search(r'<div class="web-search-field"[^>]*>(.*?)</div>', panel, re.S)
-    assert field, "the search field is one `.web-search-field` well"
+    field = re.search(r'<div class="search-field web-search-field"[^>]*>(.*?)</div>', panel, re.S)
+    assert field, "the search field is one `.search-field.web-search-field` well"
     buttons = re.findall(r"<button\b[^>]*>", field.group(1))
     assert len(buttons) == 1 and 'id="web-stop"' in buttons[0] and "hidden" in buttons[0], (
         "the field holds one button, Stop, hidden until something is loading; Enter searches"
@@ -9374,3 +9374,63 @@ def test_one_top_bar_glyph_names_one_destination():
     bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
     assert len(set(tabs)) == len(tabs), tabs
     assert bell not in tabs, bell
+
+
+# L-ui-modernisation-486 (deep audit UX-10): every field you type into to
+# narrow or find something is the one `.search-field` well: the wrapper, the
+# magnifier, the `input.search-field-input`. A field that is not that (it
+# submits somewhere, or it is half of a find-and-replace pair) is named here
+# with its reason; the list only shrinks.
+SEARCH_FIELD_NOT_A_SEARCH = {
+    "doc-replace-find": "the find half of a find-and-replace pair, a plain labelled form field",
+    "bookmark-url-input": "a URL being saved, not a filter (it only reuses the library field's size)",
+}
+_SEARCH_WORDS = re.compile(r"search|filter|find|query", re.I)
+_PLAIN_INPUT_TYPES = ("checkbox", "radio", "file", "hidden", "range", "color", "number", "date", "password")
+
+
+def _search_like_html_inputs():
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    for page in pages:
+        text = re.sub(r"<!--.*?-->", lambda m: " " * len(m.group(0)), page.read_text(encoding="utf-8"), flags=re.S)
+        for match in re.finditer(r"<input\b[^>]*>", text, re.S):
+            tag = match.group(0)
+            kind = re.search(r'type="([a-z]+)"', tag)
+            if kind and kind.group(1) in _PLAIN_INPUT_TYPES:
+                continue
+            ident = (re.search(r'\bid="([^"]+)"', tag) or [None, ""])[1]
+            hint = " ".join(re.findall(r'(?:id|class|placeholder|aria-label|type)="([^"]*)"', tag))
+            if not (kind and kind.group(1) == "search") and not _SEARCH_WORDS.search(hint):
+                continue
+            before = text[: match.start()]
+            wrapper = before.rfind('class="search-field')
+            if wrapper < 0:
+                wrapper = before.rfind(" search-field")
+            inside = wrapper >= 0 and not re.search(r"</(div|form|span)>", before[wrapper:]) and re.search(
+                r'class="[^"]*\bsearch-field\b', before[max(0, wrapper - 40):wrapper + 40]
+            )
+            yield f"{page.name}:{ident or hint[:40]}", ident, bool(re.search(r'class="[^"]*\bsearch-field-input\b', tag) and inside)
+
+
+def _search_like_js_inputs():
+    for path in JS:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(lines):
+            if not re.search(r'createElement\("input"\)|\.el\("input"|<input\b', line):
+                continue
+            window = "\n".join(lines[number : number + 9])
+            if not re.search(r'type = "search"|\.el\("input", "search', window):
+                continue
+            var = re.search(r"([\w.]+)\.type = \"search\"", window)
+            wrapped = bool(var) and re.search(r"searchFieldWrap\(" + re.escape(var.group(1)) + r"[,)]", "\n".join(lines))
+            yield f"{path.name}:{number + 1}", '"search-field-input' in window or bool(wrapped)
+
+
+def test_every_search_or_filter_field_is_the_one_search_field_recipe() -> None:
+    """The field is `div.search-field` > `i.search-field-icon` +
+    `input.search-field-input`, in markup and in what scripts build."""
+    drift = [name for name, ident, ok in _search_like_html_inputs() if not ok and ident not in SEARCH_FIELD_NOT_A_SEARCH]
+    drift += [name for name, ok in _search_like_js_inputs() if not ok]
+    assert not drift, f"{len(drift)} search fields skip the recipe: {sorted(drift)}"
+    seen = {ident for _, ident, _ in _search_like_html_inputs()}
+    assert set(SEARCH_FIELD_NOT_A_SEARCH) <= seen, "an allowlisted field is gone: shrink SEARCH_FIELD_NOT_A_SEARCH"

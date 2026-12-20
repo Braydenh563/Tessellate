@@ -460,13 +460,13 @@
         tools.className = "manage-cat-tools";
         const filter = document.createElement("input");
         filter.type = "search";
-        filter.className = "manage-cat-filter";
+        filter.className = "search-field-input";
         filter.placeholder = "Filter tags";
         filter.setAttribute("aria-label", "Filter tags");
         const search = document.createElement("span");
-        search.className = "manage-cat-search";
+        search.className = "search-field manage-cat-search";
         const glass = document.createElement("i");
-        glass.className = "ph ph-magnifying-glass manage-cat-search-icon";
+        glass.className = "ph ph-magnifying-glass search-field-icon";
         glass.setAttribute("aria-hidden", "true");
         const clear = smallButton("ph:x", "Clear the filter", () => {
           filter.value = "";

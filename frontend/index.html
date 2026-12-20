@@ -861,9 +861,9 @@
           or the nearest feature by name.
         </p>
       </div>
-      <div class="finder-bar">
-        <span class="finder-icon"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
-        <input type="search" id="finder-input" data-search-scope="notes" class="finder-input"
+      <div class="search-field finder-bar">
+        <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+        <input type="search" id="finder-input" data-search-scope="notes" class="search-field-input"
           placeholder="Search everything you keep"
           aria-label="Search everything" autocomplete="off" spellcheck="false">
       </div>
@@ -1196,8 +1196,10 @@
     </div>
     <label class="wb-template-name-row"><span>Name</span>
       <input type="text" id="wb-template-name" maxlength="100" placeholder="Name the new board" autocomplete="off"></label>
-    <label class="wb-template-name-row"><span class="visually-hidden">Search templates</span>
-      <input type="search" id="wb-template-search" maxlength="60" placeholder="Search templates: study, plan, timeline" autocomplete="off" aria-controls="wb-template-list"></label>
+    <div class="search-field">
+      <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+      <input type="search" id="wb-template-search" class="search-field-input" maxlength="60" placeholder="Search templates: study, plan, timeline" aria-label="Search templates" autocomplete="off" aria-controls="wb-template-list">
+    </div>
     <div class="doc-template-body">
       <ul id="wb-template-list" class="doc-ai-history-list wb-template-list" role="radiogroup" aria-label="Start from"></ul>
       <div id="wb-template-preview" class="doc-template-preview wb-template-preview" aria-hidden="true" inert></div>
@@ -1436,7 +1438,10 @@
       </span>
     </div>
     <p class="muted">Add, remove or widen any dashboard widget. Changes save right away.</p>
-    <input type="search" id="dash-widgets-search" aria-label="Filter widgets" placeholder="Filter widgets" autocomplete="off">
+    <div class="search-field">
+      <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+      <input type="search" id="dash-widgets-search" class="search-field-input" aria-label="Filter widgets" placeholder="Filter widgets" autocomplete="off">
+    </div>
     <div id="dash-widgets-list" class="dash-widgets-list"></div>
     <div class="row right space-dialog-actions">
       <button type="button" class="ghost small" data-close-dialog="dash-widgets-dialog">Done</button>
@@ -2358,9 +2363,12 @@ Link to another note with [[its first few words]]."></textarea>
           <div id="ask-history-panel" class="ask-history-panel hidden"
             role="region" aria-label="Question history">
             <div class="ask-history-toolbar row space-between">
-              <input id="ask-history-search" type="search"
-                placeholder="Search your past questions and answers"
-                aria-label="Search question history">
+              <div class="search-field">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="ask-history-search" type="search" class="search-field-input"
+                  placeholder="Search your past questions and answers"
+                  aria-label="Search question history">
+              </div>
               <label class="row align-center checkbox-label small" title="Only show pinned questions">
                 <input type="checkbox" id="ask-history-pinned-only"> Pinned only
               </label>
@@ -3558,9 +3566,9 @@ Link to another note with [[its first few words]]."></textarea>
           <!-- One field: the glyph inside it, Enter searches (there is no
                Search button to press), and the one control it grows is Stop,
                only while a search or a page is on its way. -->
-          <div class="web-search-field" role="search">
-            <i class="ph ph-magnifying-glass web-search-icon" aria-hidden="true"></i>
-            <input id="web-query" data-search-scope="web" type="search" enterkeyhint="search" autocomplete="off"
+          <div class="search-field web-search-field" role="search">
+            <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+            <input id="web-query" class="search-field-input" data-search-scope="web" type="search" enterkeyhint="search" autocomplete="off"
               placeholder="Search the web" aria-label="Search the web"
               aria-controls="web-results">
             <button id="web-stop" class="ghost small icon-only hidden" type="button"
@@ -4637,8 +4645,11 @@ Link to another note with [[its first few words]]."></textarea>
  as three failures at once (two row heights, two label sizes,
  and a row whose control is left of a label it does not have). -->
             <div class="graph-group-add-row">
-              <input id="graph-group-query" type="search" placeholder="Search words, e.g. thesis"
-                aria-label="Words a note must match to join the group" autocomplete="off">
+              <div class="search-field">
+                <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+                <input id="graph-group-query" type="search" class="search-field-input" placeholder="Search words, e.g. thesis"
+                  aria-label="Words a note must match to join the group" autocomplete="off">
+              </div>
               <button id="graph-group-add" class="ghost small" type="button"
                 title="Paint every note matching these words one colour"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
             </div>
@@ -5036,9 +5047,12 @@ Link to another note with [[its first few words]]."></textarea>
  reason the Library's property filter is not: a narrowing that
  survives a reload is an outline with most of the document
  missing and nothing saying why. -->
-            <input id="doc-outline-filter" data-holds-notebook type="search" class="doc-outline-filter hidden"
-              placeholder="Filter headings" aria-label="Filter the outline"
-              autocomplete="off" spellcheck="false">
+            <div class="search-field doc-outline-filter hidden">
+              <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+              <input id="doc-outline-filter" data-holds-notebook type="search" class="search-field-input"
+                placeholder="Filter headings" aria-label="Filter the outline"
+                autocomplete="off" spellcheck="false">
+            </div>
             <ul id="doc-outline" data-holds-notebook class="doc-outline"></ul>
           </div>
 
@@ -8211,8 +8225,10 @@ Link to another note with [[its first few words]]."></textarea>
          were laid out on a board, where finding one meant panning around
          looking for it. -->
     <div id="wb-search-bar" class="wb-search-bar card glass hidden" role="search">
-      <i class="ph ph-magnifying-glass wb-search-icon" aria-hidden="true"></i>
-      <input id="wb-search-input" type="search" placeholder="Find on this board" aria-label="Find on this board" autocomplete="off" spellcheck="false">
+      <div class="search-field">
+        <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+        <input id="wb-search-input" type="search" class="search-field-input" placeholder="Find on this board" aria-label="Find on this board" autocomplete="off" spellcheck="false">
+      </div>
       <span id="wb-search-count" class="wb-search-count muted" role="status" aria-live="polite"></span>
       <button id="wb-search-prev" class="ghost small icon-only" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
       <button id="wb-search-next" class="ghost small icon-only" type="button" title="Next match (Enter)" aria-label="Next match"><i class="ph ph-caret-down" aria-hidden="true"></i></button>
@@ -9804,9 +9820,12 @@ Link to another note with [[its first few words]]."></textarea>
                a guess between The AI and System until you have learned the
                layout. Searching the sections' actual contents turns that guess
                into typing the word you already have in mind (§36B). -->
-          <input id="settings-search" type="search" class="settings-search"
-            placeholder="Search" aria-label="Search settings"
-            aria-describedby="settings-search-count">
+          <div class="search-field settings-search-field">
+            <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+            <input id="settings-search" type="search" class="search-field-input"
+              placeholder="Search" aria-label="Search settings"
+              aria-describedby="settings-search-count">
+          </div>
           <p id="settings-search-count" class="muted settings-search-count hidden"
             role="status"></p>
           <!-- The settings the typed words match, one line each with the
@@ -9898,7 +9917,10 @@ Link to another note with [[its first few words]]."></textarea>
        which tab or scroll position is underneath it, not eleven copies of
        the same input. -->
   <div id="global-find-bar" class="global-find-bar hidden" role="search" aria-label="Find on this page">
-    <input id="global-find-input" type="search" placeholder="Find on this page" aria-label="Find on this page">
+    <div class="search-field global-find-field">
+      <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
+      <input id="global-find-input" type="search" class="search-field-input" placeholder="Find on this page" aria-label="Find on this page">
+    </div>
     <span id="global-find-count" class="muted global-find-count" aria-live="polite"></span>
     <button id="global-find-prev" class="ghost small icon-button" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><i class="ph ph-caret-up" aria-hidden="true"></i></button>
     <button id="global-find-next" class="ghost small icon-button" type="button" title="Next match (Enter)" aria-label="Next match"><i class="ph ph-caret-down" aria-hidden="true"></i></button>

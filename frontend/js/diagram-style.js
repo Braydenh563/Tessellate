@@ -163,7 +163,6 @@
       build: (card) => {
         const field = document.createElement("input");
         field.type = "search";
-        field.className = "search-field";
         field.setAttribute("aria-label", "Find a shortcut");
         field.placeholder = "Find a shortcut";
         const list = document.createElement("ul");
@@ -189,7 +188,7 @@
           const q = field.value.trim().toLowerCase();
           rows.forEach(([keys, what], i) => items[i].classList.toggle("hidden", Boolean(q) && !`${keys} ${what}`.toLowerCase().includes(q)));
         });
-        card.append(field, list);
+        card.append(searchFieldWrap(field), list);
         field.focus();
       },
     });

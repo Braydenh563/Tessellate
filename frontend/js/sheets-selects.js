@@ -652,6 +652,20 @@ function rowActions(actions, ariaLabel) {
   return wrap;
 }
 
+//: The `.search-field` well round a script-built search input: the wrapper
+//: and the magnifier, the input made `.search-field-input`. Returns the
+//: wrapper, which is what a caller appends and hides.
+function searchFieldWrap(input, extraClass = "") {
+  const field = document.createElement("div");
+  field.className = `search-field ${extraClass}`.trim();
+  const glyph = document.createElement("i");
+  glyph.className = "ph ph-magnifying-glass search-field-icon";
+  glyph.setAttribute("aria-hidden", "true");
+  input.classList.add("search-field-input");
+  field.append(glyph, input);
+  return field;
+}
+
 //: **Type to filter a long list** (row 1643, WORLD_CLASS_PLAN 22.2: "every
 //: list with more than 20 rows can be filtered by typing"; DESIGN.md's
 //: recipe row). One `.search-field.list-filter` before `list`, shown only
