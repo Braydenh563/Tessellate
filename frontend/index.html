@@ -6125,6 +6125,11 @@ Link to another note with [[its first few words]]."></textarea>
         <button id="reminder-magic-add" class="ghost icon-only" type="button" title="Add from this sentence" aria-label="Add from this sentence"><i class="ph ph-sparkle" aria-hidden="true"></i></button>
       </div>
       <p id="reminder-magic-status" class="status" role="status"></p>
+      <!-- One field per job (L-ui-modernisation-603): the sentence box above is the entry (it reads
+           date, time, priority and repeat); the pickers, the steppers and their own text field are
+           this fold's, closed until opened or until something fills them (`revealReminderMore`). -->
+      <details class="reminder-more" id="reminder-more">
+      <summary class="fold-summary">More options</summary>
       <div class="reminder-form">
         <input id="reminder-text" data-autocorrect type="text" maxlength="500"
           placeholder="Add a reminder" aria-label="Reminder text">
@@ -6220,6 +6225,7 @@ Link to another note with [[its first few words]]."></textarea>
           <span class="muted" id="reminder-due-readout" role="status"></span>
         </div>
       </div>
+      </details>
       <p class="muted reminder-hint">Notifications fire while a tab or the desktop app is open, or hit Remind on any note.</p>
     </section>
 
@@ -6283,12 +6289,14 @@ Link to another note with [[its first few words]]."></textarea>
            6): a refused permission is close to permanent, and every due
            reminder after it fell back to a toast without a word as to why.
            Shown by `syncNotifBlocked` (status.js) only while it is `denied`;
-           the same line sits in Settings, Notifications. -->
-      <div class="row help-head notif-blocked hidden">
-        <span class="muted">Notifications are blocked.</span>
-        <button type="button" class="icon-only ghost small graph-help-toggle"
+           the same line sits in Settings, Notifications. A state that stops the
+           feature working is a `.notice` with its action (L-ui-modernisation-604). -->
+      <div class="notice notice-warn notif-blocked hidden" role="status">
+        <i class="ph ph-bell-slash" aria-hidden="true"></i>
+        <span>Notifications are blocked.</span>
+        <button type="button" class="ghost small"
           data-help-for="reminders-notif-help" aria-controls="reminders-notif-help" aria-expanded="false"
-          title="How to allow notifications" aria-label="How to allow notifications"><i class="ph ph-question" aria-hidden="true"></i></button>
+          title="How to allow notifications">How to allow</button>
       </div>
       <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications">
         <p>A due reminder still chimes and shows here; only the system notification is off. To allow it:</p>

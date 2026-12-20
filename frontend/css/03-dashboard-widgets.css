@@ -3109,10 +3109,18 @@ button.answer-figure-open {
   min-width: 0;
 }
 
+/* A high priority row says so with a flag as well as its edge and weight, never
+   colour alone (L-ui-modernisation-605); its words are the visually-hidden span. */
+.reminder-flag {
+  margin-inline-end: var(--space-1);
+  color: var(--error);
+}
+
 /* The row's ⋯ is always drawn (it is the way into everything else, and a
    control that only exists under the pointer cannot be reached by a plain
-   click); the snoozes and Edit come in with the pointer or the focus. */
-#tab-reminders .entry-actions > :not(.menu-wrap) {
+   click), and so is Edit, the one primary action (L-ui-modernisation-605);
+   the two snoozes come in with the pointer or the focus. */
+#tab-reminders .entry-actions > button:not(:last-of-type) {
   opacity: 0;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
@@ -3124,7 +3132,7 @@ button.answer-figure-open {
 }
 
 @media (hover: none) {
-  #tab-reminders .entry-actions > :not(.menu-wrap) {
+  #tab-reminders .entry-actions > button:not(:last-of-type) {
     opacity: 1;
   }
 }
