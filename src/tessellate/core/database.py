@@ -338,7 +338,7 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
     if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
-    return note_private(session, getattr(obj, "board_id", None), boards)
+    return note_private(session, getattr(obj, "board_id", None) or getattr(obj, "entry_id", None), boards)  # a board item, or a note's revision (L-general-779)
 
 
 def _already_sealed(value: str) -> bool:
@@ -589,14 +589,14 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
         ForeignKey("categories.id"), default=None
     )
     # JSON string array, e.g. '["joke", "dad"]' (plan §5).
-    tags: Mapped[str] = mapped_column(Text, default="[]")
+    tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     # 0–100. How sure the AI was when it filed this (0 = no AI involved).
     ai_confidence: Mapped[int] = mapped_column(Integer, default=0)
     #: Tags offered when the note was filed, kept for the person to take or
     #: discard (INBOX 440), and the ones they discarded, never offered again.
     #: JSON string arrays like `tags`; additive, so old rows backfill to [].
-    suggested_tags: Mapped[str] = mapped_column(Text, default="[]")
-    discarded_tags: Mapped[str] = mapped_column(Text, default="[]")
+    suggested_tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    discarded_tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     #: "Don't suggest tags for this note" (brief 89): no suggestion is made,
     #: kept or shown while it is set, and what was kept comes back when it is
     #: cleared. Additive scalar, so old rows backfill to false.
@@ -1710,7 +1710,7 @@ class EntryRevision(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"), index=True)
     content: Mapped[str] = mapped_column(PackedText)
-    tags: Mapped[str] = mapped_column(Text, default="[]")
+    tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")  # sealed with a private note (L-general-779)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -1845,7 +1845,7 @@ _SEALED_COLUMNS.update(
         Document: ("title", "content", "threads"),
         DocumentRevision: ("title", "content"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"),
-        Entry: ("board_settings",), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),  # L-whiteboard-164
+        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
         Reminder: ("text",),
