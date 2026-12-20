@@ -65,6 +65,7 @@ ENTRY_LEFT_OUT = {
     "suggested_tags": "the filer's working state, worked out again",
     "filing_state": "the filer's working state",
     "filing_similar_id": "the filer's working state",
+    "filing_proposal": "the filer's working state",
     "client_key": "the offline queue's key, unique to one install",
 }
 #: Sub-row columns never carried: their own ids (new on import) and the space.

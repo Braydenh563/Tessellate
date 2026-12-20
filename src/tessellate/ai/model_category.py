@@ -16,10 +16,6 @@ logger = logging.getLogger("tessellate.janitor")
 
 #: The name the filing pass on this thread should carry to the note's chip.
 _model_proposal: contextvars.ContextVar[str | None] = contextvars.ContextVar("model_proposal", default=None)
-#: Entry id to the name proposed, in memory: a restart loses the chip, and the
-#: note keeps waiting in Uncategorised for the person to choose.
-_proposals: dict[int, str] = {}
-_PROPOSALS_KEPT = 500
 
 
 def take_model_proposal() -> str | None:
@@ -29,14 +25,25 @@ def take_model_proposal() -> str | None:
     return name
 
 
-def remember_proposal(entry_id: int, name: str) -> None:
-    _proposals[entry_id] = name
-    while len(_proposals) > _PROPOSALS_KEPT:
-        _proposals.pop(next(iter(_proposals)))
+def remember_proposal(session, entry_id: int, name: str) -> None:  # noqa: ANN001
+    """Keep the name with the note (`Entry.filing_proposal`), so a restart keeps the chip.
+    Flushes; the caller's commit makes it final."""
+    from tessellate.core.database import Entry
+
+    entry = session.get(Entry, entry_id)
+    if entry is not None and entry.filing_proposal != name:
+        entry.filing_proposal = name
+        session.flush()
 
 
-def proposal_for(entry_id: int) -> str | None:
-    return _proposals.get(entry_id)
+def forget_proposal(entry) -> None:  # noqa: ANN001
+    """The person chose a category (this one or another): the chip is answered."""
+    if getattr(entry, "filing_proposal", ""):
+        entry.filing_proposal = ""
+
+
+def proposal_for(entry) -> str | None:  # noqa: ANN001
+    return getattr(entry, "filing_proposal", "") or None
 
 
 def known_category(existing: list[str], raw: object) -> tuple[str | None, str | None]:

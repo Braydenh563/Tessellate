@@ -618,8 +618,7 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     filing_state: Mapped[str] = mapped_column(String(10), default="done")
     #: The note this one turned out to be a near-duplicate of, found by the
     #: same background pass that files it. Only ever set on a background-filed save:
-    #: a synchronous one still returns its `similar` in the create response,
-    #: because it has already paid for the search by then. NULL is the
+    #: a synchronous one returns its `similar` in the create response. NULL is the
     #: overwhelmingly common case and means "no duplicate, or not looked for
     #: yet", the two are not worth distinguishing, since a warning nobody
     #: has been shown yet and a warning there is nothing to show lead to
@@ -629,6 +628,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: and an advisory pointer going stale must never take a `DELETE` down
     #: with it. `filing_status` resolves it and shrugs when it is gone.
     filing_similar_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: The model's proposed new category (L-general-600), kept for the chip; "" is none.
+    filing_proposal: Mapped[str] = mapped_column(String(80), default="", server_default="")
     # Bumped every time this entry is opened or returned by a chat
     # question: feeds the "most used" dashboard.
     access_count: Mapped[int] = mapped_column(Integer, default=0)

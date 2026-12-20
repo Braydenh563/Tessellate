@@ -734,9 +734,9 @@ def _update_entry_fields(
         category = get_or_create_category(session, category_name, workspace_id=entry_space(entry))
         if category.id != entry.category_id:
             entry.category_id = category.id
-            # A manual move means the user decided, the janitor stays
-            # out of this entry's filing from now on.
-            entry.user_filed = True
+            # A manual move means the user decided (the janitor stays out
+            # of its filing from now on) and answers the proposal chip.
+            entry.user_filed, entry.filing_proposal = True, ""
             changed.append(f"category={category_name}")
     if tags is not None:
         #: No comma split: background writers (the janitor, a tag suggestion,

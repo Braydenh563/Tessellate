@@ -463,5 +463,6 @@ def test_a_late_answer_naming_a_new_category_is_a_chip_not_a_write(client):
     late.stand_in("Stand in", 40, "semantic-match")
     late.arrived("Brand New Things", 90)
     assert _category_of(client, created["id"]) == "Stand in"
-    assert model_category.proposal_for(created["id"]) == "Brand New Things"
+    with deps.get_db().session() as s:
+        assert model_category.proposal_for(s.get(Entry, created["id"])) == "Brand New Things"
     assert "Brand New Things" not in [c["name"] for c in client.get("/categories").json()]

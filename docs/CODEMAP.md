@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14723, test files 4309, tests 30022, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14724, test files 4309, tests 30025, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14723)
+## Backend modules (14724)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23803,15 +23803,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ram_needed_gb` | src/tessellate/ai/model_cards.py:65 |
 | `size_gb` | src/tessellate/ai/model_cards.py:56 |
 
-### src/tessellate/ai/model_category.py (5)
+### src/tessellate/ai/model_category.py (6)
 
 | Name | File:line |
 |---|---|
-| `known_category` | src/tessellate/ai/model_category.py:42 |
-| `known_category_or_propose` | src/tessellate/ai/model_category.py:54 |
-| `proposal_for` | src/tessellate/ai/model_category.py:38 |
-| `remember_proposal` | src/tessellate/ai/model_category.py:32 |
-| `take_model_proposal` | src/tessellate/ai/model_category.py:25 |
+| `forget_proposal` | src/tessellate/ai/model_category.py:39 |
+| `known_category` | src/tessellate/ai/model_category.py:49 |
+| `known_category_or_propose` | src/tessellate/ai/model_category.py:61 |
+| `proposal_for` | src/tessellate/ai/model_category.py:45 |
+| `remember_proposal` | src/tessellate/ai/model_category.py:28 |
+| `take_model_proposal` | src/tessellate/ai/model_category.py:21 |
 
 ### src/tessellate/ai/model_errors.py (3)
 
@@ -31505,42 +31506,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AskTurn` | src/tessellate/core/database.py:1297 |
-| `Attachment` | src/tessellate/core/database.py:1216 |
-| `BoardLibrary` | src/tessellate/core/database.py:1762 |
-| `BoardLibraryItem` | src/tessellate/core/database.py:1780 |
-| `BoardLibraryMark` | src/tessellate/core/database.py:1804 |
-| `Bookmark` | src/tessellate/core/database.py:1347 |
+| `AskTurn` | src/tessellate/core/database.py:1298 |
+| `Attachment` | src/tessellate/core/database.py:1217 |
+| `BoardLibrary` | src/tessellate/core/database.py:1763 |
+| `BoardLibraryItem` | src/tessellate/core/database.py:1781 |
+| `BoardLibraryMark` | src/tessellate/core/database.py:1805 |
+| `Bookmark` | src/tessellate/core/database.py:1348 |
 | `Category` | src/tessellate/core/database.py:509 |
-| `ChunkVector` | src/tessellate/core/database.py:1141 |
-| `Conversation` | src/tessellate/core/database.py:1258 |
-| `DerivedFact` | src/tessellate/core/database.py:1560 |
-| `DerivedTension` | src/tessellate/core/database.py:1626 |
-| `DocumentBookmark` | src/tessellate/core/database.py:1467 |
-| `EmbeddingRecord` | src/tessellate/core/database.py:1126 |
-| `Entity` | src/tessellate/core/database.py:827 |
-| `EntityMention` | src/tessellate/core/database.py:871 |
+| `ChunkVector` | src/tessellate/core/database.py:1142 |
+| `Conversation` | src/tessellate/core/database.py:1259 |
+| `DerivedFact` | src/tessellate/core/database.py:1561 |
+| `DerivedTension` | src/tessellate/core/database.py:1627 |
+| `DocumentBookmark` | src/tessellate/core/database.py:1468 |
+| `EmbeddingRecord` | src/tessellate/core/database.py:1127 |
+| `Entity` | src/tessellate/core/database.py:828 |
+| `EntityMention` | src/tessellate/core/database.py:872 |
 | `Entry` | src/tessellate/core/database.py:583 |
-| `EntryBookmark` | src/tessellate/core/database.py:1447 |
+| `EntryBookmark` | src/tessellate/core/database.py:1448 |
 | `EntryCategory` | src/tessellate/core/database.py:545 |
-| `EntryDate` | src/tessellate/core/database.py:1737 |
-| `EntryLink` | src/tessellate/core/database.py:948 |
-| `EntryOpen` | src/tessellate/core/database.py:1716 |
-| `EntryProperty` | src/tessellate/core/database.py:1020 |
-| `EntryRevision` | src/tessellate/core/database.py:1698 |
-| `Goal` | src/tessellate/core/database.py:1401 |
-| `GoalItem` | src/tessellate/core/database.py:1420 |
-| `GoalNote` | src/tessellate/core/database.py:1435 |
-| `LinkProps` | src/tessellate/core/database.py:882 |
-| `NightRun` | src/tessellate/core/database.py:1669 |
+| `EntryDate` | src/tessellate/core/database.py:1738 |
+| `EntryLink` | src/tessellate/core/database.py:949 |
+| `EntryOpen` | src/tessellate/core/database.py:1717 |
+| `EntryProperty` | src/tessellate/core/database.py:1021 |
+| `EntryRevision` | src/tessellate/core/database.py:1699 |
+| `Goal` | src/tessellate/core/database.py:1402 |
+| `GoalItem` | src/tessellate/core/database.py:1421 |
+| `GoalNote` | src/tessellate/core/database.py:1436 |
+| `LinkProps` | src/tessellate/core/database.py:883 |
+| `NightRun` | src/tessellate/core/database.py:1670 |
 | `NoteGroup` | src/tessellate/core/database.py:561 |
 | `NoteGroupMember` | src/tessellate/core/database.py:573 |
-| `NoteScore` | src/tessellate/core/database.py:1530 |
-| `NoteType` | src/tessellate/core/database.py:1042 |
-| `RelationType` | src/tessellate/core/database.py:1002 |
-| `Reminder` | src/tessellate/core/database.py:1483 |
+| `NoteScore` | src/tessellate/core/database.py:1531 |
+| `NoteType` | src/tessellate/core/database.py:1043 |
+| `RelationType` | src/tessellate/core/database.py:1003 |
+| `Reminder` | src/tessellate/core/database.py:1484 |
 | `Space` | src/tessellate/core/database.py:121 |
-| `StagedEmbedding` | src/tessellate/core/database.py:1189 |
+| `StagedEmbedding` | src/tessellate/core/database.py:1190 |
 | `User` | src/tessellate/core/database.py:458 |
 | `Vault` | src/tessellate/core/database.py:485 |
 | `WebPage` | src/tessellate/core/database.py:469 |
@@ -31555,17 +31556,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_hide_binned` | src/tessellate/core/database.py:227 |
 | `_joined_space` | src/tessellate/core/database.py:405 |
 | `_note_private_space_joins` | src/tessellate/core/database.py:413 |
-| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:933 |
+| `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:934 |
 | `_private_space_ids` | src/tessellate/core/database.py:246 |
 | `_seal_private_space_joins` | src/tessellate/core/database.py:445 |
 | `_seal_private_writes` | src/tessellate/core/database.py:378 |
 | `_sealed_owner_private` | src/tessellate/core/database.py:326 |
 | `_set_workspace` | src/tessellate/core/database.py:390 |
-| `_stamp_done_at` | src/tessellate/core/database.py:1523 |
+| `_stamp_done_at` | src/tessellate/core/database.py:1524 |
 | `_stamp_edited_at` | src/tessellate/core/database.py:262 |
 | `impersonate_workspace` | src/tessellate/core/database.py:72 |
 | `like_escape` | src/tessellate/core/database.py:93 |
-| `link_strength` | src/tessellate/core/database.py:1103 |
+| `link_strength` | src/tessellate/core/database.py:1104 |
 | `seal_row` | src/tessellate/core/database.py:351 |
 | `unseal_row` | src/tessellate/core/database.py:367 |
 | `workspace_scoped_models` | src/tessellate/core/database.py:145 |
@@ -34499,86 +34500,86 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ExportResult` | src/tessellate/entry/export_folder.py:418 |
-| `Progress` | src/tessellate/entry/export_folder.py:932 |
-| `_Parts` | src/tessellate/entry/export_folder.py:525 |
-| `_Related` | src/tessellate/entry/export_folder.py:180 |
-| `_attachment_names` | src/tessellate/entry/export_folder.py:151 |
-| `_attachment_record` | src/tessellate/entry/export_folder.py:164 |
-| `_categories` | src/tessellate/entry/export_folder.py:424 |
-| `_categories_in` | src/tessellate/entry/export_folder.py:920 |
-| `_decoded` | src/tessellate/entry/export_folder.py:490 |
-| `_documents_in` | src/tessellate/entry/export_folder.py:624 |
-| `_existing_documents` | src/tessellate/entry/export_folder.py:882 |
-| `_existing_notes` | src/tessellate/entry/export_folder.py:666 |
-| `_fingerprint` | src/tessellate/entry/export_folder.py:661 |
-| `_fix_object_links` | src/tessellate/entry/export_folder.py:809 |
-| `_fresh_bin_period` | src/tessellate/entry/export_folder.py:713 |
-| `_from_markdown` | src/tessellate/entry/export_folder.py:570 |
-| `_front_matter` | src/tessellate/entry/export_folder.py:346 |
-| `_group` | src/tessellate/entry/export_folder.py:550 |
-| `_grouped` | src/tessellate/entry/export_folder.py:196 |
-| `_hang_canvas` | src/tessellate/entry/export_folder.py:767 |
-| `_hang_cards` | src/tessellate/entry/export_folder.py:783 |
-| `_hang_connector_ends` | src/tessellate/entry/export_folder.py:829 |
-| `_hang_links` | src/tessellate/entry/export_folder.py:750 |
-| `_hang_rows` | src/tessellate/entry/export_folder.py:798 |
-| `_imported` | src/tessellate/entry/export_folder.py:604 |
-| `_iso` | src/tessellate/entry/export_folder.py:74 |
-| `_json` | src/tessellate/entry/export_folder.py:497 |
-| `_json_dict` | src/tessellate/entry/export_folder.py:849 |
-| `_keep_updated` | src/tessellate/entry/export_folder.py:857 |
-| `_link_ends` | src/tessellate/entry/export_folder.py:300 |
-| `_link_record` | src/tessellate/entry/export_folder.py:171 |
-| `_make_entry` | src/tessellate/entry/export_folder.py:686 |
-| `_note_base` | src/tessellate/entry/export_folder.py:375 |
-| `_note_record` | src/tessellate/entry/export_folder.py:581 |
-| `_parsed` | src/tessellate/entry/export_folder.py:87 |
-| `_place` | src/tessellate/entry/export_folder.py:533 |
-| `_prefix` | src/tessellate/entry/export_folder.py:506 |
-| `_readable` | src/tessellate/entry/export_folder.py:138 |
-| `_related` | src/tessellate/entry/export_folder.py:203 |
-| `_reminder_record` | src/tessellate/entry/export_folder.py:175 |
-| `_restore` | src/tessellate/entry/export_folder.py:97 |
-| `_row` | src/tessellate/entry/export_folder.py:78 |
-| `_safe_name` | src/tessellate/entry/export_folder.py:110 |
-| `_second_pass` | src/tessellate/entry/export_folder.py:870 |
-| `_sha256_file` | src/tessellate/entry/export_folder.py:116 |
-| `_stored_names` | src/tessellate/entry/export_folder.py:408 |
-| `_strip_attachments` | src/tessellate/entry/export_folder.py:519 |
-| `_write_attachments` | src/tessellate/entry/export_folder.py:732 |
-| `_write_documents` | src/tessellate/entry/export_folder.py:433 |
-| `_write_documents_in` | src/tessellate/entry/export_folder.py:893 |
-| `_write_note` | src/tessellate/entry/export_folder.py:381 |
-| `board_canvas` | src/tessellate/entry/export_folder.py:258 |
-| `document_record` | src/tessellate/entry/export_folder.py:251 |
-| `export` | src/tessellate/entry/export_folder.py:447 |
-| `note_markdown` | src/tessellate/entry/export_folder.py:366 |
-| `note_record` | src/tessellate/entry/export_folder.py:227 |
-| `read` | src/tessellate/entry/export_folder.py:636 |
-| `snapshot` | src/tessellate/entry/export_folder.py:322 |
-| `write` | src/tessellate/entry/export_folder.py:940 |
+| `ExportResult` | src/tessellate/entry/export_folder.py:419 |
+| `Progress` | src/tessellate/entry/export_folder.py:933 |
+| `_Parts` | src/tessellate/entry/export_folder.py:526 |
+| `_Related` | src/tessellate/entry/export_folder.py:181 |
+| `_attachment_names` | src/tessellate/entry/export_folder.py:152 |
+| `_attachment_record` | src/tessellate/entry/export_folder.py:165 |
+| `_categories` | src/tessellate/entry/export_folder.py:425 |
+| `_categories_in` | src/tessellate/entry/export_folder.py:921 |
+| `_decoded` | src/tessellate/entry/export_folder.py:491 |
+| `_documents_in` | src/tessellate/entry/export_folder.py:625 |
+| `_existing_documents` | src/tessellate/entry/export_folder.py:883 |
+| `_existing_notes` | src/tessellate/entry/export_folder.py:667 |
+| `_fingerprint` | src/tessellate/entry/export_folder.py:662 |
+| `_fix_object_links` | src/tessellate/entry/export_folder.py:810 |
+| `_fresh_bin_period` | src/tessellate/entry/export_folder.py:714 |
+| `_from_markdown` | src/tessellate/entry/export_folder.py:571 |
+| `_front_matter` | src/tessellate/entry/export_folder.py:347 |
+| `_group` | src/tessellate/entry/export_folder.py:551 |
+| `_grouped` | src/tessellate/entry/export_folder.py:197 |
+| `_hang_canvas` | src/tessellate/entry/export_folder.py:768 |
+| `_hang_cards` | src/tessellate/entry/export_folder.py:784 |
+| `_hang_connector_ends` | src/tessellate/entry/export_folder.py:830 |
+| `_hang_links` | src/tessellate/entry/export_folder.py:751 |
+| `_hang_rows` | src/tessellate/entry/export_folder.py:799 |
+| `_imported` | src/tessellate/entry/export_folder.py:605 |
+| `_iso` | src/tessellate/entry/export_folder.py:75 |
+| `_json` | src/tessellate/entry/export_folder.py:498 |
+| `_json_dict` | src/tessellate/entry/export_folder.py:850 |
+| `_keep_updated` | src/tessellate/entry/export_folder.py:858 |
+| `_link_ends` | src/tessellate/entry/export_folder.py:301 |
+| `_link_record` | src/tessellate/entry/export_folder.py:172 |
+| `_make_entry` | src/tessellate/entry/export_folder.py:687 |
+| `_note_base` | src/tessellate/entry/export_folder.py:376 |
+| `_note_record` | src/tessellate/entry/export_folder.py:582 |
+| `_parsed` | src/tessellate/entry/export_folder.py:88 |
+| `_place` | src/tessellate/entry/export_folder.py:534 |
+| `_prefix` | src/tessellate/entry/export_folder.py:507 |
+| `_readable` | src/tessellate/entry/export_folder.py:139 |
+| `_related` | src/tessellate/entry/export_folder.py:204 |
+| `_reminder_record` | src/tessellate/entry/export_folder.py:176 |
+| `_restore` | src/tessellate/entry/export_folder.py:98 |
+| `_row` | src/tessellate/entry/export_folder.py:79 |
+| `_safe_name` | src/tessellate/entry/export_folder.py:111 |
+| `_second_pass` | src/tessellate/entry/export_folder.py:871 |
+| `_sha256_file` | src/tessellate/entry/export_folder.py:117 |
+| `_stored_names` | src/tessellate/entry/export_folder.py:409 |
+| `_strip_attachments` | src/tessellate/entry/export_folder.py:520 |
+| `_write_attachments` | src/tessellate/entry/export_folder.py:733 |
+| `_write_documents` | src/tessellate/entry/export_folder.py:434 |
+| `_write_documents_in` | src/tessellate/entry/export_folder.py:894 |
+| `_write_note` | src/tessellate/entry/export_folder.py:382 |
+| `board_canvas` | src/tessellate/entry/export_folder.py:259 |
+| `document_record` | src/tessellate/entry/export_folder.py:252 |
+| `export` | src/tessellate/entry/export_folder.py:448 |
+| `note_markdown` | src/tessellate/entry/export_folder.py:367 |
+| `note_record` | src/tessellate/entry/export_folder.py:228 |
+| `read` | src/tessellate/entry/export_folder.py:637 |
+| `snapshot` | src/tessellate/entry/export_folder.py:323 |
+| `write` | src/tessellate/entry/export_folder.py:941 |
 
 ### src/tessellate/entry/filing_background.py (16)
 
 | Name | File:line |
 |---|---|
 | `_LateFiling` | src/tessellate/entry/filing_background.py:73 |
-| `_already_delivered` | src/tessellate/entry/filing_background.py:488 |
-| `_embed_and_tidy` | src/tessellate/entry/filing_background.py:221 |
-| `_embed_entry_in_background` | src/tessellate/entry/filing_background.py:396 |
-| `_file_entry_in_background` | src/tessellate/entry/filing_background.py:256 |
+| `_already_delivered` | src/tessellate/entry/filing_background.py:493 |
+| `_embed_and_tidy` | src/tessellate/entry/filing_background.py:226 |
+| `_embed_entry_in_background` | src/tessellate/entry/filing_background.py:401 |
+| `_file_entry_in_background` | src/tessellate/entry/filing_background.py:261 |
 | `_file_entry_now` | src/tessellate/entry/filing_background.py:44 |
-| `_filing_label_now` | src/tessellate/entry/filing_background.py:441 |
-| `_mark_filing_failed` | src/tessellate/entry/filing_background.py:244 |
-| `_queue_embedding` | src/tessellate/entry/filing_background.py:424 |
-| `_queue_filing` | src/tessellate/entry/filing_background.py:452 |
-| `_queue_filing_many` | src/tessellate/entry/filing_background.py:465 |
-| `_remember_delivery` | src/tessellate/entry/filing_background.py:505 |
-| `_settle_filed_entry` | src/tessellate/entry/filing_background.py:189 |
+| `_filing_label_now` | src/tessellate/entry/filing_background.py:446 |
+| `_mark_filing_failed` | src/tessellate/entry/filing_background.py:249 |
+| `_queue_embedding` | src/tessellate/entry/filing_background.py:429 |
+| `_queue_filing` | src/tessellate/entry/filing_background.py:457 |
+| `_queue_filing_many` | src/tessellate/entry/filing_background.py:470 |
+| `_remember_delivery` | src/tessellate/entry/filing_background.py:510 |
+| `_settle_filed_entry` | src/tessellate/entry/filing_background.py:194 |
 | `near_duplicate` | src/tessellate/entry/filing_background.py:27 |
-| `retry_stand_ins` | src/tessellate/entry/filing_background.py:362 |
-| `stand_ins_waiting` | src/tessellate/entry/filing_background.py:354 |
+| `retry_stand_ins` | src/tessellate/entry/filing_background.py:367 |
+| `stand_ins_waiting` | src/tessellate/entry/filing_background.py:359 |
 
 ### src/tessellate/entry/filing_sweep.py (1)
 
@@ -36920,7 +36921,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30022)
+## Tests (30025)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39534,7 +39535,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_misspelling_provenance.py | 3 |
 | tests/test_model_call_named_by_cause_l559.py | 3 |
 | tests/test_model_cards.py | 30 |
-| tests/test_model_category_bar_600.py | 9 |
+| tests/test_model_category_bar_600.py | 12 |
 | tests/test_model_connect_timeout.py | 2 |
 | tests/test_model_context_z70.py | 3 |
 | tests/test_model_deadline_1029.py | 13 |
