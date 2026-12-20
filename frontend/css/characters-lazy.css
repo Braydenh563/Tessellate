@@ -718,7 +718,35 @@
     &.nmb-act-bell .nmp-bell { animation: nmb-ring 0.18s ease-in-out 12 alternate; }
 
     &.nmb-act-lantern .nmp-lantern-glow { animation: nmb-glow 1.2s ease-in-out infinite alternate; }
+
+    &.nmb-act-tea .nmb-arm-r { animation: nmb-sip 7s ease-in-out infinite; }
+
+    &.nmb-act-knit .nmb-arm-r { animation: nmb-purl-r 1.2s ease-in-out infinite alternate; }
+
+    &.nmb-act-knit .nmb-arm-l { animation: nmb-purl-l 1.2s ease-in-out -0.6s infinite alternate; }
+
+    &.nmb-act-stars .nmp-skyline { animation: nmb-twinkle 3.2s ease-in-out infinite; }
   }
+}
+
+@keyframes nmb-sip {
+  0%, 55%, 100% { transform: rotate(-112deg); }
+  70%, 85% { transform: rotate(-124deg); }
+}
+
+@keyframes nmb-purl-r {
+  from { transform: rotate(60deg); }
+  to { transform: rotate(54deg); }
+}
+
+@keyframes nmb-purl-l {
+  from { transform: rotate(-60deg); }
+  to { transform: rotate(-54deg); }
+}
+
+@keyframes nmb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 @keyframes nmb-stir {
@@ -2346,9 +2374,30 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-act-carry .nmp-note,
 #nm-buddy.nmb-act-bell .nmp-bell,
 #nm-buddy.nmb-act-lantern .nmp-lantern,
-#nm-buddy.nmb-offline .nmp-cable {
+#nm-buddy.nmb-offline .nmp-cable,
+#nm-buddy.nmb-act-tea .nmp-mug,
+#nm-buddy.nmb-act-knit .nmp-knitting,
+#nm-buddy.nmb-act-stars .nmp-skyline {
   opacity: 1;
 }
+
+/* The presence spells on the plain figures (L-chat-915): the mug is sipped from, the hands meet over the needles, an arm
+   goes up to the sky and the head tilts back. Atlas keeps its own (`.atl-figure` rules out-rank these). */
+#nm-buddy.nmb-act-tea .nmb-arm-r { transform: rotate(-112deg); }
+
+#nm-buddy.nmb-act-tea .nmb-arm-l { transform: rotate(10deg); }
+
+#nm-buddy.nmb-act-knit .nmb-arm-r { transform: rotate(60deg); }
+
+#nm-buddy.nmb-act-knit .nmb-arm-l { transform: rotate(-60deg); }
+
+#nm-buddy.nmb-act-stars .nmb-arm-r { transform: rotate(-140deg); }
+
+#nm-buddy.nmb-act-stars .nmb-arm-l { transform: rotate(8deg); }
+
+#nm-buddy.nmb-act-stars .nm-buddy-head { transform-origin: 50% 100%; rotate: -5deg; }
+
+#nm-buddy.nmb-act-knit .nm-buddy-head { transform-origin: 50% 100%; rotate: 4deg; translate: 0 1px; }
 
 /* Holding up a bell or a lantern: the right arm raised. */
 #nm-buddy:is(.nmb-act-bell, .nmb-act-lantern) .nmb-arm-r { transform: rotate(-125deg); }
@@ -2361,6 +2410,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-reading .name-mark .nm-eyes { translate: 0 1.4px; }
 
 #nm-buddy .nmp-bell { transform-box: fill-box; transform-origin: 50% 0; }
+
 
 #nm-buddy.nmb-music .nm-buddy-head { transform-origin: 50% 100%; }
 
@@ -2517,7 +2567,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 }
 
 /* A prop's own motion holds still (INBOX 623): the bell's ring too. */
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-bell { animation: none !important; }
+/* The sky of the stars and the arms of tea and knitting hold their pose too, not a slowed loop. */
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy :is(.nmp-bell, .nmp-skyline),
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) :is(.nmb-arm-l, .nmb-arm-r) { animation: none !important; }
 
 /* Its hands over its face, so drawn over its head (the figure keeps its
    drawing's order, arms under the head, and raised they were hidden). */

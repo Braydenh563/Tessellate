@@ -365,6 +365,10 @@
     ["remark", "Say something from your notes now and then", ["remark"]],
     ["habits", "Little habits and reactions (a search that finds nothing, a fast pointer, a long carry)", ["habits"]],
   ];
+  //: **Tea, the stars and knitting on the plain figures too** (L-chat-915): these three also have a prop of their own on the
+  //: generated figures and the one made from the person's name mark (`nmp-mug`, `nmp-skyline`, `nmp-knitting`,
+  //: avatars-draw-held.js), so `plain` lifts the Atlas-only gate for them; the weights are the same table's.
+  for (const act of ["tea", "stars", "knit"]) NAME_MARK_BUDDY_ACTS[act].plain = true;
   function nameMarkBuddyActivitiesOff() {
     try {
       return new Set((prefs.get("avatar-buddy-acts-off", null) || "").split(",").filter(Boolean));
