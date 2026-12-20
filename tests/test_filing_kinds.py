@@ -16,6 +16,9 @@ The deferred ones are settled by the background pass itself
 (`filing_background._file_entry_in_background`, run in line so the test is not racing
 a thread); the seed notebook is the 120 notes of `notes.json`. No model, no embedder.
 
+Recorded (right / not filed / notes): voice 9/3/12, ocr 9/3/12, clip 7/5/12, import 9/3/12
+(0/12/12 before L-general-612 queued imports for filing), chat 8/4/12; all 42/18/60.
+
 The test prints the per-kind top-1 table and asserts only that nothing is left
 pending and that no note crosses into another space's categories. There is no
 accuracy bar here: the per-kind bars are slice 4 of L-general-561.
@@ -117,6 +120,11 @@ def _category_of(session, entry_id: int) -> str:
     return manager.category_name_for(session, session.get(Entry, entry_id))
 
 
+def _imported_category(session, note: dict) -> str:
+    entry = session.query(Entry).filter(Entry.source_path == f"obsidian:vault/{note['file']}").one()
+    return manager.category_name_for(session, entry)
+
+
 def test_per_kind_top1_through_each_entry_point(settled, session, capsys) -> None:
     table: dict[str, tuple[int, int, int]] = {}
     pending: list[tuple[str, int, str]] = []
@@ -133,11 +141,19 @@ def test_per_kind_top1_through_each_entry_point(settled, session, capsys) -> Non
     lines += [f"  {kind:<7}{table[kind][0]:>3} / {table[kind][1]:>2} / {table[kind][2]}  {table[kind][0] / table[kind][2]:.3f}" for kind in KINDS]
     total = sum(r for r, _u, _n in table.values())
     lines.append(f"  {'all':<7}{total:>3} / {sum(u for _r, u, _n in table.values()):>2} / 60  {total / 60:.3f}")
-    #: L-general-612: an import is never filed, so its row records 0 (every note stays Uncategorised).
-    if table["import"][0] == 0:
-        lines.append("  import records 0: imported notes are never filed (L-general-612)")
     with capsys.disabled():
         print("\n".join(lines))
+    #: L-general-612: an import is filed like any deferred note (it recorded 0 / 12 before).
+    assert table["import"][0] > 0, table["import"]
+    imported = [n for n in NOTES if n["kind"] == "import"]
+    reference = _make("ocr", imported, settled, session)
+    _file_pending(session, reference)
+    left = [
+        n["file"]
+        for n, ref in zip(imported, reference)
+        if _category_of(session, ref) != manager.UNCATEGORISED and _imported_category(session, n) == manager.UNCATEGORISED
+    ]
+    assert not left, f"imported notes left Uncategorised where the words filer has an answer: {left}"
 
 
 def test_no_note_is_filed_into_another_spaces_category(settled, session) -> None:
@@ -175,3 +191,38 @@ def test_no_note_is_filed_into_another_spaces_category(settled, session) -> None
         names = {_category_of(session, i) for i in made}
     assert not names & CATEGORIES, names & CATEGORIES
     assert {manager.category_name_for(session, session.get(Entry, i)) for i in made[:2]} <= garden_names | {manager.UNCATEGORISED}
+
+
+def test_a_200_note_import_is_queued_for_filing_in_the_cpu_budget(settled, session, monkeypatch) -> None:
+    """L-general-612: the import queues every uncategorised note (the batch, one job each) and
+    stays under 10 s of CPU; a note the source filed, and a private space's note, are not queued."""
+    from tests._clock import cpu_time
+
+    queued: list[int] = []
+    monkeypatch.setattr(filing_background, "_queue_filing", lambda entry: queued.append(entry.id))
+    words = [n["content"] for n in NOTES if n["kind"] == "import"]
+    files = [("files", (f"vault/Folder{i % 7}/note{i}.md", f"{words[i % 12]} number {i}".encode(), "text/markdown")) for i in range(200)]
+    with cpu_time() as cpu:
+        reply = settled.post("/import/app?source=obsidian", files=files)
+    assert reply.status_code == 201, reply.text
+    assert cpu.took < 10, (cpu.took, cpu.why)
+    assert len(queued) == 200
+    assert {session.get(Entry, i).filing_state for i in queued} == {"pending"}
+
+
+def test_a_note_the_source_filed_is_not_queued(settled, session, monkeypatch) -> None:
+    queued: list[int] = []
+    monkeypatch.setattr(filing_background, "_queue_filing", lambda entry: queued.append(entry.id))
+    files = [("files", ("vault/a.md", b"---\ncategory: Gym\n---\nsquats today", "text/markdown")),
+             ("files", ("vault/b.md", b"deploy and staging notes", "text/markdown"))]
+    assert settled.post("/import/app?source=obsidian", files=files).status_code == 201
+    assert len(queued) == 1
+    assert session.get(Entry, queued[0]).source_path == "obsidian:vault/b.md"
+
+
+def test_a_private_space_import_is_never_filed(settled, session, monkeypatch) -> None:
+    queued: list[int] = []
+    monkeypatch.setattr(filing_background, "_queue_filing", lambda entry: queued.append(entry.id))
+    monkeypatch.setattr("tessellate.entry.private_space.is_private_space", lambda *_a, **_k: True)
+    assert settled.post("/import/app?source=obsidian", files=[("files", ("vault/b.md", b"deploy and staging notes", "text/markdown"))]).status_code == 201
+    assert queued == []

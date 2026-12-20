@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import janitor, lexical_filing
 from tessellate.core import deps, jobruns, jobs
 from tessellate.core.database import Entry
-from tessellate.entry import manager, manager_text, tag_suggestions
+from tessellate.entry import app_import, manager, manager_text, tag_suggestions
 from tessellate.search import search_manager
 
 logger = logging.getLogger("tessellate.api.entries")
@@ -282,10 +282,16 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 # finished: a settled note is never filed twice.
                 if (getattr(entry, "filing_state", "") or "") != "pending":
                     return
-                late = _LateFiling(entry_id, workspace_id, manager_text.readable_content(entry))
+                text = manager_text.readable_content(entry)
+                #: An imported note's folder is a candidate category: its words join the
+                #: filer's name vote (L-general-612), never the stored note.
+                hint = app_import.folder_hint(entry.source_path)
+                if hint:
+                    text = f"{text}\n{hint}"
+                late = _LateFiling(entry_id, workspace_id, text)
                 category, confidence, filed_by = _file_entry_now(
                     session,
-                    manager_text.readable_content(entry),
+                    text,
                     on_late_llm=late,
                     model_deadline=janitor.filing_deadline(),
                 )
@@ -432,6 +438,18 @@ def _queue_filing(entry) -> None:
         getattr(entry, "workspace_id", "default") or "default",
         dedupe_key=("file-entry", entry.id),
     )
+
+
+def _queue_filing_many(entries) -> int:  # noqa: ANN001
+    """The notes an import left pending, queued one job each (`_queue_filing` dedupes);
+    returns how many were queued. A note not pending (filed by its source, or in a
+    private space) is skipped."""
+    queued = 0
+    for entry in entries:
+        if (getattr(entry, "filing_state", "") or "") == "pending":
+            _queue_filing(entry)
+            queued += 1
+    return queued
 
 
 #: client_key -> (workspace, entry id) for the notes the offline queue has
