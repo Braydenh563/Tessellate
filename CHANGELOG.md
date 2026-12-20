@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- /bundle.js keeps eight lists and compresses each once at a lighter level, so two alternating lists no longer cost a second of CPU a request (L-general-642).
 - Sync pass: the data key is no longer handed to a browser session, only to another Tessellate notebook's pairing client (L-general-641).
 - Every reminder lister (list_reminders, list_everything, the day's activity) now words a private note's reminder through one function, so the MCP tools no longer return its text (L-general-639).
 - The companion gaze sweep waits past the companion's longest random re-aim delay, so its left-side case no longer flakes (L-world-class-1036).
