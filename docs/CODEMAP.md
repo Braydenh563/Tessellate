@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4481, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30667, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9927)
+## Frontend functions (9926)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4306,7 +4306,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRunWidget` | frontend/js/documents-cm.js:488 |
 | `sameOrigin` | frontend/js/documents-cm.js:37 |
 
-### frontend/js/documents-code-check.js (17)
+### frontend/js/documents-code-check.js (16)
 
 | Name | File:line |
 |---|---|
@@ -4314,9 +4314,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docCodeSnippetOptions` | frontend/js/documents-code-check.js:553 |
 | `docDiagnosticRange` | frontend/js/documents-code-check.js:21 |
 | `docHtmlDiagnostics` | frontend/js/documents-code-check.js:209 |
-| `docJsInferType` | frontend/js/documents-code-check.js:729 |
-| `docJsMemberSource` | frontend/js/documents-code-check.js:743 |
-| `docJsObjectKeys` | frontend/js/documents-code-check.js:738 |
+| `docJsMemberSource` | frontend/js/documents-code-check.js:726 |
+| `docJsObjectKeys` | frontend/js/documents-code-check.js:721 |
 | `docJsonDiagnostics` | frontend/js/documents-code-check.js:160 |
 | `docJsonErrorAt` | frontend/js/documents-code-check.js:42 |
 | `docNativeSnippets` | frontend/js/documents-code-check.js:609 |
@@ -37657,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30670)
+## Tests (30667)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38333,7 +38332,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_hides_prose_layout_l280.py | 1 |
 | tests/test_code_ide_b42.py | 12 |
 | tests/test_code_lint_js.py | 7 |
-| tests/test_code_member_types_l295.py | 3 |
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_split_l232.py | 3 |
 | tests/test_code_type_1101.py | 5 |
