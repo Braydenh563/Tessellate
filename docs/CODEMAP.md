@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9943, frontend ids 3022, CSS sections 557, backend routes 815, backend modules 15076, test files 4489, tests 30706, plan headings 673, app scripts 42, boot scripts 57, script files 647.
+Counts: frontend functions 9943, frontend ids 3022, CSS sections 557, backend routes 815, backend modules 15077, test files 4489, tests 30706, plan headings 673, app scripts 42, boot scripts 57, script files 647.
 
 ## Frontend functions (9943)
 
@@ -17514,11 +17514,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}` | DELETE | `delete_document` | src/tessellate/api/routes_documents.py:861 |
 | `/{document_id}` | GET | `get_document` | src/tessellate/api/routes_documents.py:779 |
 | `/{document_id}` | PUT | `update_document` | src/tessellate/api/routes_documents.py:784 |
-| `/{document_id}/ai-check` | POST | `ai_check` | src/tessellate/api/routes_documents.py:1253 |
-| `/{document_id}/ai-edit` | POST | `ai_edit` | src/tessellate/api/routes_documents.py:1165 |
-| `/{document_id}/ai-edit-log` | GET | `list_ai_edits` | src/tessellate/api/routes_documents.py:1568 |
-| `/{document_id}/ai-edit-log` | POST | `record_ai_edit` | src/tessellate/api/routes_documents.py:1546 |
-| `/{document_id}/ai-edit-log/{entry_id}/revert` | POST | `revert_ai_edit` | src/tessellate/api/routes_documents.py:1577 |
+| `/{document_id}/ai-check` | POST | `ai_check` | src/tessellate/api/routes_documents.py:1240 |
+| `/{document_id}/ai-edit` | POST | `ai_edit` | src/tessellate/api/routes_documents.py:1152 |
+| `/{document_id}/ai-edit-log` | GET | `list_ai_edits` | src/tessellate/api/routes_documents.py:1555 |
+| `/{document_id}/ai-edit-log` | POST | `record_ai_edit` | src/tessellate/api/routes_documents.py:1533 |
+| `/{document_id}/ai-edit-log/{entry_id}/revert` | POST | `revert_ai_edit` | src/tessellate/api/routes_documents.py:1564 |
 | `/{document_id}/archive` | PUT | `archive_document` | src/tessellate/api/routes_documents.py:903 |
 | `/{document_id}/backlinks` | GET | `document_backlinks` | src/tessellate/api/routes_documents.py:1006 |
 | `/{document_id}/block-uses` | GET | `document_block_uses` | src/tessellate/api/routes_documents.py:1036 |
@@ -17528,20 +17528,20 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{document_id}/claim-check` | POST | `claim_check` | src/tessellate/api/routes_document_claims.py:211 |
 | `/{document_id}/connections` | GET | `document_connections` | src/tessellate/api/routes_documents.py:1042 |
 | `/{document_id}/export.md` | GET | `export_markdown` | src/tessellate/api/routes_documents.py:1068 |
-| `/{document_id}/export.txt` | GET | `export_text` | src/tessellate/api/routes_documents.py:1111 |
-| `/{document_id}/export.zip` | GET | `export_bundle` | src/tessellate/api/routes_documents.py:1124 |
+| `/{document_id}/export.txt` | GET | `export_text` | src/tessellate/api/routes_documents.py:1099 |
+| `/{document_id}/export.zip` | GET | `export_bundle` | src/tessellate/api/routes_documents.py:1111 |
 | `/{document_id}/notes` | POST | `attach_note` | src/tessellate/api/routes_documents.py:931 |
 | `/{document_id}/notes/{entry_id}` | DELETE | `detach_note` | src/tessellate/api/routes_documents.py:944 |
 | `/{document_id}/purge` | DELETE | `purge_document` | src/tessellate/api/routes_documents.py:887 |
-| `/{document_id}/rephrase` | POST | `rephrase_passage` | src/tessellate/api/routes_documents.py:1298 |
+| `/{document_id}/rephrase` | POST | `rephrase_passage` | src/tessellate/api/routes_documents.py:1285 |
 | `/{document_id}/restore` | POST | `restore_document` | src/tessellate/api/routes_documents.py:879 |
-| `/{document_id}/revisions` | GET | `document_revisions` | src/tessellate/api/routes_documents.py:1380 |
-| `/{document_id}/revisions` | POST | `name_current_version` | src/tessellate/api/routes_documents.py:1447 |
+| `/{document_id}/revisions` | GET | `document_revisions` | src/tessellate/api/routes_documents.py:1367 |
+| `/{document_id}/revisions` | POST | `name_current_version` | src/tessellate/api/routes_documents.py:1434 |
 | `/{document_id}/revisions/summary` | POST | `revisions_summary` | src/tessellate/api/routes_document_story.py:184 |
-| `/{document_id}/revisions/{revision_id}` | GET | `document_revision` | src/tessellate/api/routes_documents.py:1425 |
-| `/{document_id}/revisions/{revision_id}` | PUT | `rename_version` | src/tessellate/api/routes_documents.py:1463 |
-| `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1478 |
-| `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1332 |
+| `/{document_id}/revisions/{revision_id}` | GET | `document_revision` | src/tessellate/api/routes_documents.py:1412 |
+| `/{document_id}/revisions/{revision_id}` | PUT | `rename_version` | src/tessellate/api/routes_documents.py:1450 |
+| `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1465 |
+| `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1319 |
 | `/{document_id}/unarchive` | PUT | `unarchive_document` | src/tessellate/api/routes_documents.py:917 |
 | `/{entity_id}` | GET | `entity_page` | src/tessellate/api/routes_entities.py:137 |
 | `/{entity_id}` | PATCH | `patch_entity` | src/tessellate/api/routes_entities.py:347 |
@@ -17623,7 +17623,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15076)
+## Backend modules (15077)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29428,26 +29428,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AiCheckBody` | src/tessellate/api/routes_documents.py:1247 |
+| `AiCheckBody` | src/tessellate/api/routes_documents.py:1234 |
 | `AiEditBody` | src/tessellate/api/routes_documents.py:136 |
 | `AttachBookmarkBody` | src/tessellate/api/routes_documents.py:332 |
 | `ContentBatch` | src/tessellate/api/routes_documents.py:598 |
 | `ContentItem` | src/tessellate/api/routes_documents.py:589 |
-| `DocumentAiEditLogBody` | src/tessellate/api/routes_documents.py:1512 |
-| `DocumentAiEditOut` | src/tessellate/api/routes_documents.py:1528 |
+| `DocumentAiEditLogBody` | src/tessellate/api/routes_documents.py:1499 |
+| `DocumentAiEditOut` | src/tessellate/api/routes_documents.py:1515 |
 | `DocumentBody` | src/tessellate/api/routes_documents.py:84 |
 | `DocumentPatch` | src/tessellate/api/routes_documents.py:100 |
-| `DocumentRevisionOut` | src/tessellate/api/routes_documents.py:1359 |
+| `DocumentRevisionOut` | src/tessellate/api/routes_documents.py:1346 |
 | `LinkBody` | src/tessellate/api/routes_documents.py:927 |
 | `LinkOffersBody` | src/tessellate/api/routes_documents.py:422 |
-| `RephraseBody` | src/tessellate/api/routes_documents.py:1288 |
-| `RevisionNameBody` | src/tessellate/api/routes_documents.py:1442 |
+| `RephraseBody` | src/tessellate/api/routes_documents.py:1275 |
+| `RevisionNameBody` | src/tessellate/api/routes_documents.py:1429 |
 | `SyntaxCheckBody` | src/tessellate/api/routes_documents.py:400 |
-| `_ai_edit_out` | src/tessellate/api/routes_documents.py:1536 |
-| `_ai_remove` | src/tessellate/api/routes_documents.py:1218 |
-| `_ai_reply` | src/tessellate/api/routes_documents.py:1191 |
-| `_ai_rewrite` | src/tessellate/api/routes_documents.py:1233 |
-| `_ai_write` | src/tessellate/api/routes_documents.py:1204 |
+| `_ai_edit_out` | src/tessellate/api/routes_documents.py:1523 |
+| `_ai_remove` | src/tessellate/api/routes_documents.py:1205 |
+| `_ai_reply` | src/tessellate/api/routes_documents.py:1178 |
+| `_ai_rewrite` | src/tessellate/api/routes_documents.py:1220 |
+| `_ai_write` | src/tessellate/api/routes_documents.py:1191 |
 | `_backlinks` | src/tessellate/api/routes_documents.py:971 |
 | `_block_uses` | src/tessellate/api/routes_documents.py:1012 |
 | `_cover` | src/tessellate/api/routes_documents.py:228 |
@@ -29464,8 +29464,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_save_document` | src/tessellate/api/routes_documents.py:793 |
 | `_summary` | src/tessellate/api/routes_documents.py:246 |
 | `_within_limit` | src/tessellate/api/routes_documents.py:67 |
-| `ai_check` | src/tessellate/api/routes_documents.py:1254 |
-| `ai_edit` | src/tessellate/api/routes_documents.py:1166 |
+| `ai_check` | src/tessellate/api/routes_documents.py:1241 |
+| `ai_edit` | src/tessellate/api/routes_documents.py:1153 |
 | `archive_document` | src/tessellate/api/routes_documents.py:904 |
 | `attach_bookmark` | src/tessellate/api/routes_documents.py:350 |
 | `attach_note` | src/tessellate/api/routes_documents.py:932 |
@@ -29479,27 +29479,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `document_bookmarks` | src/tessellate/api/routes_documents.py:337 |
 | `document_connections` | src/tessellate/api/routes_documents.py:1043 |
 | `document_link_offers` | src/tessellate/api/routes_documents.py:429 |
-| `document_revision` | src/tessellate/api/routes_documents.py:1426 |
-| `document_revisions` | src/tessellate/api/routes_documents.py:1381 |
+| `document_revision` | src/tessellate/api/routes_documents.py:1413 |
+| `document_revisions` | src/tessellate/api/routes_documents.py:1368 |
 | `documents_outline` | src/tessellate/api/routes_documents.py:537 |
-| `export_bundle` | src/tessellate/api/routes_documents.py:1125 |
+| `export_bundle` | src/tessellate/api/routes_documents.py:1112 |
 | `export_markdown` | src/tessellate/api/routes_documents.py:1069 |
-| `export_text` | src/tessellate/api/routes_documents.py:1112 |
+| `export_text` | src/tessellate/api/routes_documents.py:1100 |
 | `get_document` | src/tessellate/api/routes_documents.py:780 |
 | `import_document` | src/tessellate/api/routes_documents.py:682 |
-| `list_ai_edits` | src/tessellate/api/routes_documents.py:1569 |
+| `list_ai_edits` | src/tessellate/api/routes_documents.py:1556 |
 | `list_documents` | src/tessellate/api/routes_documents.py:456 |
 | `list_file_types` | src/tessellate/api/routes_documents.py:381 |
-| `name_current_version` | src/tessellate/api/routes_documents.py:1448 |
+| `name_current_version` | src/tessellate/api/routes_documents.py:1435 |
 | `purge_document` | src/tessellate/api/routes_documents.py:888 |
 | `read_contents` | src/tessellate/api/routes_documents.py:607 |
-| `record_ai_edit` | src/tessellate/api/routes_documents.py:1547 |
-| `rename_version` | src/tessellate/api/routes_documents.py:1464 |
-| `rephrase_passage` | src/tessellate/api/routes_documents.py:1299 |
+| `record_ai_edit` | src/tessellate/api/routes_documents.py:1534 |
+| `rename_version` | src/tessellate/api/routes_documents.py:1451 |
+| `rephrase_passage` | src/tessellate/api/routes_documents.py:1286 |
 | `restore_document` | src/tessellate/api/routes_documents.py:880 |
-| `restore_document_revision` | src/tessellate/api/routes_documents.py:1479 |
-| `revert_ai_edit` | src/tessellate/api/routes_documents.py:1578 |
-| `suggest_document_title` | src/tessellate/api/routes_documents.py:1333 |
+| `restore_document_revision` | src/tessellate/api/routes_documents.py:1466 |
+| `revert_ai_edit` | src/tessellate/api/routes_documents.py:1565 |
+| `suggest_document_title` | src/tessellate/api/routes_documents.py:1320 |
 | `unarchive_document` | src/tessellate/api/routes_documents.py:918 |
 | `update_document` | src/tessellate/api/routes_documents.py:785 |
 | `write_contents` | src/tessellate/api/routes_documents.py:631 |
@@ -32378,20 +32378,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `shortfall` | src/tessellate/core/diskspace.py:192 |
 | `total_bytes` | src/tessellate/core/diskspace.py:82 |
 
-### src/tessellate/core/docexport.py (11)
+### src/tessellate/core/docexport.py (12)
 
 | Name | File:line |
 |---|---|
 | `Comment` | src/tessellate/core/docexport.py:45 |
 | `_skip_mask` | src/tessellate/core/docexport.py:55 |
-| `_stem` | src/tessellate/core/docexport.py:303 |
-| `bundle` | src/tessellate/core/docexport.py:250 |
-| `citations_to_footnotes` | src/tessellate/core/docexport.py:163 |
-| `comments_to_footnotes` | src/tessellate/core/docexport.py:138 |
+| `_stem` | src/tessellate/core/docexport.py:316 |
+| `bundle` | src/tessellate/core/docexport.py:263 |
+| `citations_to_footnotes` | src/tessellate/core/docexport.py:176 |
+| `comments_to_footnotes` | src/tessellate/core/docexport.py:151 |
+| `markdown_download` | src/tessellate/core/docexport.py:138 |
 | `parse_comments` | src/tessellate/core/docexport.py:65 |
-| `rewrite_media_links` | src/tessellate/core/docexport.py:230 |
+| `rewrite_media_links` | src/tessellate/core/docexport.py:243 |
 | `strip_comments` | src/tessellate/core/docexport.py:98 |
-| `to_plain_text` | src/tessellate/core/docexport.py:196 |
+| `to_plain_text` | src/tessellate/core/docexport.py:209 |
 | `with_title` | src/tessellate/core/docexport.py:126 |
 
 ### src/tessellate/core/docmeta.py (6)

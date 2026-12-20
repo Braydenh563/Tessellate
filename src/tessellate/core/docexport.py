@@ -135,6 +135,19 @@ def with_title(content: str, title: str) -> str:
     return f"# {title}\n\n{content}"
 
 
+def markdown_download(content: str | None, title: str) -> str:
+    """A markdown document as it leaves the app: titled, comments and citations as footnotes.
+
+    A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the remarks
+    in `==words== %%about them%%` are part of the work, and a download that
+    dropped them would be the one copy of this document that silently says less
+    than the editor does. Markdown only, for the same reason the `# Title`
+    preamble is markdown only: `%%` is not a comment in python, so in a code
+    file it is text somebody typed.
+    """
+    return with_title(citations_to_footnotes(comments_to_footnotes(content or "")), title)
+
+
 def comments_to_footnotes(text: str, prefix: str = "c") -> str:
     """The document with its remarks as footnotes: what an export carries."""
     body = text or ""
