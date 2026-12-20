@@ -353,7 +353,26 @@
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
     //: Three words or more is a note's opening, not a command's name: its notes lead (audit 1031 N13).
     const sentence = noteRows.length && typed.split(/\s+/).length > 2;
-    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff];
+    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), ...paletteOpenInChatRow(typed), handoff];
+  }
+
+  //: **A question or a sentence can go to Chat as typed** (L-chat-858). The palette is commands and places, so a
+  //: line of three words or more, or one ending in a question mark, also offers Chat's own composer path
+  //: (`sendChatMessage`, as the act row does), placed above the Find anything row.
+  function paletteOpenInChatRow(typed) {
+    if (!typed.endsWith("?") && typed.split(/\s+/).length < 3) return [];
+    return [
+      {
+        group: "Chat",
+        label: `ph:chat-circle Open in chat: ${typed}`,
+        about: "Closes the palette and sends this to the Chat tab.",
+        keywords: typed,
+        run: async () => {
+          await switchTab("chat");
+          sendChatMessage(typed);
+        },
+      },
+    ];
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
