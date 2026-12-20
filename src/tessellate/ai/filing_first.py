@@ -7,7 +7,7 @@ notebook's own categories and notes, no model:
 
 * **the opening**: the first word, or a short "Label:" lead, is a category's name (or its
   singular), or the word at least two of that category's notes open with ("Decided" in Decisions);
-* **the kind**, read from the note's shape (checklist, contact, spending line, journal line,
+* **the kind**, read from the note's shape (checklist, contact, spending line, bill, journal line,
   quotation), filed in the category the notebook keeps for that kind, by name, never a new one.
 
 `lexical_filing.decide` calls `read_first` and only files by the vote when it finds nothing.
@@ -43,6 +43,10 @@ _FEELING = (
     r"grateful|proud|happy|sad|bored|worried|flat)\b"
 )
 _JOURNAL = re.compile(rf"^\W*(?:today\s+)?{_FEELING}", re.I)
+#: An amount said as money ("$420", "890 dollars") beside "due": a bill, whatever it is for.
+_BILL = re.compile(
+    r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I
+)
 _QUOTE = re.compile(r'^\s*["“].{3,}["”]\.?\s*$', re.S)
 
 #: The category names a notebook keeps each kind in, best first. A kind with none of them
@@ -51,6 +55,7 @@ HOMES = {
     "checklist": ("tasks", "to do", "todo", "to-do", "lists", "personal", "home"),
     "contact": ("people", "contacts", "friends", "family"),
     "spending": ("money", "finance", "finances", "budget", "expenses", "spending"),
+    "bill": ("bills", "money", "finance", "finances", "budget", "expenses"),
     "journal": ("personal", "journal", "diary", "life", "feelings"),
     "quote": ("quotes", "quotations", "sayings"),
 }
@@ -78,6 +83,8 @@ def kind_of(content: str) -> str | None:
         return "contact"
     if len(_MONEY_PAIR.findall(text)) >= 3:
         return "spending"
+    if _BILL.search(text):
+        return "bill"
     return None
 
 

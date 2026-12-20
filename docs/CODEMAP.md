@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14830, test files 4334, tests 30180, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14831, test files 4334, tests 30182, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9837)
 
@@ -17401,7 +17401,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14830)
+## Backend modules (14831)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22951,16 +22951,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `First` | src/tessellate/ai/filing_first.py:60 |
-| `_fold` | src/tessellate/ai/filing_first.py:84 |
-| `_home` | src/tessellate/ai/filing_first.py:127 |
-| `_lead_words` | src/tessellate/ai/filing_first.py:89 |
-| `_named_by` | src/tessellate/ai/filing_first.py:96 |
-| `_opened_by` | src/tessellate/ai/filing_first.py:106 |
-| `_opens_a_topic` | src/tessellate/ai/filing_first.py:122 |
-| `file_first` | src/tessellate/ai/filing_first.py:148 |
-| `kind_of` | src/tessellate/ai/filing_first.py:68 |
-| `read_first` | src/tessellate/ai/filing_first.py:132 |
+| `First` | src/tessellate/ai/filing_first.py:65 |
+| `_fold` | src/tessellate/ai/filing_first.py:91 |
+| `_home` | src/tessellate/ai/filing_first.py:134 |
+| `_lead_words` | src/tessellate/ai/filing_first.py:96 |
+| `_named_by` | src/tessellate/ai/filing_first.py:103 |
+| `_opened_by` | src/tessellate/ai/filing_first.py:113 |
+| `_opens_a_topic` | src/tessellate/ai/filing_first.py:129 |
+| `file_first` | src/tessellate/ai/filing_first.py:155 |
+| `kind_of` | src/tessellate/ai/filing_first.py:73 |
+| `read_first` | src/tessellate/ai/filing_first.py:139 |
 
 ### src/tessellate/ai/filing_noise.py (2)
 
@@ -26126,7 +26126,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `twins` | src/tessellate/ai/task_twins.py:9 |
 | `utc_iso` | src/tessellate/ai/task_twins.py:25 |
 
-### src/tessellate/ai/taxonomy.py (61)
+### src/tessellate/ai/taxonomy.py (62)
 
 | Name | File:line |
 |---|---|
@@ -26142,27 +26142,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_entity_entries` | src/tessellate/ai/taxonomy.py:419 |
 | `_entity_mention` | src/tessellate/ai/taxonomy.py:442 |
 | `_entity_processor` | src/tessellate/ai/taxonomy.py:429 |
-| `_filing_data` | src/tessellate/ai/taxonomy.py:616 |
-| `_fold_plurals` | src/tessellate/ai/taxonomy.py:721 |
+| `_filing_data` | src/tessellate/ai/taxonomy.py:634 |
+| `_fold_plurals` | src/tessellate/ai/taxonomy.py:739 |
 | `_functional` | src/tessellate/ai/taxonomy.py:125 |
-| `_hits` | src/tessellate/ai/taxonomy.py:639 |
+| `_hits` | src/tessellate/ai/taxonomy.py:657 |
 | `_keyword_index` | src/tessellate/ai/taxonomy.py:193 |
-| `_labels` | src/tessellate/ai/taxonomy.py:746 |
-| `_name_topics` | src/tessellate/ai/taxonomy.py:752 |
-| `_normalize_term` | src/tessellate/ai/taxonomy.py:552 |
+| `_labels` | src/tessellate/ai/taxonomy.py:764 |
+| `_name_topics` | src/tessellate/ai/taxonomy.py:770 |
+| `_normalize_term` | src/tessellate/ai/taxonomy.py:570 |
 | `_occupation_data` | src/tessellate/ai/taxonomy.py:350 |
 | `_occupation_processor` | src/tessellate/ai/taxonomy.py:355 |
-| `_pack_weights` | src/tessellate/ai/taxonomy.py:691 |
-| `_parent_topics` | src/tessellate/ai/taxonomy.py:771 |
+| `_pack_weights` | src/tessellate/ai/taxonomy.py:709 |
+| `_parent_topics` | src/tessellate/ai/taxonomy.py:789 |
+| `_priced_stay` | src/tessellate/ai/taxonomy.py:532 |
 | `_read` | src/tessellate/ai/taxonomy.py:61 |
-| `_related` | src/tessellate/ai/taxonomy.py:663 |
+| `_related` | src/tessellate/ai/taxonomy.py:681 |
 | `_score_keywords` | src/tessellate/ai/taxonomy.py:245 |
 | `_span_matches` | src/tessellate/ai/taxonomy.py:265 |
 | `_weak_terms` | src/tessellate/ai/taxonomy.py:134 |
-| `_with_related` | src/tessellate/ai/taxonomy.py:672 |
+| `_with_related` | src/tessellate/ai/taxonomy.py:690 |
 | `analyze_note` | src/tessellate/ai/taxonomy.py:476 |
 | `audit_taxonomy` | src/tessellate/ai/taxonomy.py:332 |
-| `build_alias_index` | src/tessellate/ai/taxonomy.py:568 |
+| `build_alias_index` | src/tessellate/ai/taxonomy.py:586 |
 | `category_groups` | src/tessellate/ai/taxonomy.py:138 |
 | `children_of` | src/tessellate/ai/taxonomy.py:164 |
 | `context_rules` | src/tessellate/ai/taxonomy.py:509 |
@@ -26176,20 +26177,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `functional_priority` | src/tessellate/ai/taxonomy.py:116 |
 | `get_keyword_processor` | src/tessellate/ai/taxonomy.py:204 |
 | `get_taxonomy_processor` | src/tessellate/ai/taxonomy.py:212 |
-| `in_context` | src/tessellate/ai/taxonomy.py:528 |
-| `merge_reviewed_topic_terms` | src/tessellate/ai/taxonomy.py:587 |
-| `merge_taxonomy` | src/tessellate/ai/taxonomy.py:558 |
-| `name_topics` | src/tessellate/ai/taxonomy.py:736 |
+| `in_context` | src/tessellate/ai/taxonomy.py:545 |
+| `merge_reviewed_topic_terms` | src/tessellate/ai/taxonomy.py:605 |
+| `merge_taxonomy` | src/tessellate/ai/taxonomy.py:576 |
+| `name_topics` | src/tessellate/ai/taxonomy.py:754 |
 | `normalize_text` | src/tessellate/ai/taxonomy.py:185 |
 | `parent_of` | src/tessellate/ai/taxonomy.py:149 |
-| `purpose_hits` | src/tessellate/ai/taxonomy.py:633 |
+| `purpose_hits` | src/tessellate/ai/taxonomy.py:651 |
 | `reload_taxonomy` | src/tessellate/ai/taxonomy.py:500 |
 | `reset_taxonomy_processors` | src/tessellate/ai/taxonomy.py:220 |
-| `sensitive_topics` | src/tessellate/ai/taxonomy.py:620 |
-| `strong_topics` | src/tessellate/ai/taxonomy.py:704 |
+| `sensitive_topics` | src/tessellate/ai/taxonomy.py:638 |
+| `strong_topics` | src/tessellate/ai/taxonomy.py:722 |
 | `taxonomy_map` | src/tessellate/ai/taxonomy.py:109 |
-| `topic_hits` | src/tessellate/ai/taxonomy.py:625 |
-| `topic_weights` | src/tessellate/ai/taxonomy.py:684 |
+| `topic_hits` | src/tessellate/ai/taxonomy.py:643 |
+| `topic_weights` | src/tessellate/ai/taxonomy.py:702 |
 | `weak_terms` | src/tessellate/ai/taxonomy.py:129 |
 
 ### src/tessellate/ai/template_acts.py (12)
@@ -37100,7 +37101,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30180)
+## Tests (30182)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38809,7 +38810,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_events.py | 25 |
 | tests/test_events_undo.py | 19 |
 | tests/test_every_route_is_locked.py | 4 |
-| tests/test_everyday_vocabulary.py | 6 |
+| tests/test_everyday_vocabulary.py | 7 |
 | tests/test_evidence_spec.py | 12 |
 | tests/test_export_backup_whole.py | 1 |
 | tests/test_export_folder.py | 7 |
@@ -40869,7 +40870,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_task_lanes_1031.py | 7 |
 | tests/test_task_progress.py | 7 |
 | tests/test_tasks.py | 28 |
-| tests/test_taxonomy_context.py | 3 |
+| tests/test_taxonomy_context.py | 4 |
 | tests/test_taxonomy_pack.py | 64 |
 | tests/test_template_draft.py | 4 |
 | tests/test_template_vars_1114.py | 3 |

@@ -15,6 +15,9 @@ from tessellate.entry import manager
         ("Felt flat today. Skipped the gym.", "journal"),
         ("Tired after the shift.", "journal"),
         ('"The best time to plant a tree was 20 years ago."', "quote"),
+        ("The car rego is due 3 March, 890 dollars.", "bill"),
+        ("Rent due Friday, $420", "bill"),
+        ("Tutorial sheet due Friday.", None),
         ("Shot 91 at Riverside, new best.", None),
         ("Just one list item [ ] here", None),
     ],
@@ -58,4 +61,5 @@ def test_a_kind_files_in_the_category_the_notebook_keeps_it_in_and_never_makes_o
     assert filing_first.read_first(session, "0412 555 198 Raj mobile").name == "People"
     assert filing_first.read_first(session, "Felt flat today and skipped the gym").name == "Personal"
     assert filing_first.read_first(session, "- [ ] buy milk\n- [ ] post the card").name == "Personal"
+    assert filing_first.read_first(session, "The car rego is due 3 March, 890 dollars.").name == "Money"
     assert filing_first.read_first(session, '"A line worth keeping."') is None  # no Quotes category: left to the vote

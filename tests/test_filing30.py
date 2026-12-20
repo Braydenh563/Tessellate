@@ -18,10 +18,11 @@ from tessellate.core import deps
 from tessellate.entry import manager
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "filing30.json").read_text(encoding="utf-8"))
-#: Measured on this fixture: 13 of 30 before `filing_first` and `filing_noise` (the audit had 14), 22 after.
-#: The 8 left: 3 sensitive notes held for the person (decision 6), 1 wrong (Work for a study meeting) and
-#: 4 with no word the notebook shares. The row's target is 24; a change ships only when this rises.
-FLOOR = 22
+#: Measured on this fixture: 13 of 30 before `filing_first` and `filing_noise` (the audit had 14), 22 after,
+#: 26 with an interview read as Career, uni as Education, a bill kind and a price a night read as a stay.
+#: The 4 left: 3 sensitive notes held for the person (decision 6: a birthday, a tax link, a hospital stay)
+#: and 1 wrong (Work for a study meeting). The row's target was 24; a change ships only when this rises.
+FLOOR = 26
 
 
 def _file_all(session) -> list[tuple[str, str, str, int, str]]:
