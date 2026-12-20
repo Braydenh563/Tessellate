@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14832, test files 4334, tests 30183, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9838, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14832, test files 4335, tests 30186, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
-## Frontend functions (9837)
+## Frontend functions (9838)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -361,38 +361,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
 | `wireSidebarRowKeys` | frontend/js/notes-list-view.js:587 |
 
-### frontend/js/notes-list-load.js (29)
+### frontend/js/notes-list-load.js (30)
 
 | Name | File:line |
 |---|---|
-| `_loadEntries` | frontend/js/notes-list-load.js:160 |
+| `_loadEntries` | frontend/js/notes-list-load.js:176 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:740 |
-| `ensureCardCounts` | frontend/js/notes-list-load.js:525 |
-| `ensureMapChipsFor` | frontend/js/notes-list-load.js:579 |
-| `ensureOneCardCount` | frontend/js/notes-list-load.js:536 |
-| `entryListOrder` | frontend/js/notes-list-load.js:269 |
-| `loadEntries` | frontend/js/notes-list-load.js:149 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:765 |
+| `ensureCardCounts` | frontend/js/notes-list-load.js:550 |
+| `ensureMapChipsFor` | frontend/js/notes-list-load.js:604 |
+| `ensureOneCardCount` | frontend/js/notes-list-load.js:561 |
+| `entriesFirstPage` | frontend/js/notes-list-load.js:157 |
+| `entryListOrder` | frontend/js/notes-list-load.js:294 |
+| `loadEntries` | frontend/js/notes-list-load.js:161 |
 | `noteFold` | frontend/js/notes-list-load.js:72 |
-| `noteTopicChip` | frontend/js/notes-list-load.js:448 |
+| `noteTopicChip` | frontend/js/notes-list-load.js:473 |
 | `notesListIdle` | frontend/js/notes-list-load.js:66 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:733 |
-| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:633 |
-| `notesRailSync` | frontend/js/notes-list-load.js:644 |
-| `notesRailWanted` | frontend/js/notes-list-load.js:674 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:758 |
+| `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:658 |
+| `notesRailSync` | frontend/js/notes-list-load.js:669 |
+| `notesRailWanted` | frontend/js/notes-list-load.js:699 |
 | `paintEntriesProgress` | frontend/js/notes-list-load.js:94 |
-| `referenceCountChip` | frontend/js/notes-list-load.js:377 |
-| `referenceCountText` | frontend/js/notes-list-load.js:365 |
-| `refreshEntries` | frontend/js/notes-list-load.js:277 |
-| `reminderCountChip` | frontend/js/notes-list-load.js:420 |
+| `referenceCountChip` | frontend/js/notes-list-load.js:402 |
+| `referenceCountText` | frontend/js/notes-list-load.js:390 |
+| `refreshEntries` | frontend/js/notes-list-load.js:302 |
+| `reminderCountChip` | frontend/js/notes-list-load.js:445 |
 | `renderEntriesWhenShown` | frontend/js/notes-list-load.js:127 |
-| `renderNotesRail` | frontend/js/notes-list-load.js:693 |
+| `renderNotesRail` | frontend/js/notes-list-load.js:718 |
 | `scheduleEntriesProgress` | frontend/js/notes-list-load.js:142 |
-| `scheduleNotesRail` | frontend/js/notes-list-load.js:659 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:746 |
+| `scheduleNotesRail` | frontend/js/notes-list-load.js:684 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:771 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
-| `syncNotesRailToggle` | frontend/js/notes-list-load.js:682 |
-| `topicRepeatsTag` | frontend/js/notes-list-load.js:442 |
+| `syncNotesRailToggle` | frontend/js/notes-list-load.js:707 |
+| `topicRepeatsTag` | frontend/js/notes-list-load.js:467 |
 | `warmNoteFilterIndex` | frontend/js/notes-list-load.js:83 |
 
 ### frontend/js/capture-ask.js (11)
@@ -37102,7 +37103,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30183)
+## Tests (30186)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40755,6 +40756,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_spelling_own_words_1731.py | 5 |
 | tests/test_spelling_variants.py | 6 |
 | tests/test_spinner_recipe.py | 16 |
+| tests/test_splash_lifts_early_990.py | 3 |
 | tests/test_split_caret_fill.py | 1 |
 | tests/test_spoken_followups.py | 8 |
 | tests/test_ssrf_nat64.py | 3 |
