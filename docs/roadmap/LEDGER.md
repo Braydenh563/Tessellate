@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 217 | 0 | 0 | 55 | 217 |
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
-| documents | 0 | 65 | 0 | 0 | 3 | 65 |
+| documents | 0 | 64 | 0 | 0 | 3 | 64 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 47 | 0 | 0 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 563 | 0 | 2 | 230 | 563 |
+| all | 0 | 562 | 0 | 2 | 230 | 562 |
 
 ## Dispatch
 
@@ -336,7 +336,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
-- [ ] **L-documents-241** `documents` open, M: INBOX 1921 (b): Typing basics, each with a Playwright test: the caret stays in view while typing past the bottom; any number of blank lines is kept; "- " bullets . From INBOX 1921 (b), owner 2026-12-16. Evidence: Typing basics, each with a Playwright test: the caret stays in view while typing past the bottom; any number of blank lines is kept; "- " bullets align their first line with the wrapped lines while typing; task boxes tick and untick in Read mode (saved to the text); Ctrl+S shows a saved mark with its time.
 - [ ] **L-documents-242** `documents` open, M: INBOX 1921 (c): Autocorrect and suggestions: one undo (Ctrl+Z or Backspace right after) reverts a correction and learns it; a per-document and a global off switch in . From INBOX 1921 (c), owner 2026-12-16. Evidence: Autocorrect and suggestions: one undo (Ctrl+Z or Backspace right after) reverts a correction and learns it; a per-document and a global off switch in the dock; measure the suggestion hit rate on the owner's own documents and fix the ranker before it is shown again. Joins 1912 and the 1920 (h) composer pass.
 - [ ] **L-documents-243** `documents` open, M: INBOX 1921 (d): The selection count: selected words and characters in the dock while text is selected. From INBOX 1921 (d), owner 2026-12-16. Evidence: The selection count: selected words and characters in the dock while text is selected.
 - [ ] **L-documents-244** `documents` open, M: INBOX 1921 (e): Lists: dash bullets stay dashes when drawn (dot for "*" and "+", dash for "-", or one choice in Formatting); Tab and Shift+Tab indent and outdent . From INBOX 1921 (e), owner 2026-12-16. Evidence: Lists: dash bullets stay dashes when drawn (dot for "*" and "+", dash for "-", or one choice in Formatting); Tab and Shift+Tab indent and outdent list items; numbered levels cycle 1, a, i (with a per-list choice); carry the list marker down on Enter, end it on an empty item.

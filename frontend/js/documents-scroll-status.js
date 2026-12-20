@@ -265,12 +265,21 @@
   //: nothing re-checks.
   function docSetStatusText(el, text) {
     if (!el) return;
+    if (text !== "Saved") delete el.dataset.at;
     const node = el.firstChild;
     if (node && node.nodeType === Node.TEXT_NODE && !node.nextSibling) {
       if (node.data !== text) node.data = text;
     } else if (el.textContent !== text) {
       el.textContent = text;
     }
+  }
+
+  //: L-documents-241, 247: the mark says when the last save landed ("Saved 14:32"); the time is
+  //: drawn from `data-at` (library-lazy.css), so the text stays "Saved" for the status role and
+  //: the tests that read it, and goes with the next edit's "Unsaved…".
+  function docStampSaved() {
+    const el = $("doc-saved");
+    if (el) el.dataset.at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
   //: The caret half of the status bar: cheap, and so run on every keystroke and
@@ -589,5 +598,5 @@
   //: The file's surface: what other files call.
   //: The sweep doctoolbarstate asks what the caret is inside for marks with no button (Heading, Quote).
   renderDocStatusBar.marksAt = docToolbarMarksAt;
-  Object.assign(window, { syncDocScroll, wireDocSurfaceScroll, wireDocScrollSync, docFactsPending, docSetStatusText, renderDocCaret, DOC_COUNTS_TITLE_PROSE, renderDocCounts, renderDocStatusBar, runDocFacts, scheduleDocFacts });
+  Object.assign(window, { syncDocScroll, wireDocSurfaceScroll, wireDocScrollSync, docFactsPending, docSetStatusText, docStampSaved, renderDocCaret, DOC_COUNTS_TITLE_PROSE, renderDocCounts, renderDocStatusBar, runDocFacts, scheduleDocFacts });
 })();

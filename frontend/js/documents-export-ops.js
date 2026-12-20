@@ -434,6 +434,7 @@
     //: and a save of it after an Undo had changed it again was a false 409 (L-documents-41).
     clearTimeout(docSaveTimer);
     $("doc-saved").textContent = "Saved";
+    docStampSaved();
     renderDocList();
   }
 

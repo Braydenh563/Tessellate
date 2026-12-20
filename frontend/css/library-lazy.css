@@ -8226,8 +8226,12 @@ textarea.has-gutter {
      by a few pixels twice a minute while someone types. Left-aligned and
      sitting directly against the stats: right-aligning it inside its own
      reserved box is what produced the empty channel that got reported. */
-  min-width: 4rem;
+  min-width: 6.5rem;
   text-align: left;
+}
+/* L-documents-241, 247: the time of the last save, after the word. */
+.doc-saved[data-at]::after {
+  content: " " attr(data-at);
 }
 .doc-title-input {
   flex: 1 1 12rem;

@@ -134,6 +134,7 @@
         $("doc-status").textContent = "";
       }
       $("doc-saved").textContent = "Saved";
+      docStampSaved();
       if (!silent) toast("Document saved.");
       //: An open preview shows what was saved (D6).
       docRunAfterSave();
@@ -240,6 +241,7 @@
     renderDocPreview();
     docDirty = false;
     $("doc-saved").textContent = "Saved";
+    docStampSaved();
     docs = docs.map((d) => (d.id === current.id ? { ...d, ...current } : d));
     renderDocList();
   }
