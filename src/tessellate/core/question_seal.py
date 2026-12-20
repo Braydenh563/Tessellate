@@ -68,15 +68,14 @@ def shown(action: str, detail, hidden_now: bool):  # noqa: ANN001, ANN201
     return QUESTION_HIDDEN if hidden_now and action in QUESTION_ACTIONS and detail else detail
 
 
-def hide_runs(rows: list[dict]) -> list[dict]:
+def hide_runs(db, rows: list[dict]) -> list[dict]:  # noqa: ANN001
     """Chat runs of the in-memory history and the live list, their quoted question hidden while the key is not
-    loaded (L-general-973), as `jobrun_log.stored` hides the stored copy."""
-    from tessellate.core import deps
-
+    loaded (L-general-973), as `jobrun_log.stored` hides the stored copy. `db` is passed in, as `sweep`'s is:
+    importing `deps` here closed an import cycle through jobruns (tests/test_no_import_cycles.py)."""
     quoting = [r for r in rows if r.get("kind") == CHAT_RUN_KIND and " '" in f"{r.get('title') or ''}{r.get('label') or ''}"]
     if not quoting:
         return rows
-    with deps.get_db().session() as session:
+    with db.session() as session:
         if not hiding(session):
             return rows
     for row in quoting:

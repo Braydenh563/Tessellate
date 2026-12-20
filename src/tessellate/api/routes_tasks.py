@@ -23,6 +23,7 @@ and records endings only, see `core/taskhistory.py`.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import time
@@ -584,7 +585,7 @@ def list_tasks() -> dict:
     screen that you have to know to look at.
     """
     #: `now` so the panel counts elapsed time on the server's clock.
-    seal = question_seal.hide_runs  # a locked session reads a chat run's question as the placeholder (L-general-973)
+    seal = functools.partial(question_seal.hide_runs, deps.get_db())  # a locked session reads a chat run's question as the placeholder (L-general-973)
     return {"tasks": seal(collect()), "history": seal(jobruns.merged_history(taskhistory.recent())), "now": time.time()}
 
 
