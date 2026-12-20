@@ -316,8 +316,42 @@
     if (/^classDiagram(-v2)?\b/.test(first)) return "class";
     if (/^sequenceDiagram\b/.test(first)) return "sequence";
     if (/^timeline\b/i.test(first)) return "timeline";
+    if (/^mindmap\b/i.test(first)) return "mindmap";
     return null;
   }
+
+  //: A Mermaid `mindmap` as the flowchart graph the import places (L-whiteboard-151): indentation is the depth, each
+  //: node a box joined to its parent, the root a circle, laid out left to right. `id((words))`, `id[words]`, `id(words)`
+  //: and bare words are read; icon and class lines carry no topic. The map's own import is the server's
+  //: `_mermaid_mindmap_outline`, which reads the same text.
+  wbMermaidKind.mindmap = function (source) {
+    const out = { dir: "LR", nodes: [], edges: [], subgraphs: [], skipped: 0 };
+    const path = [];
+    let started = false;
+    for (const raw of String(source || "").split("\n")) {
+      const line = raw.replace(/%%.*$/, "").replace(/\t/g, "    ").trimEnd();
+      const words = line.trim();
+      if (!words) continue;
+      if (!started) {
+        started = /^mindmap\b/i.test(words);
+        continue;
+      }
+      if (words.startsWith("::")) continue;
+      const shaped = words.match(/^(?:[^\s()[\]{}]+)?(?:\(\(|\)\)|\{\{|[(\[)])(.*?)(?:\)\)|\(\(|\}\}|[)\](])$/);
+      const text = (shaped ? shaped[1] : words).trim().replace(/^["`]+|["`]+$/g, "");
+      if (!text) {
+        out.skipped += 1;
+        continue;
+      }
+      const indent = line.length - line.trimStart().length;
+      while (path.length && path[path.length - 1].indent >= indent) path.pop();
+      const node = { id: `m${out.nodes.length + 1}`, text: text.slice(0, 200), shape: path.length ? "rounded" : "circle", indent };
+      if (path.length) out.edges.push({ from: path[path.length - 1].id, to: node.id, arrow: false });
+      out.nodes.push(node);
+      path.push(node);
+    }
+    return out;
+  };
 
   //: A Mermaid line with its comment off, or "" for none.
   function wbMermaidLines(source) {
@@ -597,7 +631,7 @@
     const kind = parsed ? "flowchart" : wbMermaidKind(source) || "flowchart";
     if (kind === "sequence") return wbImportMermaidSequence(source, at);
     if (kind === "timeline") return kit.wbImportMermaidTimeline(source, at);
-    const graph = parsed || (kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
+    const graph = parsed || (kind === "mindmap" ? wbMermaidKind.mindmap(source) : kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
     if (!graph.nodes.length) {
       toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram, sequenceDiagram or timeline", "info");
       return 0;
@@ -784,6 +818,24 @@
     const left = Math.max(0, shapes + (wbState.nodes || []).length + (wbState.objects || []).filter((o) => o.kind === "text").length - written);
     toast(`Board exported as a Mermaid flowchart.${left ? ` ${nounCount(left, "item")} with no connector ${left === 1 ? "was" : "were"} left out.` : ""}`);
   }
+
+  //: A frame as Mermaid, to the clipboard (L-whiteboard-151): only the connectors whose two ends lie inside that frame,
+  //: written inside a subgraph of its title, as the whole-board export does.
+  wbExportMermaid.frame = async function (frame) {
+    const inside = (kind, item) => wbMermaidFrameOf(kind, item)?.id === frame.id;
+    const at = (kind, id) => (wbState[{ node: "nodes", object: "objects", sketch: "sketches" }[kind]] || []).find((i) => i.id === id);
+    const sketches = (wbState.sketches || []).filter((s) => {
+      try {
+        const d = JSON.parse(s.data);
+        if (!String(d?.type || "").startsWith("link-") || d.sourceId == null || d.targetId == null) return false;
+        const a = at(d.sourceKind || "node", d.sourceId), b = at(d.targetKind || "node", d.targetId);
+        return Boolean(a && b && inside(d.sourceKind || "node", a) && inside(d.targetKind || "node", b));
+      } catch { return false; }
+    });
+    const text = wbBoardToMermaid({ ...wbState, sketches }, wbCardTitleForExport, wbMermaidFrameOf);
+    if (text.trim() === "flowchart TD") return toast("Nothing in this frame is joined by a connector, so there is no flowchart to copy.", "info");
+    if (await copyToClipboard(text)) toast("Copied the frame as a Mermaid flowchart.", "info");
+  };
 
   async function wbExportDrawio() {
     const made = kit.wbBoardToDrawio(wbState, { title: wbBoardTitleForExport(), box: wbItemBBox, hidden: wbItemHidden });

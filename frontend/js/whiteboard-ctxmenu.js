@@ -418,6 +418,7 @@
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
     if (frameOn) item("Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frameOn, "nesw"));
+    if (frameOn) item("Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frameOn));
     if (frameOn) item("Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frameOn));
     //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
     //: card dropped inside sets that property on its note to the frame's title.

@@ -47,7 +47,7 @@ class MapImport(BaseModel):
 #: the exports above; FreeMind `.mm` is the format Coggle, Freeplane, XMind and
 #: MindMeister all write, which is what section 4's list meant by "an existing
 #: map can come in".
-IMPORT_FORMATS = ("markdown", "opml", "freemind", "xmind", "text")
+IMPORT_FORMATS = ("markdown", "opml", "freemind", "xmind", "text", "mermaid")
 
 
 def _parse_xml_document(content: str, label: str):
@@ -495,6 +495,39 @@ def _outline_node(text: str) -> dict:
         node["text"] = text[task.end():][:MAX_OBJECT_TEXT_CHARS]
         node["style"] = {"task": "open" if task.group(1) == " " else "done"}
     return node
+
+
+#: A Mermaid mindmap node line: an optional id, then the words in one of the shapes (`((round))`, `(soft)`, `[box]`,
+#: `{{hexagon}}`, `))bang((`, `)cloud(`) or bare. Icon and class lines (`::icon(..)`, `:::name`) carry no topic.
+_MERMAID_NODE = re.compile(r"^(?:[^\s()\[\]{}]+)?(?:\(\(|\)\)|\{\{|[(\[)])(.*?)(?:\)\)|\(\(|\}\}|[)\](])$")
+
+
+def _mermaid_mindmap_outline(content: str) -> str:
+    """A Mermaid `mindmap` as the bullet outline `_parse_markdown_outline` reads: indentation is the depth, so each
+    distinct indent is one level, a jump of several columns is one level, and the root is the title."""
+    levels: list[int] = []
+    out: list[str] = []
+    started = False
+    for raw in content.splitlines():
+        line = raw.split("%%", 1)[0].rstrip().replace("\t", "    ")
+        words = line.strip()
+        if not words:
+            continue
+        if not started:
+            started = words.lower().startswith("mindmap")
+            continue
+        if words.startswith("::") or words.startswith(":::"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        shaped = _MERMAID_NODE.match(words)
+        text = (shaped.group(1) if shaped else words).strip().strip("\"`").strip()
+        if not text:
+            continue
+        while levels and levels[-1] >= indent:
+            levels.pop()
+        levels.append(indent)
+        out.append(f"{'  ' * (len(levels) - 1)}- {text}")
+    return "\n".join(out) + "\n"
 
 
 def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:

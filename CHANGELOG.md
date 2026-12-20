@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Mermaid mind maps: a map exports as a Mermaid `mindmap` and imports one (.mmd), a board takes a Mermaid mindmap as boxes, and a frame's right-click has Copy as Mermaid (L-whiteboard-151).
 - Diagram builder: the window moves by its whole head (grab cursor, one drag at a time, kept inside the window, 17ms frame p95 measured); the picture already pans by drag and wheel with Fit (L-whiteboard-130, closes the 1922 (k) umbrella with 131 to 134).
 - Boards on touch: a one-finger drag pans and a held finger (450ms) then drag draws the selection box; a mouse or pen drag on empty canvas already boxed, and Space, middle, wheel and trackpad pan. Measured at 17ms frame p95 for wheel and drag pan (L-whiteboard-134).
 - Boards: a note card has its own note button, and Open the note in its menu and the command search, opens the note in Notes; the toast's Show on board returns to the board with the card selected (`scratchpad/ui-sweeps/wbcardsource.js`, L-whiteboard-127).
