@@ -17798,11 +17798,10 @@ input[type="color"].wb-mixed {
   background: color-mix(in srgb, var(--accent) 22%, var(--modal-bg-opaque));
 }
 
-/* Find and replace, restyled onto the app's own field recipe rather than
-   left with the library's defaults (DOCUMENTS_PLAN Phase 2 decision 7; lazy since audit 1028, fields on the md radius like every other input). The
-   panel is CodeMirror's own DOM, so this is layout and chrome only: the input
-   and button *shapes* come from the app's existing rules by reusing their
-   selectors here rather than by re-describing them. */
+/* Find and replace: one compact panel floating at the editor's top right (owner, 2026-12-20: three rows and 270 px at 1500 wide).
+   The panel is built by docFindPanel (documents-cm-load.js) on the library's own search state, so this is layout and chrome only.
+   It overlays the page instead of pushing it down, and the library measures its bottom edge as the scroll margin, so the current
+   match is never hidden under it. An opaque card: no blur to put on the glass-off list. */
 :is(.doc-editor, .note-surface) .cm-panels {
   background: var(--card);
   border-color: var(--border);
@@ -17810,19 +17809,54 @@ input[type="color"].wb-mixed {
 }
 
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
-  border-bottom: 1px solid var(--border);
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-6);
+  inline-size: min(640px, calc(100% - var(--space-9)));
+  z-index: var(--layer-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
 :is(.doc-editor, .note-surface) .cm-panels.cm-panels-bottom {
   border-top: 1px solid var(--border);
 }
 
+/* Two rows on one grid so the Replace field is the Find field's width: chevron, field, the tools; the second row sits under the
+   field and the tools. A hidden Replace row leaves one row of about 40 px. */
 :is(.doc-editor, .note-surface) .cm-search {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: var(--target-min) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-2);
+}
+
+:is(.doc-editor, .note-surface) .cm-search [hidden] {
+  display: none;
+}
+
+:is(.doc-editor, .note-surface) .cm-search input[name="replace"] {
+  grid-column: 2;
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
+  grid-column: 3;
+  display: flex;
+  gap: var(--space-1);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-count {
+  min-inline-size: 7ch;
+  text-align: end;
+  white-space: nowrap;
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield {
@@ -17830,9 +17864,10 @@ input[type="color"].wb-mixed {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-3);
+  padding: 0 var(--space-3);
   font: inherit;
-  min-width: 12ch;
+  box-sizing: border-box;
+  min-inline-size: 0;
   /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
   min-block-size: var(--target-min);
 }
@@ -17842,6 +17877,10 @@ input[type="color"].wb-mixed {
   outline-offset: 1px;
 }
 
+:is(.doc-editor, .note-surface) .cm-search .cm-textfield[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
 :is(.doc-editor, .note-surface) .cm-search .cm-button {
   background: var(--ghost-btn-bg);
   color: var(--text);
@@ -17849,7 +17888,9 @@ input[type="color"].wb-mixed {
   border-radius: var(--radius-md);
   padding: var(--space-1) var(--space-3);
   font: inherit;
+  font-size: var(--text-xs);
   cursor: pointer;
+  white-space: nowrap;
   /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
   min-block-size: var(--target-min);
   min-inline-size: var(--target-min);
@@ -17860,36 +17901,38 @@ input[type="color"].wb-mixed {
   background: var(--ghost-btn-bg-hover);
 }
 
-:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search label {
+/* The chevron, the steps and the option toggles are quiet glyph buttons; a toggle that is on is filled with the accent. */
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle) {
+  padding: 0;
+  border-color: transparent;
+  background: none;
   color: var(--muted);
-  /* CodeMirror's own 80% put these at 11.776px, off the type scale (audit
-     1028 U44). */
+}
+
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover {
+  background: var(--ghost-btn-bg-hover);
+  color: var(--text);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph {
+  font-family: var(--mono, ui-monospace, "Cascadia Code", Consolas, monospace);
   font-size: var(--text-xs);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  line-height: 1;
 }
 
-/* The panel's options button is for a phone only: there the panel folds to one row
-   (search, Next, Previous, Options, Close) and the rest opens from Options
-   (L-documents-235: 348 of the editor's 443 px at 390). */
-:is(.doc-editor, .note-surface) .cm-search .cm-search-more {
-  display: none;
+:is(.doc-editor, .note-surface) .cm-search .cm-search-glyph-word {
+  border-bottom: 2px solid currentcolor;
 }
 
-@media (max-width: 599.98px) {
-  :is(.doc-editor, .note-surface) .cm-search .cm-search-more {
-    display: inline-block;
-  }
-
-  :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search.cm-search-folded > :not(input[name="search"], button[name="next"], button[name="prev"], .cm-search-more, button[name="close"]) {
-    display: none;
-  }
-
-  :is(.doc-editor, .note-surface) .cm-search.cm-search-folded input[name="search"] {
-    flex: 1 1 var(--space-6);
-    min-inline-size: 0;
-  }
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .kebab-opener {
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
@@ -17901,6 +17944,48 @@ input[type="color"].wb-mixed {
   /* The target token: 28 here, 44 on a phone (10-responsive.css); it was 24x24 at 1440 (L-documents-140). */
   min-width: var(--target-min);
   min-block-size: var(--target-min);
+}
+
+/* The library pins this button to the panel's corner (absolute, a higher specificity than the rule above); here it is the last of the row's tools. */
+:is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search button[name="close"] {
+  position: static;
+}
+
+/* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
+@media (max-width: 599.98px) {
+  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
+    inset-inline: var(--space-2);
+    inline-size: auto;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search {
+    grid-template-columns: var(--target-min) minmax(0, 1fr);
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+/* The text starts below the floating panel (its height, set by docFindPanel), so the first lines scroll clear of it. */
+:is(.doc-editor, .note-surface) .cm-editor {
+  --doc-find-clear: var(--space-4);
+}
+
+:is(.doc-editor, .note-surface) .cm-editor:has(.cm-search) .cm-content {
+  padding-block-start: var(--doc-find-clear);
+}
+
+/* One fill per match: the selection-match highlighter drew a second box over every other match while the panel is open. */
+:is(.doc-editor, .note-surface) .cm-editor:has(.cm-search) .cm-selectionMatch {
+  background: transparent;
 }
 
 /* Find and replace, restyled onto the app's own field recipe rather than

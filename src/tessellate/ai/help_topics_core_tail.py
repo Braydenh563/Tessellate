@@ -1139,8 +1139,8 @@ TAIL_TOPICS.extend(
                 "first press of Replace all asks and the second does it; the "
                 "toast's Undo takes every document back at once. A pattern that "
                 "does not read says so before anything runs. The find panel "
-                "(Ctrl+F) has All documents and Replace in all beside its match "
-                "count: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
+                "(Ctrl+F) floats at the editor's top right: the arrow opens Replace, and Aa, ab and .* set Match case, Whole word and Regular expression. "
+                "Its ... menu has Find in all documents and Replace in all documents: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

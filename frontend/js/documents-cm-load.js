@@ -316,9 +316,6 @@
   //: only while the panel is open and only when the text or the query changed,
   //: and stopped at 1,000 so a one-letter query in a long file stays cheap.
   const DOC_SEARCH_COUNT_CAP = 1000;
-  //: CodeMirror's find panel in the app's words and case (L-documents-140: "next", "match case" and a bare "×"
-  //: sat beside "All documents"), the every-document dialog's words. Keys are the library's own phrases; "Replace" is the field, "replace" the button.
-  const DOC_CM_PHRASES = { next: "Next", previous: "Previous", all: "All", "match case": "Match case", regexp: "Regular expression", "by word": "Whole word", Replace: "Replace with", replace: "Replace", "replace all": "Replace all", close: "Close find", go: "Go" };
   function docSearchCountText(state, CM) {
     const query = CM.search.getSearchQuery(state);
     if (!query.search) return "";
@@ -336,56 +333,142 @@
     if (n >= DOC_SEARCH_COUNT_CAP) return "1,000+ matches";
     return at ? `${at} of ${n}` : `${n} match${n === 1 ? "" : "es"}`;
   }
-  //: The panel's words come with its count: one extension the editor already takes (documents-view.js).
-  function docCmSearchCount(CM) {
-    return [CM.state.EditorState.phrases.of(DOC_CM_PHRASES), CM.view.ViewPlugin.fromClass(class {
-      constructor(view) { this.query = null; this.update({ view, docChanged: true, state: view.state }); }
+  //: **The find panel is one compact widget** (owner, 2026-12-20: the library's panel wrapped to three rows, 270 px): a row of
+  //: chevron, Find, count, Previous, Next, three option toggles, the scope menu and close; the chevron opens the Replace row. It is
+  //: the library's search panel under the library's commands, so Ctrl+F, F3, Escape and the highlighting are the library's own.
+  const docFindEl = (tag, props = {}, kids = []) => {
+    const { attrs = {}, ...rest } = props;
+    const el = Object.assign(document.createElement(tag), rest);
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+    el.append(...kids);
+    return el;
+  };
+  const docFindButton = (name, label, kids, className = "cm-button") => docFindEl("button", { type: "button", className, name, title: label, attrs: { "aria-label": label } }, kids);
+  const docFindIcon = (name) => docFindEl("i", { className: `ph ph-${name}`, attrs: { "aria-hidden": "true" } });
+  function docFindToggles(CM, view, commit) {
+    const toggles = {};
+    const make = (name, glyph, label) => {
+      const button = docFindButton(name, label, [docFindEl("span", { className: `cm-search-glyph cm-search-glyph-${name}`, textContent: glyph })], "cm-button cm-search-toggle");
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => {
+        button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+        commit();
+      });
+      toggles[name] = button;
+      return button;
+    };
+    return { toggles, buttons: [make("case", "Aa", "Match case"), make("word", "ab", "Whole word"), make("regexp", ".*", "Regular expression")] };
+  }
+  //: Find in every document, or replace in every document: the same words and options carry over (audit 1028 D33).
+  function docFindScopeMenu(CM, view) {
+    const asked = () => CM.search.getSearchQuery(view.state);
+    return kebabMenu([
+      { label: "ph:magnifying-glass Find in all documents", run: () => docFindInDocuments(asked().search) },
+      { label: "ph:swap Replace in all documents", run: () => { const q = asked(); openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord }); } },
+    ], "Search every document");
+  }
+  function docFindPanel(view, CM, { scopes = false } = {}) {
+    let query = CM.search.getSearchQuery(view.state);
+    const field = (name, label, value) => docFindEl("input", { className: "cm-textfield", name, value, placeholder: label, attrs: { "aria-label": label, form: "" } });
+    const search = field("search", "Find", query.search);
+    search.setAttribute("main-field", "true");
+    const replace = field("replace", "Replace with", query.replace);
+    const count = docFindEl("span", { className: "cm-search-count muted text-sm", attrs: { role: "status" } });
+    const { toggles, buttons } = docFindToggles(CM, view, () => commit());
+    const sync = () => {
+      toggles.case.setAttribute("aria-pressed", String(query.caseSensitive));
+      toggles.word.setAttribute("aria-pressed", String(query.wholeWord));
+      toggles.regexp.setAttribute("aria-pressed", String(query.regexp));
+      search.value = query.search;
+      replace.value = query.replace;
+    };
+    const commit = () => {
+      const next = new CM.search.SearchQuery({ search: search.value, replace: replace.value, caseSensitive: toggles.case.getAttribute("aria-pressed") === "true", wholeWord: toggles.word.getAttribute("aria-pressed") === "true", regexp: toggles.regexp.getAttribute("aria-pressed") === "true" });
+      if (next.eq(query)) return;
+      query = next;
+      view.dispatch({ effects: CM.search.setSearchQuery.of(next) });
+    };
+    const step = (name, label, icon, run) => {
+      const button = docFindButton(name, label, [docFindIcon(icon)], "cm-button cm-search-step");
+      button.addEventListener("click", () => run(view));
+      return button;
+    };
+    const chevron = docFindButton("replace-toggle", "Show replace", [docFindIcon("caret-right")], "cm-button cm-search-chevron");
+    chevron.setAttribute("aria-expanded", "false");
+    chevron.setAttribute("aria-controls", "cm-search-replace-row");
+    const close = docFindButton("close", "Close find", [docFindIcon("x")], "cm-search-close");
+    close.addEventListener("click", () => CM.search.closeSearchPanel(view));
+    const tools = docFindEl("span", { className: "cm-search-tools" }, [count, step("prev", "Previous match", "caret-up", CM.search.findPrevious), step("next", "Next match", "caret-down", CM.search.findNext), ...buttons, ...(scopes ? [docFindScopeMenu(CM, view)] : []), close]);
+    const one = docFindButton("replace-one", "Replace", [document.createTextNode("Replace")]);
+    one.addEventListener("click", () => CM.search.replaceNext(view));
+    const all = docFindButton("replace-all", "Replace all", [document.createTextNode("Replace all")]);
+    all.addEventListener("click", () => CM.search.replaceAll(view));
+    const acts = docFindEl("span", { className: "cm-search-acts", id: "cm-search-replace-row" }, [one, all]);
+    //: The Replace row is hidden, not removed, so the chevron can open it and the field keeps what was typed.
+    //: The text starts below the floating panel: its height, read when it opens, when Replace opens or closes and on each update.
+    const clear = () => {
+      const bar = acts.closest(".cm-panels");
+      if (bar) view.dom.style.setProperty("--doc-find-clear", `${Math.ceil(bar.getBoundingClientRect().bottom - view.dom.getBoundingClientRect().top)}px`);
+    };
+    const showReplace = (open) => {
+      replace.hidden = acts.hidden = !open;
+      chevron.setAttribute("aria-expanded", String(open));
+      chevron.title = chevron.ariaLabel = open ? "Hide replace" : "Show replace";
+      chevron.firstChild.className = `ph ph-caret-${open ? "down" : "right"}`;
+      clear();
+    };
+    chevron.addEventListener("click", () => showReplace(replace.hidden));
+    showReplace(false);
+    const dom = docFindEl("div", { className: "cm-search", attrs: { role: "search", "aria-label": "Find and replace" } }, [chevron, search, tools, replace, acts]);
+    dom.docFindReplace = showReplace;
+    dom.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && commit());
+    dom.addEventListener("change", commit);
+    dom.addEventListener("keydown", (event) => {
+      if (event.target.closest?.(".menu-wrap")) return;
+      if (CM.view.runScopeHandlers(view, event, "search-panel")) return void event.preventDefault();
+      if (event.key !== "Enter" || event.isComposing) return;
+      if (event.target === search) { event.preventDefault(); (event.shiftKey ? CM.search.findPrevious : CM.search.findNext)(view); }
+      else if (event.target === replace) { event.preventDefault(); CM.search.replaceNext(view); }
+    });
+    const show = (state, update) => {
+      count.textContent = docSearchCountText(state, CM);
+      const replaced = update?.transactions.find((tr) => tr.isUserEvent("input.replace.all"));
+      let n = 0;
+      replaced?.changes.iterChanges(() => { n += 1; });
+      //: Replace all says what it did; the count alone read "No matches" (audit 1212).
+      if (replaced) count.textContent = `Replaced ${n} match${n === 1 ? "" : "es"}`;
+      if (query.search && !query.valid) search.setAttribute("aria-invalid", "true");
+      else search.removeAttribute("aria-invalid");
+    };
+    show(view.state);
+    return {
+      dom,
+      top: true,
+      mount: () => {
+        search.select();
+        //: The panel floats over the page, so the text starts below it: the document's first lines can then be scrolled clear of it.
+        clear();
+      },
+      destroy: () => view.dom.style.removeProperty("--doc-find-clear"),
       update(update) {
-        const { view } = update;
-        if (!CM.search.searchPanelOpen(view.state)) return void (this.query = null);
-        const query = CM.search.getSearchQuery(view.state);
-        if (!update.docChanged && !update.selectionSet && this.query?.eq(query)) return;
-        const panel = view.dom.querySelector(".cm-search");
-        if (!panel) return;
-        this.query = query;
-        let out = panel.querySelector(".cm-search-count");
-        if (!out) {
-          out = Object.assign(document.createElement("span"), { className: "cm-search-count muted text-sm" });
-          out.setAttribute("role", "status");
-          //: **One find panel for this document and for all of them** (audit 1028 D33): the same words and options carry to the
-          //: every-document find and replace, which used to start empty from a different place.
-          const all = Object.assign(document.createElement("span"), { className: "cm-search-all" });
-          const asked = () => CM.search.getSearchQuery(view.state);
-          const find = Object.assign(document.createElement("button"), { type: "button", className: "cm-button", name: "all-documents", textContent: "All documents", title: "Find this in every document (Ctrl+Shift+F)" });
-          find.addEventListener("click", () => docFindInDocuments(asked().search));
-          const swap = Object.assign(document.createElement("button"), { type: "button", className: "cm-button", name: "replace-in-all", textContent: "Replace in all", title: "Replace this in every document" });
-          swap.addEventListener("click", () => {
-            const q = asked();
-            openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord });
-          });
-          all.append(find, swap);
-          //: A phone's panel folds to one row (L-documents-235): the options and Replace sit behind this, 348 of the editor's 443 px open.
-          const more = Object.assign(document.createElement("button"), { type: "button", className: "cm-button cm-search-more", name: "more", textContent: "Options", title: "Match options and replace" });
-          more.setAttribute("aria-expanded", "false");
-          more.addEventListener("click", () => more.setAttribute("aria-expanded", String(!panel.classList.toggle("cm-search-folded"))));
-          panel.classList.add("cm-search-folded");
-          //: A paste from the context menu or a drop is input with no key: the panel commits on change and keyup only (audit 1212).
-          panel.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && event.target.dispatchEvent(new Event("change")));
-          const lineBreak = panel.querySelector("br");
-          if (lineBreak) lineBreak.before(out, more, all);
-          else panel.append(out, more, all);
+        let changed = false;
+        let asked = false;
+        for (const tr of update.transactions) {
+          for (const e of tr.effects) {
+            if (!e.is(CM.search.setSearchQuery)) continue;
+            asked = true;
+            if (!e.value.eq(query)) { query = e.value; changed = true; }
+          }
         }
-        out.textContent = docSearchCountText(view.state, CM);
-        //: Replace all says what it did; the count alone read "No matches" (audit 1212).
-        const replaced = update.transactions?.find((tr) => tr.isUserEvent("input.replace.all"));
-        let n = 0;
-        replaced?.changes.iterChanges(() => { n += 1; });
-        if (replaced) out.textContent = `Replaced ${n} match${n === 1 ? "" : "es"}`;
-        const field = panel.querySelector("input[name=search]");
-        if (query.search && !query.valid) field?.setAttribute("aria-invalid", "true");
-        else field?.removeAttribute("aria-invalid");
-      }
-    })];
+        if (changed) sync();
+        clear();
+        if (asked || update.docChanged || update.selectionSet) show(update.state, update);
+      },
+    };
+  }
+  //: The one search extension the document, its split view and a note's edit box share.
+  function docCmSearch(CM, options) {
+    return CM.search.search({ top: true, createPanel: (view) => docFindPanel(view, CM, options) });
   }
   //: **Code colours from the app's own palette, and the reason this is not
   //: optional.** The owner: "for code files, include code syntax and make it a
@@ -613,7 +696,7 @@
   document.addEventListener("typed-words-back", docReopenAfterLock);
 
   //: The file's surface: what other files call (L335).
-  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmSearchCount, docCmHighlight, docHistories, docResetDocument, docHistoryPersist, docCmViewShown });
+  Object.assign(window, { docRedo, warmDocumentEngine, loadCodeMirror, docCmParts, docCmLanguageFor, docTableGridRules, docListGuides, docCmSearch, docCmHighlight, docHistories, docResetDocument, docHistoryPersist, docCmViewShown });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

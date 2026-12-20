@@ -510,7 +510,7 @@
         CM.view.EditorView.editorAttributes.of({ class: "doc-split-view doc-content-code" }),
         CM.view.EditorView.contentAttributes.of({ "aria-label": "The same file, second view" }),
         //: Find belongs to the half the caret is in (L-documents-160): the app's Ctrl+F opens it in the first half only.
-        CM.search.search({ top: true }),
+        docCmSearch(CM, { scopes: true }),
         CM.search.highlightSelectionMatches(),
         CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({ keydown: (event) => docIdeKeydown(event) })),
         CM.view.keymap.of([

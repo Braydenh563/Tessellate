@@ -388,8 +388,7 @@ function docCmExtensions(CM) {
     //: the control does not move when the engine takes over from the
     //: fallback. Its chrome is restyled in 09-editor.css onto this app's
     //: field and button recipe.
-    CM.search.search({ top: true }),
-    docCmSearchCount(CM),
+    docCmSearch(CM, { scopes: true }),
     CM.view.rectangularSelection(),
     CM.view.crosshairCursor(),
     docCmParts.wrap.of(docCmDrawFor(CM, type)),
