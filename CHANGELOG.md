@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- "Delete the note about chess" and "summarise the note about sleep" after an answer about another note act on the note named, not the one before. L-chat-764.
 - "Add a task: buy golf tees" asks where it goes (a list or a reminder at a time) instead of only asking when. L-chat-763.
 - Sign-offs and fillers ("got it", "no thanks", "hold on", "um", "dunno", "idk") get a short reply instead of a search or a re-answer, and "nvm" or "cancel that" drops an open "What should the note say?" question. L-chat-739.
 - Chat plans "add a step to the golf goal: X", "mark <step> as done" for a goal step with no goal named, and "new document called X" (blank) as acts. L-chat-732.
