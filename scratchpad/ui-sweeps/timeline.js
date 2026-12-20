@@ -74,10 +74,12 @@ const check = (label, ok, detail) => {
       // list (`applyEntryListTabOrder`, the Notes list) is a ROVING tab stop:
       // every row focusable, exactly one of them in the page's Tab order, and
       // the arrows moving between them. Forty-eight Tab stops in one feed is
-      // the other failure. So: every row carries a tabindex, and exactly one
-      // of them is 0.
-      const focusable = rows.filter((r) => r.hasAttribute('tabindex'));
-      const stops = rows.filter((r) => Number(r.getAttribute('tabindex')) === 0);
+      // the other failure. So: every row's stop carries a tabindex, and
+      // exactly one of them is 0. The stop is the row's title button
+      // (L-ui-modernisation-498); a table row is its own.
+      const stopOf = (r) => r.querySelector('.timeline-row-open') || r;
+      const focusable = rows.filter((r) => stopOf(r).hasAttribute('tabindex'));
+      const stops = rows.filter((r) => Number(stopOf(r).getAttribute('tabindex')) === 0);
       const page_ = document.getElementById('tab-timeline');
       return {
         rows: rows.length,
@@ -133,23 +135,35 @@ const check = (label, ok, detail) => {
     const keys = await page.evaluate(() => {
       const rows = [...document.querySelectorAll('.timeline-row')];
       if (rows.length < 3) return { ok: false, why: 'too few rows' };
-      rows[0].focus();
-      const order = [document.activeElement === rows[0] ? 0 : -1];
+      const stopOf = (r) => r.querySelector('.timeline-row-open') || r;
+      stopOf(rows[0]).focus();
+      const order = [document.activeElement === stopOf(rows[0]) ? 0 : -1];
       for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp']) {
         document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-        order.push(rows.indexOf(document.activeElement));
+        order.push(rows.findIndex((r) => stopOf(r) === document.activeElement));
       }
       return { ok: true, order };
     });
     check(`${w} arrows move focus in document order`, keys.ok && String(keys.order) === '0,1,2,1', `focus walked ${keys.order}`);
 
+    // A real key press: the stop is a button, and Enter reaches it as its own click.
+    const hasRow = await page.evaluate(() => {
+      const row = document.querySelector('.timeline-row');
+      (row?.querySelector('.timeline-row-open') || row)?.focus();
+      return !!row;
+    });
+    if (hasRow) await page.keyboard.press('Enter');
     const opened = await page.evaluate(() => {
       const row = document.querySelector('.timeline-row');
       if (!row) return { expanded: '(no row)' };
-      row.focus();
-      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      return { expanded: row.getAttribute('aria-expanded') };
+      const kids = [...row.parentElement.children];
+      return {
+        expanded: (row.querySelector('.timeline-row-open') || row).getAttribute('aria-expanded'),
+        // The list keeps its items: no role on the `li`, nothing but `li` in the `ul`.
+        roles: kids.filter((k) => k.tagName !== 'LI' || k.hasAttribute('role')).length,
+      };
     });
+    check(`${w} the feed's list holds only list items`, opened.roles === 0, `${opened.roles} children are not plain li`);
     await page.waitForTimeout(700);
     const detail = await page.evaluate(() => {
       const row = document.querySelector('.timeline-row');

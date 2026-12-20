@@ -871,7 +871,7 @@ function newTimelineWindow(density) {
     keyOf: (row) => row.key,
     tag: (li, row) => { li.dataset.key = row.key; },
     build: table ? timelineTableRow : (row) => timelineWindow.rows.row(row.key, "", () => timelineRowElement(row, density)),
-    stays: (li) => li.contains(document.activeElement) || li.getAttribute("aria-expanded") === "true",
+    stays: (li) => li.contains(document.activeElement) || timelineRowIsOpen(li),
   });
   return timelineWindow.win;
 }
@@ -890,7 +890,7 @@ function timelineRowByKey(key) {
 }
 
 function timelineFocusFirstIn(section, options) {
-  timelineRowByKey(section?.querySelector(".timeline-row, .row-shell")?.dataset.key)?.focus(options);
+  timelineRowStop(timelineRowByKey(section?.querySelector(".timeline-row, .row-shell")?.dataset.key))?.focus(options);
 }
 
 //: The new page, into the feed as it stands: into the last bucket if it
@@ -1535,11 +1535,28 @@ function applyTimelineRowTabOrder() {
   // and a table row wear, so the keyboard behaves the same in both.
   const rows = [...$("timeline-scroll").querySelectorAll(".timeline-row")];
   const current = document.activeElement;
-  const keepKey = rows.some((row) => row === current) ? current.dataset.key : null;
+  const keepKey = rows.find((row) => timelineRowStop(row) === current)?.dataset.key ?? null;
   for (const row of rows) {
-    row.tabIndex = keepKey ? (row.dataset.key === keepKey ? 0 : -1) : -1;
+    timelineRowStop(row).tabIndex = keepKey ? (row.dataset.key === keepKey ? 0 : -1) : -1;
   }
-  if (!keepKey && rows.length) rows[0].tabIndex = 0;
+  if (!keepKey && rows.length) timelineRowStop(rows[0]).tabIndex = 0;
+}
+
+//: **A feed row is a list item holding one open button**, its title: the
+//: Library's recipe (`.card-open`). As `li role=button` the list had no items
+//: left and the row's own buttons sat inside a button (axe `list`, nested
+//: interactive, L-ui-modernisation-498). The button is the row's Tab stop
+//: and says whether the row is open; a table row is still its own stop.
+function timelineRowStop(row) {
+  return row?.querySelector?.(":scope > .timeline-row-main > .timeline-row-open") || row || null;
+}
+function timelineRowIsOpen(row) {
+  return timelineRowStop(row)?.getAttribute("aria-expanded") === "true";
+}
+function timelineSetRowOpen(row, on) {
+  timelineRowStop(row).setAttribute("aria-expanded", String(on));
+  // The row's own mark, for its styles: `:has()` on every row of a feed is not free.
+  if (row.tagName === "LI") row.toggleAttribute("data-open", on);
 }
 
 // A row. The order you read it in: what kind of thing this is and whether it
@@ -1580,21 +1597,19 @@ function timelineRowElement(row, density) {
   //: view had 0 focusable notes; the Notes list has a *roving* tab stop
   //: (`applyEntryListTabOrder`): one row in the page's Tab order, arrows to
   //: move between rows. Forty-eight Tab stops in one feed would be the other
-  //: failure, and it is not what the rest of the app does. `aria-expanded`
-  //: says what Enter will do here.
-  li.tabIndex = -1;
-  // A focusable row needs a role, and `aria-expanded` is only valid on one
-  // that has it: Enter opens the note in place, so it is a button
-  // (L-ui-modernisation-428, the dashboard lists' recipe).
-  li.setAttribute("role", "button");
-  li.setAttribute("aria-expanded", "false");
+  //: failure, and it is not what the rest of the app does. The stop is the
+  //: title, a button (`timelineRowStop`): `aria-expanded` on it says what
+  //: Enter will do here.
 
   const mark = timelineRowElement.kindMark(row);
 
   const main = document.createElement("span");
   main.className = "timeline-row-main";
-  const title = document.createElement("span");
-  title.className = "timeline-row-title";
+  const title = document.createElement("button");
+  title.type = "button";
+  title.className = "timeline-row-title timeline-row-open";
+  title.tabIndex = -1;
+  title.setAttribute("aria-expanded", "false");
   title.dir = "auto"; // L-general-479
   //: Through the app's preview cleaner, as every other list does: a title or
   //: snippet that holds a wiki link showed its raw `[[...]]` here (and a
@@ -1673,8 +1688,10 @@ function timelineRowElement(row, density) {
   li.addEventListener("click", (event) => {
     // The same "don't swallow a click meant for something else" guard the
     // Notes list's own row handler uses.
-    if (event.target.closest("a, button, input, textarea, .chip, img")) return;
-    if (window.getSelection()?.toString()) return; // a text selection, not a click
+    const inner = event.target.closest("a, button, input, textarea, .chip, img");
+    if (inner && inner !== title) return;
+    // A text selection, not a click. Enter and Space on the title arrive as a click with no detail.
+    if (event.detail && window.getSelection()?.toString()) return;
     toggleTimelineRow(li, row);
   });
   timelineWatchRow(li);
@@ -1690,9 +1707,10 @@ function focusTimelineRow(key) {
   const box = $("timeline-scroll");
   const offset = row.getBoundingClientRect().top - box.getBoundingClientRect().top;
   box.scrollTop += offset - box.clientHeight / 3;
-  for (const other of $("timeline-scroll").querySelectorAll(".timeline-row")) other.tabIndex = -1;
-  row.tabIndex = 0;
-  row.focus();
+  for (const other of $("timeline-scroll").querySelectorAll(".timeline-row")) timelineRowStop(other).tabIndex = -1;
+  const stop = timelineRowStop(row);
+  stop.tabIndex = 0;
+  stop.focus();
 }
 
 //: **Open in place**, which is what replaced the popup (decision 8). The popup
@@ -1709,18 +1727,16 @@ function focusTimelineRow(key) {
 //: is already in (`expandedRows`, `entryItem`). This is that affordance, built
 //: on the same idea, and the plan's wording is the thing that is out of date.
 function toggleTimelineRow(el, row) {
-  if (el.getAttribute("aria-expanded") === "true") {
+  if (timelineRowIsOpen(el)) {
     closeTimelineRow(el);
     return;
   }
   if (timelineOpenKey !== null) {
-    const open = $("timeline-scroll").querySelector(
-      `.timeline-row[data-key="${timelineOpenKey}"][aria-expanded="true"]`
-    );
-    if (open) closeTimelineRow(open);
+    const open = $("timeline-scroll").querySelector(`.timeline-row[data-key="${CSS.escape(timelineOpenKey)}"]`);
+    if (open && timelineRowIsOpen(open)) closeTimelineRow(open);
   }
   timelineOpenKey = row.key;
-  el.setAttribute("aria-expanded", "true");
+  timelineSetRowOpen(el, true);
   // A table row cannot hold a block: its detail is a row of its own with one
   // cell across every column (`openTimelineTableDetail`). Everything inside
   // that cell is what the feed builds, from the same function.
@@ -1735,7 +1751,7 @@ function toggleTimelineRow(el, row) {
 }
 
 function closeTimelineRow(el) {
-  el.setAttribute("aria-expanded", "false");
+  timelineSetRowOpen(el, false);
   if (el.tagName === "TR") {
     const next = el.nextElementSibling;
     if (next && next.classList.contains("timeline-detail-row")) next.remove();
@@ -1791,7 +1807,7 @@ function timelineStepScale(delta) {
   const again = timelineRowByKey(key);
   if (again) {
     box.scrollTop += again.getBoundingClientRect().top - was;
-    if (focused) again.focus({ preventScroll: true });
+    if (focused) timelineRowStop(again).focus({ preventScroll: true });
   }
   announce(`Grouped by ${to}.`);
   return true;
