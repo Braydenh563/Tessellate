@@ -1217,15 +1217,13 @@ function reminderItem(reminder, label) {
   //: it to nothing at 320 ("every last Friday of the month" is 118px).
   const when = document.createElement("div");
   when.className = "entry-links";
-  //: The coloured edge and the weight say "high" to the eye, so no chip
+  //: The coloured edge, the weight and a flag say "high" to the eye, so no chip
   //: repeats it (unslop 1103, 13); the words go to a screen reader in the
   //: row (uisweep-1011: a state shown only by colour). Low has no edge, only
   //: a quieter text, so its chip stays.
   if (reminder.priority === "high") {
-    const said = document.createElement("span");
-    said.className = "visually-hidden";
-    said.textContent = "High priority. ";
-    text.prepend(said);
+    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
+    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
   } else if (reminder.priority === "low") {
     const level = chip("ph:flag Low priority", "tag");
     level.title = "Set in Edit this reminder";
@@ -1569,6 +1567,8 @@ function reminderMadeUndo(reminder) {
   };
   pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
 }
+
+function revealReminderMore() { const more = document.getElementById("reminder-more"); if (more) more.open = true; } // "More options" holds the manual pickers (L-ui-modernisation-603)
 
 async function addReminder(text, dueValue, entryId = null, opts = {}) {
   if (!text || !dueValue) {

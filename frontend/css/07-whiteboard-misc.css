@@ -8898,7 +8898,8 @@ input[type="file"] {
 }
 .dock-actions {
   margin-left: auto;
-  flex: 0 0 auto;
+  /* Wraps instead of a fixed row (607): at 200% font the ⋯ stood 20px off-screen. */
+  flex-wrap: wrap;
 }
 /* Every control in a dock is exactly the dock's height: the same rule the
    library toolbar states, repeated here because a dock may hold controls

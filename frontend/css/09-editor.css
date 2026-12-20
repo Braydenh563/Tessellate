@@ -524,7 +524,7 @@ sheet-host[hidden] {
   display: flex;
   align-items: center;
   cursor: pointer;
-  color: var(--muted);
+  color: var(--text);
   font-size: var(--text-sm);
 }
 @media (min-width: 600px) {
