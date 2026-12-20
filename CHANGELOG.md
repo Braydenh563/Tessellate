@@ -19,6 +19,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Code editor, Python without the runner: one install prompt (the card notice's); the dock link and the panel's Install button are gone, and the panel repeats the notice's sentence and nothing more (L-documents-294).
 - Code editor on a phone: the dock reads Back, title, then the sidebar toggle and actions (Back x=40, title x=99 width 95 at 390 px; the title took the row's end before) (L-documents-287).
 - Code editor on a phone: the breakpoint lane keeps its width from the first paint, so the first Run no longer moves the code (x 119 and width 244 before and after, was 75/288 then 119/244) (L-documents-286).
+- Documents: the toolbar fit is skipped when the strip's width and tools are unchanged, as the OCR dock's is: 20 refits went from 80 layouts and 81 style passes to 20 and 21 (L-documents-309).
+- Documents: the read view draws mermaid diagrams near the viewport, one per task, with a placeholder holding the space; print and export still draw every block first (L-documents-276).
 - Documents: the command palette has Go to a heading, a list of the document's headings you search by typing and open with Enter (L-documents-317).
 - Documents: the editor's ... menu was checked at 800x600 and 390x800: capped to the room above the status bar, scrolls, arrow keys keep the row in view, so it needed no change (L-documents-313).
 - Documents: Ctrl+H opens find and replace with the caret in Find, so the first thing typed is the term (L-documents-277).
