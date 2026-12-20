@@ -1,4 +1,6 @@
-"""L-graph-108: the node popup's tags box had only a placeholder and an
+"""Source text: a visible label is markup and CSS laid out by the browser; it was measured in the running app (numbers below).
+
+L-graph-108: the node popup's tags box had only a placeholder and an
 `aria-label`, so once it held text nothing on screen said what it was. It now
 has a visible label, on the field's own line so the name costs no height."""
 

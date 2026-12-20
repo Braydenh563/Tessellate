@@ -1,4 +1,6 @@
-"""L-graph-107: the first edit in the node popup showed Save in a row under the
+"""Source text: the popup's height is the browser's layout of this markup and CSS, which pytest cannot lay out; it was measured in the running app (numbers below).
+
+L-graph-107: the first edit in the node popup showed Save in a row under the
 body, so the popup grew 16px and its body lost 15px and clipped the tags box
 (measured 1440x900: popup 465 to 481, body 321 to 306). Save now stands in the
 head, whose height does not depend on it."""

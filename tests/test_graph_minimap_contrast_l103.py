@@ -1,4 +1,6 @@
-"""L-graph-103: the minimap's dots were 1.4 to 2.1:1 on its panel and its
+"""Source text: the minimap paints from live theme tokens in a browser; the colour rule itself is run in node below and the wiring is kept as text (ratios measured in the running app).
+
+L-graph-103: the minimap's dots were 1.4 to 2.1:1 on its panel and its
 viewport frame 2.4:1 (light, zoomed in), because the map inside rested at 0.55
 opacity and the pale category colours are under 3:1 on white even at full
 strength. The map inside is full strength now, and a dot's colour is eased

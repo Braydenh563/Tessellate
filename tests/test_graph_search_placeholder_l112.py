@@ -1,4 +1,6 @@
-"""L-graph-112 (deep audit graph 2026-12-19, G-16): on a phone the graph's
+"""Source text: the placeholder is swapped by a width rule in the browser, which pytest cannot lay out; it was measured in the running app (numbers below).
+
+L-graph-112 (deep audit graph 2026-12-19, G-16): on a phone the graph's
 search box clipped its own placeholder to "Highlight no". Measured at 390 px
 (`ph.js`): the box is 101 px wide and "Highlight notes" 97 px at 13.6 px, with
 the field's own padding and search decoration inside that. Under 600 px the

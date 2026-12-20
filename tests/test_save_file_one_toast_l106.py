@@ -1,4 +1,6 @@
-"""L-graph-106 (deep audit graph 2026-12-19, G-10): Export as PNG said the same
+"""Source text: the toast follows a browser download, which no node test performs; the single call site is what is kept.
+
+L-graph-106 (deep audit graph 2026-12-19, G-10): Export as PNG said the same
 thing twice, "Downloaded graph.png to your browser's downloads." from `saveFile`
 and then "Graph exported as PNG." from its caller. `saveFile` is the one voice
 for a saved file: it names the file and where it went, records the notification,

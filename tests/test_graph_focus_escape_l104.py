@@ -1,4 +1,6 @@
-"""L-graph-104 (deep audit graph 2026-12-19, G-08): after Focus from a note's
+"""Source text: the focus move and the Escape step run on a live canvas tab and its DOM, which no node test builds; the behaviour was driven in the running app (numbers below).
+
+L-graph-104 (deep audit graph 2026-12-19, G-08): after Focus from a note's
 panel the keyboard landed on <body> (`closeGraphPopup()` was passed no
 `returnFocus`, and the click had already left the panel), and Escape did not
 leave Focus mode: "Show all" was the only way out. Focus hands the keyboard to

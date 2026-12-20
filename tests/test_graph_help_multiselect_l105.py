@@ -1,4 +1,6 @@
-"""L-graph-105 (deep audit graph 2026-12-19, G-09): selecting several notes
+"""Source text: help copy and its wiring are words in markup and the Guide's topic list; what is kept is that the words exist and are reachable.
+
+L-graph-105 (deep audit graph 2026-12-19, G-09): selecting several notes
 (Shift-click one, Shift-drag a box, hold then drag on touch) was in no help a
 person could open on the map: the only hint was a toast after the first lasso.
 The map's own help panel says it in one line, and the Guide's controls topic
