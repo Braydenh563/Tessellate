@@ -4368,14 +4368,17 @@
                 <h3 class="inline-h3">Import from another app</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes.</p>
+              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes, or your highlights from Readwise or Kindle.</p>
               <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app">
                 <p>
                   Notion: Export, Markdown &amp; CSV, then choose the zip. Obsidian:
                   choose the vault folder. Evernote: export a
                   notebook as .enex and choose it. Apple Notes has no export of
                   its own: choose the folder or zip an exporter app wrote, one
-                  HTML, Markdown or text file per note.
+                  HTML, Markdown or text file per note. Readwise: choose the CSV
+                  from its export. Kindle: choose My Clippings.txt. Each
+                  highlight becomes a note, and a second import adds only the
+                  new ones and leaves any you edited.
                 </p>
                 <p>
                   Folders and notebooks become categories, tags and dates come
@@ -4404,6 +4407,12 @@
                 <input id="import-apple-file" type="file" webkitdirectory directory multiple class="hidden"
                   aria-label="Choose an Apple Notes export folder" title="Choose an Apple Notes export folder">
                 <button id="import-apple" class="ghost small" type="button"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> From Apple Notes</button>
+                <input id="import-readwise-file" type="file" accept=".csv" class="hidden"
+                  aria-label="Choose a Readwise CSV export" title="Choose a Readwise CSV export">
+                <button id="import-readwise" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Readwise</button>
+                <input id="import-kindle-file" type="file" accept=".txt" class="hidden"
+                  aria-label="Choose Kindle My Clippings.txt" title="Choose Kindle My Clippings.txt">
+                <button id="import-kindle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Kindle</button>
                 <input id="import-memorymap-file" type="file" accept=".zip" class="hidden"
                   aria-label="Choose a notebook folder export" title="Choose a notebook folder export">
                 <button id="import-memorymap" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a Tessellate folder</button>

@@ -49,9 +49,9 @@ from datetime import datetime, time, timezone
 from typing import BinaryIO
 from urllib.parse import unquote
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap")
+SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
 LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "apple": "Apple Notes",
-          "memorymap": "a Tessellate folder"}
+          "memorymap": "a Tessellate folder", "readwise": "Readwise", "kindle": "Kindle"}
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -413,6 +413,10 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         result = read_obsidian(expanded, parse_frontmatter)
     elif source == "evernote":
         result = read_evernote(expanded)
+    elif source in ("readwise", "kindle"):
+        from tessellate.entry import highlight_import
+
+        result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
     else:
         result = read_apple(expanded)
     return result

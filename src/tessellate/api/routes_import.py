@@ -206,7 +206,7 @@ DROPPED_LABEL = "dropped files"
 def import_app(
     response: Response,
     files: list[UploadFile] = File(default_factory=list),
-    source: str = Query(pattern="^(notion|obsidian|evernote|apple|memorymap)$"),
+    source: str = Query(pattern="^(notion|obsidian|evernote|apple|memorymap|readwise|kindle)$"),
     dry_run: bool = Query(False),
     batch: str = Query(""),
     dropped: bool = Query(False),

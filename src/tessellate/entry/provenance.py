@@ -33,6 +33,8 @@ APP_LABELS = {
     "evernote": "Evernote",
     "apple": "Apple Notes",
     "memorymap": "a Tessellate folder",
+    "readwise": "Readwise",
+    "kindle": "Kindle",
 }
 
 
