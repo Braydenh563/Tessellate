@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4482, tests 30672, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9930, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4483, tests 30675, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9927)
+## Frontend functions (9930)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8963,7 +8963,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `scrollRowArrows` | frontend/js/scroll-row.js:9 |
 
-### frontend/js/search-kinds.js (8)
+### frontend/js/search-kinds.js (10)
 
 | Name | File:line |
 |---|---|
@@ -8974,36 +8974,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openSnippet` | frontend/js/search-kinds.js:46 |
 | `openUpload` | frontend/js/search-kinds.js:97 |
 | `openView` | frontend/js/search-kinds.js:57 |
+| `snippet` | frontend/js/search-kinds.js:105 |
 | `thumb` | frontend/js/search-kinds.js:7 |
+| `where` | frontend/js/search-kinds.js:120 |
 
-### frontend/js/search-suggest.js (24)
+### frontend/js/search-suggest.js (25)
 
 | Name | File:line |
 |---|---|
-| `clearRecentSearches` | frontend/js/search-suggest.js:438 |
-| `clearSearchSuggestRecents` | frontend/js/search-suggest.js:453 |
-| `closeSearchSuggest` | frontend/js/search-suggest.js:245 |
-| `fillSearchSuggest` | frontend/js/search-suggest.js:317 |
-| `openSearchSuggest` | frontend/js/search-suggest.js:470 |
-| `placeSearchGhost` | frontend/js/search-suggest.js:288 |
-| `placeSearchSuggest` | frontend/js/search-suggest.js:263 |
-| `placeSearchSuggestSoon` | frontend/js/search-suggest.js:401 |
-| `removeSearchSuggest` | frontend/js/search-suggest.js:425 |
+| `clearRecentSearches` | frontend/js/search-suggest.js:448 |
+| `clearSearchSuggestRecents` | frontend/js/search-suggest.js:463 |
+| `closeSearchSuggest` | frontend/js/search-suggest.js:254 |
+| `fillSearchSuggest` | frontend/js/search-suggest.js:326 |
+| `openSearchSuggest` | frontend/js/search-suggest.js:480 |
+| `placeSearchGhost` | frontend/js/search-suggest.js:297 |
+| `placeSearchSuggest` | frontend/js/search-suggest.js:272 |
+| `placeSearchSuggestSoon` | frontend/js/search-suggest.js:411 |
+| `removeSearchSuggest` | frontend/js/search-suggest.js:435 |
 | `searchSuggestAcceptRate` | frontend/js/search-suggest.js:69 |
+| `searchSuggestCovers` | frontend/js/search-suggest.js:179 |
 | `searchSuggestEnabled` | frontend/js/search-suggest.js:75 |
 | `searchSuggestHold` | frontend/js/search-suggest.js:58 |
-| `searchSuggestItems` | frontend/js/search-suggest.js:176 |
+| `searchSuggestItems` | frontend/js/search-suggest.js:184 |
 | `searchSuggestListTitles` | frontend/js/search-suggest.js:151 |
 | `searchSuggestMeant` | frontend/js/search-suggest.js:114 |
 | `searchSuggestRank` | frontend/js/search-suggest.js:103 |
 | `searchSuggestRankMeant` | frontend/js/search-suggest.js:121 |
-| `searchSuggestRemember` | frontend/js/search-suggest.js:462 |
+| `searchSuggestRemember` | frontend/js/search-suggest.js:472 |
 | `searchSuggestScopeOf` | frontend/js/search-suggest.js:79 |
 | `searchSuggestTally` | frontend/js/search-suggest.js:65 |
 | `searchSuggestTitleHits` | frontend/js/search-suggest.js:166 |
 | `searchSuggestToken` | frontend/js/search-suggest.js:129 |
 | `searchSuggestWords` | frontend/js/search-suggest.js:85 |
-| `takeSearchSuggest` | frontend/js/search-suggest.js:409 |
+| `takeSearchSuggest` | frontend/js/search-suggest.js:419 |
 
 ### frontend/js/search.js (29)
 
@@ -37657,7 +37660,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30672)
+## Tests (30675)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39508,6 +39511,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_finder_latency_row2.py | 2 |
 | tests/test_finder_open_restyle.py | 5 |
 | tests/test_finder_private_copy_w6.py | 2 |
+| tests/test_finder_rows_l958.py | 3 |
 | tests/test_finder_star_790.py | 3 |
 | tests/test_finder_total_330.py | 5 |
 | tests/test_finding_keys_listed_l_ui14.py | 2 |

@@ -507,6 +507,7 @@ function finderRender() {
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
     }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
   }
+  const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
   const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));
   const names = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k]));
   //: **Grouped by kind, once there is more than one kind on screen.**
@@ -606,7 +607,8 @@ function finderRender() {
     }
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
-    if (hit.snippet && hit.snippet !== hit.title) {
+    const gist = finderState.kinds.snippet(hit);
+    if (gist) {
       const snippet = document.createElement("span");
       snippet.className = "finder-row-snippet muted";
       //: **Rendered, not printed.** Reported: "in the universal search,
@@ -623,11 +625,7 @@ function finderRender() {
         //: so a heading's `##` lands mid-line ("test ## Introduction ... ###
         //: Adding"), where an inline renderer prints it. Stripped wherever
         //: one starts a word, the same rule the link labels use.
-        hit.snippet
-          .slice(0, 200)
-          .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
-          .replace(/(^|\s)#{1,6}\s+/g, "$1")
-          .replace(/(^|\s)>\s+/g, "$1"),
+        gist,
         null,
         true
       );
@@ -639,7 +637,7 @@ function finderRender() {
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const reasons = [hit.where, ...(hit.explain || [])].filter(Boolean);
+    const reasons = [finderState.kinds.where(hit, sameSpace), ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";
@@ -664,6 +662,8 @@ function finderRender() {
     more.addEventListener("click", () => finderSearch(true));
     results.after(more);
   }
+  //: The suggestion list gives way once rows are drawn (search-suggest.js `data-suggest-pane`, L-chat-958).
+  window.fillSearchSuggest?.();
 }
 
 //: Up and down move a highlight rather than focus, so the input keeps the
