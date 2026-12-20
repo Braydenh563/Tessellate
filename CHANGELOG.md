@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Desktop companion asleep: a doze shuts its eyes all the way, where it sat with them four tenths open for the first fifth of the act (34 s of a 170 s doze); iris pixels in the eye box 3 to 16 before by size, 0 after at 96, 120, 144 and 192 dpi, both looks; the nap picture reads 0 too (L-general-801).
 - Imports: App imports that name no category are queued for background filing (one job per note, the vault folder joins the name vote, private spaces never); the per-kind filing table records 9 of 12 for imports, 0 before; a 200-note import queues in under 10 s of CPU (L-general-612).
 - Atlas asleep: the nap shuts its eyes like sleep and lying do, the lids drop and the gaze holds at zero (24 of 24 look, state and size combinations shut, 0 of 24 before; L-general-593).
 - Sync: a private board's layers and background arrive re-sealed under the receiving computer's key, not as the sender's ciphertext (they showed as defaults and a later save overwrote them); the export no longer flushes (L-whiteboard-167).
