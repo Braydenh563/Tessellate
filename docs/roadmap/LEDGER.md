@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
-| general | 0 | 85 | 2 | 3 | 50 | 87 |
-| all | 0 | 363 | 2 | 7 | 231 | 365 |
+| general | 0 | 84 | 2 | 4 | 50 | 86 |
+| all | 0 | 362 | 2 | 8 | 231 | 364 |
 
 ## Dispatch
 
@@ -439,7 +439,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-974** `general` open, S: Minting a tool-server token also asks for the password when one is set (second half of L-general-640): a current_password field on POST /mcp-clients, checked like /auth/verify-password, and the Settings form asks for it. From worker w-general-1220, L-general-640. Evidence: src/tessellate/api/routes_mcp.py make_client has no password step; the guard is this-computer-only
 - [ ] **L-general-1103** `general` open, M: Companion direction, rest of L-general-876: after a save the in-app figure says where the note was filed with Move; both figures pause timers when the tab is hidden or the person is typing; the desktop figure says the top remark on a click (with L-chat-804). From L-general-876 leftover, worker g2b2 2026-12-20. Evidence: In-app click now asks /insights/remarks (companion-remark.js nameMarkBuddyAsk); the desk overlay and the after-save line are not built
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
-- [ ] **L-general-1010** `general` open, M: Seal or delete derived_facts, tensions and whiteboard node comments when their note turns private. From worker w-g2b2 on L-general-638, 2026-12-20. Evidence: tests/test_private_reminder_l638.py DISPOSITION: derived_facts.text/original_text/payload (user edits and tombstones live there), tensions.reason, whiteboard_nodes.comments stay in the clear after set_private. Needs a call: seal in place (readers decrypt) or delete the rows that the user did not edit.
 - [ ] **L-general-1104** `general` open, S: Tooling left from L-general-1008: radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-1008 remainder, worker g2bleft 2026-12-20. Evidence: complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
 
 ## Owner calls
@@ -448,6 +447,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
+- [ ] **L-general-1105** `general` owner-call, M: Whiteboard node comments stay in the clear when their note turns private, and a pair fact on another note keeps this note's words in its payload. Needs a call: seal comments in place (every reader decrypts) or blank them (the person loses them). From L-general-1010 remainder, worker g2bleft 2026-12-20. Evidence: tests/test_private_reminder_l638.py DISPOSITION whiteboard_nodes; derived_facts payload on another note's pair fact still names this note
 
 ## Needs hardware
 

@@ -12,12 +12,14 @@ import json
 import logging
 import re
 
-from sqlalchemy import delete, or_, select, text
+from sqlalchemy import delete, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
     Attachment,
     ChunkVector,
+    DerivedFact,
+    DerivedTension,
     EmbeddingRecord,
     EntityMention,
     Entry,
@@ -386,6 +388,33 @@ def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
 
 
 @events.writes("entry", "edited")
+def _scrub_derived(session: Session, entry_id: int) -> None:
+    """What the app worked out about a note is the note's words in another shape (L-general-1010).
+
+    A fact the person never touched is deleted (the next run, after the note is readable again, derives it
+    afresh). A tombstone and an edited fact keep their row, because the row is the person's decision (a deleted
+    fact stays deleted, a correction wins), but lose the model's words: the tombstone's text, the original text
+    and the pair payload. An edited fact's own text is the person's and stays. A tension keeps its status (a
+    dismissed pair stays dismissed) and loses its reason."""
+    facts = DerivedFact
+    session.execute(
+        delete(facts).where(facts.entry_id == entry_id, facts.edited_by_user.is_(False), facts.deleted_at.is_(None))
+    )
+    session.execute(
+        update(facts)
+        .where(facts.entry_id == entry_id, facts.deleted_at.is_not(None), facts.edited_by_user.is_(False))
+        .values(text="", original_text=None, payload=None)
+    )
+    session.execute(
+        update(facts).where(facts.entry_id == entry_id, facts.edited_by_user.is_(True)).values(original_text=None, payload=None)
+    )
+    session.execute(
+        update(DerivedTension)
+        .where(or_(DerivedTension.earlier_id == entry_id, DerivedTension.later_id == entry_id))
+        .values(reason="")
+    )
+
+
 def set_private(session: Session, entry: Entry, private: bool) -> bool:
     """Encrypt or decrypt one note in place. False if the vault is locked.
 
@@ -450,6 +479,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         # is read again by the next extraction pass.
         session.execute(delete(EntityMention).where(EntityMention.entry_id == entry.id))
         entry.entities_extracted_at = None
+        _scrub_derived(session, entry.id)
         _encrypt_history(session, entry, key)
         _seal_link_reasons(session, entry, key)
         private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it

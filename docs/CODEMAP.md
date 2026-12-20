@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9925, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15067, test files 4474, tests 30658, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9925, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4475, tests 30659, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9925)
 
@@ -17598,7 +17598,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15067)
+## Backend modules (15068)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -35494,33 +35494,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_link_two_way` | src/tessellate/entry/manager_links.py:478 |
 | `set_link_type` | src/tessellate/entry/manager_links.py:503 |
 
-### src/tessellate/entry/manager_private.py (23)
+### src/tessellate/entry/manager_private.py (24)
 
 | Name | File:line |
 |---|---|
-| `_encrypt_history` | src/tessellate/entry/manager_private.py:34 |
-| `_ids_in` | src/tessellate/entry/manager_private.py:241 |
-| `_json_list` | src/tessellate/entry/manager_private.py:255 |
-| `_links_of` | src/tessellate/entry/manager_private.py:65 |
-| `_quotes` | src/tessellate/entry/manager_private.py:237 |
-| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:300 |
-| `_redact_conversation` | src/tessellate/entry/manager_private.py:338 |
-| `_redact_turn` | src/tessellate/entry/manager_private.py:321 |
-| `_reindex_reminders` | src/tessellate/entry/manager_private.py:369 |
-| `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:107 |
-| `_rekey_link_columns` | src/tessellate/entry/manager_private.py:131 |
-| `_rekey_sealed_columns` | src/tessellate/entry/manager_private.py:157 |
-| `_seal_board_settings` | src/tessellate/entry/manager_private.py:543 |
-| `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
-| `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
-| `_word_runs` | src/tessellate/entry/manager_private.py:232 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:488 |
-| `rekey_private_extras` | src/tessellate/entry/manager_private.py:189 |
-| `scrub_excerpts` | src/tessellate/entry/manager_private.py:263 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:505 |
-| `scrub_tool_details` | src/tessellate/entry/manager_private.py:281 |
-| `seal_board_settings_after_grant` | src/tessellate/entry/manager_private.py:554 |
-| `set_private` | src/tessellate/entry/manager_private.py:389 |
+| `_encrypt_history` | src/tessellate/entry/manager_private.py:36 |
+| `_ids_in` | src/tessellate/entry/manager_private.py:243 |
+| `_json_list` | src/tessellate/entry/manager_private.py:257 |
+| `_links_of` | src/tessellate/entry/manager_private.py:67 |
+| `_quotes` | src/tessellate/entry/manager_private.py:239 |
+| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:302 |
+| `_redact_conversation` | src/tessellate/entry/manager_private.py:340 |
+| `_redact_turn` | src/tessellate/entry/manager_private.py:323 |
+| `_reindex_reminders` | src/tessellate/entry/manager_private.py:371 |
+| `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:109 |
+| `_rekey_link_columns` | src/tessellate/entry/manager_private.py:133 |
+| `_rekey_sealed_columns` | src/tessellate/entry/manager_private.py:159 |
+| `_scrub_derived` | src/tessellate/entry/manager_private.py:391 |
+| `_seal_board_settings` | src/tessellate/entry/manager_private.py:573 |
+| `_seal_link_reasons` | src/tessellate/entry/manager_private.py:77 |
+| `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:96 |
+| `_word_runs` | src/tessellate/entry/manager_private.py:234 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:518 |
+| `rekey_private_extras` | src/tessellate/entry/manager_private.py:191 |
+| `scrub_excerpts` | src/tessellate/entry/manager_private.py:265 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:535 |
+| `scrub_tool_details` | src/tessellate/entry/manager_private.py:283 |
+| `seal_board_settings_after_grant` | src/tessellate/entry/manager_private.py:584 |
+| `set_private` | src/tessellate/entry/manager_private.py:418 |
 
 ### src/tessellate/entry/manager_purge.py (20)
 
@@ -37654,7 +37655,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30658)
+## Tests (30659)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40894,6 +40895,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_chat.py | 8 |
 | tests/test_private_chat_tools.py | 17 |
 | tests/test_private_chat_ui.py | 7 |
+| tests/test_private_derived_l1010.py | 1 |
 | tests/test_private_excerpt_l609.py | 6 |
 | tests/test_private_excerpt_writers_l665.py | 13 |
 | tests/test_private_file_writers_lock_792b.py | 3 |
@@ -42538,7 +42540,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:445 |
+| Owner calls | docs/roadmap/LEDGER.md:444 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |

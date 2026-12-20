@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Privacy: making a note private deletes the facts the app derived from it that you never touched, blanks the model's words on tombstoned and edited ones and on its tension reasons (status kept) (L-general-1010; whiteboard comments left as L-general-1105).
 - Companion: its speech bubble tries below, left and right of the face when above would cover text, and takes the place with fewest covered samples (L-general-877).
 - Tooling: CODEMAP no longer lists an id written inside an HTML comment (persona-prompt at index.html:3466 was prose) (L-general-1008).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
