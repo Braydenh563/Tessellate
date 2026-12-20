@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The Guide's offline answers to five audit questions open on the sentence that answers them, and an act's source is named by its title, not its id (L-chat-806).
+- The desktop companion's Quick search lists notes before chats, folds repeated chats and drops emphasis marks (L-chat-804); the companion's right-click while it moves was re-measured and closed (L-chat-783).
 - A poke on the companion alternates the notebook's news with a mood line, and every mood has ten or more lines, so it stops repeating (L-chat-781).
 - Find anything shows no suggestion list under its own results, drops a snippet's repeated title, and leaves the space off rows when every row names the same one (L-chat-958, L-chat-959).
 - The welcome says what works with no model (notes filed and found by their words), no longer claims filing waits for one, keeps the data path behind "Where is it kept?", and the first-steps name field reads "First name" instead of clipping (L-chat-775, L-chat-956).
