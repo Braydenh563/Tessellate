@@ -391,7 +391,9 @@ MORE_TOPICS: list[dict] = [
             "cut off shows as stopped, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
-            "learned, What may run, Model bench. When the stored chat model is "
+            "learned, What may run, Model bench. Once a test has finished, the welcome's "
+            "setup step suggests that model with its scores, if it is installed and is "
+            "not already the chat model: Use this one switches, Not now leaves it. When the stored chat model is "
             "not installed, the first launch picks the largest one that is, and "
             "says so once: which chat, background and picture models it chose "
             "and why, with Change, which opens Settings, Models."
@@ -1410,7 +1412,7 @@ MORE_TOPICS.append({
         "stays form. When two readings stay close it answers the likelier and offers the other as a Did you mean "
         "chip; press it to ask again with that word. A word that is one of your own titles or tags is left as it is. "
         "A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word. "
-        "The chat box, the Ask box, Quick note and the meeting transcript underline a grammar slip as you pause (a double line); click it for the fix "
+        "The chat box, the Ask box, Quick note, the capture card, the writing desk's thoughts box and the meeting transcript underline a grammar slip as you pause (a double line); click it for the fix "
         "or Ignore this one. The Grammar check switch in a document's writing panel turns it off."
     ),
 })

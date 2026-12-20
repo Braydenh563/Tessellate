@@ -165,6 +165,37 @@
     }
     $("onboarding-text").textContent = lines.join(" ");
     renderOnboardingActions(models, notebook);
+    if (models && models.ollama_running) renderBenchSuggestion(forSlide, models.chat_model);
+  }
+
+  //: **A default model from the last bench** (L-chat-834): one installed model the notebook's own model
+  //: test recommended, with its scores in one line. It only ever offers: "Use this one" is the click that
+  //: switches the chat model, "Not now" drops the line, and nothing downloads.
+  async function renderBenchSuggestion(forSlide, before) {
+    const said = (await apiJson("/models/bench/suggestion").catch(() => null))?.suggestion;
+    const box = $("onboarding-actions");
+    if (!said || onboardingRun.index !== forSlide || $("onboarding-overlay").classList.contains("hidden")) return;
+    const row = document.createElement("div");
+    row.className = "onboarding-bench";
+    const line = document.createElement("p");
+    line.className = "muted text-sm";
+    line.textContent = `Suggested chat model: ${said.model}. ${said.reason}`;
+    const use = smallButton("Use this one", `Answer in chat with ${said.model}; nothing is downloaded`, async () => {
+      use.disabled = true;
+      const set = (name) => apiJson("/models/chat-model", { method: "POST", body: JSON.stringify({ name }) });
+      try {
+        await set(said.model);
+        offerUndo("Changed the chat model", `${said.model} now answers in chat.`, () => set(before), () => set(said.model));
+        row.remove();
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "switch the chat model"), true);
+        use.disabled = false;
+      }
+    }, false);
+    const later = smallButton("Not now", "Keep the current chat model", () => row.remove());
+    row.append(line, use, later);
+    box.classList.remove("hidden");
+    box.appendChild(row);
   }
 
   // The two concrete gaps ROADMAP.md named for onboarding: offering to pull a
