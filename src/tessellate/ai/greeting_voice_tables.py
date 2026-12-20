@@ -11,6 +11,7 @@ keeps `greeting_compose.PHRASES`.
 from __future__ import annotations
 
 from tessellate.ai import greeting_hand as gh
+from tessellate.ai import greeting_role_hours as hours
 from tessellate.ai import persona_voices as pv
 
 _T = gh._T
@@ -53,7 +54,8 @@ def _fill(templates: tuple[str, ...], name: str, turn: int = 0) -> tuple[str, ..
 
 
 def _slot(name: str, slot: str) -> tuple[str, ...]:
-    return tuple(dict.fromkeys((*gh.HAND_SLOTS.get(name, {}).get(slot, ()), *_fill(gh.SLOT_TEMPLATES[slot], name, _T.index(slot)))))
+    own = hours.ROLE_HOURS.get(name)
+    return tuple(dict.fromkeys((*((own[_T.index(slot)],) if own else ()), *gh.HAND_SLOTS.get(name, {}).get(slot, ()), *_fill(gh.SLOT_TEMPLATES[slot], name, _T.index(slot)))))
 
 
 def _any(name: str) -> tuple[str, ...]:

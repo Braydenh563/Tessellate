@@ -232,3 +232,16 @@ def test_atlas_pool_is_whole_sentences_with_several_lines_per_slot():
         assert len(phrases) >= 7, slot
         assert all(not sentence_problems(f"{p}.") for p in phrases), slot
     assert {f"{p}." for p in gc.PHRASES["morning"]} <= {line for _label, line in _every_line()}
+
+
+def test_every_role_says_its_own_sentence_for_each_hour():
+    """L-chat-930: 45 roles, seven hours, 315 hand sentences, none shared between two roles or two hours."""
+    from tessellate.ai import greeting_role_hours as hours
+
+    roles = [n for n in pv.ROLES if n not in gh.HAND_SLOTS]
+    assert len(roles) == 45 and set(hours.ROLE_HOURS) == set(roles)
+    every = [line for role in roles for line in hours.ROLE_HOURS[role]]
+    assert len(every) == 315 and len(set(every)) == 315
+    for role in roles:
+        for i, slot in enumerate(gh._T):
+            assert tables.SLOTS[role][slot][0] == hours.ROLE_HOURS[role][i], (role, slot)

@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30668, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30669, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -23435,11 +23435,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_addresses` | src/tessellate/ai/greeting_voice_tables.py:41 |
-| `_any` | src/tessellate/ai/greeting_voice_tables.py:59 |
-| `_fill` | src/tessellate/ai/greeting_voice_tables.py:48 |
-| `_one` | src/tessellate/ai/greeting_voice_tables.py:34 |
-| `_slot` | src/tessellate/ai/greeting_voice_tables.py:55 |
+| `_addresses` | src/tessellate/ai/greeting_voice_tables.py:42 |
+| `_any` | src/tessellate/ai/greeting_voice_tables.py:61 |
+| `_fill` | src/tessellate/ai/greeting_voice_tables.py:49 |
+| `_one` | src/tessellate/ai/greeting_voice_tables.py:35 |
+| `_slot` | src/tessellate/ai/greeting_voice_tables.py:56 |
 
 ### src/tessellate/ai/grounding.py (20)
 
@@ -37656,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30668)
+## Tests (30669)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39782,7 +39782,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_greeting_compose.py | 5 |
 | tests/test_greeting_grammar_pg.py | 13 |
 | tests/test_greeting_name.py | 9 |
-| tests/test_greeting_sentences_l765.py | 16 |
+| tests/test_greeting_sentences_l765.py | 17 |
 | tests/test_greeting_voice_l291.py | 14 |
 | tests/test_grounding.py | 28 |
 | tests/test_grounding_1323.py | 4 |
