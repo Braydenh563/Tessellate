@@ -193,7 +193,9 @@ _SOCIAL_KIND = (
 
 #: The kinds of turn after which the reply may offer the next step on what
 #: was being talked about ("Say “tell me more” for more on “sync rewrite”.").
-_NEXT_STEP_KINDS = ("ack", "thanks", "laugh", "reaction")
+#: A thanks is a sign-off and gets none (L-chat-707: "ok cool ty" was offered
+#: more on the question before it).
+_NEXT_STEP_KINDS = ("ack", "laugh", "reaction")
 
 
 NEXT_STEPS = (
@@ -330,8 +332,8 @@ def _social_line(message: str, kind: str, previous: str, last_question: str, voi
         line = phrasing.choose(composer_compose.eligible(f"social_{kind}", mood), f"social:{kind}:{message}", recent, seed or _SESSION.get())
     else:
         line = _stored_social(message, kind, professional, recent, seed)
-    subject = _talked_about(last_question)
-    if kind in _NEXT_STEP_KINDS and subject and len(subject) <= 40:
+    subject = _talked_about(last_question) if kind in _NEXT_STEP_KINDS else ""
+    if subject and len(subject) <= 40 and _spelt(subject):
         line = f"{line} {_next_step(line, message, subject, professional)}"
     return line
 
@@ -346,6 +348,14 @@ def _talked_about(last_question: str) -> str:
     if not last_question or intent_module.classify(last_question) != intent_module.NOTES:
         return ""
     return _asked_span(last_question, subject_terms(last_question))
+
+
+def _spelt(subject: str) -> bool:
+    """Whether every word of `subject` is one: a typo is never quoted back
+    ("friendf", L-chat-707)."""
+    from tessellate.ai import spelling
+
+    return all(spelling.is_word(word) for word in re.findall(r"[^\W\d_]+", subject))
 
 
 def social_surfaces(kind: str, professional: bool = False) -> list[str]:
