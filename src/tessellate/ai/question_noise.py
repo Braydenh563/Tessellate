@@ -39,7 +39,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
 from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
 
-from tessellate.ai import act_registry, composer_aboutme, repair_turn, spelling, typo_context, variants
+from tessellate.ai import act_registry, composer_aboutme, noise_asides, repair_turn, spelling, typo_context, variants
 from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
@@ -268,11 +268,6 @@ def destretch(text: str) -> str:
 #: Sounds typed while thinking ("errrmmm", "umm", "uhh", "hmm"): read past,
 #: never searched for (INBOX 1485). Not "er", "um" inside a word, or "hum".
 _FILLER = lazy_compile(r"^(?:u+m+|u+h+m*|e+r+m+|e+r{2,}|h+m+|m{2,}|e+h+m+|a+h+m+)$", re.I)
-#: A whitespace-bounded run is one word; the shape check is on that run alone
-#: (letters, then the punctuation typed after them), so no pattern scans a long
-#: run twice (CodeQL 1890, 1894).
-_WORD_RUN = lazy_compile(r"\S+")
-_FILLER_SHAPE = lazy_compile(r"([A-Za-z]+)[.,;:!…]*")
 
 
 def is_filler(word: str) -> bool:
@@ -291,7 +286,7 @@ PRAISE_WORDS = frozenset(
 #: Words typed around a note, not naming one ("a random ahh note"): a chip
 #: about "random ahh" asks for nothing (INBOX 1496).
 _NO_SUBJECT = PRAISE_WORDS | frozenset(
-    "random randomly ahh ahhh ahhhh lol lmao ngl tbh bruh idk whatever some any one thing things stuff something "
+    "random randomly ahh ahhh ahhhh lol lmao ngl tbh bruh idk ig whatever some any one thing things stuff something "
     "anything like just really very kinda sorta old new little bit".split()
 )
 
@@ -300,11 +295,6 @@ def filler_subject(text: str) -> bool:
     """Whether every word of `text` is filler, so it names no subject."""
     words = re.findall(r"[a-z']+", (text or "").lower())
     return bool(words) and all(w in _NO_SUBJECT or is_filler(w) for w in words)
-
-
-def _without_filler(run: re.Match[str]) -> str:
-    word = _FILLER_SHAPE.fullmatch(run.group(0))
-    return "" if word and _FILLER.match(word.group(1)) else run.group(0)
 
 
 #: "What am I reading", "what have I been reading lately": the books the
@@ -327,18 +317,10 @@ def media_kind(text: str) -> str:
 
 def drop_filler(text: str) -> str:
     """`text` without its filler words and the punctuation typed after them
-    ("errrmmm. hi test test" is "hi test test"); as typed when nothing else
-    is left ("hmm" alone is a turn of its own)."""
-    if not text or not re.search(r"(?i)\b(?:u|e|h|m|a)", text):
-        return text
-    kept = _WORD_RUN.sub(_without_filler, text)
-    if kept == text:
-        return text
-    #: Spaces fold within a line; the line breaks stay (a numbered list after a
-    #: colon is steps, and "make this a flowchart:\n1. ..." must keep them).
-    lines = [" ".join(line.split()) for line in kept.split("\n")]
-    kept = "\n".join(line for line in lines if line).lstrip(",.;: \n")
-    return kept if re.search(r"\w", kept) else text
+    ("errrmmm. hi test test" is "hi test test"), and without the asides at its
+    ends ("erm, recent notes ig"); as typed when nothing else is left ("hmm"
+    alone is a turn of its own). `ai/noise_asides` holds both passes."""
+    return noise_asides.drop_filler(text)
 
 
 #: A courtesy closing a request ("hide the companion, thanks", "gym routine thank you"). Plain words in a
@@ -483,7 +465,7 @@ def social_kind(message: str) -> str | None:
     text = strip_symbols(raw).lower()
     if re.fullmatch(r"[?\s]+", text):
         return "confused"
-    text = " ".join(re.split(r"[^\w']+", text)).strip()
+    text = noise_asides.undoubled(" ".join(re.split(r"[^\w']+", text)).strip())
     kinds, text = _social_phrases(text)
     words = [w for w in text.split() if w and w not in _SOCIAL_FILLER]
     if not words and not kinds:

@@ -337,7 +337,10 @@ function tabPlaceholder(page, on) {
 function gistRepeatsOpening(gist, content) {
   const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const g = plain(gist);
-  return g.length > 0 && plain(String(content || "").slice(0, g.length * 3 + 40)).startsWith(g);
+  const opens = (text) => plain(text.slice(0, g.length * 3 + 40)).startsWith(g);
+  //: The card draws a titled note's body without its title line, so the text under that line is an opening too (L-chat-711).
+  const whole = stripFrontmatter(String(content || "")).trimStart();
+  return g.length > 0 && (opens(whole) || opens(whole.replace(/^[^\n]*\n+/, "")));
 }
 
 // The preview is the raw note text sliced to 120 chars server-side (§37J): 
