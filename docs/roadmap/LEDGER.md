@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
+| ui-modernisation | 0 | 61 | 0 | 0 | 25 | 61 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 606 | 0 | 2 | 230 | 606 |
+| all | 0 | 605 | 0 | 2 | 230 | 605 |
 
 ## Dispatch
 
@@ -446,7 +446,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-500** `ui-modernisation` open, S: [low] Small fine-pointer targets. From deep audit ux 2026-12-19, UX-24, low a11y. Evidence: switches 32x18 (`.setting-check`, #ask-use-ai, Skills 98, Tools 99), `div.sidebar-resize` 11 px, `.dgm-split-handle` 13 px, digest quoted spans 15 px high, `input.capture-bar-input` 19 px wide (also UX-01); a 157x18 link in Models; touch at 390 passes (0 under 44) Verified: run. Fix (the class): a 24 px `--target-min` for fine pointers; grips widened with a transparent hit area
 - [ ] **L-ui-modernisation-501** `ui-modernisation` open, S: [med] updateWbCursor throws when the board element is gone. From deep audit ux 2026-12-19, UX-25, med bug. Evidence: `TypeError ... (reading 'setAttribute')` at whiteboard-render.js:430 via selectWbTool > showWbTool, 6 page errors in matrix-light after a board and a map were opened Verified: run (not reproduced in dash.js). Fix (the class): null guard on `boardEl()` in the tool-cursor path
 - [ ] **L-ui-modernisation-502** `ui-modernisation` open, S: [med] Divider drags have no cancel. From deep audit ux 2026-12-19, UX-26, med bug. Evidence: `.dgm-split-handle`: `body.resizing-sidebar` survives window blur and Escape; Escape mid-drag in ER closed the builder; documents-view.js:20 has no blur, Escape, lostpointercapture or setPointerCapture Verified: run + code. Fix (the class): setPointerCapture plus lostpointercapture, blur and Escape ends in the shared `trackSeparatorValue`; 1922 k open, re-verified
-- [ ] **L-ui-modernisation-503** `ui-modernisation` open, S: [low] A missing data package returns a 500. From deep audit ux 2026-12-19, UX-27, low bug. Evidence: `/timeline/holidays/regions` 500 x10 (ModuleNotFoundError holidays) from Settings > Search index and Timeline; requirements.txt:67 lists it, this venv lacks it Verified: run. Fix (the class): route returns an empty list when the module is absent
 - [ ] **L-ui-modernisation-505** `ui-modernisation` open, M: Settings pane switches under 50 ms via one checkVisibility helper replacing offsetParent checks. From BACKLOG audit 2026-12-19, BL-11-4, area performance, impact 2. Evidence: Two failed attempts and the blocker named in entry (settings-wiring.js:579, settings-find.js:297); L-world-class-622 not open
 - [ ] **L-ui-modernisation-507** `ui-modernisation` open, M: Per-surface font choice (UI, note body, code). From BACKLOG audit 2026-12-19, BL-15-1, area shell-settings, impact 2. Evidence: Atkinson Hyperlegible built (settings.html:2025 value readable); per-surface pair not in 00-tokens-shell.css
 - [ ] **L-ui-modernisation-508** `ui-modernisation` open, M: Per-surface accent colours. From BACKLOG audit 2026-12-19, BL-15-3, area shell-settings, impact 1. Evidence: Palette builder built (#harmony-base settings.html:1978), look import and export built; per-surface accents not found
