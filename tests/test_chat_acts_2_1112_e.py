@@ -33,14 +33,14 @@ def notebook(session):
 
 @pytest.mark.parametrize(
     ("sentence", "step"),
-    [("cancel the dentist task", "bin_reminder"), ("rename the gym note to Strength plan", "edit_note"),
+    [("cancel the dentist task", "delete_reminder"), ("rename the gym note to Strength plan", "edit_note"),
      ("restore the passport note", "restore_note"), ("add buy chalk to today's note", "create_note")],
 )
 def test_the_same_step_with_the_agent_on_and_off_and_the_model_tool_parks(client, notebook, sentence, step):
     plain = card_of(stream(client, sentence, use_tools=False))["steps"]
     agent = card_of(stream(client, sentence, use_tools=True))["steps"]
     assert [s["name"] for s in plain] == [s["name"] for s in agent] == [step]
-    assert step in tools.TOOLS or step == "bin_reminder"
+    assert step in tools.TOOLS or step == "delete_reminder"
     if step in tools.TOOLS:
         assert tools.needs_confirm(step, agent[0]["arguments"]) is True
 

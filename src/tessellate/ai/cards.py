@@ -296,7 +296,7 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "list_everything": (),
     "rename_board": (_Where("board", None, "board_id"),), "duplicate_board": (_Where("board", None, "board_id"),),
     #: A file path and a setting name are not things the app opens as a card.
-    "export_note": (), "set_setting": (),
+    "export_note": (), "export_notes": (), "set_setting": (),
     #: A place on screen is where the page goes (`client.screen`), not a card to open.
     "find_on_screen": (),
     #: A quiz or a deck is said in the reply, one question at a time.
@@ -340,6 +340,10 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "set_reminder": (_R(),),
     "list_reminders": (_R("reminders"),),
     "complete_reminder": (_R(),),
+    # Cancelled: it is in the bin, so there is nothing to open.
+    "delete_reminder": (),
+    # A checked diagram is a verdict and a line number, not a thing the app opens.
+    "render_mermaid": (),
     # --- everything else: numbers, names and prose ------------------------
     # Each of these returns counts, names or text with nothing behind it that
     # has a page in this app. Listing them here rather than leaving them out

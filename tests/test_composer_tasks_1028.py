@@ -235,7 +235,7 @@ def test_adding_a_task_is_a_reminder_card_that_undo_bins(session, clock):
     planned = _go(session, "add a task to read chapter 5 tomorrow")
     assert planned["card"] and "run" not in planned and "task" in planned["card"]["label"].lower()
     done = acts.run(session, planned["card"]["steps"])
-    assert done["ok"] and done["undo"][0]["name"] == "bin_reminder"
+    assert done["ok"] and done["undo"][0]["name"] == "delete_reminder"
     assert session.query(Reminder).count() == 1
     acts.run(session, done["undo"])
     session.expire_all()
@@ -404,7 +404,7 @@ def test_cancelling_a_reminder_bins_it_and_undo_restores_it(session):
     target = _reminder(session, "Call the dentist")
     other = _reminder(session, "Buy milk")
     planned = _go(session, "cancel the dentist task")
-    assert planned["card"] and "run" not in planned and planned["card"]["steps"][0]["name"] == "bin_reminder"
+    assert planned["card"] and "run" not in planned and planned["card"]["steps"][0]["name"] == "delete_reminder"
     done = acts.run(session, planned["card"]["steps"])
     session.expire_all()
     assert done["ok"] and session.get(Reminder, target.id).deleted_at is not None

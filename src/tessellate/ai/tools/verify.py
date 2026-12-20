@@ -34,6 +34,7 @@ from tessellate.core.database import (
     GoalItem,
     Document,
     Entry,
+    Reminder,
     EntryLink,
     WhiteboardNode,
     WhiteboardObject,
@@ -86,6 +87,13 @@ def _document_deleted(session: Session, args: dict, result: dict) -> str | None:
     document = _row(session, Document, args.get("document_id"))
     if document is not None and document.deleted_at is None:
         return f"document {args.get('document_id')} is still there"
+    return None
+
+
+def _reminder_binned(session: Session, args: dict, result: dict) -> str | None:
+    reminder = _row(session, Reminder, args.get("reminder_id"))
+    if reminder is not None and reminder.deleted_at is None:
+        return f"reminder {args.get('reminder_id')} is still there"
     return None
 
 
@@ -373,6 +381,8 @@ VERIFIERS: dict[str, Verifier] = {
     "rename_board": _board_renamed,
     "duplicate_board": _board_duplicated,
     "export_note": _note_exported,
+    "export_notes": _note_exported,
+    "delete_reminder": _reminder_binned,
     "set_setting": _setting_changed,
 }
 

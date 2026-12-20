@@ -3204,6 +3204,65 @@
      "label": "ph:table Read your records: Notes by category:"
     }
    }
+  ],
+  "delete_reminder": [
+   {
+    "args": {
+     "reminder_id": 1
+    },
+    "result": {
+     "binned": 1,
+     "label": "Cancelled reminder “Call mum”",
+     "undo": {
+      "tool": "restore_reminder",
+      "arguments": {
+       "reminder_id": 1
+      }
+     }
+    }
+   }
+  ],
+  "export_notes": [
+   {
+    "args": {
+     "tag": "home"
+    },
+    "result": {
+     "count": 2,
+     "format": "markdown zip",
+     "filename": "notes-the-tag-home.zip",
+     "path": "/data/exports/notes-the-tag-home.zip",
+     "bytes": 1840,
+     "note_ids": [
+      1,
+      2
+     ],
+     "label": "ph:export Exported 2 notes (the tag home) as a markdown zip"
+    }
+   }
+  ],
+  "render_mermaid": [
+   {
+    "args": {
+     "source": "flowchart TD\n  A --> B"
+    },
+    "result": {
+     "valid": true,
+     "kind": "flowchart",
+     "label": "ph:tree-structure The flowchart diagram parses"
+    }
+   },
+   {
+    "args": {
+     "source": "flowchart TD\n  A -->"
+    },
+    "result": {
+     "valid": false,
+     "problem": "an arrow has nothing after it",
+     "line": 2,
+     "label": "ph:warning The diagram would not draw: an arrow has nothing after it"
+    }
+   }
   ]
  }
 }

@@ -45,6 +45,8 @@ def _destructive_calls(client) -> dict[str, dict]:
     note = _note(client, "delete me please", category="Junk", tags=["oldtag"])
     _note(client, "another one", category="Other")
     document = _document(client)
+    reminder = client.post("/reminders", json={"text": "Call mum", "due_at": "2026-12-21T09:00:00"})
+    assert reminder.status_code in (200, 201), reminder.text
     return {
         "delete_note": {"note_id": note["id"]},
         "delete_tag": {"name": "oldtag"},
@@ -52,6 +54,7 @@ def _destructive_calls(client) -> dict[str, dict]:
         "merge_categories": {"from": "Junk", "into": "Other"},
         "move_notes": {"ids": [note["id"]], "category": "Other"},
         "delete_document": {"document_id": document["id"]},
+        "delete_reminder": {"reminder_id": reminder.json()["id"]},
         "delete_skill": {"name": "Tidy"},
         "delete_board_item": {"kind": "card", "item_id": 1},
         "move_board_item": {"kind": "card", "item_id": 1, "x": 10, "y": 10},

@@ -9,6 +9,7 @@ from tessellate.ai.tools.notebook_actions import (
     SETTINGS,
     _duplicate_board,
     _export_note,
+    _export_notes,
     _rename_board,
     _set_setting,
     _start_flashcards,
@@ -48,6 +49,21 @@ ACTION_SPECS = (
         "Save one note as a markdown file and download it.",
         {"type": "object", "properties": {"note_id": {"type": "integer"}, "title": {"type": "string"}}},
         _export_note,
+        skill_only=True,
+    ),
+    ToolSpec(
+        "export_notes",
+        "Save notes as one markdown zip, by ids, tag, category or topic. Private notes are left out.",
+        {
+            "type": "object",
+            "properties": {
+                "note_ids": {"type": "array", "items": {"type": "integer"}},
+                "tag": {"type": "string"},
+                "category": {"type": "string"},
+                "topic": {"type": "string", "description": "Words the notes hold"},
+            },
+        },
+        _export_notes,
         skill_only=True,
     ),
     ToolSpec(

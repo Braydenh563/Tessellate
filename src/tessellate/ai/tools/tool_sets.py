@@ -29,7 +29,7 @@ WRITE_TOOLS = {
     "delete_note",
     "restore_note",
     "set_reminder",
-    "complete_reminder",
+    "complete_reminder", "delete_reminder",
     "rename_tag",
     "delete_tag",
     "save_skill",
@@ -177,7 +177,7 @@ TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
         ),
     ),
     (
-        ("set_reminder", "list_reminders", "complete_reminder", "propose_act"),
+        ("set_reminder", "list_reminders", "complete_reminder", "delete_reminder", "propose_act"),
         (
             "remind", "reminder", "forget", "due", "deadline", "tomorrow",
             "tonight", "later", "schedule", "chase", "follow up", "o'clock",
