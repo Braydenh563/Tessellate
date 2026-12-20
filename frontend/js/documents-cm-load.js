@@ -631,6 +631,18 @@
   //: so it is the honest thing to observe.
   docWatchLock();
 
+  //: Whether the caret sits in a fenced or indented code block, a code span or the front matter, by the markdown syntax tree:
+  //: the `/` menu stays shut there (editor.js, L-documents-270).
+  docCmParts.caretInCode = (state, caret) => {
+    const language = window.CM6?.language;
+    if (!language) return false;
+    const tree = language.ensureSyntaxTree?.(state, caret, 20) || language.syntaxTree(state);
+    for (let node = tree.resolveInner(caret, -1); node; node = node.parent) {
+      if (/^(FencedCode|CodeBlock|InlineCode|FrontMatter)$/.test(node.name)) return true;
+    }
+    return false;
+  };
+
   // ---- from editor.js (search-boot-1005): calloutMenuItems ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 })();
