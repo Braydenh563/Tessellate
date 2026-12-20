@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import difflib
 import re
+import sys
 from pathlib import Path
 
 from tessellate.core.lazyre import lazy_compile
@@ -1012,3 +1013,6 @@ def catching_up(question: str) -> bool:
 
 #: Names other modules and tests read through this one (a re-export is not an unused import).
 __all__ = ['EMBED_FLOOR', 'EXAMPLES', 'MARGIN', 'TRIGRAM_FLOOR', '_EMBED_CACHE', '_EXAMPLE_GRAMS', '_cosine', '_example_grams', '_trigrams', '_vector_cosine', 'guess_kind', 'distance']
+
+
+noise_asides.bind(sys.modules[__name__])

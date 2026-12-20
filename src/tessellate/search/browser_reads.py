@@ -37,15 +37,23 @@ def installed() -> bool:
         return False
 
 
+class _Host:
+    """`websearch` (set by `bind`): it imports this module, so this one never imports it back (the cycle lint)."""
+
+    module = None
+
+
+def bind(module) -> None:  # noqa: ANN001
+    _Host.module = module
+
+
 def enabled() -> bool:
     config = deps.peek_config()
     return bool(config and config.get_preference("web_browser_reads", False) and installed())
 
 
 def _assert_external(url: str) -> list:
-    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
-
-    return websearch._assert_external(url)
+    return _Host.module._assert_external(url)
 
 
 def _session(resolve: list[str]):  # noqa: ANN202
@@ -64,8 +72,6 @@ def _resolve_entry(url: str, address) -> str:  # noqa: ANN001
 @egress.labelled(lambda url, *a, **k: f"Reading a web page: {egress.short(url, 80)}")
 def get(url: str, addresses: list):  # noqa: ANN001, ANN201
     """(response, final url) for a page read like a browser would, or `StillWalled`."""
-    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
-
     for _ in range(MAX_REDIRECTS):
         session = _session([_resolve_entry(url, addresses[0])])
         try:
@@ -74,7 +80,7 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
                 location = response.headers.get("location", "")
                 response.close()
                 if not location:
-                    raise websearch.WebSearchError("That page redirected to nowhere.")
+                    raise _Host.module.WebSearchError("That page redirected to nowhere.")
                 url = urljoin(url, location)
                 session.close()
                 addresses = _assert_external(url)
@@ -84,8 +90,8 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
                 raise StillWalled(response.status_code)
             if response.status_code >= 400:
                 response.close()
-                raise websearch.WebSearchError(
-                    f"Couldn't open that page: {websearch.domain_of(url)} answered with an error ({response.status_code})."
+                raise _Host.module.WebSearchError(
+                    f"Couldn't open that page: {_Host.module.domain_of(url)} answered with an error ({response.status_code})."
                 )
             response._memorymap_session = session
             response._memorymap_url = url
@@ -93,28 +99,26 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
         except BaseException:
             session.close()
             raise
-    raise websearch.WebSearchError("That page redirected too many times.")
+    raise _Host.module.WebSearchError("That page redirected too many times.")
 
 
 def read(url: str):  # noqa: ANN201
-    """`(response, bytes)` as `websearch._fetch_page` returns them, or None when the page is still walled."""
-    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
-
+    """`(response, bytes)` as `_Host.module._fetch_page` returns them, or None when the page is still walled."""
     try:
-        response, final = get(url, websearch._assert_external(url))
+        response, final = get(url, _Host.module._assert_external(url))
     except StillWalled:
         return None
     try:
         raw = b""
         for chunk in response.iter_content():
             raw += chunk
-            if len(raw) >= websearch._READER_MAX_BYTES:
-                raw = raw[: websearch._READER_MAX_BYTES]
+            if len(raw) >= _Host.module._READER_MAX_BYTES:
+                raw = raw[: _Host.module._READER_MAX_BYTES]
                 break
     finally:
         response.close()
     content_type = response.headers.get("content-type", "")
     if "html" not in content_type and "text" not in content_type:
-        raise websearch.WebSearchError("That link isn't a readable page.")
+        raise _Host.module.WebSearchError("That link isn't a readable page.")
     response._memorymap_url = final
     return response, raw

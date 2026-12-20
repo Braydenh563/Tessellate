@@ -45,10 +45,10 @@ import logging
 import posixpath
 import re
 import zipfile
-from dataclasses import dataclass, field
 from datetime import datetime, time, timezone
 from typing import BinaryIO
 from urllib.parse import unquote
+from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
 
 SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
 LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "apple": "Apple Notes",
@@ -68,34 +68,6 @@ _NOTION_LINK = re.compile(r"\[([^\[\]]*)\]\(([^()\[\]\s]+?\.(?:md|html))\)")
 _HEX = frozenset("0123456789abcdefABCDEF")
 _TEXT_SUFFIXES = (".md", ".markdown", ".txt")
 _HTML_SUFFIXES = (".html", ".htm")
-
-
-@dataclass
-class Imported:
-    key: str
-    title: str
-    body: str
-    tags: list[str] = field(default_factory=list)
-    category: str | None = None
-    #: The notebook or folder it sat in (Notion, Evernote, Apple Notes): where it
-    #: was kept, which is a hint and nobody's filing here (L-general-803).
-    hint: str | None = None
-    created: datetime | None = None
-    #: Front matter keys other than category and tags, kept in the text.
-    path: str = ""
-    #: A Tessellate folder's sidecar, every field (`export_folder.read`).
-    record: dict | None = None
-    #: Its attachments, by the file name the sidecar gives.
-    files: dict = field(default_factory=dict)
-
-
-@dataclass
-class ReadResult:
-    notes: list[Imported] = field(default_factory=list)
-    #: "name: reason", one per file or note left out: the import report lists them.
-    skipped: list[str] = field(default_factory=list)
-    #: What a source carries besides notes (a Tessellate folder's documents).
-    extra: dict = field(default_factory=dict)
 
 
 class TooBig(ValueError):
@@ -166,15 +138,6 @@ def expand(files: list[tuple[str, "bytes | BinaryIO"]], skipped: list[str] | Non
     for name, data in files:
         add(name, data, 0)
     return out
-
-
-def _text(data: bytes) -> str | None:
-    for encoding in ("utf-8-sig", "utf-16"):
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            continue
-    return None
 
 
 def _title_from_body(body: str) -> str:
