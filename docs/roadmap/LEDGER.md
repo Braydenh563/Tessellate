@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 162 | 0 | 11 | 49 | 162 |
-| all | 0 | 578 | 0 | 24 | 230 | 578 |
+| general | 0 | 161 | 0 | 11 | 49 | 161 |
+| all | 0 | 577 | 0 | 24 | 230 | 577 |
 
 ## Dispatch
 
@@ -629,7 +629,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-779** `general` open, L: Seal a private note's tags in the tag list, audit log, revisions, search index and backups. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-2, area security-privacy, impact 3. Evidence: Guide's encryption topic only says tags are plain text; no vault read of tags; not in LEDGER; L-general-121
 - [ ] **L-general-780** `general` open, L: Cut the first style and layout of a just-shown pane by building fewer elements per pane. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-4, area performance, impact 2. Evidence: Notes 1,107 elements 77 ms, Library 32 to 69 ms at 4x; :has() removal and content-visibility did not help; L-general-549
 - [ ] **L-general-781** `general` open, S: Audit rows of tool calls with no note id keep their arguments in clear. From L-general-646 follow-up. Evidence: audit_log.detail still holds a search_notes query and old create_note text for rows with no note id in their text; a call that names no note cannot be matched to a private note. Decide whether tool args keep only names plus lengths for all notes-reading tools.
-- [ ] **L-general-782** `general` open, S: [med] Sealing by space does not scrub a note's earlier tool-call audit rows. From reviewer on highs batch 2, 2026-12-19. Evidence: manager_private.py:358 scrubs earlier ai_tool rows only in set_private; marking a space private or moving a note into one leaves earlier rows' text until a later seal. The migration e5c8a3f7b2d4 covered spaces once.
 - [ ] **L-general-783** `general` open, S: [low] Tool audit tidy: one duplicate line, ids read as note ids for every tool, the (how) suffix. From reviewer on highs batch 2, 2026-12-19. Evidence: tool_run.py computes touched_note_ids twice in a row; migration e5c8a3f7b2d4 reads every tool's ids as note ids (could over-scrub detail text, never rows); a scrubbed row loses its (how) suffix.
 - [ ] **L-general-785** `general` open, S: [medium] Deleting a private note's file stashes its row in undo-bin/<token>/ as JSON with ocr_text, caption and vision_ocr_text decrypted, kept 14 days in clear (not in backups). Same for a private space's file. Fix: stash the raw column values (ciphertext) or drop the readings for a sealed row. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/api/routes_files.py:1066 undo_bin.row_dict reads the decrypted columns (read, not run)
 - [ ] **L-general-788** `general` open, S: deepflows settings flow put-back click is intercepted by #settings-modal at 1440 dark in CI only: find what the click targets outside the modal (scratchpad/ui-sweeps/deepflows-flows.js:758 putBack, clickSwitch) and wait on it, not on a timeout. From CI 984cf923, UI sweeps 3 of 4, 2026-12-19. Evidence: CI job 155861279847: FAIL settings @1440 dark [put them back] page.click: Timeout 8000ms, #settings-modal intercepts pointer events; passes locally on 984cf923 (69 s); main's sweep shard 4 also red on ad22df77
