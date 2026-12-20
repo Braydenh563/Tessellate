@@ -8,6 +8,8 @@ voice, read by `greeting_voice.voice_of` from the prompt's traits (and a custom
 persona's own name); the facts between, and every citation, are unchanged.
 Atlas, and Personas off, keep the plain answer. Through the real
 `/chat/stream`, no model, on a fixed clock.
+
+L-chat-952 moved the closing to the sign-off turn and the opening to one turn in three.
 """
 
 from __future__ import annotations
@@ -73,14 +75,15 @@ def test_atlas_answers_plainly_and_the_answer_is_grounded(client, session):
 
 
 @pytest.mark.parametrize("persona", ["Coach", "Analyst", *(p["name"] for p in CUSTOM)])
-def test_a_persona_opens_and_closes_in_its_voice_around_the_same_facts(client, session, persona):
+def test_a_persona_opens_in_its_voice_around_the_same_facts_and_closes_only_on_a_sign_off(client, session, persona):
     _seed(client, session)
     plain = _ask(client)
     voiced = _ask(client, persona)
     assert voiced["text"] != plain["text"], persona
     assert plain["text"].strip() in voiced["text"], (persona, voiced["text"])
     first, *_, last = [p for p in voiced["text"].split("\n\n") if p.strip()]
-    assert first not in plain["text"] and last not in plain["text"], voiced["text"]
+    #: The first turn opens; a closing line is for "thanks" and "bye" only (L-chat-952).
+    assert first not in plain["text"] and last in plain["text"], voiced["text"]
     assert _grounding(voiced) == _grounding(plain), persona
 
 

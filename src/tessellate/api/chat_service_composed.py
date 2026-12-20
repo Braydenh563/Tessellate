@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_next, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -371,7 +371,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     chat = str((history[0].get("question") if history else None) or req.question)
     recent, _seed = _reply_seed(req)
     turn = len(history) + int(req.body.attempt or 0)
-    return persona_answer.dressed(text, voice, chat, lead=lead, turn=turn, said=recent)
+    return persona_next.dress(req, result, text, voice, chat, lead=lead, turn=turn, said=recent)
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
