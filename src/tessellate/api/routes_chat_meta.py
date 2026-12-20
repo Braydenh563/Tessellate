@@ -39,6 +39,7 @@ from tessellate.entry import manager
 from tessellate.entry.manager import UNCATEGORISED
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -83,7 +84,7 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     asked = {_asked_key(question) for question in _recent_questions(session)}
 
     if not categories:
-        empty = not session.query(Entry.id).filter(Entry.is_deleted == False).first()  # noqa: E712
+        empty = not notes_repo.any_live(session)
         return _fill(EMPTY_STARTERS if empty else STARTER_SUGGESTIONS, asked)
 
     # The first four are what this endpoint has always offered, in the order it

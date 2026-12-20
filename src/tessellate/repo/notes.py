@@ -103,3 +103,43 @@ def newest_boards(session: Session, limit: int) -> list[Entry]:
             .limit(limit)
         )
     )
+
+
+def pinned_context(session: Session, limit: int) -> list[Entry]:
+    """The live, non-private notes pinned as AI context, oldest id first, `limit` at most."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(Entry.pinned_context.is_(True), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Entry.id)
+            .limit(limit)
+        )
+    )
+
+
+def pinned_count(session: Session) -> int:
+    """Live notes pinned as AI context, private ones included."""
+    return len(session.scalars(select(Entry.id).where(Entry.pinned_context.is_(True), Entry.is_deleted.is_(False))).all())
+
+
+def any_live(session: Session) -> bool:
+    """Whether the notebook holds a live note at all."""
+    return session.scalar(select(Entry.id).where(Entry.is_deleted == False).limit(1)) is not None  # noqa: E712
+
+
+def with_task_boxes(session: Session, limit: int) -> list[Entry]:
+    """Live, non-private, non-board, unarchived notes with a `[ ]` box, newest edit first; `limit` at most."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(
+                Entry.is_deleted == False,  # noqa: E712
+                Entry.is_private == False,  # noqa: E712
+                Entry.is_board == False,  # noqa: E712
+                Entry.archived_at.is_(None),
+                Entry.content.like("%[%]%"),
+            )
+            .order_by(Entry.updated_at.desc(), Entry.id.desc())
+            .limit(limit)
+        )
+    )
