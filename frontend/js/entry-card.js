@@ -292,7 +292,8 @@
     const shown = mentioned.slice(0, 3).map((m) => m.label).join(", ");
     const more = mentioned.length > 3 ? ` +${mentioned.length - 3}` : "";
     const mark = chip(`ph:calendar-blank Mentions ${shown}${more}`, "when");
-    mark.title = `Dates this note mentions, not a reminder. ${mentioned.map((m) => m.title).join("; ")}. Worked out from the day this note was written.`;
+    mark.title = "Dates this note mentions";
+    mark.setAttribute("aria-description", `${mentioned.map((m) => m.title).join("; ")}. Worked out from the day this note was written.`);
     return mark;
   }
 
@@ -719,7 +720,7 @@
       //: (e), `wireCategoryDropTarget`): only in a list with actions.
       if (options.actions && !entry.is_board) {
         categoryEl.draggable = true;
-        categoryEl.title = `${entry.category}: click for options, or drag it onto a category in the sidebar`;
+        categoryEl.title = `Category: ${entry.category}`;
         rowOn(categoryEl, "dragstart", (event) => {
           event.dataTransfer.setData("text/x-memorymap-note", String(entry.id));
           event.dataTransfer.effectAllowed = "move";
@@ -772,7 +773,7 @@
         : chip(tag, "tag hashtag");
       if (options.actions) {
         const carrying = tagAddChipKind.carrying(tag);
-        tagChip.title = `Show every note tagged #${tag}${carrying ? ` (${carrying === 1 ? "1 note carries" : `${carrying} notes carry`} it)` : ""}. Right-click for more.`;
+        tagChip.title = `Notes tagged #${tag}${carrying ? ` (${carrying})` : ""}`;
         tagChip.setAttribute("aria-haspopup", "menu");
         //: The chip's own menu (INBOX 447 (4)): Show notes, Rename, Remove from
         //: this note. Right-click and the menu keys; a plain click still filters.
@@ -830,7 +831,7 @@
       //: (INBOX 1583: "those x button on the suggested tags are badly designed").
       discard.className = "suggested-tag-dismiss";
       setLabel(discard, "ph:x");
-      discard.title = `Dismiss: stop suggesting #${tag} for this note`;
+      discard.title = `Stop suggesting #${tag}`;
       rowOn(discard, "click", (event) => {
         event.stopPropagation();
         answerTags(entry, { discard: [tag] });
@@ -850,7 +851,7 @@
         event.stopPropagation();
         ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
       });
-      more.title = "Add a tag to this note, or pick a suggested one";
+      more.title = "Add or pick a tag";
       more.setAttribute("aria-haspopup", "dialog");
       more.setAttribute("aria-expanded", "false");
       meta.appendChild(more);
@@ -878,7 +879,7 @@
           event.stopPropagation();
           reevaluateEntry(entry);
         });
-        askAtlas.title = "Atlas reads the note and suggests tags for you to approve";
+        askAtlas.title = "Atlas suggests tags to approve";
         meta.appendChild(askAtlas);
       }
     }
@@ -910,9 +911,9 @@
       categoryChip.title = `Filed by Atlas, ${entry.ai_confidence}% sure`;
       const byWords = entry.filing_state === "words";
       const who = byWords ? "your notebook's words" : "Atlas";
-      if (byWords) categoryChip.title = `Filed from your notebook's words, ${entry.ai_confidence}% sure`;
+      if (byWords) categoryChip.title = `Filed from your words, ${entry.ai_confidence}% sure`;
       const sure = chip(`${byWords ? "ph:text-aa" : "ph:sparkle"} ${entry.ai_confidence}%`, "item-fact filing-sure");
-      sure.title = `How sure ${who} ${byWords ? "were" : "was"} when filing this in “${entry.category}”`;
+      sure.title = "How sure the filing was";
       sure.setAttribute("aria-label", `Filed by ${who}, ${entry.ai_confidence}% sure`);
       categoryChip.after(sure);
     }
@@ -946,7 +947,7 @@
         const unlink = document.createElement("span");
         unlink.className = "unlink";
         setLabel(unlink, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
-        unlink.title = `Detach from “${doc.title}”: the note stays`;
+        unlink.title = `Detach from “${doc.title}”`;
         rowOn(unlink, "click", async (event) => {
           event.stopPropagation(); // the chip itself opens the document
           await api(`/documents/${doc.id}/notes/${entry.id}`, { method: "DELETE" });
@@ -984,7 +985,7 @@
         const spaceChip = chip(`ph:${iconName} ${spaceName}`, "tag", () =>
           setActiveSpace(entry.workspace_id)
         );
-        spaceChip.title = `Filed in ${spaceName}. Click to switch there.`;
+        spaceChip.title = `Filed in ${spaceName}`;
         meta.appendChild(spaceChip);
       }
     }
@@ -1197,7 +1198,6 @@
             ? `${link.reason} (deduced, ${deducedStrength(link.reason_confidence)})`
             : link.reason
           : null;
-        const wayRound = outgoing ? "This note links to" : "Links to this note";
         //: KG3: a kind of link is named on the chip from this end ("Has part"
         //: on the whole, "Part of" on the piece); "Related" says nothing.
         const kindName = link.link_label && link.link_type !== "related" ? link.link_label : "";
@@ -1214,9 +1214,9 @@
           kind.textContent = kindName;
           linkChip.insertBefore(kind, linkPreview);
         }
-        linkChip.title = (reasonNote
-          ? `${wayRound}: ${label}\nReason: ${reasonNote}`
-          : `${wayRound}: ${label}`) + (kindName ? `\nKind: ${kindName}` : "") + (link.space_name ? `\nIn the space ${link.space_name}` : "");
+        //: A title is a short name; the reason, kind and space are the description, and the Connections column shows the reason to a touch (L-ui-modernisation-600).
+        linkChip.title = `${outgoing ? "Links to" : "Linked from"} ${label.length > 26 ? `${label.slice(0, 25).trimEnd()}…` : label}`;
+        linkChip.setAttribute("aria-description", [reasonNote && `Reason: ${reasonNote}`, kindName && `Kind: ${kindName}`, link.space_name && `In the space ${link.space_name}`].filter(Boolean).join(". "));
         //: **One chip and one menu per connection** (INBOX 319, the owner: "the
         //: buttons in these connections in notes need a redesign and look").
         //: Edit reason, clear reason and unlink were three round buttons of one

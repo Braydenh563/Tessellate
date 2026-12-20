@@ -194,7 +194,7 @@
            it never claims "Local" it has not checked. Below 600 it is a row
            of the header's More menu (PHONE_STATUS_ROWS). -->
       <button id="privacy-chip" class="ghost small privacy-chip hidden" type="button"
-        title="What left this computer since the app started" aria-label="Local: privacy record"><i class="ph ph-shield-check ph-lead" aria-hidden="true"></i><span class="privacy-chip-word">Local</span></button>
+        title="What left this computer" aria-label="Local: privacy record"><i class="ph ph-shield-check ph-lead" aria-hidden="true"></i><span class="privacy-chip-word">Local</span></button>
       <span class="notif-wrap">
         <button id="notif-btn" class="ghost small icon-only" title="Notifications"
           aria-label="Notifications" aria-expanded="false"
@@ -286,7 +286,7 @@
            theme button is how you reach for light mode and get a password
            prompt instead. -->
       <button id="lock-btn" class="ghost small icon-only hidden" title="Lock the app" aria-label="Lock the app"><i class="ph ph-lock" aria-hidden="true"></i></button>
-      <button id="quit-btn" data-this-computer="hide" class="ghost small icon-only" title="Quit Tessellate: stops the app and its server"
+      <button id="quit-btn" data-this-computer="hide" class="ghost small icon-only" title="Quit Tessellate"
         aria-label="Quit Tessellate"><i class="ph ph-power" aria-hidden="true"></i></button>
       </span>
     </div>
@@ -1512,7 +1512,7 @@
          Streak and Writing pace widgets. -->
     <div class="dock dash-dock" data-dock-name="dashboard" role="toolbar" aria-label="Dashboard">
       <div class="dock-group dock-find">
-        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search your notes, documents, files and the app" class="ghost dash-find" aria-haspopup="dialog">
+        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search everything" class="ghost dash-find" aria-haspopup="dialog">
           <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <span class="dash-find-text">Search<span class="dash-find-scope"> your notes, documents, files and the app</span></span>
           <span class="dash-find-keys" aria-hidden="true"></span>
@@ -1571,7 +1571,7 @@
         <div class="row space-between sidebar-head">
           <h2>Categories</h2>
           <!-- INBOX 431 (e): the Manage categories panel (notes-list.js). -->
-          <button type="button" id="manage-categories-btn" class="ghost small icon-only" title="Manage categories: rename, merge, split, delete" aria-label="Manage categories"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
+          <button type="button" id="manage-categories-btn" class="ghost small icon-only" title="Manage categories" aria-label="Manage categories"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
         </div>
         <!-- L592: Find anything from the sidebar. Enter opens the finder with these words (search.js
              the notes-surface hook at the end of the file, lazy); the Notes filter in the dock is the one that narrows this list. -->
@@ -1584,7 +1584,7 @@
         <!-- The same action as the head's sliders button, for a sidebar too
              narrow to hold it beside "Categories" (the CSS shows one or the
              other by the sidebar's own width, never both). -->
-        <button type="button" id="manage-categories-foot" class="ghost small sidebar-foot-action" title="Manage categories: rename, merge, split, delete" aria-label="Manage categories"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i>Manage</button>
+        <button type="button" id="manage-categories-foot" class="ghost small sidebar-foot-action" title="Manage categories" aria-label="Manage categories"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i>Manage</button>
         <div id="most-used-box" class="hidden">
           <h2>Most used</h2>
           <ul id="most-used"></ul>
@@ -2664,7 +2664,7 @@ Link to another note with [[its first few words]]."></textarea>
                   aria-describedby="search-help-hint">
               </div>
               <details class="doc-dock-menu dock-menu" id="notes-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options: match notes by meaning, or keep this search to come back to"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check semantic-toggle" title="Search by concept instead of exact keywords">
                     <input type="checkbox" id="semantic-search-toggle"> <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
@@ -2707,7 +2707,7 @@ Link to another note with [[its first few words]]."></textarea>
                    The count rides on the glyph's corner in the accent, the
                    phone More's run count (`.tab-badge`): news, not a fault. -->
               <button id="notes-tidy" class="ghost small icon-only notes-tidy" type="button"
-                title="Tidy: weak links, stray tags, uncategorised and duplicate notes, old reminders" aria-label="Tidy"><i class="ph ph-broom" aria-hidden="true"></i><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
+                title="Tidy" aria-label="Tidy"><i class="ph ph-broom" aria-hidden="true"></i><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
               <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
@@ -2791,6 +2791,7 @@ Link to another note with [[its first few words]]."></textarea>
               <li><code>-picnic</code>, notes that do not mention it</li>
               <li><code>type:meeting</code>, <code>prop:status=open</code>, <code>prop:effort&gt;2</code>, a note's properties; <code>links:[[Kiln plan]]</code>, <code>rel:supports</code>, <code>entity:"Sam Lee"</code>, its links and the people and things it names (a <code>-</code> before any leaves those out). A bar then offers the same notes as a Table or on the graph</li>
             </ul>
+            <p class="muted">Filter options lets you match notes by meaning and keep a search to come back to. On a card: a category chip opens its options, or drag it onto a category in the sidebar; a tag chip shows the notes with that tag and its menu (right-click, or the menu key) renames or removes it; the plus beside the tags adds one or picks a suggested one; the calendar chip lists the dates the note mentions, which is not a reminder; a link chip opens the other note, and the Connections column gives the reason for each link. Tidy opens a review of weak links, stray tags, uncategorised and duplicate notes and old reminders. Manage categories renames, merges, splits and deletes them.</p>
             <p class="muted">Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
           </div>
           <!-- **The capture bar** (INBOX 1479, the owner's reference Notes panel):
@@ -2910,7 +2911,7 @@ Link to another note with [[its first few words]]."></textarea>
           <h2>Chats</h2>
           <span class="row sidebar-head-actions">
             <span id="chat-sidebar-view" class="chat-sidebar-view"></span>
-            <button id="chat-new" data-shortcut="newChat" class="ghost small icon-only" type="button" title="New chat: start a fresh conversation"
+            <button id="chat-new" data-shortcut="newChat" class="ghost small icon-only" type="button" title="New chat"
               aria-label="New chat"><i class="ph ph-plus" aria-hidden="true"></i></button>
           </span>
         </div>
@@ -3264,7 +3265,7 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="note-picker">
               <button id="attach-note" data-shortcut="attachNote" class="ghost icon-only" type="button"
                 aria-haspopup="dialog" aria-expanded="false"
-                title="Attach something you already have, a note, a document, a file or an image"
+                title="Attach a note or file"
                 aria-label="Attach existing notes, documents, files or images"><i class="ph ph-note" aria-hidden="true"></i></button>
               <div id="note-picker-panel" class="note-picker-panel hidden"
                 role="dialog" aria-label="Choose what to reference">
@@ -3344,7 +3345,7 @@ Link to another note with [[its first few words]]."></textarea>
                  and the layout tests that reference it still resolve, what it
                  does is what changed, not where it sits. -->
             <button id="attach-image" class="ghost icon-only" type="button"
-              title="Attach a file: an image for Atlas to look at, or a document to read"
+              title="Attach a file or image"
               aria-label="Attach a file"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
             <!-- Images: every format the gallery stores, `image/*` rather
                  than a list, so "any image format" really is any. Documents:
@@ -3486,7 +3487,7 @@ Link to another note with [[its first few words]]."></textarea>
                        are untouched, so a saved preference still means what
                        it meant. -->
                   <button data-chat-mode="chat" type="button"
-                    title="Ask the Librarian about your notes. It reads and answers; it never changes anything."
+                    title="Librarian: reads and answers only"
                     aria-label="Ask the Librarian"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask<span class="chat-mode-long"> the Librarian</span></button>
                   <button data-chat-mode="agent" type="button"
                     data-needs-model="Agent mode needs a model, or the Needle extra, to call tools"
@@ -3509,7 +3510,7 @@ Link to another note with [[its first few words]]."></textarea>
                   aria-haspopup="dialog" aria-expanded="false"
                   aria-controls="chat-dock-more-panel"
                   aria-label="More chat settings"
-                  title="Private chat, the persona's instructions and search sensitivity"><i class="ph ph-gear" aria-hidden="true"></i></button>
+                  title="Chat options"><i class="ph ph-gear" aria-hidden="true"></i></button>
                 <div id="chat-dock-more-panel" class="chat-dock-more-panel hidden"
                   role="dialog" aria-label="How it answers">
                   <!-- A chat that is not kept (INBOX 1481): chat-private.js. -->
@@ -3748,7 +3749,7 @@ Link to another note with [[its first few words]]."></textarea>
             <button type="button" class="icon-only" id="timeline-view-calendar" data-timeline-view="calendar" title="Calendar: a month, a week or a day" aria-label="Calendar view"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
           </div>
           <details class="doc-dock-menu dock-menu" id="timeline-options-menu">
-            <summary class="ghost small doc-dock-menu-btn" title="Bucket size, bands and how far back to show"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Options <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+            <summary class="ghost small doc-dock-menu-btn" title="Timeline options"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Options <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-options" role="group" aria-label="Timeline display options">
               <div class="dock-menu-section timeline-scale-group" id="timeline-scale-group">
                 <label class="muted dock-menu-label" for="timeline-scale">Bucket by</label>
@@ -3865,6 +3866,7 @@ Link to another note with [[its first few words]]."></textarea>
         Enter or Space opens the day (from a Day view, in the feed). Your country's public holidays, read from your browser's region, are named in each day's head and listed above the agenda. Double-click a day or an hour,
         or press Add or N, to add a reminder or an event there (an event is a meeting note, with a reminder at its start).
   </p>
+  <p>Kinds chooses which kinds of thing the journal shows. Options sets the bucket size, the bands and how far back to show.</p>
 </div>
       <!-- The calendar strip (WORLD_CLASS_PLAN D6; INBOX 543 redesign): one
  header row under the dock. The month and its two arrows are one
@@ -9466,7 +9468,7 @@ Link to another note with [[its first few words]]."></textarea>
            the count and the panel below. -->
       <button id="status-tray" class="status-item icon-only" type="button" data-status-slot="tray"
         aria-haspopup="dialog" aria-expanded="false" aria-controls="obj-tray"
-        aria-label="Tray, empty" title="Tray: hold cards to paste or drag somewhere else (t then y)">
+        aria-label="Tray, empty" title="Tray (t then y)">
         <i class="ph ph-tray" aria-hidden="true"></i><span class="status-tray-count hidden" aria-hidden="true"></span>
       </button>
       <!-- Other devices (INBOX 896, the owner: "a lan icon in the bottom status
@@ -9833,7 +9835,7 @@ Link to another note with [[its first few words]]."></textarea>
                is what keeps it announced as a toggle for a screen reader. -->
           <button type="button" class="ghost small hidden" id="settings-peek"
             aria-pressed="false"
-            title="Hold the panel back so you can see your colour changes on the page behind it"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Peek</button>
+            title="Peek at the page behind"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Peek</button>
         <div class="row">
           <!-- The status bar's own back/forward pair (footer, `#status-back`/
                `#status-forward`) sit at a lower z-index than every modal on

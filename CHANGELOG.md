@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Tooltips: a `title` is a short name (40 characters at most); the explanations behind the note card chips, Tidy, Manage categories, Chat attach and options, the Timeline kinds and options and the shell buttons moved into the Notes, Chat and Timeline help popovers and the Tags and categories Guide topic; a lint freezes the 643 older ones per file so none can be added (L-ui-modernisation-600, rest is L-ui-modernisation-620).
 - Touch: a link chip's action menu and a category row's count no longer hide on the last tap's :hover; every hover-hide rule sits in `(hover: hover)`, with a lint (L-ui-modernisation-601).
 - Filing: notes in other languages: accented words stay whole, Japanese, Chinese and Korean text is read as pairs of characters so such notes find each other, a note with no matching words says "No words in this note match your notebook yet", and recent categories offered beside it are labelled as recents (L-general-606).
 - Filing: one hand move out of a named category counts 2, not 3, so one odd move no longer outweighs sixteen examples (Money 3.51 over Hobbies 1.85 before, Hobbies first now); two agreeing moves still decide; the move toast says "Learned: Sports goes to Money" and its Undo takes the lesson back too (L-general-611).

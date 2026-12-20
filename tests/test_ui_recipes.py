@@ -9212,3 +9212,51 @@ def test_a_hover_hide_rule_sits_inside_a_hover_hover_query() -> None:
     meets it and no rule has to out-rank it."""
     assert _hover_hide_rules_outside_a_hover_query() == []
 
+
+#: A title is a short name (L-ui-modernisation-600): over this, the sentence is an explanation, and an explanation
+#: reachable only by hover cannot be read on touch or by keyboard, so it goes behind `data-help-for` or into text.
+TITLE_MAX = 40
+_TITLE_BASELINE = ROOT / "tests" / "title_length_baseline.json"
+
+
+def _long_title_literals() -> dict[str, int]:
+    """Per file, the count of `title` string literals over TITLE_MAX with no `data-help-for` beside them."""
+    found: dict[str, int] = {}
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    n = 0
+    for tag in re.finditer(r"<[a-zA-Z][^<>]*>", html):
+        m = re.search(r'\btitle="([^"]*)"', tag.group())
+        if m and len(m.group(1)) > TITLE_MAX and "data-help-for" not in tag.group():
+            n += 1
+    if n:
+        found["index.html"] = n
+    pats = (
+        re.compile(r'\btitle="([^"]+)"'),
+        re.compile(r"\.title\s*=\s*([\"'])((?:(?!\1).)+)\1"),
+        re.compile(r"\btitle:\s*([\"'])((?:(?!\1).)+)\1"),
+    )
+    for js in sorted((ROOT / "frontend" / "js").glob("*.js")):
+        n = 0
+        for line in js.read_text(encoding="utf-8").splitlines():
+            if "data-help-for" in line:
+                continue
+            for pat in pats:
+                for m in pat.finditer(line):
+                    if len(m.group(m.lastindex)) > TITLE_MAX:
+                        n += 1
+        if n:
+            found[js.name] = n
+    return found
+
+
+def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> None:
+    """L-ui-modernisation-600: new long titles fail. The known ones are frozen per file in
+    tests/title_length_baseline.json; a file may only fall, and a fall must lower its entry."""
+    import json
+
+    baseline = json.loads(_TITLE_BASELINE.read_text(encoding="utf-8"))
+    found = _long_title_literals()
+    grew = {f: (n, baseline.get(f, 0)) for f, n in found.items() if n > baseline.get(f, 0)}
+    assert not grew, f"a title over {TITLE_MAX} characters (file: found, allowed): {grew}; shorten it and move the sentence behind data-help-for"
+    stale = {f: (found.get(f, 0), n) for f, n in baseline.items() if found.get(f, 0) < n}
+    assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"
