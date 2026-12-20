@@ -405,56 +405,37 @@
   }
 
   //: Ctrl+K Ctrl+S, VS Code's keybindings chord (OPEN 1067). Ctrl+K in a code
-  //: file is still the app's palette, but it waits a moment for a second
-  //: chord rather than opening at once: the palette used to flash open and
-  //: shut before the sheet. Ctrl+S then opens the sheet, before the
-  //: registry's Ctrl+S could save; Escape drops the chord; a typed letter
-  //: opens the palette with the letter in it; any other key, or the wait
-  //: running out, opens the palette.
+  //: file is still the app's palette and it opens at once (L-documents-285:
+  //: a 400 ms wait before it showed read as lag). The chord stays open for the
+  //: wait: Ctrl+S in it closes the palette and opens the sheet; any other key
+  //: is the palette's own (typing, arrows, Escape), so it just ends the chord.
   const DOC_IDE_CHORD_WAIT_MS = 400;
 
   function docIdeChordStart() {
     clearTimeout(docIde.chordTimer);
     docIde.chordAt = Date.now();
     docIde.chordTimer = setTimeout(() => docIdeChordEnd(), DOC_IDE_CHORD_WAIT_MS);
+    openPalette();
     return true;
   }
 
-  function docIdeChordEnd(seed = "") {
+  function docIdeChordEnd() {
     clearTimeout(docIde.chordTimer);
     docIde.chordAt = 0;
-    return Promise.resolve(openPalette()).then(() => {
-      const input = $("palette-input");
-      if (!seed || !input) return;
-      input.value = seed;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
   }
 
   SURFACES.on("documents", window, "keydown", (event) => {
     if (!docIde.chordAt) return;
     if (["Control", "Meta", "Shift", "Alt"].includes(event.key) || matchesShortcut(event, "Ctrl+K")) return;
     if (matchesShortcut(event, "Ctrl+S")) {
-      clearTimeout(docIde.chordTimer);
-      docIde.chordAt = 0;
+      docIdeChordEnd();
       event.preventDefault();
       event.stopImmediatePropagation();
+      window.closePalette?.();
       docIdeOpenKeys();
       return;
     }
-    if (event.key === "Escape") {
-      clearTimeout(docIde.chordTimer);
-      docIde.chordAt = 0;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
-    const printable = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (printable) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-    docIdeChordEnd(printable ? event.key : "");
+    docIdeChordEnd();
   }, true);
 
   //: The editor's palette (Ctrl+Shift+P, F1): the app's palette (the rich
