@@ -497,7 +497,7 @@ HELP_TOPICS: list[dict] = [
             "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too. Settings, Appearance has its own row of "
-            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it."
+            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it. Full screen: the top bar's arrows button, F11 (Focus mode on a document) or Ctrl+K."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },

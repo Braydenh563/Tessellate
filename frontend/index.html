@@ -278,6 +278,8 @@
            Settings already went. The header keeps the three that act on the
            window itself: notifications, theme, Settings. -->
       <button id="theme-btn" data-shortcut="toggleTheme" class="ghost small icon-only" title="Toggle light/dark" aria-label="Toggle light or dark theme"><i class="ph ph-circle-half" aria-hidden="true"></i></button>
+      <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFullscreenSync`, wiring.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
+      <button id="fullscreen-btn" class="ghost small icon-only hidden" type="button" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
       <button id="settings-btn" data-shortcut="settings" class="ghost small icon-only" title="Settings" aria-label="Settings"><i class="ph ph-gear" aria-hidden="true"></i></button>
       </span>
       <span class="header-cluster header-cluster-end">
@@ -10593,6 +10595,7 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/phone-dock-folding.js?v=0.8.0"></script>
   <script src="/js/phone-shell.js?v=0.8.0"></script>
   <script src="/js/wiring.js?v=0.8.0"></script>
+  <script src="/js/app-fullscreen.js?v=0.8.0"></script>
   <script src="/js/onboarding-gate.js?v=0.8.0"></script>
   <script src="/js/settings-wiring.js?v=0.8.0"></script>
   <script src="/js/spaces-find.js?v=0.8.0"></script>
