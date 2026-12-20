@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Whiteboard: saving a selection while one of its drawings or cards is deleted or undone answers 404 like an object does (it was a 500), and the board says it was read again (1 note per failed save, 0 before; L-whiteboard-136).
 - Vault key rotation: every sealed column follows the new key (a private board's settings, objects and sketches, a private document's text, captions), not only the notes' text; before, a private board's next settings save failed after a rotation. Sealed files on disk are L-general-804 (L-whiteboard-169).
 - Sync: a private board whose settings do not open with the sender's key waits whole, like its content and rows; the settings here are kept, never replaced with none (L-whiteboard-168).
 - Private boards: a board's own logged changes (layer names, the background's file) are sealed when it is made private, opened when it is made public again, and follow a new vault key along with its items' logged states (L-whiteboard-166).

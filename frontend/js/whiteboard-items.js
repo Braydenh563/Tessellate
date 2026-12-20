@@ -657,8 +657,7 @@
         else if (!inst.destroyed) inst.reload().catch(() => {});
         return false;
       }
-      await fetchWhiteboardState();
-      wbScheduleRender();
+      await fetchWhiteboardState.afterStaleSave(); //: Says why the move just made may be gone (L-whiteboard-136).
       return false;
     }
   }
