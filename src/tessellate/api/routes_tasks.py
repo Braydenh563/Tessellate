@@ -440,6 +440,18 @@ def _fill_live_passes(tasks: list[dict]) -> None:
             row["detail"] = live["detail"]
 
 
+#: Runs whose Stop asks the model to stop; one list for Tasks and Activity.
+MODEL_CALL_KINDS = frozenset({"ai-call"})
+
+
+def _stop_model_calls() -> dict:
+    from tessellate.core import activity
+
+    stopped = activity.stop_kind("generation")
+    detail = "Asked the model to stop." if stopped else "No answer is being written right now."
+    return {"status": "ok", "stopped": bool(stopped), "detail": detail}
+
+
 def _mark_cancellable(tasks: list[dict]) -> None:
     """**One table decides, not eight hard-coded booleans.** Every entry used
     to carry its own `"cancellable": True/False`, and six of them said False
@@ -453,6 +465,8 @@ def _mark_cancellable(tasks: list[dict]) -> None:
     for task in tasks:
         task["cancellable"] = (
             task["kind"] in bgpool.CANCELLABLE_KINDS
+            # A model request: its Stop is the model's (`_stop_model_calls`), the same as on Activity (L-chat-809).
+            or task["kind"] in MODEL_CALL_KINDS
             # A running pass that has a step to stop at (INBOX 713).
             or (task["kind"] == "job-pass" and not task.get("queued") and passes.kind_for_label(task.get("name", "")) in passes.STOPPABLE)
             or task["kind"] in FILING_KINDS
@@ -755,6 +769,8 @@ def cancel_task(body: CancelTaskBody) -> dict:
     honest response is `stopped: false` and a sentence saying so.
     """
     kind = body.kind.strip()
+    if kind in MODEL_CALL_KINDS:
+        return _stop_model_calls()
     if kind == "job-pass":
         # A scheduled pass started by hand (INBOX 713): stopped at its next
         # step where it has one, said plainly where it has not.
@@ -1027,7 +1043,7 @@ def activity_rows() -> list[dict]:
             "started": live.get("started"),
             "queued": False,
             #: A model request's Stop is the model's (`/activity/model/stop`).
-            "stoppable": live["kind"] == "ai-call",
+            "stoppable": live["kind"] in MODEL_CALL_KINDS,
             "run_id": live["id"],
             "lines": live["lines"],
         })
@@ -1166,6 +1182,8 @@ def stop_activity(job_id: str) -> dict:
             return {"status": "ok", "stopped": False, "detail": "That job has already finished."}
         return cancel_task(CancelTaskBody(kind=kind, name=name))
     if job_id.startswith("run:"):
+        if any(run["id"] == job_id[4:] and run["kind"] in MODEL_CALL_KINDS for run in jobruns.live()):
+            return _stop_model_calls()
         return {"status": "ok", "stopped": False, "detail": "This job cannot be stopped part way; it will finish on its own."}
     stopped, detail = activity.stop(job_id)
     return {"status": "ok", "stopped": stopped, "detail": detail}
