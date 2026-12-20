@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
-from tessellate.ai import cite_marks, composer_digest_sentences
+from tessellate.ai import ask_focus, cite_marks, composer_digest_sentences
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
@@ -429,7 +429,8 @@ def _said_plainly_instead(req: _StreamRequest, follow, bound: str) -> bool:  # n
 
 def _own_words(asked: list[str], bound: str) -> list[str]:
     """The question's words the bound notes do not hold; a cue ("fast") is never one."""
-    return [t for t in asked if t.lower() not in bound and t.lower() not in composer_slots.SLOT_CUES]
+    # "what room?": the word asked with is never a thing to find elsewhere (L-chat-938)
+    return [t for t in asked if t.lower() not in bound and t.lower() not in composer_slots.SLOT_CUES and t.lower() not in ask_focus.SLOT_NOUNS]
 
 
 def _slot_cue(question: str) -> bool:

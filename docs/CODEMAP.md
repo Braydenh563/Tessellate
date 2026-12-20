@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14723, test files 4308, tests 30034, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14748, test files 4309, tests 30046, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14723)
+## Backend modules (14748)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17918,6 +17918,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_quoted` | src/tessellate/ai/ask_chips.py:37 |
 | `lift` | src/tessellate/ai/ask_chips.py:52 |
+
+### src/tessellate/ai/ask_focus.py (24)
+
+| Name | File:line |
+|---|---|
+| `Ask` | src/tessellate/ai/ask_focus.py:55 |
+| `_a_year` | src/tessellate/ai/ask_focus.py:151 |
+| `_about` | src/tessellate/ai/ask_focus.py:160 |
+| `_cited` | src/tessellate/ai/ask_focus.py:132 |
+| `_figure` | src/tessellate/ai/ask_focus.py:155 |
+| `_figures` | src/tessellate/ai/ask_focus.py:242 |
+| `_framed` | src/tessellate/ai/ask_focus.py:79 |
+| `_named` | src/tessellate/ai/ask_focus.py:147 |
+| `_ordered` | src/tessellate/ai/ask_focus.py:165 |
+| `_per` | src/tessellate/ai/ask_focus.py:209 |
+| `_period` | src/tessellate/ai/ask_focus.py:140 |
+| `_place` | src/tessellate/ai/ask_focus.py:174 |
+| `_rate` | src/tessellate/ai/ask_focus.py:198 |
+| `_sentences` | src/tessellate/ai/ask_focus.py:123 |
+| `_spans` | src/tessellate/ai/ask_focus.py:136 |
+| `_thing` | src/tessellate/ai/ask_focus.py:252 |
+| `_title` | src/tessellate/ai/ask_focus.py:127 |
+| `_verb` | src/tessellate/ai/ask_focus.py:228 |
+| `_where` | src/tessellate/ai/ask_focus.py:187 |
+| `_which` | src/tessellate/ai/ask_focus.py:257 |
+| `answer` | src/tessellate/ai/ask_focus.py:117 |
+| `events` | src/tessellate/ai/ask_focus.py:95 |
+| `read` | src/tessellate/ai/ask_focus.py:64 |
+| `said` | src/tessellate/ai/ask_focus.py:83 |
 
 ### src/tessellate/ai/autonomous.py (41)
 
@@ -27961,41 +27990,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said_events` | src/tessellate/api/chat_service_composed.py:311 |
 | `varied_events` | src/tessellate/api/chat_service_composed.py:317 |
 
-### src/tessellate/api/chat_service_first.py (32)
+### src/tessellate/api/chat_service_first.py (33)
 
 | Name | File:line |
 |---|---|
 | `_act_events` | src/tessellate/api/chat_service_first.py:153 |
 | `_act_planned_events` | src/tessellate/api/chat_service_first.py:183 |
-| `_app_first_events` | src/tessellate/api/chat_service_first.py:393 |
-| `_charted` | src/tessellate/api/chat_service_first.py:516 |
+| `_app_first_events` | src/tessellate/api/chat_service_first.py:407 |
+| `_charted` | src/tessellate/api/chat_service_first.py:530 |
 | `_cs` | src/tessellate/api/chat_service_first.py:37 |
 | `_deck_review_events` | src/tessellate/api/chat_service_first.py:226 |
 | `_early_events` | src/tessellate/api/chat_service_first.py:44 |
-| `_exact_note_events` | src/tessellate/api/chat_service_first.py:475 |
+| `_exact_note_events` | src/tessellate/api/chat_service_first.py:489 |
 | `_extra_events` | src/tessellate/api/chat_service_first.py:305 |
-| `_first_events` | src/tessellate/api/chat_service_first.py:421 |
-| `_follow_up` | src/tessellate/api/chat_service_first.py:523 |
+| `_first_events` | src/tessellate/api/chat_service_first.py:435 |
+| `_focus_events` | src/tessellate/api/chat_service_first.py:385 |
+| `_follow_up` | src/tessellate/api/chat_service_first.py:537 |
 | `_forced_notes` | src/tessellate/api/chat_service_first.py:244 |
 | `_last_frame` | src/tessellate/api/chat_service_first.py:275 |
 | `_last_frame_lead` | src/tessellate/api/chat_service_first.py:281 |
 | `_model_on_events` | src/tessellate/api/chat_service_first.py:370 |
 | `_no_model_events` | src/tessellate/api/chat_service_first.py:70 |
-| `_note_tool_read` | src/tessellate/api/chat_service_first.py:486 |
-| `_own_window` | src/tessellate/api/chat_service_first.py:510 |
+| `_note_tool_read` | src/tessellate/api/chat_service_first.py:500 |
+| `_own_window` | src/tessellate/api/chat_service_first.py:524 |
 | `_plain_events` | src/tessellate/api/chat_service_first.py:82 |
 | `_planned_tail` | src/tessellate/api/chat_service_first.py:210 |
 | `_pre_answer_events` | src/tessellate/api/chat_service_first.py:110 |
 | `_quiz_events` | src/tessellate/api/chat_service_first.py:360 |
-| `_quiz_or_topic_events` | src/tessellate/api/chat_service_first.py:385 |
+| `_quiz_or_topic_events` | src/tessellate/api/chat_service_first.py:399 |
 | `_quiz_said` | src/tessellate/api/chat_service_first.py:346 |
 | `_quiz_turn` | src/tessellate/api/chat_service_first.py:354 |
 | `_soon_said` | src/tessellate/api/chat_service_first.py:333 |
-| `_spoken_act` | src/tessellate/api/chat_service_first.py:460 |
-| `_starter_events` | src/tessellate/api/chat_service_first.py:451 |
+| `_spoken_act` | src/tessellate/api/chat_service_first.py:474 |
+| `_starter_events` | src/tessellate/api/chat_service_first.py:465 |
 | `_this_note_events` | src/tessellate/api/chat_service_first.py:320 |
 | `_this_note_said` | src/tessellate/api/chat_service_first.py:287 |
-| `_tools_provider` | src/tessellate/api/chat_service_first.py:547 |
+| `_tools_provider` | src/tessellate/api/chat_service_first.py:561 |
 | `_two_acts_events` | src/tessellate/api/chat_service_first.py:134 |
 
 ### src/tessellate/api/chat_service_offline.py (27)
@@ -28085,50 +28115,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_NoModel` | src/tessellate/api/chat_turn.py:136 |
 | `_chat_reply` | src/tessellate/api/chat_turn.py:89 |
-| `_checks_grounding` | src/tessellate/api/chat_turn.py:483 |
+| `_checks_grounding` | src/tessellate/api/chat_turn.py:484 |
 | `_cited_scope` | src/tessellate/api/chat_turn.py:384 |
-| `_composed_support` | src/tessellate/api/chat_turn.py:447 |
+| `_composed_support` | src/tessellate/api/chat_turn.py:448 |
 | `_composes_offline` | src/tessellate/api/chat_turn.py:208 |
 | `_detect_intent` | src/tessellate/api/chat_turn.py:43 |
-| `_empty_recall` | src/tessellate/api/chat_turn.py:509 |
-| `_engine_answers` | src/tessellate/api/chat_turn.py:493 |
-| `_facts_turn` | src/tessellate/api/chat_turn.py:580 |
-| `_find_act_facts` | src/tessellate/api/chat_turn.py:569 |
-| `_flush_held` | src/tessellate/api/chat_turn.py:673 |
-| `_fold_break` | src/tessellate/api/chat_turn.py:624 |
-| `_fold_event` | src/tessellate/api/chat_turn.py:635 |
-| `_frame_events` | src/tessellate/api/chat_turn.py:472 |
+| `_empty_recall` | src/tessellate/api/chat_turn.py:510 |
+| `_engine_answers` | src/tessellate/api/chat_turn.py:494 |
+| `_facts_turn` | src/tessellate/api/chat_turn.py:581 |
+| `_find_act_facts` | src/tessellate/api/chat_turn.py:570 |
+| `_flush_held` | src/tessellate/api/chat_turn.py:674 |
+| `_fold_break` | src/tessellate/api/chat_turn.py:625 |
+| `_fold_event` | src/tessellate/api/chat_turn.py:636 |
+| `_frame_events` | src/tessellate/api/chat_turn.py:473 |
 | `_framed_scope` | src/tessellate/api/chat_turn.py:400 |
 | `_insight_level` | src/tessellate/api/chat_turn.py:220 |
 | `_insight_memory` | src/tessellate/api/chat_turn.py:363 |
-| `_is_composing` | src/tessellate/api/chat_turn.py:521 |
-| `_live_grounder` | src/tessellate/api/chat_turn.py:659 |
+| `_is_composing` | src/tessellate/api/chat_turn.py:522 |
+| `_live_grounder` | src/tessellate/api/chat_turn.py:660 |
 | `_log_question` | src/tessellate/api/chat_turn.py:64 |
 | `_may_digest` | src/tessellate/api/chat_turn.py:377 |
 | `_meaning_loading` | src/tessellate/api/chat_turn.py:231 |
 | `_model_by_task` | src/tessellate/api/chat_turn.py:192 |
 | `_model_stream_events` | src/tessellate/api/chat_turn.py:281 |
-| `_names_a_note_word` | src/tessellate/api/chat_turn.py:778 |
-| `_not_again` | src/tessellate/api/chat_turn.py:452 |
-| `_note_kind` | src/tessellate/api/chat_turn.py:613 |
-| `_note_with_hint` | src/tessellate/api/chat_turn.py:746 |
-| `_notes_first` | src/tessellate/api/chat_turn.py:795 |
+| `_names_a_note_word` | src/tessellate/api/chat_turn.py:779 |
+| `_not_again` | src/tessellate/api/chat_turn.py:453 |
+| `_note_kind` | src/tessellate/api/chat_turn.py:614 |
+| `_note_with_hint` | src/tessellate/api/chat_turn.py:747 |
+| `_notes_first` | src/tessellate/api/chat_turn.py:796 |
 | `_notes_messages` | src/tessellate/api/chat_turn.py:251 |
 | `_own_words` | src/tessellate/api/chat_turn.py:430 |
-| `_relay_events` | src/tessellate/api/chat_turn.py:687 |
+| `_relay_events` | src/tessellate/api/chat_turn.py:688 |
 | `_said_plainly_instead` | src/tessellate/api/chat_turn.py:421 |
-| `_scrubbed_answer` | src/tessellate/api/chat_turn.py:681 |
-| `_searched_question` | src/tessellate/api/chat_turn.py:476 |
-| `_slot_cue` | src/tessellate/api/chat_turn.py:435 |
-| `_social_line` | src/tessellate/api/chat_turn.py:788 |
-| `_trim_answer` | src/tessellate/api/chat_turn.py:728 |
-| `_uncut` | src/tessellate/api/chat_turn.py:565 |
+| `_scrubbed_answer` | src/tessellate/api/chat_turn.py:682 |
+| `_searched_question` | src/tessellate/api/chat_turn.py:477 |
+| `_slot_cue` | src/tessellate/api/chat_turn.py:436 |
+| `_social_line` | src/tessellate/api/chat_turn.py:789 |
+| `_trim_answer` | src/tessellate/api/chat_turn.py:729 |
+| `_uncut` | src/tessellate/api/chat_turn.py:566 |
 | `_verdicts` | src/tessellate/api/chat_turn.py:351 |
-| `_visible_elsewhere` | src/tessellate/api/chat_turn.py:441 |
-| `_why` | src/tessellate/api/chat_turn.py:752 |
-| `_will_answer` | src/tessellate/api/chat_turn.py:535 |
-| `_with_frame` | src/tessellate/api/chat_turn.py:462 |
-| `model_chips` | src/tessellate/api/chat_turn.py:548 |
+| `_visible_elsewhere` | src/tessellate/api/chat_turn.py:442 |
+| `_why` | src/tessellate/api/chat_turn.py:753 |
+| `_will_answer` | src/tessellate/api/chat_turn.py:536 |
+| `_with_frame` | src/tessellate/api/chat_turn.py:463 |
+| `model_chips` | src/tessellate/api/chat_turn.py:549 |
 | `model_may_run` | src/tessellate/api/chat_turn.py:172 |
 | `one_turn_models` | src/tessellate/api/chat_turn.py:183 |
 | `one_turn_provider` | src/tessellate/api/chat_turn.py:177 |
@@ -36910,7 +36940,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30034)
+## Tests (30046)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38748,6 +38778,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_follow_items_1110.py | 15 |
 | tests/test_follow_lead_l_ui_94.py | 4 |
 | tests/test_follow_scan_bound_1212.py | 2 |
+| tests/test_follow_up_subject_l938.py | 12 |
 | tests/test_followup_ordinal_e14.py | 9 |
 | tests/test_followup_referent_1029.py | 9 |
 | tests/test_followup_trail_490.py | 3 |
