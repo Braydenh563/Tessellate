@@ -461,6 +461,10 @@ class EntryOut(BaseModel):
         for key in ("kind", "kind_source", "kind_ref"):
             if key in out and out[key] is None:
                 del out[key]
+        #: "" on every note written here (the page reads each as `|| ""`): about 50 bytes a row against the byte budget.
+        for key in ("source_path", "source_kind", "source_label"):
+            if key in out and out[key] == "":
+                del out[key]
         return out
 
 

@@ -52,14 +52,14 @@ def test_entries_carry_their_kind_in_a_list_and_alone(client, session) -> None:
     session.commit()
 
     rows = {row["id"]: row for row in client.get("/entries?limit=50").json()}
-    kinds = {name: rows[i]["source_kind"] for name, i in
+    kinds = {name: rows[i].get("source_kind", "") for name, i in
              [("typed", typed), ("clipped", clipped), ("doc", doc), ("vault", vault), ("spoken", spoken), ("silent", silent)]}
     assert kinds == {"typed": "", "clipped": "url", "doc": "document", "vault": "file", "spoken": "audio", "silent": ""}
     assert rows[clipped]["source_label"] == "Clipped from news.test"
     alone = client.get(f"/entries/{spoken}").json()
     assert alone["source_label"] == "Transcribed from audio"
     by_hand = client.get(f"/entries/{typed}").json()
-    assert by_hand["source_kind"] == ""
+    assert "source_kind" not in by_hand  # left out when empty (the /entries byte budget)
 
 
 def test_extracted_note_says_which_document_and_survives_its_deletion(client, session) -> None:
@@ -88,7 +88,7 @@ def test_extracted_note_says_which_document_and_survives_its_deletion(client, se
 
 def test_meeting_notes_are_audio_only_when_a_recording_was_transcribed(client, session) -> None:
     typed = client.post("/meetings", json={"title": "Weekly sync", "notes": "Talked"}).json()
-    assert typed["source_kind"] == ""
+    assert "source_kind" not in typed
     segments = json.dumps([{"start": 0, "end": 900, "text": "hi", "speaker": ""}])
     session.add(Recording(entry_id=typed["id"], segments=segments, state="done"))
     session.commit()
