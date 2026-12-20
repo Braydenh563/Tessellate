@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 82 | 4 | 5 | 52 | 86 |
-| all | 0 | 266 | 5 | 9 | 236 | 271 |
+| general | 0 | 81 | 4 | 5 | 52 | 85 |
+| all | 0 | 265 | 5 | 9 | 236 | 270 |
 
 ## Dispatch
 
@@ -327,7 +327,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1571** `general` open, M: Stop writing a note's whole body into audit_log payloads twice over: store a revision id or a hash, not the text, where entry_revisions already holds it. From L-general-763 measurement 2026-12-20. Evidence: audit_log is 45.6% of a 27 MB scratch notebook; payloads 8.5 MB hold note bodies in created.after (2.8 MB), edited before/after (3.8 MB), revised.before (1.9 MB) that entries and entry_revisions already hold; core/events.py compact keeps the newest 5 events per entity whole; ARCHITECTURE.md standing decisions
 - [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
-- [ ] **L-general-1761** `general` open, M: Relationships left the sensitive topics (L-general-599), so three notes the hold kept out now file wrongly in the owner-shaped run: raise precision at the cause (a person word and a birthday outrank a shared dinner or running), then the test goes green. From merge of w-filing4-1220, hub 10, 2026-12-20. Evidence: tests/test_filing_common_word.py::test_the_notebook_run_has_no_wrong_filing_at_the_cap_and_keeps_its_precision: 19 of 22 right (0.86, floor 0.9); Mum's birthday dinner files to Cooking at 75, New running shoes sale to Health & Fitness at 75, Birthday card and wrapping paper to Family at 70
 
 ## Owner calls
 
