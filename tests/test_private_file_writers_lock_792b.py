@@ -57,3 +57,47 @@ def test_a_kept_recordings_seal_holds_the_settling_lock(signed_in, monkeypatch):
     monkeypatch.setattr(sealed_files, "wanted", lambda db, workspace_id: True)
     routes_captions._seal_if_private(None, SimpleNamespace(workspace_id=None), deps.get_config().data_dir / "x.wav")
     assert seen == [False]
+
+
+def test_settling_is_never_waited_for_inside_the_write_transaction_796(signed_in, tmp_path):  # noqa: F811
+    """L-general-796: every holder of `_settling` only reads the DB (WAL readers do not wait for
+    the writer) and does file I/O, so write-lock -> `_settling` is the only order there is. Two
+    threads: A holds the SQLite write lock and enters `_seal_if_private` / `_seal_files`; B sits in
+    `_settle` (the sweep's and after-commit holder) over and over. A hang is a deadlock."""
+    client = signed_in
+    upload_id, _name = _upload(client)
+    db = deps.get_db()
+    barrier = threading.Barrier(2, timeout=10)
+    errors: list[BaseException] = []
+    done = threading.Event()
+
+    def writer() -> None:
+        try:
+            with vault.acting_for(client.token), db.session() as session:
+                session.connection().exec_driver_sql("BEGIN IMMEDIATE")  # the write lock, held to the end
+                row = session.get(MediaUpload, upload_id)
+                barrier.wait()
+                for _ in range(40):
+                    routes_captions._seal_if_private(session, row, tmp_path / "none.wav")
+                    private_space._seal_files([row], False)
+                session.rollback()
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+        finally:
+            done.set()
+
+    def settler() -> None:
+        try:
+            barrier.wait()
+            while not done.is_set():
+                private_files._settle(db.engine, {("media", upload_id)})
+        except BaseException as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=writer, daemon=True), threading.Thread(target=settler, daemon=True)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(10)
+    assert not any(t.is_alive() for t in threads), "deadlock: _settling and the write lock"
+    assert errors == []
