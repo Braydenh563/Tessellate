@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 358 | 2 | 8 | 233 | 360 |
+| general | 0 | 83 | 2 | 4 | 51 | 85 |
+| all | 0 | 357 | 2 | 8 | 233 | 359 |
 
 ## Dispatch
 
@@ -420,7 +420,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-750** `general` open, M: Reminder fields: description, location, people. From BACKLOG audit 2026-12-19, BL-reminders-detail-1, area notes, impact 3. Evidence: Reminder model database.py:1477 lacks them
 - [ ] **L-general-751** `general` open, M: Reminder importance level, set by hand, AI and composer. From BACKLOG audit 2026-12-19, BL-reminders-detail-3, area notes, impact 3. Evidence: only priority low normal high exists
 - [ ] **L-general-759** `general` open, S: Sweep orphaned attachments on the background pass as vectors and board cards are. From BACKLOG audit 2026-12-19, BL-placed-from-idea-13, area performance, impact 2. Evidence: ai/autonomous.py:760-761 sweeps vectors and board cards only; clean_orphaned_media is a route (api/routes_files.py:1500); not in LEDGER
-- [ ] **L-general-763** `general` open, S: Measure the notebook folder's size split and compress it only if text is a large share. From BACKLOG audit 2026-12-19, BL-placed-from-idea-16, area performance, impact 1. Evidence: Packed vectors built (HISTORY L-world-class-174, tests/test_packed_vectors.py); whole-notebook compression undecided; not in LEDGER (L-general-706 is from the 2026-12-19 audit)
 - [ ] **L-general-772** `general` blocked-hardware, M: Run reach.js depth 3 and 4 in SHARD2 passes of 600 s each on a quiet machine. From BACKLOG audit 2026-12-19, BL-blocked-hardware-5, area tests-ci, impact 1. Evidence: scratchpad/ui-sweeps/reach.js takes SHARD2=i/n; about 40 runs needed; no LEDGER row; L-general-77 Blocked (worker g2bleft 2026-12-20): about 40 SHARD2 passes of 600 s each need a quiet machine; this box runs three workers on four cores.
 - [ ] **L-general-779** `general` open, L: Seal a private note's tags in the tag list, audit log, revisions, search index and backups. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-2, area security-privacy, impact 3. Evidence: Guide's encryption topic only says tags are plain text; no vault read of tags; not in LEDGER; L-general-121
 - [ ] **L-general-780** `general` open, L: Cut the first style and layout of a just-shown pane by building fewer elements per pane. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-4, area performance, impact 2. Evidence: Notes 1,107 elements 77 ms, Library 32 to 69 ms at 4x; :has() removal and content-visibility did not help; L-general-549
