@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: Tab on a numbered item nests it down the 1, a, i cycle and Shift+Tab brings it back carrying on the sibling above; a sublist between two letter items no longer ends the letter run (L-documents-244).
 - Documents: the caret's own list marker keeps the hanging-indent box (the wrapped line lines up under the first line's words while typing, 466 px both), and the save mark reads "Saved 11:30" with the time of the last save (L-documents-241).
 - Documents: an open dock menu (the ... menu, the view menu) stands above the sticky formatting bar; 21 covered points to 0 at 1440x900 (L-documents-240).
 - Graph: the hover card fills after a half-second rest (was 120 ms), so skimming dots behind it is not blocked (L-general-1006).

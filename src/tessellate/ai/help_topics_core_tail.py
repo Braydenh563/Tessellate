@@ -1115,6 +1115,7 @@ TAIL_TOPICS.extend(
                 "List styles (Library, Documents). The arrow beside the List and Numbered "
                 "buttons picks the style: dots, circles, squares or dashes, and 1., 1), a. or i. "
                 "The marker is kept in the text, so every view and the export read it, and Enter at the end of an a., i. or dash item starts the next one. "
+                "Tab on a numbered item nests it and moves it down 1., a., i.; Shift+Tab moves it back. "
                 "A bullet pasted from elsewhere becomes a list item. In a markdown "
                 "document, typing # and a letter offers the tags you have used, and "
                 "in Read a #tag is a chip: press it to find the documents that have it."

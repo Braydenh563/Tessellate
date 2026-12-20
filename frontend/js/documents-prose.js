@@ -252,7 +252,21 @@
   //: Backspace in an empty pair, and Enter on an empty list item, ahead of the
   //: editor's own.
   function docProsePairKeymap(CM, anyHost = false) {
-    return CM.state.Prec.high(CM.view.keymap.of([{
+    //: Tab and Shift+Tab on a numbered item (`docLists.tab`): nest it and move it down the 1, a, i cycle.
+    const nest = (out) => (view) => {
+      if (!anyHost && (!docProseFillOn() || docFileType().ext !== "md")) return false;
+      const range = view.state.selection.main;
+      if (!range.empty || view.state.selection.ranges.length > 1 || docInCodeAt(CM, view.state, range.head, anyHost)) return false;
+      const line = view.state.doc.lineAt(range.head);
+      const rows = [];
+      for (let n = Math.max(1, line.number - 200); n <= line.number; n += 1) rows.push(view.state.doc.line(n).text);
+      const next = docLists.tab(rows, out);
+      if (next === null) return false;
+      const head = Math.max(line.from, range.head + next.length - line.text.length);
+      view.dispatch({ changes: { from: line.from, to: line.to, insert: next }, selection: { anchor: head }, userEvent: "input.indent" });
+      return true;
+    };
+    return CM.state.Prec.high(CM.view.keymap.of([{ key: "Tab", run: nest(false) }, { key: "Shift-Tab", run: nest(true) }, {
       key: "Enter",
       run: (view) => {
         if (!anyHost && (!docProseFillOn() || docFileType().ext !== "md")) return false;

@@ -1491,7 +1491,10 @@
       lines.forEach((text, i) => {
         const it = parse(text);
         if (it?.letters) {
-          const prev = out[i - 1];
+          //: The nearest line at this level or above it: a deeper sublist between two letters (a, i, b) does not end the run.
+          let k = i - 1;
+          while (k >= 0 && out[k] && out[k].indent.length > it.indent.length) k -= 1;
+          const prev = out[k];
           const same = prev && prev.indent === it.indent;
           const t = it.token;
           if (t.length === 1 && ((same && prev.style === "alpha" && prev.token.charCodeAt(0) + 1 === t.charCodeAt(0)) || t === "a")) it.style = "alpha";
@@ -1617,7 +1620,31 @@
       window.addEventListener("paste", pasted, true);
       mount();
     }
-    return { parse, classify, restyle, enter, pasteFix, marker, mount, apply, bulletStyle: (text) => { const it = parse(text); return it?.kind === "bullet" ? it.style : "disc"; } };
+    //: L-documents-244: Tab on a numbered item nests it and moves it down the 1, a, i cycle; Shift+Tab
+    //: moves it back out. The item carries on the nearest sibling at its new level (its style and next
+    //: number) when there is one, else starts the new level's cycle at 1, a or i. Null leaves Tab to the editor.
+    const CYCLE = ["decimal", "alpha", "roman"];
+    const valueOf = (c) => (c.style === "decimal" ? Number(c.token) : c.style === "roman" ? fromRoman(c.token) : c.token.length === 1 ? c.token.charCodeAt(0) - 96 : 0);
+    const tab = (rows, out) => {
+      const at = rows.length - 1;
+      const cls = classify(rows);
+      const it = cls[at];
+      if (!it || it.kind !== "ordered" || !CYCLE.includes(it.style)) return null;
+      const indent = out ? it.indent.slice(0, Math.max(0, it.indent.length - 2)) : it.indent + "  ";
+      if (out && indent === it.indent) return null;
+      let style = CYCLE[(CYCLE.indexOf(it.style) + (out ? 2 : 1)) % 3];
+      let n = 1;
+      for (let j = at - 1; j >= 0 && cls[j]; j -= 1) {
+        if (cls[j].indent.length < indent.length) break;
+        if (cls[j].indent === indent && cls[j].kind === "ordered" && CYCLE.includes(cls[j].style) && valueOf(cls[j])) {
+          style = cls[j].style;
+          n = valueOf(cls[j]) + 1;
+          break;
+        }
+      }
+      return indent + marker(style, n) + rows[at].slice(it.head);
+    };
+    return { parse, classify, restyle, enter, tab, pasteFix, marker, mount, apply, bulletStyle: (text) => { const it = parse(text); return it?.kind === "bullet" ? it.style : "disc"; } };
   })();
   // list-styles:end
 
