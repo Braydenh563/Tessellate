@@ -118,3 +118,20 @@ function draftTranslateKind() {
 function thinkingFoldIn(host) {
   return host.querySelector(".thinking-fold") || host.appendChild(thinkingFold(false));
 }
+
+//: An edit's lines out and in (`agent._change_diff`), on the diff recipe
+//: the confirm card already draws (`.diff-viewer`).
+function changeDiff(diff) {
+  const viewer = document.createElement("div");
+  viewer.className = "diff-viewer";
+  for (const [kind, sign] of [["removed", "-"], ["added", "+"]]) {
+    for (const line of diff[kind] || []) {
+      const el = document.createElement("div");
+      el.className = `diff-${kind}`;
+      el.textContent = `${sign} ${line}`;
+      viewer.appendChild(el);
+    }
+  }
+  if (diff.more) viewer.append(`${nounCount(diff.more, "more line", "more lines")} changed`);
+  return viewer;
+}

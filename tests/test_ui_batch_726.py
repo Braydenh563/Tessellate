@@ -124,9 +124,9 @@ def test_a_new_full_screen_class_must_be_watched():
 
 def test_the_browsers_own_full_screen_is_only_asked_for_by_a_watched_surface():
     callers = [p.name for p in JS.glob("*.js") if "requestFullscreen(" in p.read_text(encoding="utf-8")]
-    # documents-focus.js: the editor's focus view (moved out of documents.js, L-documents-117); app-fullscreen.js: the app-wide
-    # toggle (L-documents-319), which sets the flag itself in `appFsState.sync`.
-    assert sorted(callers) == ["app-fullscreen.js", "documents-focus.js"], f"a new requestFullscreen caller needs its own flag: {callers}"
+    # documents-focus.js: the editor's focus view (moved out of documents.js, L-documents-117); gesture-kit.js: the app-wide
+    # toggle (L-documents-319, lazy: app-fullscreen.js stands in for it), which sets the flag itself in `appFsState.sync`.
+    assert sorted(callers) == ["documents-focus.js", "gesture-kit.js"], f"a new requestFullscreen caller needs its own flag: {callers}"
     assert 'setFullscreenSurface("window", full)' in _js("app-fullscreen.js")
 
 

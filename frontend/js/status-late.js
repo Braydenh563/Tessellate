@@ -39,3 +39,26 @@ function settleNotification(id, { key, kind, title, detail = "" }) {
   if (!$("notif-panel")?.classList.contains("hidden")) openNotifications({ keepWatermark: true });
   return true;
 }
+
+//: `send` is where the verdict goes: an insight's own route by default; a
+//: cited line's peek (B31, B32) sends it to `/learned/verdict` instead.
+function insightVerdicts(insight, onDone, send = insightSend) {
+  const group = document.createElement("span");
+  group.className = "insight-verdicts";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Is this right?");
+  for (const item of insightVerdictItems(insight)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `insight-verdict is-${item.verdict}`;
+    if (item.title) button.title = item.title;
+    setLabel(button, item.label);
+    button.addEventListener("click", () =>
+      send(insight, item.verdict)
+        .then((result) => onDone?.(item.verdict === "confirm" ? "confirmed" : item.verdict === "done" ? "done" : "dismissed", result))
+        .catch((error) => toast(error.message, true))
+    );
+    group.appendChild(button);
+  }
+  return group;
+}

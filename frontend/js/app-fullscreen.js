@@ -37,24 +37,7 @@ async function appDesktopFsToggle() {
   }
 }
 
-async function appToggleFullscreen() {
-  const state = appFsState();
-  try {
-    if (state.available) {
-      if (!(await appDesktopFsToggle())) throw new Error("no window");
-    } else if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else {
-      await document.documentElement.requestFullscreen();
-    }
-  } catch {
-    toast("Full screen is not available in this window.", "info");
-  }
-  appFsState.sync();
-  window.docFocusKit?.syncFullscreen();
-}
-
-$("fullscreen-btn")?.addEventListener("click", appToggleFullscreen);
+$("fullscreen-btn")?.addEventListener("click", () => appToggleFullscreen());
 document.addEventListener("fullscreenchange", appFsState.sync);
 //: F11 where the editor does not own it (Focus mode on a document).
 document.addEventListener("keydown", (event) => {

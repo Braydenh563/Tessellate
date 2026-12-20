@@ -4,6 +4,15 @@
 (() => {
   const SC = window.SettingsControlsKit;
   const { wire, wireLearnedSection } = SC;
+
+  //: The About page's emblem is in its own pane (L675), built on first open and parked on close, which
+  //: releases its art: drawn at each open of About (`OPEN_REFRESH`) when the holder has none. On the
+  //: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
+  window.drawAboutEmblem = function () {
+    const holder = document.getElementById("about-emblem");
+    if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
+  };
+
   wire("embedding-apply").addEventListener("click", applyEmbeddingBackend);
 
   onSurface("settings-learned", wireLearnedSection);

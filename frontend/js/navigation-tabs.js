@@ -333,16 +333,6 @@ function tabPlaceholder(page, on) {
 // this file) is built on it and is called app-wide, and the graph's layout picker
 // listener, which is the graph's control. See timeline.js's header.
 
-//: True when a card's gist is just the note's own opening (compared as plain words), so it is drawn once (L-ui-modernisation-495).
-function gistRepeatsOpening(gist, content) {
-  const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const g = plain(gist);
-  const opens = (text) => plain(text.slice(0, g.length * 3 + 40)).startsWith(g);
-  //: The card draws a titled note's body without its title line, so the text under that line is an opening too (L-chat-711).
-  const whole = stripFrontmatter(String(content || "")).trimStart();
-  return g.length > 0 && (opens(whole) || opens(whole.replace(/^[^\n]*\n+/, "")));
-}
-
 // The preview is the raw note text sliced to 120 chars server-side (§37J): 
 // `**bold**` and `# a heading` showed their literal punctuation in the one
 // place they're smallest and most cramped to read. Full `renderMarkdown`

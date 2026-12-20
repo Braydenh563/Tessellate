@@ -578,6 +578,24 @@
     openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
   }
 
+  //: The app-wide full screen toggle (app-fullscreen.js): the bar button, F11 and the palette row reach it; only a press does.
+  async function appToggleFullscreen() {
+    const state = appFsState();
+    try {
+      if (state.available) {
+        if (!(await appDesktopFsToggle())) throw new Error("no window");
+      } else if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      toast("Full screen is not available in this window.", "info");
+    }
+    appFsState.sync();
+    window.docFocusKit?.syncFullscreen();
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, showAskAsOf, toggleDictation });
+  Object.assign(window, { chatTurnTranscript, clearNotifications, commitExtractPreview, editChatAnswer, explainNote, openChatModelPanel, openKebabSheet, showAskAsOf, toggleDictation, appToggleFullscreen });
 })();
