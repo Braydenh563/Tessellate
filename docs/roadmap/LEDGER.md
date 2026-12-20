@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 15 | 0 | 0 | 7 | 15 |
 | chat | 0 | 113 | 0 | 2 | 57 | 113 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
-| documents | 0 | 19 | 0 | 1 | 3 | 19 |
+| documents | 0 | 22 | 0 | 1 | 3 | 22 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 82 | 4 | 5 | 52 | 86 |
-| all | 0 | 267 | 5 | 10 | 236 | 272 |
+| general | 0 | 83 | 4 | 5 | 52 | 87 |
+| all | 0 | 271 | 5 | 10 | 236 | 276 |
 
 ## Dispatch
 
@@ -210,6 +210,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1104** `documents` open, S: Whole-document columns leftovers: the properties select without front matter, a stale doc-body-cols class on a non-markdown preview, HTML and Word export, a real print check. From docsA2-1220. Evidence: worker report on 700e16be: doc-body-cols is cleared only when a markdown document renders; the select shows only with a front matter block; HTML download and Word export ignore columns:; print columns not rendered
 - [ ] **L-documents-1105** `documents` open, S: Driven checks left from L-documents-251 and 260: References and the citation picker in the app, the signature block in Read, printed mirror and first page, a Live player for a video link. From docsA2-1220. Evidence: worker reports on c16408cd and 6da3b5d4: Live shows a video link as text; References and the Citation by key picker were node-tested only; signature block line breaks unchecked in Read; mirror and first-page print CSS read back, not printed
 - [ ] **L-documents-1106** `documents` open, S: Document Ask mode: remember the mode per document across reloads, and one real-model check of an answer. From docsA2-1220. Evidence: worker report on 4b678212: mode is session memory only; with no model the Ask input is disabled, send path driven by calling runDocAiEdit
+- [ ] **L-documents-1342** `documents` open, S: Stepping through find matches opens the selection format popup over the text under the find panel; suppress it while the find panel is open. From owner find bar, agent/findbar-1220. Evidence: documents-cm-load.js docFindPanel; screenshot 1440 dark
+- [ ] **L-documents-1343** `documents` open, S: Phone find panel is tall: tools wrap to two rows under 44px targets; try a one-row tools strip with the scope menu folded. From owner find bar, agent/findbar-1220. Evidence: scratchpad/ui-sweeps/docfindbar.js at 390: collapsed 164px, expanded 271px
+- [ ] **L-documents-1344** `documents` open, S: Run ux-auditor on the compact find panel at the served head (not run by the builder). From agent/findbar-1220. Evidence: no Agent tool in this worker
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers.
@@ -329,6 +332,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
 - [ ] **L-general-1766** `general` open, M: Atlas snaps and pops on tab entry (companionentry sweep red; suspect perch windowFit change d48fede7). From CI sweeps 4/4 on b833bff4. Evidence: companionentry.js: CI snap 39px at t=17097 after chat tab; local 2 runs: pop 0 to 1 in 33ms at t=18237, snaps 34/35/31px at t=11857/11902/29952
+- [ ] **L-general-1767** `general` open, S: test_global_names_only_go_down red on the integration head, not from the find panel. From agent/findbar-1220. Evidence: tests/test_global_scope_ratchet.py: 5837 > 5834 on the hub head 0a058e73 too
 
 ## Owner calls
 
