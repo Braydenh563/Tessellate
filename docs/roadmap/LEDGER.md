@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 215 | 0 | 3 | 55 | 215 |
-| whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
+| whiteboard | 0 | 26 | 0 | 0 | 6 | 26 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 177 | 0 | 5 | 49 | 177 |
-| all | 0 | 592 | 0 | 14 | 230 | 592 |
+| all | 0 | 591 | 0 | 14 | 230 | 591 |
 
 ## Dispatch
 
@@ -303,7 +303,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-990** `chat` open, L: Agent drives the app's screen, with a visible border, a cancel and an audit log. From L-chat-830, L-chat-926, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build it: visible border while the agent drives, a cancel that always works, an audit log of every action; tool registry route and activity monitor exist. Opus design first, then build
 
 ## whiteboard
-- [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
 - [ ] **L-whiteboard-121** `whiteboard` open, M: INBOX 1922 (b): Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle . From INBOX 1922 (b), owner 2026-12-16. Evidence: Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle over an overlapping item.
 - [ ] **L-whiteboard-122** `whiteboard` open, M: INBOX 1922 (c): Library, Boards and maps: thumbnails render again with the board's own background, no blue fill; a sweep asserts each card's thumbnail has drawn . From INBOX 1922 (c), owner 2026-12-16. Evidence: Library, Boards and maps: thumbnails render again with the board's own background, no blue fill; a sweep asserts each card's thumbnail has drawn pixels and no fallback colour (this came back before: find why the last fix did not hold).
 - [ ] **L-whiteboard-123** `whiteboard` open, M: INBOX 1922 (d): The Map button gets the token gap from its icon and from the picker. From INBOX 1922 (d), owner 2026-12-16. Evidence: The Map button gets the token gap from its icon and from the picker.
