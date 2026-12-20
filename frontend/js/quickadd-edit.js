@@ -1,0 +1,202 @@
+// quickadd-edit.js: a quick-add chip can be set by hand (L-ui-modernisation-642).
+//
+// quickadd.js draws what the reading found as chips and lets one be switched
+// off. This file makes the same chip the place a wrong reading is put right:
+// a day, a time or a repeat chip carries a pencil that swaps its words for
+// the platform's own control, and the reminders box also offers a chip for
+// each field the words left out (day, time, repeat, priority). One chip per
+// field, so nothing is shown twice. A value set by hand is kept while the
+// words still read the same and is what the save carries.
+//
+// Lazy with quickadd.js (app.js `LAZY_MODULES.quickAdd`), after it: it hangs
+// off `quickAddAttach.edit`, a property, not a name in the shared scope.
+
+(() => {
+  //: The field a chip's kind stands for; a day with its time, or a time from
+  //: now, is both the day and the time.
+  const QA_EDIT_FIELDS = { date: ["date"], time: ["time"], datetime: ["date", "time"], duration: ["date", "time"], recurrence: ["recurring"] };
+  const QA_EDIT_NAMES = { date: "day", time: "time", recurring: "repeat", priority: "priority" };
+  const QA_EDIT_ICONS = { date: "calendar-blank", time: "clock", recurring: "repeat", priority: "flag" };
+  const QA_EDIT_REPEATS = [["", "Once"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+  const QA_EDIT_PRIORITIES = [["normal", "Normal"], ["low", "Low priority"], ["high", "High priority"]];
+
+  function qaEditRead(state) {
+    const priority = state.reading?.slots?.priority;
+    return QA_EDIT_PRIORITIES.some(([value]) => value === priority) ? priority : "normal";
+  }
+
+  //: The hand-set values over the reading's, on the slots a save carries. An
+  //: edit remembers what the reading said when it was made (`was`): once the
+  //: words read differently the words win again and the edit is forgotten.
+  function qaEditApply(state, slots) {
+    const edits = state.edits || {};
+    const read = { date: slots.date, time: slots.time, recurring: slots.recurring, priority: qaEditRead(state) };
+    slots.priority = read.priority;
+    for (const field of Object.keys(edits)) {
+      if (edits[field].was !== (read[field] ?? null)) {
+        delete edits[field];
+        continue;
+      }
+      slots[field] = edits[field].value || null;
+      //: A day or a time set by hand replaces "in 30 minutes".
+      if (field === "date" || field === "time") slots.seconds = null;
+    }
+    slots.priority ||= "normal";
+  }
+
+  function qaEditWords(field, value) {
+    if (field === "date") return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    if (field === "time") return new Date(`2000-01-01T${value}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    const options = field === "recurring" ? QA_EDIT_REPEATS : QA_EDIT_PRIORITIES;
+    return options.find(([key]) => key === value)?.[1] || "Custom repeat";
+  }
+
+  //: The platform's control for a set of fields, holding what the chips say now.
+  function qaEditControl(fields, slots) {
+    if (fields[0] === "recurring" || fields[0] === "priority") {
+      const select = document.createElement("select");
+      const options = fields[0] === "recurring" ? [...QA_EDIT_REPEATS] : QA_EDIT_PRIORITIES;
+      const now = slots[fields[0]] || "";
+      //: A rule the list does not hold ("every 2 weeks") stays choosable.
+      if (!options.some(([value]) => value === now)) options.push([now, "Custom repeat"]);
+      for (const [value, words] of options) select.add(new Option(words, value));
+      select.value = now;
+      return select;
+    }
+    const input = document.createElement("input");
+    input.type = fields.length > 1 ? "datetime-local" : fields[0];
+    const due = slots.due || new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const date = slots.date || `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}`;
+    const time = slots.time || `${pad(due.getHours())}:${pad(due.getMinutes())}`;
+    input.value = fields.length > 1 ? `${date}T${time}` : fields[0] === "date" ? slots.date || "" : slots.time || "";
+    return input;
+  }
+
+  //: Swap a chip for its control, which the app dresses as its own picker
+  //: (sheets-selects.js) and which opens at once. A choice is kept as it is
+  //: made; leaving the control draws the chip again, and Escape on the closed
+  //: control puts back what the chip said before.
+  function qaEditOpen(state, anchor, fields, kit, span) {
+    const control = qaEditControl(fields, kit.slotsOf(state));
+    const name = fields.length > 1 ? "day and time" : QA_EDIT_NAMES[fields[0]];
+    const mark = fields.join(" ");
+    const before = { ...state.edits };
+    control.className = "qa-chip-input";
+    control.setAttribute("aria-label", `Set the ${name}`);
+    let done = false;
+    const close = (refocus) => {
+      if (done) return;
+      done = true;
+      kit.draw(state);
+      //: Only when the keys closed it: a press elsewhere keeps the focus it took.
+      if (refocus) state.row.querySelector(`[data-edit="${mark}"]`)?.focus();
+    };
+    const keep = () => {
+      const value = control.value;
+      if (!value && fields[0] !== "recurring") return;
+      //: What the words alone say, so the edit knows when they change.
+      const read = kit.slotsOf({ ...state, edits: null });
+      const parts = fields.length > 1 ? value.split("T") : [value];
+      state.edits ||= {};
+      fields.forEach((field, i) => {
+        state.edits[field] = { value: parts[i] || "", was: read[field] ?? null };
+      });
+      if (span) {
+        state.off.delete(kit.key(span));
+        state.on.add(kit.key(span));
+      }
+      //: A day and time is two choices in one panel: it stays until it is left.
+      if (fields.length === 1) close(true);
+      else state.opts.onSlots?.(kit.slotsOf(state));
+    };
+    control.addEventListener("change", keep);
+    for (const old of state.row.querySelectorAll(`[data-edit="${mark}"], [data-edits="${mark}"]`)) old.classList.add("hidden");
+    const host = document.createElement("span");
+    host.className = "qa-chip-host";
+    host.append(control);
+    anchor.after(host);
+    host.addEventListener("keydown", (event) => {
+      const open = host.querySelector('[aria-expanded="true"]');
+      if (event.key !== "Escape" || open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      state.edits = before;
+      close(true);
+    });
+    //: Leaving is the focus or a press landing outside the control and its
+    //: open panel (the panel is drawn on the page, not inside the control).
+    const leave = (event) => setTimeout(() => {
+      if (done) return document.removeEventListener("pointerdown", leave, true);
+      const at = event.type === "pointerdown" ? event.target : document.activeElement;
+      if (host.contains(at) || host.querySelector('[aria-expanded="true"]') || at.closest?.(".timeline-monthpop, .select-menu")) return;
+      close(false);
+    }, 0);
+    host.addEventListener("focusout", leave);
+    document.addEventListener("pointerdown", leave, true);
+    //: The picker's shell is put on by an observer, a turn after the control lands.
+    setTimeout(() => {
+      const opener = host.querySelector(".select-opener");
+      if (opener) opener.click();
+      else control.focus();
+    }, 0);
+  }
+
+  //: Called at the end of every draw of a field's chips (quickadd.js `qaDraw`).
+  function qaEditDraw(state, spans, draw, slotsOf) {
+    const row = state.row;
+    for (const old of row.querySelectorAll(".qa-chip-edit, .qa-chip-add, .qa-chip-host")) old.remove();
+    if (!state.reading) return;
+    const kit = { draw, slotsOf, key: (span) => `${span.kind}:${span.start}:${span.end}` };
+    const slots = slotsOf(state);
+    const edits = state.edits || {};
+    const shown = new Set();
+    const chips = [...row.querySelectorAll(".qa-chip")];
+    spans.forEach((span, i) => {
+      const fields = QA_EDIT_FIELDS[span.kind];
+      const el = chips[i];
+      if (!fields || !el) return;
+      fields.forEach((field) => shown.add(field));
+      el.dataset.edits = fields.join(" ");
+      if (fields.some((field) => edits[field])) {
+        const words = fields.map((field) => qaEditWords(field, slots[field] || "")).join(" ");
+        const label = el.querySelector(".ph-text");
+        if (label) label.textContent = words;
+        el.dataset.value = fields.map((field) => slots[field] || "").join(" ").trim();
+        el.classList.remove("is-off");
+        el.classList.add("is-set");
+        if (el.hasAttribute("aria-pressed")) el.setAttribute("aria-pressed", "true");
+        el.title = "Set by hand. Press for what was read.";
+        //: Before the chip's own toggle: a press undoes the edit, it does not switch the reading off.
+        el.addEventListener("click", (event) => {
+          event.stopImmediatePropagation();
+          fields.forEach((field) => delete edits[field]);
+          draw(state);
+        }, true);
+      }
+      const name = fields.length > 1 ? "day and time" : QA_EDIT_NAMES[fields[0]];
+      const pencil = chip("ph:pencil-simple", "tag qa-chip-edit", () => qaEditOpen(state, pencil, fields, kit, span));
+      pencil.dataset.edit = fields.join(" ");
+      pencil.setAttribute("aria-label", `Change the ${name}`);
+      pencil.title = `Change the ${name}`;
+      el.after(pencil);
+    });
+    //: The reminders box saves all four fields, so it offers the ones the
+    //: words left out; "in 30 minutes" is already a day and a time.
+    if (state.surface !== "reminder") return;
+    for (const field of ["date", "time", "recurring", "priority"]) {
+      if (shown.has(field) || ((field === "date" || field === "time") && slots.seconds)) continue;
+      const value = slots[field];
+      const set = field === "priority" ? value !== "normal" : !!value;
+      const words = set ? qaEditWords(field, value) : `Add a ${QA_EDIT_NAMES[field]}`;
+      const add = chip(`ph:${QA_EDIT_ICONS[field]} ${words}`, `tag qa-chip-add${set ? " is-set" : ""}`, () => qaEditOpen(state, add, [field], kit, null));
+      add.dataset.edit = field;
+      add.dataset.kind = field;
+      add.dataset.value = value || "";
+      add.title = set ? `Change the ${QA_EDIT_NAMES[field]}` : `Set a ${QA_EDIT_NAMES[field]} by hand`;
+      row.insertBefore(add, state.ask);
+    }
+  }
+
+  quickAddAttach.edit = { apply: qaEditApply, draw: qaEditDraw };
+})();

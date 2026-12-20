@@ -5711,6 +5711,11 @@ def test_what_a_field_was_read_as_is_one_chip_row() -> None:
     own = {"quickadd.js"}
     builders = [p.name for p in JS if p.name not in own and "qa-chips" in p.read_text(encoding="utf-8")]
     assert not builders, f"a chip row built outside quickadd.js: {builders}"
+    #: One chip per field (L-ui-modernisation-642): the editor is the chip's
+    #: pencil and the app's picker, never a second set of controls in the row.
+    edit = (ROOT / "frontend" / "js" / "quickadd-edit.js").read_text(encoding="utf-8")
+    assert 'chip("ph:pencil-simple", "tag qa-chip-edit"' in edit and "qa-chip-host" in edit
+    assert "shown.has(field)" in edit, "a field with a read chip must not get an add chip too"
     readers = [
         p.name
         for p in JS

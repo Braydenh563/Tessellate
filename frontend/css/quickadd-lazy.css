@@ -39,3 +39,26 @@
     margin-top: calc((var(--target-min) - 1.5rem) / 2);
   }
 }
+
+/* A chip set by hand (quickadd-edit.js, L-ui-modernisation-642). The pencil
+   is the chip's second half: it sits against the chip it changes, the row's
+   gap taken back, so the two read as one chip with one edge between them. */
+.qa-chip:has(+ .qa-chip-edit) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.qa-chip-edit {
+  margin-inline-start: calc(-1 * var(--space-1));
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+/* A field the words left out: an offer, so its edge is dashed until it holds
+   a value (`.is-set`). */
+.qa-chip-add:not(.is-set) {
+  border-style: dashed;
+  background: transparent;
+}
+/* The picker stands where the chip stood while it is being set. */
+.qa-chip-host {
+  display: inline-flex;
+}
