@@ -347,7 +347,7 @@
     }
     //: Only a meeting has a sheet; any other note is told so (L-general-636).
     if (data.is_meeting === false) {
-      toast("That note isn't a meeting, so it has no meeting sheet.", true);
+      toast("That note isn't a meeting, so it has no meeting sheet.", false);
       return;
     }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
