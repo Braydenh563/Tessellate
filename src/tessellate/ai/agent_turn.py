@@ -677,6 +677,7 @@ def _prepare_turn(
         mode=mode,
         images=images,
     )
+    memory.with_recalled(messages, memory.recalled_for(session, question))
     focus_names = _focus_names(question, history, notes, allowed_tools, tier)
     barred = set(blocked_tools or ())
     offered, unoffered = _first_toolbox(session, question, focus_names, tier, budget, barred)

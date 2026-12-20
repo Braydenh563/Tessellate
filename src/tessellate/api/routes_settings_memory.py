@@ -44,6 +44,8 @@ class PreferenceBody(BaseModel):
     #: Undo of answering a proposal (INBOX 898) puts the question back; Redo
     #: answers it again by sending `proposed: false` with the verdict.
     proposed: bool | None = None
+    #: Core, recall or archive (L-chat-845); moving a fact between them is how it is promoted or demoted.
+    tier: str | None = Field(default=None, pattern="^(core|recall|archive)$")
 
 
 class ProposalAnswer(BaseModel):
@@ -72,6 +74,7 @@ def _preference_out(row) -> dict:  # noqa: ANN001  # a UserPreference
         # shows it as a question rather than as a switch someone flipped.
         "proposed": bool(getattr(row, "proposed", False)),
         "created_at": row.created_at.isoformat() if row.created_at else None,
+        "tier": getattr(row, "tier", "core") or "core",
         "source": getattr(row, "source", "") or "",
         "source_label": source_label(getattr(row, "source", "")),
     }
@@ -143,7 +146,7 @@ def add_memory(body: PreferenceBody, session: Session = Depends(get_session)) ->
     active = preferences_repo.active(session)
     if any((row.content or "").strip().lower() == text_.lower() for row in active):
         raise HTTPException(status_code=409, detail="That one is already saved.")
-    if len(active) >= MAX_ACTIVE_PREFERENCES:
+    if sum(1 for row in active if row.tier != "archive") >= MAX_ACTIVE_PREFERENCES:  # an archived fact is kept, not carried (L-chat-845)
         raise HTTPException(
             status_code=409,
             detail=(
@@ -208,6 +211,8 @@ def update_memory(
         row.active = body.active
     if body.proposed is not None and hasattr(row, "proposed"):
         row.proposed = body.proposed
+    if body.tier is not None:
+        row.tier = body.tier
     session.commit()
     session.refresh(row)
     return _preference_out(row)

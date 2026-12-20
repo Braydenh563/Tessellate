@@ -416,8 +416,7 @@ HELP_TOPICS: list[dict] = [
             "Tessellate can pick up small facts and preferences as you write and "
             "chat, always asking first, never assumed. Accept or decline each "
             "suggestion right in the chat, and review or forget anything it has "
-            "learned in Settings, What it remembers, which also lists the "
-            "patterns you confirmed, to edit, remove or mark not right."
+            "learned in Settings, What it remembers, which also lists the patterns you confirmed, to edit, remove or mark not right. Each memory sits in a tier you choose from its three-dot menu: Always in the prompt (carried on every turn, inside a small budget), Recalled when it applies (carried only on a turn whose question shares a word with it), or Keep, never send (kept for you, never sent). A move has Undo, and nothing moves or goes by itself."
         ),
         "badge": {"label": "What it remembers", "section": "memory"},
     },

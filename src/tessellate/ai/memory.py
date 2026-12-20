@@ -47,6 +47,12 @@ MEMORY_STREAM_BUDGET_CHARS = 600
 #: `tests/test_validation_copy.py` holds the field to it.
 MAX_PREFERENCE_CHARS = 200
 
+#: The recall tier (L-chat-845): facts searched per turn and carried only when they bear on the question. At most
+#: this many characters and `RECALL_MAX_FACTS` facts, in the user message (the persona stays byte-stable for the prefix cache).
+RECALL_BUDGET_CHARS = 450
+RECALL_MAX_FACTS = 3
+TIERS = ("core", "recall", "archive")
+
 
 def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     """The persona, plus the standing preferences the user has taught the AI.
@@ -75,7 +81,7 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
 
         rows = session.scalars(
             select(UserPreference)
-            .where(UserPreference.active == True)  # noqa: E712
+            .where(UserPreference.active == True, UserPreference.tier == "core")  # noqa: E712
             .order_by(UserPreference.created_at.desc())
         ).all()
     except Exception:  # noqa: BLE001  # see the docstring: never fail the turn
@@ -97,3 +103,48 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     # Oldest-first in the prompt even though newest-first won the budget, so
     # the model reads them in the order they were taught.
     return " ".join([base, *reversed(kept)]).strip()
+
+
+def recalled_for(session: Session, question: str) -> str:
+    """The recall-tier facts that share a word with the question, best first, inside `RECALL_BUDGET_CHARS` ("" for none).
+
+    Active, answered facts only: an archived one is never sent and a proposal is not yet a fact. A private chat reads
+    nothing it was taught, as the persona's memory stream does not (INBOX 1481)."""
+    if private_turn.active() or not (question or "").strip():
+        return ""
+    try:
+        from sqlalchemy import select
+
+        from tessellate.core.database import UserPreference
+
+        rows = session.scalars(
+            select(UserPreference).where(
+                UserPreference.active == True, UserPreference.proposed == False, UserPreference.tier == "recall"  # noqa: E712
+            )
+        ).all()
+    except Exception:  # noqa: BLE001  # never fail the turn over memory
+        logging.getLogger("tessellate.agent").debug("recall tier unavailable for this turn", exc_info=True)
+        return ""
+    asked = _words(question)
+    scored = sorted(((len(asked & _words(row.content or "")), -row.id, row) for row in rows), key=lambda t: t[:2], reverse=True)
+    kept, spent = [], 0
+    for score, _, row in scored[:RECALL_MAX_FACTS]:
+        if score == 0 or spent + len(row.content) > RECALL_BUDGET_CHARS:
+            continue
+        kept.append((row.content or "").strip())
+        spent += len(row.content)
+    return "Remembered from before, use only if it applies: " + " | ".join(kept) + "\n\n" if kept else ""
+
+
+def _words(text: str) -> set:
+    """Lower-case words of four letters or more, with a plural s folded: "dentist" meets "dentists"."""
+    import re
+
+    return {w[:-1] if w.endswith("s") and len(w) > 4 else w for w in re.findall(r"[a-z]{4,}", (text or "").lower())}
+
+
+def with_recalled(messages: list[dict], recalled: str) -> list[dict]:
+    """The recall tier on the turn's own user message (the last one), ahead of the notes; the system prompt is untouched."""
+    if recalled and messages and messages[-1].get("role") == "user":
+        messages[-1]["content"] = f"{recalled}{messages[-1]['content']}"
+    return messages

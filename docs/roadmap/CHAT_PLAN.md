@@ -1894,3 +1894,6 @@ Design. Measured first (`tests/test_followup_context.py`, agent prompt, three 1,
 ## Past chats by meaning, 2026-12-20 (L-chat-838)
 
 Design. One function, `ai/chat_recall.py` `recall`, behind both doors: the agent's `search_chat_history` tool and the composer's "what did we say about X" (`parity_reads._history` runs that tool, so it needs no second path). Words first (the old SQL prefilter plus `conversation_matches`, no embedding cost); when they find fewer chats than asked for, the newest 40 chats' exchanges (12 each) are read by meaning through `board_meaning.by_meaning` (vectors cached by exact text, the search's own similarity floor, nothing while the embedding model is not ready). Each row says `by: words` or `by: meaning`. No stored chat index: a chat is a JSON column and a second index is a second thing to keep true; chats older than the newest 40 are found by words only.
+
+## Tiered memory, 2026-12-20 (L-chat-845, built)
+Reuses `user_preferences` (no second store): `tier` core (persona, 600 chars as before), recall (per turn, word overlap, 3 facts, 450 chars, in the user message so the system prompt stays cacheable) or archive (kept, never sent, not counted in the 40). The person moves a fact in Settings, What it remembers (three-dot menu, undoable); no automatic demotion or expiry, the policy is the owner's after a year of data (L-chat-836).
