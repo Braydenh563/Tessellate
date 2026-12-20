@@ -121,24 +121,74 @@ def _size(note: Any) -> int:
     return min(len(" ".join(prose).split()), 60)
 
 
-def lead_by(items: list, question: str, note_of: Any = lambda x: x) -> list:
+def meaning_of(note: Any, info: dict | None = None) -> float | None:
+    """The meaning score the records show for a note (a semantic or hybrid match), or None.
+    `info` is the retrieval's `{id: match_info}` (the ids may be text, as the route keeps them) for notes that carry none of their own (an `Entry`)."""
+    note_id = note.get("id") if isinstance(note, dict) else getattr(note, "id", None)
+    held = info or {}
+    own = held.get(note_id) or held.get(str(note_id)) or (note.get("match_info") if isinstance(note, dict) else None) or {}
+    score = own.get("score")
+    return float(score) if own.get("type") in ("semantic", "hybrid") and isinstance(score, (int, float)) else None
+
+
+def share() -> float:
+    """The search's own share of the best meaning score a match must reach to stand with it."""
+    from tessellate.search.search_manager import MEANING_SHARE  # at the call: the search imports this package
+
+    return MEANING_SHARE
+
+
+def near_best(notes: list, info: dict | None = None) -> set:
+    """The ids of the notes a meaning match found at or above the search's floor
+    (`search_manager.meaning_floor`: the best score's share, never below the floor)."""
+    from tessellate.search.search_manager import MEANING_FLOOR, MEANING_SHARE  # at the call: the search imports this package
+
+    scores = {(n.get("id") if isinstance(n, dict) else n.id): meaning_of(n, info) for n in notes}
+    line = max(MEANING_FLOOR, MEANING_SHARE * max((v for v in scores.values() if v is not None), default=0.0))
+    return {i for i, v in scores.items() if v is not None and v >= line}
+
+
+def beaten_by_meaning(scores: list[float | None]) -> list[bool]:
+    """Per note: a meaning match stands at or above the search's floor and this note's own score is below
+    its share of the best (`search_manager.meaning_floor`), so a title that matches may not lead it."""
+    from tessellate.search.search_manager import MEANING_FLOOR, MEANING_SHARE  # at the call: the search imports this package
+
+    best = max((s for s in scores if s is not None), default=0.0)
+    if best < MEANING_FLOOR:
+        return [False] * len(scores)
+    return [(s or 0.0) < MEANING_SHARE * best for s in scores]
+
+
+def lead_by(items: list, question: str, note_of: Any = lambda x: x, info: dict | None = None) -> list:
     """The items (notes, or composer views that carry one) with the ones most
     plainly about the subject first; the same list when the question names no
     subject. Inside a title tier the newest leads, so Ask and Chat agree
-    whatever order they were handed; the rest keeps the order given."""
+    whatever order they were handed; the rest keeps the order given.
+
+    A title that matches leads only within the search's meaning floor (L-chat-719):
+    where a meaning match scores well above the note, the note does not lead it,
+    and the notes then go by the score the records show."""
     words = subject(question)
     if not words or len(items) < 2:
         return list(items)
     stems = _stems(words)
     keyed = [(key(note_of(it), words, stems), i, it) for i, it in enumerate(items)]
+    scores = [meaning_of(note_of(it), info) for it in items]
+    beaten = beaten_by_meaning(scores)
+    if any(beaten):
+        #: A beaten title match is one of the rest; every note then goes by its shown score, the order given breaking ties.
+        keyed = [((3, 0) if beaten[i] else k, i, it) for (k, i, it) in keyed]
+        order = {i: -(scores[i] or 0.0) for i in range(len(items))}
+    else:
+        order = {}
     #: Among notes whose titles hold the subject alike ("Lisbon dinner", "Lisbon trip"), the fuller note is the one
     #: about it: a one-line reminder does not out-lead it by being newer (W7 B1). A "latest" ask keeps recency first.
     fuller = not _RECENCY.search(question or "")
-    keyed.sort(key=lambda k: (k[0], -_size(note_of(k[2])) if fuller and k[0][0] == 2 else 0, -_written(note_of(k[2])) if k[0][0] < 3 else 0.0, k[1]))
+    keyed.sort(key=lambda k: (k[0], order.get(k[1], 0.0), -_size(note_of(k[2])) if fuller and k[0][0] == 2 else 0, -_written(note_of(k[2])) if k[0][0] < 3 else 0.0, k[1]))
     return [it for _, _, it in keyed]
 
 
-def lead(notes: list, question: str) -> list:
+def lead(notes: list, question: str, info: dict | None = None) -> list:
     """The notes with the ones that are most plainly about the subject
     first; the same list when the question names no subject."""
-    return lead_by(notes, question)
+    return lead_by(notes, question, info=info)

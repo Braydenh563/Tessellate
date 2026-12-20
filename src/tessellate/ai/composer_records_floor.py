@@ -9,7 +9,7 @@ the records column now cuts at the same line. A note the answer cites stays, wha
 
 from __future__ import annotations
 
-from tessellate.ai import composer, composer_ask
+from tessellate.ai import composer, composer_ask, note_rank
 
 
 def _words(row: dict) -> set[str]:
@@ -18,8 +18,10 @@ def _words(row: dict) -> set[str]:
     return set(composer_ask._words(text))  # noqa: SLF001
 
 
-def below_floor(question: str, rows: list[dict], cited: set[int]) -> set[int]:
-    """The ids of the note rows to leave out of the column: not cited, and holding no word of the subject.
+def below_floor(question: str, rows: list[dict], cited: set[int], info: dict | None = None) -> set[int]:
+    """The ids of the note rows to leave out of the column: not cited, holding no word of the subject,
+    and not a meaning match standing within the search's own floor of the best (L-chat-719: the
+    column keeps what the search found by meaning; this cuts only the weak ones).
 
     Empty when the question has no subject words, or when no listed note holds one (then the
     column is the meaning search's honest answer and is not trimmed to nothing)."""
@@ -30,4 +32,5 @@ def below_floor(question: str, rows: list[dict], cited: set[int]) -> set[int]:
     holding = {r["id"] for r in notes if any(composer._holds(s, _words(r)) for s in stems)}  # noqa: SLF001
     if not holding and not cited:
         return set()
-    return {r["id"] for r in notes if r["id"] not in holding and r["id"] not in cited}
+    near = note_rank.near_best(notes, info)
+    return {r["id"] for r in notes if r["id"] not in holding and r["id"] not in cited and r["id"] not in near}

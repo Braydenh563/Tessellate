@@ -16,7 +16,7 @@ import math
 import re
 from collections import Counter
 
-from tessellate.ai import realise
+from tessellate.ai import composer_meaning, realise
 from tessellate.ai.composer_ask import SYNONYM_WEIGHT, _alternatives, _holds, _stem, _words
 from tessellate.ai.composer_read import NoteView, Sentence, _cue
 from tessellate.core.lazyre import lazy_compile
@@ -209,6 +209,8 @@ class _Scorer:
         self.headings: dict[int, tuple[float, float]] = {}
         self.carriers: dict[int, bool] = {}
         self.outdated = _outdated(terms, views)
+        #: The sentences that mean the question, for the notes found by meaning (L-chat-719).
+        self.meaning = composer_meaning.gains(views)
         dated = sorted((v for v in views if v.written), key=lambda v: v.written, reverse=True)
         self.recency = {v.id: 1.0 - i / max(1, len(dated)) for i, v in enumerate(dated)}
         #: A quoted phrase asked about ('"Why We Sleep"') is one unit: the sentence that says it whole leads.
@@ -270,7 +272,7 @@ class _Scorer:
 
     def score(self, s: Sentence) -> float:
         view = self.by_id[s.note_id]
-        relevance = self.relevance(s, view)
+        relevance = self.relevance(s, view) + self.meaning.get(s.key, 0.0)
         if self.phrases and any(p.search(_plain_quotes(s.text)) for p in self.phrases):
             relevance += PHRASE_WEIGHT
         if self.stems and relevance <= 0:
@@ -326,9 +328,11 @@ def _covering(stems: set[str], views: list[NoteView]) -> list[NoteView]:
     `composer_empty.stray_match`'s, after the choice (CHAT_PLAN item 3)."""
     if len(stems) < 2:
         return views
+    #: A note the search found by meaning, at its floor, stays whatever words it holds: its words are not what matched (L-chat-719).
+    found = composer_meaning.leading(views) if composer_meaning.READER.get() else set()
     covering = [
         v for v in views
-        if sum(1 for t in stems if _holds(t, v.words | v.title_words | v.filed_words)) / len(stems) > NOTE_COVERAGE
+        if v.id in found or sum(1 for t in stems if _holds(t, v.words | v.title_words | v.filed_words)) / len(stems) > NOTE_COVERAGE
     ]
     #: None covering is a question the notes only half answer: every note
     #: stays in, and the closing line says which words none of them hold.

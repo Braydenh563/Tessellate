@@ -307,7 +307,7 @@ def _floored_records(req: _StreamRequest, prepared: dict, result: dict) -> list[
     dumped = [r.model_dump(mode="json") for r in prepared["raw_results"]]
     from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
 
-    out = composer_extra.composer_records_floor.below_floor(req.question, dumped, cited)
+    out = composer_extra.composer_records_floor.below_floor(req.question, dumped, cited, prepared.get("match_info"))
     if not out:
         return []
     kept = [r for r, d in zip(prepared["raw_results"], dumped, strict=True) if not (d.get("kind") in (None, "", "note") and d["id"] in out)]

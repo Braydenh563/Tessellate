@@ -53,7 +53,7 @@ def _search_notes(session: Session, args: dict) -> dict:
     )
     notes = []
     #: The same order Ask lists in (audit 1029 C20), unless the search gave the newest.
-    entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, str(args["query"]))
+    entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, str(args["query"]), found.match_info)
     entries = [entry for entry in entries if mcp_scope.in_scope(entry.id)][:limit]  # a token's scope (core/mcp_scope.py)
     for entry in entries:
         summary = _note_summary(session, entry)

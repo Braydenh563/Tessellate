@@ -85,7 +85,7 @@ import re
 from datetime import date, datetime
 
 from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
-from tessellate.ai import note_recency, recognise as rec
+from tessellate.ai import composer_meaning, note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
@@ -341,6 +341,7 @@ def compose(
     owned = _KNOWN.set(words := _note_words(notes))
     minded = typo_context.CTX.set(typo_context.of_notes(notes, names, previous, history=dialogue.history if dialogue else ()))
     current = _ASKS_NOW.set(asks_now(question))
+    reading_meaning = composer_meaning.READER.set(composer_meaning.Reader(question, embed) if embed is not None else None)
     phrases = QUOTED.set(tuple(_plain_quotes(q) for q in composer_long.quoted(question)))
     try:
         answer = lambda pool: _answer_turn(question, pool, today=today, recent=recent, embed=embed, said=said, previous=previous, voice=voice, now=now, salt=salt,  # noqa: E731
@@ -357,7 +358,7 @@ def compose(
         _LEARNED.reset(known)
         _KNOWN.reset(owned)
         typo_context.CTX.reset(minded)
-        _ASKS_NOW.reset(current)
+        _ASKS_NOW.reset(current), composer_meaning.READER.reset(reading_meaning)
         QUOTED.reset(phrases)
     #: A how-to the notes have nothing on that plainly names the app ("how do
     #: I connect a model") is the help register's (O1): it was answered 'No

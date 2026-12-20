@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_meaning, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_answer import _Answer, _SESSION
 from tessellate.ai.composer_ask import _holds, _stem, user_today
 from tessellate.ai.composer_help import _result
@@ -533,6 +533,9 @@ def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views
     if person := _unknown_person(question, views) or _reserving(question, terms, views):
         return _nothing(shape, unsure, voice, person, out)
     if not chosen:
+        return None
+    #: The answer leads with a note the search found by meaning: a word of the question that no note holds is what meaning bridged, not a gap (L-chat-719).
+    if composer_meaning.READER.get() and chosen[0].note_id in composer_meaning.leading(views):
         return None
     if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
         return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(everyday)], out)

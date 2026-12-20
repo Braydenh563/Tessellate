@@ -953,7 +953,7 @@ def _broad_body(
     stems = {_stem(t) for t in terms}
     #: One ranking rule (composer_rank, L-chat-318) picks the lead ("Sourdough log" for sourdough;
     #: never a title-only note); among equals, the sentence the others lean towards.
-    tiers = {s.note_id: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)) for s in firsts}
+    tiers = composer_rank.tiers(firsts, out.views, terms)
     lead = max(
         firsts,
         key=lambda s: (-tiers[s.note_id], bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
