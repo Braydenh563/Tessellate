@@ -20232,3 +20232,8 @@ input[type="color"].wb-mixed {
   position: relative;
   z-index: calc(var(--layer-stuck) + 2);
 }
+
+/* L-documents-251: page one's foot sits on the outer side when the pages are mirrored. */
+.doc-print-page[data-mirror="true"] .doc-print-page-foot {
+  text-align: end;
+}

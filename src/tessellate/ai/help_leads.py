@@ -136,6 +136,7 @@ TOPIC_LEADS: dict[str, str] = {
     "document-ai-ask": "Ask the AI a question about a document and keep the answers in a thread beside it.",
     "document-subpages": "Put a document under another one and find it again in the Library's tree.",
     "document-board": "Show a whiteboard or a mind map in a document, live to read or in a panel to edit.",
+    "document-notes": "Footnotes kept in order, a references list, a signature block and page numbers on print.",
     "document-sections": "Label a document's sections, link them with reasons and draw the links as a graph.",
     "document-graph": "Plot y = f(x) in a document, with sliders you can move and a plot you can pan and zoom.",
     "documents-replace": "Find and replace words across all your documents in one go, with one Undo.",

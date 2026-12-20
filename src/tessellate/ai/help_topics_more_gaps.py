@@ -301,3 +301,19 @@ GAPS_TOPICS.append({
     "badge": {"label": "Documents", "tab": "documents"},
 })
 GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "path": "Library tab, Documents, the AI button, Ask"}
+#: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
+GAPS_TOPICS.append({
+    "id": "document-notes",
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "different first page", "mirror odd and even pages", "page number format", "roman page numbers"),
+    "body": (
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same. "
+        "Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end, then renumbers every numbered footnote 1, 2, 3 in reading order, marks and texts together; "
+        "named footnotes such as [^note] and anything in code are left alone. Renumber footnotes does that on demand. "
+        "Citation by key lists the keys already used and takes a new one; it writes [@key] at the caret and an empty [@key]: line at the end if the key has no source yet. "
+        "References adds or refreshes a numbered ## References list at the end, in the order the keys are first cited; a cited key with no source reads key (no source yet). "
+        "Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row. "
+        "Print or save as PDF also offers Different first page (no title or number on page one), Mirror odd and even pages (the number on the outer side) and a Number format: 1, i, a or Page 1 of 3."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert; Print, Page setup"}

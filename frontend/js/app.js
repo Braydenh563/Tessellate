@@ -1532,6 +1532,7 @@ const LAZY_MODULES = {
     "/js/documents-embeds.js",
     "/js/documents-tables.js",
     "/js/documents-columns.js",
+    "/js/documents-notes.js",
     "/js/autocorrect.js",
     "/js/documents-view.js", //: Before documents.js, which calls into it at load.
     //: Wrapped pieces of documents.js (L335), before it: each only declares, and documents.js calls them (at load too).

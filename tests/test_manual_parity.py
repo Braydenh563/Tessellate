@@ -1053,3 +1053,12 @@ def test_the_ai_panels_ask_mode_is_in_the_guide_in_the_controls_words() -> None:
     for word in ("Edit", "Ask", "Clear", "thread", "never proposes a change"):
         assert word in body, word
     assert 'value="ask"' in html and "Clear" in js and "/ai-ask" in js
+def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> None:
+    """L-documents-251: footnote renumbering, citations by key, References, the signature block and the print
+    dialog's first page, mirror and number format are reachable by hand and named in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Renumber footnotes", "Citation by key", "Signature block", "Ctrl+Alt+E", "Mirror odd and even pages", "Different first page"):
+        assert words in text, words
+    assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
+    assert "Different first page" in frontend_text("documents-print.js")
+    assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")

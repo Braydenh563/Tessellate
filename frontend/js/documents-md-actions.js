@@ -100,6 +100,11 @@
     wikilink: { pre: "[[", post: "]]", placeholder: "note name" },
     footnote: { custom: "footnote" },
     cite: { custom: "cite" },
+    //: L-documents-251, run by documents-notes.js (`docNotesRun`).
+    renumber: { custom: "notes", note: "renumber" },
+    references: { custom: "notes", note: "references" },
+    citekey: { custom: "notes", note: "cite-key" },
+    signature: { custom: "notes", note: "signature" },
     indent: { custom: "indent" },
     outdent: { custom: "outdent" },
     undo: { custom: "undo" },
@@ -421,14 +426,10 @@
       });
       return;
     }
-    if (action.custom === "footnote") {
-      //: A reference *and* its definition, because a footnote marker with
-      //: nothing to point at renders as literal text and reads as a bug.
-      const marker = `[^${docNextFootnote(value)}]`;
-      box.value = `${value.slice(0, start)}${marker}${value.slice(end)}\n\n${marker}: `;
-      const at = box.value.length;
-      box.setSelectionRange(at, at);
-      finishMarkdownEdit(box, boxId);
+    if (action.custom === "footnote" || action.custom === "notes") {
+      //: A footnote is a reference *and* its definition (a marker with nothing to point at renders as literal
+      //: text and reads as a bug), renumbered in reading order: `docNotes.footnote`.
+      docNotesRun(action.note || "footnote", box, () => finishMarkdownEdit(box, boxId));
       return;
     }
     const selection = { start, end, value, selected };
@@ -468,14 +469,6 @@
       .join("\n");
     box.value = value.slice(0, lineStart) + shifted + value.slice(lineEnd);
     box.setSelectionRange(lineStart, lineStart + shifted.length);
-  }
-
-  //: The next free footnote number in this document. Counting the definitions
-  //: rather than the references: a reference can appear twice and share one
-  //: definition, which is what a footnote is for.
-  function docNextFootnote(text) {
-    const used = [...String(text || "").matchAll(/^\[\^(\d+)\]:/gm)].map((m) => Number(m[1]));
-    return used.length ? Math.max(...used) + 1 : 1;
   }
 
   // The bookkeeping every toolbar edit ends with. The document editor has a
