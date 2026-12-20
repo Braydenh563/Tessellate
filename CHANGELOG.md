@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: versions already had names, times, Changes (compare), View and Restore, and the dock shows the save time (L-documents-241); measured in the app, no code change (L-documents-247).
 - Documents: the print dialog draws a live sheet (size, orientation, margins, head and foot) and offers a Style (plain, report, academic) that reaches the printed page; formats from the same dialog is L-documents-316 (L-documents-246).
 - Documents: text size and page width are kept per document: Ctrl and + / - / 0 over the page, and dragging the page's left or right edge (double-click resets); sidebars were already resizable (L-documents-245; page view for print is L-documents-315).
 - Documents: Backspace right after an autocorrection puts the word back and Ctrl+Z learns it (not corrected again); "Autocorrect in this document" in the ... menu keeps one document as typed (L-documents-242; hit-rate measurement is L-documents-314).
