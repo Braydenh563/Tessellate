@@ -66,3 +66,33 @@ def test_js_prompt_reads_the_input_box_and_answers_null_when_it_is_empty():
     debug = (ROOT / "frontend" / "js" / "documents-code-debug.js").read_text(encoding="utf-8")
     assert 'js: "prompt()"' in debug
     assert 'classList.toggle("hidden", !docRunReads())' in debug
+
+
+def test_an_array_literal_gets_array_members_only_and_an_unknown_receiver_keeps_the_list():
+    """L-documents-295: `arr.` lists no promise or string names; `mystery.` keeps the shared list."""
+    if shutil.which("node") is None:
+        return
+    src = (ROOT / "frontend" / "js" / "documents-code-check.js").read_text(encoding="utf-8")
+
+    def piece(start: str, end: str) -> str:
+        i = src.index(start)
+        return src[i : src.index(end, i)]
+
+    script = (
+        piece("const DOC_JS_MEMBERS = {", "//: The names a file uses")
+        + """
+const docFileType = () => ({ ext: "js" });
+const docStr = (d) => d;
+const at = (text, typed) => docJsMemberSource()({ state: { doc: text }, matchBefore: () => ({ text: typed, from: text.length - typed.length }) }).options.map((o) => o.label);
+console.log(JSON.stringify({
+  arr: at("const arr=[1];\\narr.", "arr."),
+  mystery: at("mystery.", "mystery."),
+  obj: at("const o = { a: 1 };\\no.", "o."),
+}));
+"""
+    )
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    assert "push" in out["arr"] and "map" in out["arr"]
+    assert not {"catch", "finally", "endsWith", "then", "split"} & set(out["arr"])
+    assert {"catch", "finally", "endsWith"} <= set(out["mystery"])
+    assert out["obj"][0] == "a"

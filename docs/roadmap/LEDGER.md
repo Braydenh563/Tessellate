@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 37 | 0 | 1 | 3 | 37 |
+| documents | 0 | 36 | 0 | 1 | 3 | 36 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 355 | 2 | 9 | 231 | 357 |
+| all | 0 | 354 | 2 | 9 | 231 | 356 |
 
 ## Dispatch
 
@@ -276,7 +276,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-291** `documents` open, M: [low] The 500,000-character document cap blocks real code files. The message is good. From deep audit code 2026-12-19, K-14, low missing. Evidence: "Couldn't save the document: The text can be at most 500,000 characters. The text is kept on this device." Verified: A higher cap for code or a clear upfront import message.. Fix (the class): Raise the cap for code types.
 - [ ] **L-documents-292** `documents` open, M: [low] Opening large files is slow-ish: 5,000 lines in 1.49 s with long tasks 111, 203, 53, 65, 54, 82, 156 ms; a 499,990-char file in 1.48 s with long tasks up to 225 ms; typing 31 to 79 ms per key at 5k lines. From deep audit code 2026-12-19, K-15, low perf. Evidence: Playwright performance timing on a shared 4-core box; no CPU throttle. Verified: Long tasks under about 50 ms.. Fix (the class): Profile open (highlighting, minimap, lint).
 - [ ] **L-documents-294** `documents` open, M: [low] Python without the extra shows four prompts: a top banner "Running Python files needs the Python runner. Install", a truncated dock link "Install Pytho...", a disabled Run, and "Not run" in the panel. From deep audit code 2026-12-19, K-17, low ux. Evidence: Seen on a Python doc, extra missing. Verified: One clear prompt.. Fix (the class): Keep the banner, hide the rest.
-- [ ] **L-documents-295** `documents` open, M: [low] `arr.` completions list `catch`, `finally` and `endsWith` (described as "array, string or promise") alphabetically for an array literal. From deep audit code 2026-12-19, K-18, low bug. Evidence: Typed `arr.` after `const arr=[1]`. Verified: Array members first, others filtered.. Fix (the class): Filter by inferred type.
 - [ ] **L-documents-296** `documents` open, M: [low] `/search` for "x = 1" returns total 0 although conf.py contains it, while `counts.code` reads 33 with an empty hit list. From deep audit code 2026-12-19, K-19, low ux. Evidence: `/search?q=x%20%3D%201`. Verified: Hits, or counts that match the list.. Fix (the class): Do not tokenise away one-letter terms, or fix counts.
 - [ ] **L-documents-300** `documents` open, M: Document AI bar that answers questions about the document without proposing an edit, with its own thread. From BACKLOG audit 2026-12-19, BL-5-4, area documents, impact 3. Evidence: Edit half built (doc-ai-panel index.html:5983, #doc-ai-instruction); the conversational ask exists only for code documents (#doc-assist-question index.html:5853); DOCUMENTS_PLAN INBOX 409 row is closed (design kept)
 - [ ] **L-documents-301** `documents` open, L: Per-language autocorrect lists and non-English grammar rules for documents. From BACKLOG audit 2026-12-19, BL-5-11, area documents, impact 1. Evidence: French, German, Spanish spelling packs built (tests/test_spell_packs_1111.py); grammar stays English and autocorrect lists per language are not built (own text)
