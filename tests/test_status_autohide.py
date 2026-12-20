@@ -1,7 +1,7 @@
-"""L-ui-modernisation-640: the status bar hides on short screens and by setting."""
+"""Source text: the rule is CSS and the hook is a media query, so the tests read the files. L-ui-modernisation-640: the status bar hides on short screens and by setting."""
 from pathlib import Path
 
-CSS = Path("frontend/css/10-responsive.css").read_text()
+CSS = Path("frontend/css/status-hide.css").read_text()
 JS = Path("frontend/js/status-bar.js").read_text()
 SETTINGS = Path("frontend/surfaces/settings.html").read_text()
 ROWS = Path("frontend/js/settings-rows.js").read_text()

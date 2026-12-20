@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 67 | 0 | 0 | 3 | 67 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 54 | 0 | 2 | 25 | 54 |
+| ui-modernisation | 0 | 54 | 0 | 3 | 25 | 54 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 598 | 0 | 4 | 230 | 598 |
+| all | 0 | 598 | 0 | 5 | 230 | 598 |
 
 ## Dispatch
 
@@ -406,6 +406,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238
 - [ ] **L-documents-311** `documents` open, L: Own incremental flowchart layout: add a block under 50 ms, pan p95 under 16 ms. From L-documents-305, L-documents-306, owner 2026-12-20 ~09:45Z. Evidence: Owner chose our own incremental layout for flowcharts: add a block to a 40-block flowchart in one task under 50 ms, pan p95 under 16 ms at 1440 and 4x CPU; Mermaid stays for other diagram kinds; Opus design first
 - [ ] **L-documents-312** `documents` open, S: Playwright sweep of the code IDE: create a code file, switch type, assert dialog-large class, 1120 px, one run panel. From worker w-d2a-1220, from L-ui-modernisation-545. Evidence: tests/test_code_ide_b42.py L-documents-278 tests are source-text only; no browser sweep of create and type switch (class, 1120 px, one run panel)
+- [ ] **L-ui-modernisation-545** `ui-modernisation` owner-call, S: Reviewer follow-ups on the large dialog recipe and the code IDE fix. From reviewer of 26463025 and cb22ad93, 2026-12-19. Worker w-d2a-1220 2026-12-20: moving .dialog-large to the boot sheet costs about 40 bytes gzipped and the boot CSS has 35 bytes of headroom (test_boot_budget cap 150800, measured 150765), so the rule stays in diagram-lazy.css until a second dialog wears it or the cap is revisited.
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open

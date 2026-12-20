@@ -138,13 +138,12 @@ rounded square drawn in a pill is the tell.
 
 | The container | The control's corner | Token |
 | --- | --- | --- |
+| A builder-class dialog that should use the room a big window gives (the diagram builder, L-ui-modernisation-478: `.dgm-host` 1188 x 563 at 1440 and at 2560) | **`.dialog-large`** on the dialog card (diagram-lazy.css, moves to the boot file when a second builder dialog wears it): width `min(96vw, max(76rem, 85vw), 120rem)` and height `min(92dvh, max(48rem, 88dvh), 80rem)` clamped on the window, never a `min(Nrem, 96vw)` of its own; a phone's full-screen override stays the dialog's own | `test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap` in `tests/test_ui_recipes.py` |
 | A picture the vault has sealed, on a note that is readable while it is locked (the server refuses the bytes) | **`.locked-picture`** (`locked-picture-lazy.css`, lazy): a button tile, dashed `--border`, `--card`, `--muted`, accent border on hover and focus, "Locked picture, unlock to see it" on two lines at most; a slot under 10rem (a thumbnail) shows the lock alone. `media.js` `keptAsLockedPicture` asks first and `locked-picture.js` swaps it in only on the server's 423 (or 409 "Unlock first."), never on a plain failed load; every tile returns on `vaultstate`. Never a broken frame | `test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame` in `tests/test_ui_recipes.py` |
 | A pill or a round well (`--radius-pill`): the table bar's "Copy, more, close", the board's zoom pill, the selection bar | Fully round | `--radius-in-pill` |
 | A choice-control track (`--radius-choice`) padded by one `--space-1`: the timeline's week well | The track's corner minus that padding, never under the button corner | `--radius-in-choice` |
 | A button-cornered strip (`--radius-md`) padded by one `--space-1`: the graph's zoom strip | The strip's corner minus that padding, never under the chip corner | `--radius-in-md` |
 | A bare tab in a `.tabs-line` strip (no container; INBOX 682) | The button corner, on all four corners | `--radius-md` |
-
-**A builder-class dialog's size is `.dialog-large`**, not a corner: a dialog that should use the room a big window gives (the diagram builder, L-ui-modernisation-478: `.dgm-host` 1188 x 563 at 1440 and at 2560) wears `.dialog-large` on its card (`01-forms-settings.css`, a boot rule, so a second builder dialog needs no lazy file). Width `min(96vw, max(76rem, 85vw), 120rem)`, height `min(92dvh, max(48rem, 88dvh), 80rem)`, clamped on the window, never a `min(Nrem, 96vw)` of its own; a phone's full-screen override stays the dialog's own. Held by `test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap` in `tests/test_ui_recipes.py`.
 
 `--radius-inner` is **not** this token: it is a painted *surface's* corner
 inside a card, and it is 0 below a 12px corner setting, which is what drew

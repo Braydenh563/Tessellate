@@ -761,6 +761,7 @@ const statusHideShort = window.matchMedia("(min-width: 600px) and (max-height: 6
 const statusHideWide = window.matchMedia("(min-width: 600px)");
 function syncStatusHide() {
   const on = statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on");
+  if (on) lazyScript("/css/status-hide.css");
   document.documentElement.dataset.statusHide = on ? "on" : "off";
 }
 statusHideShort.addEventListener("change", syncStatusHide);

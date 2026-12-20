@@ -6688,9 +6688,3 @@ select {
 .log-none {
   display: none;
 }
-
-/* A builder-class dialog (DESIGN.md recipe index): grows with the window, capped. Two classes, so `.modal-card`'s width loses. */
-.modal-card.dialog-large {
-  width: min(96vw, max(76rem, 85vw), 120rem);
-  height: min(92dvh, max(48rem, 88dvh), 80rem);
-}
