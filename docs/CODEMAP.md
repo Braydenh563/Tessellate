@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9928, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15111, test files 4492, tests 30731, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9928, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15111, test files 4493, tests 30732, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9928)
 
@@ -24651,7 +24651,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_read` | src/tessellate/ai/ollama_pull.py:50 |
+| `_read` | src/tessellate/ai/ollama_pull.py:51 |
 | `stream` | src/tessellate/ai/ollama_pull.py:24 |
 
 ### src/tessellate/ai/open_acts.py (14)
@@ -32903,17 +32903,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Status` | src/tessellate/core/hotkey.py:31 |
-| `_listen` | src/tessellate/core/hotkey.py:96 |
-| `_split` | src/tessellate/core/hotkey.py:41 |
-| `_stop` | src/tessellate/core/hotkey.py:119 |
-| `_virtual_key` | src/tessellate/core/hotkey.py:61 |
-| `apply` | src/tessellate/core/hotkey.py:127 |
-| `normalise` | src/tessellate/core/hotkey.py:77 |
-| `parse` | src/tessellate/core/hotkey.py:69 |
-| `start` | src/tessellate/core/hotkey.py:156 |
-| `status` | src/tessellate/core/hotkey.py:92 |
-| `supported` | src/tessellate/core/hotkey.py:88 |
+| `Status` | src/tessellate/core/hotkey.py:33 |
+| `_listen` | src/tessellate/core/hotkey.py:98 |
+| `_split` | src/tessellate/core/hotkey.py:43 |
+| `_stop` | src/tessellate/core/hotkey.py:121 |
+| `_virtual_key` | src/tessellate/core/hotkey.py:63 |
+| `apply` | src/tessellate/core/hotkey.py:129 |
+| `normalise` | src/tessellate/core/hotkey.py:79 |
+| `parse` | src/tessellate/core/hotkey.py:71 |
+| `start` | src/tessellate/core/hotkey.py:159 |
+| `status` | src/tessellate/core/hotkey.py:94 |
+| `supported` | src/tessellate/core/hotkey.py:90 |
 
 ### src/tessellate/core/ics_import.py (13)
 
@@ -37742,7 +37742,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30731)
+## Tests (30732)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41042,6 +41042,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_provider_sockets.py | 11 |
 | tests/test_providers.py | 71 |
 | tests/test_pull_grab_1696.py | 5 |
+| tests/test_pull_reader_listed_l722.py | 1 |
 | tests/test_pull_stall_812.py | 2 |
 | tests/test_purged_ids_never_reused.py | 5 |
 | tests/test_pwa_shell.py | 25 |

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Model download readers and the quick-capture hotkey listener now run as listed `jobs.thread` Jobs (the only bare `threading.Thread` left is the captions helper child process, which has its own process); the hotkey site had been failing the thread-site lint (L-general-722).
 - The page (`/`) carries an ETag of the body as served and answers a matching If-None-Match with a 304: a reload is 0 bytes instead of 128,845 gzipped (L-general-674).
 - Dashboard: the companion remarks are built in the background once the notebook has been quiet 1.5 s after a write, and background job bookkeeping no longer retires their memo, so the first dashboard visit after a note write is a memo read (0.21 to 0.35 s down to 0.006 to 0.009 s at 210 notes; L-general-675).
 - Chat: at most 16 model turns run at once (a 17th is told "Still working on the last one." with a 429), and the notes a question surfaced are counted as used by one background write instead of inside the request, so reads no longer wait behind slow turns (L-general-676).
