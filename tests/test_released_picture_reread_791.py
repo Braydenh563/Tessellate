@@ -9,6 +9,7 @@ recorded, nothing reaches a model. No clock is read by the code under test.
 from __future__ import annotations
 
 import pytest
+from sqlalchemy import text
 
 from tessellate.ai import captioning, vision_ocr
 from tessellate.core import media_process
@@ -76,3 +77,38 @@ def test_a_picture_already_captioned_is_not_captioned_again(client, reads):
     _set_private(client, note, False)
 
     assert ("caption", upload_id) not in reads
+
+
+def test_a_rolled_back_release_does_not_read_again(session, monkeypatch):
+    """The review (2026-12-20): `_forget_after_rollback` forgot the files and the
+    releases but kept the re-read, so a later commit read a picture still private."""
+    from tessellate.entry import private_files
+
+    read: list[set[int]] = []
+    monkeypatch.setattr(private_files, "_read_again", lambda ids: read.append(set(ids)))
+    session.execute(text("SELECT 1"))  # the release ran in a transaction (`release_media` flushes)
+    session.info.setdefault(private_files._REREAD, set()).add(7)
+    session.rollback()
+    session.commit()
+
+    assert read == []
+    assert private_files._REREAD not in session.info
+
+
+def test_a_read_still_in_flight_keeps_its_mark(client, reads, monkeypatch):
+    """The review (2026-12-20): `_read_again` cleared `_ASKED` for a read still
+    queued or running, so a second one was queued beside it."""
+    from tessellate.core import jobs
+    from tessellate.entry import private_files
+
+    upload_id, name = _picture(client)
+    note = _note(client, name, private=True)
+    media_process._ASKED.update({(upload_id, "caption"), (upload_id, "vision")})
+    reads.clear()
+    monkeypatch.setattr(jobs, "in_flight", lambda key: key == ("caption", upload_id))
+    monkeypatch.setattr(private_files.jobs, "in_flight", jobs.in_flight)
+
+    _set_private(client, note, False)
+
+    assert ("caption", upload_id) not in reads
+    assert ("vision", upload_id) in reads

@@ -3,8 +3,8 @@
 Owner decision 2026-12-20: `audit_log.detail` of a `queried` (and the `forgot`
 that names it) holds the typed question only sealed. The Ask again chips and the
 Activity "Asked" line read it while unlocked; locked, Activity shows
-'question hidden' and no chip is offered; the audit CSV never carries the words;
-with no vault set up nothing is stored in the clear ('question hidden').
+'question hidden' and no chip is offered; the audit CSV never carries the words.
+With no vault the question is kept as before (hub decision 2026-12-20).
 """
 
 from __future__ import annotations
@@ -89,11 +89,15 @@ def test_forgetting_a_chip_is_sealed_too(ai_client, fake_ollama, session, open_v
     assert CANARY not in ai_client.get("/chat/recent").json()
 
 
-def test_with_no_vault_nothing_is_stored_in_the_clear(ai_client, fake_ollama, session):
+def test_with_no_vault_the_question_is_kept_as_before(ai_client, fake_ollama, session):
+    """Changed by the hub's decision of 2026-12-20 (intent moved): with no vault
+    there is no key and the notes are plain too, so storing 'question hidden'
+    only emptied Ask again for every install without one."""
     vault.close()
     fake_ollama.librarian_reply = "Nothing found."
     _stream(ai_client, CANARY)
 
-    assert _raw_details(session) == [HIDDEN]
-    assert session.query(AuditLog).filter_by(action="queried").one().detail == HIDDEN
-    assert ai_client.get("/chat/recent").json() == []
+    assert _raw_details(session) == [CANARY]
+    assert session.query(AuditLog).filter_by(action="queried").one().detail == CANARY
+    offered = ai_client.get("/chat/recent").json()
+    assert offered == [CANARY]

@@ -330,11 +330,12 @@ def current(kind: str) -> "Run":
 class Run:
     """The handle `job_run` yields. Set `result`; call `cancel` for a stop.
 
-    While it runs, `step`, `plan` and `say` feed the Background tasks row:
-    a bar, named steps and a short plain-sentence log. Say what is being
-    done in words; never put exception text in a line (it reaches the screen,
-    and a traceback belongs in the server log).
+    While it runs, `step`, `plan` and `say` feed the Background tasks row: a bar, named
+    steps and a short plain-sentence log. Say what is being done in words; never put
+    exception text in a line (it reaches the screen; a traceback is the server log's).
     """
+
+    log_title = ""  # the app log's words for a chat run, whose title is the person's (L-general-804)
 
     def __init__(
         self,
@@ -476,7 +477,7 @@ class Run:
         _bump()
         #: In the app log under its run id, so Settings, Logs can show this
         #: run's lines (the Logs button filters on "[run-12]").
-        title = str(self.title).replace("\r", " ").replace("\n", " ")
+        title = str(self.log_title or self.title).replace("\r", " ").replace("\n", " ")
         logger.log(jobrun_log.level(self.kind, title), "[%s] %s started", self.id, title)
         if self._db is None:
             return
@@ -519,7 +520,7 @@ class Run:
         self._to_ledger()
         if not self._skipped and not self._finished:
             word = "failed" if self._status == "failed" else "finished"
-            logger.log(jobrun_log.level(self.kind, self.title, word), "[%s] %s %s", self.id, self.title, word)
+            logger.log(jobrun_log.level(self.kind, self.log_title or self.title, word), "[%s] %s %s", self.id, self.log_title or self.title, word)
         if self._db is None or self._finished:
             return
         self._finished = True

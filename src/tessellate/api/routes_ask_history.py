@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from tessellate.api import chat_items, paging
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps, undo_bin
+from tessellate.core import deps, question_seal, undo_bin
 from tessellate.core.database import AskTurn
 from tessellate.core.deps import get_session
 from tessellate.repo import ask_history as ask_history_repo
@@ -31,11 +31,12 @@ router = APIRouter(prefix="/ask-history", tags=["ask-history"])
 PREVIEW_CHARS = 220
 
 
-def _summary(turn: AskTurn) -> dict:
+def _summary(turn: AskTurn, hidden_now: bool) -> dict:
+    """`hidden_now` (`question_seal.hiding`): an older plain question reads as a sealed one does, locked."""
     answer = turn.answer or ""
     return {
         "id": turn.id,
-        "question": turn.question,
+        "question": question_seal.TURN_HIDDEN if hidden_now and turn.question else turn.question,
         "answer_preview": answer[:PREVIEW_CHARS] + ("…" if len(answer) > PREVIEW_CHARS else ""),
         "search_mode": turn.search_mode,
         "when_phrase": turn.when_phrase,
@@ -61,8 +62,9 @@ def list_ask_history(
     offset = paging.start(cursor, offset)
     total, rows = ask_history_repo.page(session, pinned_only, q.strip(), limit, offset)
     paging.finish(response, offset, limit, total)
+    hidden_now = question_seal.hiding(session) if rows else False
     return {
-        "turns": [_summary(t) for t in rows],
+        "turns": [_summary(t, hidden_now) for t in rows],
         "total": total,
         "offset": offset,
         "limit": limit,
@@ -98,7 +100,7 @@ def get_ask_turn(turn_id: int, session: Session = Depends(get_session)) -> dict:
     # Preserve the order the answer originally showed them in.
     rows = [row for row in (notes.get(i) if isinstance(i, int) else items.get(str(i)) for i in ids) if row is not None]
     return {
-        **_summary(turn),
+        **_summary(turn, question_seal.hiding(session)),
         "answer": turn.answer,
         "raw_results": [r.model_dump(mode="json") for r in rows],
         "omitted_results": len(ids) - len(rows),
@@ -158,7 +160,7 @@ def pin_ask_turn(turn_id: int, pinned: bool, session: Session = Depends(get_sess
     turn = deps.get_or_404(session, AskTurn, turn_id, "That question is not in your history.")
     turn.pinned = pinned
     session.commit()
-    return _summary(turn)
+    return _summary(turn, question_seal.hiding(session))
 
 
 @router.delete("/{turn_id}")

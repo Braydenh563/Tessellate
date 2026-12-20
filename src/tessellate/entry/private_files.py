@@ -51,7 +51,7 @@ from types import SimpleNamespace
 from sqlalchemy import event, inspect as sa_inspect, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, jobs, paths, sealed_files, vault
+from tessellate.core import crypto, jobs, paths, question_seal, sealed_files, vault
 from tessellate.core.database import (
     Attachment, Entry, MediaUpload, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
@@ -289,6 +289,10 @@ def _settle_after_commit(session: Session) -> None:
         _read_again(reread)
 
 
+#: Each reader `_read_again` clears, and its job's `dedupe_key` head (`captioning`, `vision_ocr`).
+_READER_JOBS = {"caption": "caption", "vision": "read", "pdf": "read"}
+
+
 def _read_again(ids: set[int]) -> None:
     """A picture flagged private while its caption or vision read ran was dropped
     (no key could seal the write); released, it is read again (L-general-791, owner
@@ -300,8 +304,10 @@ def _read_again(ids: set[int]) -> None:
     try:
         with deps.get_db().session() as fresh:
             for upload in _uploads_by_id(fresh, ids):
-                for reader in ("caption", "vision", "pdf"):
-                    media_process._ASKED.discard((upload.id, reader))
+                for reader, job_key in _READER_JOBS.items():
+                    # A read still queued or running keeps its mark: clearing it would queue a second.
+                    if not jobs.in_flight((job_key, upload.id)):
+                        media_process._ASKED.discard((upload.id, reader))
                 media_process.process_committed_upload(upload, media)
     except Exception:  # noqa: BLE001 - the commit has landed: a reader that cannot start is not a failed request
         logger.warning("a released picture was not queued to be read again", exc_info=True)
@@ -317,6 +323,7 @@ def _forget_after_rollback(session: Session, previous_transaction) -> None:  # n
     if not previous_transaction.nested:
         session.info.pop(_PENDING, None)
         session.info.pop(_RELEASE, None)
+        session.info.pop(_REREAD, None)  # a release rolled back is no release: nothing is read again
 
 
 def queue_release(session: Session, names: set[str]) -> None:
@@ -514,9 +521,14 @@ def _sweep(token: str) -> None:
         return  # one sweep at a time; the next grant looks again
     try:
         with vault.acting_for(token):
-            seal_legacy()
-    except Exception:  # noqa: BLE001  # the vault locked part way, a file in use: the next grant tries again
-        logger.warning("sealing a private note's older files stopped part way", exc_info=True)
+            try:
+                seal_legacy()
+            except Exception:  # noqa: BLE001  # the vault locked part way, a file in use: the next grant tries again
+                logger.warning("sealing a private note's older files stopped part way", exc_info=True)
+            #: The same grant seals the questions an older version left plain (L-general-804).
+            question_seal.seal_legacy()
+    except Exception:  # noqa: BLE001  # the vault locked part way: the next grant carries on
+        logger.warning("sealing older questions stopped part way", exc_info=True)
     finally:
         _running.release()
 

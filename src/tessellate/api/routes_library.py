@@ -27,7 +27,7 @@ import re
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.core import cjk, filetypes
+from tessellate.core import cjk, filetypes, question_seal
 from tessellate.core.database import (
     Conversation,
     Entry,
@@ -823,7 +823,7 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     space hook narrows every other read; a row about anything else is the
     notebook's and shows in every space.
     """
-    rows = library_repo.activity(session, q, PER_KIND_LIMIT)
+    rows, hidden_now = library_repo.activity(session, q, PER_KIND_LIMIT), question_seal.hiding(session)
     items = []
     for row in rows:
         word = _ACTION_WORDS.get(row.action, row.action.capitalize())
@@ -833,7 +833,7 @@ def _activity(session: Session, q: str = "") -> list[dict]:
                 "kind": "activity",
                 "id": row.id,
                 "title": f"{word} {thing}",
-                "preview": _clip_plain(row.detail or "", ACTIVITY_DETAIL_CHARS),
+                "preview": _clip_plain(question_seal.shown(row.action, row.detail, hidden_now) or "", ACTIVITY_DETAIL_CHARS),
                 "updated_at": row.created_at.isoformat(),
                 "detail": thing,
                 # An event has no size. Its recency is the only ordering that

@@ -167,6 +167,13 @@ class SealMe(str):
     space hook (`_seal_private_writes`) puts on a write to a sealed row."""
 
 
+class SealOrHide(SealMe):
+    """A `SealMe` that, with no key at the flush (the vault locked between
+    the write and the commit), is stored as the column's `locked` words
+    rather than refused: a typed question (L-general-637), whose loss is a
+    placeholder, not a failed turn."""
+
+
 class SealedWriteRefused(RuntimeError):
     """A sealed row was written while no key is loaded: refused rather than
     stored in the clear."""
@@ -193,6 +200,8 @@ class SealedText(TypeDecorator):
         from tessellate.core import crypto
 
         key = LinkReason.key_source()
+        if key is None and isinstance(value, SealOrHide):
+            return self.locked
         if key is None:
             raise SealedWriteRefused("a private row cannot be written while the vault is locked")
         return crypto.encrypt(key, str(value))
