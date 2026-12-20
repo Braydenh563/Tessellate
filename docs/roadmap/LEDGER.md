@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
-| world-class | 0 | 6 | 0 | 0 | 72 | 6 |
+| world-class | 0 | 7 | 0 | 0 | 72 | 7 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 364 | 2 | 9 | 231 | 366 |
 
 ## Dispatch
 
@@ -349,8 +349,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1029** `world-class` open, L: Split source files over 800 lines as each is next worked on, avatars.js first. From BACKLOG audit 2026-12-19, BL-world-class-plan-73, area tests-ci, impact 1. Evidence: tests/file_size_caps.json holds 187 caps (the 2026-11-12 count was 167); no LEDGER row; L624
 - [ ] **L-world-class-1030** `world-class` open, M: Cut the remaining 4x boot long tasks: phone-shell timer 130 ms, app.js fetch.then 93 ms, atlasWarmLook 66 ms. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-4, area performance, impact 2. Evidence: Median per-run longest 179 ms at 4x; three attempts done; owner-browser trace also left; L-world-class-354
 - [ ] **L-world-class-1033** `world-class` open, M: Fix the large view's arms starting 130 degrees from rest at 300 ms (viewerpose sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-1, area companions, impact 1. Evidence: Measured 3 of 3 runs, arms 159 and -158 against rest 28 and -50; cause not found; not in LEDGER; L-world-class-413
-- [ ] **L-world-class-1034** `world-class` open, M: Cut Atlas mood effects to under 1.5 paints and 2 layouts a second (atlasmoodfx sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-2, area companions, impact 2. Evidence: Measured 81 paints a second and 23 layouts a second; relates to L-world-class-390
+- [ ] **L-world-class-1034** `world-class` open, M: Cut Atlas mood effects to under 1.5 paints and 2 layouts a second (atlasmoodfx sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-2, area companions, impact 2. Evidence: Measured 81 paints a second and 23 layouts a second; relates to L-world-class-390. Attempt 2026-12-20 (not closed): the sweep never left its first mood (expression only applies from calm), so it now resets to calm per mood; corrected baseline median 8 paints and 4 layouts a second (confused 8/4, delighted and proud 60/30, thinking and sad 1.5/1). Fixed: loops a mood draws after the rest began are held at once (animationstart), the confused ? wobbles on a layer root (compositor); confused 8/4 to 0/0, median 1.5 to 4 paints in 3 runs, 0 in the other 4. Ruled out: a mood key or polling in rest.sync (racy, breaks test_lag_spell_rests_438). Left: the delighted and proud flutter wag, see the new row
 - [ ] **L-world-class-1038** `world-class` open, M: Fix the board sweeps still failing: mapmorezoom (42 px off), toolgrid (448.72 px), connlabel (no button). From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-1.a, area whiteboard, impact 1. Evidence: Failed both runs 2026-11-22; BACKLOG-only; L-world-class-413
+- [ ] **L-world-class-1041** `world-class` open, M: Atlas delighted and proud tail wag draws 30 times a second at rest. From L-world-class-1034 follow-up, area companions. Evidence: atlasmoodfx (3 runs, per-mood reset): delighted and proud hold 60 paints and 30 layouts a second in about half the runs because their tail state is the flutter wag (atlas-life.js, rigLower flutter), not a calm state, so atlasTailFrame path-draws it at 30 Hz while the mood lasts, rest or not; the other moods sit at 0 to 2 paints. Needs the wag on the compositor (as atlasTailRest does for calm sways) or a rest-time sway, an owner look call because the wag would change.
 
 ## general
 - [ ] **L-general-553** `general` owner-call, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)

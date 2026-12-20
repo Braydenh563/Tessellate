@@ -1018,6 +1018,8 @@
 
 /* The Zs and the hearts rise on their own two roots, about where they sit. */
 .nm-atlas.atl-layer-fx-1 { transform-origin: 51px 20px; will-change: transform; }
+/* The confused mark sits at the head's upper left; its root wobbles about it. */
+.nm-atlas.atl-layer-fx-1[data-atlas-mood="confused"] { transform-origin: 10px 10px; }
 
 .nm-atlas.atl-layer-fx-2 { transform-origin: 40px 14px; will-change: transform; }
 
@@ -4231,9 +4233,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     /* The front's shimmer, the skirt's drift and the nebula's run on the
        roots' boxes (`.atl-lw-root`, below with the second idle loops). */
     &[data-atlas-mood="happy"].atl-layer-tail, &[data-atlas-mood="delighted"].atl-layer-tail, &[data-atlas-mood="love"].atl-layer-tail, &[data-atlas-mood="laughing"].atl-layer-tail { animation: atl-wag 0.8s ease-in-out infinite alternate; }
-    &.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane, .atl-tail-swish, .atl-ring-drift, .atl-ring-glint, .atl-aura, .atl-core-glow, .atl-mood, .atl-float) { animation: none; }
+    &.atl-layer :is(.atl-rig, .atl-blink.nm-blinks, .atl-blink.nm-blinks .atl-lid, .atl-blink.nm-blinks > :is(.atl-lashes,.atl-liner:not(.atl-liner-low)), .atl-sway, .atl-mane, .atl-tail-swish, .atl-ring-drift, .atl-ring-glint, .atl-aura, .atl-core-glow, .atl-mood, .atl-float, .atl-fx-q) { animation: none; }
     &[data-atlas-mood="love"].atl-layer-fx-1 { animation: atl-rise 2.6s ease-out infinite; }
     &[data-atlas-mood="love"].atl-layer-fx-2 { animation: atl-rise 2.6s ease-out -1.3s infinite; }
+    &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: atl-wobble 1.6s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-1 { animation: atl-z-drift 4.2s ease-in-out infinite; }
     &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: atl-z-drift 4.2s ease-in-out -2.1s infinite; }
     &.atl-layer :is(.atl-juggle-0, .atl-juggle-1, .atl-juggle-2) { animation: none; }
@@ -4428,7 +4431,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 :where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) .nm-atlas {
   &.atl-layer-tail, &.atl-layer-lids, &[data-atlas-mood="laughing"].atl-layer-tail { animation: none !important; }
   & .atl-mane, & .atl-zf, &[data-atlas-mood="sleepy"].atl-layer-fx-1, &[data-atlas-mood="sleepy"].atl-layer-fx-2 { animation: none !important; }
-  &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2 { animation: none !important; }
+  &[data-atlas-mood="love"].atl-layer-fx-1, &[data-atlas-mood="love"].atl-layer-fx-2, &[data-atlas-mood="confused"].atl-layer-fx-1 { animation: none !important; }
 }
 
 @keyframes atl-breathe { 50% { transform: scale(0.99, 1.018); } }
