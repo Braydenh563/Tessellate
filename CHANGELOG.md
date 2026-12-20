@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed L-general-563: nmb-poofing sets no pointer-events anywhere, so a poof never blocks the companion's right-click (L-general-563)
 - Closed L-general-585 as a duplicate: the settings deepflow put-back flake is one row, L-general-788, which now carries both reports (L-general-585)
 - Closed L-general-578: an idle Dashboard in nmb-act-look schedules 0.3 requestAnimationFrame calls a second, not 41 (L-general-578)
 - Closed L-general-564: Appearance Reset no longer reproduces, 96 ms synchronous at 4x CPU with one layout read per consumer (L-general-564)
