@@ -13184,8 +13184,14 @@ body.printing-doc #doc-preview p,
   line-height: 1;
 }
 
-.wb-object.wb-sticker:not(:hover, .wb-selected) .wb-object-grip {
-  opacity: 0;
+/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125. */
+@media (hover: hover) and (pointer: fine) {
+  .wb-object:not(:hover, :focus-within, .wb-selected) > .wb-object-grip {
+    opacity: 0;
+  }
+  .wb-object > .wb-object-grip {
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
 }
 
 /* --- drag to delete (INBOX 660) -------------------------------------------
