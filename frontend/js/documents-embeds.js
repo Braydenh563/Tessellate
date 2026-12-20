@@ -215,42 +215,93 @@
   //: The Live editor's half of the picture control (image-layout.js
   //: `imageWireEdit`): the picture's markdown is found from where its widget
   //: sits (`posAtDOM`), its alt rewritten in one change, one Undo step.
+  //: **The picture is a selectable thing** (L-documents-253): the frame takes
+  //: the keys (Tab or a click), is outlined while it has them (`is-selected`,
+  //: and `aria-current` for a reader), and then Up, Down and Enter put the caret
+  //: on a line above or below it, Delete and Backspace remove it. A key it does
+  //: not use goes on to the editor as ever.
   function docImageLive(view, frame, options) {
     const root = () => frame.closest(".cm-md-figure") || frame;
-    const write = (change, kind) => {
+    //: The markdown this widget draws, found in the text now rather than kept: an edit above it moves it.
+    const locate = () => {
       let at;
       try {
         at = view.posAtDOM(root());
       } catch {
-        return false;
+        return null;
       }
       const head = view.state.doc.sliceString(at, Math.min(view.state.doc.length, at + 2000));
-      const m = /^!\[([^\]\n]*)\]\(/.exec(head);
-      if (!m) return false;
-      const alt = imageAltWith(m[1], change);
-      if (alt === m[1]) return false;
-      docPhase2State.imageRefocus = kind && frame.contains(document.activeElement) ? { at, kind } : null;
-      view.dispatch({ changes: { from: at + 2, to: at + 2 + m[1].length, insert: alt } });
+      const m = /^!\[([^\]\n]*)\]\((?:[^()\n]|\([^()\n]*\))*\)/.exec(head);
+      return m ? { at, alt: m[1], end: at + m[0].length } : null;
+    };
+    const write = (change, kind) => {
+      const found = locate();
+      if (!found) return false;
+      const alt = imageAltWith(found.alt, change);
+      if (alt === found.alt) return false;
+      const keep = frame.classList.contains("is-selected") || (kind && frame.contains(document.activeElement));
+      docPhase2State.imageRefocus = keep ? { at: found.at, kind: kind || "frame" } : null;
+      view.dispatch({ changes: { from: found.at + 2, to: found.at + 2 + found.alt.length, insert: alt } });
       return true;
     };
     const widest = () => Math.max(IMAGE_MIN, Math.floor(view.contentDOM.getBoundingClientRect().width - 48));
-    const controls = imageWireEdit(frame, options, { write, widest });
+    const controls = imageWireEdit(frame, options, { write, widest, rightClick: true });
+    docImageSelectable(view, frame, options, locate);
     //: The control that had the keys (the grip, or the align button after its
     //: menu) keeps them after its write redraws the picture.
     const held = docPhase2State.imageRefocus;
     if (held == null) return;
     requestAnimationFrame(() => {
       if (docPhase2State.imageRefocus !== held || !frame.isConnected) return;
-      let at = -1;
-      try {
-        at = view.posAtDOM(root());
-      } catch {
-        at = -1;
-      }
-      if (at === held.at) {
+      const found = locate();
+      if (found && found.at === held.at) {
         docPhase2State.imageRefocus = null;
-        (held.kind === "grip" && controls.grip ? controls.grip : controls.align).focus({ preventScroll: true });
+        const target = held.kind === "grip" ? controls.grip : held.kind === "align" ? controls.align : frame;
+        (target || controls.align).focus({ preventScroll: true });
       }
+    });
+  }
+
+  //: The frame as one selectable thing: focusable, outlined while the focus is
+  //: in it or in its menu, and keyed (see `docImageLive`). The caret and delete
+  //: plans are pure (image-layout.js) and land as one transaction each, so one
+  //: Undo takes either back.
+  function docImageSelectable(view, frame, options, locate) {
+    const name = options.caption || options.name || "picture";
+    const mark = (on) => {
+      frame.classList.toggle("is-selected", on);
+      frame.setAttribute("aria-label", on ? `Picture: ${name}, selected` : `Picture: ${name}`);
+      if (on) frame.setAttribute("aria-current", "true");
+      else frame.removeAttribute("aria-current");
+    };
+    frame.tabIndex = 0;
+    frame.setAttribute("role", "group");
+    frame.setAttribute("aria-roledescription", "picture");
+    mark(false);
+    frame.addEventListener("focusin", () => mark(true));
+    frame.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (next && (frame.contains(next) || next.closest?.('[role="menu"]'))) return;
+      mark(false);
+    });
+    frame.addEventListener("keydown", (event) => {
+      if (event.target !== frame || event.altKey || event.ctrlKey || event.metaKey) return;
+      const found = locate();
+      if (!found) return;
+      const text = view.state.doc.toString();
+      let spec = null;
+      if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "Enter") {
+        const plan = imageLayout.caretPlan(text, found.at, found.end, event.key === "ArrowUp" || (event.key === "Enter" && event.shiftKey) ? -1 : 1);
+        spec = { changes: plan.change || undefined, selection: { anchor: plan.caret } };
+      } else if (event.key === "Delete" || event.key === "Backspace") {
+        const cut = imageLayout.deletePlan(text, found.at, found.end);
+        spec = { changes: { from: cut.from, to: cut.to, insert: "" }, selection: { anchor: cut.from } };
+      }
+      if (!spec) return;
+      event.preventDefault();
+      event.stopPropagation();
+      view.dispatch({ ...spec, scrollIntoView: true });
+      view.focus();
     });
   }
 

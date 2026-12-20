@@ -68,17 +68,20 @@ def test_saving_a_layout_writes_the_note_once_and_names_what_changed():
     assert save.count('method: "PUT"') == 1 and "/media" not in save
 
 
-def test_the_align_menu_offers_what_the_document_editor_offered():
-    menu = LAYOUT[LAYOUT.index("openMenuAtPoint(") :][:1100]
-    for label in ("ph:text-align-left Left", "ph:text-align-center Centre", "ph:text-align-right Right", "ph:text-align-justify Inline"):
-        assert label in menu, label
+def test_the_picture_menu_is_one_function_of_size_and_alignment_rows():
+    """L-documents-253: the button on the frame and a right-click open the rows of
+    `imagePictureMenuItems`, the one place a row is added."""
+    menu = LAYOUT[LAYOUT.index("function imagePictureMenuItems(") :][:2600]
+    for label in ("Small", "Medium", "Full width", "Original size", "Left", "Centre", "Right", "Inline", "Wrap text"):
+        assert f" {label}\"" in menu, label
+    assert LAYOUT.count("imagePictureMenuItems(host, options)") == 2  # the button and the right-click
 
 
 def test_the_live_editor_hands_the_shared_control_its_own_write():
-    live = DOCUMENTS[DOCUMENTS.index("function docImageLive(") :][:1800]  # indented two spaces in the closure (doc23-1102)
-    assert "imageWireEdit(frame, options, { write, widest })" in live
+    live = DOCUMENTS[DOCUMENTS.index("function docImageLive(") :][:3600]  # indented two spaces in the closure (doc23-1102)
+    assert "imageWireEdit(frame, options, { write, widest, rightClick: true })" in live
     # the grip or the align button that had the keys keeps them (WCAG 2.4.3)
-    assert "held.kind" in live and "controls.align" in live
+    assert "held.kind" in live and "controls.align" in live and "controls.grip" in live
     assert "imageAltWith(" in live
 
 

@@ -27,6 +27,11 @@ TAIL_LATE_TOPICS.extend(
                 "video",
                 "insert a video",
                 "video player",
+                "resize a picture",
+                "picture size",
+                "wrap text around a picture",
+                "select a picture",
+                "delete a picture",
             ),
             "body": (
                 "Align, in a document's formatting bar, and Align left, Align centre, Align right and Justify in the palette "
@@ -35,7 +40,11 @@ TAIL_LATE_TOPICS.extend(
                 "than adding a second. Headings, lists, tables, quotes and code are left alone, with a note saying so. Read and Live "
                 "draw the alignment, and print and export keep it. Insert, Video picks an mp4 or webm file and puts a plain "
                 "link to it on a line of its own; the video plays in Read view with the browser's own controls, and print and "
-                "export show its name instead."
+                "export show its name instead. A picture in Live: click it to select it (outlined), then drag a corner to resize it "
+                "with its ratio kept, or press its size and alignment button or right-click it for Small, Medium, Full width, "
+                "Left, Centre, Right and Wrap text (the text runs beside it). With it selected, Up, Down or Enter put the caret on "
+                "a line above or below it, making an empty line if there is none, and Delete or Backspace removes it as one "
+                "Undo step. The size is kept in the Markdown, as ![name|300|right|wrap](picture)."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
