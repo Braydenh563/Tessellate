@@ -164,7 +164,15 @@
         method: "PUT",
         body: JSON.stringify({ keep }),
       });
-      status.textContent = result.removed ? `Saved: removed ${nounCount(result.removed, "old backup")}.` : "Saved.";
+      let removed = result.removed;
+      if (result.would_remove) {
+        //: Deleting is its own yes (L-general-644); the number stays saved, and the next backup tidies the rest.
+        const ask = `Delete ${nounCount(result.would_remove, "older backup")} now?\n\nThey cannot be brought back.`;
+        if (await confirmDialog(ask, { confirmLabel: "Delete" })) {
+          removed = (await apiJson("/backups/retention", { method: "PUT", body: JSON.stringify({ keep, confirm: true }) })).removed;
+        }
+      }
+      status.textContent = removed ? `Saved: removed ${nounCount(removed, "old backup")}.` : result.would_remove ? `Saved. ${nounCount(result.would_remove, "older backup")} stay until the next backup.` : "Saved.";
       //: The number is a setting, so Ctrl+Z puts it back (L694); backups already removed stay removed.
       const was = Number(e.target.dataset.keep);
       e.target.dataset.keep = String(keep);

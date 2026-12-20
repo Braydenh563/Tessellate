@@ -54,6 +54,27 @@
     return x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= fb;
   }
 
+  //: **Present starts where the selection is** (L-whiteboard-201, the owner: "if im selected on a frame ...
+  //: should there be the option to start on the first frame or start on the selected frame"). The slide-deck
+  //: pattern: Present is from the current frame, Present from the start is from the first. A selected item
+  //: inside a frame counts as that frame; nothing selected, or a map, starts at the first step.
+  function wbPresentStartIndex(steps) {
+    if (wbIsMap()) return 0;
+    const keys = wbSelectedKeys();
+    if (!keys.size) return 0;
+    const frames = wbFramesInOrder();
+    for (const key of keys) {
+      const [kind, id] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+      const at = kind === "object" ? frames.findIndex((f) => String(f.id) === id) : -1;
+      if (at >= 0) return Math.min(at, steps.length - 1);
+    }
+    for (const key of keys) {
+      const at = frames.findIndex((f) => wbFrameContents(f, { withLocked: true }).includes(key));
+      if (at >= 0) return Math.min(at, steps.length - 1);
+    }
+    return 0;
+  }
+
   function wbFrameContents(frame, { withLocked = false } = {}) {
     //: A folded frame holds what lay inside its full height (`data.collapsed`), so a drag of the bar still carries it.
     const fb = frame.y + ((frame.data?.collapsed && frame.data?.fold_h) || frame.height);
@@ -360,5 +381,5 @@
   //: drag went, rather than refusing it.
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
+  Object.assign(window, { wbFrameTitle, wbCreateFrame, wbFrameContents, wbPresentStartIndex, wbFrameFit, wbFrameDragOrigin, wbFrameTurnOrigin, wbFrameTurnLive, wbFrameTurnRevert, wbFrameTurnEnd, wbRotateGripTitle, wbEditFrameTitle, wbBuildFrame, wbPaintFrame, wbSelectFrameAt });
 })();

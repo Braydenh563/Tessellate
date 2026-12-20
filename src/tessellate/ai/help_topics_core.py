@@ -614,7 +614,7 @@ HELP_TOPICS: list[dict] = [
             "Sampling parameters (temperature, top-p, top-k, min-p, repeat "
             "penalty) are exposed there too, starting at what the model itself "
             "recommends. The No model connected banner above Ask, Chat and "
-            'the writing desk can be hidden for good with Hide the "No model '
+            'the writing desk says no model is needed for answers from your notes, and can be hidden for good with Hide the "No model '
             'connected" notices under Model backend (saved on this device), '
             "or from the banner itself: the caret beside Connect a model has "
             "Hide these popups, and the toast that follows offers Show them "

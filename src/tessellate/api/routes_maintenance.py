@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from tessellate.api.routes_files import reveal_folder
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, doctor, maintenance, netbind
+from tessellate.search import websearch
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["maintenance"])
@@ -52,6 +53,7 @@ def run_doctor(request: Request) -> dict:
         client=deps.get_ollama(),
         embeddings=deps.get_embeddings(),
         described=netbind.describe(config, request.url.port),
+        web=websearch.settings_from(config),
     )
     return {"rows": rows, "failed": any(row["status"] == "x" for row in rows)}
 

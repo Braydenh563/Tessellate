@@ -379,20 +379,23 @@
   background: var(--modal-bg-opaque);
 }
 @media (max-width: 599.98px) {
+  /* One 44px row that scrolls sideways with every tab's word beside its glyph
+     (L-ui-modernisation-602: eight bare icons, no label and no tooltip on
+     touch). Never icon-only above about four tabs. */
   #appearance-panel .settings-section > .pane-tabs {
-    gap: 0;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   #appearance-panel .settings-section > .pane-tabs > button {
-    font-size: 0;
+    flex: none;
     min-width: var(--target-min);
     padding-inline: var(--space-3);
+    white-space: nowrap;
   }
   #appearance-panel .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    font-size: var(--text-lg);
-    margin-inline: 0;
-  }
-  #appearance-panel .settings-section > .pane-tabs > button > .pop-count {
-    font-size: var(--text-xs);
+    margin-inline-end: var(--space-1);
   }
 }
 #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {

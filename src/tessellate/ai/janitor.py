@@ -325,6 +325,7 @@ def review_words_filed(
         if entry.id in _review_tried:
             continue
         result["looked"] += 1
+        model_category.take_model_proposal()  # a stale one
         try:
             category, confidence, method = categorise(
                 session,
@@ -338,6 +339,9 @@ def review_words_filed(
             logger.warning("janitor: second opinion failed for a words-filed note", exc_info=True)
             _review_tried.add(entry.id)
             continue
+        proposed = model_category.take_model_proposal()
+        if proposed:
+            model_category.remember_proposal(session, entry.id, proposed)
         if not is_ai_method(method):
             _review_tried.add(entry.id)
             continue

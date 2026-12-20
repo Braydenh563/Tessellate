@@ -22,8 +22,37 @@ NOISE = frozenset(_WHEN + _FILLER)
 _CLOCK = re.compile(r"^\d{1,2}(?::\d{2})?(?:am|pm)$|^\d{1,2}(?:st|nd|rd|th)$")
 
 
+#: A web address: its scheme, "www" and the endings of its host say nothing; its site name and path do.
+_URL = re.compile(r"https?://(\S+)", re.I)
+_HOST_ENDINGS = frozenset("www com org net gov edu co io au uk nz ca us html htm php aspx".split())
+
+
+def plain_links(text: str) -> str:
+    """`text` with each address cut to its telling words: "https://www.ato.gov.au/calculators" is "ato calculators"."""
+    return _URL.sub(lambda m: " ".join(w for w in re.split(r"[^A-Za-z0-9]+", m.group(1)) if w.lower() not in _HOST_ENDINGS), text)
+
+
 def is_noise(word: str) -> bool:
     return word in NOISE or word.isdigit() or bool(_CLOCK.match(word))
+
+
+#: A capitalised word that does not open a sentence or a line, said as a person: after "with", "call",
+#: "ask" and the like, before "said", "called", "mobile", or owning something ("Raj's"). A title or a
+#: place ("Finished Piranesi", "Shot 91 at Riverside") is what its note is about and stays evidence.
+_NAME = r"[A-Z][a-z]+"
+_PERSON = re.compile(
+    rf"(?<![.!?:\n]\s)(?<!^)(?:\b(?:with|from|call|called|ring|rang|text|texted|email|emailed|ask|asked|tell|told|meet|met|and)\s+({_NAME})\b"
+    rf"|\b({_NAME})(?:'s\b|\s+(?:said|says|called|rang|texted|wants|mobile|phone|number)\b))"
+)
+
+
+def proper_names(text: str) -> set[str]:
+    """The people the note names, folded as `tokens` folds ("Dinner with Raj", "Raj mobile", "Mum said"),
+    everyday words left out. A person's name the notebook shares says who, not what the note is about (L-general-873)."""
+    from tessellate.ai import common_words
+
+    found = {(m.group(1) or m.group(2)).lower() for m in _PERSON.finditer(text.strip())}
+    return {fold(word) for word in found if word not in common_words.WORDS and not is_noise(word)}
 
 
 def fold(word: str) -> str:

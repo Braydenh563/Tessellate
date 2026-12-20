@@ -24,6 +24,24 @@ function initNotesSubtabs() {
   showNotesSection(activeNotesSection());
 }
 
+//: The Library's strip: one Tab stop (the selected tab), the arrows, Home and End move between tabs like the top bar (L-general-882).
+//: The strip is markup of a lazy surface, so both listeners sit on the document; a click, however it came (`.click()` from a link included), moves the stop to its tab.
+document.addEventListener("click", (event) => {
+  const strip = event.target.closest?.("#library-subtabs"), hit = event.target.closest('[role="tab"]');
+  if (strip && hit) strip.querySelectorAll('[role="tab"]').forEach((b) => (b.tabIndex = b === hit ? 0 : -1));
+}, true);
+document.addEventListener("keydown", (event) => {
+  const strip = event.target.closest?.("#library-subtabs");
+  const all = strip ? [...strip.querySelectorAll('[role="tab"]')] : [];
+  const at = all.indexOf(document.activeElement);
+  const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[event.key];
+  if (at < 0 || to === undefined) return;
+  event.preventDefault();
+  const next = all[(to + all.length) % all.length];
+  next.click();
+  next.focus();
+});
+
 // The Notes tab's bin, activity and tag panels are gone (§36G).
 //
 // Each of them had a second implementation in the Library, the same list,

@@ -29,10 +29,10 @@ imported note is text from outside for the agent's injection guard.
 - *Evernote*: ``.enex``, one XML file per notebook, each ``<note>`` with its
   title, ENML body (XHTML), created time and tags. Parsed with defusedxml
   (no entity expansion, no external fetches); the notebook's file name is
-  the category.
+  where its notes file (`Imported.hint`).
 - *Apple Notes*: Apple has no bulk export, so this reads what the common
   exporters write: one ``.html``, ``.md`` or ``.txt`` per note in a folder
-  per Notes folder. The folder is the category.
+  per Notes folder. The folder is where its notes file (`Imported.hint`).
 """
 
 from __future__ import annotations
@@ -76,6 +76,9 @@ class Imported:
     body: str
     tags: list[str] = field(default_factory=list)
     category: str | None = None
+    #: The notebook or folder it sat in (Notion, Evernote, Apple Notes): where it
+    #: was kept, which is a hint and nobody's filing here (L-general-803).
+    hint: str | None = None
     created: datetime | None = None
     #: Front matter keys other than category and tags, kept in the text.
     path: str = ""
@@ -250,7 +253,7 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
                 key=page_id or name,
                 title=title,
                 body=_with_title(title, body),
-                category=category or None,
+                hint=category or None,
                 path=name,
             )
         )
@@ -408,7 +411,7 @@ def _evernote_note(name: str, notebook: str, note) -> Imported | None:  # noqa: 
         title=title,
         body=_with_title(title, body),
         tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
-        category=notebook or None,
+        hint=notebook or None,
         created=_enex_time(created),
         path=f"{name}#{title[:80]}",
     )
@@ -459,7 +462,7 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
             continue
         title = posixpath.splitext(posixpath.basename(name))[0].strip() or _title_from_body(body)
         folder = posixpath.basename(posixpath.dirname(name))
-        result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), category=folder or None, path=name))
+        result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), hint=folder or None, path=name))
     return result
 
 
@@ -597,21 +600,47 @@ def folder_hint(source_path: str | None) -> str:
     return parts[-2] if app == "obsidian" and len(parts) >= 3 else ""
 
 
+#: How sure a filing by the source's folder is said to be: as a thread's (75), under a choice (100).
+SOURCE_CONFIDENCE = 75
+#: Folder names an app gives everything, which say nothing about a note.
+_SAYS_NOTHING = frozenset({
+    "notes", "inbox", "untitled", "notebook", "export", "imported", "archive", "all", "general", "misc", "other",
+    "my notes", "my notebook", "first notebook", "all notes", "imported notes", "quick notes", "on my mac", "on my iphone", "icloud",
+})
+
+
+def kept_under(note: Imported) -> str:
+    """The folder name that is worth filing under, or ""."""
+    name = " ".join((note.hint or "").split())
+    return "" if name.lower() in _SAYS_NOTHING or not any(c.isalpha() for c in name) else name
+
+
+def source_why(source_path: str | None, category: str) -> str:
+    """The reason said for a note filed by its folder in the app it came from."""
+    label = LABELS.get((source_path or "").partition(":")[0])
+    return f"It was kept under “{category}” in {label}." if label else ""
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.entry import manager
 
+    kept = "" if note.category else kept_under(note)
     entry = manager.create_entry(
         session,
         note.body,
-        category_name=note.category or manager.UNCATEGORISED,
+        category_name=note.category or kept or manager.UNCATEGORISED,
         tags=[*note.tags, *name_tags(names or {"people": [], "places": []})],
-        ai_confidence=100 if note.category else 0,
+        ai_confidence=100 if note.category else SOURCE_CONFIDENCE if kept else 0,
         commit=False,
         dates=False,
     )
     entry.source_path = key
     if note.category:
-        entry.user_filed = True  # the app it came from said where it belongs
+        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
+    elif kept:
+        #: L-general-803: filed where it was kept, and said so; not the person's
+        #: choice here, so a move by hand is a correction like any other.
+        entry.filing_state = manager.WORDS_FILED
     elif not _sealed_space(session):
         #: L-general-612: no category from the app, so the filer settles it in the
         #: background (`routes_import` queues it). A private space's note is never

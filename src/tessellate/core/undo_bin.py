@@ -140,8 +140,30 @@ def _back(value: Any) -> Any:
 
 
 def row_dict(row: Any) -> dict[str, Any]:
-    """Every column of an ORM row as JSON-safe values (datetimes and bytes tagged)."""
-    return {c.key: _plain(getattr(row, c.key)) for c in inspect(type(row)).mapper.column_attrs}
+    """Every column of an ORM row as JSON-safe values (datetimes and bytes tagged).
+
+    A row whose owner is private keeps its sealed columns sealed in the bin (L-general-785): the row is read
+    decrypted, so they are encrypted again here, and a restore writes them back as the ciphertext they are."""
+    from tessellate.core import crypto, vault
+
+    values = {c.key: _plain(getattr(row, c.key)) for c in inspect(type(row)).mapper.column_attrs}
+    for name in _sealed_names(row):
+        if isinstance(values.get(name), str) and values[name]:
+            values[name] = crypto.encrypt(vault.key(), values[name])
+    return values
+
+
+def _sealed_names(row: Any) -> tuple[str, ...]:
+    """The columns of `row` that are sealed at rest, when its owner is private and the vault is open."""
+    from sqlalchemy.orm import object_session
+
+    from tessellate.core import database, vault
+
+    names = database._SEALED_COLUMNS.get(type(row), ())  # noqa: SLF001
+    session = object_session(row)
+    if not names or session is None or vault.key() is None:
+        return ()
+    return names if database._sealed_owner_private(session, row) else ()  # noqa: SLF001
 
 
 def row_from(model: type, data: dict[str, Any], *, keep_id: bool = True) -> Any:

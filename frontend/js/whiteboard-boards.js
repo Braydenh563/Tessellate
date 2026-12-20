@@ -463,7 +463,7 @@
         //: A map frames itself (`wbFrameMapOnOpen`: a fit, or 1:1 on its root
         //: when the fit would be unreadable); fitting it again here made a
         //: wide template open at 17% on a phone.
-        if (board.type !== "map") wbZoomToFit({ animate: false });
+        if (board.type !== "map") wbFrameBoardOnOpen();
         toast(`"${board.title}" started from a template.`);
       } catch (err) {
         toast(err.message || voiceLine("failed", "create that board"), true);

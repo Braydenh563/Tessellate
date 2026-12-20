@@ -304,6 +304,13 @@ function renderAutonomousModelPicker(status) {
 // in script: `test_frontend_ids.py` refuses an id this file looks up that the
 // markup never declares, and it is right to, a control that exists only in
 // JS is one nobody can find by reading the page.
+//: The one call that rebuilds the index (the button below and the doctor's Re-index both come here).
+async function startReindex() {
+  await apiJson("/models/reindex", { method: "POST" });
+  toast("Rebuilding the search index…");
+  refreshModelStatus?.();
+}
+
 function wireReindexButton() {
   const button = $("reindex-start");
   if (!button || button.dataset.wired === "1") return;
@@ -312,9 +319,7 @@ function wireReindexButton() {
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
-      await apiJson("/models/reindex", { method: "POST" });
-      toast("Rebuilding the search index…");
-      refreshModelStatus?.();
+      await startReindex();
     } catch (error) {
       // A 409 is not a failure to report as one: it means the thing the user
       // asked for is already happening.
