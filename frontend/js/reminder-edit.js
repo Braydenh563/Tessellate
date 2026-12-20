@@ -324,7 +324,7 @@
       const end = endClock ? new Date(`${$("reminder-end-date").value || day}T${endClock}`) : null;
       if (end && end < new Date(startValue)) throw new Error("The event ends before it starts.");
       const people = $("reminder-people").value.split(",").map((name) => name.trim()).filter(Boolean);
-      return { kind: "event", end_at: end ? end.toISOString() : null, place: $("reminder-place").value.trim() || null, people };
+      return { kind: "event", end_at: end ? end.toISOString() : null, location: $("reminder-place").value.trim(), people };
     },
     reset() {
       $("reminder-is-event").checked = false;

@@ -24,6 +24,7 @@ from tessellate.core.database import (
     Conversation,
     Document,
     DocumentAiEdit,
+    DocumentAskTurn,
     DocumentRevision,
     Entry,
     Reminder,
@@ -140,6 +141,7 @@ def unseal_entry(session: Session, entry: Entry) -> bool:
 def _document_history(session: Session, document_id: int) -> list:
     rows: list = list(session.scalars(select(DocumentRevision).where(DocumentRevision.document_id == document_id)))
     rows += list(session.scalars(select(DocumentAiEdit).where(DocumentAiEdit.document_id == document_id)))
+    rows += list(session.scalars(select(DocumentAskTurn).where(DocumentAskTurn.document_id == document_id)))
     return rows
 
 

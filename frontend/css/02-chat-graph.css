@@ -1574,8 +1574,6 @@ button.recording.live-level {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-.meeting-actions-more {
   margin-left: auto;
 }
 /* The transcribing state's bar, the width of the stage it sits in. */
@@ -3637,19 +3635,22 @@ mark.lightbox-hit {
   cursor: crosshair;
   color: var(--accent-text);
 }
-.graph-minimap > * {
+/* **The map inside is full strength while it is the only overview** (L-graph-103): at 0.55 its dots
+   were 1.4 to 2.1:1 on the panel and the viewport frame 2.4:1 (light, zoomed in). The box that shows
+   nothing new still fades whole (`.graph-minimap-redundant`); only the fold button rests quiet. */
+.graph-minimap > :not(#graph-minimap-svg) {
   opacity: 0.55;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
-.graph-minimap:hover > :is(.graph-minimap-toggle, #graph-minimap-svg),
-.graph-minimap:is(:focus-visible, :has(:focus-visible)) > :is(.graph-minimap-toggle, #graph-minimap-svg),
+.graph-minimap:hover > .graph-minimap-toggle,
+.graph-minimap:is(:focus-visible, :has(:focus-visible)) > .graph-minimap-toggle,
 .graph-minimap:focus-within > * {
   opacity: 1;
 }
 
 /* Someone who asked for less motion still gets the full-strength panel on
    hover: only the fade between the two states goes. */
-:where(:root[data-motion="reduced"]) .graph-minimap > * {
+:where(:root[data-motion="reduced"]) .graph-minimap > :not(#graph-minimap-svg) {
   transition: none;
 }
 .graph-minimap.hidden {
@@ -3870,8 +3871,6 @@ mark.lightbox-hit {
 .answer-citation-link:focus-visible {
   background: var(--accent);
   color: var(--on-accent);
-}
-.answer-citation-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -4054,8 +4053,6 @@ mark.lightbox-hit {
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.2;
-}
-.evidence-signal-value {
   min-width: 4ch;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -5291,15 +5288,12 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   display: flex;
   gap: var(--space-2);
   min-height: max(var(--control-h), var(--target-min));
+  align-items: stretch;
 }
 .graph-group-add-row > input {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-}
-
-.graph-group-add-row {
-  align-items: stretch;
 }
 .graph-groups {
   display: flex;

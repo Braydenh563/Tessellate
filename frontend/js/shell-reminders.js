@@ -669,7 +669,7 @@ function markTabBarRecede(region) {
 let scrollEdgeFrame = 0;
 function onScrollEdge(event) {
   const region = event.target === document ? document.scrollingElement : event.target;
-  if (!region || region.nodeType !== 1) return;
+  if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
   //: The same guard the edge effect uses: a menu, a dialog or a sheet scrolls *over* the page, and nothing
   //: under it reacts. Before the timer, not in it (INBOX 1696 f): a Settings section switch scrolls its pane,
   //: and the timer's scrollTop read paid the pane's pending style (274 ms at 4x CPU) for no change at all.

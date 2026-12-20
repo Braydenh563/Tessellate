@@ -303,10 +303,27 @@ const noteClampFit = new ResizeObserver((seen) => {
   const fits = [];
   for (const { target } of seen) {
     if (!target.isConnected) noteClampFit.unobserve(target);
-    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight + 2) fits.push(target);
+    else if (target.clientHeight && target.classList.contains("entry-clamped") && target.scrollHeight <= target.clientHeight + 2) fits.push([target, target.wholeWords ? noteWholeMayFit(target) : null]);
   }
-  for (const target of fits) target.unclip();
+  //: A trimmed preview that fits says nothing about the whole note (L-chat-710): the whole is read and measured
+  //: when it may fit, and a really long note keeps its toggle without a read.
+  for (const [target, whole] of fits) whole === null ? target.unclip() : whole ? target.fillWhole() : noteClampFit.unobserve(target);
 });
+
+//: Whether the whole of a trimmed note may fit its clamp: the height its preview takes, scaled by the words still
+//: to come (`word_count` is the whole note's, counted by the server before the cut), against the clamp's lines.
+function noteWholeMayFit(target) {
+  const style = getComputedStyle(target);
+  const room = parseFloat(style.lineHeight) * Number(style.getPropertyValue("--note-preview-lines"));
+  const shown = target.textContent.trim().split(/\s+/).length;
+  return room > 0 && target.scrollHeight * (target.wholeWords / Math.max(1, shown)) <= room * 1.25;
+}
+
+//: Measure a card again after its text or its fold changed: a ResizeObserver only speaks on a change of size.
+function noteClampRefit(content) {
+  noteClampFit.unobserve(content);
+  noteClampFit.observe(content);
+}
 
 
 

@@ -279,7 +279,7 @@
   //: the tests that read it, and goes with the next edit's "Unsaved…".
   function docStampSaved() {
     const el = $("doc-saved");
-    if (el) el.dataset.at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    if (el) el.dataset.at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...clockOptions() });
   }
 
   //: The caret half of the status bar: cheap, and so run on every keystroke and

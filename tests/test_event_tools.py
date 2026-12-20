@@ -17,10 +17,10 @@ def _suite_clock(monkeypatch):
 
 def test_an_event_is_added_with_its_span_place_and_people(ai_client, session):
     made = tools.execute_tool(session, "add_event", {
-        "text": "Lunch with Sam", "when": "2030-03-04T12:00", "end": "2030-03-04T13:30", "place": "Corner Cafe", "people": ["Sam", "sam", "Priya"],
+        "text": "Lunch with Sam", "when": "2030-03-04T12:00", "end": "2030-03-04T13:30", "location": "Corner Cafe", "people": ["Sam", "sam", "Priya"],
     })
     row = session.get(Reminder, made["id"])
-    assert (row.kind, row.place, row.people) == ("event", "Corner Cafe", "Sam\nPriya")
+    assert (row.kind, row.location, row.people) == ("event", "Corner Cafe", '["Sam", "Priya"]')
     assert row.end_at is not None and row.end_at > row.due_at
     assert made["people"] == ["Sam", "Priya"] and row.done is False
 

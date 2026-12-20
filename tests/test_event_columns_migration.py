@@ -1,6 +1,6 @@
 """Calendar events ride on the reminders table (TIMELINE_PLAN 12 rows 7 and 8): the
-migration adds kind, end_at, place and people, and a reminder made before it stays a
-reminder with no end, place or people."""
+migration adds kind and end_at, and a reminder made before it stays a reminder with no
+end. An event's place and people are the reminder's own location and people columns."""
 
 from __future__ import annotations
 
@@ -47,10 +47,10 @@ def test_upgrade_keeps_a_reminder_and_adds_the_event_columns(tmp_path):
     command.upgrade(_config(db), "head")
     con = sqlite3.connect(db)
     try:
-        row = con.execute("SELECT text, kind, end_at, place, people FROM reminders").fetchone()
+        row = con.execute("SELECT text, kind, end_at FROM reminders").fetchone()
     finally:
         con.close()
-    assert row == ("call the dentist", "reminder", None, None, None)
+    assert row == ("call the dentist", "reminder", None)
 
 
 def test_downgrade_drops_them_and_keeps_the_reminder(tmp_path):

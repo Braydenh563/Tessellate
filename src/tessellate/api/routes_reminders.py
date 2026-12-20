@@ -12,6 +12,8 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import paging, reminder_events
 from tessellate.api.downloads import attachment_headers
+from tessellate.api.reminder_calendar import complete_or_refuse, reject_if_off_the_calendar
+from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
 from tessellate.api.schemas import not_blank
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
@@ -19,7 +21,7 @@ from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
 from tessellate.ai import recognise as rec
-from tessellate.ai import recognise_reminders
+from tessellate.ai import recognise_reminders, reminder_detail
 from tessellate.core import activity, deps, ics_import, reminder_token
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
@@ -52,7 +54,7 @@ Recurring = Annotated[
 AlertMinutes = Annotated[int, Field(ge=1, le=43200)]
 
 
-class ReminderCreate(reminder_events.Fields):
+class ReminderCreate(DetailIn, reminder_events.Fields):
     text: str = Field(min_length=1, max_length=500)
     due_at: datetime
     entry_id: int | None = None
@@ -87,7 +89,7 @@ class MagicAddBody(BaseModel):
     entry_id: int | None = None
 
 
-class ReminderUpdate(reminder_events.Fields):
+class ReminderUpdate(DetailEdit, reminder_events.Fields):
     text: str | None = Field(default=None, min_length=1, max_length=500)
     due_at: datetime | None = None
     done: bool | None = None
@@ -193,10 +195,14 @@ def _to_out(session: Session, reminder) -> dict:
         "priority": reminder.priority,
         "recurring": reminder.recurring,
         "alert_minutes": reminder.alert_minutes,
+        "description": reminder.description or "",
+        "location": reminder.location or "",
+        "people": reminder_detail.people_out(reminder.people),
+        "importance": reminder.importance or "normal",
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
-        **reminder_events.fields(session, reminder),
+        **reminder_events.fields(reminder),
     }
 
 
@@ -377,9 +383,11 @@ def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
         f"SUMMARY:{_ics_text(reminder.text)}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]
-    opening = _event_details(session, reminder)
+    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
     if opening:
         lines.append(f"DESCRIPTION:{_ics_text(opening)}")
+    if reminder.location:
+        lines.append(f"LOCATION:{_ics_text(reminder.location)}")
     rule = _ICS_RRULE.get(reminder.recurring)
     if rule:
         lines.append(f"RRULE:FREQ={rule}")
@@ -552,7 +560,8 @@ def list_reminders(
 
 @router.post("", status_code=201)
 def create_reminder(body: ReminderCreate, session: Session = Depends(get_session)) -> dict:
-    reminder_events.check(body.kind, body.due_at, body.end_at, body.place, body.people)
+    reject_if_off_the_calendar(body.due_at)
+    reminder_events.check(body.kind, body.due_at, body.end_at)
     #: A logged event may already be over (a contact you had); only a reminder must lie ahead.
     if not body.restore and body.kind != "event":
         _reject_if_in_the_past(body.due_at)
@@ -575,7 +584,8 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         recurring=body.recurring,
         alert_minutes=body.alert_minutes,
         done=(body.restore and body.done) or (body.kind == "event" and reminder_events.has_ended(body.due_at, body.end_at, utcnow())),
-        **reminder_events.stored(body.kind, body.end_at, body.place, body.people),
+        **reminder_events.stored(body.kind, body.end_at),
+        **reminder_detail.stored(body.model_dump()),
     )
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
@@ -763,8 +773,9 @@ def update_reminder(
     reminder = _writable(session, reminder_id)
     if body.text is not None:
         reminder.text = body.text
+    reject_if_off_the_calendar(body.due_at)
     _move_start(reminder, body)
-    sent = {name: getattr(body, name) for name in ("kind", "end_at", "place", "people") if name in body.model_fields_set}
+    sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
     if sent or (body.due_at is not None and reminder.kind == "event"):
         reminder_events.apply_update(reminder, sent, start=reminder.due_at)
     if body.priority is not None:
@@ -775,6 +786,8 @@ def update_reminder(
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None
+    for field, value in reminder_detail.stored_edit(body.model_dump(exclude_unset=True)).items():
+        setattr(reminder, field, value)
     _apply_done(session, reminder, body.done, tz_offset_minutes)
     session.commit()
     return _to_out(session, reminder)
@@ -813,7 +826,7 @@ def complete_reminder(
             "reminder": _to_out(session, reminder),
         })
     was = reminder.due_at.isoformat()
-    reminder_repo.complete(session, reminder, tz_offset_minutes)
+    complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
     #: A reminder that names a task on its note ticks it (L-general-992).
     from tessellate.api.routes_note_tasks import task_of_reminder
@@ -855,7 +868,7 @@ def act_from_notification(
         raise HTTPException(status_code=401, detail="That notification can no longer do this.")
     reminder = _writable(session, reminder_id)
     if body.action == "done":
-        reminder_repo.complete(session, reminder, body.tz_offset_minutes)
+        complete_or_refuse(session, reminder, body.tz_offset_minutes)
     else:
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()

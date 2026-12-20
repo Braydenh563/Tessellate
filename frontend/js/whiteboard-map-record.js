@@ -926,8 +926,8 @@
   //: And a note (decision 18): a reset is about looks, never about words.
   //: And a boundary and a summary (decisions 19, 20): what the map says.
   const WB_MAP_CONTENT_KEYS = [
-    "image", "task", "note", "boundary", "boundary_label", "boundary_fill", "sticky", "boundary_set", "summary", "summary_span",
-    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording", "branch_layout", "callout", "labels", "stamps", "stamped",
+    "image", "task", "note", "boundary", "boundary_label", "boundary_fill", "boundary_set", "summary", "summary_span",
+    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording", "branch_layout", "callout", "labels", "stamps", "stamped", "topic_sticky",
   ];
 
   //: Remove this topic and keep its branch: the children move up to its parent

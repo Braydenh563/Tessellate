@@ -176,27 +176,9 @@ def twin(session: Session, text: str, due_at: datetime) -> int | None:
     )
 
 
-MAX_PEOPLE = 20
-
-
-def pack_people(names: list[str] | None) -> str | None:
-    """Names tidied (trimmed, blanks and case-folded repeats dropped) and kept one per line."""
-    seen: dict[str, str] = {}
-    for name in names or []:
-        name = " ".join(str(name).split())
-        if name:
-            seen.setdefault(name.casefold(), name)
-    return "\n".join(list(seen.values())[:MAX_PEOPLE]) or None
-
-
-def unpack_people(stored: str | None) -> list[str]:
-    return [name for name in (stored or "").split("\n") if name]
-
-
-def people_links(session: Session, stored: str | None) -> list[dict]:
+def people_links(session: Session, names: list[str]) -> list[dict]:
     """Each name with the entity page it names, or None: a case-folded match on an entity's name or alias,
     followed through a merge. Nothing is created: the page exists because a note named the person."""
-    names = unpack_people(stored)
     if not names:
         return []
     from tessellate.ai.entities import _survivor

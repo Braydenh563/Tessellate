@@ -774,29 +774,7 @@ function renderMarkdown(container, text, depth = 0) {
     }
     //: A line of only this app's links is a row of ghost buttons.
     if (mdAppLinkRow(container, para)) continue;
-    //: **A link on a line of its own is a card** (CHAT_PLAN.md decision 12,
-    //: INBOX 172: web links the AI writes, "better and more modern cool").
-    //: A link inside a sentence stays inline, because a card in the middle of
-    //: a sentence breaks the sentence; a link a model puts on its own line is
-    //: a thing being handed to you, and it deserves a title, its host and a
-    //: hit area rather than eleven characters of underlined prose.
-    const lone = para.length === 1 ? LONE_LINK.exec(para[0]) : null;
-    if (lone) {
-      const url = lone[2] || lone[3];
-      if (isRenderableUrl(url)) {
-        container.appendChild(linkCard(url, lone[1] || ""));
-        continue;
-      }
-    }
-    const p = document.createElement("p");
-    //: `<br>` is the one tag models write inside prose that means something
-    //: (INBOX 172: "<br> md tags arent rendered properly"): a line break
-    //: within the paragraph, not a paragraph break and not the literal text.
-    para.join(" ").split(/<br\s*\/?>/i).forEach((piece, index) => {
-      if (index) p.appendChild(document.createElement("br"));
-      appendInline(p, piece);
-    });
-    container.appendChild(p);
+    renderMarkdown.paragraph(container, para);
   }
   //: The last iteration's blocks, which no next iteration is coming to stamp,
   //: and then the list the document may have ended in the middle of.

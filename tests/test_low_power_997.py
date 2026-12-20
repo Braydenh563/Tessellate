@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.core import deps, power
+from tests._app_js import app_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -77,7 +78,7 @@ def test_the_pass_is_skipped_with_its_reason(client):
 
     deps.get_config().set_preference("power_jobs_battery", False)
     power.report(True)
-    assert autonomous.power_hold() == "Skipped: on battery and background jobs are switched off for battery in Settings, Low power."
+    assert autonomous.power_hold() == "Skipped: on battery and background jobs are switched off for battery in Settings, Background tasks, Low power."
 
 
 def test_the_pane_and_the_loops_read_it():
@@ -92,4 +93,15 @@ def test_the_pane_and_the_loops_read_it():
     assert 'Power?.allows("animations")' in life
     for name in ("settings.js", "dash-art.js"):
         assert 'Power.allows("art")' in (JS / name).read_text(encoding="utf-8"), name
-    assert "/power/state" in progress and "chargingchange" in progress and "sendBeacon" in progress
+    assert "Power.start(" in app_js_text() and "chargingchange" in progress
+
+
+def test_the_battery_report_carries_the_session():
+    """The route needs a session and a beacon cannot carry one: each page load logged two 401s
+    and the server never heard. `startApp` hands Power the sender once signed in."""
+    code = app_js_text()
+    assert "sendBeacon" not in (JS / "chat-progress.js").read_text(encoding="utf-8")
+    assert code.count('"/power/state"') == 1
+    line = next(ln for ln in code.splitlines() if '"/power/state"' in ln)
+    assert line.strip().startswith("Power.start(") and "api(" in line and "silent: true" in line
+    assert code.index("function startApp(") < code.index(line)

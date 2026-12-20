@@ -192,6 +192,23 @@ const DOC_GRAMMAR_SENTENCE_KINDS = new Set(["Readability", "Style", "Formatting"
 //: A sentence that opens with a lower-case abbreviation is fine: "e.g. the".
 const DOC_GRAMMAR_ABBREVIATION = /^(?:e\.g|i\.e|etc|vs|cf|approx|ca|resp)\b/i;
 
+//: **The notebook's own words** (L-general-1009): the words in note titles and the tags are names the person
+//: coined ("Tessellate", "kanban"), so a Typo lint on one is Harper not knowing them. A private note adds none.
+//: Cached by the entry list and its length, so a new note is seen without a rebuild per lint.
+function docNoteWords() {
+  const list = typeof allEntries !== "undefined" && Array.isArray(allEntries) ? allEntries : [];
+  const kept = docNoteWords.cache;
+  if (kept && kept.list === list && kept.size === list.length) return kept.words;
+  const words = new Set();
+  for (const entry of list) {
+    if (entry.is_private) continue;
+    const text = `${noteNamePlain(entry.content, 120)} ${(entry.tags || []).join(" ")}`;
+    for (const word of text.toLowerCase().match(/[a-z]{3,}/g) || []) words.add(word);
+  }
+  docNoteWords.cache = { list, size: list.length, words };
+  return words;
+}
+
 //: Whether one of Harper's lints is worth showing. Each line is a class the
 //: fixture measured, not a case (`tests/test_grammar_classes_1026.py`).
 function docGrammarKeeps(lint, span, structural, text) {
@@ -205,6 +222,7 @@ function docGrammarKeeps(lint, span, structural, text) {
   if (lint.kind === "Typo" && /^[A-Za-z]+$/.test(span) && docWordKnown(span)) return false;
   //: A word the person added to the dictionary is theirs (INBOX 1731), in the
   //: kinds that judge a word and not a sentence.
+  if (lint.kind === "Typo" && /^[A-Za-z]{3,}$/.test(span) && docNoteWords().has(span.toLowerCase())) return false;
   if (["Spelling", "Typo", "Regionalism"].includes(lint.kind) && /^[A-Za-z']+$/.test(span) && docDictionary().has(span.toLowerCase())) return false;
   const message = String(lint.message || "");
   //: A file name's extension is not a new sentence: "start.bat", "run.bat.".

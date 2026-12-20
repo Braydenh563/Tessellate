@@ -180,7 +180,7 @@ def query(session: Session, q: str) -> dict:
             counts[key] = counts.get(key, 0) + 1
         rows.append({
             "id": entry_id,
-            "title": manager_text.extract_title(content) or manager_text.plain_label(content, 60) or "Untitled note",
+            "title": manager_text.display_title(content, 60),
             "properties": found,
         })
     columns = sorted(counts, key=lambda k: (k != "type", -counts[k], k))[:QUERY_COLUMNS_MAX]

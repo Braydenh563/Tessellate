@@ -1456,8 +1456,6 @@ input.md-task-inline:disabled,
    by an ancestor: the pre scrolls, the code does not wrap. */
 .bubble-answer pre code {
   white-space: pre;
-}
-.bubble-answer pre code {
   background: none;
   padding: 0;
 }
@@ -4447,8 +4445,6 @@ html.modal-open body {
 .typing-dots .typing-dot {
   position: relative;
   z-index: 1;
-}
-.typing-dots .typing-dot {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: var(--radius-pill);

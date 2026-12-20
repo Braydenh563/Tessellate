@@ -518,10 +518,14 @@ main { max-width: none; margin: 0; }
         //: Padding as a share of the sheet's own width (a % padding would be read against the dialog's).
         sheet.style.padding = `${(widthRem * parseFloat(docPrintSetupRead.margins[setup.margin]) / (wide ? h : w)).toFixed(3)}rem`;
         sheet.dataset.style = setup.style;
-        const marks = setup.numbers && docPrintMarginBoxes();
+        //: The sheet stands for page one: a different first page leaves it bare, and mirroring puts the number
+        //: on the outer side, which on page one (a right-hand page) is the right.
+        const marks = setup.numbers && docPrintMarginBoxes() && !setup.firstPage;
+        sheet.dataset.mirror = String(setup.mirror);
         sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";
-        sheet.querySelector(".doc-print-page-foot").textContent = marks ? "1 / 1" : "";
+        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.format].sample : "";
       }
+      const extra = docPrintExtraControls(setup, () => paintSheet());
       const numbers = document.createElement("label");
       numbers.className = "setting-check doc-print-numbers";
       numbers.dataset.key = "numbers";
@@ -531,7 +535,7 @@ main { max-width: none; margin: 0; }
       const can = docPrintMarginBoxes();
       box.checked = setup.numbers && can;
       box.disabled = !can;
-      box.addEventListener("change", () => { setup.numbers = box.checked; paintSheet(); });
+      box.addEventListener("change", () => { setup.numbers = box.checked; extra.refresh(); paintSheet(); });
       const words = document.createElement("span");
       words.textContent = "Page numbers and the title";
       const small = document.createElement("small");
@@ -569,6 +573,7 @@ main { max-width: none; margin: 0; }
         seg("Margins", "margin", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]),
         seg("Style", "style", [["plain", "Plain"], ["report", "Report"], ["academic", "Academic"]]),
         numbers,
+        ...extra.nodes,
       );
       body.prepend(sheet);
       showFormat();

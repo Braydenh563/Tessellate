@@ -1,4 +1,9 @@
-"""Calendar events (TIMELINE_PLAN 12 rows 7 and 8): a reminder with a kind, an end, a place and people."""
+"""Calendar events (TIMELINE_PLAN 12 rows 7 and 8): a reminder with a kind and an end.
+
+Where and who are the reminder's own `location` and `people` (L-general-750 landed beside this work, so the event's
+separate `place` column and its refusal on a plain reminder went: one pair of fields for both kinds). The entity
+page each person names is on the timeline row (tests/test_timeline_events_band.py).
+"""
 
 from __future__ import annotations
 
@@ -20,7 +25,7 @@ def fixed_clock(monkeypatch):
 
 def _event(client, **over):
     body = {"text": "Lunch with Sam", "due_at": "2026-12-22T12:00:00Z", "kind": "event", "end_at": "2026-12-22T13:30:00Z",
-            "place": "The Corner Cafe", "people": ["Sam", "Priya"], **over}
+            "location": "The Corner Cafe", "people": ["Sam", "Priya"], **over}
     return client.post("/reminders", json=body)
 
 
@@ -28,16 +33,16 @@ def test_an_event_keeps_its_span_place_and_people(client):
     made = _event(client)
     assert made.status_code == 201, made.text
     out = made.json()
-    assert (out["kind"], out["place"]) == ("event", "The Corner Cafe")
+    assert (out["kind"], out["location"]) == ("event", "The Corner Cafe")
     assert out["end_at"].startswith("2026-12-22T13:30")
-    assert [p["name"] for p in out["people"]] == ["Sam", "Priya"]
+    assert out["people"] == ["Sam", "Priya"]
     again = client.get("/reminders").json()[0]
-    assert again["kind"] == "event" and again["place"] == "The Corner Cafe"
+    assert again["kind"] == "event" and again["location"] == "The Corner Cafe"
 
 
 def test_a_plain_reminder_has_no_span_place_or_people(client):
     out = client.post("/reminders", json={"text": "call", "due_at": "2026-12-22T12:00:00Z"}).json()
-    assert (out["kind"], out["end_at"], out["place"], out["people"]) == ("reminder", None, None, [])
+    assert (out["kind"], out["end_at"], out["location"], out["people"]) == ("reminder", None, "", [])
 
 
 def test_an_end_before_the_start_is_refused(client):
@@ -46,9 +51,17 @@ def test_an_end_before_the_start_is_refused(client):
     assert "end" in refused.json()["detail"].lower()
 
 
-def test_an_end_place_or_people_on_a_reminder_is_refused(client):
-    refused = client.post("/reminders", json={"text": "call", "due_at": "2026-12-22T12:00:00Z", "place": "home"})
+def test_an_end_on_a_reminder_is_refused_and_a_place_is_kept(client):
+    refused = client.post("/reminders", json={"text": "call", "due_at": "2026-12-22T12:00:00Z", "end_at": "2026-12-22T13:00:00Z"})
     assert refused.status_code == 422
+    kept = client.post("/reminders", json={"text": "call", "due_at": "2026-12-22T12:00:00Z", "location": "home"})
+    assert kept.status_code == 201 and kept.json()["location"] == "home"
+
+
+def test_an_event_made_a_reminder_again_loses_its_end_and_keeps_its_place(client):
+    made = _event(client).json()
+    out = client.put(f"/reminders/{made['id']}", json={"kind": "reminder"}).json()
+    assert (out["kind"], out["end_at"], out["location"], out["people"]) == ("reminder", None, "The Corner Cafe", ["Sam", "Priya"])
 
 
 def test_a_past_event_can_be_logged_and_is_stored_done(client):
@@ -63,27 +76,19 @@ def test_a_past_reminder_is_still_refused(client):
     assert refused.status_code == 422
 
 
-def test_people_link_to_the_entity_page_where_one_exists(client, session):
-    entity = Entity(name="Sam")
-    session.add(entity)
-    session.commit()
-    out = _event(client).json()
-    assert out["people"] == [{"name": "Sam", "entity_id": entity.id}, {"name": "Priya", "entity_id": None}]
-
-
 def test_people_are_tidied_and_never_create_entities(client, session):
     out = _event(client, people=[" Sam ", "sam", "", "Priya"]).json()
-    assert [p["name"] for p in out["people"]] == ["Sam", "Priya"]
+    assert out["people"] == ["Sam", "Priya"]
     assert session.query(Entity).count() == 0
 
 
 def test_an_event_edits_its_end_place_and_people(client):
     made = _event(client).json()
-    out = client.put(f"/reminders/{made['id']}", json={"place": "Home", "people": ["Ana"], "end_at": "2026-12-22T14:00:00Z"}).json()
-    assert out["place"] == "Home" and [p["name"] for p in out["people"]] == ["Ana"]
+    out = client.put(f"/reminders/{made['id']}", json={"location": "Home", "people": ["Ana"], "end_at": "2026-12-22T14:00:00Z"}).json()
+    assert out["location"] == "Home" and out["people"] == ["Ana"]
     assert out["end_at"].startswith("2026-12-22T14:00")
-    cleared = client.put(f"/reminders/{made['id']}", json={"place": "", "people": []}).json()
-    assert cleared["place"] is None and cleared["people"] == []
+    cleared = client.put(f"/reminders/{made['id']}", json={"location": "", "people": []}).json()
+    assert cleared["location"] == "" and cleared["people"] == []
 
 
 def test_moving_the_start_past_the_end_is_refused_on_edit(client):
@@ -99,4 +104,4 @@ def test_a_binned_event_keeps_its_fields_on_restore(client, session):
     assert deleted.status_code in (200, 204)
     assert restored.status_code == 200
     row = session.get(Reminder, made["id"])
-    assert (row.kind, row.place) == ("event", "The Corner Cafe")
+    assert (row.kind, row.location) == ("event", "The Corner Cafe")

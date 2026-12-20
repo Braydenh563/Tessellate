@@ -1,0 +1,92 @@
+"""The detail a reminder can carry beyond its words (L-general-750, 751): a description, a place, the people, and how important it is.
+
+One reader for the composer, so a sentence says the same fields a model passes to `set_reminder` (parity, both ways):
+    "call the dentist tomorrow 9am with Sam and Priya; location: Main street clinic; description: bring the form"
+    "pay rent friday, mark it critical"
+Only the words that say a field outright are taken; free-text guesses (a place named without a cue) are L-chat-872's.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+IMPORTANCE = ("normal", "important", "critical")
+
+_FIELD = re.compile(r"(?:^|(?<=[;,.]))\s*(location|place|description|notes?)\s*:\s*([^;]+?)\s*(?=;|$)", re.I)
+_IMPORTANT = re.compile(
+    r"[,;]?\s*\b(?:(?:mark(?:ed)?|make|set)(?: it| this)?(?: as| to)? |importance:? ?)(important|critical)\b"
+    r"|[,;]?\s*\b(important|critical) importance\b",
+    re.I,
+)
+_NAME = r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)?"
+_PEOPLE = re.compile(rf"\bwith ({_NAME}(?:(?:,\s*|\s+and\s+|,\s*and\s+){_NAME})*)")
+
+
+def as_list(value) -> list[str]:  # noqa: ANN001
+    """People as a clean list from a list or a "Sam, Priya" string: spaces tidied, a name said twice (in any
+    case) kept once, at most 20 names of 80 characters."""
+    items = re.split(r"\s*,\s*|\s+and\s+", value) if isinstance(value, str) else (value or [])
+    seen: dict[str, str] = {}
+    for item in items:
+        name = " ".join(str(item).split())[:80]
+        if name:
+            seen.setdefault(name.casefold(), name)
+    return list(seen.values())[:20]
+
+
+def people_out(raw) -> list[str]:  # noqa: ANN001
+    """The stored JSON list of people as a list ("[]" while sealed or never set)."""
+    try:
+        return as_list(json.loads(raw or "[]"))
+    except (TypeError, ValueError):
+        return []
+
+
+def stored(found: dict) -> dict:
+    """The columns for what a reader or a tool call said: only what was said, in the shape the model stores."""
+    out: dict = {}
+    if found.get("description"):
+        out["description"] = str(found["description"]).strip()[:2000]
+    if found.get("location"):
+        out["location"] = str(found["location"]).strip()[:200]
+    if found.get("people"):
+        out["people"] = json.dumps(as_list(found["people"]))
+    if found.get("importance"):
+        out["importance"] = importance_of(found["importance"])
+    return out
+
+
+def importance_of(value) -> str:  # noqa: ANN001
+    said = str(value or "normal").strip().lower()
+    return said if said in IMPORTANCE else "normal"
+
+
+def split(text: str) -> tuple[str, dict]:
+    """`text` with the detail it says cut out, and that detail as {"description", "location", "people", "importance"} (only what was said)."""
+    found: dict = {}
+    for match in list(_FIELD.finditer(text)):
+        key = "location" if match.group(1).lower() in ("location", "place") else "description"
+        found[key] = match.group(2).strip()[:2000 if key == "description" else 200]
+    text = _FIELD.sub("", text)
+    if said := _IMPORTANT.search(text):
+        found["importance"] = (said.group(1) or said.group(2)).lower()
+        text = _IMPORTANT.sub("", text, count=1)
+    if who := _PEOPLE.search(text):
+        found["people"] = as_list(who.group(1))
+        text = _PEOPLE.sub("", text, count=1)
+    return re.sub(r"\s+", " ", text).strip(" ,;"), found
+
+
+def stored_edit(said: dict) -> dict:
+    """An edit's columns: a field sent empty clears it, one not sent stays."""
+    out = stored({k: v for k, v in said.items() if v})
+    for key, empty in (("description", ""), ("location", ""), ("people", "[]")):
+        if key in said and not said[key]:
+            out[key] = empty
+    return out
+
+
+def said(parsed: dict) -> dict:
+    """The detail a reading carries, as `set_reminder` arguments (the composer's side of the parity)."""
+    return {key: parsed[key] for key in ("description", "location", "people", "importance") if parsed.get(key)}

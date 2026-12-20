@@ -48,7 +48,7 @@ WAVE_FRAMES = tuple(f"wave{i}" for i in range(WAVE_COUNT))
 #: Pictures of acts the app drew and the desk did not (W31 E1, E2; INBOX 1710): the lower wisp let down over an edge
 #: and swung (`dangle`, and `kick0` and `kick1` thrown forward and back), the hang with one hand let go (`hang_one`)
 #: and the long sit with the eyes shut (`meditate`). Optional like the wave's: a set without them draws `EXTRA_FALLBACK`
-#: (the sit, the hang), and a companion made from the person's own name has none (`capture.CAPTURED`).
+#: (the sit, the hang), and a companion made from the person's own name has them derived from its captured frames (`capture_acts`).
 EXTRA_FRAMES = ("dangle", "kick0", "kick1", "hang_one", "meditate", "hang_sloth", "hang_feet", "lean", "back_float")
 #: `hang_sloth` is the hang asleep by one hand and `hang_feet` the hang flipped (L-ui-modernisation-10). `lean` is the stand against a
 #: side edge (a side peek) and `back_float` the floater on its back in the air (L-ui-modernisation-41).

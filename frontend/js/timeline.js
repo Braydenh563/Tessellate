@@ -159,7 +159,7 @@ function timelineRow(entry) {
     // The first line of a note is what a person calls it, heading or not.
     title,
     //: An event's row says where and with whom, in place of repeating its title.
-    snippet: entry.event ? [entry.place, ...(entry.people || []).map((person) => person.name)].filter(Boolean).join(" · ") : snippet,
+    snippet: entry.event ? [entry.location, ...(entry.people || []).map((person) => person.name)].filter(Boolean).join(" · ") : snippet,
     when: timelineRowMoment(entry),
     whenIso: entry.at,
     allDay: Boolean(entry.all_day),
@@ -189,7 +189,7 @@ function timelineRow(entry) {
     //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
     event: Boolean(entry.event),
     end: entry.end_at ? new Date(entry.end_at) : null,
-    place: entry.place || "",
+    place: entry.location || "",
     people: Array.isArray(entry.people) ? entry.people : [],
   };
 }

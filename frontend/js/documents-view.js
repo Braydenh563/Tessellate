@@ -235,6 +235,8 @@ function docCmKeymap(CM) {
     //: Ctrl+K on selected text makes a link; with none it declines, and the
     //: app's palette answers.
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `Mod-Alt-${n}`, run: () => docProseChord(() => { applyMarkdown(`h${n}`); }) })),
+    //: L-documents-251: Ctrl+Alt+F is Replace's (below), so the footnote takes Word's endnote chord.
+    { key: "Mod-Alt-e", run: () => docProseChord(() => { applyMarkdown("footnote"); }) },
     { key: "Mod-k", run: () => docCmKeymap.link(docSurface()) },
     //: Google Docs' list chords; the base key is read, so Shift's `*` is 8.
     { key: "Mod-Shift-8", run: () => docProseChord(() => { applyMarkdown("ul"); }) },

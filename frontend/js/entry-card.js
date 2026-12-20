@@ -514,11 +514,11 @@
     //: `clipped` is how the card was drawn: another reader's `fullEntry` fills the shared row, not this card's text.
     let clipped = entry.content_truncated;
     content.fillWhole = () => clipped && (content.whole ||= fullEntry(entry.id).then((whole) => {
-      clipped = false;
+      clipped = false; content.wholeWords = 0;
       entry = whole;
       body = bodyOf(whole);
       fillContent();
-      if (content.unclip) noteClampFit.observe(content);
+      if (content.unclip) noteClampRefit(content);
       content.dispatchEvent(new Event("note-whole"));
     }, () => void (content.whole = null)));
     if (expandedNotes.has(entry.id) || expandedRows.has(entry.id)) content.fillWhole();
@@ -603,7 +603,7 @@
         else expandedNotes.add(entry.id);
         content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0;
         fillContent();
-        toggle.textContent = label();
+        toggle.textContent = label(); noteClampRefit(content);
         if (expandedNotes.has(entry.id)) content.fillWhole();
         //: Rows view: the closed row holds the one-line clamp, so this press is the chevron's (owner bug, lane sm); Show less closes it.
         if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
@@ -633,7 +633,7 @@
         fillContent();
         toggle.remove();
       };
-      if (!entry.content_truncated) noteClampFit.observe(content);
+      content.wholeWords = entry.content_truncated ? entry.word_count : 0; noteClampFit.observe(content);
     }
 
     const meta = document.createElement("div");

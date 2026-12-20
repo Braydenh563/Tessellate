@@ -12,6 +12,22 @@ from __future__ import annotations
 #: entries are at the reply budget.
 CANVAS_TOPICS: list[dict] = [
     {
+        #: L-graph-105: the three gestures were in no help; the controls topic had no room for them (here: the front file is at its cap).
+        "id": "graph-select",
+        "keywords": (
+            "select several notes on the graph", "select multiple notes on the graph", "multi-select on the graph",
+            "shift-click a note on the graph", "box notes on the graph", "selection bar on the graph", "select notes on the map",
+        ),
+        "body": (
+            "On the Graph, select several notes three ways: Shift-click each one (again lets it go), "
+            "Shift-drag on empty map to draw a box round them, or on touch hold empty map, then drag. "
+            "In Treemap and Tessellation a category's name bar selects all its notes. A bar then "
+            "appears over the map and acts on them all: Pin, Unpin, Tag, Link together, Link to one, "
+            "Unlink (each can be undone) and Mind map. Esc on the map, or the bar's X, clears the selection."
+        ),
+        "badge": {"label": "Graph", "tab": "graph"},
+    },
+    {
         "id": "mind-map-structure",
         "keywords": (
             "structure of a branch", "branch structure", "branch layout", "org chart branch",

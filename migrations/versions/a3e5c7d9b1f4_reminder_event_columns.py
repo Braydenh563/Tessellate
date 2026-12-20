@@ -1,7 +1,8 @@
-"""reminders: kind, end_at, place, people (calendar events)
+"""reminders: kind, end_at (calendar events)
 
-Additive only. Every existing row is a reminder (`kind` "reminder"), with no end,
-place or people: which is what each was. Decision 27 (TIMELINE_PLAN) holds, an
+Additive only. Every existing row is a reminder (`kind` "reminder"), with no end:
+which is what each was. An event's place and people are the reminder's own
+`location` and `people` columns (a7e3c9b5d1f2). Decision 27 (TIMELINE_PLAN) holds, an
 event is a reminder row, not a table.
 
 Revision ID: a3e5c7d9b1f4
@@ -38,8 +39,6 @@ def upgrade() -> None:
     columns = [
         sa.Column("kind", sa.String(length=10), nullable=False, server_default="reminder"),
         sa.Column("end_at", sa.DateTime(), nullable=True),
-        sa.Column("place", sa.String(length=200), nullable=True),
-        sa.Column("people", sa.String(length=500), nullable=True),
     ]
     missing = [column for column in columns if column.name not in have]
     if missing:
@@ -52,6 +51,6 @@ def downgrade() -> None:
     """Downgrade schema."""
     have = _existing_columns()
     with op.batch_alter_table("reminders", schema=None) as batch_op:
-        for name in ("people", "place", "end_at", "kind"):
+        for name in ("end_at", "kind"):
             if name in have:
                 batch_op.drop_column(name)

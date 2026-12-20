@@ -136,6 +136,7 @@ def test_stop_the_model_stops_every_generation_first(client):
 #: (the server, the tray icon, a heartbeat) says so.
 THREAD_SITES = {
     "core/jobs.py": "collect: job- kinds (the pool) and its heartbeat; `jobs.thread`, the thread Jobs: threads() lists, stop_threads() at quit; callers reach Activity (transcription: activity.start, warm-up: collect embeddings)",
+    "core/hotkey.py": "infrastructure: the Windows hotkey's message loop, one thread while the hotkey is bound (RegisterHotKey binds to the calling thread); a press posts to the window, which is the work (L-general-999)",
     "ai/captions_helper.py": "infrastructure: the captions helper is its own child process; its one thread watches stdin so it exits with the app (the app lists the helper itself: captions_process)",
     "ai/ollama_pull.py": "a download's socket reader: the pull itself is listed (`_pull_rows`, model_manager) and this thread only lets Stop and a quiet beat reach it (L-chat-812)",
 }
