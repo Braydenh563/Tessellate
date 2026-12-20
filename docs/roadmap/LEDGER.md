@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
-| chat | 0 | 216 | 0 | 0 | 55 | 216 |
+| chat | 0 | 215 | 0 | 0 | 55 | 215 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 605 | 0 | 2 | 230 | 605 |
+| all | 0 | 604 | 0 | 2 | 230 | 604 |
 
 ## Dispatch
 
@@ -227,7 +227,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-818** `chat` open, M: [low] A write card says "Because you asked: 'what are my plain notes about'" for a write the person did not ask for. From deep audit harness 2026-12-19, H-12, low copy. Evidence: card.js: the question was a read, the fake proposed archive_note, and the card quoted the question as the reason Verified: "Atlas suggests this; you did not ask for it" when the request has no write verb. Fix (the class): Only quote the request when it matched the write intent
 - [ ] **L-chat-819** `chat` open, M: [low] "Sources: 12 notes" shows on a stopped answer that has no text. From deep audit harness 2026-12-19, H-13, low ux. Evidence: chathang.js: Stop during prefill showed "Stopped." plus a sources line with nothing it cites Verified: No sources line when no answer text came. Fix (the class): Render sources only when the answer is non-empty
 - [ ] **L-chat-822** `chat` open, L: Blind A and B model comparison with votes, reveal, per-column settings and grouped sample prompts. From BACKLOG audit 2026-12-19, BL-5-5, area chat-ai, impact 2. Evidence: Bench exists (ai/bench.py, frontend/js/model-bench.js:140) but no side by side vote UI (grep Vote A in frontend/js empty)
-- [ ] **L-chat-824** `chat` open, M: Re-rank the fused top 20 with a utility-model scoring call behind a Settings switch. From BACKLOG audit 2026-12-19, BL-11-21, area search, impact 2. Evidence: Only re-rank comments in search/engine.py:1556; no re-ranker found
 - [ ] **L-chat-825** `chat` open, M: Do not re-send retrieved notes and whole prior answers on follow-up turns that need no new retrieval. From BACKLOG audit 2026-12-19, BL-11-25, area chat-ai, impact 2. Evidence: No evidence of follow-up skipping in ai/librarian.py or ai/agent_turn.py
 - [ ] **L-chat-827** `chat` open, M: Add the missing agent tools: delete_reminder, export_notes and the event tools. From BACKLOG audit 2026-12-19, BL-14-1, area chat-ai, impact 2. Evidence: grep src/tessellate/ai/tools finds no delete_reminder, export_notes, add_event or list_events tool (delete_reminder exists only as an act in ai/commands.py:1357)
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found

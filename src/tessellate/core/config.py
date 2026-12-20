@@ -120,6 +120,8 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # download on the first save, unasked): off means nothing is fetched and
     # search stays on keywords, and Settings, Packages keeps its manual Install.
     "semantic_auto_install": False,
+    # Re-rank a search's top hits with the helper model (search/rerank.py). Off: one short model call per search.
+    "search_rerank_enabled": False,
     # The one-time question has been answered, either way (the same ask-once
     # shape as `update_choice_made`): the notice is not offered again.
     "semantic_choice_made": False,

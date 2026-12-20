@@ -476,6 +476,7 @@ class PreferencesBody(BaseModel):
     searxng_autostart: bool | None = None
     # Whether the app may install search by meaning itself: see core.config.
     semantic_auto_install: bool | None = None
+    search_rerank_enabled: bool | None = None
     #: Past a week the seven-day cap ends a session first (L-general-122: 100000000 was taken).
     session_idle_ttl_minutes: int | None = Field(default=None, ge=1, le=7 * 24 * 60)
     private_space_idle_minutes: int | None = Field(default=None, ge=1, le=240)
@@ -891,6 +892,7 @@ def _prefs_web_updates_voice(config) -> dict:
         "searxng_url": config.get_preference("searxng_url", ""),
         "searxng_autostart": config.get_preference("searxng_autostart", False),
         "semantic_auto_install": config.get_preference("semantic_auto_install", False),
+        "search_rerank_enabled": config.get_preference("search_rerank_enabled", False) is True,
         "semantic_choice_made": config.get_preference("semantic_choice_made", False) is True,
         #: The old engine's copy of the model is here, the new one's is not:
         #: the welcome card's question says the engine moved (semantic-notice.js).

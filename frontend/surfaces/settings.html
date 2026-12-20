@@ -674,6 +674,27 @@
                   pick an Ollama embedding model below instead.
                 </p>
               </div>
+              <!-- L-chat-824: the helper model orders the top 20 hits; off by default. -->
+              <div class="row help-head">
+                <label class="check-row">
+                  <input type="checkbox" id="pref-search-rerank">
+                  <span>Re-rank search results with the helper model</span>
+                </label>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="search-rerank-help" aria-controls="search-rerank-help" aria-expanded="false"
+                  title="About re-ranking search results" aria-label="About re-ranking search results">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results">
+                <p>
+                  After a search, the helper model reads the top 20 titles and lines once
+                  and suggests an order. Its order is blended with the usual one, so a
+                  wrong guess moves a result a few places and never hides it. It adds one
+                  short model call to each search, so it is off by default; with no model
+                  running, search is unchanged. Re-ranked results say so in their reason.
+                </p>
+              </div>
               <label class="check-row">
                 <input type="radio" name="emb-backend" value="ollama">
                 <span>Ollama embedding model</span>

@@ -65,6 +65,7 @@ PREFERENCE_LABELS: dict[str, str] = {
     "learned_audit_enabled": "Learned facts review",
     "auto_capture_enabled": "Automatic capture",
     "smart_model_routing_enabled": "Smart model choice",
+    "search_rerank_enabled": "Re-rank search results",
 }
 
 

@@ -675,6 +675,7 @@
   wire("pref-semantic-auto-install").addEventListener("change", (e) => {
     setPreference("semantic_auto_install", e.target.checked).then(() => firstRunAnswered("semantic"));
   });
+  wire("pref-search-rerank").addEventListener("change", (e) => setPreference("search_rerank_enabled", e.target.checked));
   wire("pref-warm-search-model").addEventListener("change", (e) =>
     setPreference("warm_search_model_at_launch", e.target.checked)
   );
