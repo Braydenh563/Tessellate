@@ -5162,27 +5162,9 @@ Link to another note with [[its first few words]]."></textarea>
       </aside>
 
       <section class="card doc-main">
-        <!-- **The dock, rebuilt as three groups instead of one long row.**
-             Reported with a screenshot: "fix/redesign the ui, layout,
-             alignment, sizing, and look of the documents top dock". What the
-             screenshot showed was a single `row space-between` holding the
-             title plus twelve controls of four different heights, a tall
-             `<select>`, a segmented control, six `.ghost.small` buttons and
-             two bare text spans, wrapping wherever it ran out of room, so
-             "⬇ PDF" and the delete bin ended up alone on a third line with
-             no relationship to anything above them.
-
-             Three things fix it and none of them is "make it smaller":
-
-             · **Groups wrap, not controls.** Status (words, goal, saved) and
-               actions are each their own flex box, so a narrow window breaks
-               the bar between them rather than between "⬇ .md" and "⬇ PDF".
-             · **One height.** `--control-h` across the select, the segment
-               and every button: the same rule the Library toolbar already
-               keeps, and the reason that row aligns and this one did not.
-             · **Fewer things.** The two exports and the delete moved into one
-               kebab. They are the three least-used controls here and they
-               were taking a third of the bar. -->
+        <!-- **The dock, in three groups.** Groups wrap, not controls (status and actions
+             are each a flex box); one height (`--control-h`, as the Library toolbar);
+             the two exports and the delete live in one kebab, the least used here. -->
         <div class="row space-between dock doc-dock" data-dock-name="documents">
           <!-- Name and type together, because they are the same statement
                about the document: what it is called and what it is. Moved
@@ -6846,8 +6828,6 @@ Link to another note with [[its first few words]]."></textarea>
     <!-- Built when a board first opens, or the first lookup of one of its ids (`surfaceBuild`,
          settings-body.js; audit 1031 row 21): 1,740 elements no boot and no boards list draws. -->
     <template data-surface="board">
-      <!-- The view's heading (L-whiteboard-140): the sidebar and Format panel heads are h3, and had
-           only the page's h1 above them. Named after the open board by `wbSyncBoardCount`. -->
       <h2 id="wb-canvas-heading" class="visually-hidden">Board</h2>
       <!-- **The gestures, on screen, while you still need them.** Reported:
            "concept maps are unlearnable". The map *creates* well, it opens
