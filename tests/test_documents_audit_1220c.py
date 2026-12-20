@@ -28,3 +28,11 @@ def test_the_editor_more_menu_is_capped_to_the_room_and_scrolls():
     body = body[: body.index("\n}\n")]
     assert "menuSidePlan(" in body and 'list.style.overflowY = "auto"' in body
 
+
+def test_go_to_heading_is_a_palette_command_on_the_picker_recipe():
+    #: L-documents-317: the outline already scans headings (`docScanHeadings`) and jumps (`jumpToDocLine`); the command
+    #: lists them in `pickerDialog` (a combobox over a listbox, so Up, Down, Enter and Escape work) and reuses both.
+    assert 'id: "goto-heading"' in DOCS and 'label: "Go to a heading"' in DOCS
+    body = _body("docGoToHeading")
+    assert "docScanHeadings(" in body and "jumpToDocLine(" in body
+    assert "pickerDialog(" in body and "pickerListbox(" in body

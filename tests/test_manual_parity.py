@@ -1041,3 +1041,11 @@ def test_the_guide_says_matching_records_lists_every_kind() -> None:
     assert "The answer reads them too, with a model or without" in text
     for label in chat_items.LABELS.values():
         assert label.lower() in text.lower(), label
+
+
+def test_go_to_a_heading_is_in_the_guide_in_the_palette_words() -> None:
+    """L-documents-317: the palette command and the Guide's `documents-replace` topic say the same words."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-replace"))
+    assert "Go to a heading" in body and 'label: "Go to a heading"' in documents_text()

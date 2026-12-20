@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: the command palette has Go to a heading, a list of the document's headings you search by typing and open with Enter (L-documents-317).
 - Documents: the editor's ... menu was checked at 800x600 and 390x800: capped to the room above the status bar, scrolls, arrow keys keep the row in view, so it needed no change (L-documents-313).
 - Documents: Ctrl+H opens find and replace with the caret in Find, so the first thing typed is the term (L-documents-277).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
