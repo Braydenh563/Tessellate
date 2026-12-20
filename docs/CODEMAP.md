@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30656, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30657, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -886,10 +886,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `agentActivityNotice` | frontend/js/status.js:726 |
 | `agentActivityQuiet` | frontend/js/status.js:718 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1587 |
+| `appStackIsNewer` | frontend/js/status.js:1589 |
 | `armReminderTimer` | frontend/js/status.js:506 |
 | `askNotificationPermission` | frontend/js/status.js:366 |
-| `boardHistoryActive` | frontend/js/status.js:1552 |
+| `boardHistoryActive` | frontend/js/status.js:1554 |
 | `checkDueReminders` | frontend/js/status.js:572 |
 | `closeNotifications` | frontend/js/status.js:338 |
 | `dismissToast` | frontend/js/status.js:952 |
@@ -897,80 +897,80 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `forcedReadIds` | frontend/js/status.js:159 |
 | `forcedUnreadIds` | frontend/js/status.js:128 |
 | `infoOff` | frontend/js/status.js:891 |
-| `insightSend` | frontend/js/status.js:1462 |
-| `insightVerdictItems` | frontend/js/status.js:1457 |
-| `insightVerdicts` | frontend/js/status.js:1468 |
-| `integrityWords` | frontend/js/status.js:1394 |
+| `insightSend` | frontend/js/status.js:1464 |
+| `insightVerdictItems` | frontend/js/status.js:1459 |
+| `insightVerdicts` | frontend/js/status.js:1470 |
+| `integrityWords` | frontend/js/status.js:1396 |
 | `isNotificationUnread` | frontend/js/status.js:183 |
-| `jobsRunning` | frontend/js/status.js:1826 |
+| `jobsRunning` | frontend/js/status.js:1828 |
 | `keepToastAction` | frontend/js/status.js:307 |
 | `lockFieldWants` | frontend/js/status.js:1008 |
-| `noteDamagedNotebook` | frontend/js/status.js:1398 |
+| `noteDamagedNotebook` | frontend/js/status.js:1400 |
 | `notificationsMuted` | frontend/js/status.js:703 |
 | `notificationsReadAt` | frontend/js/status.js:115 |
 | `notify` | frontend/js/status.js:447 |
-| `offerUndo` | frontend/js/status.js:1494 |
+| `offerUndo` | frontend/js/status.js:1496 |
 | `openLanPanel` | frontend/js/status.js:654 |
 | `openReminderList` | frontend/js/status.js:553 |
 | `paintReminderList` | frontend/js/status.js:541 |
 | `paintTitle` | frontend/js/status.js:480 |
-| `paintUndoDoor` | frontend/js/status.js:1689 |
-| `performRedo` | frontend/js/status.js:1608 |
-| `performRedoNow` | frontend/js/status.js:1639 |
-| `performUndo` | frontend/js/status.js:1602 |
-| `performUndoNow` | frontend/js/status.js:1614 |
-| `plainHttpError` | frontend/js/status.js:1132 |
+| `paintUndoDoor` | frontend/js/status.js:1691 |
+| `performRedo` | frontend/js/status.js:1610 |
+| `performRedoNow` | frontend/js/status.js:1641 |
+| `performUndo` | frontend/js/status.js:1604 |
+| `performUndoNow` | frontend/js/status.js:1616 |
+| `plainHttpError` | frontend/js/status.js:1134 |
 | `playReminderChime` | frontend/js/status.js:409 |
 | `pollReminders` | frontend/js/status.js:535 |
 | `primeReminderAudio` | frontend/js/status.js:382 |
-| `pushEntryPutUndo` | frontend/js/status.js:1527 |
-| `pushUndo` | frontend/js/status.js:1427 |
+| `pushEntryPutUndo` | frontend/js/status.js:1529 |
+| `pushUndo` | frontend/js/status.js:1429 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:200 |
 | `renderAgentActivityMode` | frontend/js/status.js:783 |
 | `renderNotifMuteToggle` | frontend/js/status.js:239 |
 | `renderNotificationBadge` | frontend/js/status.js:219 |
-| `renderUndoBar` | frontend/js/status.js:1671 |
-| `renderWebSearchToggle` | frontend/js/status.js:1858 |
+| `renderUndoBar` | frontend/js/status.js:1673 |
+| `renderWebSearchToggle` | frontend/js/status.js:1860 |
 | `reopenAnswerPanel` | frontend/js/status.js:761 |
-| `resetStatusCadence` | frontend/js/status.js:1778 |
-| `sayChatModelChosen` | frontend/js/status.js:1746 |
-| `scheduleUndoBar` | frontend/js/status.js:1663 |
+| `resetStatusCadence` | frontend/js/status.js:1780 |
+| `sayChatModelChosen` | frontend/js/status.js:1748 |
+| `scheduleUndoBar` | frontend/js/status.js:1665 |
 | `setForcedReadIds` | frontend/js/status.js:168 |
 | `setForcedUnreadIds` | frontend/js/status.js:137 |
 | `setTitleCount` | frontend/js/status.js:487 |
 | `setTitleView` | frontend/js/status.js:492 |
-| `settingsOpen` | frontend/js/status.js:1794 |
-| `settleUndoFromToast` | frontend/js/status.js:1515 |
+| `settingsOpen` | frontend/js/status.js:1796 |
+| `settleUndoFromToast` | frontend/js/status.js:1517 |
 | `startReminderWatch` | frontend/js/status.js:665 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1569 |
+| `surfaceHistory` | frontend/js/status.js:1571 |
 | `syncNotifBlocked` | frontend/js/status.js:356 |
 | `taskEndingWords` | frontend/js/status.js:107 |
-| `toast` | frontend/js/status.js:1221 |
-| `toastAction` | frontend/js/status.js:1370 |
-| `toastActionButton` | frontend/js/status.js:1350 |
-| `toastActions` | frontend/js/status.js:1341 |
+| `toast` | frontend/js/status.js:1223 |
+| `toastAction` | frontend/js/status.js:1372 |
+| `toastActionButton` | frontend/js/status.js:1352 |
+| `toastActions` | frontend/js/status.js:1343 |
 | `toastAtTop` | frontend/js/status.js:807 |
-| `toastClear` | frontend/js/status.js:1065 |
+| `toastClear` | frontend/js/status.js:1067 |
 | `toastCloseButton` | frontend/js/status.js:973 |
 | `toastHold` | frontend/js/status.js:962 |
-| `toastHost` | frontend/js/status.js:1099 |
+| `toastHost` | frontend/js/status.js:1101 |
 | `toastLayout` | frontend/js/status.js:821 |
-| `toastLift` | frontend/js/status.js:1082 |
+| `toastLift` | frontend/js/status.js:1084 |
 | `toastLive` | frontend/js/status.js:811 |
 | `toastMark` | frontend/js/status.js:897 |
 | `toastMerge` | frontend/js/status.js:864 |
-| `toastName` | frontend/js/status.js:1198 |
-| `toastProgress` | frontend/js/status.js:1305 |
+| `toastName` | frontend/js/status.js:1200 |
+| `toastProgress` | frontend/js/status.js:1307 |
 | `toastReduced` | frontend/js/status.js:909 |
 | `toastStack` | frontend/js/status.js:913 |
 | `toastYield` | frontend/js/status.js:1030 |
 | `toggleNotificationMute` | frontend/js/status.js:255 |
 | `unreadNotifications` | frontend/js/status.js:213 |
-| `voiceLine` | frontend/js/status.js:1204 |
-| `whenText` | frontend/js/status.js:1192 |
+| `voiceLine` | frontend/js/status.js:1206 |
+| `whenText` | frontend/js/status.js:1194 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -37653,7 +37653,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30656)
+## Tests (30657)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41617,7 +41617,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_title_from_words_l128.py | 4 |
 | tests/test_title_ranking_l127.py | 9 |
 | tests/test_toast_above_modal_1548.py | 3 |
-| tests/test_toast_and_reset_1029.py | 5 |
+| tests/test_toast_and_reset_1029.py | 6 |
 | tests/test_toast_clear_of_capture_save_314.py | 4 |
 | tests/test_toast_clear_of_settings_94.py | 3 |
 | tests/test_toast_hidden_when_locked.py | 1 |

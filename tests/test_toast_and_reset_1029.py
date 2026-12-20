@@ -25,7 +25,7 @@ def _body(js: str, head: str) -> str:
 NODE = shutil.which("node")
 
 
-def _yields(focused: dict, toast: dict, window: dict) -> bool:
+def _yields(focused: dict, toast: dict, window: dict, menu: list | None = None) -> bool:
     """Run the real `toastYield` body against stub geometry."""
     body = _body(frontend_text("status.js"), "function toastYield(") + "\n}"
     script = textwrap.dedent(
@@ -39,12 +39,13 @@ def _yields(focused: dict, toast: dict, window: dict) -> bool:
         const $ = (id) => (id === "toast-box" ? box : null);
         const document = { body: {}, activeElement: null };
         const innerWidth = cfg.window[0], innerHeight = cfg.window[1];
-        const target = { closest: () => null, getBoundingClientRect: () => rect(cfg.focused) };
+        const menuEl = cfg.menu && { closest: () => null, getBoundingClientRect: () => rect(cfg.menu) };
+        const target = { closest: (sel) => (sel.includes(".action-menu") && menuEl) || null, getBoundingClientRect: () => rect(cfg.focused) };
         %s
         toastYield(target);
         console.log(JSON.stringify(classes.has("is-yielding")));
         """
-    ) % (json.dumps({"focused": focused_to_list(focused), "toast": focused_to_list(toast), "window": window}), body)
+    ) % (json.dumps({"focused": focused_to_list(focused), "toast": focused_to_list(toast), "window": window, "menu": menu}), body)
     out = subprocess.run([NODE, "-e", script], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     out = out.stdout
@@ -71,6 +72,16 @@ def test_a_toast_stays_whole_over_a_surface_that_fills_the_window():
 def test_a_wide_but_short_focus_target_still_makes_way():
     # A full-width toolbar field is wide, not window-sized: the toast must still yield.
     assert _yields([0, 600, 1280, 100], [1000, 620, 260, 60], [1280, 720]) is True
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_a_toast_steps_aside_for_the_whole_open_menu():
+    """Focus lands on a menu's first row, so the toast was measured against that row alone and
+    sat on the last one: a note's Move to bin could not be pressed (E2E notes, 2026-12-20,
+    measured at 1280 by 720: menu 747,309 200 by 361, the toast's Undo over the row at y 635)."""
+    first_row, menu, toast = [751, 313, 192, 32], [747, 309, 200, 361], [900, 600, 360, 60]
+    assert _yields(first_row, toast, [1280, 720]) is False
+    assert _yields(first_row, toast, [1280, 720], menu=menu) is True
 
 
 def test_the_reset_for_a_shrunk_panel_is_the_one_recipe_with_three_ways_in():
