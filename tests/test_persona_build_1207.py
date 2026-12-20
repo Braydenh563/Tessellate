@@ -98,7 +98,7 @@ def test_two_personas_greet_clearly_differently_on_the_dashboard(first, second) 
     """The owner, 2026-12-07: "personas should also be obvious on dashboard
     greetings as well". Over 50 days at a fixed hour the two never share a
     greeting, and most of each one's greetings carry its own words."""
-    facts = gc.NotebookFacts()
+    facts = gc.NotebookFacts(total=40)
     days = [datetime(2026, 1, 1, 9, 30).replace(day=1 + d % 28, month=1 + d // 28) for d in range(50)]
     voices = [gv.voice_of(*first), gv.voice_of(*second)]
     assert voices[0].names != voices[1].names
@@ -115,7 +115,7 @@ def test_two_personas_greet_clearly_differently_on_the_dashboard(first, second) 
 
 
 def test_greetings_vary_over_regenerates_and_personas_with_a_fixed_clock() -> None:
-    facts = gc.NotebookFacts()
+    facts = gc.NotebookFacts(total=40)
     voice = gv.voice_of("You are a grumpy old sea captain.", "Captain")
     steps = [gv.compose(NOW, facts, voice, rotate=r) for r in range(60)]
     #: A day's pool is reviewed sentences (33 for this voice), so Regenerate walks it without a

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import persona_voices
 from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 
@@ -255,7 +256,10 @@ _SELF_FORMS = lazy_compile(
     r"|^what (?:can|could|do) (?:you|u) do (?:that(?:'s| is) )?" + _PRAISE + r"+$"
     r"|^what (?:are|r) (?:the|your|atlas'?s?) " + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
     r"|^(?:do|have) (?:you|u) (?:have |got )?(?:any |some )?" + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
-    r"|^what (?:are|r) (?:you|u) (?:good|useful|there) for$",
+    r"|^what (?:are|r) (?:you|u) (?:good|useful|there) for$"
+    #: "list your abilities", "what can the coach do": the persona is the one asked (L-chat-802).
+    r"|^(?:list|show|name|give|tell)(?: me)? (?:all )?(?:of )?(?:your|the) " + _PRAISE + r"*(?:features|abilities|capabilities|skills|tricks|functions|options)$"
+    rf"|^what (?:can|could|does) (?:the |this |my )?(?:atlas|assistant|bot|app|ai|persona|{'|'.join(persona_voices.NAMES)}) (?:do|offer)(?: for me| here)?$",
     re.I,
 )
 

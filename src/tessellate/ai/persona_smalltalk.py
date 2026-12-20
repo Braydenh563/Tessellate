@@ -11,6 +11,8 @@ composer's own replies stand. The model is told the same in one line
 
 from __future__ import annotations
 
+import re
+
 from functools import cache
 
 from tessellate.ai import address
@@ -30,7 +32,7 @@ ASKS = ("What shall we look up?", "Where shall we start?", "What are we looking 
 #: never two addresses (`tests/test_greeting_grammar_pg.py`).
 FRAMES = {
     "greeting": ("{H}, {a}. {Q}", "{I}. {H}. {Q}", "{H}. {Q}"),
-    "thanks": ("{I}, any time, {a}.", "Glad to help, {a}.", "{I}. Happy to help. {Q}"),
+    "thanks": ("Any time, {a}.", "Glad to help, {a}.", "{I}. Happy to help. {Q}", "{I}. Any time."),
     "how": ("Well enough, {a}. I {c}. How are you?", "{I}, not bad. I {c}. And you?", "{I}. I {c}, but I am here. How about you?"),
     "bye": ("{B}, {a}.", "{I}. {B}.", "{B}. Your notes will keep.", "{I}. Your notes will keep."),
 }
@@ -46,6 +48,13 @@ def _ended(text: str) -> bool:
     return text.rstrip()[-1:] in ".?"
 
 
+#: What makes a sign-off a farewell: "Huddle up." and "Go get it." are rally cries, said at the start of work, not at a goodbye (L-chat-802).
+FAREWELL = re.compile(
+    r"\b(?:until|see you|take care|farewell|good ?bye|bye|later|rest|safe|so long|find me|call on me|come back|that is all|that's all|"
+    r"we are done|good night|goodnight|off i go|go well|good luck|next time|signing off|fair winds|be well|peace|adieu|ta-ta|cheerio|"
+    r"parting|depart|leave you|until we meet|dismissed|class dismissed|over and out)\b", re.I)
+
+
 def _slots(known: tuple[str, ...], pick: int = 0) -> dict[str, tuple[str, ...]]:
     """The blend's parts: the first voice's interjection and what it did, the
     role's welcome, the role's address (one per chat: `pick`) and sign-off."""
@@ -57,7 +66,7 @@ def _slots(known: tuple[str, ...], pick: int = 0) -> dict[str, tuple[str, ...]]:
         #: "you" alone is no address after a comma ("any time, you").
         "a": (lambda own: own[pick % len(own):][:1] if own else ())(tuple(a for a in pb._parts(theirs, "a") if a.lower() != "you")),
         "c": pb._parts(mine, "c"),
-        "B": pb._parts(theirs, "b"),
+        "B": tuple(b for b in pb._parts(theirs, "b") if FAREWELL.search(b)),
         "Q": ASKS,
     }
 

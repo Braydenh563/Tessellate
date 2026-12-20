@@ -50,7 +50,7 @@ from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_o
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
 from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
-from tessellate.api.chat_service_offline import _capability_response, _welcome, _hello_reply, _social_reply, _repair_reply, _call_events, _app_said, _stats_events, _exact_events, _fact_events, _no_notes_line, _with_older, _changed_line, _with_lapsed, _small_talk_events, _bare_small_talk_events, _conversational_messages, _personal_unsearched, _unplaced_events, _no_notes_events, _no_notes_answer  # noqa: F401
+from tessellate.api.chat_service_offline import _capability_response, _welcome, _hello_reply, _social_reply, _repair_reply, _call_events, _app_said, _stats_events, _exact_events, _fact_events, _no_notes_line, _with_older, _changed_line, _with_lapsed, _small_talk_events, _early_small_events, _conversational_messages, _personal_unsearched, _unplaced_events, _no_notes_events, _no_notes_answer  # noqa: F401
 from tessellate.api.chat_service_composed import _digest_for, _told_sources, _earlier_rows, _compose_for, _compose_over, _composed_result, _composed_grounding_event, _with_next_step, _composed_events, _world_reply, _composed_text, _missed_events, _asked_back_events, _web_events_or_down  # noqa: F401
 from tessellate.api.chat_service_slash import _guarded_slash_lines
 from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, _own_window, _charted, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
@@ -342,10 +342,8 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
 
     Small talk never goes near the agent: "hey" is not a request to do
     anything, and handing it a toolbox invites it to invent an errand."""
-    if (named := chat_extra.name_events(req.session, req.question or "")) is not None:
-        return iter(named), None  # the person's name, model up or not (G7)
-    if t.ollama_running and (bare := _bare_small_talk_events(req, prepared)) is not None:
-        return iter(bare), None  # a hello or thanks costs no model round (L-chat-791)
+    if (early := _early_small_events(req, prepared, t.ollama_running)) is not None:
+        return iter(early), None
     if t.facts:
         return _fact_events(req, prepared, t), None
     events = _first_events(req, prepared, t.ollama_running, t.tools_only)

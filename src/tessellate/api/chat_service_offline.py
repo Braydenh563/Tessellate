@@ -181,15 +181,19 @@ def _call_events(req: _StreamRequest) -> list[dict]:
     ]
 
 
+def _itself_events(req: _StreamRequest) -> list[dict] | None:
+    """Who the persona is, or its own small talk (L-chat-800)."""
+    if who := _identity(req, *_reply_seed(req)):
+        return [{"type": "answer", "delta": who}]
+    return chat_extra.talk_events(req.session, req.body.question or "", req.history or [], _reply_seed(req)[1], req.question or "", _composer_voice(), _persona(req)) or None
+
+
 def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list[dict] | None:
     """What the app says itself when it answers (`_app_answers`): about Atlas
     ("do you have feelings", the owner, 2026-10-11), a capability, a call, a
     place ("where is the bin?", `ai/find_it.py`, with a link that opens it),
     or that nothing is open."""
-    if who := _identity(req, *_reply_seed(req)):
-        return [{"type": "answer", "delta": who}]
-    itself = chat_extra.talk_events(req.session, req.body.question or "", req.history or [], _reply_seed(req)[1], req.question or "", _composer_voice(), _persona(req))
-    if itself:
+    if itself := _itself_events(req):
         return itself
     if _asks_capability(req, prepared):
         #: The question the rundown suggests is a chip beside its follow-ons, with or without a model (L-chat-468).
@@ -493,3 +497,10 @@ def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) 
         events.append({"type": "answer", "delta": _related_sentence(related)})
         events.append({"type": "related", "items": related})
     return events
+
+
+def _early_small_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list[dict] | None:
+    """The person's name, or a bare hello or thanks: no model round (G7, L-chat-791)."""
+    if (named := chat_extra.name_events(req.session, req.question or "")) is not None:
+        return named
+    return _bare_small_talk_events(req, prepared) if ollama_running else None

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Capability asks (list your abilities, what can the assistant do) answer the rundown; persona bye lines are farewells only, thanks lines no longer splice; also split three over-complex functions and the chat_service cap left by 791 and 792 (L-chat-802)
 - An empty notebook is a fact every persona's greeting carries, and the empty chat's starters work with nothing saved (L-chat-792)
 - A bare hello, thanks or goodbye is answered by the app at once with a model running, no model round (L-chat-791)
 - Under a persona, who are you, which persona and what personas are there are answered by the persona from the persona list, not note search (L-chat-800)

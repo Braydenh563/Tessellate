@@ -111,7 +111,16 @@ def _marked(line: str) -> tuple[str, str]:
     return (line[:-1], "?") if line.endswith("?") else (line.removesuffix("."), ".")
 
 
+def _empty_lines(voice: Voice, facts: gc.NotebookFacts) -> list[tuple[str, str]]:
+    """An empty notebook is a fact every voice carries in its own words (L-chat-792), not a full notebook's lines."""
+    if facts.total or "atlas" in voice.names:
+        return []
+    return list(dict.fromkeys(_marked(line) for name in voice.names for line in greeting_empty.EMPTY.get(name, ())))
+
+
 def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    if (empty := _empty_lines(voice, facts)):
+        return empty, []
     plain: list[tuple[str, str]] = []
     context: list[tuple[str, str]] = []
     for name in voice.names:
@@ -122,10 +131,6 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
             context += gc._context_phrases(facts, slot)
         else:
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
-    own = [_marked(line) for name in voice.names for line in greeting_empty.EMPTY.get(name, ())]
-    if facts.total == 0 and own and "atlas" not in voice.names:
-        #: An empty notebook is a fact every voice carries in its own words (L-chat-792), not a full notebook's lines.
-        return list(dict.fromkeys(own)), []
     if voice.who:
         plain.append((f"This is {voice.who}, and you are welcome here", "."))
     if voice.names_you:
