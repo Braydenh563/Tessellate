@@ -240,8 +240,8 @@
     //: The menu rows, spread into `wbNamedLayerMenu`'s list after Select what is on it.
     function rows(layer) {
       return [
-        { label: "ph:arrow-line-up Bring the layer to the front", title: "All of its items over everything else, in their own order", run: () => sendLayer(layer, true) },
-        { label: "ph:arrow-line-down Send the layer to the back", title: "All of its items under everything else, in their own order", run: () => sendLayer(layer, false) },
+        { label: "ph:arrow-line-up Bring the layer to the front", title: "Its items over everything else", run: () => sendLayer(layer, true) },
+        { label: "ph:arrow-line-down Send the layer to the back", title: "Its items under everything else", run: () => sendLayer(layer, false) },
         { label: "ph:copy Duplicate the layer", title: "A copy of what is on it, on a new layer", run: () => duplicateLayer(layer) },
       ];
     }
