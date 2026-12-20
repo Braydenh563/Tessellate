@@ -9161,3 +9161,17 @@ def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
     assert ".locked-picture:hover" in css and ".locked-picture:focus-visible" in css and "var(--accent)" in css
     assert ".locked-picture[data-compact]" in css
     assert "`.locked-picture`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_every_picture_failure_handler_asks_before_it_says_deleted() -> None:
+    """L-general-970/971: the whiteboard, a chat source, the nav history and the finder rows ask
+    `keptAsLockedPicture` first, so a sealed picture is a tile there too."""
+    js = ROOT / "frontend" / "js"
+    for name, anchor in (
+        ("whiteboard-items.js", "keptAsLockedPicture(this)"),
+        ("chat-turn.js", "keptAsLockedPicture(img)"),
+        ("nav-history.js", "keptAsLockedPicture(thumb)"),
+        ("search-kinds.js", "keptAsLockedPicture(thumb)"),
+    ):
+        assert anchor in (js / name).read_text(encoding="utf-8"), name
+
