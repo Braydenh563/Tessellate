@@ -1,4 +1,4 @@
-"""L-general-678: vendored JS version stamps against a pinned advisory list, offline.
+"""Source text: vendored libraries are files on disk, so their version stamps are read as text (L-general-678). vendored JS version stamps against a pinned advisory list, offline.
 
 The Python half is `.github/workflows/dependency-audit.yml`. This is the vendored half: PROVENANCE.json names each
 library's version, the `VERSION.txt` beside a library must say the same, and no version may sit below a fixed_in in

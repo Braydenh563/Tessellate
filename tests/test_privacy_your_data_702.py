@@ -1,4 +1,4 @@
-"""L-general-702: Settings, Privacy opens with one your-data line that links Export and the wipe."""
+"""Source text: Settings is markup, so the your-data line and its two links are read from the page source (L-general-702). Settings, Privacy opens with one your-data line that links Export and the wipe."""
 
 from __future__ import annotations
 

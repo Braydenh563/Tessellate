@@ -1338,27 +1338,6 @@ def cancel_job(kind: str, name: str = "") -> dict:
     return {"cancelling": True, "kind": kind, "name": name}
 
 
-class HfTokenBody(BaseModel):
-    token: str = ""
-
-
-@router.get("/hf-token")
-def hf_token_status() -> dict:
-    """Whether a Hugging Face token is saved. The token itself is never sent back."""
-    return {"set": bool(deps.get_config().get_preference("hf_token", ""))}
-
-
-@router.put("/hf-token", dependencies=[Depends(this_computer_only)])
-def set_hf_token(body: HfTokenBody, session: Session = Depends(get_session)) -> dict:
-    """Save or clear the token the model downloads send to huggingface.co (a secret setting, L-general-735)."""
-    token = body.token.strip()
-    if len(token) > 200 or any(c.isspace() for c in token):
-        raise HTTPException(status_code=400, detail="That is not a Hugging Face token: it has no spaces and is under 200 characters.")
-    deps.get_config().set_preference("hf_token", token)
-    log_action(session, "edited", "preferences", detail="hf_token " + ("saved" if token else "cleared"))
-    return {"set": bool(token)}
-
-
 @router.post("/embedding-backend", dependencies=[Depends(this_computer_only)])
 def set_embedding_backend(
     body: EmbeddingBackendBody, session: Session = Depends(get_session)
