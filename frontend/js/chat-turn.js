@@ -264,7 +264,7 @@
           );
         }
       };
-      paintHooks.afterAnswerPaint = placeLiveCitations;
+      paintHooks.afterAnswerPaint = () => (placeLiveCitations(), chatScrollToEnd()); // a live paint lands after its delta, so it pins the pane itself (L-chat-859)
       // INBOX 272 part 1: set when the model couldn't call tools and the turn
       // was silently answered as plain Q&A instead. Captured here, rendered
       // once the stream is over (same reason `groundingSentences` waits: a

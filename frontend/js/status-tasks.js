@@ -74,6 +74,8 @@ function noticeTaskTransitions(running, history) {
       name: task.label,
       icon: "ph:gear",
       detail: task.detail || "",
+      //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
+      stop: task.cancellable ? () => ensureModule("activity").then(() => window.stopActivityJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
     run.progress = typeof task.progress === "number" ? task.progress : null;
     renderAgentRunSummary(run);
@@ -117,7 +119,7 @@ function noticeTaskTransitions(running, history) {
       settleNotification(task.noticeId, { key: endKey, ...taskEndingWords(ended, task.label) });
     }
     if (ended?.outcome === "failed") {
-      endAgentRun(row, { state: "failed" });
+      endAgentRun(row, { state: "failed", detail: ended.detail || "" });
       agentActivityNotice(`Failed: ${ended.label || task.label}`, { isError: true });
     } else if (ended?.outcome === "cancelled") {
       endAgentRun(row, { state: "stalled", detail: "cancelled" });

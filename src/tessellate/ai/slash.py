@@ -31,7 +31,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, slash_more, tool_history
+from tessellate.ai import realise, slash_extra, slash_more, slash_repair, tool_history
 from tessellate.ai.slash_more import _more, _notes, _rows, _tags_of
 from tessellate.ai.slash_table import TABLE
 
@@ -90,6 +90,13 @@ def _window(arg: str, today: date) -> tuple[date, date, str] | None:
     return None
 
 
+def _when_said(phrase: str) -> str:
+    """A span as a sentence says it ("last week", "on 3 October"); the one door `slash_extra` reads it through."""
+    from tessellate.ai import composer
+
+    return composer.window_said(phrase)
+
+
 def _made(session: Session, arg: str, now: datetime) -> str:
     if not arg.strip():
         return "Say when: /made today, /made yesterday, /made last week or /made since 3 October."
@@ -138,6 +145,8 @@ def _help(session: Session, arg: str, now: datetime) -> str:
     lines = "\n".join(f"- **{c.usage}**: {c.summary}" for c in COMMANDS.values())
     if asked in _NEARBY:
         return f"There's no /{asked} command. Try {_NEARBY[asked]}."
+    if asked and (found := slash_repair.near(asked, list(COMMANDS))):
+        return f"There's no /{asked} command. Did you mean {slash_repair.asked(found)}?"
     lead = f"There's no /{asked} command. " if asked else ""
     return f"{lead}Type one of these in the chat box; each answers from your notes with no AI:\n\n{lines}"
 
@@ -158,6 +167,7 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "today": _today,
     "yesterday": _yesterday,
     **slash_more.RUN,
+    **slash_extra.RUN,
     "tools": lambda session, arg, now: tool_history.slash(session, slash_more.count_arg(arg), now),
     "help": _help,
 }
@@ -165,6 +175,16 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
 COMMANDS: dict[str, Command] = {row[0]: Command(*row, _RUN[row[0]]) for row in TABLE}
 
 _TYPED = re.compile(r"^\s*/([a-z]+)\b\s*(.*)$", re.I | re.S)
+
+
+def spoken(text: str) -> str:
+    """A typed sentence command as the sentence it stands for ("/time perth"
+    is "what's the time in perth", `slash_extra.SAID`); anything else as it
+    was typed. Read where the question is cleaned, so every reader of the
+    turn sees the sentence."""
+    read = parse(text)
+    said = slash_extra.SAID[read[0]](read[1]) if read and read[0] in slash_extra.SAID else None
+    return said or text
 
 
 def parse(text: str) -> tuple[str, str] | None:
@@ -207,6 +227,7 @@ _INFERRED = (
     ("todo", re.compile(_ASKING + r".*\b(?:open|unchecked|outstanding)\s+(?:to-?dos?|check ?boxes|tick ?boxes)\b", re.I)),
     ("random", re.compile(_ASKING + r".*\b(?:a|one) (?:random|rando?m) notes?\b", re.I)),
     ("random", _VAGUE_PICK),
+    *slash_extra.INFERRED,
 )
 
 
@@ -242,9 +263,23 @@ def answer(session: Session, text: str, now: datetime, *, typed_only: bool = Fal
         return None
     name, arg = read
     command = COMMANDS.get(name)
+    if command is None and name not in _NEARBY and (meant := slash_repair.sure(name, list(COMMANDS))):
+        #: One clear reading is run, and said (L-chat-853): "/recnt 5" is /recent 5.
+        return f"Read as /{meant} {arg}".rstrip() + f".\n\n{COMMANDS[meant].run(session, arg, now)}"
     if command is None:
         return _help(session, name, now)
+    if spoken(text) != text:
+        return None  # a sentence command: the turn answers the sentence
     return command.run(session, arg, now)
+
+
+def chips(session: Session, text: str, now: datetime) -> list[str]:
+    """The lines to tap under a typed command's answer (`slash_repair.chips`): the nearest
+    commands for a slip, the examples for a bare one; none for anything else."""
+    read = parse(text)
+    if read is None or spoken(text) != text or read[0] in _NEARBY:
+        return []
+    return slash_repair.chips(session, read[0], read[1], list(COMMANDS), now)
 
 
 def timeline(session: Session, name: str, arg: str, now: datetime) -> dict | None:

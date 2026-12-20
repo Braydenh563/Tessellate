@@ -90,6 +90,8 @@ TOPIC_LEADS: dict[str, str] = {
     "queued-messages": "Keep typing while Atlas answers, and your next messages wait their turn.",
     "wrap-lines": "Make wide tables and code fit the window instead of scrolling sideways.",
     "slash-commands": "Type a short command for an exact answer from your notes, with no AI.",
+    "slash-commands-more": "Ten more typed commands, for what changed, what mentions a phrase, and lists.",
+    "slash-commands-make": "Typed commands that make a note, reminder, board or mind map once you confirm.",
     "chat-acts": "Set reminders, tag notes or move them by saying so in one sentence.",
     "chat-acts-boards": "Draw, connect and move things on a board, or add map nodes, by saying so.",
     "tasks": "Add, tick off or cancel tasks by telling Chat in plain words.",

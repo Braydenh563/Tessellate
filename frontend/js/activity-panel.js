@@ -262,6 +262,7 @@
         setAgentMonitorLogVisible(true);
       } },
       { label: "ph:broom Clear finished runs", title: "Clear finished runs", group: "runs", run: () => $("agent-monitor-clear")?.click() },
+      { label: "ph:x-circle Clear failed runs", title: "Remove every failed run from the list", group: "runs", run: () => window.clearFailedRuns?.() },
       { label: "ph:gear Background tasks settings", title: "History, last runs and schedules", group: "settings", run: () => openSettingsModal("tasks") },
     ], "More activity actions");
     menu.id = "activity-more";
@@ -270,5 +271,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { setActivityTab, stopActivityModel });
+  Object.assign(window, { setActivityTab, stopActivityJob, stopActivityModel });
 })();

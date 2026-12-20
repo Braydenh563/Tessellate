@@ -10462,17 +10462,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .monitor-runs .agent-run-meta {
   overflow-wrap: anywhere;
 }
-/* A run that declared no steps (every background job) has an empty body, so
-   its marker is a control that does nothing: the same rule the step rows have
-   had since Phase C. The click guard in app.js is the other half, since a
-   hidden marker is still a summary and a click on it still toggles. */
-.monitor-runs .agent-run-row:not(.has-steps) > summary::before {
-  visibility: hidden;
-}
-.monitor-runs .agent-run-row:not(.has-steps) > summary {
-  cursor: default;
-}
-
 /* ---------------------------------------------------------------------------
    2. A disclosure inside a card is a header, not a button
    ---------------------------------------------------------------------------

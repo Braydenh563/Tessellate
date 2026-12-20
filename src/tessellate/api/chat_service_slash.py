@@ -49,5 +49,7 @@ def _slash_lines(req: _StreamRequest) -> list[str] | None:
     strip = slash.timeline(req.session, typed[0], typed[1], now) if typed else None
     if strip is not None:
         events.append(strip)
+    if typed and (asks := slash.chips(req.session, req.body.question or "", now)):
+        events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}})
     panel = reply_panel(typed[0], typed[1]) if typed else None
     return _composed_lines(req, events + ([panel] if panel else []))
