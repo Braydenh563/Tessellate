@@ -2760,7 +2760,11 @@ span > .chip {
      declared height so the two cannot drift apart, the failure a hard-coded
      offset guarantees the first time the bar's padding changes. */
   bottom: calc(var(--status-bar-h) + var(--space-4));
-  z-index: calc(var(--layer-dock) + 1);
+  /* **Under every open menu** (the owner 2026-12-20: it drew over the document ⋯ menu's View row). A menu inside a card
+     is held by that card's own tier, `.dock-menu-open` at dock - 1 (30), so a button at dock + 1 (32) beat every such
+     menu however high the menu's own number was. Two below the dock band, it is over the page and under each open
+     card (30 and above), the status bar (30) and every popover, sheet and dialog. */
+  z-index: calc(var(--layer-dock) - 2);
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
