@@ -57,7 +57,7 @@ def test_a_hidden_comment_says_what_exports_do_and_word_footnotes_it():
     editor = _js("editor.js")
     row = next(line for line in editor.splitlines() if 'id: "comment"' in line)
     assert "never shown" not in row and "a footnote in exports" in row
-    export = _js("documents-word.js").split("async function docWordExport()")[1].split("\n  }\n")[0]
+    export = _js("documents-word.js").split("async function docWordExport(setup = null)")[1].split("\n  }\n")[0]
     assert "docCommentFootnotes(" in export
 
 

@@ -182,6 +182,43 @@ def citations_to_footnotes(text: str) -> str:
     return "\n".join(lines)
 
 
+_FENCE = re.compile(r"\s{0,3}(```|~~~)")
+_HEADING = re.compile(r"\s{0,3}#{1,6}\s+")
+_QUOTE = re.compile(r"(\s{0,3}>)+\s?")
+_PICTURE = re.compile(r"!\[([^\]\n]{0,200})\]\([^)\n]{0,500}\)")
+_LINK = re.compile(r"\[([^\]\n]{0,200})\]\(([^)\n]{0,500})\)")
+_WIKI = re.compile(r"\[\[([^\]\n|]{0,200})(?:\|([^\]\n]{0,200}))?\]\]")
+_STRONG = re.compile(r"(\*\*|__|~~|==)([^\n]{0,400}?)\1")
+_EMPHASIS = re.compile(r"(?<![\w*_])([*_])([^*_\n]{1,300})\1(?![\w*_])")
+_TICKS = re.compile(r"`([^`\n]{0,300})`")
+
+
+def to_plain_text(markdown: str) -> str:
+    """The words of a markdown document without its marks (L-documents-316).
+
+    Headings lose their `#`, emphasis its stars, a link reads `text (address)`, a picture is its
+    caption, a `[[wikilink]]` its name and a quote its `>`. A fenced block is code, so it stays as
+    typed. Every pattern is bounded, so a long run of marks in a document cannot make the export slow.
+    """
+    out: list[str] = []
+    fenced = False
+    for line in (markdown or "").split("\n"):
+        if _FENCE.match(line):
+            fenced = not fenced
+            continue
+        if not fenced:
+            line = _HEADING.sub("", line, count=1)
+            line = _QUOTE.sub("", line, count=1)
+            line = _PICTURE.sub(r"\1", line)
+            line = _LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})" if m.group(2) != m.group(1) else m.group(1), line)
+            line = _WIKI.sub(lambda m: m.group(2) or m.group(1), line)
+            line = _STRONG.sub(r"\2", line)
+            line = _EMPHASIS.sub(r"\2", line)
+            line = _TICKS.sub(r"\1", line)
+        out.append(line)
+    return "\n".join(out)
+
+
 #: Where an image goes inside the bundle. A folder rather than the root so the
 #: markdown file is the first thing a person sees when they open the zip, and
 #: a name that says what is in it without being clever about it.

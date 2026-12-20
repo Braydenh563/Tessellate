@@ -174,6 +174,7 @@
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
     docTypeSync(type);
+    window.docViewSize?.applyPage?.();
     docSetPlaceholder(docPlaceholderFor(type));
 
     // A code file has no rendered form. Offering Live and Split for one is
@@ -584,7 +585,7 @@
   ]);
   docDownloadGroup?.parentElement?.prepend(docDownloadGroup);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Editor and layout", [
-    "doc-format-toggle", "doc-width-menu", "doc-text-size", "doc-line-spacing", "doc-toolbar-mode", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-format-toggle", "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-toolbar-mode", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",

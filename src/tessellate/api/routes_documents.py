@@ -1108,6 +1108,19 @@ def export_markdown(
 
 
 
+@router.get("/{document_id}/export.txt")
+def export_text(document_id: int, session: Session = Depends(get_session)) -> Response:
+    """The words without the markdown marks, as a download (L-documents-316). A code file is its own text."""
+    document = _existing(session, document_id)
+    if filetypes.get(document.file_type).ext == "md":
+        marked = docexport.citations_to_footnotes(docexport.comments_to_footnotes(document.content or ""))
+        body = docexport.to_plain_text(docexport.with_title(marked, document.title))
+    else:
+        body = document.content
+    headers = attachment_headers(document_files.export_name(document.title, "txt"))
+    return Response(content=body, media_type="text/plain; charset=utf-8", headers=headers)
+
+
 @router.get("/{document_id}/export.zip")
 def export_bundle(
     document_id: int, session: Session = Depends(get_session)
