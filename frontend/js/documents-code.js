@@ -1491,7 +1491,7 @@ function docCodeIndentAt(cx, pos) {
 function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
-    CM.language.indentUnit.of(type.indent || "  "),
+    CM.language.indentUnit.of(docDetectIndent(currentDoc?.content, type.indent || "  ")),
     CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,

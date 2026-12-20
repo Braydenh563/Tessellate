@@ -305,6 +305,10 @@
     applyAppearance();
     renderBrandLogo();
     renderAppearance();
+    //: Sent now, not after the 15 s hold: the removed keys are the notebook's copy too, or the next unlock or focus
+    //: seeds the old theme back from it (L-documents-267).
+    clearTimeout(uiStateSaveTimer);
+    flushUiState();
     toast("Appearance reset to defaults.");
   }
 

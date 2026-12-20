@@ -4377,9 +4377,14 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .doc-item:focus-within .doc-item-menu {
   opacity: 1;
 }
+}
+
+/* The status line was inside the hover:none block above, so on a mouse it kept
+   the UA paragraph margin (13.6px a side) and, empty, still took two flex gaps:
+   the editor ended 49.6px above the status bar (L-documents-259). Empty, it
+   leaves the flow but stays a live region. */
 .doc-status {
   margin: 0;
-}
 }
 
 @media (hover: hover) {
