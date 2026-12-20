@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Presenting a board: Previous and Next stay on one spot between pages (the page picker keeps the width of the widest page's caption; Next was at x 674, 778, 686, 760 across four frames at 1440 before, 778 on all four now, and 274.5 on all four at 390), and when the focused arrow goes dead on the first or last page focus moves to the other arrow instead of the page body (L-whiteboard-141).
 - Whiteboard library for screen readers: each fold's grid is the listbox of its own tiles and the list around the folds is a group, and the board has a hidden heading that names it ("Board: Plan", "Mind map: Plan"), so the Library heading no longer skips a level (axe before: critical aria-required-children on the library list and moderate heading-order; neither now; L-whiteboard-140).
 - Tests: the map add buttons' base rule sits before its touch-floor rule again, and the stale-save test carries the real `afterStaleSave`, so `test_map_node_controls` and `test_wb_instances` pass with the 136 and 138 changes (1 failure each before).
 - Whiteboard screen reader names: a picture says its Layers name, a connector says what it joins, and a Mermaid diagram says its kind and title, on the Tab walk and on the diagram itself ("Picture", "Connector", "Mermaid diagram" before; "Picture: Floor plan", "Connector from Idea to Plan", "Mermaid flowchart diagram: Sign-up flow" now; L-whiteboard-139).
