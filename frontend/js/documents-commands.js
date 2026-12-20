@@ -204,6 +204,8 @@
     //: Prose has Ctrl+G for find next, so its Go to line takes Ctrl+Alt+G (DOCUMENTS_PLAN 23 L4).
     { id: "goto-line-text", icon: "ph:arrow-line-down", label: "Go to a line in this text", keys: "Ctrl+Alt+G",
       prose: true, run: () => docCmView && window.CM6.search.gotoLine(docCmView) },
+    { id: "goto-heading", icon: "ph:text-h", label: "Go to a heading", keys: "none",
+      prose: true, run: () => docGoToHeading() },
     { id: "find-next", icon: "ph:arrow-down", label: "Find the next match", keys: "F3",
       prose: true, run: () => docCmView && window.CM6.search.findNext(docCmView) },
     //: The listener near `docFindingKeyBox` takes the keys; these rows put them
@@ -350,6 +352,30 @@
       list.appendChild(li);
     }
   }
+  //: **Go to a heading** (L-documents-317): the outline's own scan and jump (`docScanHeadings`, `jumpToDocLine`) behind
+  //: the picker recipe, so a long document is reached by typing a few letters of a heading and Enter.
+  function docGoToHeading() {
+    const box = docSurface();
+    if (!box) return;
+    const headings = docScanHeadings(box.text);
+    const shell = pickerDialog({ title: "Go to a heading", placeholder: "Find a heading…", searchLabel: "Find a heading" });
+    const list = pickerListbox(shell, "Headings");
+    const paint = () => {
+      const term = shell.search.value.trim();
+      const items = headings
+        .filter((heading) => !term || heading.text.toLowerCase().includes(term.toLowerCase()))
+        .map((heading) => ({ icon: "ph:text-h", label: heading.text, about: `Level ${heading.level}, line ${heading.line + 1}`, value: heading.line }));
+      list.fill(items, term, pickerEmpty("headings", term, "ph:text-h", "Start a line with # to make one."));
+    };
+    shell.search.addEventListener("input", paint);
+    paint();
+    shell.open((line) => {
+      if (line === null || line === undefined) return;
+      if (docView === "rendered") setDocView("live", { persist: false });
+      jumpToDocLine(line);
+    });
+  }
+
   //: **Reordering the document from its outline** (DOCUMENTS_PLAN Phase 4 item
   //: 3, PLAN D6). Dragging a row moves the *section*, the heading and everything
   //: under it down to the next heading at the same level or shallower, which is
