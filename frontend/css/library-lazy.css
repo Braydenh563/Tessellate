@@ -608,6 +608,11 @@
   font-size: var(--text-sm);
 }
 
+/* The note typed in the picker (L-general-713): the search field's well, a step under the sentence. */
+.library-create-quick {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
 /* A choice is read in full: at 390 five of the seven descriptions ended in
    an ellipsis (dog3-1026 row 22), so here they wrap to a second line. */
 .library-create-list .rich-picker-about {

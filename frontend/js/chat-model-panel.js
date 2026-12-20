@@ -166,10 +166,14 @@ function personaOptions() {
 //: (`chat_service_composed._in_persona`) and the length cuts or extends it (`composer_tone.fit`).
 //: A property of `personaOptions`, not a global of its own (`tests/test_global_scope_ratchet.py`).
 personaOptions.pill = function chatVoicePill() {
-  const slot = $("chat-voice-slot");
+  //: `getElementById`, not `$`: a `$` for an id of the unbuilt Chat page builds the whole page on the spot, and the
+  //: Notes build (the Ask box's picker paints it) paid for Chat's inside its own idle slot, 103 ms at 4x
+  //: (L-general-653). Chat's own build paints it again (`onSurface("chat", paint)` above).
+  const slot = document.getElementById("chat-voice-slot");
+  if (!slot) return;
   const persona = $("persona-select");
   const length = $("response-mode-select");
-  if (!slot || !persona || !length || !persona.options.length) return;
+  if (!persona || !length || !persona.options.length) return;
   const pick = (select, value) => () => {
     if (select.value === value) return;
     select.value = value;
@@ -207,7 +211,9 @@ personaOptions.pill = function chatVoicePill() {
     })),
   ];
   const hadFocus = slot.contains(document.activeElement);
-  const wrap = kebabMenu(items, "Persona and answer length");
+  //: The rows are built on the first press (the Library card's recipe): a persona mark per row was 42 to 91 ms at 4x in the
+  //: idle slot that puts the Chat page in (L-general-653), for a menu most sessions never open.
+  const wrap = kebabMenu([], "Persona and answer length");
   const opener = wrap.querySelector(":scope > button");
   opener.id = "chat-voice-pill";
   opener.classList.remove("icon-only", "kebab-opener");
@@ -231,7 +237,14 @@ personaOptions.pill = function chatVoicePill() {
   const gear = $("chat-dock-more-btn");
   if (gear) gear.title = `Chat options: answering as ${persona.value}`;
   const heading = wrap.querySelector(".menu-heading");
-  wrap.addEventListener("click", () => (heading.textContent = personaHeading()), true);
+  let built = false;
+  wrap.addEventListener("click", () => {
+    if (!built) {
+      built = true;
+      kebabMenu.rows(wrap.lastChild, items);
+    }
+    heading.textContent = personaHeading();
+  }, true);
   slot.replaceChildren(wrap);
   if (hadFocus) opener.focus();
 };

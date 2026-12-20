@@ -497,3 +497,37 @@ function bookmarkSiteSection(host, total) {
 
 //: `bookmarkKind` (what a link points at, its tile) lives in selection.js,
 //: which is loaded at boot: the notebook picker draws it too (INBOX 572).
+
+//: **A note typed right here** (L-general-713): the field is the search field's well, and Enter saves what is in it
+//: as a note through the same door as the quick note, with that note's toast and Undo (`announceSavedNote`), so a
+//: thought needs no trip to the Notes tab. A refusal keeps the words in the field.
+function libraryCreateQuickNote(close) {
+  const quick = document.createElement("form");
+  quick.className = "search-field library-create-quick";
+  const mark = document.createElement("i");
+  mark.className = "ph ph-note-pencil search-field-icon";
+  mark.setAttribute("aria-hidden", "true");
+  const field = document.createElement("input");
+  field.type = "text";
+  field.className = "search-field-input";
+  field.placeholder = "Type a note and press Enter";
+  field.setAttribute("aria-label", "Type a note");
+  quick.append(mark, field);
+  quick.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const content = field.value.trim();
+    if (!content || field.disabled) return;
+    field.disabled = true;
+    try {
+      const result = await createNoteSafely({ content });
+      close();
+      if (result.queued) toast("Saved on this device. It goes into your notebook as soon as the server answers.");
+      else announceSavedNote(result.saved);
+    } catch (error) {
+      field.disabled = false;
+      field.focus();
+      toast(error.message || voiceLine("failed", "save that note"), true);
+    }
+  });
+  return { quick, field };
+}
