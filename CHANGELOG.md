@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Find anything shows no suggestion list under its own results, drops a snippet's repeated title, and leaves the space off rows when every row names the same one (L-chat-958, L-chat-959).
 - The welcome says what works with no model (notes filed and found by their words), no longer claims filing waits for one, keeps the data path behind "Where is it kept?", and the first-steps name field reads "First name" instead of clipping (L-chat-775, L-chat-956).
 - The web panel's SearXNG notice says searches go to DuckDuckGo until it is installed, and a failed search says what came back (a check page) before guessing the cause (L-chat-794).
 - Chat now recognises settings and capability asks before note search: companion hide, show, size, quiet and who, answer length, web search off, plus honest answers for the model, web search and privacy, and a table of answer styles (shorter, more detailed, no jokes) with their opposites; "right now" no longer cuts the object of a command (L-chat-797, L-chat-798, L-chat-799, L-chat-801).

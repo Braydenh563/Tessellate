@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15079, test files 4474, tests 30675, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9925, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15079, test files 4477, tests 30682, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9923)
+## Frontend functions (9925)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2350,17 +2350,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyMade` | frontend/js/avatars-lines.js:285 |
-| `nameMarkBuddySeed` | frontend/js/avatars-lines.js:238 |
-| `nameMarkIdleAct` | frontend/js/avatars-lines.js:123 |
-| `nameMarkIdleQuiet` | frontend/js/avatars-lines.js:105 |
-| `nameMarkIdleTick` | frontend/js/avatars-lines.js:108 |
-| `nameMarkIdleWake` | frontend/js/avatars-lines.js:96 |
-| `nameMarkLine` | frontend/js/avatars-lines.js:22 |
-| `nameMarkLive` | frontend/js/avatars-lines.js:35 |
-| `nameMarkMotionStill` | frontend/js/avatars-lines.js:101 |
-| `nameMarkReact` | frontend/js/avatars-lines.js:43 |
-| `nameMarkSay` | frontend/js/avatars-lines.js:56 |
+| `nameMarkBuddyMade` | frontend/js/avatars-lines.js:291 |
+| `nameMarkBuddySeed` | frontend/js/avatars-lines.js:244 |
+| `nameMarkIdleAct` | frontend/js/avatars-lines.js:129 |
+| `nameMarkIdleQuiet` | frontend/js/avatars-lines.js:111 |
+| `nameMarkIdleTick` | frontend/js/avatars-lines.js:114 |
+| `nameMarkIdleWake` | frontend/js/avatars-lines.js:102 |
+| `nameMarkLine` | frontend/js/avatars-lines.js:28 |
+| `nameMarkLive` | frontend/js/avatars-lines.js:41 |
+| `nameMarkMotionStill` | frontend/js/avatars-lines.js:107 |
+| `nameMarkReact` | frontend/js/avatars-lines.js:49 |
+| `nameMarkSay` | frontend/js/avatars-lines.js:62 |
 
 ### frontend/js/avatars-mark.js (10)
 
@@ -3412,7 +3412,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dateFieldShift` | frontend/js/date-field.js:12 |
 | `dateFieldWire` | frontend/js/date-field.js:47 |
 
-### frontend/js/desk-companion.js (37)
+### frontend/js/desk-companion.js (38)
 
 | Name | File:line |
 |---|---|
@@ -3425,13 +3425,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `createNote` | frontend/js/desk-companion.js:419 |
 | `deskApiJson` | frontend/js/desk-companion.js:409 |
 | `deskClip` | frontend/js/desk-companion.js:448 |
+| `deskOrder` | frontend/js/desk-companion.js:468 |
 | `doFigure` | frontend/js/desk-companion.js:210 |
 | `draw` | frontend/js/desk-companion.js:76 |
 | `figure` | frontend/js/desk-companion.js:219 |
 | `fit` | frontend/js/desk-companion.js:126 |
 | `groups` | frontend/js/desk-companion.js:235 |
 | `hideRow` | frontend/js/desk-companion.js:256 |
-| `hitRow` | frontend/js/desk-companion.js:464 |
+| `hitRow` | frontend/js/desk-companion.js:482 |
 | `host` | frontend/js/desk-companion.js:57 |
 | `item` | frontend/js/desk-companion.js:181 |
 | `keepOpen` | frontend/js/desk-companion.js:351 |
@@ -3446,8 +3447,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `plain` | frontend/js/desk-companion.js:457 |
 | `probe` | frontend/js/desk-companion.js:89 |
 | `rest` | frontend/js/desk-companion.js:381 |
-| `runSearch` | frontend/js/desk-companion.js:503 |
-| `searchEmpty` | frontend/js/desk-companion.js:491 |
+| `runSearch` | frontend/js/desk-companion.js:522 |
+| `searchEmpty` | frontend/js/desk-companion.js:510 |
 | `seed` | frontend/js/desk-companion.js:68 |
 | `separator` | frontend/js/desk-companion.js:195 |
 | `show` | frontend/js/desk-companion.js:106 |
@@ -8959,7 +8960,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `scrollRowArrows` | frontend/js/scroll-row.js:9 |
 
-### frontend/js/search-kinds.js (8)
+### frontend/js/search-kinds.js (9)
 
 | Name | File:line |
 |---|---|
@@ -8970,21 +8971,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openSnippet` | frontend/js/search-kinds.js:46 |
 | `openUpload` | frontend/js/search-kinds.js:97 |
 | `openView` | frontend/js/search-kinds.js:57 |
+| `snippetLine` | frontend/js/search-kinds.js:105 |
 | `thumb` | frontend/js/search-kinds.js:7 |
 
 ### frontend/js/search-suggest.js (24)
 
 | Name | File:line |
 |---|---|
-| `clearRecentSearches` | frontend/js/search-suggest.js:438 |
-| `clearSearchSuggestRecents` | frontend/js/search-suggest.js:453 |
+| `clearRecentSearches` | frontend/js/search-suggest.js:440 |
+| `clearSearchSuggestRecents` | frontend/js/search-suggest.js:455 |
 | `closeSearchSuggest` | frontend/js/search-suggest.js:245 |
 | `fillSearchSuggest` | frontend/js/search-suggest.js:317 |
-| `openSearchSuggest` | frontend/js/search-suggest.js:470 |
+| `openSearchSuggest` | frontend/js/search-suggest.js:472 |
 | `placeSearchGhost` | frontend/js/search-suggest.js:288 |
 | `placeSearchSuggest` | frontend/js/search-suggest.js:263 |
-| `placeSearchSuggestSoon` | frontend/js/search-suggest.js:401 |
-| `removeSearchSuggest` | frontend/js/search-suggest.js:425 |
+| `placeSearchSuggestSoon` | frontend/js/search-suggest.js:403 |
+| `removeSearchSuggest` | frontend/js/search-suggest.js:427 |
 | `searchSuggestAcceptRate` | frontend/js/search-suggest.js:69 |
 | `searchSuggestEnabled` | frontend/js/search-suggest.js:75 |
 | `searchSuggestHold` | frontend/js/search-suggest.js:58 |
@@ -8993,23 +8995,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `searchSuggestMeant` | frontend/js/search-suggest.js:114 |
 | `searchSuggestRank` | frontend/js/search-suggest.js:103 |
 | `searchSuggestRankMeant` | frontend/js/search-suggest.js:121 |
-| `searchSuggestRemember` | frontend/js/search-suggest.js:462 |
+| `searchSuggestRemember` | frontend/js/search-suggest.js:464 |
 | `searchSuggestScopeOf` | frontend/js/search-suggest.js:79 |
 | `searchSuggestTally` | frontend/js/search-suggest.js:65 |
 | `searchSuggestTitleHits` | frontend/js/search-suggest.js:166 |
 | `searchSuggestToken` | frontend/js/search-suggest.js:129 |
 | `searchSuggestWords` | frontend/js/search-suggest.js:85 |
-| `takeSearchSuggest` | frontend/js/search-suggest.js:409 |
+| `takeSearchSuggest` | frontend/js/search-suggest.js:411 |
 
 ### frontend/js/search.js (29)
 
 | Name | File:line |
 |---|---|
-| `closeFinder` | frontend/js/search.js:720 |
+| `closeFinder` | frontend/js/search.js:697 |
 | `finderActions` | frontend/js/search.js:132 |
 | `finderFeatureOffer` | frontend/js/search.js:406 |
 | `finderGroupAt` | frontend/js/search.js:484 |
-| `finderMove` | frontend/js/search.js:673 |
+| `finderMove` | frontend/js/search.js:650 |
 | `finderOffer` | frontend/js/search.js:351 |
 | `finderOverlay` | frontend/js/search.js:127 |
 | `finderRender` | frontend/js/search.js:491 |
@@ -9017,7 +9019,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `finderRenderFilters` | frontend/js/search.js:426 |
 | `finderRenderNothing` | frontend/js/search.js:325 |
 | `finderResultsRole` | frontend/js/search.js:290 |
-| `finderSavedAs` | frontend/js/search.js:736 |
+| `finderSavedAs` | frontend/js/search.js:713 |
 | `finderSearch` | frontend/js/search.js:157 |
 | `finderSorted` | frontend/js/search.js:272 |
 | `finderSpellingOffer` | frontend/js/search.js:393 |
@@ -9025,15 +9027,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `finderUse` | frontend/js/search.js:360 |
 | `finderWhyNothing` | frontend/js/search.js:343 |
 | `finderWordlist` | frontend/js/search.js:370 |
-| `forgetSavedFind` | frontend/js/search.js:851 |
-| `openFinder` | frontend/js/search.js:701 |
-| `persistSavedFinds` | frontend/js/search.js:812 |
-| `renameSavedFind` | frontend/js/search.js:842 |
-| `renderSavedFinds` | frontend/js/search.js:860 |
-| `saveFinderSearch` | frontend/js/search.js:821 |
-| `savedFinds` | frontend/js/search.js:808 |
-| `syncFinderStar` | frontend/js/search.js:740 |
-| `wireFinder` | frontend/js/search.js:750 |
+| `forgetSavedFind` | frontend/js/search.js:828 |
+| `openFinder` | frontend/js/search.js:678 |
+| `persistSavedFinds` | frontend/js/search.js:789 |
+| `renameSavedFind` | frontend/js/search.js:819 |
+| `renderSavedFinds` | frontend/js/search.js:837 |
+| `saveFinderSearch` | frontend/js/search.js:798 |
+| `savedFinds` | frontend/js/search.js:785 |
+| `syncFinderStar` | frontend/js/search.js:717 |
+| `wireFinder` | frontend/js/search.js:727 |
 
 ### frontend/js/semantic-notice.js (5)
 
@@ -37670,7 +37672,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30675)
+## Tests (30682)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38434,6 +38436,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_physics_cost.py | 9 |
 | tests/test_companion_pointer_state_l367.py | 2 |
 | tests/test_companion_poke_asks_l876.py | 3 |
+| tests/test_companion_pokes_l781.py | 2 |
 | tests/test_companion_press_1207.py | 2 |
 | tests/test_companion_quiet_1463.py | 5 |
 | tests/test_companion_read_truncated_413.py | 1 |
@@ -39007,6 +39010,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_page_globals_l744.py | 1 |
 | tests/test_desk_pet_lid_l744.py | 2 |
 | tests/test_desk_search_enter_inflight_1111.py | 3 |
+| tests/test_desk_search_rows_l804.py | 2 |
 | tests/test_desk_snooze_tray_ui44.py | 8 |
 | tests/test_desk_wave_visible.py | 2 |
 | tests/test_desktop_fullscreen.py | 5 |
@@ -39517,6 +39521,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_finder_latency_row2.py | 2 |
 | tests/test_finder_open_restyle.py | 5 |
 | tests/test_finder_private_copy_w6.py | 2 |
+| tests/test_finder_rows_l958.py | 3 |
 | tests/test_finder_star_790.py | 3 |
 | tests/test_finder_total_330.py | 5 |
 | tests/test_finding_keys_listed_l_ui14.py | 2 |
@@ -42549,12 +42554,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:448 |
+| Needs hardware | docs/roadmap/LEDGER.md:445 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:441 |
+| Owner calls | docs/roadmap/LEDGER.md:438 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42737,7 +42742,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:679 |
+| Plan session briefs | docs/roadmap/LEDGER.md:677 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42795,25 +42800,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:695 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:779 |
-| documents | docs/roadmap/LEDGER.md:253 |
-| documents | docs/roadmap/LEDGER.md:719 |
-| general | docs/roadmap/LEDGER.md:349 |
+| chat | docs/roadmap/LEDGER.md:693 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:777 |
+| documents | docs/roadmap/LEDGER.md:250 |
+| documents | docs/roadmap/LEDGER.md:717 |
+| general | docs/roadmap/LEDGER.md:346 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:683 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:791 |
+| graph | docs/roadmap/LEDGER.md:681 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:789 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:302 |
-| mindmap | docs/roadmap/LEDGER.md:731 |
-| timeline | docs/roadmap/LEDGER.md:336 |
-| timeline | docs/roadmap/LEDGER.md:755 |
-| ui-modernisation | docs/roadmap/LEDGER.md:307 |
-| ui-modernisation | docs/roadmap/LEDGER.md:743 |
-| whiteboard | docs/roadmap/LEDGER.md:245 |
-| whiteboard | docs/roadmap/LEDGER.md:707 |
-| world-class | docs/roadmap/LEDGER.md:340 |
-| world-class | docs/roadmap/LEDGER.md:767 |
+| mindmap | docs/roadmap/LEDGER.md:299 |
+| mindmap | docs/roadmap/LEDGER.md:729 |
+| timeline | docs/roadmap/LEDGER.md:333 |
+| timeline | docs/roadmap/LEDGER.md:753 |
+| ui-modernisation | docs/roadmap/LEDGER.md:304 |
+| ui-modernisation | docs/roadmap/LEDGER.md:741 |
+| whiteboard | docs/roadmap/LEDGER.md:242 |
+| whiteboard | docs/roadmap/LEDGER.md:705 |
+| world-class | docs/roadmap/LEDGER.md:337 |
+| world-class | docs/roadmap/LEDGER.md:765 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
