@@ -155,8 +155,10 @@
     align-content: start;
     column-gap: var(--space-6);
   }
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head,
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-dock,
+  /* The head is `display: contents`: its banner and search dock are the grid's
+     items, and unnamed they took a column each, side by side, 102 and 109px. */
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head > .dash-hero,
+  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-head > .dash-dock,
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-quicklinks,
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-editbar {
     grid-column: 1 / -1;

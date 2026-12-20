@@ -6079,19 +6079,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `firstStepButton` | frontend/js/first-run.js:57 |
 | `firstStepName` | frontend/js/first-run.js:83 |
-| `firstStepsBellRow` | frontend/js/first-run.js:355 |
-| `firstStepsCard` | frontend/js/first-run.js:210 |
-| `firstStepsMenuItems` | frontend/js/first-run.js:189 |
+| `firstStepsBellRow` | frontend/js/first-run.js:368 |
+| `firstStepsCard` | frontend/js/first-run.js:223 |
+| `firstStepsMenuItems` | frontend/js/first-run.js:202 |
 | `firstStepsRead` | frontend/js/first-run.js:37 |
-| `firstStepsSample` | frontend/js/first-run.js:124 |
+| `firstStepsSample` | frontend/js/first-run.js:137 |
 | `firstStepsState` | frontend/js/first-run.js:28 |
-| `getStartedHide` | frontend/js/first-run.js:168 |
-| `getStartedItems` | frontend/js/first-run.js:330 |
-| `getStartedMarkDone` | frontend/js/first-run.js:177 |
-| `getStartedShow` | frontend/js/first-run.js:161 |
-| `getStartedSteps` | frontend/js/first-run.js:310 |
-| `renderFirstSteps` | frontend/js/first-run.js:275 |
-| `renderGetStarted` | frontend/js/first-run.js:397 |
+| `getStartedHide` | frontend/js/first-run.js:181 |
+| `getStartedItems` | frontend/js/first-run.js:343 |
+| `getStartedMarkDone` | frontend/js/first-run.js:190 |
+| `getStartedShow` | frontend/js/first-run.js:174 |
+| `getStartedSteps` | frontend/js/first-run.js:323 |
+| `renderFirstSteps` | frontend/js/first-run.js:288 |
+| `renderGetStarted` | frontend/js/first-run.js:410 |
 | `writeNoteHint` | frontend/js/first-run.js:17 |
 
 ### frontend/js/gesture-kit.js (9)
@@ -16517,7 +16517,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/doc-csv-grid-lazy.css | 182 |
 | frontend/css/doc-graph-lazy.css | 318 |
 | frontend/css/file-drop-lazy.css | 51 |
-| frontend/css/first-run-lazy.css | 195 |
+| frontend/css/first-run-lazy.css | 197 |
 | frontend/css/forced-colors-lazy.css | 53 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 120 |
