@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: about 40 JS and CSS source pins re-pointed at the code that does the job now; three regressions they exposed are restored (board library thumbnail regex is linear again, the Ask Atlas chip title is back, "pinned notes" with a slash command reaches its own help topic)
 - Filing: a topic only a stray word says is no reason to file ("dinner" no longer files a birthday note in Cooking), and "running shoes", "trainers" and "birthday card" are read as what they are, so the owner-shaped run files 19 of 19 right (L-general-1761).
 - Settings: a switch with its "?" (Re-rank search results) keeps the "?" on the label's line at 390; the head no longer wraps and the words give way (spacing sweep orphan)
 - Documents: the Export submenu's Markdown row downloads in one click again (8cdf536c had routed it through the print dialog; the dialog still offers Markdown)
