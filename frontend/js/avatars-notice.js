@@ -493,7 +493,7 @@
     const aside = nameMarkBuddyStepAside(here, [...nameMarkBuddyObstacles(nameMarkBuddyTab()), reach]);
     nmb.moves = (nmb.moves || 0) + 1;
     nmb.moveWhy = "making room for the pointer";
-    if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
+    if (aside.x !== here.x || aside.y !== here.y) nameMarkBuddyMoveTo(buddy, aside);
     else nameMarkBuddyQueuePlace();
   }
   Object.assign(K, { NMB_PROPS_DRAWN, nameMarkBuddyBellErrand, nameMarkBuddyChatErrand, nameMarkBuddyContext, nameMarkBuddyErrand, nameMarkBuddyHeadAt, nameMarkBuddyNameProps, nameMarkBuddyNotice, nameMarkBuddyPointer });

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 46 | 0 | 0 | 25 | 46 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 8 | 0 | 0 | 72 | 8 |
-| general | 0 | 154 | 0 | 2 | 49 | 154 |
-| all | 0 | 555 | 0 | 2 | 230 | 555 |
+| general | 0 | 153 | 0 | 2 | 49 | 153 |
+| all | 0 | 554 | 0 | 2 | 230 | 554 |
 
 ## Dispatch
 
@@ -625,7 +625,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1001** `general` open, S: Two filing30 notes file in the test and wait in the running app, by save order. From filing2 worker 2026-12-20, running app :8793. Evidence: scripts/filing30.py against a served app gives 24 of 30 where tests/test_filing30.py gives 26: the test files each note against the 40 seeded notes only, the app files them in order. After 15 of the 30 are saved, 'Sleep 7.5 hours, felt great' leads Health 1.14 to Personal 0.88 (ratio 1.295, FILE_LEAD 1.3) on one shared word each ('sleep', 'felt') and waits; the Kyoto ryokan note the same. Both wait with the right first chip. Fix: measure the fixture cumulatively as well, and look at whether one everyday word ('felt') should cost a lead
 - [ ] **L-general-1002** `general` open, S: An edited note a model filed is not re-read. From filing2 worker 2026-12-20, left from L-general-616. Evidence: entry/editing.py _reread_filing reads only a words filing (filing_state words); a note a model or a match by meaning filed keeps its category and number after a whole rewrite, because the words often disagree with a model on an unedited note too. Fix: on an edit past a threshold, queue the model again for those, as a suggestion
 - [ ] **L-general-974** `general` open, S: Minting a tool-server token also asks for the password when one is set (second half of L-general-640): a current_password field on POST /mcp-clients, checked like /auth/verify-password, and the Settings form asks for it. From worker w-general-1220, L-general-640. Evidence: src/tessellate/api/routes_mcp.py make_client has no password step; the guard is this-computer-only
-- [ ] **L-general-1004** `general` open, M: In-app Atlas floats over the notes list, ignores scroll, not perched. From owner 2026-12-20 ~11:00Z (chat with a screenshot, via the hub). Evidence: Owner: "the in app companion is floating regardless of scroll and not perched". Screenshot (hub scratchpad owner-atlas-float.png): Atlas hovers with its swirl rings over the middle of the notes list text, not on an element's edge, and stays put on screen while the list scrolls. Expected: it perches on a surface (a card or bar top edge) and moves with what it sits on, or flies to a new perch when that leaves view; never hovering over text. Measure: its box against the perch element's box before and after a scroll of 300 px
 
 ## Owner calls
 
