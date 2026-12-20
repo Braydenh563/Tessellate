@@ -60,6 +60,17 @@ def _secs(value: float) -> float:
     return round(max(0.0, value), 2)
 
 
+def _lane_say(say, lane: str, matched: int, when: str | None, told_none: bool) -> bool:
+    """The two lanes whose count is not "N matched": a dated read, and a newest-first fallback."""
+    if lane == "dated":
+        say("searched", f"Read your notes and reminders dated {when or 'the day asked about'}: {matched} found.")
+    elif told_none and lane.endswith("recent"):
+        say("searched", f"No note matched the words; showed the newest {matched}.")
+    else:
+        return False
+    return True
+
+
 def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False) -> bool:
     """The "searched" line, when the question went to the notes. Whether it did.
 
@@ -69,11 +80,7 @@ def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: boo
     if not retrieval:
         return False
     lane = str(mode or "").rsplit("+", 1)[-1]
-    if matched and not scoped and lane == "dated":
-        say("searched", f"Read your notes and reminders dated {when or 'the day asked about'}: {matched} found.")
-        return True
-    if matched and not scoped and told_none and lane.endswith("recent"):
-        say("searched", f"No note matched the words; showed the newest {matched}.")
+    if matched and not scoped and _lane_say(say, lane, matched, when, told_none):
         return True
     how = SEARCHES.get(str(mode or "").rsplit("+", 1)[-1].rsplit("_recent", 1)[0], "")
     where = "Read only the notes you pointed it at" if scoped else "Searched your notes"

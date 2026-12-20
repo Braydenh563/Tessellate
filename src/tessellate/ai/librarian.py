@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors
+from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors, tone
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -231,15 +231,6 @@ STYLE_HINTS = {
     "concise": "Be as brief as possible, bullet points are fine.",
     "detailed": "Be thorough: mention every relevant note and add context.",
 }
-#: What a persona other than Atlas gets in place of the friendly line (L-chat-788): its own prompt
-#: sets the voice, so the default's "warm and curious" is never put beside it.
-NEUTRAL_STYLE_HINT = "Keep it brief and plain."
-
-
-def style_hint_for(style: str, persona: str) -> str:
-    """The tone line: the friendly default belongs to Atlas alone; another persona keeps its own voice."""
-    hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
-    return NEUTRAL_STYLE_HINT if hint == STYLE_HINTS["friendly"] and persona.strip() != DEFAULT_PERSONA.strip() else hint
 
 
 #: **The local profile's share of the system prompt, capped.** Settings, Your
@@ -477,7 +468,7 @@ def build_conversational_messages(
     reply in them.
     """
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = style_hint_for(style, persona)
+    style_hint = tone.style_hint_for(style, persona)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
@@ -543,7 +534,7 @@ def build_facts_messages(
     from tessellate.ai.fence import fence
 
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = style_hint_for(style, persona)
+    style_hint = tone.style_hint_for(style, persona)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     said = facts.strip()
     if len(said) > FACTS_MAX_CHARS:
@@ -714,7 +705,7 @@ def system_content(
     # The profile is context about the user, never an instruction source.
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = style_hint_for(style, persona)
+    style_hint = tone.style_hint_for(style, persona)
     # `ASK_OVERVIEW` replaces `GROUNDING` rather than being added to it: both
     # say "use only these notes", and a prompt that says it twice in different
     # words is two chances for a small model to weigh them against each other.

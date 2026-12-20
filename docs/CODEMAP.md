@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9839, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14833, test files 4338, tests 30195, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9839, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4338, tests 30195, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9839)
 
@@ -17403,7 +17403,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14833)
+## Backend modules (14834)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23704,52 +23704,51 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tokens` | src/tessellate/ai/lexical_filing.py:97 |
 | `topic_overlap` | src/tessellate/ai/lexical_filing.py:917 |
 
-### src/tessellate/ai/librarian.py (42)
+### src/tessellate/ai/librarian.py (41)
 
 | Name | File:line |
 |---|---|
-| `_app_help` | src/tessellate/ai/librarian.py:774 |
-| `_brief_headers` | src/tessellate/ai/librarian.py:819 |
-| `_dates_hint` | src/tessellate/ai/librarian.py:629 |
-| `_match_info_hint` | src/tessellate/ai/librarian.py:658 |
-| `_note_line` | src/tessellate/ai/librarian.py:789 |
-| `_pictures_hint` | src/tessellate/ai/librarian.py:617 |
-| `_shown_hint` | src/tessellate/ai/librarian.py:682 |
-| `_tags_files_hint` | src/tessellate/ai/librarian.py:596 |
-| `_words_candidates` | src/tessellate/ai/librarian.py:1607 |
-| `_written_hint` | src/tessellate/ai/librarian.py:579 |
-| `answer` | src/tessellate/ai/librarian.py:921 |
-| `build_conversational_messages` | src/tessellate/ai/librarian.py:458 |
-| `build_facts_messages` | src/tessellate/ai/librarian.py:529 |
-| `build_messages` | src/tessellate/ai/librarian.py:825 |
-| `category_hint` | src/tessellate/ai/librarian.py:570 |
-| `clock_hint` | src/tessellate/ai/librarian.py:725 |
-| `converse` | src/tessellate/ai/librarian.py:1021 |
-| `corrections_note` | src/tessellate/ai/librarian.py:1517 |
-| `draft_template` | src/tessellate/ai/librarian.py:1281 |
-| `evidence_note` | src/tessellate/ai/librarian.py:1566 |
-| `filing_corrections` | src/tessellate/ai/librarian.py:1475 |
-| `filing_prompt` | src/tessellate/ai/librarian.py:1620 |
-| `filing_style_note` | src/tessellate/ai/librarian.py:1554 |
+| `_app_help` | src/tessellate/ai/librarian.py:765 |
+| `_brief_headers` | src/tessellate/ai/librarian.py:810 |
+| `_dates_hint` | src/tessellate/ai/librarian.py:620 |
+| `_match_info_hint` | src/tessellate/ai/librarian.py:649 |
+| `_note_line` | src/tessellate/ai/librarian.py:780 |
+| `_pictures_hint` | src/tessellate/ai/librarian.py:608 |
+| `_shown_hint` | src/tessellate/ai/librarian.py:673 |
+| `_tags_files_hint` | src/tessellate/ai/librarian.py:587 |
+| `_words_candidates` | src/tessellate/ai/librarian.py:1598 |
+| `_written_hint` | src/tessellate/ai/librarian.py:570 |
+| `answer` | src/tessellate/ai/librarian.py:912 |
+| `build_conversational_messages` | src/tessellate/ai/librarian.py:449 |
+| `build_facts_messages` | src/tessellate/ai/librarian.py:520 |
+| `build_messages` | src/tessellate/ai/librarian.py:816 |
+| `category_hint` | src/tessellate/ai/librarian.py:561 |
+| `clock_hint` | src/tessellate/ai/librarian.py:716 |
+| `converse` | src/tessellate/ai/librarian.py:1012 |
+| `corrections_note` | src/tessellate/ai/librarian.py:1508 |
+| `draft_template` | src/tessellate/ai/librarian.py:1272 |
+| `evidence_note` | src/tessellate/ai/librarian.py:1557 |
+| `filing_corrections` | src/tessellate/ai/librarian.py:1466 |
+| `filing_prompt` | src/tessellate/ai/librarian.py:1611 |
+| `filing_style_note` | src/tessellate/ai/librarian.py:1545 |
 | `fill_ai_name` | src/tessellate/ai/librarian.py:216 |
-| `generate_link_reason` | src/tessellate/ai/librarian.py:1161 |
-| `generate_title` | src/tessellate/ai/librarian.py:1134 |
-| `history_dropped` | src/tessellate/ai/librarian.py:326 |
-| `history_messages` | src/tessellate/ai/librarian.py:344 |
-| `improve_writing` | src/tessellate/ai/librarian.py:1087 |
-| `length_hint` | src/tessellate/ai/librarian.py:296 |
+| `generate_link_reason` | src/tessellate/ai/librarian.py:1152 |
+| `generate_title` | src/tessellate/ai/librarian.py:1125 |
+| `history_dropped` | src/tessellate/ai/librarian.py:317 |
+| `history_messages` | src/tessellate/ai/librarian.py:335 |
+| `improve_writing` | src/tessellate/ai/librarian.py:1078 |
+| `length_hint` | src/tessellate/ai/librarian.py:287 |
 | `model_error_message` | src/tessellate/ai/librarian.py:43 |
-| `note_for_prompt` | src/tessellate/ai/librarian.py:415 |
+| `note_for_prompt` | src/tessellate/ai/librarian.py:406 |
 | `offline_message` | src/tessellate/ai/librarian.py:33 |
-| `plan_budget` | src/tessellate/ai/librarian.py:747 |
-| `profile_context` | src/tessellate/ai/librarian.py:260 |
-| `profile_from_config` | src/tessellate/ai/librarian.py:281 |
-| `propose_map_outline` | src/tessellate/ai/librarian.py:1392 |
+| `plan_budget` | src/tessellate/ai/librarian.py:738 |
+| `profile_context` | src/tessellate/ai/librarian.py:251 |
+| `profile_from_config` | src/tessellate/ai/librarian.py:272 |
+| `propose_map_outline` | src/tessellate/ai/librarian.py:1383 |
 | `resolve_persona_prompt` | src/tessellate/ai/librarian.py:182 |
-| `style_hint_for` | src/tessellate/ai/librarian.py:239 |
-| `suggest_tags` | src/tessellate/ai/librarian.py:1218 |
-| `suggest_thinking_words` | src/tessellate/ai/librarian.py:1325 |
-| `system_content` | src/tessellate/ai/librarian.py:698 |
+| `suggest_tags` | src/tessellate/ai/librarian.py:1209 |
+| `suggest_thinking_words` | src/tessellate/ai/librarian.py:1316 |
+| `system_content` | src/tessellate/ai/librarian.py:689 |
 
 ### src/tessellate/ai/library_acts.py (18)
 
@@ -26287,6 +26286,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `text_as_of` | src/tessellate/ai/timetravel.py:102 |
 | `then_and_now` | src/tessellate/ai/timetravel.py:467 |
 
+### src/tessellate/ai/tone.py (1)
+
+| Name | File:line |
+|---|---|
+| `style_hint_for` | src/tessellate/ai/tone.py:13 |
+
 ### src/tessellate/ai/tool_fallback.py (1)
 
 | Name | File:line |
@@ -27444,17 +27449,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `warm` | src/tessellate/ai/warm_reads.py:30 |
 | `warm_in_background` | src/tessellate/ai/warm_reads.py:55 |
 
-### src/tessellate/ai/why.py (7)
+### src/tessellate/ai/why.py (8)
 
 | Name | File:line |
 |---|---|
-| `_answer_say` | src/tessellate/ai/why.py:91 |
-| `_search_say` | src/tessellate/ai/why.py:63 |
+| `_answer_say` | src/tessellate/ai/why.py:98 |
+| `_lane_say` | src/tessellate/ai/why.py:63 |
+| `_search_say` | src/tessellate/ai/why.py:74 |
 | `_secs` | src/tessellate/ai/why.py:59 |
-| `lines` | src/tessellate/ai/why.py:122 |
-| `numbered_cites` | src/tessellate/ai/why.py:181 |
-| `says_web_failed` | src/tessellate/ai/why.py:117 |
-| `web_failed_tail` | src/tessellate/ai/why.py:112 |
+| `lines` | src/tessellate/ai/why.py:129 |
+| `numbered_cites` | src/tessellate/ai/why.py:188 |
+| `says_web_failed` | src/tessellate/ai/why.py:124 |
+| `web_failed_tail` | src/tessellate/ai/why.py:119 |
 
 ### src/tessellate/ai/wiring.py (3)
 
