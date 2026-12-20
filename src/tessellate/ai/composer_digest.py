@@ -159,7 +159,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
         #: Not for a "latest" ask: the news leads, wherever it is filed.
         filed = not latest and composer_select.says_all(stems, f.view.filed_words | f.view.title_words)
-        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text, bool(hits)), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 
@@ -340,9 +340,9 @@ class _WhenCue:
         return 2 if kinds & {"date", "datetime"} else int(bool(self._DAYS.search(text)) or "range" in kinds)
 
 
-def _cued(cue, text: str) -> int:  # noqa: ANN001
-    """How well `text` carries what the kind's cue looks for."""
-    if cue is None:
+def _cued(cue, text: str, about: bool = True) -> int:  # noqa: ANN001
+    """How well `text` carries what the cue looks for; a date or amount in a line with none of the subject counts for nothing (L-chat-940)."""
+    if cue is None or not (about or not isinstance(cue, (_WhenCue, _MoneyCue))):
         return 0
     return cue.score(text) if isinstance(cue, _WhenCue) else int(bool(cue.search(text)))
 
@@ -541,7 +541,7 @@ class _MoneyCue:
     with the line that merely holds a digit (audit 1030 Z32)."""
 
     def search(self, text: str) -> bool:
-        return recogniser.says_shape("money", text)
+        return recogniser.says_shape("money", text) or bool(composer_digest_cues.RATE.search(text))
 
 
 _MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
@@ -568,8 +568,8 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     if recognise_questions.event_window_asked(asked):
         #: "is my dentist appointment tomorrow": the line that holds the day leads, not the one that names the appointment (W8B 1111); its verdict reads the first line.
         return _SINGLE_CUES["when"]
-    if _ROLE_ASK.match(asked):
-        return _ROLE_CUE
+    if _ROLE_ASK.match(asked) or composer_digest_cues.WISH_ASK.search(asked):
+        return _ROLE_CUE if _ROLE_ASK.match(asked) else composer_digest_cues.WISH
     return _PlaceCue() if _WHERE_ASK.match(asked) else None
 
 
@@ -637,7 +637,7 @@ def _say_lead(out: _Out, lead: Fact, rest: list[Fact], facts: list[Fact], today:
 
 
 def _single(out: _Out, kind: str, question: str, members, facts, today: date) -> None:
-    cue = _single_cue(kind, clean(question))
+    cue = composer_digest_cues.slot(_single_cue(kind, clean(question)))
     lead = _best(facts, question, cue)
     if lead is None or _no_price(out, cue, question, members):
         return
@@ -1557,7 +1557,7 @@ def _answer(
         return None
     names = _NAMES.get()
     out = _Out()
-    _SUBJECT_STEMS.set(frozenset(_subject(asked)))
+    _SUBJECT_STEMS.set(composer_digest_cues.fresh(frozenset(_subject(asked))))
     early = _early(out, kind, asked, question, views, today)
     if early is not _ORDINARY:
         return early
