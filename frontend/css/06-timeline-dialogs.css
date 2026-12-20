@@ -185,11 +185,31 @@
   border-color: var(--divider);
 }
 /* The same ring the Notes list's rows use for the same keyboard navigation. */
-.timeline-feed .timeline-row:focus-visible {
+.timeline-feed .timeline-row:has(> .timeline-row-main > .timeline-row-open:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.timeline-feed .timeline-row[aria-expanded="true"] {
+/* The row's Tab stop is its title, a button that reads as the title it was (L-ui-modernisation-498): the ring
+   above stays on the whole row. */
+.timeline-feed .timeline-row-open {
+  appearance: none;
+  display: block;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: inherit;
+}
+.timeline-feed .timeline-row-open:focus-visible {
+  outline: none;
+}
+.timeline-feed .timeline-row[data-open] {
   background: var(--surface-2);
   border-color: var(--divider);
 }
@@ -343,7 +363,7 @@
   }
   /* An opened row takes the full width, or the note reads in a half-width
      column while the other half sits empty. */
-  .timeline-feed[data-density="dense"] .timeline-feed .timeline-row[aria-expanded="true"] {
+  .timeline-feed[data-density="dense"] .timeline-feed .timeline-row[data-open] {
     grid-column: 1 / -1;
   }
 }

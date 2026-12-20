@@ -567,7 +567,7 @@ onSurface("timeline", () => {
   })();
   $("timeline-scroll").addEventListener("keydown", (event) => {
     const row = event.target.closest?.(".timeline-row");
-    if (!row || event.target !== row) return;
+    if (!row || event.target !== timelineRowStop(row)) return;
     const rows = timelineRowEls();
     const at = rows.indexOf(row);
     const go = (index) => {
@@ -590,13 +590,14 @@ onSurface("timeline", () => {
       }
       return;
     }
-    if (event.key === "Enter" || event.key === " ") {
+    //: A feed row's stop is a real button: Enter and Space reach it as its own click.
+    if ((event.key === "Enter" || event.key === " ") && row.tagName === "TR") {
       event.preventDefault();
       const model = timelineById.get(row.dataset.key);
       if (model) toggleTimelineRow(row, model);
       return;
     }
-    if (event.key === "Escape" && row.getAttribute("aria-expanded") === "true") {
+    if (event.key === "Escape" && timelineRowIsOpen(row)) {
       event.preventDefault();
       closeTimelineRow(row);
       return;

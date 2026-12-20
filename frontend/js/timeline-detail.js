@@ -112,8 +112,8 @@
     //: The save repaints the feed, which closes an open row: it is opened
     //: again (it reads the saved note), or drawn again when it stayed open.
     body.imageEditAfter = (content) => {
-      const el = document.querySelector(`[data-key="${row.key}"][aria-expanded]`);
-      if (el && el.getAttribute("aria-expanded") !== "true") toggleTimelineRow(el, row);
+      const el = document.querySelector(`.timeline-row[data-key="${CSS.escape(row.key)}"]`);
+      if (el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
       else {
         renderMarkdown(body, content);
         imageWireAll(body);
