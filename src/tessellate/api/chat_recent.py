@@ -14,6 +14,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from tessellate.api.chat_request import ChatRequest
+from tessellate.core import question_seal
 from tessellate.repo import chat_pool as chat_pool_repo
 
 log = logging.getLogger("tessellate.chat")
@@ -84,7 +85,7 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
             break
         if row.action == "forgot":
             forgotten.add(row.detail or "")
-        elif row.detail and row.detail not in questions and row.detail not in forgotten:
+        elif row.detail and row.detail != question_seal.QUESTION_HIDDEN and row.detail not in questions and row.detail not in forgotten:
             questions.append(row.detail)
         if len(questions) == limit:
             break

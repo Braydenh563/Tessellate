@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
+- Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
 - Imports: App imports that name no category are queued for background filing (one job per note, the vault folder joins the name vote, private spaces never); the per-kind filing table records 9 of 12 for imports, 0 before; a 200-note import queues in under 10 s of CPU (L-general-612).
 - Atlas asleep: the nap shuts its eyes like sleep and lying do, the lids drop and the gaze holds at zero (24 of 24 look, state and size combinations shut, 0 of 24 before; L-general-593).
