@@ -38,7 +38,13 @@ def surface_word(question: str) -> str:
     return first if first[:5] in named else ""
 
 
+#: "the picture in the Leafeon note": the part is asked of one named note, which is the notes' to answer.
+_IN_A_NOTE = lazy_compile(r"\b(?:in|of|on|from)\s+(?:my\s+|the\s+)?\S+(?:\s+\S+)?\s+note\b", re.I)
+
+
 def asks_about_a_part(question: str, notes: list[dict]) -> bool:
     """The question names an app part and no note mentions it: it asks about the app, not the notes."""
+    if _IN_A_NOTE.search(question):
+        return False
     word = surface_word(question)
     return bool(word) and not any(word in f"{n.get('title') or ''} {n.get('content') or ''}".lower() for n in notes)
