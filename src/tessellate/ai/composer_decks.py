@@ -181,6 +181,9 @@ def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
         return ("your notes", mixed) if mixed else None
     if group := _group_source(topic, ctx):
         return group
+    #: "my golf notes" is every note about golf, pooled, one fact each, never a quiz over the first one alone (L-chat-696).
+    if len(about := topic_notes(topic, ctx, limit=6)) >= 2 and not _titled_as(_FILLER.sub(" ", topic or "").strip(" ,"), ctx, False):
+        return f"{re.sub(r'^(?:my|the|all)\s+|\s+notes?$', '', topic.strip().lower())} notes", about
     group = [] if topic_notes(topic, ctx, limit=1) else category_notes(topic.lstrip("#"), ctx)
     notes = [max(group, key=lambda n: len(study.cards(str(n.get("content") or ""), facts=True)))] if group else topic_notes(topic, ctx, limit=1)
     return (composer_frame.note_title(notes[0]), notes) if notes else None
@@ -252,6 +255,10 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
         f"Round {rounds} on {where}: {len(deck)} questions." if rounds > 1 else f"First round on {where}: {len(deck)} questions.",
     ))
     tip = "_Answer in your own words. Say “hint”, “skip” or “stop” at any time._"
+    #: Fewer well-formed questions than asked for is said first, never padded from another note (L-chat-696, 697).
+    if count and len(deck) < total:
+        own = name if name.startswith("your ") else f"your {name}"
+        opener = f"{own[0].upper()}{own[1:]} hold {len(deck)} good questions, not {total}; here they are.\n\n{opener}"
     return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS,
                  study=_kept("quiz", name, f"Quiz me on {topic}", deck))
 

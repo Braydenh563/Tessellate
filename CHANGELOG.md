@@ -26,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
 
+- Chat quiz: "quiz me on my golf notes" pools every golf note and says when they hold fewer good questions than asked for (L-chat-696, 697).
+
 - Chat: "make flashcards from your notes" (the app's own wording) makes cards from the notes with enough in them instead of searching for "your notes" (L-chat-686, 687).
 
 - Chat quiz: a gap is cut from inside one sentence, never a label before it; a range (4-5 days) is one gap; naming the sentence's subject is close and every miss shows the sentence whole (L-chat-685, 688, 689).
