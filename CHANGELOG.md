@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Escape out of the calendar's add sheet returns focus to the day cell (measured DIV.timeline-cal-cell 2026-12-20, was BODY) (L-general-658).
 - Ticking a reminder gives an Undo toast (measured: "Completed 'Probe 659'. Undo") (L-general-659).
 - After unlock focus lands on the open tab (measured BUTTON#tab-btn-dashboard, was BODY) and the More button carries aria-controls (L-general-655).
 - Settings opens on General and the empty palette lists places before tools without the tab you are on (measured: first six rows Go to Notes to Timeline; section settings-general) (L-ui-modernisation-496).

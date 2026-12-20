@@ -37,6 +37,8 @@
       label: `Add to ${TIMELINE_CAL_LONG.format(timelineCalDate(key))}`,
       sub: "A reminder, or an event saved as a meeting note.",
       name: "calendar-add",
+      //: Back to the day cell the add came from, not BODY (L-general-658): the sheet's default is the element focused at open, which a repaint may have replaced.
+      returnFocus: { focus: () => document.querySelector(`#timeline-calendar .timeline-cal-stop[data-cal-day="${key}"]`)?.focus() },
       build: (card, close) => timelineCalAddBuild(card, close, key, timelineCalAddStart(key, hour, new Date())),
     });
   }

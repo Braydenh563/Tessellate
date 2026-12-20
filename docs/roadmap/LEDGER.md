@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 56 | 0 | 1 | 25 | 56 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 179 | 0 | 2 | 49 | 179 |
-| all | 0 | 597 | 0 | 3 | 230 | 597 |
+| general | 0 | 178 | 0 | 2 | 49 | 178 |
+| all | 0 | 596 | 0 | 3 | 230 | 596 |
 
 ## Dispatch
 
@@ -575,7 +575,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-654** `general` open, M: [low] Lock screen paints 9 frames of 58 to 149 ms with about 0 ms of script in the first 1.2 s after load at 4x (`LoAF [dur,start,blocking,script]`: 149,95,70,124,72,130,58,113,65); a key pressed in that window waits (`beforeinput` 1,016 ms at 4x, 1,104 ms at 1x once, after a reload). Typing once idle is 24 ms. Cause is render, not script (style/paint of the page behind or the lock card); not isol. From deep audit shell 2026-12-19, S-07, low perf. Evidence: `audit/shell/lockperf.js`; `/diagnostics` lag `beforeinput on input#lock-password` 1,104 ms, wait 0 run 0 after 1,104; open, re-verified: INBOX 1918 (d) "1,107 ms frame, no script over 9 ms" Verified: run. Fix (the class): Do not mount the dashboard under the lock until unlock; or `content-visibility: hidden` for the shell while locked
 - [ ] **L-general-656** `general` open, S: [low] Click, Enter, click on the lock sends 3 `/auth/unlock` requests; no in-flight guard on submit. From deep audit shell 2026-12-19, S-09, low bug. Evidence: network log of `#lock-submit` Verified: run. Fix (the class): disable submit while a request is pending
 - [ ] **L-general-657** `general` open, S: [low] Notes list at 390: each row has about 5 targets under the phone `--target-min` of 44 (board chip 160x24, category chip 104x24, tag chips 46-55x24, add-tag 47x24, More actions 44x32); library-card-title 41x44. 24 px passes WCAG 2.5.8 only. From deep audit shell 2026-12-19, S-10, low ui. Evidence: getBoundingClientRect at 390 Verified: run. Fix (the class): pad the hit area to the token on phone
-- [ ] **L-general-658** `general` open, S: [low] Timeline calendar: `n` opens the add input; Esc then leaves focus on BODY instead of the day cell. From deep audit shell 2026-12-19, S-11, low ux. Evidence: `timeline-calendar.js:778-799` keys; activeElement after Esc Verified: run. Fix (the class): restore focus to the day cell on close
 - [ ] **L-general-660** `general` open, M: [low] Re-importing your own Markdown export into the same notebook duplicates every note (49 imported, `already: 0`); board stubs import as empty "# Board N" notes. Dedupe only sees earlier imports. From deep audit shell 2026-12-19, S-13, low bug. Evidence: POST /import/markdown with export-md.zip files Verified: run. Fix (the class): dedupe by title plus created date, skip board stubs on export or import
 - [ ] **L-general-661** `general` open, S: [low] JSON export has no importer (`/import/app` needs a `source`); goals and lists have no export outside the full bundle and are not named in the "not in it" caveat at `settings.html:4044`. From deep audit shell 2026-12-19, S-14, low missing. Evidence: /export/json keys: categories, entries, links, private_notes, relation_types Verified: run and code. Fix (the class): name goals and lists in the caveat, or add them to the export
 - [ ] **L-general-663** `general` open, S: [low] Settings re-opens after a page reload (restore behaviour); a reload meant to reset the view lands in a modal. Related to INBOX 1907. From deep audit shell 2026-12-19, S-16, low ux. Evidence: d8b.js reload Verified: run. Fix (the class): decide whether Settings should persist across reload
