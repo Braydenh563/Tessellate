@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 214 | 0 | 5 | 55 | 214 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
-| documents | 0 | 59 | 0 | 2 | 3 | 59 |
+| documents | 0 | 58 | 0 | 2 | 3 | 58 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 582 | 0 | 24 | 230 | 582 |
+| all | 0 | 581 | 0 | 24 | 230 | 581 |
 
 ## Dispatch
 
@@ -369,7 +369,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-277** `documents` open, M: [low] Ctrl+H in the editor opens the find panel with focus in "Replace with", not "Find". Typing the term (the first thing anyone does) fills the replacement field and Replace all then does nothing. From deep audit docs 2026-12-19, D-08, low ux. Evidence: p11.js: after Ctrl+H `activeElement.placeholder` = "Replace with", typing "cat" gave find "" and replace "cat"; Replace all left the text unchanged Verified: Word and VS Code put the caret in Find (what is replaced comes first). Fix (the class): Focus the Find input on Ctrl+H and open the replace row beside it
 - [ ] **L-documents-280** `documents` open, M: [medium] In "Editor and layout" for a code file, Text size and Line spacing change a class but nothing on screen; "Show formatting toolbar" leaves `#doc-toolbar` at height 0; there is no zoom for code. From deep audit code 2026-12-19, K-03, medium bug. Evidence: Class `doc-size-large` and `doc-spacing-relaxed` applied; `.cm-content` stays 14.72 px and line height 23.552 px. Related: L-documents-245 (zoom per document). Verified: Controls either work or are hidden for code.. Fix (the class): Map the size and spacing classes to code font and line height, or hide the controls.
 - [ ] **L-documents-281** `documents` open, M: [medium] No indentation detection, setting or status-bar indicator. Enter inside `{` in a 4-space JS file inserts 2 spaces; in a 2-space Python file it inserts 4. The editor makes the mix the indent-mix lint then reports. From deep audit code 2026-12-19, K-04, medium missing. Evidence: Indent unit fixed by type (documents-code.js:1494 `indentUnit`); `tabSize` 4 versus `documents-cm-theme.js:597` `tabSize "2"`. Verified: Detect the file's indent, show it, allow change.. Fix (the class): Detect on open, store per document, show in the status bar.
-- [ ] **L-documents-282** `documents` open, M: [medium] The Console REPL does not keep declarations between lines. From deep audit code 2026-12-19, K-05, medium missing. Evidence: `const z=5` then `z*2` gives ReferenceError. Verified: Session state persists, as in any REPL.. Fix (the class): Run each line in one persistent scope.
 - [ ] **L-documents-283** `documents` open, M: [low] JS runs have no input: `prompt` is not defined and the stdin box is hidden for JS. Python `input()` not verified. From deep audit code 2026-12-19, K-06, low missing. Evidence: Run `prompt('x')`: ReferenceError. Verified: Input available or stated.. Fix (the class): Provide `prompt` backed by the stdin box.
 - [ ] **L-documents-285** `documents` open, M: [low] Ctrl+K opens the palette 415 ms late in code files because of the chord wait. From deep audit code 2026-12-19, K-08, low ux. Evidence: `DOC_IDE_CHORD_WAIT_MS` 400 ms, documents-ide.js ~416; measured 415 ms. Verified: Palette opens at once or chords use another prefix.. Fix (the class): Open on key and let the chord continue.
 - [ ] **L-documents-286** `documents` open, M: [low] On phone the empty breakpoint gutter grows from 0 to 44 px after the first Run, so code shifts from x=85 to x=129 and its width drops from 288 to about 244 px. From deep audit code 2026-12-19, K-09, low ui. Evidence: Measured at 390 px, touch. Verified: No layout shift on Run.. Fix (the class): Reserve the gutter width from the start.
