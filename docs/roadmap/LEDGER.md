@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 20 | 0 | 4 | 25 | 20 |
+| ui-modernisation | 0 | 21 | 0 | 4 | 25 | 21 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
-| general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 359 | 2 | 9 | 231 | 361 |
+| general | 0 | 86 | 2 | 4 | 50 | 88 |
+| all | 0 | 361 | 2 | 9 | 231 | 363 |
 
 ## Dispatch
 
@@ -334,6 +334,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-643** `ui-modernisation` open, M: Run the browser sweeps the W34 list left unconfirmed, each at 390 and 1440: Chat Sources rows, template map at 390, consent open and 30 minute cards, diagram offer at 79 percent zoom, Library d3 mousemove layout, desk popups, Add tags popover from a search card, composed answer node count, graph open forced layout, coarse-pointer targets, whiteboard placement tooltip, code editor Esc then Tab hint, Settings head jump between sections, Put it back button, retry countdown, recording-finished notice after a reload. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: see HISTORY 'A named test or sweep' list; BROWSER and UNSURE verdicts in the triage
 - [ ] **L-ui-modernisation-644** `ui-modernisation` open, M: Triage anchorsmotion's six FAILs (rowmenu, graph, companion) and time iphone1011 on a quiet machine. From worker w-g2b2 on L-ui-modernisation-537, 2026-12-20. Evidence: anchorsmotion.js at 1440x900 and 1440x600 (light, own data dir): rowmenu and graph place the surface 6 to 187 px apart between reduced and full motion; companion finds no surface in either setting. iphone1011.js had not finished in 400 s on this machine (last line: 390x844 dark sheets). verify1011.js and laptopfold.js pass now.
 - [ ] **L-ui-modernisation-645** `ui-modernisation` open, M: Companion sweeps: perchwords covered-words, perchall resize, locomotion far step, throwfates hang. From worker w-g2b2 on L-world-class-1037, 2026-12-20. Evidence: Run light, 1440x900, own data dir: viewerclash PASS, companionsleeptab PASS. locomotion exit 1: the 640 px walk steps 23.1 px a frame (limit 14), the other three rows pass. perchwords 7 bad of 28: the figure sits on the status bar over 2,624 px of note-card words on the Notes tab at every scroll position, and over 141 px on the dashboard. perchall: one FAIL, the resize case, the bar stand over strong.library-card-title. throwfates did not finish within 280 s after 'found me hang'. Fix or retire each stated check against the current perch rules.
+- [ ] **L-ui-modernisation-647** `ui-modernisation` open, S: First-run dashboard: hero and search land in separate grid cells. From w-design3 2026-12-20, page-width sweep. Evidence: first-run-lazy.css about line 160: .dash-head is display: contents, so its grid-column: 1 / -1 does nothing; hero 380-1272 and search dock 1288-2180 at 2560, 8-712 and 728-1432 at 1440; predates 479; scratchpad/ui-sweeps/page-width.js
 
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so
@@ -439,6 +440,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1008** `general` open, S: Tooling still open from the W34 list: CODEMAP indexes persona-prompt from inside an HTML comment (scripts/codemap.py:34 ID_ATTRIBUTE has no comment strip); radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: docs/CODEMAP.md:14730 vs frontend/index.html:3524; complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
 - [ ] **L-general-1010** `general` open, M: Seal or delete derived_facts, tensions and whiteboard node comments when their note turns private. From worker w-g2b2 on L-general-638, 2026-12-20. Evidence: tests/test_private_reminder_l638.py DISPOSITION: derived_facts.text/original_text/payload (user edits and tombstones live there), tensions.reason, whiteboard_nodes.comments stay in the clear after set_private. Needs a call: seal in place (readers decrypt) or delete the rows that the user did not edit.
+- [ ] **L-general-1104** `general` open, M: Eight tests red on the w-design3 base, outside its rows. From w-design3 2026-12-20, targeted tests on the base a951795. Evidence: fail identically on the base: test_accent_text (library-lazy.css:5620 color:var(--accent)), test_doc_text_zoom_1111, test_board_background, test_ide_shell_b71, test_pwa_shell, test_wb_tiny_grips, test_wb_width_sweep_1111, test_activity::test_every_thread_site_is_registered_with_activity (core/hotkey.py thread not registered)
 
 ## Owner calls
 
