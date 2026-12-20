@@ -115,11 +115,12 @@ def test_the_perch_check_waits_for_an_idle_frame_rather_than_reading_a_page_stil
 
 def test_a_release_takes_the_ledges_before_its_writes_and_the_placement_keeps_them() -> None:
     """1698-lag (`avatars.js release 3222ms, forced layout 2965ms`): the ledges' rects were read after the release's writes."""
-    src = _src("avatars.js")
+    src = _src("avatars-build.js")
     release = src[src.index("const release = (event) => {") :]
     release = release[: release.index('face.addEventListener("pointerup", release);')]
     assert release.index("if (landed) nmb.place.read(landed);") < release.index('buddy.style.translate = "";', release.index("const landed")), "read before the first write"
-    read = _body(src, "  read(spot) {").split("\n  },")[0]
+    # The placement (`nmb.place`) lives in avatars-ride.js now.
+    read = _body(_src("avatars-ride.js"), "  read(spot, hold = false) {").split("\n  },")[0]
     assert "if (!this.boxes) {" in read and "!this.boxes.has(bar)" in read, "a second read in the stack adds only what is missing"
 
 
@@ -139,8 +140,8 @@ def test_the_perch_panels_scroll_area_is_found_in_the_read_and_kept_for_the_writ
     `nameMarkBuddyScroller` walked the perch's ancestors' computed overflow and scroll heights inside
     `nameMarkBuddyGlue`, after the release's writes: a 96 to 209ms restyle of 919 elements. The read
     finds the area once, before the writes, and the walk answers from it until the stack unwinds."""
-    src = _src("avatars.js")
-    read = _body(src, "  read(spot) {").split("\n  },")[0]
+    src = _src("avatars-ride.js")  # `nmb.place` and the walks moved out of avatars.js
+    read = _body(src, "  read(spot, hold = false) {").split("\n  },")[0]
     assert "this.areas.set(el, scroller)" in read, "the read keeps the area it found"
     walk = _body(src, "function nameMarkBuddyScroller(el)")
     assert walk.index("nmb.place.areas?.has(el)") < walk.index("getComputedStyle"), "the walk answers from the read first"
