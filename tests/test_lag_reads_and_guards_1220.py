@@ -48,3 +48,10 @@ def test_the_lock_form_sends_one_request_at_a_time():
     head = src[src.index("async function submitLockForm()"):][:400]
     assert "if (submitLockForm.busy) return;" in head
     assert "finally" in head and "submitLockForm.busy = false" in head
+
+
+def test_the_password_rule_is_said_one_way_on_the_lock_screen() -> None:
+    """L-ui-modernisation-494: the setup note said "At least eight characters" and the error "Use at least 8 characters."."""
+    page = (JS.parent / "index.html").read_text(encoding="utf-8")
+    assert "Use at least 8 characters; a few" in page and "At least eight" not in page
+    assert 'lockFail("Use at least 8 characters.")' in _read("settings-wiring.js")

@@ -26,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
 
+- Lock screen: the password rule reads "Use at least 8 characters" in both the setup note and the error (L-ui-modernisation-494).
+
 - Lock form: one `/auth/unlock` request at a time; a second press while one is out is dropped (L-general-656).
 - Settings, Check this computer: a warning row carries a repair button (Start SearXNG, Open Models, Re-index) (L-general-700)
 - Settings, Check this computer: a Web search row says whether SearXNG answers (loopback only, nothing calls out) (L-general-699)
