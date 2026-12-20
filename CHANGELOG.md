@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).
 - Documents: the suggestions panel stacks a row at its narrowest width with the flagged word in full and the reason on up to two lines (it showed "c..." and "prog..."), and Harper's "canonical dictionary spelling" message reads "Usually written ..." (L-documents-268).
 - Documents: the editor now ends one gap above the status bar (14.4px, was 49.6px): the status line's zero margin sat inside a hover:none block, so a mouse kept the paragraph margin on an empty line (L-documents-259).

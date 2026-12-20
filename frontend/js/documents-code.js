@@ -1485,13 +1485,38 @@ function docCodeIndentAt(cx, pos) {
   return level * cx.unit;
 }
 
+//: **The file's own indent** (L-documents-281): a tab when more lines open with one than with spaces, else the step
+//: most often seen between one indented line and the next (2, 3, 4 or 8 spaces); the type's unit when the file has no
+//: indented lines to read, so Enter in a 4-space file inserts 4.
+function docDetectIndent(text, fallback) {
+  let tabs = 0;
+  let spaces = 0;
+  let before = 0;
+  const steps = {};
+  for (const line of String(text || "").split("\n", 3000)) {
+    if (!line.trim()) continue;
+    if (line[0] === "\t") {
+      tabs += 1;
+      continue;
+    }
+    const width = line.length - line.trimStart().length;
+    if (width > 0) spaces += 1;
+    const step = Math.abs(width - before);
+    if (step >= 2 && step <= 8) steps[step] = (steps[step] || 0) + 1;
+    before = width;
+  }
+  if (tabs > spaces) return "\t";
+  const best = Object.entries(steps).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+  return best ? " ".repeat(Number(best[0])) : fallback;
+}
+
 //: Pairs, Enter and the unit, for the open code document. Part of
 //: `docCodeTools`, so it is in the same compartment and follows the file
 //: type and Plain the same way the diagnostics do.
 function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
-    CM.language.indentUnit.of(type.indent || "  "),
+    CM.language.indentUnit.of(docDetectIndent(currentDoc?.content, type.indent || "  ")),
     CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,
