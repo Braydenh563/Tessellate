@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 192 | 0 | 5 | 55 | 192 |
+| chat | 0 | 191 | 0 | 5 | 55 | 191 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 66 | 0 | 2 | 3 | 66 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 159 | 0 | 12 | 50 | 159 |
-| all | 0 | 545 | 0 | 24 | 231 | 545 |
+| all | 0 | 544 | 0 | 24 | 231 | 544 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -195,7 +195,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-814** `chat` open, M: [medium] The prompt brief is not sized to the model window, so a long note is cut far below what fits. From deep audit harness 2026-12-19, H-08, medium ai. Evidence: A 16.6 KB note has 12 lines with both question words; the model got 4. The prompt was about 1.6 KB (system 922 plus user 682 characters) of an 8192-token window, in a no-tools turn with no get_note to read more. composer.py:851 `brief`, cite_marks.py:91 `pack`. Decision 9/10 (the composer everywhere) stands; this is about the budget Verified: Sentence choice fills a share of the real window. Fix (the class): Pass the model's context size into `pack` as its budget
 - [ ] **L-chat-815** `chat` open, M: [medium] The bench passes its precheck, then runs on 0 notes and reports it as done. From deep audit harness 2026-12-19, H-09, medium bug. Evidence: Notes without two unique words make `build_set` (bench.py:272) return 0 items, and the report was `items: 0, models: []`. The UI said "Tested on 0 of your notes in 0 s." (model-bench.js:98); the job result read "benched 0 models". `too_few` counts filed notes of 40 or more characters only Verified: Refuse before starting, with the "need more notes" line. Fix (the class): Run the precheck on `build_set` output, not on the note count
 - [ ] **L-chat-816** `chat` open, M: [low] Two built-in skills overlap: "Tidy my chat list" and "Tidy my chats". From deep audit harness 2026-12-19, H-10, low ux. Evidence: One uses edit_chats; the other uses search_chat_history plus pin_note with chat_id (built-in skills list in ai/skills.py) Verified: One skill per job. Fix (the class): Merge them, or rename them to say what differs
-- [ ] **L-chat-817** `chat` open, M: [low] `POST /models/bench` has no `this_computer_only` guard, while `/models/pull` does. From deep audit harness 2026-12-19, H-11, low security. Evidence: routes_bench.py:214 vs routes_models.py:1464 Verified: Model-heavy routes are local-only, the same way. Fix (the class): Add the same dependency to the bench start and stop
 - [ ] **L-chat-818** `chat` open, M: [low] A write card says "Because you asked: 'what are my plain notes about'" for a write the person did not ask for. From deep audit harness 2026-12-19, H-12, low copy. Evidence: card.js: the question was a read, the fake proposed archive_note, and the card quoted the question as the reason Verified: "Atlas suggests this; you did not ask for it" when the request has no write verb. Fix (the class): Only quote the request when it matched the write intent
 - [ ] **L-chat-819** `chat` open, M: [low] "Sources: 12 notes" shows on a stopped answer that has no text. From deep audit harness 2026-12-19, H-13, low ux. Evidence: chathang.js: Stop during prefill showed "Stopped." plus a sources line with nothing it cites Verified: No sources line when no answer text came. Fix (the class): Render sources only when the answer is non-empty
 - [ ] **L-chat-820** `chat` open, S: [low] Renaming a note whose plain title is long keeps the old title under the new one. From reviewer on the audit highs batch 1, 2026-12-19. Evidence: ai/act_steps.py:94 _is_title_line reads a plain first line over 5 words or with punctuation as body, so a long plain title is kept and the new title goes above it (the 1029 C41 behaviour changed for that case).
