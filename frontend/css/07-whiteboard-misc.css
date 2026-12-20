@@ -8183,6 +8183,10 @@ header#top-bar > #tab-bar {
 .empty-state > button {
   margin-top: var(--space-4);
 }
+/* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
+.empty-state > button + button {
+  margin-inline-start: var(--space-2);
+}
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
    The painted pill is 32×18.4 and must stay that size (DESIGN.md → Hit
    targets records the slab it became when a min-height was put on the input
@@ -8898,7 +8902,8 @@ input[type="file"] {
 }
 .dock-actions {
   margin-left: auto;
-  flex: 0 0 auto;
+  /* Wraps instead of a fixed row (607): at 200% font the ⋯ stood 20px off-screen. */
+  flex-wrap: wrap;
 }
 /* Every control in a dock is exactly the dock's height: the same rule the
    library toolbar states, repeated here because a dock may hold controls
@@ -11302,11 +11307,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   }
 }
 
-/* The Dashboard's search doorway (`#dash-find`, INBOX 436) is a button
-   dressed as this bar's search field: `ghost`, because it is not a primary,
-   and drawn as the inset every field in a dock is, because a field is what
-   it behaves as (the first key typed lands in Find anything). Restated after
-   the quiet rule above so the inset wins it. */
+/* `#dash-find` (INBOX 436) is a ghost button drawn as the dock's inset field; restated after the quiet rule above so the inset wins. */
 .dock > * > button.ghost.dash-find {
   border: 1px solid var(--border);
   background: var(--field-inset);
@@ -12293,6 +12294,14 @@ body .chip.item-label,
   padding: 0 var(--space-2);
 }
 @media (max-width: 599.98px) {
+  /* 608: on a phone the doorway is its glyph (aria-label names it). */
+  .dash-find-text {
+    display: none;
+  }
+  .dash-find {
+    width: var(--target-min);
+    justify-content: center;
+  }
   /* The hint names a chord a phone has no keyboard for. */
   .dash-find-keys {
     display: none;
@@ -12306,18 +12315,8 @@ body .chip.item-label,
    Nothing is display:none'd that cannot be reached another way: Compact folds,
    Focused hides the bands whose contents are all reachable from the search
    field above them and from the tabs.
-   **What the first cut got wrong, measured** (INBOX 279, the owner: "fix and
-   refine the full compact and focused views on the dashboard as the hero
-   section loses a lot"). At 1440 the three levels stood at 593.6 / 456.6 /
-   282px of chrome above the widget grid, and their heroes at 157.2 / 76.3 /
-   133.2px. Two things are wrong in those six numbers:
-   * the hero does not shrink with the level. Focused, the level that shows
-     least, had the *second largest* hero, because it dropped whole bands and
-     never touched the banner it kept;
-   * Compact kept the clock at `--text-display` (58.3px tall) while cutting the
-     greeting to `--text-lg` (22.1px) and deleting the one line of numbers
-     about the notebook entirely. The decoration outranked the identity, which
-     is what "the hero section loses a lot" is.
+   (INBOX 279: the hero did not shrink with the level, and Compact kept a
+   58px clock over a 22px greeting.)
    So the rule every level now keeps: **the greeting and the one number stay at
    every density, and what shrinks is the art and the secondary rows.** The
    greeting steps down the type scale (h1 / h2 / h3) rather than falling off it,

@@ -148,3 +148,18 @@ def test_the_autonomous_pass_runs_it(ai_client, monkeypatch):
         autonomous._cancel.clear()
         autonomous._optimization_pass(time.monotonic(), run)
     assert seen == [autonomous.WORDS_REVIEW_BATCH_SIZE]
+
+
+def test_a_name_the_notebook_lacks_waits_as_a_chip_on_the_note(ai_client):
+    """L-general-972: the second opinion's new category was left on the pass's thread; now it is kept with the note."""
+    janitor._review_tried.clear()
+    db = deps.get_db()
+    with db.session() as session:
+        from tessellate.core.database import Category
+
+        session.scalars(select(Category).where(Category.name == "Dad Jokes")).one().name = "Puns"  # the fake's name is now new
+        note = _words_note(session, "a funny pun about a scarecrow", "Misc")
+        _review(session)
+        session.refresh(note)
+        assert note.filing_proposal == "Dad Jokes"
+        assert manager.category_name_for(session, note) != "Dad Jokes"

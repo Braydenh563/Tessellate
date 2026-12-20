@@ -289,6 +289,7 @@
     return `${n} ${noun}${n === 1 ? "" : "s"}`;
   }
 
+  //: Also names #wb-canvas-heading, the view's h2 (L-whiteboard-140): the sidebar and Format panel heads are h3 under it.
   function wbSyncBoardCount() {
     const opt = document.getElementById("wb-board-select")?.selectedOptions?.[0];
     if (!opt || !window.currentBoardId || !opt.dataset.title) return;
@@ -462,7 +463,7 @@
         //: A map frames itself (`wbFrameMapOnOpen`: a fit, or 1:1 on its root
         //: when the fit would be unreadable); fitting it again here made a
         //: wide template open at 17% on a phone.
-        if (board.type !== "map") wbZoomToFit({ animate: false });
+        if (board.type !== "map") wbFrameBoardOnOpen();
         toast(`"${board.title}" started from a template.`);
       } catch (err) {
         toast(err.message || voiceLine("failed", "create that board"), true);

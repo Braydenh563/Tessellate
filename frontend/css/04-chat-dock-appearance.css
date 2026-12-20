@@ -2391,14 +2391,9 @@ label.setting-check,
   font-weight: 400;
 }
 
-/* A row whose parent is off: dimmed, still usable, and using it turns the
-   parent on (`renderGlassRows`, settings.js). Full strength under the pointer
-   or the keyboard, so it reads as reachable. */
-.dependent-off {
+/* A row whose parent is off: controls dim, never words (611); using one turns the parent on. */
+.dependent-off:not(:hover,:focus-within) :is(input,select,button) {
   opacity: 0.6;
-}
-.dependent-off:is(:hover, :focus-within) {
-  opacity: 1;
 }
 
 .advanced-css summary {

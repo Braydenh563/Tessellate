@@ -682,15 +682,24 @@
         wbApplyGrid();
         // Snap only bites while a grid is visible, so the checkbox has to
         // follow the grid going away rather than silently staying "on".
-        $("wb-snap-toggle").disabled = e.target.value === "none";
+        wbSyncSnapReason();
       });
     }
     $("wb-sticky-fold")?.addEventListener("change", (e) => wbSetBackground({ sticky_fold: e.target.checked }));
     $("wb-rough-toggle")?.addEventListener("change", (e) => wbSetBackground({ rough: e.target.checked }));
+    //: A disabled switch says why (L-whiteboard-148): the row's title names the way out.
+    const wbSyncSnapReason = () => {
+      const toggle = $("wb-snap-toggle");
+      if (!toggle) return;
+      const off = wbGridType() === "none";
+      toggle.disabled = off;
+      const row = toggle.closest(".wb-snap-label");
+      if (row) row.title = off ? "Turn a grid on first" : "Snap items to the grid while dragging";
+    };
     const snapToggle = $("wb-snap-toggle");
     if (snapToggle) {
       snapToggle.checked = prefs.get("wb-snap", null) === "on";
-      snapToggle.disabled = wbGridType() === "none";
+      wbSyncSnapReason();
       snapToggle.addEventListener("change", (e) => {
         prefs.set("wb-snap", e.target.checked ? "on" : "off");
       });

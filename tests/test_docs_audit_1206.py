@@ -104,8 +104,9 @@ def test_a_slash_word_that_matches_nothing_says_so():
     src = (JS / "editor.js").read_text(encoding="utf-8")
     body = src[src.index("function editorRenderMenu()"):]
     body = body[: body.index("\n}\n")]
-    assert 'if (!items.length && !(trigger === "/" && query)) return editorCloseMenu();' in body
-    assert 'label: "No command matches"' in body and 'none.setAttribute("aria-disabled", "true");' in body
+    #: L-ui-modernisation-476 widened the guard: the `[[` menu keeps its empty row too.
+    assert 'if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();' in body
+    assert '"No command matches"' in body and '"No notes yet"' in body and '"No match"' in body and 'none.setAttribute("aria-disabled", "true");' in body
     design = (JS.parents[1] / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "`.editor-menu-empty` row" in design
 

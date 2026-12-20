@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, recognise
+from tessellate.ai import realise, recognise, study
 
 #: The word a slot question asks with: what is asked for, never the thing asked about. "What room?" after
 #: the mid sem is the mid sem's room, not a search for a note holding "room".
@@ -124,13 +124,9 @@ def _sentences(content: str) -> list[str]:
     return [s.strip() for s in _SENTENCE.split(content) if s.strip() and not s.lstrip().startswith("#")]
 
 
-def _title(content: str) -> str:
-    first = next((line.strip() for line in content.splitlines() if line.strip()), "")
-    return realise.cut_title(first.lstrip("# ").strip(), 60) or "that"
-
-
 def _cited(note_id: int, content: str) -> str:
-    return f"from your [{_title(content)}](#/notes/{note_id}) note"
+    #: The one reader of a note's name (study.note_title, F13), not a ninth.
+    return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
 
 
 def _spans(sentence: str, now: datetime) -> list:

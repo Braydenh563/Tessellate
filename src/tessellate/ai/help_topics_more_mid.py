@@ -246,7 +246,7 @@ MID_TOPICS.extend(
                 "95%, a pick your other notes disagree with is lowered, and so is "
                 "a pick for a category with few notes. A filing under 50% shows "
                 "check this, and the line under the note box offers the other "
-                "categories as one-tap buttons; a note you filed yourself shows "
+                "categories as one-tap buttons; a note its words filed is read again when you edit it, and shows check this instead of moving if the words now point elsewhere; a note you filed yourself shows "
                 "Filed by you and no percentage. With no AI model running, a "
                 "note is filed by your other notes and a built-in topic list, "
                 "only into a category you have, never on a shared everyday word "

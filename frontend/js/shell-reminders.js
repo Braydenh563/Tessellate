@@ -534,12 +534,6 @@ onViewportResize({
 // the wrong place.
 const SCROLL_EDGE_BARS = "header#top-bar, .dock, .notes-subtabs, .library-subtabs";
 
-// How close a bar's bottom edge has to be to the top of the scrolling region
-// to count as "the bar over it". A few pixels of margin between the two is
-// normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
-// height is not, and means the bar belongs to something else.
-const SCROLL_EDGE_GAP = 24;
-
 // Regions that have actually scrolled at least once. Switching tabs has to
 // restore the effect on a page that was left mid-scroll, and re-scanning
 // every element of a page for scrollability on each tab change is a lot of
@@ -562,6 +556,11 @@ const scrollEdgeLastState = new WeakMap();
 const scrollEdgeOwner = new WeakMap();
 
 function markScrollEdge(region, force = false) {
+  // How close a bar's bottom edge has to be to the top of the scrolling region
+  // to count as "the bar over it". A few pixels of margin between the two is
+  // normal (`.dock` carries `margin-bottom: var(--space-4)`); half a control
+  // height is not, and means the bar belongs to something else.
+  const SCROLL_EDGE_GAP = 24;
   if (!region || typeof region.getBoundingClientRect !== "function") return;
   const wasScrolled = scrollEdgeLastState.get(region);
   const nowScrolled = region.scrollTop > 1;
@@ -1197,7 +1196,7 @@ function reminderItem(reminder, label) {
       reminder.entry_id && loadReminders.act("outcome", reminder);
       return;
     }
-    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked });
+    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "");
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {
       atlasOn("done");
@@ -1217,15 +1216,13 @@ function reminderItem(reminder, label) {
   //: it to nothing at 320 ("every last Friday of the month" is 118px).
   const when = document.createElement("div");
   when.className = "entry-links";
-  //: The coloured edge and the weight say "high" to the eye, so no chip
+  //: The coloured edge, the weight and a flag say "high" to the eye, so no chip
   //: repeats it (unslop 1103, 13); the words go to a screen reader in the
   //: row (uisweep-1011: a state shown only by colour). Low has no edge, only
   //: a quieter text, so its chip stays.
   if (reminder.priority === "high") {
-    const said = document.createElement("span");
-    said.className = "visually-hidden";
-    said.textContent = "High priority. ";
-    text.prepend(said);
+    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
+    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
   } else if (reminder.priority === "low") {
     const level = chip("ph:flag Low priority", "tag");
     level.title = "Set in Edit this reminder";
@@ -1549,14 +1546,14 @@ function refreshReminderDefaults() {
 //: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
 //: and edit join delete, snooze and clear on the app's one stack. A PUT's
 //: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after) {
+async function reminderPutUndoably(id, label, before, after, message = "") {
   const put = (body) => async () => {
     await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
     loadReminders();
   };
   await put(after)();
   //: `restore`: the time it goes back to may be past (an overdue one edited).
-  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
+  const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return message ? offerUndo(label, message, undo, redo) : pushUndo(label, undo, redo); //: `message` adds a toast with Undo (L-general-659)
 }
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the
@@ -1569,6 +1566,8 @@ function reminderMadeUndo(reminder) {
   };
   pushUndo("Added a reminder", call(`/reminders/${reminder.id}`, "DELETE"), call(`/reminders/${reminder.id}/restore`, "POST"));
 }
+
+function revealReminderMore() { const more = document.getElementById("reminder-more"); if (more) more.open = true; } // "More options" holds the manual pickers (L-ui-modernisation-603)
 
 async function addReminder(text, dueValue, entryId = null, opts = {}) {
   if (!text || !dueValue) {

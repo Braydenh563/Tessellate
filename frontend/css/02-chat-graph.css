@@ -1350,7 +1350,10 @@ body.graph-fullscreen-on .sidebar-panel {
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
-  z-index: var(--layer-panel);
+  /* Ctrl+K works over any open panel or dialog (L-general-881): the palette's
+     tier is the finder's (later in the page, so it draws over it), under the
+     confirm tier. At the panel layer it opened underneath Settings. */
+  z-index: calc(var(--layer-over-modal) + 1);
 }
 #palette-card {
   width: min(44rem, 92vw);

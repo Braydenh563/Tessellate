@@ -495,6 +495,12 @@ const WB_MAP_PHONE_MAX_WIDTH = 600;
 
 const WB_MAP_PHONE_SCALE = 0.65;
 
+//: **A phone opens a board at a readable zoom** (L-whiteboard-147: a 390px
+//: screen fitted a 1500px board at 21%, sticky text about 3px). Fit still
+//: wins when it reads; under this floor the board opens at the floor, from
+//: its own top left, and the Fit control stays in the zoom field.
+const WB_BOARD_PHONE_MIN_SCALE = 0.5;
+
 //: **Each board keeps its own view for the session.** Boards and maps share
 //: one d3 camera, so opening a second board used to inherit the first one's
 //: pan and zoom, which on a map read as "nowhere". The view is remembered per

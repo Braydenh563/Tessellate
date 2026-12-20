@@ -146,9 +146,9 @@ TAIL_TOPICS.extend(
                 "click a line to bend it, select a connector and press Label (or Enter) to"
                 " label it. A frame's title drags it and what is inside it, its top handle turns both; a click on a panel's body or a frame's edge selects it; its "
                 "menu exports it or fits it to its contents, and a double-click on a resize "
-                "handle fits that edge to what it holds; a note, text box or picture fits its content. Ctrl+Shift+L "
+                "handle fits that edge to what it holds. Ctrl+Shift+L "
                 "locks the selection. Right-click an item, Comment…, starts a thread. View, Present frames: one frame at a "
-                "time, the bar lists pages; ? shows every key; Ctrl+K finds a board action. Menus: Insert, Edit, "
+                "time from the selected one, the bar lists pages; ? shows every key; Ctrl+K finds a board action. Menus: Insert, Edit, "
                 "Arrange opens as submenus: Order, Align, Distribute, Tidy, Group, View (panels, background, grid, "
                 "snap, zoom) and Board (new, export). Rename a board: Board, Rename or Suggest a name."
             ),
