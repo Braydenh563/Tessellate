@@ -83,6 +83,9 @@ def _mark_new_entry(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
 #: L-chat-515: how long a save waits on the model before it stores the note under a stand-in and lets the
 #: model's late answer refile it (`_LateFiling`). The full filing wait held POST /entries for 15.1 s.
 FOREGROUND_FILING_SECONDS = 2.0
+#: L-general-602: the wait when the model's last filing answer ran past the one above. The model is
+#: still asked and its answer still refiles the note; the save just stops paying 2 s for a stand-in.
+SLOW_MODEL_WAIT_SECONDS = 0.05
 
 
 def _decide_filing(session: Session, body, parent, late=None) -> tuple[str, int, str, bool]:  # noqa: ANN001
@@ -110,8 +113,11 @@ def _decide_filing(session: Session, body, parent, late=None) -> tuple[str, int,
         #: The wait is bounded like the background pass's (INBOX 1313): this
         #: request holds a database connection while the model thinks, and the
         #: unbounded wait it had (three minutes) let twenty at once fill the pool.
+        wait = min(janitor.filing_deadline(), FOREGROUND_FILING_SECONDS)
+        if janitor.model_ran_past(deps.get_ollama(), wait):
+            wait = SLOW_MODEL_WAIT_SECONDS
         category, confidence, filed_by = filing_background._file_entry_now(
-            session, body.content, on_late_llm=late, model_deadline=min(janitor.filing_deadline(), FOREGROUND_FILING_SECONDS), release_session=True
+            session, body.content, on_late_llm=late, model_deadline=wait, release_session=True
         )
     return category, confidence, filed_by, defer
 

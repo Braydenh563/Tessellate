@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category
+from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
@@ -474,6 +474,10 @@ def _filing_similar(session: Session, entry) -> dict | None:  # noqa: ANN001
     return {"id": other.id, "preview": connection_label(other, 60)}
 
 
+#: The line of a choice that only fills the row: used lately, nothing in the note points to it.
+RECENT_WHY = "A category you used recently, not matched to this note."
+
+
 def _choices_filled(session: Session, content: str, entry_id: int, category: str, choices: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """The filing call's choices, then recent categories by the words, up to three, never the current one."""
     explained = [(name, reason) for name, reason in choices if name != category]
@@ -481,7 +485,7 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
         taken = {name for name, _ in explained} | {category}
         for name, reason in lexical_filing.suggest_categories_explained(session, content, exclude_entry_id=entry_id, limit=4):
             if name not in taken:
-                explained.append((name, reason or "A category you used recently, not matched to this note."))
+                explained.append((name, reason or RECENT_WHY))
                 taken.add(name)
     return explained
 
@@ -526,14 +530,27 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
         explained, call = _words_pick_first(entry, category, call, explained)
         explained = explained[:3]
         proposal = _proposal_chip(entry, category, call)
-        if call.held and call.choices:
-            held = {"category": call.choices[0][0], "topic": call.held}
+        if call.held:  # L-general-599: the topic is said even with no choice to name
+            held = sensitive_rules.held(session, call, entry.id)
         why = call.why
     except Exception:  # noqa: BLE001 - a hint never fails the status
         logger.debug("no category suggestions for entry %s", entry.id, exc_info=True)
     suggestions = [name for name, _ in explained]
     reasons = {name: reason for name, reason in explained if reason}
     return suggestions, reasons, proposal, held, why
+
+
+def by_hand_offer(session: Session, entry) -> tuple[str, str]:  # noqa: ANN001
+    """`(detail, change)` of Tidy's row for a note nothing filed, read from the note's own
+    status so the two never disagree: Tidy said "No clear match" where the card offered
+    Work, Hobbies and People (L-general-618). Only choices the note's words point to count;
+    which of them is right is the person's to say, so the row is never ticked."""
+    names, reasons, _proposal, _held, why = _offered_categories(session, entry, manager.category_name_for(session, entry))
+    names = [name for name in names if reasons.get(name) and reasons[name] != RECENT_WHY]
+    if not names:
+        return "No clear match in your other notes", "File it by hand"
+    offered = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+    return why or reasons[names[0]], f"File it by hand: {offered}"
 
 
 def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
@@ -548,6 +565,18 @@ def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
     except Exception:  # noqa: BLE001 - a hint never fails the status
         logger.debug("no filing reason for entry %s", entry.id, exc_info=True)
         return ""
+
+
+#: Said of a model's or a match by meaning's pick that no word in the notebook backs.
+AI_ALONE_WHY = "Chosen on what the note means: none of your other notes' words point there yet."
+
+
+def _ai_filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
+    """The line beside a filing the model (or a match by meaning) made (L-general-603): it showed
+    no reason at all, 22 of 22, exactly when AI was on. The notebook's own evidence for the same
+    category, said as agreement; else that the pick stands on meaning alone. No model call."""
+    agreed = _filing_why(session, entry, category)
+    return f"Your notes agree: {agreed[0].lower()}{agreed[1:]}" if agreed else AI_ALONE_WHY
 
 
 def filed_by(entry, state: str) -> str:  # noqa: ANN001
@@ -621,8 +650,11 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     waits = ""
     if (decided_by == "none" and category == manager.UNCATEGORISED) or unsure_pick:
         suggestions, reasons, proposal, held, waits = _offered_categories(session, entry, category)
-    elif decided_by == "words" and category != manager.UNCATEGORISED:
+    elif (decided_by == "words" or state == manager.STAND_IN) and category != manager.UNCATEGORISED:
+        #: A stand-in while the model answers shows the words' reason too (L-general-602).
         why = _filing_why(session, entry, category)
+    elif decided_by == "ai" and category != manager.UNCATEGORISED:
+        why = _ai_filing_why(session, entry, category)
     return {
         "id": entry.id,
         "filing_state": state,

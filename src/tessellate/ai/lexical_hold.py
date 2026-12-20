@@ -1,7 +1,7 @@
 """When a filing waits for the person: the sensitive-topic hold and the
 ask-when-unsure setting, moved whole from `lexical_filing.py` (L-chat-928).
 
-`lexical_filing` re-exports every name here, so callers and tests keep
+`lexical_filing` re-exports every name here (`holds_sensitive` lives in `sensitive_rules`, which adds the person's standing rules), so callers and tests keep
 reading them there. Imports run one way: this module imports nothing from it.
 """
 
@@ -19,26 +19,6 @@ PREF_ASK_WHEN_UNSURE = "ask_when_unsure"
 #: pick). On the 120-note fixture, leave one out, it asks about a third of
 #: what it files, and about a third of its mistakes (4 of 11 wrong, 20 right).
 UNSURE_LINE = 70
-
-
-def holds_sensitive(content: str, category: str | None = None) -> str | None:
-    """The sensitive topic that keeps `content` from filing itself, or None.
-
-    Decision 6 on every path (INBOX 770): `decide` holds a note the words
-    would file; this is the same test for a category another filer chose
-    (the embedder's nearest notes, the chat model's answer), so a health or
-    money note is suggested, never filed, until Settings says otherwise."""
-    if _auto_file_sensitive():
-        return None
-    from tessellate.ai import taxonomy
-
-    topic = sensitive_subject(content)
-    #: The category counts only when it is the sensitive topic itself
-    #: ("Health", "Money"): a word of its name is not enough, or "Dad Jokes"
-    #: would be held as Relationships (CI on e2f37a1eb, 11 tests).
-    if topic is None and category in taxonomy.sensitive_topics():
-        topic = category
-    return topic
 
 
 #: A note reads as a sensitive topic only when the sensitive topics hold at

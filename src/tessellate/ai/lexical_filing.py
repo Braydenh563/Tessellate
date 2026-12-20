@@ -56,10 +56,11 @@ from tessellate.ai.lexical_hold import (  # noqa: F401  # re-exported: callers a
     _auto_file_sensitive,
     _preference,
     ask_when_unsure,
-    holds_sensitive,
     is_unsure,
     sensitive_subject,
 )
+from tessellate.ai import sensitive_rules
+from tessellate.ai.sensitive_rules import holds_sensitive  # noqa: F401  # re-exported: callers and tests read it here
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
 
@@ -440,8 +441,8 @@ COMPOSITE_WITHIN = 0.9
 #: category gets `LEXICON_VOTE` outright, by the share of the note's topics it
 #: was taught, where the note is really about the topic: two agreeing corrections
 #: decide "Work, not Software" (decision 7: weighed first; one is `LEXICON_MOVE`). Measured by
-#: `scratchpad/filing-tools/online.py` (notes arrive one at a time; a wrong
-#: filing is moved by hand): 0.521 top-1 with no lexicon, 0.510 with it at
+#: `tests/test_filing_online_eval.py` (notes arrive one at a time; a wrong
+#: filing is moved by hand), then by a lost script: 0.521 top-1 with no lexicon, 0.510 with it at
 #: these weights, 0.448 at 10 and 1.0 when every weak topic of a corrected
 #: note was taught. The fixture's categories name no pack topic that another
 #: one holds, so it measures the cost, not the case the lexicon is for.
@@ -651,7 +652,7 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
         return
     decision.confidence = filing_evidence.confidence(best.evidence, best.score / sum(c.score for c in ranked))
     sensitive_here = decision.sensitive or next((t for t in best.topics if t in sensitive_set), None)
-    if sensitive_here and not _auto_file_sensitive():
+    if sensitive_here and not _auto_file_sensitive() and not sensitive_rules.allows(sensitive_here, best.name):
         decision.sensitive = sensitive_here
         decision.held = True
     #: After the sensitive hold, so a sensitive note still says why it waits.
@@ -802,7 +803,7 @@ def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -
     if unsure and not held:
         return ASK_WHY
     if held:
-        return f"It reads as {held}, so it waits for you to choose."
+        return sensitive_rules.waits_line(held)
     if len(choices) > 1:
         return f"A close call between {_and_list([name for name, _ in choices])}, so it waits for you to choose."
     return NOT_SURE_WHY if choices else NO_WORDS_WHY

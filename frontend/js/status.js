@@ -1340,11 +1340,12 @@ function toastActions(...buttons) {
 
 //: One action on a toast (INBOX 584): a small button after the message,
 //: spaced by the toast's own gap, never a bare link glued to the words.
-function toastActionButton(note, label, run) {
+function toastActionButton(note, label, run, title = "") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "small toast-action";
   button.textContent = label;
+  if (title) button.title = title;
   button.addEventListener("click", async () => {
     clearTimeout(note.toastTimer);
     dismissToast(note);
@@ -1374,7 +1375,8 @@ function toastAction(message, actionLabel, onAction, opts = {}) {
   // file) is not timed out; its close button is the way to put it away.
   note.toastTimer = opts.sticky ? null : setTimeout(() => dismissToast(note), opts.ms || 8000);
   const buttons = [toastActionButton(note, actionLabel, run)];
-  if (opts.also) buttons.push(toastActionButton(note, opts.also.label, opts.also.run));
+  //: `also` is one more button or a list of them (a waiting note's categories, L-general-614).
+  for (const more of [opts.also || []].flat()) buttons.push(toastActionButton(note, more.label, more.run, more.title));
   note.append(text, toastActions(...buttons), toastCloseButton(note, note.toastTimer));
   toastMark(note, key, { act: onAction, life: opts.sticky ? 0 : opts.ms || 8000, text: String(message) });
   note.toastKept = true;

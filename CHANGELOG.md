@@ -16,6 +16,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: the All tab sits on the same solid panel as the other eight tabs (L-chat-722).
 - Chat: the pick-up offer has Open it, Go through it and Not now chips; yes, sure, ok or go on takes it up; Go through it shows the note's open checklist items one at a time with Done, Skip and Edit; the offer is made only when the answer cited the open note, or on a greeting or what's next (L-chat-700).
 - Chat: "flashcards from my notes" makes a deck even while a model is running; a deck reply is kept whatever its opening line says (L-chat-703).
+- On a phone, a note card's menu offers Edit under Manage (L-general-621).
+- Dashboard list rows and the pattern link are full-size targets, 44px on a phone (L-general-632).
+- Background art wakes the page once for each frame it draws, not on every screen refresh (L-general-633).
+- A note that waits now offers its categories on the toast too, one tap each, from the same list as the Capture tab (L-general-614).
+- The filing measurements run again: an arrival-order eval with hand corrections is a test with a floor, and the short-note eval uses the app's own embedding engine (L-general-608).
+- Health and money notes have a way out of waiting: file two by hand into one category and the saved line offers to file that topic there from now on, listed with Stop in Settings. The line names the setting, and a birthday no longer waits (L-general-599).
+- A note the model filed now says why: the words your other notes share with it, or that the pick stands on meaning alone (L-general-603).
+- Filing with a slow model: a note stands in under the category your notebook's words point to, with its reason, while the model answers (it sat in Uncategorised for the whole wait), and once an answer has run past the save's wait the next save no longer waits 2 s for it (L-general-602).
+- Tidy's uncategorised list reads the same choices as the note's own filing status, so a note whose card offers Work, Hobbies and People no longer reads "No clear match" in Tidy (L-general-618).
+- Tag and file with no model says what your notebook's words found ("Not sure enough to move it. Closest: Work and Hobbies.") instead of blaming a missing model, and a re-read never moves a filed note on a weaker call than the one that filed it (L-general-607).
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
 - Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)
 - Privacy: a pair fact on another note no longer keeps a private note's words, and set_private has its event decorator back (L-general-1105; comments sealing decided, L-whiteboard-204)

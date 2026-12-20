@@ -27,7 +27,6 @@ import json
 import logging
 import threading
 import time
-import weakref
 from dataclasses import dataclass
 from typing import Any
 
@@ -38,6 +37,7 @@ from tessellate.ai import model_category, fence, filing_certainty, learning, lex
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
+from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set, model_ran_past  # noqa: F401
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
 # **No `TYPE_CHECKING: import numpy as np` here.** CodeQL flagged it as
@@ -221,13 +221,15 @@ def categorise(
         session, content, model_manager, ollama, on_late=on_late_llm, deadline=model_deadline,
         exclude_entry_id=exclude_entry_id, release_session=release_session,
     )
+    by_meaning = True
     if method == "timeout":
         # The model is still answering and its answer will be applied when
         # it lands. A stand-in by meaning is only worth it while the
         # embedding model is loaded: a cold load is minutes, which would put
         # "Filing…" back on screen for exactly as long as the wait saved.
-        if not embeddings.is_ready():
-            return UNCATEGORISED, 0, "none"
+        # The notebook's words answer in milliseconds either way (L-general-602:
+        # the note sat in Uncategorised for the model's whole 20 s).
+        by_meaning = embeddings.is_ready()
         method = "none"
     if method != "none" and _unless_held(content, (category, confidence, method)) is None:
         category, confidence, method = UNCATEGORISED, 0, "none"
@@ -244,7 +246,7 @@ def categorise(
 
     semantic = _unless_held(content, _semantic_category(
         session, content, embeddings, exclude_entry_id=exclude_entry_id
-    ))
+    )) if by_meaning else None
     if semantic is not None:
         return semantic
 
@@ -898,7 +900,6 @@ class ModelStalled(TimeoutError):
 #: early. Callers that chose to wait for the model (Tidy, the warm-up) are
 #: never skipped.
 FILING_STALL_COOLDOWN_SECONDS = 60.0
-_stalled_until: "weakref.WeakKeyDictionary[object, float]" = weakref.WeakKeyDictionary()
 
 
 #: How many notes may wait on the model at once when the caller holds a
@@ -909,25 +910,6 @@ _stalled_until: "weakref.WeakKeyDictionary[object, float]" = weakref.WeakKeyDict
 #: meaning at once; the page itself defers, so it never queues here.
 FILING_MODEL_CONCURRENCY = 4
 _model_slots = threading.BoundedSemaphore(FILING_MODEL_CONCURRENCY)
-
-
-def _stalled(ollama: object) -> bool:
-    try:
-        return _stalled_until.get(ollama, 0.0) > time.monotonic()
-    except TypeError:  # a client that cannot be weakly referenced is never skipped
-        return False
-
-
-def _stall_set(ollama: object, until: float | None) -> None:
-    #: Keyed by the client itself, so a test's or a switched provider's fresh
-    #: client starts with a clean slate and nothing leaks between them.
-    try:
-        if until is None:
-            _stalled_until.pop(ollama, None)
-        else:
-            _stalled_until[ollama] = until
-    except TypeError:  # a client that cannot be weakly referenced is never skipped
-        logger.debug("janitor: no stall memory for %r", type(ollama))
 
 
 def _take_model_slot(ollama: OllamaClient, waits_for_it: bool) -> bool:
@@ -996,6 +978,8 @@ def _chat_within_deadline(
         #: of their own on this thread.
         parent = jobruns.active()
 
+        started = time.monotonic()
+
         def run() -> None:
             try:
                 with jobruns.bound(parent):
@@ -1013,7 +997,9 @@ def _chat_within_deadline(
             except BaseException:
                 _uncount_late(outcome.get("late", 0), "The late answer stopped", "cancelled")
                 raise
-            if settle("reply", reply):
+            late = settle("reply", reply)
+            _took_set(ollama, time.monotonic() - started)
+            if late:
                 _stall_set(ollama, None)  # it answered after all: ask it again
                 _apply_late(reply, on_late, outcome.get("late", 0))
 
@@ -1028,6 +1014,7 @@ def _chat_within_deadline(
             if "reply" not in outcome and "error" not in outcome:
                 outcome["abandoned"] = True
                 outcome["late"] = _count_late(model, deadline)
+                _took_set(ollama, float("inf"))  # under the lock: the answer's own time lands after it
         if outcome.get("abandoned"):
             logger.info(
                 "janitor: the model took over %.0fs to file a note, filing by meaning for now",
