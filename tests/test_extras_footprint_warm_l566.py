@@ -34,3 +34,14 @@ def test_one_extra_failing_to_read_does_not_stop_the_warm_up(monkeypatch) -> Non
     monkeypatch.setattr(extras, "_read_footprint", read)
     extras.warm_footprints()
     assert len(seen) == len(extras.EXTRAS)
+
+
+def test_launch_starts_the_warm_up_on_a_thread(monkeypatch) -> None:
+    """The lifespan skips it under pytest, so the helper it calls is pinned directly: a NameError here
+    (a missing import) once stopped the server from starting."""
+    from tessellate.api import app as app_module
+
+    started: list[str] = []
+    monkeypatch.setattr(app_module.jobs, "thread", lambda name, target, stop=None: started.append(name))
+    app_module._warm_extras_footprints()
+    assert started == ["extras-footprints"]
