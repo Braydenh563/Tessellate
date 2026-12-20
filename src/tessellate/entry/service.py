@@ -567,6 +567,18 @@ def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
         return ""
 
 
+#: Said of a model's or a match by meaning's pick that no word in the notebook backs.
+AI_ALONE_WHY = "Chosen on what the note means: none of your other notes' words point there yet."
+
+
+def _ai_filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
+    """The line beside a filing the model (or a match by meaning) made (L-general-603): it showed
+    no reason at all, 22 of 22, exactly when AI was on. The notebook's own evidence for the same
+    category, said as agreement; else that the pick stands on meaning alone. No model call."""
+    agreed = _filing_why(session, entry, category)
+    return f"Your notes agree: {agreed[0].lower()}{agreed[1:]}" if agreed else AI_ALONE_WHY
+
+
 def filed_by(entry, state: str) -> str:  # noqa: ANN001
     """Who decided, in the composer's three words (INBOX 432).
 
@@ -641,6 +653,8 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     elif (decided_by == "words" or state == manager.STAND_IN) and category != manager.UNCATEGORISED:
         #: A stand-in while the model answers shows the words' reason too (L-general-602).
         why = _filing_why(session, entry, category)
+    elif decided_by == "ai" and category != manager.UNCATEGORISED:
+        why = _ai_filing_why(session, entry, category)
     return {
         "id": entry.id,
         "filing_state": state,

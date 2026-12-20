@@ -219,9 +219,11 @@ function filingOutcomeText(status) {
   if (status.ai_confidence > 0 && status.ai_confidence < REVIEW_THRESHOLD) {
     return `Filed under “${status.category}”, but only ${status.ai_confidence}% sure. Pick another if it is wrong.`;
   }
+  //: A model's filing says why too (L-general-603): the notebook's own evidence for the same category.
+  const why = status.filed_by === "ai" && status.why ? ` ${status.why}` : "";
   return status.ai_confidence
-    ? `Filed under “${status.category}” (${status.ai_confidence}% sure).`
-    : `Filed under “${status.category}”.`;
+    ? `Filed under “${status.category}” (${status.ai_confidence}% sure).${why}`
+    : `Filed under “${status.category}”.${why}`;
 }
 
 function filedByText(saved) {
