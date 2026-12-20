@@ -48,7 +48,7 @@ from urllib.parse import urlparse, urlunparse
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
 
-from tessellate.ai import ollama_client, sampling
+from tessellate.ai import endpoint_fallback, ollama_client, sampling
 from tessellate.ai.provider import (
     Provider,
     ProviderError,
@@ -140,8 +140,11 @@ class OpenAICompatClient(Provider):
         base_url: str = "http://localhost:1234/v1",
         timeout: float = 600.0,
         api_key: str = "",
+        fallback_urls: list[str] | None = None,
     ) -> None:
         self.base_url = (base_url or "").rstrip("/")
+        #: Opt-in (L-chat-829): other endpoints a turn is retried on, in order.
+        self.fallback_urls = endpoint_fallback.clean_urls(fallback_urls or [])
         # 120s used to be the default here and was too short by design, not
         # by accident, for the same reason as ollama_client.py's own version
         # of this comment: loading a model bigger than about 4B parameters
@@ -732,12 +735,21 @@ class OpenAICompatClient(Provider):
         return response
 
     def _send(self, payload: dict, stream: bool):
-        return requests.post(
-            f"{self.base_url}/chat/completions",
-            json=payload,
-            headers=self._headers(),
-            stream=stream,
-            timeout=self._request_timeout(),
+        def send_to(base: str):
+            return requests.post(
+                f"{base}/chat/completions",
+                json=payload,
+                headers=self._headers(),
+                stream=stream,
+                timeout=self._request_timeout(),
+            )
+
+        if not self.fallback_urls:
+            return send_to(self.base_url)
+        # Only the opening is retried: the body is unread here, so a second
+        # endpoint answering never lands in the middle of a shown reply.
+        return endpoint_fallback.send_with_fallbacks(
+            self.base_url, self.fallback_urls, send_to, (requests.RefusedError, requests.ConnectTimeout)
         )
 
     # --- the four generation paths ------------------------------------------

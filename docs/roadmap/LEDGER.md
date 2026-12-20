@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 15 | 0 | 0 | 7 | 15 |
-| chat | 0 | 155 | 0 | 1 | 55 | 155 |
+| chat | 0 | 154 | 0 | 1 | 55 | 154 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 89 | 3 | 5 | 51 | 92 |
-| all | 0 | 324 | 3 | 10 | 233 | 327 |
+| all | 0 | 323 | 3 | 10 | 233 | 326 |
 
 ## Dispatch
 
@@ -150,7 +150,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-825** `chat` open, M: Do not re-send retrieved notes and whole prior answers on follow-up turns that need no new retrieval. From BACKLOG audit 2026-12-19, BL-11-25, area chat-ai, impact 2. Evidence: No evidence of follow-up skipping in ai/librarian.py or ai/agent_turn.py
 - [ ] **L-chat-827** `chat` open, M: Add the missing agent tools: delete_reminder, export_notes and the event tools. From BACKLOG audit 2026-12-19, BL-14-1, area chat-ai, impact 2. Evidence: grep src/tessellate/ai/tools finds no delete_reminder, export_notes, add_event or list_events tool (delete_reminder exists only as an act in ai/commands.py:1357)
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
-- [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-831** `chat` open, M: Run again on a finished skill run over a different note scope. From BACKLOG audit 2026-12-19, BL-21-9, area chat-ai, impact 2. Evidence: Only step re-run in answer-kit.js:313; no Run again on a skill run header (grep skills.js empty)
 - [ ] **L-chat-834** `chat` open, M: Suggest a default model from the model bench on first run. From BACKLOG audit 2026-12-19, BL-27-6, area chat-ai, impact 2. Evidence: model-bench.js and ai/bench.py built; onboarding.js has no suggestion
 - [ ] **L-chat-838** `chat` open, M: Recall past chats by meaning, also outside agent mode. From BACKLOG audit 2026-12-19, BL-79b-8, area chat-ai, impact 2. Evidence: chats.py:132 is keyword search in agent mode only

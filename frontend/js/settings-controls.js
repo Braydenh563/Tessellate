@@ -1156,6 +1156,7 @@
   // Mark the fields dirty on any edit so the five-second status poll stops
   // rewriting them underneath the person typing an address into them.
   wire("llm-base-url").addEventListener("input", () => (backendFieldsDirty = true));
+  wire("llm-fallback-urls").addEventListener("input", () => (backendFieldsDirty = true));
 
   wire("llm-provider-select").addEventListener("change", () => {
     backendFieldsDirty = true;
@@ -1468,7 +1469,7 @@
     try {
       const body = await apiJson("/models/provider", {
         method: "POST",
-        body: JSON.stringify({ provider, base_url: baseUrl }),
+        body: JSON.stringify({ provider, base_url: baseUrl, fallback_endpoints: $("llm-fallback-urls").value.split("\n").map((u) => u.trim()).filter(Boolean) }),
       });
       backendFieldsDirty = false;
       // The setting is saved either way, you set the address, then you start

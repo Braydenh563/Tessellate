@@ -1062,6 +1062,7 @@ TOPIC_META: dict[str, dict] = {
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
         "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press Clear app cache.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
+    "fallback-endpoints": {"title": "Fallback model addresses", "path": "Settings, Models, Model backend", "steps": ("Open Settings, Models, Model backend and type one spare server address per line under Fallback addresses, then press Connect. Empty means off.", "When the main server answers busy or failing (429, 500, 502, 503, 504) or does not answer, the turn is asked once of each spare in order; a reply already on its way is never switched.")},
     "tour": {"title": "The guided tour", "path": "Settings, Help", "steps": (
         "Open Settings, Help, or press Ctrl+K and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
     "personas": {"title": "Personas", "path": "Settings, Personas"},

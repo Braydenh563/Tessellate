@@ -238,6 +238,13 @@ the other servers listen elsewhere by default:
 | vLLM | `http://localhost:8000/v1` |
 | Jan | the address its local API server shows |
 
+**Fallback addresses** (off while empty) take one spare OpenAI-dialect server
+per line. A chat or agent turn that the main server answers with 429, 500, 502,
+503 or 504, or does not answer at all, is asked once of each spare in order,
+with the same key and the same on-this-network rule. Only the opening of the
+request is retried, so a reply already on its way is never switched, and the
+log names which address answered.
+
 **Keep Atlas on this machine**, just below, is on by default and refuses an
 address that is not on this computer or your own network. A hosted API needs
 that switch turned off on purpose.
