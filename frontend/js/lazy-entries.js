@@ -123,6 +123,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-ink-recognise.js", //: Turns a rough stroke into a clean shape; pure, joins `wbFmtState` and runs after whiteboard-ink-more.js.
     "/js/whiteboard-ink-replay.js", //: Replay ink and its GIF; joins `wbFmtState`, names whiteboard.js at run time only.
     "/js/whiteboard-pdf.js", //: A PDF dropped on a board, placed as pages or kept as one object; joins `wbFmtState`, names whiteboard.js at run time only.
+    "/js/whiteboard-svg.js", //: An SVG dropped on a board: cleaned by the server, a PNG when it cannot be; joins `wbFmtState`.
     "/js/whiteboard-gif.js", //: The animated-GIF writer; pure, joins `wbFmtState`.
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.

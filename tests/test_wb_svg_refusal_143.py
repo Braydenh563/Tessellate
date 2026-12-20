@@ -34,16 +34,18 @@ def _place(name: str, kind: str) -> dict:
     assert fn, "wbPlaceUploadedImage is gone"
     refusal = re.search(r"^( *)function wbPictureRefusal\(.*?^\1}\n", text, re.MULTILINE | re.DOTALL)
     assert refusal, "wbPictureRefusal is gone"
+    door = re.search(r"^ *const wbIsSvg = .*\n *const wbPlaceSvgFile = .*\n", text, re.MULTILINE)
+    assert door, "the svg door is gone"
     #: The refusal words live in their own helper, run with the placer (the placer stays short enough for test_board_only_media's window).
     refusal = re.search(r"^( *)function wbPictureRefusal\(.*?^\1}\n", text, re.MULTILINE | re.DOTALL)
     assert refusal, "wbPictureRefusal is gone"
     script = (
         "const said = []; let sent = 0; let svg = 0; const toast = (m, kind) => said.push([m, kind]);\n"
-        "const wbFmtState = {}; const wbPictureCap = 1e9; const wbPictureTooBig = () => {}; const authHeaders = () => ({});\n"
-        "const wbPlaceSvg = async () => { svg += 1; }; const wbPictureAltFromName = () => '';\n"
+        "const wbFmtState = { svg: { place: async () => { svg += 1; } } }; const wbPictureCap = 1e9; const wbPictureTooBig = () => {}; const authHeaders = () => ({});\n"
+        "const wbPictureAltFromName = () => '';\n"
         "class FormData { append() {} }\n"
         "const apiJson = async () => { sent += 1; return { url: '/media/x.png' }; }; const wbPlaceImageUrl = async () => {};\n"
-        + refusal.group(0)
+        + door.group(0)
         + refusal.group(0)
         + fn.group(0)
         + f"wbPlaceUploadedImage({{ name: {json.dumps(name)}, type: {json.dumps(kind)}, size: 10 }}, 0, 0)"

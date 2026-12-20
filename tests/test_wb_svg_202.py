@@ -78,7 +78,7 @@ def test_a_cleaned_svg_is_sandboxed_too(ai_client):
 @pytest.mark.parametrize("raw", [b"<svg", b"<html></html>"])
 def test_an_svg_that_cannot_be_cleaned_is_refused_for_the_png_fallback(ai_client, raw):
     got = _up(ai_client, raw)
-    assert got.status_code == 415 and "svg-not-cleanable" in got.json()["detail"]
+    assert got.status_code == 415 and got.json()["detail"] == "That SVG could not be cleaned."
 
 
 def test_trust_does_not_take_what_is_not_an_svg(ai_client):
@@ -93,9 +93,8 @@ def test_a_planted_svg_is_never_served(ai_client):
 
 
 def test_the_page_places_an_svg_through_the_cleaner_and_falls_back_to_a_png():
-    src = frontend_text("whiteboard-pointer-more.js")
-    place = src[src.index("async function wbPlaceSvg") : src.index("async function wbPlaceUploadedImage")]
-    assert 'trust_svg: "true"' in place and "svg-not-cleanable" in place and "wbSvgFileToPng(file)" in place
+    place = frontend_text("whiteboard-svg.js")
+    assert '"trust_svg"' in place and "NOT_CLEANABLE" in place and "toPng(file)" in place
     assert "Keep the original" in place and "Use the cleaned copy" in place
 
 

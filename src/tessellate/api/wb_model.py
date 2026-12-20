@@ -28,9 +28,7 @@ from tessellate.core.database import WhiteboardObject
 #: door; the purge (`manager`) checks containment again.
 #:
 #: **And it ends in a picture or PDF suffix** (L-whiteboard-39): `/media/` serves only `MEDIA_SUFFIXES`
-#: (`routes_files.py`). An `.svg` is one since L-whiteboard-202: only an upload cleaned by `core/svg_clean.py` (or
-#: trusted by the owner) has a row, and it is served under a sandbox policy. `tests/test_wb_no_svg_images.py` keeps
-#: the two lists equal.
+#: (`routes_files.py`); an `.svg` is one since L-whiteboard-202. `tests/test_wb_no_svg_images.py` keeps them equal.
 MEDIA_PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".svg")
 MEDIA_URL_RE = re.compile(r"^/media/[A-Za-z0-9][A-Za-z0-9._-]{0,119}(?:" + "|".join(re.escape(s) for s in MEDIA_PICTURE_SUFFIXES) + ")$")
 #: One rendered page of an uploaded PDF (`GET /media/pdf-page/{name}/{n}`), the picture a PDF placed as pages shows.
@@ -517,8 +515,6 @@ class WhiteboardObjectData(BaseModel):
     #: Hidden by the Layers tab's eye, and its own name there (decision 27).
     hidden: bool | None = None
     name: str | None = Field(default=None, max_length=80)
-    #: A picture's alternative text, read by a screen reader and shown when the
-    #: picture cannot load (L-whiteboard-181); `name` stays the Layers name.
     alt: str | None = Field(default=None, max_length=200)
     #: **A table's cells** (canvasdepth2), row by row, every row as long as
     #: the first (`_require_object_data`); and whether its first row is a

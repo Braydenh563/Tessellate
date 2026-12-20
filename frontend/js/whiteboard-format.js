@@ -1023,11 +1023,7 @@
       }
       wbFmtApply("pattern", () => ({ dashPattern: numbers ? numbers.join(" ") : undefined }), numbers ? "Custom dashes set." : "Custom dashes cleared.");
     });
-    //: A picture's alternative text (L-whiteboard-181): what a screen reader says in place of the picture.
-    on("wb-fmt-alt", "change", (e) => {
-      const alt = e.target.value.replace(/\s+/g, " ").trim().slice(0, 200);
-      wbFmtApply("alt", () => ({ alt: alt || undefined }), alt ? "Alt text set." : "Alt text removed.");
-    });
+    on("wb-fmt-alt", "change", (e) => { const alt = e.target.value.replace(/\s+/g, " ").trim().slice(0, 200); wbFmtApply("alt", () => ({ alt: alt || undefined }), alt ? "Alt text set." : "Alt text removed."); }); //: Alt text, L-whiteboard-181
     on("wb-fmt-crop", "change", (e) => {
       const crop = e.target.value;
       wbFmtApply("crop", () => ({ crop: crop || undefined }), crop ? `Picture cropped to ${e.target.selectedOptions[0].textContent.toLowerCase()}.` : "Picture crop taken off.");

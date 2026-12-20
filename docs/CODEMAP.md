@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9839, frontend ids 2963, CSS sections 557, backend routes 802, backend modules 14839, test files 4340, tests 30212, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9843, frontend ids 2963, CSS sections 557, backend routes 802, backend modules 14840, test files 4340, tests 30212, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
-## Frontend functions (9839)
+## Frontend functions (9843)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -106,20 +106,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:402 |
-| `charactersLost` | frontend/js/lazy-entries.js:411 |
-| `emblemHead` | frontend/js/lazy-entries.js:419 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:448 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:575 |
-| `lazyFiles` | frontend/js/lazy-entries.js:588 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:481 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:442 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:469 |
-| `onDomReady` | frontend/js/lazy-entries.js:493 |
-| `plainHead` | frontend/js/lazy-entries.js:425 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:433 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:508 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:535 |
+| `afterCharacters` | frontend/js/lazy-entries.js:403 |
+| `charactersLost` | frontend/js/lazy-entries.js:412 |
+| `emblemHead` | frontend/js/lazy-entries.js:420 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:449 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:576 |
+| `lazyFiles` | frontend/js/lazy-entries.js:589 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:482 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:443 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:470 |
+| `onDomReady` | frontend/js/lazy-entries.js:494 |
+| `plainHead` | frontend/js/lazy-entries.js:426 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:434 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:509 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:536 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -11020,13 +11020,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1686 |
-| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1722 |
-| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1493 |
-| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1753 |
-| `wbCopySize` | frontend/js/whiteboard-format.js:1581 |
-| `wbDrawsRough` | frontend/js/whiteboard-format.js:1814 |
-| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1565 |
+| `wbAutoSizeFactors` | frontend/js/whiteboard-format.js:1682 |
+| `wbAutoSizeSelection` | frontend/js/whiteboard-format.js:1718 |
+| `wbClearTextFormat` | frontend/js/whiteboard-format.js:1489 |
+| `wbClearWaypoints` | frontend/js/whiteboard-format.js:1749 |
+| `wbCopySize` | frontend/js/whiteboard-format.js:1577 |
+| `wbDrawsRough` | frontend/js/whiteboard-format.js:1810 |
+| `wbDropLoneGroups` | frontend/js/whiteboard-format.js:1561 |
 | `wbFmtAlphaKeys` | frontend/js/whiteboard-format.js:96 |
 | `wbFmtAngle` | frontend/js/whiteboard-format.js:428 |
 | `wbFmtApply` | frontend/js/whiteboard-format.js:225 |
@@ -11066,19 +11066,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbFormatSync` | frontend/js/whiteboard-format.js:635 |
 | `wbFormatSyncSoon` | frontend/js/whiteboard-format.js:570 |
 | `wbFormatToggle` | frontend/js/whiteboard-format.js:563 |
-| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1698 |
-| `wbPasteSize` | frontend/js/whiteboard-format.js:1591 |
-| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1545 |
-| `wbReverseSelection` | frontend/js/whiteboard-format.js:1780 |
-| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1764 |
-| `wbRoughD` | frontend/js/whiteboard-format.js:1859 |
-| `wbRoughProbe` | frontend/js/whiteboard-format.js:1831 |
-| `wbRoughRandom` | frontend/js/whiteboard-format.js:1820 |
-| `wbRoughSpline` | frontend/js/whiteboard-format.js:1846 |
+| `wbGrowShapeToLabel` | frontend/js/whiteboard-format.js:1694 |
+| `wbPasteSize` | frontend/js/whiteboard-format.js:1587 |
+| `wbRemoveFromGroup` | frontend/js/whiteboard-format.js:1541 |
+| `wbReverseSelection` | frontend/js/whiteboard-format.js:1776 |
+| `wbReversedLinkFields` | frontend/js/whiteboard-format.js:1760 |
+| `wbRoughD` | frontend/js/whiteboard-format.js:1855 |
+| `wbRoughProbe` | frontend/js/whiteboard-format.js:1827 |
+| `wbRoughRandom` | frontend/js/whiteboard-format.js:1816 |
+| `wbRoughSpline` | frontend/js/whiteboard-format.js:1842 |
 | `wbSetLinkRoute` | frontend/js/whiteboard-format.js:464 |
-| `wbStepFontSize` | frontend/js/whiteboard-format.js:1500 |
-| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1487 |
-| `wbTurnSelection` | frontend/js/whiteboard-format.js:1515 |
+| `wbStepFontSize` | frontend/js/whiteboard-format.js:1496 |
+| `wbToggleLabelFit` | frontend/js/whiteboard-format.js:1483 |
+| `wbTurnSelection` | frontend/js/whiteboard-format.js:1511 |
 
 ### frontend/js/whiteboard-frames.js (18)
 
@@ -11643,70 +11643,70 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbCloseSidebar` | frontend/js/whiteboard-library.js:121 |
-| `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:646 |
-| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:928 |
-| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:913 |
-| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1309 |
-| `wbLibCentre` | frontend/js/whiteboard-library.js:682 |
-| `wbLibContentBox` | frontend/js/whiteboard-library.js:700 |
-| `wbLibCreate` | frontend/js/whiteboard-library.js:1182 |
-| `wbLibDelete` | frontend/js/whiteboard-library.js:1081 |
-| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1058 |
-| `wbLibEmptyYours` | frontend/js/whiteboard-library.js:637 |
+| `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:632 |
+| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:914 |
+| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:899 |
+| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1295 |
+| `wbLibCentre` | frontend/js/whiteboard-library.js:668 |
+| `wbLibContentBox` | frontend/js/whiteboard-library.js:686 |
+| `wbLibCreate` | frontend/js/whiteboard-library.js:1168 |
+| `wbLibDelete` | frontend/js/whiteboard-library.js:1067 |
+| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1044 |
+| `wbLibEmptyYours` | frontend/js/whiteboard-library.js:623 |
 | `wbLibEntries` | frontend/js/whiteboard-library.js:252 |
-| `wbLibExport` | frontend/js/whiteboard-library.js:1373 |
+| `wbLibExport` | frontend/js/whiteboard-library.js:1359 |
 | `wbLibFits` | frontend/js/whiteboard-library.js:327 |
-| `wbLibGrabPoint` | frontend/js/whiteboard-library.js:730 |
-| `wbLibGroup` | frontend/js/whiteboard-library.js:475 |
+| `wbLibGrabPoint` | frontend/js/whiteboard-library.js:716 |
+| `wbLibGroup` | frontend/js/whiteboard-library.js:461 |
 | `wbLibIconEntry` | frontend/js/whiteboard-library.js:277 |
-| `wbLibImportFile` | frontend/js/whiteboard-library.js:1397 |
-| `wbLibInk` | frontend/js/whiteboard-library.js:671 |
-| `wbLibMenuItems` | frontend/js/whiteboard-library.js:963 |
-| `wbLibMove` | frontend/js/whiteboard-library.js:1072 |
-| `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:893 |
-| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1427 |
-| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:1008 |
-| `wbLibPairStep` | frontend/js/whiteboard-library.js:880 |
-| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1435 |
+| `wbLibImportFile` | frontend/js/whiteboard-library.js:1383 |
+| `wbLibInk` | frontend/js/whiteboard-library.js:657 |
+| `wbLibMenuItems` | frontend/js/whiteboard-library.js:949 |
+| `wbLibMove` | frontend/js/whiteboard-library.js:1058 |
+| `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:879 |
+| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1413 |
+| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:994 |
+| `wbLibPairStep` | frontend/js/whiteboard-library.js:866 |
+| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1421 |
 | `wbLibPeekClose` | frontend/js/whiteboard-library.js:393 |
 | `wbLibPeekOpen` | frontend/js/whiteboard-library.js:400 |
 | `wbLibPeekSoon` | frontend/js/whiteboard-library.js:431 |
-| `wbLibPlace` | frontend/js/whiteboard-library.js:762 |
-| `wbLibRefBody` | frontend/js/whiteboard-library.js:752 |
-| `wbLibRename` | frontend/js/whiteboard-library.js:1035 |
-| `wbLibReplace` | frontend/js/whiteboard-library.js:1097 |
-| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1117 |
-| `wbLibSetActive` | frontend/js/whiteboard-library.js:652 |
-| `wbLibTags` | frontend/js/whiteboard-library.js:1046 |
+| `wbLibPlace` | frontend/js/whiteboard-library.js:748 |
+| `wbLibRefBody` | frontend/js/whiteboard-library.js:738 |
+| `wbLibRename` | frontend/js/whiteboard-library.js:1021 |
+| `wbLibReplace` | frontend/js/whiteboard-library.js:1083 |
+| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1103 |
+| `wbLibSetActive` | frontend/js/whiteboard-library.js:638 |
+| `wbLibTags` | frontend/js/whiteboard-library.js:1032 |
 | `wbLibThumb` | frontend/js/whiteboard-library.js:337 |
 | `wbLibTile` | frontend/js/whiteboard-library.js:437 |
-| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:1015 |
-| `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:665 |
+| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:1001 |
+| `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:651 |
 | `wbLibWantSets` | frontend/js/whiteboard-library.js:178 |
 | `wbLoadIcons` | frontend/js/whiteboard-library.js:239 |
 | `wbLoadLibrary` | frontend/js/whiteboard-library.js:188 |
 | `wbLoadShapeSets` | frontend/js/whiteboard-library.js:225 |
 | `wbOpenSidebar` | frontend/js/whiteboard-library.js:69 |
 | `wbOpenStickerPicker` | frontend/js/whiteboard-library.js:316 |
-| `wbPageFocus` | frontend/js/whiteboard-library.js:1783 |
-| `wbPageGo` | frontend/js/whiteboard-library.js:1793 |
-| `wbPageMenu` | frontend/js/whiteboard-library.js:1848 |
-| `wbPageMove` | frontend/js/whiteboard-library.js:1805 |
-| `wbPagePresent` | frontend/js/whiteboard-library.js:1864 |
-| `wbPageRename` | frontend/js/whiteboard-library.js:1830 |
+| `wbPageFocus` | frontend/js/whiteboard-library.js:1769 |
+| `wbPageGo` | frontend/js/whiteboard-library.js:1779 |
+| `wbPageMenu` | frontend/js/whiteboard-library.js:1834 |
+| `wbPageMove` | frontend/js/whiteboard-library.js:1791 |
+| `wbPagePresent` | frontend/js/whiteboard-library.js:1850 |
+| `wbPageRename` | frontend/js/whiteboard-library.js:1816 |
 | `wbPlaceSticker` | frontend/js/whiteboard-library.js:294 |
-| `wbRenderLibrary` | frontend/js/whiteboard-library.js:517 |
-| `wbRenderPages` | frontend/js/whiteboard-library.js:1743 |
+| `wbRenderLibrary` | frontend/js/whiteboard-library.js:503 |
+| `wbRenderPages` | frontend/js/whiteboard-library.js:1729 |
 | `wbRenderSideMap` | frontend/js/whiteboard-library.js:159 |
-| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1337 |
-| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1323 |
-| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1267 |
-| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1287 |
-| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1205 |
-| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1219 |
+| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1323 |
+| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1309 |
+| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1253 |
+| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1273 |
+| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1191 |
+| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1205 |
 | `wbSaveSideState` | frontend/js/whiteboard-library.js:59 |
-| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1245 |
-| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1962 |
+| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1231 |
+| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1948 |
 | `wbSideState` | frontend/js/whiteboard-library.js:54 |
 | `wbSyncSidebarKind` | frontend/js/whiteboard-library.js:140 |
 
@@ -12723,6 +12723,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSketchStyleReset` | frontend/js/whiteboard-style.js:111 |
 | `wbStickerSize` | frontend/js/whiteboard-style.js:37 |
 | `wbUpdateContextBar` | frontend/js/whiteboard-style.js:281 |
+
+### frontend/js/whiteboard-svg.js (4)
+
+| Name | File:line |
+|---|---|
+| `chosen` | frontend/js/whiteboard-svg.js:37 |
+| `place` | frontend/js/whiteboard-svg.js:48 |
+| `toPng` | frontend/js/whiteboard-svg.js:8 |
+| `upload` | frontend/js/whiteboard-svg.js:29 |
 
 ### frontend/js/whiteboard-templates.js (16)
 
@@ -16795,7 +16804,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/enrol/begin` | POST | `enrol_begin` | src/tessellate/api/routes_hello.py:99 |
 | `/enrol/finish` | POST | `enrol_finish` | src/tessellate/api/routes_hello.py:142 |
 | `/entries/{entry_id}/also-in` | PUT | `set_also_in` | src/tessellate/api/routes_groups.py:88 |
-| `/entries/{entry_id}/files` | POST | `upload_file` | src/tessellate/api/routes_files.py:157 |
+| `/entries/{entry_id}/files` | POST | `upload_file` | src/tessellate/api/routes_files.py:155 |
 | `/entries/{entry_id}/meeting` | GET | `read_meeting` | src/tessellate/api/routes_meetings.py:90 |
 | `/entries/{entry_id}/meeting/append` | POST | `append_to_meeting` | src/tessellate/api/routes_meetings.py:173 |
 | `/entries/{entry_id}/meeting/remind` | POST | `remind_action` | src/tessellate/api/routes_meetings.py:135 |
@@ -16825,16 +16834,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/file-types` | GET | `list_file_types` | src/tessellate/api/routes_documents.py:369 |
 | `/files/exports` | GET | `list_exports` | src/tessellate/api/routes_files_exports.py:127 |
 | `/files/exports/{filename}` | GET | `download_export` | src/tessellate/api/routes_files_exports.py:165 |
-| `/files/gallery` | GET | `list_attachment_gallery` | src/tessellate/api/routes_files.py:350 |
+| `/files/gallery` | GET | `list_attachment_gallery` | src/tessellate/api/routes_files.py:348 |
 | `/files/open-exports-folder` | POST | `open_exports_folder` | src/tessellate/api/routes_files_exports.py:176 |
 | `/files/readings` | GET | `file_readings` | src/tessellate/api/routes_files_readings.py:488 |
-| `/files/restore` | POST | `restore_file` | src/tessellate/api/routes_files.py:1083 |
+| `/files/restore` | POST | `restore_file` | src/tessellate/api/routes_files.py:1081 |
 | `/files/save` | POST | `save_generated_file` | src/tessellate/api/routes_files_exports.py:79 |
-| `/files/{attachment_id}` | DELETE | `delete_file` | src/tessellate/api/routes_files.py:1046 |
-| `/files/{attachment_id}` | GET | `download_file` | src/tessellate/api/routes_files.py:244 |
-| `/files/{attachment_id}` | PUT | `rename_file` | src/tessellate/api/routes_files.py:1115 |
-| `/files/{attachment_id}/analyse` | POST | `analyse_attachment` | src/tessellate/api/routes_files.py:663 |
-| `/files/{attachment_id}/html-preview` | GET | `attached_file_html_preview` | src/tessellate/api/routes_files.py:1000 |
+| `/files/{attachment_id}` | DELETE | `delete_file` | src/tessellate/api/routes_files.py:1044 |
+| `/files/{attachment_id}` | GET | `download_file` | src/tessellate/api/routes_files.py:242 |
+| `/files/{attachment_id}` | PUT | `rename_file` | src/tessellate/api/routes_files.py:1113 |
+| `/files/{attachment_id}/analyse` | POST | `analyse_attachment` | src/tessellate/api/routes_files.py:661 |
+| `/files/{attachment_id}/html-preview` | GET | `attached_file_html_preview` | src/tessellate/api/routes_files.py:998 |
 | `/files/{attachment_id}/ocr-clean-loops` | POST | `clean_attachment_reading_loops` | src/tessellate/api/routes_files_readings.py:612 |
 | `/files/{attachment_id}/ocr-page-read` | POST | `attachment_ocr_page_read` | src/tessellate/api/routes_files_readings.py:216 |
 | `/files/{attachment_id}/ocr-range-read` | POST | `attachment_ocr_range_read` | src/tessellate/api/routes_files_readings.py:178 |
@@ -16842,13 +16851,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/files/{attachment_id}/page-caption` | POST | `attachment_page_caption` | src/tessellate/api/routes_files_readings.py:438 |
 | `/files/{attachment_id}/page-reads` | GET | `attachment_page_reads` | src/tessellate/api/routes_files_readings.py:509 |
 | `/files/{attachment_id}/page-reads/{page}` | DELETE | `delete_attachment_page_read` | src/tessellate/api/routes_files_readings.py:566 |
-| `/files/{attachment_id}/pdf-info` | GET | `attached_file_pdf_info` | src/tessellate/api/routes_files.py:911 |
-| `/files/{attachment_id}/pdf-page/{index}` | GET | `attached_file_pdf_page` | src/tessellate/api/routes_files.py:941 |
-| `/files/{attachment_id}/pdf-unlock` | POST | `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:928 |
+| `/files/{attachment_id}/pdf-info` | GET | `attached_file_pdf_info` | src/tessellate/api/routes_files.py:909 |
+| `/files/{attachment_id}/pdf-page/{index}` | GET | `attached_file_pdf_page` | src/tessellate/api/routes_files.py:939 |
+| `/files/{attachment_id}/pdf-unlock` | POST | `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:926 |
 | `/files/{attachment_id}/readings/{source}` | DELETE | `delete_attachment_reading` | src/tessellate/api/routes_reading_bin.py:53 |
 | `/files/{attachment_id}/region-read` | POST | `attachment_region_read` | src/tessellate/api/routes_files_readings.py:404 |
-| `/files/{attachment_id}/text` | GET | `attached_file_text` | src/tessellate/api/routes_files.py:752 |
-| `/files/{attachment_id}/text` | PUT | `save_attached_file_text` | src/tessellate/api/routes_files.py:803 |
+| `/files/{attachment_id}/text` | GET | `attached_file_text` | src/tessellate/api/routes_files.py:750 |
+| `/files/{attachment_id}/text` | PUT | `save_attached_file_text` | src/tessellate/api/routes_files.py:801 |
 | `/files/{name}` | GET | `translate_file` | src/tessellate/api/routes_translate.py:27 |
 | `/flags` | GET | `flags` | src/tessellate/api/routes_learned_audit.py:42 |
 | `/folder` | GET | `folder_status` | src/tessellate/api/routes_folder_sync.py:29 |
@@ -16970,22 +16979,22 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/mcp-oauth/requests` | GET | `list_requests` | src/tessellate/api/routes_mcp_oauth.py:178 |
 | `/mcp-oauth/requests/{request_id}/approve` | POST | `approve_request` | src/tessellate/api/routes_mcp_oauth.py:183 |
 | `/mcp-oauth/requests/{request_id}/deny` | POST | `deny_request` | src/tessellate/api/routes_mcp_oauth.py:195 |
-| `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1414 |
+| `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1392 |
 | `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1123 |
 | `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1106 |
 | `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:968 |
-| `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1562 |
-| `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1537 |
-| `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1506 |
-| `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1684 |
-| `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1715 |
-| `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1705 |
+| `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1540 |
+| `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1515 |
+| `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1484 |
+| `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1662 |
+| `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1693 |
+| `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1683 |
 | `/media/recordings/{recording_id}` | GET | `recording_audio` | src/tessellate/api/routes_recordings.py:747 |
-| `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1838 |
-| `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1615 |
-| `/media/upload` | POST | `upload_media` | src/tessellate/api/routes_files.py:1228 |
-| `/media/{filename}` | GET | `get_media` | src/tessellate/api/routes_files.py:1867 |
-| `/media/{upload_id}` | DELETE | `delete_media` | src/tessellate/api/routes_files.py:1796 |
+| `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1816 |
+| `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1593 |
+| `/media/upload` | POST | `upload_media` | src/tessellate/api/routes_files.py:1225 |
+| `/media/{filename}` | GET | `get_media` | src/tessellate/api/routes_files.py:1845 |
+| `/media/{upload_id}` | DELETE | `delete_media` | src/tessellate/api/routes_files.py:1774 |
 | `/media/{upload_id}` | PUT | `rename_media` | src/tessellate/api/routes_files_exports.py:202 |
 | `/media/{upload_id}/caption` | POST | `caption_media` | src/tessellate/api/routes_files_exports.py:339 |
 | `/media/{upload_id}/library` | POST | `save_media_to_library` | src/tessellate/api/routes_files_exports.py:259 |
@@ -17404,7 +17413,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14839)
+## Backend modules (14840)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29357,67 +29366,67 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AttachedFileTextOut` | src/tessellate/api/routes_files.py:718 |
-| `AttachmentAnalyseBody` | src/tessellate/api/routes_files.py:408 |
-| `AttachmentGalleryOut` | src/tessellate/api/routes_files.py:270 |
-| `AttachmentRenameBody` | src/tessellate/api/routes_files.py:1111 |
-| `FileTextIn` | src/tessellate/api/routes_files.py:795 |
-| `MediaOrphansOut` | src/tessellate/api/routes_files.py:1489 |
-| `MediaUploadOut` | src/tessellate/api/routes_files.py:1321 |
-| `PdfInfoOut` | src/tessellate/api/routes_files.py:859 |
-| `PdfUnlockIn` | src/tessellate/api/routes_files.py:880 |
-| `RestoreBody` | src/tessellate/api/routes_files.py:1079 |
-| `_analyse` | src/tessellate/api/routes_files.py:693 |
-| `_attachment_out` | src/tessellate/api/routes_files.py:468 |
-| `_attachment_size` | src/tessellate/api/routes_files.py:438 |
-| `_caption_with_vision` | src/tessellate/api/routes_files.py:630 |
-| `_describe_from_text` | src/tessellate/api/routes_files.py:553 |
-| `_embed_pattern` | src/tessellate/api/routes_files.py:1752 |
-| `_existing_attachment` | src/tessellate/api/routes_files.py:229 |
-| `_existing_upload` | src/tessellate/api/routes_files.py:235 |
-| `_extracted_text` | src/tessellate/api/routes_files.py:1861 |
-| `_media_size` | src/tessellate/api/routes_files.py:1607 |
-| `_media_upload_path` | src/tessellate/api/routes_files.py:1674 |
-| `_pdf_info` | src/tessellate/api/routes_files.py:889 |
-| `_pdf_unlock` | src/tessellate/api/routes_files.py:903 |
-| `_put_notes_back` | src/tessellate/api/routes_files.py:1103 |
-| `_read_locally` | src/tessellate/api/routes_files.py:522 |
-| `_read_with_vision` | src/tessellate/api/routes_files.py:647 |
-| `_readings` | src/tessellate/api/routes_files.py:1402 |
-| `_refuse_while_sealed` | src/tessellate/api/routes_files.py:220 |
-| `_save_file_text` | src/tessellate/api/routes_files.py:824 |
-| `_store_typed_reading` | src/tessellate/api/routes_files.py:492 |
-| `_strip_embeds` | src/tessellate/api/routes_files.py:1758 |
-| `_vision_model` | src/tessellate/api/routes_files.py:616 |
-| `_within` | src/tessellate/api/routes_files.py:83 |
-| `_write_upload` | src/tessellate/api/routes_files.py:137 |
-| `analyse_attachment` | src/tessellate/api/routes_files.py:664 |
-| `attached_file_html_preview` | src/tessellate/api/routes_files.py:1001 |
-| `attached_file_pdf_info` | src/tessellate/api/routes_files.py:912 |
-| `attached_file_pdf_page` | src/tessellate/api/routes_files.py:942 |
-| `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:929 |
-| `attached_file_text` | src/tessellate/api/routes_files.py:753 |
-| `clean_orphaned_media` | src/tessellate/api/routes_files.py:1538 |
-| `delete_file` | src/tessellate/api/routes_files.py:1047 |
-| `delete_media` | src/tessellate/api/routes_files.py:1797 |
-| `download_file` | src/tessellate/api/routes_files.py:245 |
-| `get_media` | src/tessellate/api/routes_files.py:1868 |
-| `list_attachment_gallery` | src/tessellate/api/routes_files.py:351 |
-| `list_media` | src/tessellate/api/routes_files.py:1415 |
-| `list_orphaned_media` | src/tessellate/api/routes_files.py:1507 |
-| `media_meta` | src/tessellate/api/routes_files.py:1563 |
-| `media_pdf_info` | src/tessellate/api/routes_files.py:1685 |
-| `media_pdf_page` | src/tessellate/api/routes_files.py:1716 |
-| `media_pdf_unlock` | src/tessellate/api/routes_files.py:1706 |
-| `media_text` | src/tessellate/api/routes_files.py:1616 |
-| `rename_file` | src/tessellate/api/routes_files.py:1116 |
-| `restore_file` | src/tessellate/api/routes_files.py:1084 |
-| `restore_media` | src/tessellate/api/routes_files.py:1839 |
-| `reveal_folder` | src/tessellate/api/routes_files.py:1166 |
-| `safe_filename` | src/tessellate/api/routes_files.py:69 |
-| `save_attached_file_text` | src/tessellate/api/routes_files.py:804 |
-| `upload_file` | src/tessellate/api/routes_files.py:158 |
-| `upload_media` | src/tessellate/api/routes_files.py:1229 |
+| `AttachedFileTextOut` | src/tessellate/api/routes_files.py:716 |
+| `AttachmentAnalyseBody` | src/tessellate/api/routes_files.py:406 |
+| `AttachmentGalleryOut` | src/tessellate/api/routes_files.py:268 |
+| `AttachmentRenameBody` | src/tessellate/api/routes_files.py:1109 |
+| `FileTextIn` | src/tessellate/api/routes_files.py:793 |
+| `MediaOrphansOut` | src/tessellate/api/routes_files.py:1467 |
+| `MediaUploadOut` | src/tessellate/api/routes_files.py:1299 |
+| `PdfInfoOut` | src/tessellate/api/routes_files.py:857 |
+| `PdfUnlockIn` | src/tessellate/api/routes_files.py:878 |
+| `RestoreBody` | src/tessellate/api/routes_files.py:1077 |
+| `_analyse` | src/tessellate/api/routes_files.py:691 |
+| `_attachment_out` | src/tessellate/api/routes_files.py:466 |
+| `_attachment_size` | src/tessellate/api/routes_files.py:436 |
+| `_caption_with_vision` | src/tessellate/api/routes_files.py:628 |
+| `_describe_from_text` | src/tessellate/api/routes_files.py:551 |
+| `_embed_pattern` | src/tessellate/api/routes_files.py:1730 |
+| `_existing_attachment` | src/tessellate/api/routes_files.py:227 |
+| `_existing_upload` | src/tessellate/api/routes_files.py:233 |
+| `_extracted_text` | src/tessellate/api/routes_files.py:1839 |
+| `_media_size` | src/tessellate/api/routes_files.py:1585 |
+| `_media_upload_path` | src/tessellate/api/routes_files.py:1652 |
+| `_pdf_info` | src/tessellate/api/routes_files.py:887 |
+| `_pdf_unlock` | src/tessellate/api/routes_files.py:901 |
+| `_put_notes_back` | src/tessellate/api/routes_files.py:1101 |
+| `_read_locally` | src/tessellate/api/routes_files.py:520 |
+| `_read_with_vision` | src/tessellate/api/routes_files.py:645 |
+| `_readings` | src/tessellate/api/routes_files.py:1380 |
+| `_refuse_while_sealed` | src/tessellate/api/routes_files.py:218 |
+| `_save_file_text` | src/tessellate/api/routes_files.py:822 |
+| `_store_typed_reading` | src/tessellate/api/routes_files.py:490 |
+| `_strip_embeds` | src/tessellate/api/routes_files.py:1736 |
+| `_vision_model` | src/tessellate/api/routes_files.py:614 |
+| `_within` | src/tessellate/api/routes_files.py:81 |
+| `_write_upload` | src/tessellate/api/routes_files.py:135 |
+| `analyse_attachment` | src/tessellate/api/routes_files.py:662 |
+| `attached_file_html_preview` | src/tessellate/api/routes_files.py:999 |
+| `attached_file_pdf_info` | src/tessellate/api/routes_files.py:910 |
+| `attached_file_pdf_page` | src/tessellate/api/routes_files.py:940 |
+| `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:927 |
+| `attached_file_text` | src/tessellate/api/routes_files.py:751 |
+| `clean_orphaned_media` | src/tessellate/api/routes_files.py:1516 |
+| `delete_file` | src/tessellate/api/routes_files.py:1045 |
+| `delete_media` | src/tessellate/api/routes_files.py:1775 |
+| `download_file` | src/tessellate/api/routes_files.py:243 |
+| `get_media` | src/tessellate/api/routes_files.py:1846 |
+| `list_attachment_gallery` | src/tessellate/api/routes_files.py:349 |
+| `list_media` | src/tessellate/api/routes_files.py:1393 |
+| `list_orphaned_media` | src/tessellate/api/routes_files.py:1485 |
+| `media_meta` | src/tessellate/api/routes_files.py:1541 |
+| `media_pdf_info` | src/tessellate/api/routes_files.py:1663 |
+| `media_pdf_page` | src/tessellate/api/routes_files.py:1694 |
+| `media_pdf_unlock` | src/tessellate/api/routes_files.py:1684 |
+| `media_text` | src/tessellate/api/routes_files.py:1594 |
+| `rename_file` | src/tessellate/api/routes_files.py:1114 |
+| `restore_file` | src/tessellate/api/routes_files.py:1082 |
+| `restore_media` | src/tessellate/api/routes_files.py:1817 |
+| `reveal_folder` | src/tessellate/api/routes_files.py:1164 |
+| `safe_filename` | src/tessellate/api/routes_files.py:67 |
+| `save_attached_file_text` | src/tessellate/api/routes_files.py:802 |
+| `upload_file` | src/tessellate/api/routes_files.py:156 |
+| `upload_media` | src/tessellate/api/routes_files.py:1226 |
 
 ### src/tessellate/api/routes_files_exports.py (16)
 
@@ -30990,6 +30999,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `marked` | src/tessellate/api/study_sets.py:24 |
 | `questions` | src/tessellate/api/study_sets.py:96 |
 
+### src/tessellate/api/svg_upload.py (1)
+
+| Name | File:line |
+|---|---|
+| `prepare` | src/tessellate/api/svg_upload.py:16 |
+
 ### src/tessellate/api/this_computer.py (3)
 
 | Name | File:line |
@@ -31291,32 +31306,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `FrameBinds` | src/tessellate/api/wb_model.py:485 |
-| `TableMerge` | src/tessellate/api/wb_model.py:473 |
-| `WhiteboardComment` | src/tessellate/api/wb_model.py:266 |
-| `WhiteboardNodeBase` | src/tessellate/api/wb_model.py:319 |
-| `WhiteboardNodeOut` | src/tessellate/api/wb_model.py:342 |
-| `WhiteboardObjectBase` | src/tessellate/api/wb_model.py:1024 |
-| `WhiteboardObjectData` | src/tessellate/api/wb_model.py:504 |
-| `WhiteboardObjectOut` | src/tessellate/api/wb_model.py:1039 |
-| `WhiteboardObjectPlace` | src/tessellate/api/wb_model.py:1011 |
-| `WhiteboardSketchBase` | src/tessellate/api/wb_model.py:351 |
-| `WhiteboardSketchIn` | src/tessellate/api/wb_model.py:454 |
-| `WhiteboardSketchOut` | src/tessellate/api/wb_model.py:464 |
-| `WhiteboardStateOut` | src/tessellate/api/wb_model.py:1150 |
-| `_bad_effect` | src/tessellate/api/wb_model.py:407 |
-| `_bad_port` | src/tessellate/api/wb_model.py:390 |
-| `_bad_ports` | src/tessellate/api/wb_model.py:403 |
-| `_bad_sketch_field` | src/tessellate/api/wb_model.py:416 |
-| `_bad_tags` | src/tessellate/api/wb_model.py:372 |
-| `_clamp` | src/tessellate/api/wb_model.py:302 |
-| `_is_one_emoji` | src/tessellate/api/wb_model.py:219 |
-| `_number` | src/tessellate/api/wb_model.py:386 |
-| `_object_to_out` | src/tessellate/api/wb_model.py:1093 |
-| `_require_object_data` | src/tessellate/api/wb_model.py:1121 |
-| `_require_table_cells` | src/tessellate/api/wb_model.py:1098 |
-| `_require_table_merges` | src/tessellate/api/wb_model.py:1108 |
-| `check_sketch_data` | src/tessellate/api/wb_model.py:434 |
+| `FrameBinds` | src/tessellate/api/wb_model.py:483 |
+| `TableMerge` | src/tessellate/api/wb_model.py:471 |
+| `WhiteboardComment` | src/tessellate/api/wb_model.py:264 |
+| `WhiteboardNodeBase` | src/tessellate/api/wb_model.py:317 |
+| `WhiteboardNodeOut` | src/tessellate/api/wb_model.py:340 |
+| `WhiteboardObjectBase` | src/tessellate/api/wb_model.py:1020 |
+| `WhiteboardObjectData` | src/tessellate/api/wb_model.py:502 |
+| `WhiteboardObjectOut` | src/tessellate/api/wb_model.py:1035 |
+| `WhiteboardObjectPlace` | src/tessellate/api/wb_model.py:1007 |
+| `WhiteboardSketchBase` | src/tessellate/api/wb_model.py:349 |
+| `WhiteboardSketchIn` | src/tessellate/api/wb_model.py:452 |
+| `WhiteboardSketchOut` | src/tessellate/api/wb_model.py:462 |
+| `WhiteboardStateOut` | src/tessellate/api/wb_model.py:1146 |
+| `_bad_effect` | src/tessellate/api/wb_model.py:405 |
+| `_bad_port` | src/tessellate/api/wb_model.py:388 |
+| `_bad_ports` | src/tessellate/api/wb_model.py:401 |
+| `_bad_sketch_field` | src/tessellate/api/wb_model.py:414 |
+| `_bad_tags` | src/tessellate/api/wb_model.py:370 |
+| `_clamp` | src/tessellate/api/wb_model.py:300 |
+| `_is_one_emoji` | src/tessellate/api/wb_model.py:217 |
+| `_number` | src/tessellate/api/wb_model.py:384 |
+| `_object_to_out` | src/tessellate/api/wb_model.py:1089 |
+| `_require_object_data` | src/tessellate/api/wb_model.py:1117 |
+| `_require_table_cells` | src/tessellate/api/wb_model.py:1094 |
+| `_require_table_merges` | src/tessellate/api/wb_model.py:1104 |
+| `check_sketch_data` | src/tessellate/api/wb_model.py:432 |
 
 ### src/tessellate/api/wb_narrate.py (8)
 

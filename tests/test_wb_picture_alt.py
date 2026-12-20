@@ -48,4 +48,4 @@ def test_library_tile_is_named_from_its_content_not_a_label() -> None:
     lib = frontend_text("whiteboard-library.js")
     tile = lib[lib.index("function wbLibTile(entry)"):lib.index("function wbLibGroup")]
     assert 'setAttribute("aria-label"' not in tile
-    assert 'className = "visually-hidden"' in tile
+    assert 'className: "visually-hidden"' in tile

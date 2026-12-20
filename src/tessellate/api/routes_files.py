@@ -6,7 +6,6 @@ possible); the original filename is kept only for downloads.
 
 from __future__ import annotations
 
-import io
 import logging
 import mimetypes
 import os
@@ -23,7 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import captioning, docreader, vision_ocr
-from tessellate.api import bounds, paging
+from tessellate.api import bounds, paging, svg_upload
 from tessellate.api.downloads import sealed_aware, unsealed
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.api.entry_out import to_out
@@ -41,7 +40,6 @@ from tessellate.core import (
     pdfpages,
     reading_bin,
     sealed_files,
-    svg_clean,
     undo_bin,
 )
 from tessellate.core.database import Attachment, MediaUpload
@@ -1218,7 +1216,6 @@ MEDIA_SUFFIXES = frozenset(
 #: (`core/svg_clean.py`) or kept as the owner trusted it, and in both cases under a sandbox policy so that opening
 #: its address runs nothing and reaches nothing. A `.svg` planted in the folder with no upload row is not served.
 SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"
-MAX_SVG_BYTES = 5_000_000
 
 #: The two video types, each served as itself (anything else here is a picture
 #: or a PDF, which Starlette types from the suffix).
@@ -1250,23 +1247,7 @@ def upload_media(
     media_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = Path(file.filename or "file").suffix[:12].lower()
-    removed: list[str] = []
-    if suffix == ".svg":
-        #: Script-bearing markup to this server (L-whiteboard-143): only a board's picture, only cleaned (or trusted).
-        if not board or direct:
-            raise HTTPException(status_code=415, detail="An SVG can only be placed on a board. Save it as a PNG first.")
-        raw = file.file.read(MAX_SVG_BYTES + 1)
-        if len(raw) > MAX_SVG_BYTES:
-            raise HTTPException(status_code=413, detail="That SVG is larger than 5 MB.")
-        try:
-            kept, removed = svg_clean.clean_svg(raw)
-        except svg_clean.SvgRefused as exc:
-            raise HTTPException(status_code=415, detail=f"svg-not-cleanable: {exc}") from exc
-        if trust_svg:
-            if not svg_clean.is_wellformed_svg(raw):
-                raise HTTPException(status_code=415, detail="svg-not-cleanable: That SVG could not be read.")
-            kept = raw
-        file.file = io.BytesIO(kept)
+    removed = svg_upload.prepare(file, suffix, board and not direct, trust_svg)
     if suffix not in MEDIA_SUFFIXES:
         raise HTTPException(
             status_code=415,
@@ -1282,10 +1263,7 @@ def upload_media(
     size = _write_upload(file, destination, sealed_files.wanted(session, None))
 
     try:
-        if suffix == ".svg":
-            if size <= 0:
-                raise HTTPException(status_code=422, detail="That file is empty.")
-        else:
+        if suffix != ".svg":
             bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
     except HTTPException:
         destination.unlink(missing_ok=True)
@@ -1312,9 +1290,9 @@ def upload_media(
     # instead of just detaching the markdown reference and leaving the
     # file behind: asked for directly.
     out = {"id": upload.id, "url": f"/media/{stored_name}", "filename": original_name}
-    if suffix == ".svg":
-        #: What cleaning took out, so the page can offer to keep the original (never sent when nothing was taken).
-        out["removed"] = [] if trust_svg else removed
+    if removed is not None:
+        #: What cleaning took out, so the page can offer to keep the original.
+        out["removed"] = removed
     return out
 
 
