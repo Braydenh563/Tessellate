@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 42 | 0 | 1 | 25 | 42 |
+| ui-modernisation | 0 | 41 | 0 | 1 | 25 | 41 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 161 | 0 | 2 | 49 | 161 |
-| all | 0 | 561 | 0 | 3 | 230 | 561 |
+| all | 0 | 560 | 0 | 3 | 230 | 560 |
 
 ## Dispatch
 
@@ -433,7 +433,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-503** `ui-modernisation` open, S: [low] A missing data package returns a 500. From deep audit ux 2026-12-19, UX-27, low bug. Evidence: `/timeline/holidays/regions` 500 x10 (ModuleNotFoundError holidays) from Settings > Search index and Timeline; requirements.txt:67 lists it, this venv lacks it Verified: run. Fix (the class): route returns an empty list when the module is absent
 - [ ] **L-ui-modernisation-505** `ui-modernisation` open, M: Settings pane switches under 50 ms via one checkVisibility helper replacing offsetParent checks. From BACKLOG audit 2026-12-19, BL-11-4, area performance, impact 2. Evidence: Two failed attempts and the blocker named in entry (settings-wiring.js:579, settings-find.js:297); L-world-class-622 not open
 - [ ] **L-ui-modernisation-507** `ui-modernisation` open, M: Per-surface font choice (UI, note body, code). From BACKLOG audit 2026-12-19, BL-15-1, area shell-settings, impact 2. Evidence: Atkinson Hyperlegible built (settings.html:2025 value readable); per-surface pair not in 00-tokens-shell.css
-- [ ] **L-ui-modernisation-508** `ui-modernisation` open, M: Per-surface accent colours. From BACKLOG audit 2026-12-19, BL-15-3, area shell-settings, impact 1. Evidence: Palette builder built (#harmony-base settings.html:1978), look import and export built; per-surface accents not found
 - [ ] **L-ui-modernisation-509** `ui-modernisation` owner-call, S: Pick a free chord letter for View the Stack (s is Settings). Owner call 2026-12-20: no "Stack" view exists in the app (grep of frontend finds none), so there is nothing to bind; say which feature is meant. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-10, area shell-settings, impact 1. Evidence: CHORD_ACTIONS.s collision, no fix found
 - [ ] **L-ui-modernisation-510** `ui-modernisation` open, M: One loading screen with skeleton and sheen for every main page. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-20, area design-system, impact 3. Evidence: TAB_SKELETONS frontend/js/navigation-tabs.js:200 covers graph library documents only
 - [ ] **L-ui-modernisation-511** `ui-modernisation` open, S: Dashboard default layout beyond the art tile. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-27, area dashboard, impact 2. Evidence: DASH_DEFAULT_WIDE is only art; taste call, best guess
