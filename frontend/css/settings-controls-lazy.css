@@ -207,6 +207,12 @@
    a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
    to the "?" instead and its words wrap. As wide as its words, never the row,
    so the "?" sits right after them (DESIGN.md "A help '?'"). */
+/* A switch's head does not wrap: `.row` wraps, and a label as wide as the row
+   ("Re-rank search results with the helper model" at 390) left the "?" alone
+   on the next line. The words give way and wrap instead. */
+#settings-modal .row.help-head:has(> .check-row) {
+  flex-wrap: nowrap;
+}
 #settings-modal .help-head > .check-row {
   flex: 0 1 auto;
   min-width: 0;
