@@ -4,6 +4,12 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ctrl+K opens the command palette at once in a code file, and a chord key closes it for the chord (L-documents-285).
+- Ctrl+Shift+O in a code file opens the go to symbol list, as in VS Code (L-documents-299).
+- Documents: a run stopped by the 10 second limit is recorded in Activity as stopped, with its reason, not as completed (L-documents-293).
+- Documents: a code file's History says lines ("+4 lines", "8 lines") where a prose document says words (L-documents-297).
+- Documents: the code editor's key hint line stays hidden on a touch screen, where it named Ctrl chords (L-documents-289).
+- Code editor: the editor is named "Code editor, JavaScript" (its language) for a code file instead of "Document text" (L-documents-288).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
 - Hub 8 CI fixes on e674fc3b: Settings Appearance loads again (the status list redraw put back the clock row only, so the new "Hide until needed" row vanished and settings-rows.js threw at load, leaving `settingRowsWatch` undefined); doc-view.js reads documents-focus.js's typography and full-screen state through `docFocusKit` (it called names sealed in that file's closure); the long-press marquee's touch blocker is passive (the board is `touch-action: none`); ruff and CodeQL findings (unused imports, an assert with a call, an unused global, hotkey's ctypes imports and thread id).
