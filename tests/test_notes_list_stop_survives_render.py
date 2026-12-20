@@ -44,5 +44,6 @@ def test_a_click_or_tab_into_a_card_makes_it_the_stop():
 
 
 def test_the_timeline_and_the_notes_list_share_the_one_helper():
+    """Source text: sharing one helper is a fact about the files, which a browser run cannot tell from two copies that behave alike."""
     assert "applyEntryListTabOrder" in JS[JS.index("//: ") :] and JS.count("function entryListSetStop(") == 1
     assert JS.count("function applyEntryListTabOrder(") == 1

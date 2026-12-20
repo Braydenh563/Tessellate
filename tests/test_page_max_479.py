@@ -24,6 +24,7 @@ def _rules(text: str):
 
 
 def test_the_shell_carries_the_one_page_cap():
+    """Source text: the cap is one CSS rule, and no test here lays out a 2560px page; the sweep measured it (L-ui-modernisation-479)."""
     shell = (CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8")
     decls = [d for sel, d in _rules(shell) if sel == ".tab-page"]
     assert sum(len(re.findall(r"--page-max:\s*1800px", d)) for d in decls) == 1

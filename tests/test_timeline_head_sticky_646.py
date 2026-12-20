@@ -19,12 +19,14 @@ def test_empty_day_ahead_is_a_head_with_no_rows():
 
 
 def test_bucket_head_is_sticky_to_the_scroll_box_top():
+    """Source text: sticky is a layout fact that only a browser shows; the sweep measured the 0px gap (L-ui-modernisation-646)."""
     css = (ROOT / "frontend/css/06-timeline-dialogs.css").read_text()
     head = css.split("\n.timeline-bucket-head {", 1)[1].split("}", 1)[0]
     assert "position: sticky;" in head and "top: 0;" in head
 
 
 def test_sweep_measures_a_populated_bucket():
+    """Source text: the sweep is a browser script the suite does not run, so its choice of bucket is pinned by reading it."""
     sweep = (ROOT / "scratchpad/ui-sweeps/timeline.js").read_text()
     check = sweep.split("Sticky, measured", 1)[1].split("Arrows walk the rows", 1)[0]
     assert "box.scrollTop = before + 260" not in check
