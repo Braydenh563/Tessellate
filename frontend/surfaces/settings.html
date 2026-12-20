@@ -5034,9 +5034,11 @@
                   on this computer, with no DNS or hosts file. Browsers
                   answer every <code>.localhost</code> name themselves, and
                   the app accepts only the one you set, and only from this
-                  computer. It is a new address, so you sign in once and
-                  per-browser settings start fresh. The window and tray use
-                  it from the next launch.
+                  computer. With none set it opens at
+                  <code>tessellate.localhost</code>, or at 127.0.0.1 where
+                  that name does not work. A new name is a new address, so
+                  you sign in once and per-browser settings start fresh. The
+                  window and tray use it from the next launch.
                 </p>
                 <p>
                   A domain is for a reverse proxy (Caddy, nginx, Traefik)

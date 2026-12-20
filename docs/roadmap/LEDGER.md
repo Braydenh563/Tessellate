@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 178 | 0 | 2 | 49 | 178 |
-| all | 0 | 602 | 0 | 2 | 230 | 602 |
+| general | 0 | 177 | 0 | 2 | 49 | 177 |
+| all | 0 | 601 | 0 | 2 | 230 | 601 |
 
 ## Dispatch
 
@@ -669,7 +669,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-973** `general` open, S: The in-memory run history behind /tasks shows a chat question's words to a locked session until restart: seal or hide it while locked, as the stored copy is. From seal2 agent 2026-12-20, found building L-general-960. Evidence: in-memory run history behind /tasks; L-general-960 sealed only job_run_log
 - [ ] **L-general-992** `general` open, L: Tasks as a feature: sub-tasks, projects and someday, built on notes and their checklists. From L-general-688, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build tasks beyond checklists: sub-tasks, projects, someday. Design first (data model on notes, how checklists and reminders map onto it), Opus rung
 - [ ] **L-general-995** `general` open, M: Optional extra: browser-like web reads for bot-walled sites, off by default. From L-general-691, owner 2026-12-20 ~09:25Z. Evidence: Owner chose an optional extra, off by default, turned on in Settings; named wall message stays when it is off; extras recipe in core/extras.py with pinned hashes
-- [ ] **L-general-996** `general` open, S: Make tessellate.localhost the default address, with a 127.0.0.1 fallback. From L-general-745, owner 2026-12-20 ~09:25Z. Evidence: Owner chose default; TESSELLATE_LOCAL_NAME is opt-in today (CHANGELOG 5531); fall back to 127.0.0.1 where .localhost does not resolve
 - [ ] **L-general-997** `general` open, M: Low power settings section, and ring and orbit animations paused when idle on any power. From L-chat-911, owner 2026-12-20 ~09:35Z. Evidence: Owner chose pause when idle on any power, plus a Low power section in Settings with toggles for what pauses or is allowed on battery and on mains (animations, art, background jobs, model warm-up); about 1,400 layouts a minute measured headless
 - [ ] **L-general-998** `general` open, L: Pip extras installed from per-platform hash lock files with --require-hashes. From L-general-683, owner 2026-12-20 ~09:35Z. Evidence: Owner chose per-platform hash lock files for pip extras, installed with --require-hashes; EXTRA_BOUNDS and pinned model hashes exist in core/extras.py; a script regenerates the locks
 - [ ] **L-general-999** `general` open, M: Global quick-capture hotkey Ctrl+Alt+N, changeable, with clash detection. From L-general-687, owner 2026-12-20 ~09:45Z. Evidence: Owner chose a global quick-capture hotkey, Ctrl+Alt+N by default, changeable in Settings; registration failure (another program holds the keys) is detected and shown with a pick-another prompt; one small new dependency; the Windows overlay check stays with the owner

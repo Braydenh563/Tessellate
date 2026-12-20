@@ -109,44 +109,46 @@ _ORIGIN_MOVED = "origin-moved"
 
 
 #: Per-port verdict of `_localhost_works`, so one launch probes once and logs once.
-_LOCALHOST_VERDICT: dict[int, bool] = {}
+_LOCALHOST_VERDICT: dict[object, bool] = {}
 
 
-def _localhost_works(port: int) -> bool:
-    """True when `localhost` is loopback only and this server answers there. Some machines map it
-    elsewhere (a hosts file, a VPN, a proxy); the window then uses 127.0.0.1 for that launch. Logs why."""
-    if port in _LOCALHOST_VERDICT:
-        return _LOCALHOST_VERDICT[port]
+def _localhost_works(port: int, name: str = "localhost") -> bool:
+    """True when `name` (`localhost`, or the default `tessellate.localhost`) is loopback only and
+    this server answers there. Some machines map it elsewhere (a hosts file, a VPN, a proxy) or do
+    not resolve a `.localhost` name; the window then uses the next address for that launch. Logs why."""
+    verdict_key = port if name == "localhost" else (name, port)
+    if verdict_key in _LOCALHOST_VERDICT:
+        return _LOCALHOST_VERDICT[verdict_key]
     import http.client
     import ipaddress
     import socket
 
     ok, why, dial = True, "", ""
     try:
-        addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
+        addrs = {info[4][0] for info in socket.getaddrinfo(name, port, proto=socket.IPPROTO_TCP)}
         if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
-            ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
+            ok, why = False, f"{name} resolves to {sorted(addrs)}, not loopback"
         # The server binds IPv4 only; Windows tries ::1 first and a refused connect takes 2 s (owner log, v0.8.0).
-        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: localhost
+        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: the name
         if ok and not dial:
-            ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
+            ok, why = False, f"{name} resolves to {sorted(addrs)}, no IPv4 loopback"
     except (OSError, ValueError) as error:
-        ok, why = False, f"localhost does not resolve ({error})"
+        ok, why = False, f"{name} does not resolve ({error})"
     if ok:
         try:
             conn = http.client.HTTPConnection(dial, port, timeout=2)
             try:
-                conn.request("GET", "/health", headers={"Host": f"localhost:{port}"})
+                conn.request("GET", "/health", headers={"Host": f"{name}:{port}"})
                 status = conn.getresponse().status
             finally:
                 conn.close()
             if status != 200:
-                ok, why = False, f"localhost /health answered {status}"
+                ok, why = False, f"{name} /health answered {status}"
         except (OSError, ValueError, http.client.HTTPException) as error:
-            ok, why = False, f"localhost /health failed ({error})"
+            ok, why = False, f"{name} /health failed ({error})"
     if not ok:
-        logger.warning("Opening %s instead of localhost: %s", HOST, why)
-    _LOCALHOST_VERDICT[port] = ok
+        logger.warning("Not opening %s: %s", name, why)
+    _LOCALHOST_VERDICT[verdict_key] = ok
     return ok
 
 
@@ -155,17 +157,21 @@ def window_host(port: int | None = None) -> str:
     capture hotkey, tray, printed addresses): `localhost`, not the bind address.
     Windows Hello (WebAuthn) refuses an IP address as an RP id (owner decision,
     HANDOVER "Hello origin", 2026-11-10); the server still binds `HOST` only.
-    `TESSELLATE_LOCAL_NAME` wins. With a `port`, `localhost` is checked once
-    (`_localhost_works`) and `HOST` is used for that launch when it fails;
-    127.0.0.1 is only ever this automatic fallback, never a setting."""
+    A name somebody chose (`TESSELLATE_LOCAL_NAME`, or Settings) wins. Otherwise the
+    default is `tessellate.localhost` (L-general-996); with a `port` it is checked once
+    (`_localhost_works`), then `localhost` is, and `HOST` is used for that launch when
+    both fail: 127.0.0.1 is only ever this automatic fallback, never a setting."""
     from tessellate.core import netbind
     from tessellate.core.config import resolved_data_dir
 
     netbind.load_address_prefs_file(resolved_data_dir())  # the name Settings saved
-    name = netbind.local_name()
+    name = netbind.configured_local_name()
     if name:
         return name
-    if port is not None and not _localhost_works(port):
+    default = netbind.local_name()
+    if port is None or _localhost_works(port, default):
+        return default
+    if not _localhost_works(port):
         return HOST
     return "localhost"
 
