@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning
+from tessellate.ai import act_registry, composer_openers, composer_replies, meaning
 
 log = logging.getLogger(__name__)
 
@@ -300,6 +300,9 @@ _DETAIL_PREFIX = {
     "untag": "remove the tag ", "append": "add ",
 }
 _DETAIL_NEW_ASK = re.compile(r"^(?:(?:what|when|where|who|whom|which|why|how|is|are|do|does|did|can|could|would|show|find|open|list|search|tell|give)\b|no\b|not\b|never mind\b|forget\b|cancel\b|stop\b)", re.I)
+
+
+reword_opener = composer_openers.reword
 
 
 def pending_detail(history: list[dict] | None) -> str:
