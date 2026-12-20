@@ -26,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
 
+- Chat: "what do you do??" is the capability question and gets the tour, not a social line or a note; a persona flourish stays off a miss (L-chat-683, 684).
+
 - Chat: a guard test that "Show my open tasks" lists the unticked checklist items by note on the composer path (L-chat-682).
 
 - Chat: the "Open it" block is a bare row of ghost chips and is dropped for an item the answer already shows as a card.
