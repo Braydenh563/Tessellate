@@ -222,9 +222,9 @@ def test_no_second_password_form():
     #: account password) and the erase-everything confirmation (L-general-991:
     #: typed beside a typed word, after a copy, so a prompt would hide the warning).
     assert all(f'id="{i}" type="password"' in html for i in ("hf-token-models", "hf-token-search", "erase-password"))
-    assert html.count('type="password"') == 16, (
+    assert html.count('type="password"') == 17, (
         "lock card and its first-run confirmation (L-general-137, the same card in setup mode), Change password's three, the sealed backup's two, the forgot card's two, the PIN's two, "
-        "the other computer's password when pairing, the folder sync passphrase, the two Hugging Face tokens, the erase confirmation"
+        "the other computer's password when pairing, the folder sync passphrase, the two Hugging Face tokens, the erase confirmation, the tool-server client's password when one is set (L-general-974: asked for before a token is minted, never stored)"
     )
     for path in sorted(APP_JS.parent.glob("*.js")):
         source = path.read_text(encoding="utf-8")
