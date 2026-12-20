@@ -387,7 +387,6 @@ def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
                 row.detail = "(private note)"
 
 
-@events.writes("entry", "edited")
 def _scrub_derived(session: Session, entry_id: int) -> None:
     """What the app worked out about a note is the note's words in another shape (L-general-1010).
 
@@ -413,8 +412,29 @@ def _scrub_derived(session: Session, entry_id: int) -> None:
         .where(or_(DerivedTension.earlier_id == entry_id, DerivedTension.later_id == entry_id))
         .values(reason="")
     )
+    _scrub_pair_payloads(session, entry_id)
 
 
+def _scrub_pair_payloads(session: Session, entry_id: int) -> None:
+    """A pair fact lives on one note and quotes the other (`other_text`, `reason`): when the other turns private,
+    an untouched fact goes and a tombstone or an edited one loses the payload (L-general-1105)."""
+    facts = DerivedFact
+    for row in session.scalars(select(facts).where(facts.entry_id != entry_id, facts.payload.is_not(None))):
+        try:
+            other = json.loads(row.payload).get("other_entry_id")
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if other != entry_id:
+            continue
+        if row.edited_by_user or row.deleted_at is not None:
+            row.payload = None
+            if row.deleted_at is not None and not row.edited_by_user:
+                row.text = ""
+        else:
+            session.delete(row)
+
+
+@events.writes("entry", "edited")
 def set_private(session: Session, entry: Entry, private: bool) -> bool:
     """Encrypt or decrypt one note in place. False if the vault is locked.
 
