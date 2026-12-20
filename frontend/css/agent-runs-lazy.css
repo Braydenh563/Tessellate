@@ -221,3 +221,39 @@
 .monitor-runs .agent-run-step > summary[data-state="failed"] {
   color: var(--error);
 }
+
+/* --- what each run can do and say (L-chat-860) --------------------------------
+   The ⋯ sits in the row's top corner, outside the <summary> (a button in a summary is a control inside a control), and the
+   summary leaves room for it. The body opens to a facts list whether or not the run had steps. */
+.monitor-runs .agent-run-row {
+  position: relative;
+}
+.monitor-runs .agent-run-row > .agent-run-kebab {
+  position: absolute;
+  top: var(--space-1);
+  right: 0;
+}
+.monitor-runs details.agent-run-row > summary.agent-run-summary {
+  padding-right: calc(var(--space-6) * 2);
+}
+.agent-run-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+.agent-run-facts dt {
+  color: var(--muted);
+}
+.agent-run-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.agent-runs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

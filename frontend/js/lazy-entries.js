@@ -163,7 +163,7 @@ Object.assign(LAZY_MODULES, {
   //: Every popup panel draggable by its head and resizable from its corner (INBOX 1427): see panel-movable.js.
   panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js"],
   //: The activity panel and the run folds it shares with Settings, Tasks (task-steps.js).
-  activity: ["/css/agent-runs-lazy.css", "/js/task-steps.js", "/js/activity-panel.js"],
+  activity: ["/css/agent-runs-lazy.css", "/js/task-steps.js", "/js/activity-runs.js", "/js/activity-panel.js"],
   //: Dragging the Activity panel by its header (L-chat-13).
   activityDrag: ["/js/activity-drag.js"],
   //: The Connections sheet (connections.js) and the rows the Notes column shares; its own stylesheet rides with it.
