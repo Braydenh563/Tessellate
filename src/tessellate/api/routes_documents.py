@@ -35,7 +35,7 @@ from tessellate.core.database import (
 )
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
-from tessellate.entry import link_offers, private_space
+from tessellate.entry import link_offers, manager_text, private_space
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import DOCUMENTS, unshelved
 from tessellate.repo import bookmarks as bookmark_repo
@@ -176,14 +176,14 @@ _HIGHLIGHT = re.compile(r"==([^=\n]+)==")
 def _preview_line(line: str) -> str:
     """One line as plain words: a table row becomes its cells ("REM, 25%"), the
     `| --- |` rule under its header nothing, and bold, links and code lose
-    their markers. dog3-1026 D7: the list card showed raw `| Stage | Share |`."""
+    their markers; a `[[link]]` shows the words it draws. dog3-1026 D7: the list card showed raw `| Stage | Share |`."""
     if line.startswith("|") and line.endswith("|"):
         if _TABLE_RULE.match(line):
             return ""
         line = ", ".join(cell.strip() for cell in line.strip("|").split("|") if cell.strip())
     if _HORIZONTAL_RULE.match(line):
         return ""
-    line = strip_inline_markdown(_HIGHLIGHT.sub(r"\1", readable_embeds(line))).lstrip("#>-*+ \t")
+    line = strip_inline_markdown(_HIGHLIGHT.sub(r"\1", manager_text.wiki_plain(readable_embeds(line)))).lstrip("#>-*+ \t")
     return _CALLOUT_HEAD.sub("", _LEAD_TASK.sub("", _LEAD_ORDERED.sub("", line)))
 
 

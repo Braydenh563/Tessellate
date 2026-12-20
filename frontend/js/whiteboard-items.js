@@ -1268,12 +1268,12 @@
     }
     if (d.kind === "image") {
       const pix = wbPixel(d.data, d.width, d.height);
-      const turned = pix.turn === 90 || pix.turn === 270;
+      const turned = [90, 270].includes(pix.turn);
       //: The border is an outline drawn inside the box, so the picture keeps its size.
-      const edge = d.data.border_width > 0 ? d.data.border_width : 0;
+      const edge = Math.max(0, Number(d.data.border_width) || 0);
       this.style.outline = edge ? `${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}` : "";
       this.style.outlineOffset = edge ? `-${edge}px` : "";
-      el.select("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture").style("border-radius", d.data.radii ? "inherit" : null)
+      el.select("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", [d.data.alt, d.data.name, d.data.title].find(Boolean) || "Picture").style("border-radius", d.data.radii ? "inherit" : null)
         .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
         .style("transform", pix.transform || null).style("filter", pix.filter || null)
         .style("position", turned ? "absolute" : null).style("left", turned ? "50%" : null).style("top", turned ? "50%" : null)

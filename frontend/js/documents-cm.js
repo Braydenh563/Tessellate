@@ -60,6 +60,8 @@
   //: The build's passes (L-documents-62): each takes the build's context `c` (the reveal rules, the ranges
   //: being collected, the tree) and `d` (the plugin's CM bindings and widget classes), and appends to `c.ranges`.
   //: The syntax-tree walk over one visible range.
+  const DOC_LIVE_EMPHASIS = new Map([["StrongEmphasis", "cm-md-strong"], ["Emphasis", "cm-md-em"], ["Strikethrough", "cm-md-strike"]]);
+  const DOC_LIVE_MARKS = new Set(["EmphasisMark", "StrikethroughMark", "CodeMark", "CodeInfo"]);
   const docLiveTreePass = (c, d, visible) => {
     const { state, doc, ranges, widgetRevealed, touched, lineTouched, rangeRevealed, blockRevealed, gutterOn, tree, calloutSpans, hide } = c;
     const { Decoration, hidden, DocTaskWidget, DocImageWidget, DocBulletWidget, DocCalloutWidget, DocCalloutHintWidget, DocFenceLabelWidget, DocFenceCopyWidget } = d;
@@ -86,17 +88,15 @@
           hide(node.from, end);
           return false;
         }
-        if (name === "StrongEmphasis" || name === "Emphasis" || name === "Strikethrough") {
-          const cls =
-            name === "StrongEmphasis" ? "cm-md-strong" : name === "Emphasis" ? "cm-md-em" : "cm-md-strike";
-          ranges.push(Decoration.mark({ class: cls }).range(node.from, node.to));
+        if (DOC_LIVE_EMPHASIS.has(name)) {
+          ranges.push(Decoration.mark({ class: DOC_LIVE_EMPHASIS.get(name) }).range(node.from, node.to));
           return undefined;
         }
         if (name === "InlineCode") {
           ranges.push(Decoration.mark({ class: "cm-md-code" }).range(node.from, node.to));
           return undefined;
         }
-        if (name === "EmphasisMark" || name === "StrikethroughMark" || name === "CodeMark" || name === "CodeInfo") {
+        if (DOC_LIVE_MARKS.has(name)) {
           const parent = node.node.parent;
           if (!parent) return false;
           //: A fence's own ``` (and the language word after it) is hidden
@@ -1465,6 +1465,8 @@
       while (rest > 0) { rest -= 1; out = String.fromCharCode(97 + (rest % 26)) + out; rest = Math.floor(rest / 26); }
       return out;
     };
+    //: The two letter runs: the style, the token it starts at, and a token's number (0 when it is not one).
+    const RUNS = [["alpha", "a", (t) => (t.length === 1 ? t.charCodeAt(0) - 96 : 0)], ["roman", "i", fromRoman]];
     const BULLET = { disc: "-", circle: "*", square: "+", dash: "-" };
     const LINE = /^([ \t]*)(?:([-*+])( +)(\[[ xX]\] )?|(\d{1,9})([.)]) +|([a-z]{1,6})([.)]) +)/;
     //: One line as a list item, or null. A letter token is only a candidate here (`classify`).
@@ -1474,7 +1476,7 @@
       if (m[2]) {
         const task = Boolean(m[4]);
         const two = m[3].length >= 2 && m[3].length <= 3 && /\S/.test(text.slice(m[0].length));
-        const style = m[2] === "*" ? "circle" : m[2] === "+" ? "square" : !task && two ? "dash" : "disc";
+        const style = { "*": "circle", "+": "square" }[m[2]] ?? (!task && two ? "dash" : "disc");
         return { kind: "bullet", style, indent: m[1], head: m[1].length + 1 + m[3].length, task };
       }
       if (m[5]) return { kind: "ordered", style: m[6] === "." ? "decimal" : "paren", indent: m[1], head: m[0].length, token: m[5] };
@@ -1494,8 +1496,9 @@
           const prev = out[k];
           const same = prev && prev.indent === it.indent;
           const t = it.token;
-          if (t.length === 1 && ((same && prev.style === "alpha" && prev.token.charCodeAt(0) + 1 === t.charCodeAt(0)) || t === "a")) it.style = "alpha";
-          else if (fromRoman(t) && ((same && prev.style === "roman" && fromRoman(prev.token) + 1 === fromRoman(t)) || t === "i")) it.style = "roman";
+          //: A letter run continues the item before it at this level (a, b or i, ii), or starts at its first letter.
+          const run = RUNS.find(([style, first, value]) => value(t) && ((same && prev.style === style && value(prev.token) + 1 === value(t)) || t === first));
+          if (run) it.style = run[0];
           else { out.push(null); return; }
         }
         out.push(it);
@@ -1532,12 +1535,14 @@
         while (k >= 0 && k < lines.length && !lines[k].trim()) k += step;
         return k >= 0 && k < lines.length && cls[k] && own(k);
       };
-      let lo = pivot;
-      let hi = pivot;
-      while (lo > 0 && (member(lo - 1) || (!lines[lo - 1].trim() && bridged(lo - 1, -1)))) lo -= 1;
-      while (hi < lines.length - 1 && (member(hi + 1) || (!lines[hi + 1].trim() && bridged(hi + 1, 1)))) hi += 1;
-      lo = Math.min(lo, from);
-      hi = Math.max(hi, to);
+      //: How far the list runs from the pivot in one direction (-1 up, 1 down).
+      const reach = (step) => {
+        let at = pivot;
+        while (lines[at + step] !== undefined && (member(at + step) || (!lines[at + step].trim() && bridged(at + step, step)))) at += step;
+        return at;
+      };
+      const lo = Math.min(reach(-1), from);
+      const hi = Math.max(reach(1), to);
       let n = 0;
       const out = lines.slice(lo, hi + 1).map((text, k) => {
         const it = cls[lo + k];
@@ -1562,7 +1567,7 @@
       if (it.kind === "bullet" ? it.style !== "dash" || it.task : it.style !== "alpha" && it.style !== "roman") return null;
       if (empty) return { exit: it.indent + "- " };
       if (it.kind === "bullet") return { insert: `\n${it.indent}-  ` };
-      const n = it.style === "alpha" ? it.token.charCodeAt(0) - 96 : fromRoman(it.token);
+      const n = valueOf(it);
       return n === 26 && it.style === "alpha" ? null : { insert: `\n${it.indent}${marker(it.style, n + 1)}` };
     };
     const pasteFix = (text, first = true) => {
@@ -1621,7 +1626,7 @@
     //: moves it back out. The item carries on the nearest sibling at its new level (its style and next
     //: number) when there is one, else starts the new level's cycle at 1, a or i. Null leaves Tab to the editor.
     const CYCLE = ["decimal", "alpha", "roman"];
-    const valueOf = (c) => (c.style === "decimal" ? Number(c.token) : c.style === "roman" ? fromRoman(c.token) : c.token.length === 1 ? c.token.charCodeAt(0) - 96 : 0);
+    const valueOf = (c) => (c.style === "decimal" ? Number(c.token) : RUNS.find((r) => r[0] === c.style)?.[2](c.token) ?? 0);
     const tab = (rows, out) => {
       const at = rows.length - 1;
       const cls = classify(rows);

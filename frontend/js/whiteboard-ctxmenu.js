@@ -7,6 +7,23 @@
   //: a copy would silently move the original instead of duplicating it), and
   //: a menu offering two buttons guaranteed to fail is worse than one that
   //: only ever offers what this selection can actually do.
+  //: The "Lines" rows that undo what was done to the line into a topic (its label, bend or slide, and moved ends);
+  //: a root has no line into it. Each is `[label, title, run]`.
+  function wbMapLineRows(mapNode, rooted) {
+    const data = mapNode.data;
+    if (rooted || !data) return [];
+    const rows = [];
+    if (data.edge_label) {
+      rows.push(["Take the label off the line", "The line into this topic keeps its shape", async () => {
+        await wbMapSetNodeStyle(mapNode, { edge_label: null, edge_label_dx: null, edge_label_dy: null });
+        renderWhiteboardNow();
+      }]);
+    }
+    if (data.edge_bend || data.edge_slide) rows.push(["Straighten the line into this topic", "Or double-click the dot on the line", () => wbMapStraightenEdge(mapNode)]);
+    if (data.edge_from || data.edge_to) rows.push(["Line ends: back to Auto", "Or double-click an end of the line", () => wbMapAutoEdgeEnds(mapNode)]);
+    return rows;
+  }
+
   function wbBuildContextMenu(kind) {
     if (!wbCtxMenuEl) {
       const menu = document.createElement("div");
@@ -236,22 +253,7 @@
       });
 
       subItem("Lines", sub => {
-        if (!rooted && mapNode.data?.edge_label) {
-          sub("Take the label off the line", "The line into this topic keeps its shape", async () => {
-            await wbMapSetNodeStyle(mapNode, { edge_label: null, edge_label_dx: null, edge_label_dy: null });
-            renderWhiteboardNow();
-          });
-        }
-        if (!rooted && (mapNode.data?.edge_bend || mapNode.data?.edge_slide)) {
-          sub("Straighten the line into this topic", "Or double-click the dot on the line", () =>
-            wbMapStraightenEdge(mapNode)
-          );
-        }
-        if (!rooted && (mapNode.data?.edge_from || mapNode.data?.edge_to)) {
-          sub("Line ends: back to Auto", "Or double-click an end of the line", () =>
-            wbMapAutoEdgeEnds(mapNode)
-          );
-        }
+        for (const [label, title, run] of wbMapLineRows(mapNode, rooted)) sub(label, title, run);
         sub("Connect this topic to another", "Shift+C, then drag to the other topic", () => {
           //: Through the module's handle: `selectWbTool` lives inside
           //: `initWhiteboard`, so a bare call from this top-level builder threw

@@ -39525,21 +39525,21 @@ plan.md and ui_modernisation_plan.md along with anything else in the top
 priority of the handover and roadmap."*
 
 **The reading order, before any code:**
-1. [CLAUDE.md](../CLAUDE.md): the traps, the sandbox recipe, the standing caveat.
-2. [roadmap/HANDOVER.md](roadmap/HANDOVER.md): the last session first; what was
+1. [CLAUDE.md](../../CLAUDE.md): the traps, the sandbox recipe, the standing caveat.
+2. [roadmap/HANDOVER.md](HANDOVER.md): the last session first; what was
    measured, what could not be reproduced, what is half-done.
-3. [roadmap/UI_MODERNISATION_PLAN.md](roadmap/UI_MODERNISATION_PLAN.md): phases
+3. [roadmap/UI_MODERNISATION_PLAN.md](UI_MODERNISATION_PLAN.md): phases
    0-7. **Phase 0 first**: the sweep tooling and acceptance gates, or every
    later phase is unmeasurable.
-4. [roadmap/PLAN.md](roadmap/PLAN.md): the professional-grade plan (whiteboard,
+4. roadmap/PLAN.md: the professional-grade plan (whiteboard,
    documents, backend, agent harness, performance) in ship order.
-5. [roadmap/AGENT_SKILLS_REFORM.md](roadmap/AGENT_SKILLS_REFORM.md): phases A-D.
-6. [roadmap/MINDMAP_PLAN.md](roadmap/MINDMAP_PLAN.md): **first pass, to be
+5. roadmap/AGENT_SKILLS_REFORM.md: phases A-D.
+6. [roadmap/MINDMAP_PLAN.md](MINDMAP_PLAN.md): **first pass, to be
    extended and refined by Fable, not executed verbatim.** Its §2 records what
    already exists (a board is already an `Entry`); its §4 asks for a scope call
    before anything is built.
-7. [DESIGN.md](DESIGN.md) and [ARCHITECTURE.md](ARCHITECTURE.md) as reference.
-8. [roadmap/MODERNISATION_AUDIT.md](roadmap/MODERNISATION_AUDIT.md): the full
+7. [DESIGN.md](../DESIGN.md) and [ARCHITECTURE.md](../ARCHITECTURE.md) as reference.
+8. roadmap/MODERNISATION_AUDIT.md: the full
    application audit with the numbers behind it (boot 864ms, 14 idle requests a
    minute, 22 button recipes on Chat, 76% chrome on a phone), a 90-day roadmap
    and eight execution briefs. It **cross-links these plans rather than
@@ -39558,16 +39558,16 @@ pushed.
 | 5 | **Skills reform Phase C**, the run as a collapsible object; verify tool calls in chat | Also closes the agent-activity report |
 | 6 | **UI Phase 7**, document lightbox, note-editor gutters, document captioning, region OCR, the Files row | This round's leftovers |
 | 7 | **UI Phases 5-6**, per-surface passes, designed states and copy | Long tail |
-| 8 | **Mindmaps**: refine [MINDMAP_PLAN.md](roadmap/MINDMAP_PLAN.md), make the §4 scope call, then Phases 1-3 | The user's stated vision; needs 1-2 done first so it is built on a settled design system |
+| 8 | **Mindmaps**: refine [MINDMAP_PLAN.md](MINDMAP_PLAN.md), make the §4 scope call, then Phases 1-3 | The user's stated vision; needs 1-2 done first so it is built on a settled design system |
 | 9 | **PLAN.md's remaining tracks**: backend hardening, performance, packaging | Least user-visible, most durable |
-| 10 | **UI Phase 8, the dock grammar** ([roadmap/UI_MODERNISATION_PLAN.md](roadmap/UI_MODERNISATION_PLAN.md) Phase 8): every tab's and sub-tab's control dock onto one zone order, one height, one primary action, with a lint | By direct instruction after the plans above: "features there and not intentionally designed" |
+| 10 | **UI Phase 8, the dock grammar** ([roadmap/UI_MODERNISATION_PLAN.md](UI_MODERNISATION_PLAN.md) Phase 8): every tab's and sub-tab's control dock onto one zone order, one height, one primary action, with a lint | By direct instruction after the plans above: "features there and not intentionally designed" |
 | 11 | **UI Phase 9, responsive by device** (Phase 9): iPad landscape/portrait and iPhone as stated breakpoints, touch targets, bottom docks above the keyboard | Same instruction |
-| 12 | **[roadmap/DOCUMENTS_PLAN.md](roadmap/DOCUMENTS_PLAN.md)**: the documents editor reimagined: Phase 0 (click an underline, see suggestions) first, then chrome, then the editing surface (§4's decision: CodeMirror 6, vendored), blocks, connections, review, export | The largest single gap left; §4's decision has to be made before code |
-| 13 | **[roadmap/GRAPH_PLAN.md](roadmap/GRAPH_PLAN.md)**: the graph redesigned front and back: a canvas renderer with the simulation in a worker, physical drag, degree sizing, zoom-level labels, colour rules and groups, a full-tab space, lasso → actions, a local-graph pane | By direct instruction; the graph is the surface furthest from the second-brain references the user named |
+| 12 | **[roadmap/DOCUMENTS_PLAN.md](DOCUMENTS_PLAN.md)**: the documents editor reimagined: Phase 0 (click an underline, see suggestions) first, then chrome, then the editing surface (§4's decision: CodeMirror 6, vendored), blocks, connections, review, export | The largest single gap left; §4's decision has to be made before code |
+| 13 | **[roadmap/GRAPH_PLAN.md](GRAPH_PLAN.md)**: the graph redesigned front and back: a canvas renderer with the simulation in a worker, physical drag, degree sizing, zoom-level labels, colour rules and groups, a full-tab space, lasso → actions, a local-graph pane | By direct instruction; the graph is the surface furthest from the second-brain references the user named |
 
 **Status after the Fable session** (each line is measured and pushed on
 PR #144; the numbers are in the commit messages and in
-[roadmap/HANDOVER.md](roadmap/HANDOVER.md)):
+[roadmap/HANDOVER.md](HANDOVER.md)):
 
 | | Status |
 | --- | --- |
@@ -39578,8 +39578,8 @@ PR #144; the numbers are in the commit messages and in
 | 5 Skills reform C | **Done.** The run as a list; tool chips verified on all three chat paths against the stand-in server. |
 | 6 UI Phase 7 | 7.2 (gutters) done; lightbox/captioning/region OCR/Files row in review from a subagent branch. |
 | 7 UI Phases 5-6 | Settings, reminders, whiteboard bar, editor chrome, sub-tabs, phone width (Settings 10/10 sections fit, Notes toolbar 172 → 80px, first note 445 → 345), every empty state has an action. Open: a phone pass on Library/Graph/Whiteboard/Documents, a dark-theme pixel pass, the copy pass. |
-| 8 Mindmaps | Scope call made (option B); Phases 1 and 2 done and swept (35/35); Phase 3 in flight; Phases 4-5 open: see [roadmap/BACKLOG.md §116](roadmap/BACKLOG.md). |
-| 9 PLAN.md tracks | Sprint 1 done (P1, P2 was already there, P5, B3, P6); B9 done; D1/D5 done; W5/W6-part were already built; D2/D3 and A1/A2/A6 in flight. Open: the rest of §1-§4, listed in [roadmap/BACKLOG.md §116](roadmap/BACKLOG.md). |
+| 8 Mindmaps | Scope call made (option B); Phases 1 and 2 done and swept (35/35); Phase 3 in flight; Phases 4-5 open: see [roadmap/BACKLOG.md §116](BACKLOG.md). |
+| 9 PLAN.md tracks | Sprint 1 done (P1, P2 was already there, P5, B3, P6); B9 done; D1/D5 done; W5/W6-part were already built; D2/D3 and A1/A2/A6 in flight. Open: the rest of §1-§4, listed in [roadmap/BACKLOG.md §116](BACKLOG.md). |
 
 **Standing rules for all of it** (from CLAUDE.md, learned expensively):
 measure → change → re-measure, with the number in the commit message; check the
@@ -39589,7 +39589,7 @@ pushed, green commit per item.
 ## ► TOP PRIORITY, by direct instruction: modernise and professionalise the UI
 
 The full dev plan, causes, phases, per-family targets, acceptance counts and
-the order of work, is **[roadmap/UI_MODERNISATION_PLAN.md](roadmap/UI_MODERNISATION_PLAN.md)**.
+the order of work, is **[roadmap/UI_MODERNISATION_PLAN.md](UI_MODERNISATION_PLAN.md)**.
 Start there. The sweep scripts it relies on are in `scratchpad/ui-sweeps/`.
 The instruction, verbatim:
 
@@ -39613,7 +39613,7 @@ Contents strip. Everything else in the plan is open.
 
 ## ► TOP PRIORITY, second half: the agent and skills reform
 
-**[roadmap/AGENT_SKILLS_REFORM.md](roadmap/AGENT_SKILLS_REFORM.md)**: the
+**roadmap/AGENT_SKILLS_REFORM.md**: the
 other thing asked for in the same breath as the UI: "the way skills work is
 waaayyy too strict on smaller models ... the models often dont even properly
 complete a step before they are prompted for the next step. its an absolute
@@ -39625,12 +39625,12 @@ object instead of a text dump; and recovery from a stalled step.
 ## ► START HERE: the redesign is the priority
 
 A full UX/architecture re-imagining was asked for and is written up in
-**[roadmap/REDESIGN.md](roadmap/REDESIGN.md)**: measured evidence for every
+**roadmap/REDESIGN.md**: measured evidence for every
 complaint, the three underlying causes, the target shape, a complete ledger
 of all forty requests with their state (§R8), and the numbers as they stand
 (§R9). **Read it before doing any UI, file-handling, graph or backend work.**
 
-**Read the top of [roadmap/HANDOVER.md](roadmap/HANDOVER.md) first: it is
+**Read the top of [roadmap/HANDOVER.md](HANDOVER.md) first: it is
 ahead of this file.** Its own top section is the whiteboard priority below,
 by direct instruction. Under that: the v0.2.0 round, the two defect shapes
 behind nearly every visual bug reported, what is done, and fifteen open
@@ -39645,13 +39645,13 @@ section that holds the quoted request and the detail:
 
 | | Work | Why it is first |
 | --- | --- | --- |
-| P | **The professional-grade plan**, whiteboard, documents, backend, agent harness, performance; scoped, measured, in ship order. [roadmap/PLAN.md](roadmap/PLAN.md), with the professional audit behind it in [roadmap/AUDIT.md](roadmap/AUDIT.md). Written by direct instruction as the follow-on to row 0. | Read it before starting any whiteboard, documents or backend work. |
-| 0 | **The whiteboard's panels and controls, in full, moved here by direct instruction, ahead of everything below.** Full narrative in [roadmap/HANDOVER.md](roadmap/HANDOVER.md)'s own top section. | Two asks: (a) the layout/structure/distribution/positioning redesign this row already named as the open half of item 7 below, panels reported clashing with each other and the canvas; (b) new, specific: while the **Pan** tool is active, clicking (or double-clicking, pick one deliberately) directly on a card/sketch/shape should switch to **Selection** and select it, instead of requiring a manual tool switch first. Not built yet, logged here first, per this file's own standing rule. |
-| 0c | **Graph Trace: multiple paths between two nodes, coloured and switchable** ([roadmap/HANDOVER.md](roadmap/HANDOVER.md), "logged, not built" §1). | Reported live. `GET /graph/path` returns one BFS shortest path today; this needs a k-shortest/all-simple-paths search server-side and a path switcher plus per-path colour in `graph.js`'s Trace panel. Scope the cap on N before building, unbounded all-paths search can blow up on a densely-linked notebook. |
-| 4 | **The pane-based shell** ([§R7.5](roadmap/REDESIGN.md), [§R8.3](roadmap/REDESIGN.md)) | Every remaining UI complaint is downstream of seven screens that each own the whole window. Its acceptance criterion is the distinct-left-edge count in [DESIGN.md](DESIGN.md): re-baseline it on a fixed fixture first, per §R9. |
-| 5 | **Cross-linking: the `@` picker** ([§R7.3](roadmap/REDESIGN.md)) | Link direction landed; **the Connections block is now built** (`GET /entries/{id}/connections` and `/documents/{id}/connections`, the dialog off both ⋯ menus, `tests/test_connections_block.py`), it groups links by direction and adds the documents, boards and files each thing is joined to, none of which were surfaced anywhere. What is left of this row is the one universal `@` picker. **§R7.3 item 3 (typed collapsible blocks) is now built too**, `> [!note]-` and `> [!note]+` render as a `<details>`, with a "Collapsible section" slash command; a plain `> [!note]` is unchanged, so old notes are unaffected exactly as that item required. |
-| 7 | **Settings, and the whiteboard's panel layout** ([§R7.5](roadmap/REDESIGN.md)) | Settings has never been measured. Panel control sizes are unified; the layout rethink is now row 0 above, promoted by direct instruction. |
-| 9 | **The backend list** ([§R7.7](roadmap/REDESIGN.md)) | Not urgent. Includes the answer to "should it be async", measured, and it is **no**; the reasoning is there so nobody redoes it. |
+| P | **The professional-grade plan**, whiteboard, documents, backend, agent harness, performance; scoped, measured, in ship order. roadmap/PLAN.md, with the professional audit behind it in roadmap/AUDIT.md. Written by direct instruction as the follow-on to row 0. | Read it before starting any whiteboard, documents or backend work. |
+| 0 | **The whiteboard's panels and controls, in full, moved here by direct instruction, ahead of everything below.** Full narrative in [roadmap/HANDOVER.md](HANDOVER.md)'s own top section. | Two asks: (a) the layout/structure/distribution/positioning redesign this row already named as the open half of item 7 below, panels reported clashing with each other and the canvas; (b) new, specific: while the **Pan** tool is active, clicking (or double-clicking, pick one deliberately) directly on a card/sketch/shape should switch to **Selection** and select it, instead of requiring a manual tool switch first. Not built yet, logged here first, per this file's own standing rule. |
+| 0c | **Graph Trace: multiple paths between two nodes, coloured and switchable** ([roadmap/HANDOVER.md](HANDOVER.md), "logged, not built" §1). | Reported live. `GET /graph/path` returns one BFS shortest path today; this needs a k-shortest/all-simple-paths search server-side and a path switcher plus per-path colour in `graph.js`'s Trace panel. Scope the cap on N before building, unbounded all-paths search can blow up on a densely-linked notebook. |
+| 4 | **The pane-based shell** (§R7.5, §R8.3) | Every remaining UI complaint is downstream of seven screens that each own the whole window. Its acceptance criterion is the distinct-left-edge count in [DESIGN.md](../DESIGN.md): re-baseline it on a fixed fixture first, per §R9. |
+| 5 | **Cross-linking: the `@` picker** (§R7.3) | Link direction landed; **the Connections block is now built** (`GET /entries/{id}/connections` and `/documents/{id}/connections`, the dialog off both ⋯ menus, `tests/test_connections_block.py`), it groups links by direction and adds the documents, boards and files each thing is joined to, none of which were surfaced anywhere. What is left of this row is the one universal `@` picker. **§R7.3 item 3 (typed collapsible blocks) is now built too**, `> [!note]-` and `> [!note]+` render as a `<details>`, with a "Collapsible section" slash command; a plain `> [!note]` is unchanged, so old notes are unaffected exactly as that item required. |
+| 7 | **Settings, and the whiteboard's panel layout** (§R7.5) | Settings has never been measured. Panel control sizes are unified; the layout rethink is now row 0 above, promoted by direct instruction. |
+| 9 | **The backend list** (§R7.7) | Not urgent. Includes the answer to "should it be async", measured, and it is **no**; the reasoning is there so nobody redoes it. |
 
 **Two standing rules from that work**, both learned the expensive way this
 session:
@@ -39666,7 +39666,7 @@ session:
 
 ## What is open right now (older list: the top section supersedes it)
 
-**The overnight round is in [roadmap/HANDOVER.md](roadmap/HANDOVER.md)'s first
+**The overnight round is in [roadmap/HANDOVER.md](HANDOVER.md)'s first
 section: read it before this list.** Built there, do not rebuild: document OCR
 through the workspace (PDFs rasterised page by page, plus a per-page vision
 read), the chat header/sources/message redesign, Notion block handles in the
@@ -41040,11 +41040,11 @@ full narrative and the measured numbers.
 
 | | What's in it |
 | --- | --- |
-| [roadmap/HANDOVER.md](roadmap/HANDOVER.md) | **The last session's handover.** What changed, what couldn't be checked and why. Read this first. |
+| [roadmap/HANDOVER.md](HANDOVER.md) | **The last session's handover.** What changed, what couldn't be checked and why. Read this first. |
 | roadmap/HISTORY.md | Everything already built, and every backlog item already closed, with the reasoning, condensed. **Check here before building anything.** Four sessions have rebuilt something that already existed. |
-| [roadmap/BACKLOG.md](roadmap/BACKLOG.md) | Standing backlog items not yet promoted to this file's live list. |
-| [roadmap/ANALYSIS.md](roadmap/ANALYSIS.md) | Judgements: the odysseus read, and the licence constraint, **this project is AGPL-3.0 now, not MIT**, so §34a's "no code crosses either way" is half-lifted. What was deliberately not taken. Also §59: the claude-obsidian/cognee/graphify read behind items 32–36 below, and §60: a second odysseus read after the repo tripled in size, a real non-atomic-write bug it found, an MCP shape worth copying, and its own admission that the backend isn't better designed. **New: §114**, a product-strategy read, a live competitor teardown (NotebookLM, Obsidian, Anytype, Capacities, Khoj, Granola, Kortex), an upgrade list for every existing feature, 18 new-feature proposals, a scored 90-day plan, and the answer to "how do you measure anything in an app with no telemetry". It also strikes three §111.2 items as already built. |
-| [DESIGN.md](DESIGN.md) | The design system. `tests/test_style_scale.py` enforces it. |
+| [roadmap/BACKLOG.md](BACKLOG.md) | Standing backlog items not yet promoted to this file's live list. |
+| roadmap/ANALYSIS.md | Judgements: the odysseus read, and the licence constraint, **this project is AGPL-3.0 now, not MIT**, so §34a's "no code crosses either way" is half-lifted. What was deliberately not taken. Also §59: the claude-obsidian/cognee/graphify read behind items 32–36 below, and §60: a second odysseus read after the repo tripled in size, a real non-atomic-write bug it found, an MCP shape worth copying, and its own admission that the backend isn't better designed. **New: §114**, a product-strategy read, a live competitor teardown (NotebookLM, Obsidian, Anytype, Capacities, Khoj, Granola, Kortex), an upgrade list for every existing feature, 18 new-feature proposals, a scored 90-day plan, and the answer to "how do you measure anything in an app with no telemetry". It also strikes three §111.2 items as already built. |
+| [DESIGN.md](../DESIGN.md) | The design system. `tests/test_style_scale.py` enforces it. |
 
 ## Still open after §105
 
@@ -41246,7 +41246,7 @@ Worth doing, and worth doing after the above.
     streaming path to bisect against; that reason has expired, and the cost
     grows as more providers touch the sync path.
 29. **Better-looking theme previews** in Appearance.
-30. **Standing backlog, the rest**, [roadmap/BACKLOG.md](roadmap/BACKLOG.md)
+30. **Standing backlog, the rest**, [roadmap/BACKLOG.md](BACKLOG.md)
     holds ~65 numbered sections; most are either done (check before
     rebuilding: this file's own repeated lesson), blocked on a design
     decision, or genuinely large. The items below are the ones re-read this
@@ -46602,7 +46602,7 @@ or above the 44px floor. Rename and New board went into the Board menu; Full
 screen and Arrange leave the bar below 600, both being reachable elsewhere.
 Found and fixed while gating it: all five menus were a `role="menu"` with no
 `role="menuitem"` in them and no arrow keys. Before and after in
-[HISTORY.md](../HISTORY.md), "Moved from the plans, 2026-09-21"; gated by
+[HISTORY.md](HISTORY.md), "Moved from the plans, 2026-09-21"; gated by
 `scratchpad/ui-sweeps/wbtopbar.js`, now in `scripts/gate.sh`'s sweep list.
 What INBOX 47 raises for Notes and Library (whether the ceiling counts
 controls a person reasons about or DOM elements) is still open and is still
@@ -57290,6 +57290,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-1764** `general` open, M: Lints and ratchets outside the lint set red after the merges: fix at the cause, never widen. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: icon_picker, no_ui_emoji (avatars-mood.js), one_reader, one_colon_per_sentence_948, archive_links, hover_grounds_have_a_radius, settings_surface_760 (regenerate data-ids), js_branch_count, surface_template_budget, perf_2000, static_warm_333, catalogue_reveal, notes_polish_132, wiki_links_alias (routes_graph._preview_line gone) Built: fixed in the agent/lints-1220 commits: emoji matchers followed to avatars-mood.js, reader verdicts, one colon, archive links, hover :not, settings data-ids, 13 branch splits, Activity panel surface moved to frontend/surfaces/agent-monitor.html, five boards-pack files folded (186 requests), Customise the dashboard as a reveal, document previews show wiki link words, empty source fields left out of /entries rows, notes export test follows L-general-617
 - [x] **L-chat-1385** `chat` open, S: [low] An empty-notebook first hello does not name the person in its first sentence (composer_lines welcome pool). From greet worker, L-chat-791. Evidence: tests/test_address_g7_1110.py::test_the_first_hello_names_you_unless_the_voice_is_professional[natural-True] fails at the branch head with the empty notebook: reply 'Welcome. Write your first note and I will start filing it. What shall we look at?' (composer_lines.py:282) has no name in the first sentence. Not caused by the greeting rows (fails with greeting_voice at HEAD). Built: built with L-general-1765: address._HELLO takes Welcome, so the empty-notebook hello names the person
 - [x] **L-general-1765** `general` open, S: Recheck act parity for export_notes (mapped to the note-export act as an approximation) and find test_address_g7_1110's order leak (passes alone, fails in the leg). From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_act_parity_l288; test_address_g7_1110 Built: built: export_notes and add_event are now named gaps (L-chat-1647, L-chat-1467) in TOOL_ACTS; test_address_g7_1110 failed alone too (the Welcome hello took no name): address._HELLO takes Welcome. The leg's order was not re-run in full
 - [x] **L-general-1762** `general` open, M: Leftover CI failures by surface: whiteboard, prompt budget, board instances, PWA shell, movable panel, unslop, overlay presence, answer object. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_whiteboard*, test_prompt_budget (2), test_wb_instances, test_pwa_shell, test_panel_movable, test_unslop_1103, test_overlay_presence_1692, test_ask_answer_object fail alone Built: built: wbMapAddRootAt looks up its card through wbInstances; test_whiteboard names alt, boundary_fill and topic_sticky; the toolbox shares (context.TOOL_SCHEMA_SHARE 0.32, TOOL_SCHEMA_WINDOW_SHARE 0.27) fit a 32k model's 33,123 chars; tests follow moved code (renderMarkdown.paragraph, closeBtn, timeline-scrubber, MORE_TOPICS) and overlay seed 2

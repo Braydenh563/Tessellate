@@ -93,7 +93,7 @@ def test_a_planted_svg_is_never_served(ai_client):
 
 
 def test_the_page_places_an_svg_through_the_cleaner_and_falls_back_to_a_png():
-    place = frontend_text("whiteboard-svg.js")
+    place = frontend_text("whiteboard-pdf.js")
     assert '"trust_svg"' in place and "NOT_CLEANABLE" in place and "toPng(file)" in place
     assert "Keep the original" in place and "Use the cleaned copy" in place
 

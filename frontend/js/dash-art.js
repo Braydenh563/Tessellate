@@ -465,6 +465,11 @@
   const ART_ATTEND_MS = 8000;
   const ART_SETTLE_MS = 1500;
 
+  //: Whether the drift rests: nothing is moving to finish (`calm`) and the attention window ran out or a modal is open.
+  function artShouldRest(calm, attendUntil) {
+    return calm && (performance.now() > attendUntil || !!document.querySelector(".modal-overlay:not(.hidden)"));
+  }
+
   async function startArt(holder) {
     // Which run this is. `startArt` awaits /insights/stats before it mounts
     // anything, and `stopArt()` above that await can only remove an instance
@@ -714,7 +719,7 @@
           return;
         }
         //: Nothing is drawn behind a modal (INBOX 1620 f); attention ends the rest.
-        if (!reduceMotion && !glide && !fade && (performance.now() > attendUntil || document.querySelector(".modal-overlay:not(.hidden)"))) {
+        if (artShouldRest(!reduceMotion && !glide && !fade, attendUntil)) {
           rest();
           return;
         }

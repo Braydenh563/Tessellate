@@ -297,6 +297,17 @@
     return mark;
   }
 
+  //: Where the note came from, one chip before `before` (L-general-13): a clipped page, imported file, document section or recording; a clipped page's chip opens the page (BACKLOG §65).
+  function sourceProvenanceChip(entry, meta, before) {
+    if (!entry.source_kind || !entry.source_label) return;
+    const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
+    const open = entry.source_kind === "url" && entry.source_url ? () => window.open(safeHref(entry.source_url), "_blank", "noopener,noreferrer") : null;
+    const provenance = chip(`ph:${icon} ${entry.source_label}`, "source-path", open);
+    provenance.dataset.sourceKind = entry.source_kind;
+    provenance.title = open ? `Open the source: ${entry.source_url}` : entry.source_path || entry.source_label;
+    meta.insertBefore(provenance, before);
+  }
+
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -1100,18 +1111,7 @@
         "This is a draft, click to publish it as a proper note. It stays where it is either way; only the Drafts filter changes.";
       meta.insertBefore(draftChip, meta.firstChild);
     }
-    //: **Where the note came from, one chip, built here** (L-general-13): the server's
-    //: `source_kind` (a clipped page, an imported file, a section of a document,
-    //: a transcribed recording) and its words; a note typed by hand has none.
-    //: A clipped page's chip still opens the page (BACKLOG §65).
-    if (entry.source_kind && entry.source_label) {
-      const icon = { url: "globe", document: "file-text", file: "file-arrow-down", audio: "waveform" }[entry.source_kind] || "file";
-      const open = entry.source_kind === "url" && entry.source_url ? () => window.open(safeHref(entry.source_url), "_blank", "noopener,noreferrer") : null;
-      const provenance = chip(`ph:${icon} ${entry.source_label}`, "source-path", open);
-      provenance.dataset.sourceKind = entry.source_kind;
-      provenance.title = open ? `Open the source: ${entry.source_url}` : entry.source_path || entry.source_label;
-      meta.insertBefore(provenance, date);
-    }
+    sourceProvenanceChip(entry, meta, date);
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
