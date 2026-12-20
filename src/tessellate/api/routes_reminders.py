@@ -727,21 +727,6 @@ def magic_add_reminder(body: MagicAddBody, session: Session = Depends(get_sessio
     return _to_out(session, reminder)
 
 
-def _naive_utc(moment: datetime) -> datetime:
-    """A moment as naive UTC, to tell whether an edit moved the due time."""
-    if moment.tzinfo is not None:
-        moment = moment.astimezone(timezone.utc).replace(tzinfo=None)
-    return moment
-
-
-def _is_its_own_time(new: datetime, current: datetime) -> bool:
-    """The time a reminder already has, as the edit form hands it back: its
-    datetime field is cut to the minute, so "unchanged" is the same minute.
-    An overdue reminder saved with its own past time is not a new past date
-    (INBOX 1468: it was refused, so no overdue reminder could be edited)."""
-    return abs(_naive_utc(new) - _naive_utc(current)) < timedelta(minutes=1)
-
-
 def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes: int) -> None:
     """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664)."""
     if done and not reminder.done and reminder.recurring not in (None, "none"):
@@ -754,11 +739,11 @@ def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes
 def _move_start(reminder, body: ReminderUpdate) -> None:
     """A new start. Its own time handed back (the edit form's minute) changes nothing, so a
     rule's chosen day (`repeat_day`) and its seconds stay."""
-    if body.due_at is None or not (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
+    if body.due_at is None or not (body.restore or not reminder_events.is_its_own_time(body.due_at, reminder.due_at)):
         return
     if not body.restore and "event" not in (body.kind, reminder.kind):
         _reject_if_in_the_past(body.due_at)
-    if _naive_utc(body.due_at) != _naive_utc(reminder.due_at):
+    if reminder_events.naive_utc(body.due_at) != reminder_events.naive_utc(reminder.due_at):
         reminder.repeat_day = None
     reminder.due_at = body.due_at
 
