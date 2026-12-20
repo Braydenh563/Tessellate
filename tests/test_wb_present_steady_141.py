@@ -1,4 +1,6 @@
-"""The presentation bar holds still between pages (L-whiteboard-141).
+"""Source text: the sizer is a CSS rule and the hand-over a call order, which only layout in a browser shows (the sweep measured it); the focus and widest-caption logic run in node here.
+
+The presentation bar holds still between pages (L-whiteboard-141).
 
 The bar is centred and its page picker sized to the current page's title, so Previous and Next
 moved under a presenter who clicked the same spot (Next at x 674, 778, 686, 760 across four

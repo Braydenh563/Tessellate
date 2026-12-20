@@ -292,7 +292,7 @@
   //: (see `wbTransformPathD`: a sketch's own x/y do not place it).
   async function wbCreateCopies(items, dx, dy, noComments = false) {
     if (items.length > WB_PASTE_MAX) {
-      //: A notice, not a fault: nothing broke, so no "Report this".
+      //: A notice, not a fault: nothing broke, so the toast offers no report.
       toast(`Paste up to ${WB_PASTE_MAX} items at a time. Select fewer and try again.`, "info", { exempt: true });
       return [];
     }
