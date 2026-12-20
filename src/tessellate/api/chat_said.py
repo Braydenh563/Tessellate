@@ -382,14 +382,17 @@ def _in_notes(session: Session):  # noqa: ANN202
     return holds
 
 
-def _reply_seed(req: _StreamRequest) -> tuple[list[str], str]:
+def _reply_seed(req: _StreamRequest, *, hourly: bool = False) -> tuple[list[str], str]:
     """The last replies in this conversation, oldest first, and its seed: the
-    chat's salt, the day, the hour and the Ask again count (L-chat-774), so a new chat on a new day or hour
-    opens differently and a replayed one says the same."""
+    chat's salt, the day and the Ask again count, so a new chat on a new day
+    opens differently and a replayed one says the same. A hello's seed
+    (`hourly`) also holds the hour, so "hi" at 9 and at 3 differ (L-chat-774);
+    only a hello's, so an answer's wording stays the day's."""
     history = req.history or []
     recent = [str(turn.get("answer") or "") for turn in history[-phrasing.RECENT :]]
     salt = composer.Dialogue.from_history(history).salt
-    return recent, f"{salt}:{clock.today().isoformat()}T{clock.wall().hour}:{req.body.attempt}"
+    hour = f"T{clock.wall().hour}" if hourly else ""
+    return recent, f"{salt}:{clock.today().isoformat()}{hour}:{req.body.attempt}"
 
 
 def _sees(req: _StreamRequest, kind: str | None, seed: str) -> str:

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: only a hello's wording moves with the hour (L-chat-774); an answer's wording is the day's again, as the hour had reached every reply's seed.
 - Whiteboard: a sticky note can be made again (it answered 422 "Check the sticky"): a mind map topic's sticky note is stored as `topic_sticky`, apart from a sticky note's own `sticky` flag, which it had replaced in the same model (L-mindmap-46).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).

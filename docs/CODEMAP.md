@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30667, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30668, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -28278,70 +28278,70 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_app_answers` | src/tessellate/api/chat_said.py:358 |
-| `_asked_before` | src/tessellate/api/chat_said.py:731 |
+| `_asked_before` | src/tessellate/api/chat_said.py:734 |
 | `_asks_capability` | src/tessellate/api/chat_said.py:337 |
-| `_asks_only_a_time` | src/tessellate/api/chat_said.py:678 |
-| `_awareness` | src/tessellate/api/chat_said.py:834 |
+| `_asks_only_a_time` | src/tessellate/api/chat_said.py:681 |
+| `_awareness` | src/tessellate/api/chat_said.py:837 |
 | `_capability_answer` | src/tessellate/api/chat_said.py:344 |
-| `_chart_line` | src/tessellate/api/chat_said.py:696 |
-| `_chat_topic` | src/tessellate/api/chat_said.py:814 |
-| `_cited_bodies` | src/tessellate/api/chat_said.py:878 |
-| `_cited_ids` | src/tessellate/api/chat_said.py:844 |
-| `_cited_titles` | src/tessellate/api/chat_said.py:862 |
-| `_closing_name` | src/tessellate/api/chat_said.py:469 |
-| `_composed_lines` | src/tessellate/api/chat_said.py:1004 |
+| `_chart_line` | src/tessellate/api/chat_said.py:699 |
+| `_chat_topic` | src/tessellate/api/chat_said.py:817 |
+| `_cited_bodies` | src/tessellate/api/chat_said.py:881 |
+| `_cited_ids` | src/tessellate/api/chat_said.py:847 |
+| `_cited_titles` | src/tessellate/api/chat_said.py:865 |
+| `_closing_name` | src/tessellate/api/chat_said.py:472 |
+| `_composed_lines` | src/tessellate/api/chat_said.py:1007 |
 | `_count_lead` | src/tessellate/api/chat_said.py:206 |
 | `_counted_lead` | src/tessellate/api/chat_said.py:219 |
-| `_current_notes` | src/tessellate/api/chat_said.py:629 |
-| `_diagram_events` | src/tessellate/api/chat_said.py:952 |
-| `_engine_counts` | src/tessellate/api/chat_said.py:564 |
-| `_engine_stands` | src/tessellate/api/chat_said.py:531 |
+| `_current_notes` | src/tessellate/api/chat_said.py:632 |
+| `_diagram_events` | src/tessellate/api/chat_said.py:955 |
+| `_engine_counts` | src/tessellate/api/chat_said.py:567 |
+| `_engine_stands` | src/tessellate/api/chat_said.py:534 |
 | `_filed_or_counted_events` | src/tessellate/api/chat_said.py:298 |
 | `_filed_said` | src/tessellate/api/chat_said.py:262 |
-| `_first_cited_has_list` | src/tessellate/api/chat_said.py:918 |
-| `_held_reply` | src/tessellate/api/chat_said.py:584 |
-| `_help_events` | src/tessellate/api/chat_said.py:666 |
+| `_first_cited_has_list` | src/tessellate/api/chat_said.py:921 |
+| `_held_reply` | src/tessellate/api/chat_said.py:587 |
+| `_help_events` | src/tessellate/api/chat_said.py:669 |
 | `_in_notes` | src/tessellate/api/chat_said.py:367 |
-| `_jokebook_reply` | src/tessellate/api/chat_said.py:411 |
-| `_late_panel` | src/tessellate/api/chat_said.py:509 |
-| `_linked_notes` | src/tessellate/api/chat_said.py:906 |
-| `_linked_unless_walk` | src/tessellate/api/chat_said.py:898 |
-| `_listed_below` | src/tessellate/api/chat_said.py:517 |
-| `_miss_events` | src/tessellate/api/chat_said.py:603 |
-| `_model_said` | src/tessellate/api/chat_said.py:575 |
-| `_more_diagram_events` | src/tessellate/api/chat_said.py:940 |
-| `_name_documents` | src/tessellate/api/chat_said.py:889 |
-| `_newest_titles` | src/tessellate/api/chat_said.py:456 |
-| `_newest_word` | src/tessellate/api/chat_said.py:428 |
-| `_older_dates` | src/tessellate/api/chat_said.py:637 |
-| `_open_note_answer` | src/tessellate/api/chat_said.py:750 |
-| `_open_title` | src/tessellate/api/chat_said.py:783 |
-| `_ping_offer` | src/tessellate/api/chat_said.py:420 |
+| `_jokebook_reply` | src/tessellate/api/chat_said.py:414 |
+| `_late_panel` | src/tessellate/api/chat_said.py:512 |
+| `_linked_notes` | src/tessellate/api/chat_said.py:909 |
+| `_linked_unless_walk` | src/tessellate/api/chat_said.py:901 |
+| `_listed_below` | src/tessellate/api/chat_said.py:520 |
+| `_miss_events` | src/tessellate/api/chat_said.py:606 |
+| `_model_said` | src/tessellate/api/chat_said.py:578 |
+| `_more_diagram_events` | src/tessellate/api/chat_said.py:943 |
+| `_name_documents` | src/tessellate/api/chat_said.py:892 |
+| `_newest_titles` | src/tessellate/api/chat_said.py:459 |
+| `_newest_word` | src/tessellate/api/chat_said.py:431 |
+| `_older_dates` | src/tessellate/api/chat_said.py:640 |
+| `_open_note_answer` | src/tessellate/api/chat_said.py:753 |
+| `_open_title` | src/tessellate/api/chat_said.py:786 |
+| `_ping_offer` | src/tessellate/api/chat_said.py:423 |
 | `_related_elsewhere` | src/tessellate/api/chat_said.py:100 |
-| `_related_sentence` | src/tessellate/api/chat_said.py:684 |
-| `_remember_rows` | src/tessellate/api/chat_said.py:723 |
+| `_related_sentence` | src/tessellate/api/chat_said.py:687 |
+| `_remember_rows` | src/tessellate/api/chat_said.py:726 |
 | `_reminder_window` | src/tessellate/api/chat_said.py:316 |
 | `_reply_seed` | src/tessellate/api/chat_said.py:385 |
-| `_row_source` | src/tessellate/api/chat_said.py:741 |
-| `_rows_key` | src/tessellate/api/chat_said.py:719 |
-| `_run_title` | src/tessellate/api/chat_said.py:972 |
+| `_row_source` | src/tessellate/api/chat_said.py:744 |
+| `_rows_key` | src/tessellate/api/chat_said.py:722 |
+| `_run_title` | src/tessellate/api/chat_said.py:975 |
 | `_said_events` | src/tessellate/api/chat_said.py:286 |
 | `_save_ask_turn` | src/tessellate/api/chat_said.py:64 |
-| `_saved_joke_reply` | src/tessellate/api/chat_said.py:402 |
-| `_says_cannot` | src/tessellate/api/chat_said.py:778 |
-| `_search_footer` | src/tessellate/api/chat_said.py:929 |
-| `_sees` | src/tessellate/api/chat_said.py:395 |
-| `_slash_chart` | src/tessellate/api/chat_said.py:988 |
+| `_saved_joke_reply` | src/tessellate/api/chat_said.py:405 |
+| `_says_cannot` | src/tessellate/api/chat_said.py:781 |
+| `_search_footer` | src/tessellate/api/chat_said.py:932 |
+| `_sees` | src/tessellate/api/chat_said.py:398 |
+| `_slash_chart` | src/tessellate/api/chat_said.py:991 |
 | `_stats_chart` | src/tessellate/api/chat_said.py:196 |
-| `_stats_listed` | src/tessellate/api/chat_said.py:549 |
-| `_suggest_events` | src/tessellate/api/chat_said.py:449 |
+| `_stats_listed` | src/tessellate/api/chat_said.py:552 |
+| `_suggest_events` | src/tessellate/api/chat_said.py:452 |
 | `_things_counted` | src/tessellate/api/chat_said.py:247 |
 | `_things_lead` | src/tessellate/api/chat_said.py:234 |
-| `_topic_word` | src/tessellate/api/chat_said.py:798 |
-| `_with_words_only` | src/tessellate/api/chat_said.py:648 |
-| `_worked_kind` | src/tessellate/api/chat_said.py:503 |
-| `acts_on_listed_task` | src/tessellate/api/chat_said.py:1013 |
-| `reply_panel` | src/tessellate/api/chat_said.py:485 |
+| `_topic_word` | src/tessellate/api/chat_said.py:801 |
+| `_with_words_only` | src/tessellate/api/chat_said.py:651 |
+| `_worked_kind` | src/tessellate/api/chat_said.py:506 |
+| `acts_on_listed_task` | src/tessellate/api/chat_said.py:1016 |
+| `reply_panel` | src/tessellate/api/chat_said.py:488 |
 
 ### src/tessellate/api/chat_service.py (25)
 
@@ -37656,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30667)
+## Tests (30668)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41091,7 +41091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repeated_word_cost_l364.py | 2 |
 | tests/test_reply_cards.py | 15 |
 | tests/test_reply_kind_peek_lane_p.py | 6 |
-| tests/test_reply_seed_hour_774.py | 1 |
+| tests/test_reply_seed_hour_774.py | 2 |
 | tests/test_reply_variety.py | 11 |
 | tests/test_repo_ask_history.py | 3 |
 | tests/test_repo_audit_notes.py | 4 |
