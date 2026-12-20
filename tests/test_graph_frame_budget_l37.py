@@ -156,7 +156,8 @@ def test_a_big_maps_hover_is_painted_on_its_own_small_layer():
     assert "el.style.opacity = String(shown);" in dim and "gcComposeBase(s, scene, t, 1, el.getContext(\"2d\"));" in dim
     #: Every frame not composed (whole, light, a label fade) draws the map's canvas: the layer goes.
     draw = _between(JS, "function gcDraw(s = gcTab)", "s.strokeMoving")
-    assert "if (!s.paintMode) gcHoverLayerHide(s);" in draw
+    assert "const whole = !s.paintMode;" in draw
+    assert "if (gcDrawComposed(s)) return;\n    gcHoverLayerHide(s);\n  }" in draw
     assert "return gcHoverLayerHide(s), gcDrawLight(s);" in draw
 
 
