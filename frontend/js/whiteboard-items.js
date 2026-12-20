@@ -900,7 +900,7 @@
         d.y = newY;
         d.width = newWidth;
         d.height = newHeight;
-        const el = d3.select(this.closest(".wb-object"));
+        const el = d3.select(wbArmHandles.owner(this, ".wb-object"));
         el.style("width", `${d.width}px`)
           .style("height", `${d.height}px`)
           .style("transform", wbItemTransform(d));

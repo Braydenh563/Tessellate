@@ -1592,6 +1592,16 @@
   max-height: none;
 }
 
+/* The head moves the window (diagram-embed.js); its buttons and fields keep their own cursors. */
+.dgm-dialog > .dialog-head {
+  cursor: grab;
+  touch-action: none;
+}
+
+.dgm-dialog[data-moving] > .dialog-head {
+  cursor: grabbing;
+}
+
 /* A builder-class dialog (DESIGN.md recipe index): grows with the window, capped. Two classes, so `.modal-card`'s width loses. */
 .modal-card.dialog-large {
   width: min(96vw, max(76rem, 85vw), 120rem);

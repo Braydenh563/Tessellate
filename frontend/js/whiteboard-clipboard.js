@@ -357,8 +357,59 @@
 
   function wbStableDragContainer(itemSelector) {
     return function () {
-      return this.closest(itemSelector)?.parentNode || this.parentNode;
+      return this.closest(itemSelector)?.parentNode || this.closest(".wb-handle-frame")?.parentNode || this.parentNode;
     };
+  }
+
+  //: **The selected item's grips draw on their own top layer** (L-whiteboard-121).
+  //: A grip lives inside its item, and an item is a stacking context (its
+  //: `transform`), so an item later in the layer covered the grips of an
+  //: earlier selected one: measured on a 200 by 150 box overlapped by a later
+  //: one, 5 of the 8 sizes and none of the turn grip were the topmost thing at
+  //: their centre. While one card or text box is selected alone, its built
+  //: grips move into `.wb-handle-frame`, the last child of the layer, which
+  //: mirrors the item's box (transform, size, the cull classes) as it changes.
+  //: Handles keep their datum, so their drags run unchanged; they find the item
+  //: by id, or through `wbArmHandles.owner`.
+  const WB_FRAME_MIRROR = ["wb-tiny", "wb-thin-grips"];
+  wbArmHandles.owner = function owner(node, selector) {
+    return node.closest(selector) || node.closest(".wb-handle-frame")?.__owner || null;
+  }
+  wbArmHandles.frame = function frame(solo) {
+    const state = (wbArmHandles.frame.state ??= { frame: null, owner: null, watch: null });
+    const handlesOf = (el) => [...el.children].filter((c) => c.classList.contains("wb-resize-handle") || c.classList.contains("wb-rotate-handle"));
+    if (state.frame && (solo !== state.owner || !state.owner?.isConnected)) {
+      state.watch?.disconnect();
+      const home = state.owner?.isConnected ? state.owner : null;
+      for (const handle of [...state.frame.children]) home ? home.append(handle) : handle.remove();
+      state.frame.remove();
+      state.frame = state.owner = state.watch = null;
+    }
+    if (!solo || state.frame || !solo.isConnected || !(solo.classList.contains("wb-object") || solo.classList.contains("node-card"))) return;
+    wbEnsureHandles(solo);
+    const handles = handlesOf(solo);
+    if (!handles.length) return;
+    const frame = document.createElement("div");
+    frame.className = "wb-handle-frame";
+    frame.__owner = solo;
+    //: One above the highest stack rank among the layer's items (they are ranked 1..n, `wbStackRanks`).
+    let top = 0;
+    for (const sibling of solo.parentNode.children) top = Math.max(top, Number(sibling.style.zIndex) || 0);
+    frame.style.zIndex = String(top + 1);
+    const mirror = () => {
+      frame.style.transform = solo.style.transform;
+      frame.style.width = solo.style.width;
+      frame.style.height = solo.style.height;
+      for (const name of WB_FRAME_MIRROR) frame.classList.toggle(name, solo.classList.contains(name));
+      frame.classList.toggle("wb-cropping", Boolean(solo.querySelector(":scope > .wb-crop-frame")));
+      frame.classList.toggle("wb-in-group", solo.classList.contains("wb-in-group"));
+    };
+    mirror();
+    for (const handle of handles) frame.append(handle);
+    solo.parentNode.append(frame);
+    const watch = new MutationObserver(mirror);
+    watch.observe(solo, { attributes: true, attributeFilter: ["style", "class"], childList: true });
+    Object.assign(state, { frame, owner: solo, watch });
   }
 
   function wbPlaceBox(start, x, y) {

@@ -609,6 +609,7 @@
       "Press N to add a box, Tab on the last box to add one joined to it, Enter to name it.",
       "[ and ] fold the list and the picture, F6 leaves the blocks, Ctrl+Enter keeps the diagram and ? lists every key.",
       "On a sequence picture, double press a part to name it, drag a head to reorder and drag from one lifeline to another to add a message. The shelf in the picture's corner adds a block by a press or a drag onto the picture, joined from the box nearest the drop; on a touch screen hold a tile a moment, then drag.",
+      "Drag the window by its title bar to move it; the picture pans by dragging empty space or with the wheel, and Fit brings it back.",
       "Kind asks before it clears a diagram that has blocks.",
       "If the page closes with this window open, the next open offers your changes back.",
     ];
@@ -635,6 +636,30 @@
       titlebar = el("label", "dgm-titlebar");
       titlebar.append(el("span", "muted", "Title"), titleField);
     }
+    //: **The window moves by its whole head** (the owner, 1922 (k), "hard to move around the panel"; L-whiteboard-134): a press
+    //: on the head's empty space (not its buttons or field) drags the card by `translate`, kept inside the window. One drag
+    //: at a time, ended by release, cancel, lost capture or the head leaving; a phone's card is full, so it stays put.
+    head.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || phone.matches || event.target.closest("button, a, input, select, textarea, [role=button]") || dialog.dataset.moving) return;
+      const card = dialog.getBoundingClientRect();
+      const [x0, y0] = (dialog.style.translate || "0px 0px").split(" ").map(parseFloat);
+      const grab = { x: event.clientX, y: event.clientY };
+      const room = { l: -card.left + x0 + 40 - card.width, r: innerWidth - card.left + x0 - 40, t: -card.top + y0, b: innerHeight - card.top + y0 - 40 };
+      dialog.dataset.moving = "1";
+      head.setPointerCapture?.(event.pointerId);
+      const move = (e) => {
+        const dx = Math.min(room.r, Math.max(room.l, x0 + e.clientX - grab.x));
+        const dy = Math.min(room.b, Math.max(room.t, y0 + e.clientY - grab.y));
+        dialog.style.translate = `${dx}px ${dy}px`;
+      };
+      const end = () => {
+        delete dialog.dataset.moving;
+        head.removeEventListener("pointermove", move);
+        for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) head.removeEventListener(type, end);
+      };
+      head.addEventListener("pointermove", move);
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) head.addEventListener(type, end);
+    });
     dialog.append(head, ...(titlebar ? [titlebar] : []), viewbar, body, foot);
     document.addEventListener("keydown", onKey, true);
     wireBackdropClose(overlay, () => finish(false));

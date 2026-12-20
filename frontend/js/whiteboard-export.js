@@ -869,6 +869,7 @@
       opml: { suffix: "opml", said: "OPML" },
       freemind: { suffix: "mm", said: "a FreeMind map" },
       text: { suffix: "txt", said: "a plain-text outline" },
+      mermaid: { suffix: "mmd", said: "a Mermaid mindmap" },
       xmind: { suffix: "xmind", said: "an XMind map" },
     };
     const chosen = formats[format] || formats.markdown;
@@ -921,7 +922,9 @@
           ? "opml"
           : /\.txt$/i.test(file.name)
             ? "text"
-            : "markdown";
+            : /\.(mmd|mermaid)$/i.test(file.name)
+              ? "mermaid"
+              : "markdown";
     let content = "";
     try {
       //: An XMind file is a zip: it travels as base64 and the server unpacks
@@ -1368,6 +1371,11 @@
       note: "One topic per line, a tab per level, for anything that reads plain text.",
       run: () => wbExportMapText("text"),
     },
+    {
+      value: "mindmap", label: "Mermaid", scopes: ["whole"], map: true, drawsCards: false,
+      note: "A Mermaid mindmap, for docs and other diagram apps. Indentation only: notes and looks are left out.",
+      run: () => wbExportMapText("mermaid"),
+    },
   ];
 
   //: One `.seg` on the app's own recipe (`promptDialog`'s, down to the
@@ -1438,6 +1446,12 @@
     wbUpdateSelectionBar();
     wbExportBoard();
   }
+  //: The frame's own rows on its context menu (out of `wbBuildContextMenu`, function-size cap).
+  wbExportFrame.rows = (frame, item) => {
+    item("Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frame, "nesw"));
+    item("Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frame));
+    item("Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frame));
+  };
 
   //: A menu row that opened the dialog is hidden by now: the focus goes to the menu's own button, else the canvas (L-whiteboard-100).
   function wbExportReturnFocus(from) {

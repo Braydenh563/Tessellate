@@ -20,7 +20,7 @@ from tessellate.api.wb_board import BoardOut, _store_board_numbered, _store_boar
 from tessellate.api.wb_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.events import object_state as _object_state
 from tessellate.api.wb_tree import MAX_IMPORT_CHARS
-from tessellate.api.wb_import import MapImport, _flatten_parsed, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _place_map_nodes, _restore_import_links
+from tessellate.api.wb_import import MapImport, _flatten_parsed, _mermaid_mindmap_outline, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _place_map_nodes, _restore_import_links
 from tessellate.api.wb_map import _outline_from_paste
 from tessellate.api.wb_preview import _preview_fields
 from tessellate.api.wb_export import _strip_outline_numbers
@@ -408,9 +408,10 @@ def import_board(body: MapImport, db: Session = Depends(get_session)) -> BoardOu
         #: is read the way a paste is read (decision 29), and a single top
         #: line names the map when the client sent no name.
         "text": lambda content: _parse_markdown_outline(_outline_from_paste(content)),
+        "mermaid": lambda content: _parse_markdown_outline(_mermaid_mindmap_outline(content)),
     }
     title, parsed = parsers[body.format](body.content)
-    if body.format == "text" and len(parsed) == 1:
+    if body.format in ("text", "mermaid") and len(parsed) == 1:
         title = parsed[0]["text"]
     name = (body.name or title or "Imported map").strip()[:100] or "Imported map"
     entry = Entry(content=f"# {name}", is_board=True)

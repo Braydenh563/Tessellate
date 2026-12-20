@@ -63,10 +63,10 @@
       if (!grouped) wbEnsureHandles(el);
       //: A topic's resize grip is made when it is first selected or pointed at (`wbMapCache.part`).
       if (el.classList.contains("wb-map-node")) wbMapCache.part(el, "grip");
-      marked.add(el);
-      if (!el.classList.contains("wb-selected")) el.classList.add("wb-selected");
+      marked.add(el); if (!el.classList.contains("wb-selected")) el.classList.add("wb-selected");
       if (el.classList.contains("wb-in-group") !== grouped) el.classList.toggle("wb-in-group", grouped);
     }
+    wbArmHandles.frame(wanted.size === 1 && !inGroup ? [...wanted.keys()][0] : null);
   }
 
   //: Never moves focus: a map add (`wbMapAddChild`) opens the new topic's editor

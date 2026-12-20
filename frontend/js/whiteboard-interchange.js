@@ -316,6 +316,7 @@
     if (/^classDiagram(-v2)?\b/.test(first)) return "class";
     if (/^sequenceDiagram\b/.test(first)) return "sequence";
     if (/^timeline\b/i.test(first)) return "timeline";
+    if (/^mindmap\b/i.test(first)) return "mindmap";
     return null;
   }
 
@@ -597,7 +598,7 @@
     const kind = parsed ? "flowchart" : wbMermaidKind(source) || "flowchart";
     if (kind === "sequence") return wbImportMermaidSequence(source, at);
     if (kind === "timeline") return kit.wbImportMermaidTimeline(source, at);
-    const graph = parsed || (kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
+    const graph = parsed || (kind === "mindmap" ? wbMermaidKind.mindmap(source) : kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
     if (!graph.nodes.length) {
       toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram, sequenceDiagram or timeline", "info");
       return 0;
@@ -1141,7 +1142,6 @@
   // (mermaid-draw.js, loaded only when a board has one) draws it, so a theme
   // change redraws it and an edit is one Save. Double-click edits it in the block builder; "Turn
   // into shapes" (in its menu) hands the source to `wbImportMermaid` for editable shapes.
-
 
   //: The drawing already made for this item's source in the theme in force, as
   //: an image address, or "": export and the thumbnail are synchronous.

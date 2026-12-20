@@ -4438,6 +4438,27 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
 }
+/* **The selected item's grips on their own top layer** (L-whiteboard-121,
+   `wbSyncHandleFrame`): a box that mirrors the item and sits last in the layer,
+   so no later item covers a grip. The box lets the pointer through; the grips
+   take it, in the Select tool only, as the reveal below does for an item. */
+.wb-handle-frame {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  /* The stack rank of the items runs past any named layer; the script sets the real one. */
+  z-index: var(--layer-raised);
+}
+
+#whiteboard-container .wb-handle-frame.wb-tiny .wb-resize-handle,
+#whiteboard-container .wb-handle-frame.wb-cropping .wb-resize-handle {
+  display: none;
+}
+
+#whiteboard-container .wb-handle-frame.wb-thin-grips .wb-resize-handle[data-handle]:is([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
+  display: none;
+}
+
 /* Interactive (and visible) only in the Select tool, `:hover` alone fires
    for *any* tool the instant the cursor crosses the card, so without this
    gate a link/pan drag started near a corner still lost to the handle
@@ -4455,7 +4476,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-#whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle {
+#whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
+#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) :is(.wb-resize-handle, .wb-rotate-handle) {
   display: block;
   opacity: 1;
   pointer-events: auto;
@@ -6891,6 +6913,28 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 
 .wb-card-more {
   align-self: flex-start;
+}
+
+/* **The note's own mark on a card** (L-whiteboard-127): a link-looking icon
+   at the top right that opens the note. Shown for a hovered, focused or
+   selected card, and always on touch where there is no hover. */
+.wb-card-open {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--accent);
+  opacity: 0;
+}
+
+.node-card:is(:hover, :focus-within, .wb-selected) > .wb-card-open,
+.wb-card-open:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .wb-card-open {
+    opacity: 1;
+  }
 }
 
 /* from 07-whiteboard-misc.css */
@@ -20084,3 +20128,4 @@ input[type="color"].wb-mixed {
       linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
   }
 }
+
