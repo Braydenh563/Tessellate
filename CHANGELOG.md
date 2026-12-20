@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat agent: render_mermaid checks Mermaid source with a Python structural validator (header, brackets and quotes, dangling arrows, subgraph and sequence blocks, pie slices) and answers valid or the error and its line, writing nothing (L-chat-844).
 - Chat agent: new tools delete_reminder (to the bin, confirm card, Undo restores) and export_notes (a markdown zip of notes by ids, tag, category or topic, private notes left out); the composer's cancel-reminder step runs the same handler. No event tools: the notebook has no event store (L-chat-827).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).

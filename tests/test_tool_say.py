@@ -143,7 +143,7 @@ FAMILIES = {
     "boards": {"add_board_shape", "add_whiteboard_card", "add_whiteboard_link", "delete_board_item", "edit_board_item", "move_board_item", "restore_board_item", "place_library_item", "generate_diagram", "create_mindmap", "map_from_note", "add_map_node", "link_map_nodes", "rename_board", "duplicate_board"},
     "reminders": {"set_reminder", "complete_reminder", "delete_reminder"},
     "skills": {"save_skill", "delete_skill", "run_skill", "save_user_preference"},
-    "app": {"export_note", "export_notes", "set_setting", "find_on_screen"},
+    "app": {"export_note", "export_notes", "set_setting", "find_on_screen", "render_mermaid"},
     "study": {"start_quiz", "start_flashcards"},
     "turn": {"ask_user", "make_plan", "propose_act", "compress_chat"},
 }

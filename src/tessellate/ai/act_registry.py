@@ -545,6 +545,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     #: Boards, the look-back and study tools (L-chat-381, 395): the acts above run the writes; these name the reads.
     ("duplicate_board", r"^(?:duplicate|clone|copy|make a copy of) (?:the |my )?[\w' -]+ (?:board|map|mind ?map)\s*[.!?]?$"),
     ("export_notes", r"\bexport\b.*\bnotes\b.*\b(?:tagged|in the|about|as a zip|zip)\b|\b(?:zip|bundle) (?:up )?(?:all )?(?:my |the )?notes\b"),
+    ("render_mermaid", r"\b(?:check|validate|verify|lint)\b.*\bmermaid\b|\bmermaid\b.*\b(?:valid|parse|syntax)\b"),
     ("list_boards", r"\b(?:list|show) (?:me )?(?:all )?my (?:boards|maps|mind ?maps)\b|\bwhat (?:boards|maps) (?:do i have|did i (?:make|create))\b"),
     ("object_history", r"\bhistory of the .+ (?:note|board|map|document)\b|\bwhen was the .+ (?:note|board|map|document) (?:made|created|last (?:edited|changed))\b|\bhow many times (?:did|have) i (?:edit|edited|change|changed)\b"),
     ("list_everything", r"\bwhat (?:did|have) i (?:make|made|create|created|edit|edited)\b(?! about\b)|\beverything i (?:made|created|wrote|edited)\b"),

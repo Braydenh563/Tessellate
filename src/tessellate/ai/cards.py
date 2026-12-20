@@ -342,6 +342,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "complete_reminder": (_R(),),
     # Cancelled: it is in the bin, so there is nothing to open.
     "delete_reminder": (),
+    # A checked diagram is a verdict and a line number, not a thing the app opens.
+    "render_mermaid": (),
     # --- everything else: numbers, names and prose ------------------------
     # Each of these returns counts, names or text with nothing behind it that
     # has a page in this app. Listing them here rather than leaving them out

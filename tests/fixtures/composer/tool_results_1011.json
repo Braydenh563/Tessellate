@@ -3240,6 +3240,29 @@
      "label": "ph:export Exported 2 notes (the tag home) as a markdown zip"
     }
    }
+  ],
+  "render_mermaid": [
+   {
+    "args": {
+     "source": "flowchart TD\n  A --> B"
+    },
+    "result": {
+     "valid": true,
+     "kind": "flowchart",
+     "label": "ph:tree-structure The flowchart diagram parses"
+    }
+   },
+   {
+    "args": {
+     "source": "flowchart TD\n  A -->"
+    },
+    "result": {
+     "valid": false,
+     "problem": "an arrow has nothing after it",
+     "line": 2,
+     "label": "ph:warning The diagram would not draw: an arrow has nothing after it"
+    }
+   }
   ]
  }
 }

@@ -32,6 +32,11 @@ GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
         ("export_note", "export_notes", "search_notes"),
         ("export", "download", "as markdown", "save as a file", "as a zip", "back up"),
     ),
+    #: Check a diagram's Mermaid before saving it in a document (L-chat-844).
+    (
+        ("render_mermaid", "create_document", "edit_document"),
+        ("mermaid", "flowchart", "sequence diagram", "class diagram", "er diagram", "gantt", "state diagram"),
+    ),
     #: The agent takes the person there (L-chat-990): a place in Tools and features, ringed on screen.
     (
         ("find_on_screen", "search_help"),
