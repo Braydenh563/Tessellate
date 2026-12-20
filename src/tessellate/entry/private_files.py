@@ -36,7 +36,9 @@ notebook-wide and has no privacy, so it never seals anything.
 **One writer at a time** (L-general-792): `_settle` reads a row's privacy and
 then writes its file, and the unlock sweep and a request both call it; they
 share `_settling`, so a seal that lands after the sweep's read is applied after
-its write, never undone by it.
+its write, never undone by it. Lock order (L-general-796): the SQLite write lock, when a
+request holds it, comes before `_settling`; nothing under `_settling` writes (it reads on
+its own WAL connection, which never waits for the writer), so there is no inversion.
 """
 
 from __future__ import annotations
