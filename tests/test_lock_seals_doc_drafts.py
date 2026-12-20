@@ -172,7 +172,7 @@ const window = globalThis;
 // documents-save.js listens for visibility and focus at load (L-documents-164): the page's two emitters, stubbed.
 const document = { addEventListener() {}, dispatchEvent() {}, hidden: false };
 window.addEventListener = () => {};
-const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {} }, addEventListener() {}, append() {} });
+const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {}, contains() { return false; } }, addEventListener() {}, append() {} });
 const els = {};
 const $ = (id) => (els[id] ||= el());
 let currentDoc = { id: 7, title: "Plan", content: "Plan text", content_hash: "h", file_type: "md" };
@@ -184,6 +184,8 @@ const keepDocEditLocally = () => kept.push(editorText), forgetDocEditLocally = (
 const ensureDocumentExists = async () => { sent.push("create"); };
 const toast = (text) => toasts.push(text), voiceLine = (_k, _w, why) => why, isEditConflict = () => false;
 const renderDocComments = { threads: () => [] }, docRunAfterSave = () => {}, docNextName = () => "Untitled", docsMadeThisSession = new Set();
+const docMaxChars = () => 1e9, docStampSaved = () => {}, docFillBlankTitle = () => false, docRetrySave = () => {}, privateSpaces = () => {}; // globals documents-save.js reads since L-documents-164, 185, 272, 291
+let serverUnreachable = false, docSaveFailedSaid = false;
 async function apiJson(url, opts) { sent.push(JSON.parse(opts.body).content); throw new Error("Locked"); }
 """
         + source
@@ -230,7 +232,8 @@ def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
     sealed copies are back) reopens it from the server, only while its address still shows."""
     cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
     watch = cm[cm.index("function docWatchLock()"):]
-    assert 'if (overlay.classList.contains("hidden")) return docLockPurged(false);' in watch
+    #: The unlock also clears the once-per-lock flag (L-documents-262), so the call is the second of a comma pair.
+    assert 'if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));' in watch
     purged = cm[cm.index("function docLockPurged(locked)"):]
     purged = purged[: purged.index("\n  }\n")]
     assert purged.index("docSaveQueue.purged = locked;") < purged.index("currentDoc = null;")
