@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: the All view draws its dock and its items in one panel, as every other sub-tab does; before, its card closed after the filters and was stripped of its box, so the items sat on the page's ground (L-ui-modernisation-543).
 - Quick add: each chip under the plain-words box has a pencil that opens the day, time, repeat or priority it read in the app's own picker, a dashed chip adds one the words left out, and a chip set by hand goes back to what was read when pressed; nothing is shown twice. The editor is its own lazy file, quickadd-edit.js, so quickadd.js stays within its cap (L-ui-modernisation-642).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).

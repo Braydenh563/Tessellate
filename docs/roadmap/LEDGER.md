@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 23 | 0 | 4 | 25 | 23 |
+| ui-modernisation | 0 | 22 | 0 | 4 | 25 | 22 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 362 | 2 | 9 | 231 | 364 |
+| all | 0 | 361 | 2 | 9 | 231 | 363 |
 
 ## Dispatch
 
@@ -331,7 +331,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-515** `ui-modernisation` open, L: Cut the companion's extra layouts on tab switch: step layers on the compositor, remove forced readers. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-2, area performance, impact 2. Evidence: Chat tab: 102 Layout events with Atlas against 25 off; forced readers atlasRigRead, check, autoGrow; L707
 - [ ] **L-ui-modernisation-516** `ui-modernisation` open, M: Bring Atlas scroll cost within +1 ms a step by moving mood-flip transitions off scroll frames. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-12, area companions, impact 2. Evidence: Four attempts: +3.19, +4.05, +2.59, +3.43 and +0.67 ms; row 201 transitions are the cause; L-ui-modernisation-202
 - [ ] **L-ui-modernisation-542** `ui-modernisation` open, M: Fold the nine shell width breakpoints between 1100 and 1500 onto the 600, 820 and 1100 scale. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-3, area design-system, impact 1. Evidence: A resize crossing one restyles about 2,900 elements; needs a design pass; not in LEDGER; L-ui-modernisation-406
-- [ ] **L-ui-modernisation-543** `ui-modernisation` open, S: Make the Library All dock and its items share one panel look like the other sub-tabs. From BACKLOG audit 2026-12-19, BL-asked-for-by-the-2, area design-system, impact 2. Evidence: Measure then use DESIGN.md's dock recipe; no HISTORY or LEDGER entry; not in LEDGER
 - [ ] **L-ui-modernisation-610** `ui-modernisation` open, M: [low] One word, three meanings, and three ways to do one thing on a screen: 'Ask', note creation, chip styles. From Fable audit ui-ux 2026-12-20, U-11, low ux. Evidence: 'Ask' names a Notes sub-tab, a chat mode and a dashboard quick link. Notes offers note creation three ways at once (inline 'Add a note', the 'New note' button, the 'Capture' sub-tab). The Chat welcome shows three chip looks (pill 'Ask Atlas what it can change', square bordered 'Try in Ask', pill dock buttons) and the composer holds 11 controls. The status bar ends in about 10 icon-only buttons. By eye at 1440 light, counts from screenshots; not a pixel measurement. Verified: run (seeded showcase data, Chromium, port 8794). Fix (the class): one name per thing in a short vocabulary table in docs/DESIGN.md, linted against the visible strings; one primary entry point per job per screen, the others removed or moved to the palette; one chip recipe.
 - [ ] **L-ui-modernisation-620** `ui-modernisation` open, L: Move the remaining long title tooltips behind data-help-for: Settings rows and selects (pref-*, export-*, theme-*, logs-*), Timeline rows' 'meant' dates, Packages Install buttons, status-back page names, menu-row titles in kebab items. From L-ui-modernisation-600 follow-up. Evidence: tests/title_length_baseline.json lists 643 title literals over 40 characters in 112 files (index.html and surfaces 413); 390x844 touch sweep: Settings panes 4 to 27 each, Timeline 7, Chat 4, Notes 4 still over
 - [ ] **L-ui-modernisation-643** `ui-modernisation` open, M: Run the browser sweeps the W34 list left unconfirmed, each at 390 and 1440: Chat Sources rows, template map at 390, consent open and 30 minute cards, diagram offer at 79 percent zoom, Library d3 mousemove layout, desk popups, Add tags popover from a search card, composed answer node count, graph open forced layout, coarse-pointer targets, whiteboard placement tooltip, code editor Esc then Tab hint, Settings head jump between sections, Put it back button, retry countdown, recording-finished notice after a reload. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: see HISTORY 'A named test or sweep' list; BROWSER and UNSURE verdicts in the triage
