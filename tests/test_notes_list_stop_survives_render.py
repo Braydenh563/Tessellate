@@ -1,4 +1,4 @@
-"""Source text: the roving stop is wired across three files and a render, which the measured sweep (noteroving.js) covers in a browser. The Notes list is one Tab stop and it stays on the same note across a re-render (L-ui-modernisation-499).
+"""Source text: the roving stop is wired across three files and a render, which the measured sweep (`git show bee85d1:scratchpad/ui-sweeps/noteroving.js`) covers in a browser. The Notes list is one Tab stop and it stays on the same note across a re-render (L-ui-modernisation-499).
 
 `entryListSetStop` (note-cards.js) is the one roving helper the Notes list and the Timeline's rows share: the stop card lends
 its controls to Tab, every other card's are `tabindex="-1"`. A render builds new `<li>`s, so the focus fell to `<body>` and

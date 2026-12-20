@@ -7177,7 +7177,7 @@ def test_a_panel_head_has_one_end_group_in_recipe_order() -> None:
     tools, move aside, reset, help, minimise, Close. `panelHeadSettle` builds it
     for every panel on `panelMovable`; a head written by hand that is not on
     it (the Activity panel) and a '?' a script adds must put the help just
-    before minimise and Close. Measured by `scratchpad/ui-sweeps/panel-headers.js`."""
+    before minimise and Close. Measured by `git show 464dc36:scratchpad/ui-sweeps/panel-headers.js`."""
     js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8"))
     settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
     assert "[st.push, st.reset, help, st.min, closeBtn]" in settle
