@@ -25,7 +25,7 @@
     return Boolean(prefsCache && prefsCache.battery_efficient_mode);
   }
 
-  //: The status bar's power-saver chip follows the preference (startApp calls it once the preferences are in).
+  //: The status bar's power-saver chip follows the preference (`Power.start`, once the preferences are in).
   function batteryIndicatorSync() {
     $("power-saver-indicator")?.classList.toggle("hidden", !batteryModeOn());
   }
@@ -43,8 +43,16 @@
       globalThis.renderDashboard?.();
       globalThis.atlasTailCalm?.rest?.wake?.forEach((fn) => fn());
     };
-    //: A beacon, not a write the person made: the reading is the browser's, and it survives the page closing.
-    const report = () => navigator.sendBeacon?.("/power/state", new Blob([JSON.stringify({ on_battery: onBattery })], { type: "application/json" }));
+    //: The reading is the browser's; `startApp` hands over the sender once signed in and the preferences are in
+    //: (`start`, which also sets the saver chip). It was a beacon from here at load: a beacon carries no session,
+    //: so every page load logged two 401s and the server never heard (E2E smoke red, 2026-12-20).
+    let send = null;
+    const report = () => send?.(JSON.stringify({ on_battery: onBattery })).catch(backgroundWriteFailed);
+    const start = (fn) => {
+      send = fn;
+      batteryIndicatorSync();
+      report();
+    };
     navigator.getBattery?.().then((battery) => {
       const read = () => {
         const now = !battery.charging;
@@ -56,7 +64,7 @@
       read();
       battery.addEventListener("chargingchange", read);
     }, () => {});
-    return { switches, allows, apply, report };
+    return { switches, allows, apply, start };
   })();
 
   // `label` is the reduced-motion fallback: with animations off the dots can't
@@ -452,5 +460,5 @@
   const MUSING_ROTATE_MS = 7000;
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { batteryIndicatorSync, LIVING_INTERVAL_GRACE_TICKS, MUSING_DELAY_MS, MUSING_ROTATE_MS, PROGRESS_MUSINGS, Power, TOOL_VERB_IRREGULAR, batteryModeOn, progressPhaseText, typingDots, wireHorizontalWheelScrolling });
+  Object.assign(window, { LIVING_INTERVAL_GRACE_TICKS, MUSING_DELAY_MS, MUSING_ROTATE_MS, PROGRESS_MUSINGS, Power, TOOL_VERB_IRREGULAR, batteryModeOn, progressPhaseText, typingDots, wireHorizontalWheelScrolling });
 })();

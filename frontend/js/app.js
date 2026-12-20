@@ -857,8 +857,8 @@ function startApp() {
     // preferences arrived grew from the placeholder name; regrow it from the
     // real one. A no-op for every other style and when nothing changed.
     bgArtRefreshSeed();
-    Power.report();
-    batteryIndicatorSync(); // regardless of ui_state seeding
+    //: Low power (chat-progress.js): the saver chip, and the battery reading sent now and at each plug or unplug.
+    Power.start((body) => api("/power/state", { method: "POST", silent: true, readOnly: true, body }));
     // The bell's own icon reads the mute preference, re-render now that
     // prefsCache actually has it, rather than leaving the pre-load default
     // (unmuted) on screen until the notifications panel happens to be opened.
