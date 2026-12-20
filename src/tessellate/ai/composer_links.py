@@ -37,14 +37,22 @@ def _asked_stems(question: str) -> set[str]:
     return {meaning.stem(w) for w in meaning.words_of(question) if w not in _NOT_SUBJECT}
 
 
-def strays(question: str, entries: list, connected: set[int]) -> set[int]:
+def strays(question: str, entries: list, connected: set[int], filed_in=None) -> set[int]:  # noqa: ANN001
     """The notes that came into a topic question only by a link and hold none
     of its words (INBOX 1767 e: "Ice Breakers", two steps from a gym note).
-    They are not Matching records for it: the Elsewhere row names them."""
+    They are not Matching records for it: the Elsewhere row names them.
+    A note filed in a category named for the topic is of it, whatever it says
+    (`filed_in(entry)` is its category's name): "what do I know about courses
+    and study" lost the two linked Courses & Study notes that name neither word."""
     asked = _asked_stems(question)
     if not (asked and connected) or asks_about_links(question):
         return set()
-    return {e.id for e in entries if e.id in connected and not asked & {meaning.stem(w) for w in meaning.words_of(f"{e.content} {e.tags or ''}")}}
+
+    def holds(e) -> bool:  # noqa: ANN001
+        filed = filed_in(e) if filed_in else ""
+        return bool(asked & {meaning.stem(w) for w in meaning.words_of(f"{e.content} {e.tags or ''} {filed or ''}")})
+
+    return {e.id for e in entries if e.id in connected and not holds(e)}
 
 
 def _pairs(notes: list[dict]) -> list[tuple[dict, dict, str]]:
