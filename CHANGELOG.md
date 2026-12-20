@@ -16,7 +16,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: paragraphs align left, centre, right or justified (saved as `<p align>`, drawn in Read and Live, kept in print) from the formatting bar's Align menu and the palette; Insert, Video adds an uploaded mp4 or webm as a plain link that Read plays (L-documents-260).
 - Documents: Footnote (Ctrl+Alt+E) renumbers every numbered footnote in reading order, with Renumber footnotes, Citation by key, a refreshable References list and a Signature block in Insert; the print dialog gains Different first page, Mirror odd and even pages and a Number format (L-documents-251).
 - Documents: the AI panel gets an Ask mode that answers questions from the document alone, with its own per-document thread you can clear, undo and redo (L-documents-300).
-- LEDGER row L-general-1112 holds the leg 2 CI failures the tests worker left; CODEMAP regenerated.
+- LEDGER row L-general-1570 holds the leg 2 CI failures the tests worker left; CODEMAP regenerated.
 - Tests: the request-carried model call is checked on Improve writing, since the dashboard greeting is the app's own since L-chat-811.
 - Settings: the capture hotkey's on switch is looked up once and skipped when its row is not drawn (L-general-999).
 - Tests: the app importer's attachment write is placed in the sealed-files lint; its files already go through export_folder's sealing writer.
@@ -77,6 +77,26 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph on a phone: the search box's placeholder is "Highlight", which fits, instead of a clipped "Highlight notes" (L-graph-112).
 - Export: a saved file is confirmed once. The graph's PNG and a board's configuration, PlantUML and outline exports no longer add a second "exported" toast after the one that names the file (L-graph-106).
 - Graph, Tessellation: the cell is the note. The dot in the middle of each cell is gone; a cell is filled with its category colour, deeper for more links, and carries its name inside its own edge when the name fits. Hover, the keyboard's ring, a match and a selection are drawn on the cell's edge, and a hovered note's links show as edges on the linked cells (L-graph-131).
+- Completions after an array literal list only array members (L-documents-295).
+- JavaScript prompt() reads the lines of the Input box, and answers null when none is left (L-documents-283).
+- The command palette leaves out prose-only commands in a code file, and run commands where nothing can run (L-documents-298).
+- Ctrl+K opens the command palette at once in a code file, and a chord key closes it for the chord (L-documents-285).
+- Ctrl+Shift+O in a code file opens the go to symbol list, as in VS Code (L-documents-299).
+- Documents: a run stopped by the 10 second limit is recorded in Activity as stopped, with its reason, not as completed (L-documents-293).
+- Documents: a code file's History says lines ("+4 lines", "8 lines") where a prose document says words (L-documents-297).
+- Documents: the code editor's key hint line stays hidden on a touch screen, where it named Ctrl chords (L-documents-289).
+- Code editor: the editor is named "Code editor, JavaScript" (its language) for a code file instead of "Document text" (L-documents-288).
+- Opening a large code file no longer parses the whole file inside the outline's one task: it parses 10 ms at a time and lists the symbols when the tree is whole; the 52 ms outline task is gone (L-documents-292, rest in L-documents-1340).
+- Code files can be up to 2,000,000 characters (prose stays at 500,000): one named limit per side, used by save, autosave, history and import, and the message names the right one (L-documents-291).
+- Search finds a code file by a literal phrase such as `x = 1`, one-letter words and symbols included, and the list, the total and the counts agree (L-documents-296).
+- Code editor, Python without the runner: one install prompt (the card notice's); the dock link and the panel's Install button are gone, and the panel repeats the notice's sentence and nothing more (L-documents-294).
+- Code editor on a phone: the dock reads Back, title, then the sidebar toggle and actions (Back x=40, title x=99 width 95 at 390 px; the title took the row's end before) (L-documents-287).
+- Code editor on a phone: the breakpoint lane keeps its width from the first paint, so the first Run no longer moves the code (x 119 and width 244 before and after, was 75/288 then 119/244) (L-documents-286).
+- Documents: the toolbar fit is skipped when the strip's width and tools are unchanged, as the OCR dock's is: 20 refits went from 80 layouts and 81 style passes to 20 and 21 (L-documents-309).
+- Documents: the read view draws mermaid diagrams near the viewport, one per task, with a placeholder holding the space; print and export still draw every block first (L-documents-276).
+- Documents: the command palette has Go to a heading, a list of the document's headings you search by typing and open with Enter (L-documents-317).
+- Documents: the editor's ... menu was checked at 800x600 and 390x800: capped to the room above the status bar, scrolls, arrow keys keep the row in view, so it needed no change (L-documents-313).
+- Documents: Ctrl+H opens find and replace with the caret in Find, so the first thing typed is the term (L-documents-277).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
 - Hub 8 CI fixes on e674fc3b: Settings Appearance loads again (the status list redraw put back the clock row only, so the new "Hide until needed" row vanished and settings-rows.js threw at load, leaving `settingRowsWatch` undefined); doc-view.js reads documents-focus.js's typography and full-screen state through `docFocusKit` (it called names sealed in that file's closure); the long-press marquee's touch blocker is passive (the board is `touch-action: none`); ruff and CodeQL findings (unused imports, an assert with a call, an unused global, hotkey's ctypes imports and thread id).

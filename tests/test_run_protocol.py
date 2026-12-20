@@ -318,19 +318,19 @@ def test_run_jobs_are_bounded_and_leased(client):
     activity.clear()
 
 
-def test_python_without_the_runtime_shows_run_disabled_with_one_line():
-    """DOCUMENTS_PLAN 25 row 2: Run stays on the toolbar for a .py document,
-    disabled, and the one line beside it opens Settings, Packages."""
+def test_python_without_the_runtime_shows_run_disabled_and_one_prompt():
+    """DOCUMENTS_PLAN 25 row 2, narrowed by L-documents-294: Run stays on the
+    toolbar for a .py document, disabled; the card's notice is the one install
+    prompt, so the dock has no link and the panel no button."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert '<button id="doc-code-run-why" class="linklike small hidden" type="button"' in html
-    assert ">Install Python in Settings, Packages</button>" in html
+    assert "doc-code-run-why" not in html and "Install Python in Settings, Packages" not in html
     docs = _js("documents.js")
-    assert '$("doc-code-run-why")?.addEventListener("click", () => docRunOpenPythonExtra());' in docs
     assert "docRunSyncAvailability(type);" in docs
     code = _js("documents-code.js")
     body = code[code.index("async function docRunSyncAvailability") :]
     body = body[: body.index("\n}\n")]
-    assert "run.disabled = !ready;" in body and 'why.classList.toggle("hidden", ready || !docRunnable(type));' in body
+    assert "run.disabled = !ready;" in body and "doc-code-run-why" not in body
+    assert 'extraNoticeMount(card, "pyodide", { fresh: true })' in body
 
 
 def test_debug_is_a_mode_of_the_protocol_for_three_languages():
@@ -345,3 +345,21 @@ def test_debug_is_a_mode_of_the_protocol_for_three_languages():
     assert 'mode === "debug" ? lang.debug' in source
     app = _js("app.js")
     assert '"/js/run-debug.js"]' in app
+
+
+def test_a_run_stopped_by_the_timeout_is_recorded_as_stopped_not_completed(client):
+    """L-documents-293: the tab ends a run it stopped after 10 s with `?outcome=timeout`;
+    Activity's record says it was stopped, not completed."""
+    from tessellate.core import activity, jobruns
+
+    activity.clear()
+    jobruns.clear_finished()
+    job = client.post("/documents/run-jobs", json={"label": "Running loop.js"}).json()["id"]
+    ended = client.delete(f"/documents/run-jobs/{job}?outcome=timeout")
+    assert ended.status_code == 200
+    row = next(r for r in jobruns.finished() if r["title"] == "Running loop.js")
+    assert row["outcome"] == "cancelled"
+    assert "10 seconds" in row["detail"]
+    plain = client.post("/documents/run-jobs", json={"label": "Running ok.js"}).json()["id"]
+    client.delete(f"/documents/run-jobs/{plain}")
+    assert next(r for r in jobruns.finished() if r["title"] == "Running ok.js")["outcome"] == "completed"

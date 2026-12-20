@@ -1130,7 +1130,7 @@ TAIL_TOPICS.extend(
                 "replace all documents",
                 "replace in all documents",
                 "find and replace everywhere",
-                "bulk replace",
+                "bulk replace", "go to heading",
             ),
             "body": (
                 "Replace in every document (the document's ⋯ menu or Ctrl+K). "
@@ -1140,7 +1140,7 @@ TAIL_TOPICS.extend(
                 "toast's Undo takes every document back at once. A pattern that "
                 "does not read says so before anything runs. The find panel "
                 "(Ctrl+F) has All documents and Replace in all beside its match "
-                "count: they open these with what you typed, its replacement and its options."
+                "count: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

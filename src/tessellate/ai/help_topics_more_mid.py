@@ -1285,7 +1285,7 @@ MID_TOPICS.extend(
                 "first row the columns; a CSV's panel has Query as SQL, which opens a SQL "
                 "document selecting its first 50 rows); Python runs "
                 "once Python is installed in Settings, Packages (until then Run is "
-                "greyed and the line beside it goes there), and input() reads its "
+                "greyed and the line beside it goes there), and input() (prompt() in JS) reads its "
                 "lines from the panel's Input box. HTML, CSS (over a sample page), "
                 "SVG and a p5.js sketch (New from a template, p5.js sketch) show as "
                 "a page, and a CSV or TSV as a read-only table (Run, the first 500 rows); Grid edits a CSV or TSV as cells (see the CSV grid topic; Add and Delete row and column; Ctrl+Z undoes); Live in the panel refreshes it as you type (the panel's buttons are icons: point at one for its name). A file of "

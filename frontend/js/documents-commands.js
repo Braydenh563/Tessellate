@@ -84,7 +84,7 @@
     { id: "insert-sections", icon: "ph:graph", label: "Insert a graph of this document's linked sections", keys: "none", prose: true,
       run: () => applyMarkdown("sections") },
     { id: "insert-calculator", icon: "ph:calculator", label: "Open the calculator", keys: "Ctrl+Shift+'",
-      run: () => applyMarkdown("calculator") },
+      prose: true, run: () => applyMarkdown("calculator") },
     { id: "view-edit", icon: "ph:pencil-simple", label: "Edit this document", keys: "none", prose: true,
       run: () => setDocView(lastEditView) },
     { id: "view-read", icon: "ph:book-open", label: "Read this document", keys: "none", prose: true,
@@ -104,7 +104,7 @@
     { id: "paste-special", icon: "ph:clipboard-text", label: "Paste special: plain text, Markdown source, code, quote, table, link or checklist", keys: "none", prose: true,
       run: () => docPasteSpecialMenu() },
     { id: "paste-plain", icon: "ph:clipboard-text", label: "Paste as plain text", keys: "Ctrl+Shift+V",
-      run: () => docPasteSpecial("plain") },
+      prose: true, run: () => docPasteSpecial("plain") },
     { id: "paste-source", icon: "ph:file-code", label: "Paste as Markdown source, no conversion", keys: "none", prose: true,
       run: () => docPasteSpecial("source") },
     { id: "paste-match", icon: "ph:text-indent", label: "Paste matching the surrounding text, list marks and quotes carried on", keys: "none", prose: true,
@@ -134,7 +134,7 @@
     { id: "align-justify", icon: "ph:text-align-justify", label: "Justify", keys: "none", prose: true,
       run: () => applyMarkdown("align-justify") },
     { id: "stats", icon: "ph:chart-bar", label: "Document statistics: words, reading ease, repeated words", keys: "none",
-      run: () => docRunTextTool("stats") },
+      prose: true, run: () => docRunTextTool("stats") },
     { id: "case-upper", icon: "ph:text-aa", label: "Selection to UPPER CASE", keys: "none",
       run: () => docRunTextTool("upper") },
     { id: "case-lower", icon: "ph:text-aa", label: "Selection to lower case", keys: "none",
@@ -208,7 +208,7 @@
       code: true, run: () => docEmmetBalance(false) },
     { id: "emmet-balance-in", icon: "ph:arrows-in-line-horizontal", label: "Select the tag inside (Emmet balance inward)", keys: "none",
       code: true, run: () => docEmmetBalance(true) },
-    //: VS Code's Ctrl+Shift+O, without the chord: the registry gives it to a
+    //: VS Code's Ctrl+Shift+O works in the editor too; elsewhere the registry gives it to a
     //: new chat. The outline panel lists the same symbols.
     { id: "symbols", icon: "ph:list-magnifying-glass", label: "Go to a symbol in this file", keys: "Ctrl+Alt+O",
       code: true, run: () => docOpenSymbols() },
@@ -230,6 +230,8 @@
     //: Prose has Ctrl+G for find next, so its Go to line takes Ctrl+Alt+G (DOCUMENTS_PLAN 23 L4).
     { id: "goto-line-text", icon: "ph:arrow-line-down", label: "Go to a line in this text", keys: "Ctrl+Alt+G",
       prose: true, run: () => docCmView && window.CM6.search.gotoLine(docCmView) },
+    { id: "goto-heading", icon: "ph:text-h", label: "Go to a heading", keys: "none",
+      prose: true, run: () => docGoToHeading() },
     { id: "find-next", icon: "ph:arrow-down", label: "Find the next match", keys: "F3",
       prose: true, run: () => docCmView && window.CM6.search.findNext(docCmView) },
     //: The listener near `docFindingKeyBox` takes the keys; these rows put them
@@ -331,6 +333,14 @@
   //: belongs in the shortcut sheet, which is a list of what the keys do, and not
   //: in a palette, which is a list of things a press can perform.
   // DOC-COMMANDS-END
+  //: **The one predicate for which commands fit a file type** (L-documents-298):
+  //: `code` rows are for code files, `prose` rows for prose ones, and `runs` rows
+  //: for a type the sandbox can run. A row with none of the three fits every type.
+  function docCommandFits(command, type) {
+    const code = !type.previewable;
+    return (!command.code || code) && (!command.prose || !code) && (!command.runs || !!window.docRunnable?.(type));
+  }
+
   function docPaletteCommands() {
     let tab = "";
     try {
@@ -341,7 +351,7 @@
     }
     if (tab !== "documents" || !currentDoc) return [];
     const code = !docFileType().previewable;
-    return DOC_COMMANDS.filter((command) => command.run && (!command.code || code) && (!command.prose || !code) && (!command.runs || window.docRunnable?.(docFileType()))).map((command) => ({
+    return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
       keys: command.keys === "none" ? "" : (command.alt || command.keys),
@@ -376,6 +386,30 @@
       list.appendChild(li);
     }
   }
+  //: **Go to a heading** (L-documents-317): the outline's own scan and jump (`docScanHeadings`, `jumpToDocLine`) behind
+  //: the picker recipe, so a long document is reached by typing a few letters of a heading and Enter.
+  function docGoToHeading() {
+    const box = docSurface();
+    if (!box) return;
+    const headings = docScanHeadings(box.text);
+    const shell = pickerDialog({ title: "Go to a heading", placeholder: "Find a heading…", searchLabel: "Find a heading" });
+    const list = pickerListbox(shell, "Headings");
+    const paint = () => {
+      const term = shell.search.value.trim();
+      const items = headings
+        .filter((heading) => !term || heading.text.toLowerCase().includes(term.toLowerCase()))
+        .map((heading) => ({ icon: "ph:text-h", label: heading.text, about: `Level ${heading.level}, line ${heading.line + 1}`, value: heading.line }));
+      list.fill(items, term, pickerEmpty("headings", term, "ph:text-h", "Start a line with # to make one."));
+    };
+    shell.search.addEventListener("input", paint);
+    paint();
+    shell.open((line) => {
+      if (line === null || line === undefined) return;
+      if (docView === "rendered") setDocView("live", { persist: false });
+      jumpToDocLine(line);
+    });
+  }
+
   //: **Reordering the document from its outline** (DOCUMENTS_PLAN Phase 4 item
   //: 3, PLAN D6). Dragging a row moves the *section*, the heading and everything
   //: under it down to the next heading at the same level or shallower, which is
@@ -505,6 +539,18 @@
     });
   
   }
+  //: **The parse in slices, not in one task** (L-documents-292). The parser only works ahead of the view by about 100,000 characters, so a 5,000-line file is never whole on its own, and asking for the whole tree here ran the rest of the parse as one task of up to 50 ms. 10 ms at a time the work is kept (the parse context is shared), the rows stay as they are, and the walk comes once the tree is whole.
+  function docOutlineParsePending() {
+    const waits = (renderDocOutline.waits || 0) + 1;
+    if (waits <= 200 && !window.CM6.language.ensureSyntaxTree(docCmView.state, docCmView.state.doc.length, 10)) {
+      renderDocOutline.waits = waits;
+      clearTimeout(renderDocOutline.retry);
+      renderDocOutline.retry = setTimeout(renderDocOutline, 20);
+      return true;
+    }
+    renderDocOutline.waits = 0;
+    return false;
+  }
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -521,7 +567,7 @@
     const fileType = docFileType();
     let headings = [];
     if (fileType.previewable) headings = docScanHeadings(text);
-    else if (docCmView && window.CM6) headings = docCodeSymbols(window.CM6, docCmView.state, fileType.ext);
+    else if (docCmView && window.CM6) { if (docOutlineParsePending()) return; headings = docCodeSymbols(window.CM6, docCmView.state, fileType.ext); }
     //: Section links (L-documents-49): the `[[#^name|why]]` links between labelled sections, listed under Comments.
     docMathRender.sections.links(fileType.previewable ? text : "");
 

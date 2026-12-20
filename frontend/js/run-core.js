@@ -140,7 +140,8 @@
   const RUN_JSX_NOTICE = "JSX runs as plain objects here: nothing is drawn, so log a value to see it.";
 
   async function runJsRequest(request) {
-    const base = runBase(request, "js");
+    //: `prompt()` reads the Input box, so the lines ride with a JavaScript run (L-documents-283).
+    const base = { ...runBase(request, "js"), stdin: String(request.stdin || "") };
     if (!runIsJsx(request)) return base;
     const source = await runStripTypes(base.source, { jsx: true, types: false });
     //: Nothing here defines React, and the run is a worker with no page to draw into, so markup is
@@ -168,7 +169,7 @@
       label: "TypeScript",
       page: "main",
       notice: "TypeScript runs without type checking: the types are removed, not checked.",
-      run: async (request) => ({ ...runBase(request, "js"), source: await runStripTypes(request.source, { jsx: /\.tsx$/i.test(request.path || "") }) }),
+      run: async (request) => ({ ...runBase(request, "js"), stdin: String(request.stdin || ""), source: await runStripTypes(request.source, { jsx: /\.tsx$/i.test(request.path || "") }) }),
       test: async (request) => ({ ...(await RUN_LANGS.ts.run(request)), tests: true, harness: runTestHarnessSource() }),
       debug: async (request) => runDebugScript(request, await runStripTypes(request.source, { jsx: /\.tsx$/i.test(request.path || "") })),
     },

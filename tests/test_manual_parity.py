@@ -1083,3 +1083,11 @@ def test_alignment_and_video_are_in_the_guide_in_the_controls_words() -> None:
     for label in ("Align left", "Align centre", "Align right", "Justify"):
         assert f'label: "{label}"' in commands and label in guide
     assert 'id: "video", group: "Media", icon: "ph:video-camera", label: "Video"' in editor and "Insert, Video picks an mp4 or webm" in guide
+
+
+def test_go_to_a_heading_is_in_the_guide_in_the_palette_words() -> None:
+    """L-documents-317: the palette command and the Guide's `documents-replace` topic say the same words."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-replace"))
+    assert "Go to a heading" in body and 'label: "Go to a heading"' in documents_text()

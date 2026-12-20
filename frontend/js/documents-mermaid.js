@@ -483,7 +483,7 @@
   function docRenderMermaidIn(container) {
     if (!container.querySelector('.code-block code[data-lang="mermaid"]')) return;
     docPhase2State.mermaidDrawn = ensureModule("mermaid")
-      .then((ok) => (ok ? mermaidDrawIn(container) : null))
+      .then((ok) => (ok ? mermaidDrawIn(container, { lazy: true }) : null))
       .catch(() => null);
   }
 
@@ -491,7 +491,10 @@
   async function docMermaidWhenDrawn() {
     await docPhase2State.mermaidDrawn;
     //: Only a page that loaded the module has pictures to wait for.
-    if (await lazyModuleLoads.get("mermaid")) await mermaidSettled();
+    if (await lazyModuleLoads.get("mermaid")) {
+      await mermaidDrawIn.rest();
+      await mermaidSettled();
+    }
   }
 
   //: Live: a mermaid fence the caret is outside of is its figure, through a
