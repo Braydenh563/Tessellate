@@ -1,4 +1,6 @@
-"""A help popover going home must not trust a remembered sibling.
+"""Source text: the throw needs a sibling moved mid-popover, which no test here can drive.
+
+A help popover going home must not trust a remembered sibling.
 
 `wireHelpPopover` records the panel's parent and next sibling on open and puts
 the panel back before that sibling on close. A sibling that has left the

@@ -217,8 +217,6 @@
           //: `visibility: hidden` in its home tree is an element some other
           //: feature will one day show and find invisible.
           panel.style.visibility = "";
-          //: A sibling that left meanwhile is not a place to go back to: the
-          //: parent's end, not a NotFoundError and a panel in the wrong tree.
           if (homeParent && panel.parentElement !== homeParent) homeParent.insertBefore(panel, homeNext && homeNext.parentNode === homeParent ? homeNext : null);
         });
       },
