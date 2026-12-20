@@ -1112,6 +1112,9 @@
         const box = buddy.querySelector(".atl-figure-box");
         if (box?.atlasRig) {
           box.atlasRig.fresh = true;
+          //: Its reads were taken in the perch's pose (the hang's raised arms, 158 degrees); the not-live frame this asks for
+          //: snaps the joints to them. Dropped, that frame takes its own look, of the settled float (L-world-class-1033).
+          box.atlasRig.reads = null;
           atlasRigWake(box);
         }
       };

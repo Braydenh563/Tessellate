@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
-| world-class | 0 | 6 | 0 | 0 | 72 | 6 |
+| world-class | 0 | 5 | 0 | 0 | 72 | 5 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -348,7 +348,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1024** `world-class` open, M: Evaluate Kokoro-82M via kokoro-onnx as a second natural read-aloud voice. From BACKLOG audit 2026-12-19, BL-world-class-plan-68, area chat-ai, impact 2. Evidence: docs/ARCHITECTURE.md:1842 says no code yet; grep of src for kokoro finds nothing; not in LEDGER
 - [ ] **L-world-class-1029** `world-class` open, L: Split source files over 800 lines as each is next worked on, avatars.js first. From BACKLOG audit 2026-12-19, BL-world-class-plan-73, area tests-ci, impact 1. Evidence: tests/file_size_caps.json holds 187 caps (the 2026-11-12 count was 167); no LEDGER row; L624
 - [ ] **L-world-class-1030** `world-class` open, M: Cut the remaining 4x boot long tasks: phone-shell timer 130 ms, app.js fetch.then 93 ms, atlasWarmLook 66 ms. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-4, area performance, impact 2. Evidence: Median per-run longest 179 ms at 4x; three attempts done; owner-browser trace also left; L-world-class-354
-- [ ] **L-world-class-1033** `world-class` open, M: Fix the large view's arms starting 130 degrees from rest at 300 ms (viewerpose sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-1, area companions, impact 1. Evidence: Measured 3 of 3 runs, arms 159 and -158 against rest 28 and -50; cause not found; not in LEDGER; L-world-class-413
 - [ ] **L-world-class-1034** `world-class` open, M: Cut Atlas mood effects to under 1.5 paints and 2 layouts a second (atlasmoodfx sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-2, area companions, impact 2. Evidence: Measured 81 paints a second and 23 layouts a second; relates to L-world-class-390
 - [ ] **L-world-class-1038** `world-class` open, M: Fix the board sweeps still failing: mapmorezoom (42 px off), toolgrid (448.72 px), connlabel (no button). From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-1.a, area whiteboard, impact 1. Evidence: Failed both runs 2026-11-22; BACKLOG-only; L-world-class-413
 
