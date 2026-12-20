@@ -3171,3 +3171,7 @@ Measured from `NAME_MARK_BUDDY_ACTS` (avatars.js) and `ACTIVITIES` (behaviour.py
 - Both (56): blink, look, turn, glance, stretch, yawn, nap, hop, wave, scratch, dangle, kick, shrug, facepalm, the 56 `any` rows
 - Generated-only (7): groom, sniff, shake (built: `generated: true`); ear twitch, tail flick, crouch_watch, lie_down (the ground gait or a part Atlas lacks; behaviour.py)
 
+
+## Tasks, 2026-12-20 (L-general-992, the owner: build tasks beyond checklists)
+
+Brief. Decisions (do not re-decide): (1) a task is a checklist line in a note, no table of its own, so the editor, export and search read the same line; (2) a sub-task is a box indented under a box; (3) a project is the note that holds the boxes, named by its first line, and New project makes a note; (4) someday is the word `#someday` on a line (it and what is under it) or the note's `someday` tag; (5) a reminder on the note whose words are a task's is that task's due time, and ticking either ticks the other (one-off reminders only); (6) a write names its line and its words, saves through `editing.update` under the note's save lock (a revision, undoable), and answers 409 when the words are gone; (7) private notes stay out of the list. Files: `entry/task_lines.py`, `api/routes_note_tasks.py` (`/note-tasks`), `frontend/js/tasks-view.js`, `frontend/css/tasks-lazy.css`, Notes sub-tab Tasks. Recipes: `.dock` with a values select, `data-help-for`, `.reminder-group-head` group heads, `dash-list` rows. Tests: `tests/test_task_lines.py`, `tests/test_tasks_view.py`.
