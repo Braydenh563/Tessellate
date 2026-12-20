@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9827, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14716, test files 4319, tests 30047, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9827, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14717, test files 4319, tests 30047, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9827)
 
@@ -16690,8 +16690,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/{board_id}/nodes/{node_id}/suggest` | POST | `suggest_branches` | src/tessellate/api/routes_map_suggest.py:199 |
 | `/boards/{board_id}/nodes/{node_id}/summary` | POST | `summarise_branch` | src/tessellate/api/routes_map_suggest.py:439 |
 | `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:581 |
-| `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:927 |
-| `/boards/{board_id}/thumbnail/state` | GET | `thumbnail_state` | src/tessellate/api/wb_preview.py:916 |
+| `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:934 |
+| `/boards/{board_id}/thumbnail/state` | GET | `thumbnail_state` | src/tessellate/api/wb_preview.py:923 |
 | `/boards/{board_id}/tree` | GET | `board_tree` | src/tessellate/api/wb_map.py:31 |
 | `/budgets` | GET | `budgets` | src/tessellate/api/routes_bench.py:126 |
 | `/bulk` | POST | `bulk` | src/tessellate/api/routes_library_meta.py:42 |
@@ -16954,7 +16954,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1383 |
 | `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1150 |
 | `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1133 |
-| `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:962 |
+| `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:969 |
 | `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1531 |
 | `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1506 |
 | `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1475 |
@@ -17385,7 +17385,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14716)
+## Backend modules (14717)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31212,39 +31212,40 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `rewrite` | src/tessellate/api/wb_narrate.py:128 |
 | `summary` | src/tessellate/api/wb_narrate.py:118 |
 
-### src/tessellate/api/wb_preview.py (29)
+### src/tessellate/api/wb_preview.py (30)
 
 | Name | File:line |
 |---|---|
-| `_PathEnd` | src/tessellate/api/wb_preview.py:394 |
-| `_board_palette` | src/tessellate/api/wb_preview.py:189 |
-| `_board_preview` | src/tessellate/api/wb_preview.py:709 |
-| `_branch_children` | src/tessellate/api/wb_preview.py:194 |
-| `_card_label` | src/tessellate/api/wb_preview.py:501 |
-| `_card_preview_rows` | src/tessellate/api/wb_preview.py:514 |
-| `_current_thumb_fp` | src/tessellate/api/wb_preview.py:908 |
-| `_link_preview` | src/tessellate/api/wb_preview.py:533 |
-| `_map_branch_colors` | src/tessellate/api/wb_preview.py:237 |
-| `_object_data` | src/tessellate/api/wb_preview.py:616 |
-| `_object_preview_rows` | src/tessellate/api/wb_preview.py:625 |
-| `_path_bbox` | src/tessellate/api/wb_preview.py:332 |
-| `_preview_aspect` | src/tessellate/api/wb_preview.py:674 |
-| `_preview_edges` | src/tessellate/api/wb_preview.py:691 |
-| `_preview_fields` | src/tessellate/api/wb_preview.py:824 |
-| `_preview_fingerprint` | src/tessellate/api/wb_preview.py:797 |
-| `_preview_items` | src/tessellate/api/wb_preview.py:445 |
-| `_preview_points` | src/tessellate/api/wb_preview.py:80 |
-| `_preview_sample` | src/tessellate/api/wb_preview.py:35 |
-| `_preview_size` | src/tessellate/api/wb_preview.py:293 |
-| `_rainbow_pick` | src/tessellate/api/wb_preview.py:230 |
-| `_sketch_preview` | src/tessellate/api/wb_preview.py:405 |
-| `_sketch_preview_rows` | src/tessellate/api/wb_preview.py:577 |
-| `_thumb_board` | src/tessellate/api/wb_preview.py:896 |
-| `_thumb_fp` | src/tessellate/api/wb_preview.py:870 |
-| `_thumb_writable` | src/tessellate/api/wb_preview.py:901 |
-| `get_thumbnail` | src/tessellate/api/wb_preview.py:963 |
-| `put_thumbnail` | src/tessellate/api/wb_preview.py:928 |
-| `thumbnail_state` | src/tessellate/api/wb_preview.py:917 |
+| `_PathEnd` | src/tessellate/api/wb_preview.py:401 |
+| `_board_palette` | src/tessellate/api/wb_preview.py:196 |
+| `_board_preview` | src/tessellate/api/wb_preview.py:716 |
+| `_branch_children` | src/tessellate/api/wb_preview.py:201 |
+| `_card_label` | src/tessellate/api/wb_preview.py:508 |
+| `_card_preview_rows` | src/tessellate/api/wb_preview.py:521 |
+| `_current_thumb_fp` | src/tessellate/api/wb_preview.py:915 |
+| `_link_preview` | src/tessellate/api/wb_preview.py:540 |
+| `_map_branch_colors` | src/tessellate/api/wb_preview.py:244 |
+| `_object_data` | src/tessellate/api/wb_preview.py:623 |
+| `_object_preview_rows` | src/tessellate/api/wb_preview.py:632 |
+| `_path_bbox` | src/tessellate/api/wb_preview.py:339 |
+| `_preview_aspect` | src/tessellate/api/wb_preview.py:681 |
+| `_preview_bin` | src/tessellate/api/wb_preview.py:35 |
+| `_preview_edges` | src/tessellate/api/wb_preview.py:698 |
+| `_preview_fields` | src/tessellate/api/wb_preview.py:831 |
+| `_preview_fingerprint` | src/tessellate/api/wb_preview.py:804 |
+| `_preview_items` | src/tessellate/api/wb_preview.py:452 |
+| `_preview_points` | src/tessellate/api/wb_preview.py:87 |
+| `_preview_sample` | src/tessellate/api/wb_preview.py:58 |
+| `_preview_size` | src/tessellate/api/wb_preview.py:300 |
+| `_rainbow_pick` | src/tessellate/api/wb_preview.py:237 |
+| `_sketch_preview` | src/tessellate/api/wb_preview.py:412 |
+| `_sketch_preview_rows` | src/tessellate/api/wb_preview.py:584 |
+| `_thumb_board` | src/tessellate/api/wb_preview.py:903 |
+| `_thumb_fp` | src/tessellate/api/wb_preview.py:877 |
+| `_thumb_writable` | src/tessellate/api/wb_preview.py:908 |
+| `get_thumbnail` | src/tessellate/api/wb_preview.py:970 |
+| `put_thumbnail` | src/tessellate/api/wb_preview.py:935 |
+| `thumbnail_state` | src/tessellate/api/wb_preview.py:924 |
 
 ### src/tessellate/api/wb_tree.py (15)
 
