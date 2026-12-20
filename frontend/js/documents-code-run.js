@@ -577,23 +577,12 @@ function docRunClose() {
   docCmView?.focus();
 }
 
-//: The Python prompt, in place of output: what is missing, and the button
-//: that installs it. The button is the Settings row's own, reached.
+//: Run pressed with no Python: the panel repeats the card notice's sentence
+//: and nothing else, so the one install prompt is the notice's (L-documents-294).
 function docRunPythonMissing() {
   if (!docRun) return;
-  docRunRow("info", "Running Python needs the Pyodide extra: a one-time download of about 7 MB, and it works offline from then on.", null);
-  const row = docRun.log.lastElementChild;
-  const install = document.createElement("button");
-  install.type = "button";
-  install.className = "ghost small cm-run-install";
-  const icon = document.createElement("i");
-  icon.className = "ph ph-download-simple ph-lead";
-  icon.setAttribute("aria-hidden", "true");
-  install.append(icon, " Install Python");
-  install.title = "Open Settings, Packages, at Run Python files";
-  install.addEventListener("click", () => docRunOpenPythonExtra());
-  row?.appendChild(install);
-  docRunSetStatus("Not run.", false);
+  docRunRow("info", "Running Python files needs the Python runner.", null);
+  docRunSetStatus("", false);
 }
 
 //: The ten seconds, from now, for run `id`.

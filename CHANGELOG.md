@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor, Python without the runner: one install prompt (the card notice's); the dock link and the panel's Install button are gone, and the panel repeats the notice's sentence and nothing more (L-documents-294).
 - Code editor on a phone: the dock reads Back, title, then the sidebar toggle and actions (Back x=40, title x=99 width 95 at 390 px; the title took the row's end before) (L-documents-287).
 - Code editor on a phone: the breakpoint lane keeps its width from the first paint, so the first Run no longer moves the code (x 119 and width 244 before and after, was 75/288 then 119/244) (L-documents-286).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.

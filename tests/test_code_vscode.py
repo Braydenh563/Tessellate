@@ -637,8 +637,7 @@ def test_python_runs_in_its_own_runner_once_the_extra_is_installed():
     #: Not installed: the panel says so and offers the Settings row, rather
     #: than a frame that fails to load a runtime.
     assert "await docRunPythonReady()" in run and "docRunPythonMissing();" in run
-    assert "docRunOpenPythonExtra()" in _function("docRunPythonMissing")
-    assert 'getElementById("extra-row-pyodide")' in _function("docRunOpenPythonExtra")
+    assert "cm-run-install" not in _function("docRunPythonMissing")  # L-documents-294: one prompt, the card's
     #: The ten seconds count the script, not the runtime's start-up.
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
     listener = listener[: listener.index("\n});\n")] + _messages(source)
