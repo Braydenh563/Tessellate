@@ -281,7 +281,7 @@
       row.append(
         smallButton("Confirm", "Do this", () =>
           run(event.steps, (result) => {
-            chatHistoryToSend.settle(card, event, "done");
+            chatHistoryToSend.settle(card, event, "done", { made: result.made });
             done(result.summary, result.undo, event.steps);
             chatOpenActTarget(result.open);
           }),

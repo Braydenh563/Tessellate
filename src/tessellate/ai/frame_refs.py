@@ -12,11 +12,16 @@ the answer just before is read, and a ref is looked up by a narrowed query (neve
 identity-map hit leaves un-narrowed): a locked or other space's item, a private document, a
 frame that also led with a note or named several things are not acted on. Goals carry no workspace or
 privacy of their own.
+
+A done act writes what it made or changed into the turn's frame (`made`, L-chat-944): a note id, or a
+reminder, goal or document ref, read off the steps that ran and their undo. `framed_note` reads a framed
+note back and `note_it` writes the next act's "it" as that id; the caller reads the id again first.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -102,3 +107,72 @@ def read(session: Session, question: str, history: list[dict] | None) -> str | N
 def ask(session: Session, question: str, history: list[dict] | None) -> str | None:
     """The line that asks which, when two live things share the framed one's title."""
     return _reading(session, question, history)[1]
+
+
+# --- what a done act made, and "it" for a note (L-chat-944) -----------------------------------------
+
+#: A step that bins is the undo of a making; as the act itself it leaves nothing to point at.
+_BINS = re.compile(r"^(?:delete|bin|remove)_")
+_REF_KEYS = {"reminder_id": "reminder", "goal_id": "goal", "document_id": "document"}
+#: The words that stand for the note just made. An act reads none of them as a note in chat ("tag it home"
+#: asked which note, "open that note" searched for a note titled "note"), so each is tried as "note <id>".
+_NOTE_IT = re.compile(r"\b(?:it|that one|this one|that note|this note|the note|that|this)\b", re.I)
+
+
+def _named(arguments: dict, notes: list[int], refs: list[dict]) -> None:
+    ids = [arguments.get("note_id"), *(arguments.get("note_ids") or [])] if isinstance(arguments.get("note_ids") or [], list) else [arguments.get("note_id")]
+    notes.extend(i for i in ids if type(i) is int and i not in notes)
+    for key, kind in _REF_KEYS.items():
+        if type(arguments.get(key)) is int and {"kind": kind, "id": arguments[key]} not in refs:
+            refs.append({"kind": kind, "id": arguments[key]})
+
+
+def made(steps: list[dict] | None, undo: list[dict] | None) -> dict:
+    """What a done act made or changed, as a turn frame's `note_ids` and `refs`: the things its steps
+    name, and the thing its undo would bin (a making names its id only there). {} for an act that binned
+    its thing or touched none."""
+    notes: list[int] = []
+    refs: list[dict] = []
+    for step in steps or []:
+        if isinstance(step, dict) and not _BINS.match(str(step.get("name") or "")):
+            _named(step.get("arguments") or {}, notes, refs)
+    for step in undo or []:
+        if isinstance(step, dict) and _BINS.match(str(step.get("name") or "")):
+            _named(step.get("arguments") or {}, notes, refs)
+    return {"note_ids": notes[:5], "refs": refs[:5]} if notes or refs else {}
+
+
+def framed_note(history: list[dict] | None) -> int | None:
+    """The one note the turn just before made or changed, when its frame holds that and nothing else."""
+    frame = history[-1].get("frame") if history else None
+    frame = frame if isinstance(frame, dict) else {}
+    ids = frame.get("note_ids") or []
+    return ids[0] if len(ids) == 1 and type(ids[0]) is int and not frame.get("refs") else None
+
+
+def note_it(question: str, note_id: int | None, now: datetime) -> str | None:
+    """The act with "it" written as "note <id>", when `question` is an act on "it"; None for a question, or
+    a sentence that is an act of its own ("remember that the plumber is late")."""
+    from tessellate.ai import commands
+
+    said = " ".join((question or "").split())
+    read = commands.read(said, now) if said and note_id is not None else None
+    if note_id is None or (read and not read.get("these")):
+        return None
+    for word in _NOTE_IT.finditer(said):
+        sentence = f"{said[:word.start()]}note {note_id}{said[word.end():]}"
+        if (commands.read(sentence, now) or {}).get("note_id") == note_id:
+            return sentence
+    return None
+
+
+def note_act(session: Session, question: str, history: list[dict] | None, attached: list[int] | None, now: datetime) -> str | None:
+    """"Tag it home" right after the chat made or changed one note: the act on that note by the id in the
+    turn's frame, not a search for its title and not "which note?". The id is client input, read again
+    here, so a binned, private or locked note is never reached. A turn with a note attached is about that
+    note, and is left as it was."""
+    from tessellate.repo import visible_notes
+
+    note_id = None if attached else framed_note(history)
+    sentence = note_it(question, note_id, now.replace(tzinfo=None))
+    return sentence if sentence and visible_notes.by_ids(session, [note_id]) else None

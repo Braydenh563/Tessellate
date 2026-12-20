@@ -475,9 +475,9 @@ def take_up_offer(req: _StreamRequest) -> bool:
     offered = composer_talk.accepted_offer(req.question, req.history, now)
     req.offer_yes = offered is not None and consent.says(req.question) == "yes"
     cited = offered or frame_refs.read(req.session, req.question, req.history) or composer_talk.cited_question(req.question, req.history, now)
-    if cited is not None:
-        req.question = _bind_cited(req.session, req.body, cited)
-    return False
+    made = None if cited is not None else frame_refs.note_act(req.session, req.question, req.history, req.body.note_ids, now)  # "it" by id (L-chat-944); True: no follow-on rewrite
+    req.question = made or (cited and _bind_cited(req.session, req.body, cited)) or req.question
+    return made is not None
 
 
 def _titled_note(session: Session, body: ChatRequest, name: str) -> bool:

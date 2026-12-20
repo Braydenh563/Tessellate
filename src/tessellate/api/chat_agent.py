@@ -249,7 +249,16 @@ def run_card_events(session, label: str, steps: list[dict], skipped: list[dict],
         {"type": "answer", "delta": done["summary"]},
         {"type": "act", "label": label, "steps": steps, "skipped": skipped, "notice": "", "done": True, "settle": bool(consent_id), "consent_id": consent_id,
          "summary": done["summary"], "undo": done["undo"], "open": done.get("open")},
+        *_made_frame(steps if done["ok"] else [], done["undo"]),
     ]
+
+
+def _made_frame(steps: list[dict], undo: list[dict] | None) -> list[dict]:
+    """The turn's frame after a done act: what it made or changed, so "it" next turn is that thing (L-chat-944)."""
+    from tessellate.ai import frame_refs
+
+    made = frame_refs.made(steps, undo)
+    return [{"type": "frame", "frame": made}] if made else []
 
 
 def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) -> list[dict] | None:  # noqa: ANN001
@@ -266,6 +275,7 @@ def _typed_tool_events(session, tool: dict | None, consent_id: str, label: str) 
         {"type": "answer", "delta": summary},
         {"type": "act", "label": label, "steps": steps, "skipped": [], "notice": "", "done": True, "settle": True, "consent_id": consent_id,
          "summary": summary, "undo": _undo_steps(result.get("undo"))},
+        *_made_frame(steps, _undo_steps(result.get("undo"))),
     ]
 
 
