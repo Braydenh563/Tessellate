@@ -117,7 +117,7 @@ GAPS_TOPICS.extend([
             "set in Settings, General, Bin (or Empty the bin at once). Everything "
             "else is in the data folder (Settings, Import & export shows where). To "
             "empty the notebook, press Delete everything in Settings, Import & export: it asks "
-            "for your password and the word DELETE, saves a copy first and keeps your password "
+            "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
             "and settings. To remove it all, close the app, delete the data folder, then "
             "uninstall. Nothing is kept anywhere else."
         ),

@@ -10,13 +10,10 @@
 
   //: Delete everything (L-general-991): a copy offered first, then the word and the password; the
   //: server takes its own copy before it deletes. The page reloads on an empty notebook.
-  wire("erase-backup").addEventListener("click", async () => {
-    const status = $("erase-backup-status");
-    try {
-      status.textContent = `Saved ${(await apiJson("/backups", { method: "POST" })).name}.`;
-    } catch (error) {
-      status.textContent = error.message;
-    }
+  wire("erase-backup").addEventListener("click", () => {
+    const now = $("backup-now");
+    $("erase-backup-status").textContent = now ? "Saving a copy. It is listed in Backups." : "Open Backups to save a copy.";
+    if (now) now.click();
   });
   wire("erase-submit").addEventListener("click", async () => {
     const status = $("erase-status");
@@ -33,14 +30,23 @@
     if (button.disabled) return;
     button.disabled = true;
     try {
-      await apiJson("/notebook/erase", {
+      const done = await apiJson("/notebook/erase", {
         method: "POST",
         body: JSON.stringify({ password: $("erase-password").value, word: $("erase-word").value }),
         ownsAuthErrors: true,
       });
-      $("erase-password").value = "";
-      status.textContent = "Deleted. A copy was saved first. Reloading.";
-      setTimeout(() => location.reload(), 1200);
+      $("erase-password").value = $("erase-word").value = "";
+      button.disabled = false;
+      status.textContent = "Deleted. A copy was saved first.";
+      //: Undo restores that copy (the notes, not attached files); redo points back here, as it needs the password again.
+      offerUndo("Deleted everything", "Everything was deleted. Undo brings your notes back from the copy.",
+        async () => {
+          await apiJson("/backups/restore", { method: "POST", body: JSON.stringify({ name: done.backup }) });
+          toast("Notes restored from the copy. Attached files are not in it.");
+          location.reload();
+        },
+        async () => toast("To delete everything again, use Delete everything in Settings.", "info"));
+      loadEntries().catch(() => {});
     } catch (error) {
       $("erase-password").value = "";
       button.disabled = false;

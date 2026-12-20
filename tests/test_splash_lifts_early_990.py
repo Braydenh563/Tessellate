@@ -9,11 +9,11 @@ from tests._app_js import frontend_text
 
 def test_a_big_notebook_names_its_first_page_for_the_curtain():
     js = frontend_text("notes-list-load.js")
-    assert "const ENTRIES_EARLY_LIFT_AT = 1200;" in js
+    assert "const entriesEarly = { at: 1200," in js
     assert "function entriesFirstPage(whole)" in js
     # Resolved after the first page only when the total is past the threshold, and always when the load ends.
-    assert "total > ENTRIES_EARLY_LIFT_AT" in js
-    assert "entriesFirst.resolve()" in js
+    assert "total > entriesEarly.at" in js
+    assert "entriesEarly.resolve()" in js
 
 
 def test_the_boot_waits_for_the_first_page_not_the_whole_list():
@@ -23,6 +23,6 @@ def test_the_boot_waits_for_the_first_page_not_the_whole_list():
 
 def test_the_dashboard_is_drawn_again_when_the_last_page_lands():
     js = frontend_text("notes-list-load.js")
-    assert "entriesLiftedEarly" in js
+    assert "entriesEarly.lifted" in js
     tail = js[js.index("entriesComplete = true;") :]
     assert "renderDashboard()" in tail[:600]
