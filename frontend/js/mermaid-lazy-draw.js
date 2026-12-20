@@ -8,7 +8,7 @@
   const held = new Map();
   const yieldTask = () => (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
 
-  function mermaidDrawIn(container, { lazy = false } = {}) {
+  function drawIn(container, { lazy = false } = {}) {
     if (!lazy || typeof IntersectionObserver !== "function") return plain(container);
     const blocks = [...container.querySelectorAll('.code-block code[data-lang="mermaid"]')].map((c) => c.closest(".code-block"));
     const queue = [];
@@ -50,10 +50,10 @@
     held.delete(block);
     return mermaidDrawBlock(block, figure);
   }
-  mermaidDrawIn.rest = () => {
+  drawIn.rest = () => {
     const rest = [...held].filter(([block]) => block.isConnected);
     held.clear();
     return Promise.all(rest.map(([block, figure]) => mermaidDrawBlock(block, figure)));
   };
-  window.mermaidDrawIn = mermaidDrawIn;
+  globalThis.mermaidDrawIn = drawIn; // wraps the plain one read above, so it replaces the name
 })();
