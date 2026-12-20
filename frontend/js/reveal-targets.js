@@ -521,6 +521,8 @@
       },
       el: "dash-edit",
     },
+    //: The Quick access tiles' own editor, opened from the Customise menu (`dashCustomiseItems`); the ring is on the menu's button.
+    "dash-customise": { tab: "dashboard", open: () => dashCustomiseItems().find((i) => i.group === "quick")?.run(), el: "dash-customise" },
     //: Below 1100 the form is a sheet opened by New reminder
     //: (`openReminderCompose`); above, it is on the page.
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },
