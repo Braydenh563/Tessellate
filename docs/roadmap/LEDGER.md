@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 161 | 1 | 12 | 50 | 162 |
-| all | 0 | 547 | 1 | 24 | 231 | 548 |
+| general | 0 | 160 | 1 | 12 | 50 | 161 |
+| all | 0 | 546 | 1 | 24 | 231 | 547 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -564,7 +564,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-724** `general` open, M: Usability and IA gap list, lightweight pass and architecture review. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-3, area docs-process, impact 2. Evidence: naming .tar.gz .msi built (WORLD_CLASS_PLAN.md:1579, installer.wxs); these three asks not found
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
 - [ ] **L-general-728** `general` open, M: Apply library verdicts: drop rapidfuzz and review the rest of the list. From BACKLOG audit 2026-12-19, BL-placed-from-brie-5, area docs-process, impact 2. Evidence: rapidfuzz still in requirements.txt:69; rest not verified
-- [ ] **L-general-729** `general` open, M: Live refresh of another device open list or note on save (entries event on the job stream). From BACKLOG audit 2026-12-19, BL-expert-audit-202-1, area sync-lan, impact 3. Evidence: INBOX 881; no entries event found
 - [ ] **L-general-731** `general` open, S: Atlas head tilts to the mouse; check persona head and chat avatar look-at path. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-15, area companions, impact 1. Evidence: not verified built
 - [ ] **L-general-733** `general` open, M: Search history panel with re-run and clear, local only. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-25, area search, impact 2. Evidence: only WEB_SEARCH_HISTORY_MAX in web-results.js; no panel
 - [ ] **L-general-736** `general` open, S: Reading and Captioning chip with ring on Library tiles and lightbox. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-34, area performance, impact 2. Evidence: no chip found

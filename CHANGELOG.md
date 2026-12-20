@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Ledger: another device's save reaching an open list or note is already built (a 15 s visible-tab poll of `/entries/changes`, `notes-sync.js`); the row asked for a stream event and is closed with its tests (L-general-729)
 - Settings: an optional Hugging Face token in Models and in Search and index, kept in the system keychain or an owner-only file (never preferences or backups), sent only to the embedding download (L-general-735)
 - Ledger: the composer's double "Found N notes" no longer reproduces (one meta event per turn in 15 streamed asks) and the search model is already warmed at launch (L-general-580)
 - Tests: an autouse conftest guard fails a test that leaves a tracer, profiler or tracemalloc changed (the cause rule for the topics CPU budget flake); locally 97 to 109 ms, tracer off (L-general-570)
