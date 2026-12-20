@@ -355,8 +355,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
   };
   const spreadBy = scale(physics?.spread);
   const nearBy = scale(100 - Number(physics?.gravity ?? 50));
-  //: Matrix, Timeline and Subway: each in a file of its own (`gcLayouts`, graph-matrix.js and its siblings).
-  if (window.gcLayouts && window.gcLayouts[kind]) return window.gcLayouts[kind].layout(nodes, width, height, info, physics);
+  if (window.gcLayouts && window.gcLayouts[kind]) return window.gcLayouts[kind].layout(nodes, width, height, info, physics); //: Matrix, Timeline, Subway: a file each (graph-matrix.js and siblings).
   if (kind === "map") return graphLate.layoutMap(nodes, width, height);
   if (kind === "treemap") return layoutTreemap(nodes, width, height, info);
   if (kind === "tessellation") return gcTess.layout(nodes, width, height, info, prefs.get("graph-tess-look", null));
@@ -676,8 +675,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
         : 10 - scale * minY;
   //: Same rule as `fitGraphToView`: see the note beside its own check.
   if (!graphMinimapFinite(tx, ty, scale)) return;
-  const at = { left: scale * minX + tx + offX, right: scale * maxX + tx + offX, top: scale * minY + ty + offY, bottom: scale * maxY + ty + offY };
-  const shift = GraphCanvasKit.gcWholeShift(whole && own && spanX * scale <= width - 20, at, ins, fullW);
+  const shift = GraphCanvasKit.gcWholeShift(whole && own && spanX * scale <= width - 20, { left: scale * minX + tx + offX, right: scale * maxX + tx + offX, top: scale * minY + ty + offY, bottom: scale * maxY + ty + offY }, ins, fullW);
   const framed = d3.zoomIdentity.translate(tx + offX + shift, ty + offY).scale(scale);
   //: Instant is applied now, not as a zero-length transition: d3 runs that
   //: on its next timer frame, and the canvas paints one frame before it.
