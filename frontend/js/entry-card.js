@@ -720,7 +720,6 @@
       //: (e), `wireCategoryDropTarget`): only in a list with actions.
       if (options.actions && !entry.is_board) {
         categoryEl.draggable = true;
-        categoryEl.title = `Category: ${entry.category}`;
         rowOn(categoryEl, "dragstart", (event) => {
           event.dataTransfer.setData("text/x-memorymap-note", String(entry.id));
           event.dataTransfer.effectAllowed = "move";
@@ -908,10 +907,8 @@
     //: one is the warn mark, because that one is a request to check.
     const categoryChip = meta.querySelector(".chip.category");
     if (aiDidFile && categoryChip && entry.ai_confidence >= REVIEW_THRESHOLD) {
-      categoryChip.title = `Filed by Atlas, ${entry.ai_confidence}% sure`;
       const byWords = entry.filing_state === "words";
       const who = byWords ? "your notebook's words" : "Atlas";
-      if (byWords) categoryChip.title = `Filed from your words, ${entry.ai_confidence}% sure`;
       const sure = chip(`${byWords ? "ph:text-aa" : "ph:sparkle"} ${entry.ai_confidence}%`, "item-fact filing-sure");
       sure.title = "How sure the filing was";
       sure.setAttribute("aria-label", `Filed by ${who}, ${entry.ai_confidence}% sure`);
@@ -934,6 +931,9 @@
     }
     //: Beside the category, as the high score is: how sure leads the line.
     if (confidenceChip) categoryChip ? categoryChip.after(confidenceChip) : meta.appendChild(confidenceChip);
+    const wait = categoryChip && options.actions && entry.needs_category && !entry.deleted_at && !entry.is_board
+      ? chip("ph:warning Needs a category", "review needs-category", (event) => { event.stopPropagation(); openCategoryChipMenu(wait, entry, true); }) : null;
+    if (wait) categoryChip.after(wait);
 
     // The documents this note feeds. Notes and documents are separate things
     // on purpose; this is the one place that says they are about the same one.

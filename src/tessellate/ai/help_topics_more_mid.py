@@ -438,8 +438,8 @@ MID_TOPICS.extend(
                 "meaning) as one Merge and categories empty for thirty days to "
                 "Remove, Not these never asks about a pair again, and the "
                 "count after a name shows its notes. A category chip on a note opens "
-                "Show notes in the category, Move to another category and Manage "
-                "categories; dragging a note's category label onto another "
+                "why it is there first (Not right? Move), then Show notes, Move and Manage "
+                "categories; Needs a category on a held note offers choices; dragging a note's category label onto another "
                 "category moves it too. Moving a note Atlas filed teaches it (Learned: X goes to Y); Undo takes it back."
             ),
             "badge": {"label": "Notes", "tab": "notes"},

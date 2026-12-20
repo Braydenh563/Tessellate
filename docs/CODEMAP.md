@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9995, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15146, test files 4543, tests 30931, plan headings 675, app scripts 43, boot scripts 58, script files 650.
+Counts: frontend functions 9997, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15147, test files 4544, tests 30938, plan headings 675, app scripts 43, boot scripts 58, script files 650.
 
-## Frontend functions (9995)
+## Frontend functions (9997)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3169,13 +3169,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatTitleUndo` | frontend/js/chat-undo.js:18 |
 | `chatTurnUndo` | frontend/js/chat-undo.js:66 |
 
-### frontend/js/chip-menus.js (3)
+### frontend/js/chip-menus.js (5)
 
 | Name | File:line |
 |---|---|
-| `openCategoryChipMenu` | frontend/js/chip-menus.js:56 |
+| `filingWhyLine` | frontend/js/chip-menus.js:57 |
+| `openCategoryChipMenu` | frontend/js/chip-menus.js:74 |
 | `openChipMenu` | frontend/js/chip-menus.js:29 |
-| `openTagChipMenu` | frontend/js/chip-menus.js:73 |
+| `openNeedsCategoryMenu` | frontend/js/chip-menus.js:94 |
+| `openTagChipMenu` | frontend/js/chip-menus.js:118 |
 
 ### frontend/js/chord-guide.js (4)
 
@@ -17700,7 +17702,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15146)
+## Backend modules (15147)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28855,18 +28857,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `refuse_if_tags_stale` | src/tessellate/api/edit_conflicts.py:103 |
 | `refuse_unless_match` | src/tessellate/api/edit_conflicts.py:150 |
 
-### src/tessellate/api/entry_out.py (8)
+### src/tessellate/api/entry_out.py (9)
 
 | Name | File:line |
 |---|---|
-| `_heading_count` | src/tessellate/api/entry_out.py:220 |
-| `attachment_outs` | src/tessellate/api/entry_out.py:164 |
-| `date_outs` | src/tessellate/api/entry_out.py:130 |
-| `link_outs` | src/tessellate/api/entry_out.py:142 |
-| `previewed` | src/tessellate/api/entry_out.py:231 |
-| `similar_out` | src/tessellate/api/entry_out.py:258 |
+| `_heading_count` | src/tessellate/api/entry_out.py:232 |
+| `_needs_category` | src/tessellate/api/entry_out.py:131 |
+| `attachment_outs` | src/tessellate/api/entry_out.py:176 |
+| `date_outs` | src/tessellate/api/entry_out.py:142 |
+| `link_outs` | src/tessellate/api/entry_out.py:154 |
+| `previewed` | src/tessellate/api/entry_out.py:243 |
+| `similar_out` | src/tessellate/api/entry_out.py:270 |
 | `to_out` | src/tessellate/api/entry_out.py:32 |
-| `to_out_bulk` | src/tessellate/api/entry_out.py:177 |
+| `to_out_bulk` | src/tessellate/api/entry_out.py:189 |
 
 ### src/tessellate/api/library_clip.py (3)
 
@@ -31558,7 +31561,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `SpaceCreate` | src/tessellate/api/schemas.py:27 |
 | `SpaceResponse` | src/tessellate/api/schemas.py:48 |
 | `SpaceUpdate` | src/tessellate/api/schemas.py:39 |
-| `TurnFrame` | src/tessellate/api/schemas.py:466 |
+| `TurnFrame` | src/tessellate/api/schemas.py:469 |
 | `known_note_colour` | src/tessellate/api/schemas.py:83 |
 | `not_blank` | src/tessellate/api/schemas.py:16 |
 
@@ -37900,7 +37903,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30931)
+## Tests (30938)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39765,6 +39768,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_filing_standin_watch.py | 1 |
 | tests/test_filing_sweep.py | 2 |
 | tests/test_filing_toast_614.py | 2 |
+| tests/test_filing_why_here_l615.py | 7 |
 | tests/test_filing_words_561.py | 16 |
 | tests/test_filter_meaning_l628.py | 7 |
 | tests/test_final_pass_bugs.py | 5 |

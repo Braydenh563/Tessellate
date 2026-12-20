@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - A floor now holds filing on notes written the way the owner writes: 69 short, lower case, mixed notes, leave one out and in arrival order, with a cap on confident wrong filings (L-general-1760).
 - The Select ticks and the Manage categories note counts take a 28px hit area on a mouse through the same overlay as chips and swatches; Select mode and Manage categories join the target-size lint (L-general-620).
+- A note card's category chip menu now starts with why the note is there and Not right? Move, reachable by keyboard and touch, and a note waiting for a category shows a Needs a category chip offering its choices (L-general-615).
 - On a phone, a note card's menu offers Edit under Manage (L-general-621).
 - Dashboard list rows and the pattern link are full-size targets, 44px on a phone (L-general-632).
 - Background art wakes the page once for each frame it draws, not on every screen refresh (L-general-633).

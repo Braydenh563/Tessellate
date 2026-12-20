@@ -51,13 +51,34 @@
     chipMenuReturn = menu ? { menu, chip: chipEl } : null;
   }
 
-  //: The category chip (INBOX 447 (5)): look at the category, move this note,
-  //: or manage categories. A click used to jump straight to Move.
-  function openCategoryChipMenu(chipEl, entry) {
+  //: **Why it is here** (L-general-615): the filing reason was a toast, then a `title` touch and
+  //: keyboard could not reach. The server says it again on demand (`GET /entries/{id}/filing`
+  //: recomputes it), and who filed it and how sure is the honest fallback when nothing is said.
+  async function filingWhyLine(entry) {
+    let status = null;
+    try {
+      status = await apiJson(`/entries/${entry.id}/filing`, { silent: true });
+    } catch {
+      status = null;
+    }
+    if (entry.user_filed || status?.filed_by === "user") return "You filed it here.";
+    if (status?.filed_by === "none") return status.waits_why || "Nobody has filed it yet.";
+    const sure = `${status?.ai_confidence ?? entry.ai_confidence}% sure`;
+    const who = status?.filed_by === "words" || entry.filing_state === "words" ? "your notebook's words" : aiNameNow();
+    const said = status?.why ? ` ${status.why}` : "";
+    return `Filed by ${who}, ${sure}.${said}`;
+  }
+
+  //: The category chip (INBOX 447 (5)): the reason first, then look at the category, move this
+  //: note, or manage categories. A click used to jump straight to Move.
+  async function openCategoryChipMenu(chipEl, entry, needsOne = false) {
+    if (needsOne) return openNeedsCategoryMenu(chipEl, entry);
     const name = entry.category;
+    const why = await filingWhyLine(entry);
     openChipMenu(
       chipEl,
       [
+        { label: `ph:question ${why} Not right? Move`, title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
         { label: `ph:eye Show notes in ${name}`, title: `Show only the notes in ${name}`, run: () => showCategoryNotes(name, { clearSearch: true }) },
         { label: "ph:folder-open Move to another category…", title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
         { label: "ph:copy-simple Also file under…", title: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
@@ -65,6 +86,30 @@
         { label: "ph:sliders-horizontal Manage categories…", title: "Rename, merge, split or delete categories", group: "all", run: () => openManageCategories(name) },
       ],
       `Category ${name}`
+    );
+  }
+
+  //: A note waiting for a category (`needs_category`, the card's chip; one left in Uncategorised by hand is `user_filed`, so it never shows): its chip offers the choices the filing call
+  //: ranked (the same one-tap rows as the saved line), then the full move.
+  async function openNeedsCategoryMenu(chipEl, entry) {
+    let status = null;
+    try {
+      status = await apiJson(`/entries/${entry.id}/filing`, { silent: true });
+    } catch {
+      status = null;
+    }
+    await ensureModule("captureSave");
+    const picks = status ? filingChoices(status).slice(0, 4) : [];
+    const rows = picks.map((pick) => ({ label: `${pick.icon} ${pick.label}`, title: pick.title, run: pick.run }));
+    const waits = status?.waits_why || "Atlas could not decide where it goes.";
+    openChipMenu(
+      chipEl,
+      [
+        { label: `ph:question ${waits} Choose below`, title: "This note is waiting for a category", run: () => chooseNoteCategory([entry.id], entry.category) },
+        ...rows,
+        { label: "ph:folder-open Choose another category…", title: "Move this note to a category", run: () => chooseNoteCategory([entry.id], entry.category) },
+      ],
+      "Choose a category for this note"
     );
   }
 
