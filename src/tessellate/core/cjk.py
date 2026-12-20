@@ -10,6 +10,8 @@ own while every other script is still counted by its spaces.
 from __future__ import annotations
 
 
+import re
+
 from tessellate.core.lazyre import lazy_compile
 
 #: Han, kana, and the scripts that put no space between words (Thai, Lao,
@@ -39,3 +41,32 @@ def word_count(text: str) -> int:
         return len(text.split())
     text = _IGNORED.sub(" ", text)
     return len(_PER_CHARACTER.findall(text)) + len(_PER_CHARACTER.sub(" ", text).split())
+
+
+_FRONT = lazy_compile(r"^---\n[\s\S]*?\n---\n")
+_FENCED = lazy_compile(r"(```|~~~)[\s\S]*?(\1|\Z)")
+_REMARK = lazy_compile(r"%%[\s\S]*?%%")
+_IMAGE = lazy_compile(r"!\[[^\[\]\n]*\]\([^()\n]*\)")
+_LINK = lazy_compile(r"\[([^\[\]\n]*)\]\([^()\n]*\)")
+_URL = lazy_compile(r"https?://\S+")
+_RULE = lazy_compile(r"^[ \t]*(?:[|:\- \t]{3,}|(?:[*_][ \t]*){3,})$", re.M)
+_MARKER = lazy_compile(r"^\s{0,3}(#{1,6}|[-*+>]|\d+[.)])\s+(\[[ xX]\]\s+)?", re.M)
+_CALLOUT = lazy_compile(r"^\s{0,3}(?:>\s*)*\[![\w-]+\][+-]?", re.M)
+_MARKS = lazy_compile(r"[*_~`=|]+")
+
+
+def prose_text(text: str) -> str:
+    """The words a reader reads: `docPlainText` in documents-prose.js, step for step (front matter,
+    fences, remarks, images, link targets, bare URLs and list or heading marks are not words)."""
+    out = text or ""
+    for pattern, with_ in (
+        (_FRONT, ""), (_FENCED, " "), (_REMARK, " "), (_IMAGE, " "), (_LINK, r"\1"), (_URL, " "),
+        (_RULE, " "), (_MARKER, ""), (_CALLOUT, ""), (_MARKS, " "),
+    ):
+        out = pattern.sub(with_, out) if pattern is not _FRONT else pattern.sub(with_, out, count=1)
+    return out
+
+
+def prose_word_count(text: str) -> int:
+    """The one document word count: the editor's dock, the list and the AI all say this number."""
+    return word_count(prose_text(text))

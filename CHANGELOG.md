@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Documents: the list, the history and the AI read a document's words the way the editor dock does (headings, list marks, links, fences and remarks are not words), so the counts agree (L-documents-250)
 - Attachment cards: a file in a note has a Save as a document action that reads it into Documents and links it from the note being edited (L-documents-303)
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
 - Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)

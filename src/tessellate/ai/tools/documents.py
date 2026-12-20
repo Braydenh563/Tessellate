@@ -94,7 +94,7 @@ def _list_documents(session: Session, args: dict) -> dict:
             {
                 "id": d.id,
                 "title": d.title,
-                "words": cjk.word_count(d.content),
+                "words": cjk.prose_word_count(d.content),
                 "made": everything.on(d.created_at),
                 "updated_at": d.updated_at.isoformat(),
                 #: **Around the match, not the start of the document.**
@@ -247,7 +247,7 @@ def _create_document(session: Session, args: dict) -> dict:
     return {
         "id": document.id,
         "title": document.title,
-        "words": cjk.word_count(content),
+        "words": cjk.prose_word_count(content),
         "label": f"ph:file-text Created the document “{_clip(title, 40)}”",
         # Same contract every other write follows, so the run summary can offer
         # an Undo beside it rather than listing a change nobody can take back.
@@ -307,7 +307,7 @@ def _edit_document(session: Session, args: dict) -> dict:
         "id": document.id,
         "title": document.title,
         "changed": True,
-        "words": cjk.word_count(content),
+        "words": cjk.prose_word_count(content),
         "label": f"ph:file-text Edited the document “{_clip(document.title, 40)}”",
         "undo": {"tool": "edit_document", "arguments": {"document_id": document.id, "content": before}},
     }
