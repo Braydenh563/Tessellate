@@ -9,14 +9,22 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+import re
+
+from tests._app_js import frontend_text, script_file_text
+
+
+def _replay_scope() -> str:
+    """The replay's own scope: the GIF writer was folded in after it (the boards pack's request ratchet)."""
+    text = script_file_text("whiteboard-ink-replay.js")
+    return text[: re.search(r"\n\(\(\) => \{\n\s*// whiteboard-gif.js:", text).start()]
 
 
 def _run(body: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    script = "const wbFmtState = {};\n" + frontend_text("whiteboard-ink-replay.js") + "\n" + body
+    script = "const wbFmtState = {};\n" + _replay_scope() + "\n" + body
     return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
 
 
@@ -43,10 +51,12 @@ def test_the_board_wires_replay_and_the_gif_format():
     commands = frontend_text("whiteboard-commands.js")
     assert 'id: "replay-ink"' in commands and "wbFmtState.inkReplay.start()" in commands
     entries = frontend_text("lazy-entries.js")
-    assert entries.index("/js/whiteboard-ink-replay.js") < entries.index("/js/whiteboard-gif.js")
+    # The writer is the second scope of the same file (whiteboard-ink-replay.js), after the replay's.
+    replay = frontend_text("whiteboard-ink-replay.js")
+    assert replay.index("// whiteboard-ink-replay.js:") < replay.index("// whiteboard-gif.js:")
 
 
 def test_replay_honours_reduced_motion_and_always_puts_the_strokes_back():
-    src = frontend_text("whiteboard-ink-replay.js")
+    src = _replay_scope()
     assert "reducedMotionWanted()" in src
     assert 'el.style.visibility = ""' in src

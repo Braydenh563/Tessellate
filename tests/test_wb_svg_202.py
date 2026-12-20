@@ -7,11 +7,13 @@ when the upload row exists. A planted or unlisted SVG is a 404.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from tessellate.api import routes_files
 from tessellate.core import deps, svg_clean
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, script_file_text
 
 EVIL = (
     b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
@@ -93,7 +95,9 @@ def test_a_planted_svg_is_never_served(ai_client):
 
 
 def test_the_page_places_an_svg_through_the_cleaner_and_falls_back_to_a_png():
-    place = frontend_text("whiteboard-svg.js")
+    # whiteboard-svg.js was folded into whiteboard-pdf.js (the boards pack's request ratchet); its own scope starts at its header.
+    place = script_file_text("whiteboard-pdf.js")
+    place = place[re.search(r"\(\(\) => \{\n\s*// whiteboard-svg.js:", place).start() :]
     assert '"trust_svg"' in place and "NOT_CLEANABLE" in place and "toPng(file)" in place
     assert "Keep the original" in place and "Use the cleaned copy" in place
 
