@@ -25,6 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+- Documents: the code fence language chip and Copy button are 24 px, and 44 px on a touch screen, side by side (L-documents-274)
 - Documents: Text size, Line spacing and Show formatting toolbar are hidden for code files, where they did nothing (L-documents-280)
 - Documents: the Console keeps a line's const and let for the next line, as a REPL does (L-documents-282)
 - Documents: Shift+Enter runs the selection and Ctrl+Enter runs the cell in runnable code files, and the palette shows those keys (L-documents-284)
