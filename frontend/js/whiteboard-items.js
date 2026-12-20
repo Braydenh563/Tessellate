@@ -1036,7 +1036,8 @@
     // button removes the object outright rather than leaving a
     // permanently-broken box on the board.
     el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")
-      .on("error", function () {
+      .on("error", async function () {
+        if (await keptAsLockedPicture(this)) return; // sealed, not deleted (L-general-970)
         d3.select(this).remove();
         if (el.select(".wb-object-deleted").empty()) {
           const placeholder = el.append("div").attr("class", "wb-object-deleted");

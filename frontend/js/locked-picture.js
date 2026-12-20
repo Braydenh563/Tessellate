@@ -39,8 +39,9 @@
   }
 
   function restore(tile) {
-    const { img, hidden } = tiles.get(tile) || {};
+    const { img, hidden, stop } = tiles.get(tile) || {};
     tiles.delete(tile);
+    stop?.();
     if (!img || !tile.isConnected) return;
     //: media.js hides a failed thumbnail with this class; the picture it hid is loading again.
     if (!hidden) img.classList.remove("hidden");
@@ -84,9 +85,22 @@
     if (!sealed) return false;
     const tile = lockedPictureTile(img);
     img.replaceWith(tile);
-    //: A slot too narrow for two lines of words (a thumbnail, a narrow card) gets the lock alone; measured in place.
+    //: A slot too narrow for two lines of words (a thumbnail, a narrow card) gets the lock alone; measured in
+    //: place, then followed as the slot resizes (the shared observer; between 160 and 200 the form holds, so
+    //: a slot that shrinks to fit the tile does not flip it back and forth).
     const room = tile.parentElement?.clientWidth;
     if (tile.offsetWidth < 160 || (room && room < 160)) tile.dataset.compact = "";
+    const slot = tile.parentElement;
+    const job = {
+      read: () => slot.clientWidth,
+      write: (width) => {
+        if (!tile.isConnected) return observeSize.stop(slot, job);
+        if (width < 160) tile.dataset.compact = "";
+        else if (width >= 200) delete tile.dataset.compact;
+      },
+    };
+    tiles.get(tile).stop = () => observeSize.stop(slot, job);
+    observeSize(slot, job);
     return true;
   }
 
