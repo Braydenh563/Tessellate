@@ -971,7 +971,9 @@ MID_TOPICS.extend(
                 "EmbeddingGemma, asks you to accept them first. Installed models shows the models you have "
                 "as the same cards, with their size on this computer and what "
                 "each is in use for; a card's menu puts it to use, copies its "
-                "name or removes it (not while it is in use)."
+                "name or removes it (not while it is in use). The app keeps the fingerprint of "
+                "each model it downloaded; if the files later differ, the card says "
+                "it changed since you downloaded it."
             ),
             "badge": {"label": "Models", "section": "models"},
         },

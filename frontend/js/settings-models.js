@@ -102,6 +102,8 @@
       installed,
       pull,
       roles: modelRoles(installed, status),
+      //: The runner's digest is no longer the one it had when the app downloaded it (a Hub tag that moved).
+      changed: !!(status.installed_models || []).find((m) => m.digest_changed && modelSame(m.name, installed)),
       kind: running ? "downloading" : installed ? "installed" : pull && pull.status === "error" ? "failed" : "available",
       //: No backend answering (audit 1028 E38): the cards still show, Download waits.
       offline: !status.ollama_running,
@@ -416,6 +418,12 @@
       card.appendChild(detail);
     }
     if (model.size || model.ram_gb) card.appendChild(modelFacts(model));
+    if (state.changed) {
+      const moved = document.createElement("p");
+      moved.className = "muted model-card-changed";
+      moved.textContent = "Changed since you downloaded it. Its files differ from the copy you first got.";
+      card.appendChild(moved);
+    }
     const good = (model.good_for || []).map((tag) => MODEL_GOOD_FOR[tag] || tag);
     const hf = /^hf\.co\/([^/]+)\//.exec(model.name);
     const about = [];
