@@ -301,3 +301,11 @@ def test_append_refuses_a_note_that_is_not_a_meeting(client) -> None:
     refused = client.post(f"/entries/{plain['id']}/meeting/append", json={"section": "Notes", "lines": ["x"]})
     assert refused.status_code == 422
     assert client.get(f"/entries/{plain['id']}").json()["content"] == "Portugal trip: flights booked"
+
+
+def test_the_sheet_refuses_a_note_that_is_not_a_meeting():
+    """Source text: the sheet is drawn by the page's script, which no Python test runs (L-general-636)."""
+    from tests._app_js import frontend_text
+
+    js = frontend_text("js/meetings.js")
+    assert "if (data.is_meeting === false)" in js and "isn't a meeting" in js

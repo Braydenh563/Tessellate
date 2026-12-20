@@ -345,6 +345,11 @@
       toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
       return;
     }
+    //: Only a meeting has a sheet; any other note is told so (L-general-636).
+    if (data.is_meeting === false) {
+      toast("That note isn't a meeting, so it has no meeting sheet.", true);
+      return;
+    }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
     const when = data.date ? meetingWhenText(data.date) : "No date yet";
     const who = data.attendees.length ? data.attendees.join(", ") : "nobody named yet";
