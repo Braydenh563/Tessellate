@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: text size and page width are kept per document: Ctrl and + / - / 0 over the page, and dragging the page's left or right edge (double-click resets); sidebars were already resizable (L-documents-245; page view for print is L-documents-315).
 - Documents: Backspace right after an autocorrection puts the word back and Ctrl+Z learns it (not corrected again); "Autocorrect in this document" in the ... menu keeps one document as typed (L-documents-242; hit-rate measurement is L-documents-314).
 - Documents: Tab on a numbered item nests it down the 1, a, i cycle and Shift+Tab brings it back carrying on the sibling above; a sublist between two letter items no longer ends the letter run (L-documents-244).
 - Documents: the caret's own list marker keeps the hanging-indent box (the wrapped line lines up under the first line's words while typing, 466 px both), and the save mark reads "Saved 11:30" with the time of the last save (L-documents-241).

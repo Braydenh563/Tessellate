@@ -20057,3 +20057,9 @@ input[type="color"].wb-mixed {
       linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
   }
 }
+
+/* L-documents-245: the page's left and right edges drag its width (documents-focus.js). */
+#tab-documents.doc-measure-edge .doc-editor .cm-editor,
+#tab-documents.doc-measure-edge #doc-preview {
+  cursor: col-resize;
+}

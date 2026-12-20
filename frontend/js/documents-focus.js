@@ -319,17 +319,74 @@
     };
   }
 
+  //: **Zoom and column width are kept per document** (L-documents-245): `doc-view-by-doc` maps a
+  //: document id to its size and page width; a document with no entry follows the last size set.
+  const DOC_VIEW_KEY = "doc-view-by-doc";
+  let docViewId = null;
+
+  function docViewMap() {
+    try {
+      const map = JSON.parse(prefs.get(DOC_VIEW_KEY, "{}") || "{}");
+      return map && typeof map === "object" && !Array.isArray(map) ? map : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function docViewSave(patch) {
+    if (!docViewId) return;
+    const map = docViewMap();
+    const next = { ...(map[docViewId] || {}), ...patch };
+    for (const key of Object.keys(next)) if (next[key] == null) delete next[key];
+    delete map[docViewId];
+    if (Object.keys(next).length) map[docViewId] = next;
+    //: Newest last; the oldest fall off at 200 so the pref cannot grow without bound.
+    const ids = Object.keys(map);
+    for (const id of ids.slice(0, Math.max(0, ids.length - 200))) delete map[id];
+    try {
+      prefs.set(DOC_VIEW_KEY, JSON.stringify(map));
+    } catch {
+      // A private window can refuse storage; the view still applies for now.
+    }
+  }
+
+  function applyDocMeasure(px) {
+    const tab = $("tab-documents");
+    if (!tab) return;
+    if (px) tab.style.setProperty("--doc-measure", `calc(${px}px - 2 * var(--doc-gutter))`);
+    else tab.style.removeProperty("--doc-measure");
+  }
+
+  function docShowView(id) {
+    docViewId = id || null;
+    const view = (id && docViewMap()[id]) || {};
+    const now = docTypographyNow();
+    const size = DOC_TEXT_SIZES.includes(view.size) ? view.size : (prefs.get("doc-text-size", null) || "medium");
+    applyDocTypography(DOC_TEXT_SIZES.includes(size) ? size : "medium", now.spacing);
+    applyDocMeasure(Number(view.measure) > 0 ? Number(view.measure) : 0);
+  }
+
+  function docSetSize(size) {
+    try {
+      prefs.set("doc-text-size", size);
+    } catch {
+      // see docViewSave
+    }
+    docViewSave({ size });
+    applyDocTypography(size, docTypographyNow().spacing);
+  }
+
   function docStepTypography(which) {
     const now = docTypographyNow();
     const size = which === "size" ? docCycleChoice(DOC_TEXT_SIZES, now.size) : now.size;
     const spacing = which === "spacing" ? docCycleChoice(DOC_LINE_SPACINGS, now.spacing) : now.spacing;
     try {
-      prefs.set("doc-text-size", size);
       prefs.set("doc-line-spacing", spacing);
     } catch {
       // A private window can refuse storage; the choice still applies for now.
     }
-    applyDocTypography(size, spacing);
+    if (which === "size") docSetSize(size);
+    else applyDocTypography(size, spacing);
   }
 
 
@@ -766,9 +823,64 @@
       const size = docZoomStep(now.size, event.deltaY < 0 ? 1 : -1);
       if (size === now.size) return;
       lastAt = event.timeStamp;
-      prefs.set("doc-text-size", size);
-      applyDocTypography(size, now.spacing);
+      docSetSize(size);
     }, { passive: false });
+
+    //: Ctrl and + / - / 0 over a prose document do the same per document (0 is back to medium);
+    //: the browser's own page zoom keeps working outside the editor.
+    $("tab-documents")?.addEventListener("keydown", (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || docIsCodeFile()) return;
+      if (!event.target.closest?.(".doc-source-wrap, #doc-preview")) return;
+      const step = { "=": 1, "+": 1, "-": -1, "_": -1 }[event.key];
+      if (step === undefined && event.key !== "0") return;
+      event.preventDefault();
+      const now = docTypographyNow();
+      const size = event.key === "0" ? "medium" : docZoomStep(now.size, step);
+      if (size !== now.size) docSetSize(size);
+    });
+
+    //: The column's two edges drag its width (centred, so both move together); a double click on
+    //: an edge puts the default back. No extra element: the edge is found from the page box.
+    const EDGE = 6;
+    const pageBox = () => $("tab-documents")?.querySelector(".doc-editor .cm-editor:not(.doc-content-code), #doc-preview");
+    const edgeAt = (event) => {
+      const el = event.target.closest?.(".cm-editor, #doc-preview");
+      const box = el && pageBox();
+      if (!box || el !== box || docIsCodeFile() || $("tab-documents").classList.contains("doc-wide")) return null;
+      const r = box.getBoundingClientRect();
+      if (!r.width) return null;
+      return Math.abs(event.clientX - r.left) <= EDGE || Math.abs(event.clientX - r.right) <= EDGE ? r : null;
+    };
+    const tabEl = $("tab-documents");
+    tabEl?.addEventListener("pointermove", (event) => {
+      if (event.buttons) return;
+      tabEl.classList.toggle("doc-measure-edge", !!edgeAt(event));
+    });
+    tabEl?.addEventListener("dblclick", (event) => {
+      if (!edgeAt(event)) return;
+      applyDocMeasure(0);
+      docViewSave({ measure: null });
+    });
+    tabEl?.addEventListener("pointerdown", (event) => {
+      const r = event.button === 0 && edgeAt(event);
+      if (!r) return;
+      event.preventDefault();
+      const centre = (r.left + r.right) / 2;
+      const host = tabEl.getBoundingClientRect();
+      let width = r.width;
+      const move = (e) => {
+        width = Math.round(Math.min(host.width - 24, Math.max(360, 2 * Math.abs(e.clientX - centre))));
+        applyDocMeasure(width);
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        docViewSave({ measure: width });
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    });
+    document.addEventListener("doc-shown", (event) => docShowView(event.detail?.id));
   })();
 
   $("doc-text-size")?.addEventListener("click", () => docStepTypography("size"));
