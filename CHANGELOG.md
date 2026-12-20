@@ -4,6 +4,20 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Answers no longer turn a note's subject into "You ...", no longer lead with a bare "Her" or "His", and keep a name's capitals (L-chat-939).
+- Date answers say how long ago a past event was, never "-41 days ago", and compare only the days a note's own words give (L-chat-941).
+- Weekday habits in your notes now show under Usually instead of as dated items, and "am I free on thursday night" no longer says no because of an afternoon item (L-chat-942).
+- Changing a fact in chat, such as "change my handicap to 22", now proposes the edit to the note line that states it, with Confirm and Undo (L-chat-945).
+- Snoozing by a week, moving a reminder to another day and reminding "the day before" now count from the reminder's or the event's own date and keep the time of day (L-chat-946).
+- Chat can make a blank titled document, open a document by name, set a goal with a target date, add a section to a document and say how a goal is going (L-chat-947).
+- Answers to a when, how much or gift question now lead with the line about what you asked, and the Also line no longer adds unrelated lines from the same note (L-chat-940).
+- Chat no longer quotes notes for "lock the app", "translate thank you to japanese" or "draft a text", and a plan's free weekdays show dates (L-chat-948).
+- A first-person lead-in before a question is now answered as the question, and "never mind" just says Okay (L-chat-949).
+- Quiz and flashcard cards are no longer made from a label and its value, such as a lecturer's name or a room (L-chat-950).
+- A persona without a model now closes only when you say thanks or bye, opens one answer in three, and the Coach adds a next step while the Analyst lists numbers (L-chat-952).
+- Saying bye or whats up no longer brings up follow-up chips from the last answer (L-chat-951).
+- With a model on, the app now hands over the days to each date, sums and limit differences it has worked out, drafts are not held to the notes, and a reply cut by the length cap ends at its last full sentence (L-chat-953).
+- Can I afford, is it getting better and who owes me are now answered from your notes with the figures and the difference (L-chat-943).
 - The Atlas greeting is a whole sentence for every time of day instead of a short phrase (L-chat-929).
 - Each role voice greets with its own sentence for every time of day (L-chat-930).
 - The greeting is a plain hello plus one true line about your notebook, such as an overdue reminder, in your persona's voice (L-chat-954, L-chat-1106, L-chat-955).
