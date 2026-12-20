@@ -1711,7 +1711,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy#nm-buddy[data-nmb-hush] :is(.nm-buddy-face, .nmb-size-grip, .nm-say),
 #nm-buddy#nm-buddy[data-nmb-hush] .nm-buddy-face::after { pointer-events: none; }
 
-#nm-buddy .nm-buddy-face:active { cursor: grabbing; }
+/* The grabbing cursor while pressed is set from script (`avatars-build.js`, the face's pointerdown), not by `:active`: the face is
+   a button over the whole rig and `cursor` is inherited, so the `:active` flip at the start of a pointerup left a restyle of
+   708 elements (56 to 91 ms at 4x) for the release's first read to pay (L-chat-992). */
 
 /* **Its focus is a glow and a ring round the figure, not a box** (the owner, 2026-10-11: a blue
    rounded rectangle round the sleeping companion). None from a click; from the keyboard an accent
