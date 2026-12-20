@@ -507,7 +507,7 @@ def _many_files(count: int) -> None:
         session.commit()
 
 
-def test_the_stale_seal_scan_costs_a_bounded_slice_of_a_big_notebook(signed_in):
+def test_the_stale_seal_scan_costs_a_bounded_slice_of_a_big_notebook(signed_in, monkeypatch):
     """L-general-794: 2000 attachments and 2000 pictures cost about 110 ms of
     CPU to scan whole on every unlock; a slice is bounded and the slices
     together cover the notebook, so a stale file is still found."""
@@ -516,13 +516,29 @@ def test_the_stale_seal_scan_costs_a_bounded_slice_of_a_big_notebook(signed_in):
 
     _many_files(2000)
     stale_path = deps.get_config().data_dir / "media" / "p1900.png"
+
+    def cheapest(session) -> float:
+        # Best of three, each from the start: the cost of one pass, not the runner's noise.
+        took = []
+        for _ in range(3):
+            private_files._cursor.clear()
+            with cpu_time() as cpu:
+                private_files._stale_sealed(session)
+            took.append(cpu.took)
+        return min(took)
+
     with vault.request_scope(signed_in.token):
         sealed_files.seal(stale_path)  # sealed under a row nothing wants sealed
         with deps.get_db().session() as session:
-            with cpu_time() as cpu:
-                first = private_files._stale_sealed(session)
-            assert cpu.took < 0.06
-            found = set(first)
+            # Measured against the whole scan on the same machine, so a slow runner moves both
+            # (a fixed 60 ms read 73 ms on CI): a slice is a quarter of the rows, held under half.
+            with monkeypatch.context() as m:
+                m.setattr(private_files, "_SLICE", 10**9)
+                whole = cheapest(session)
+            part = cheapest(session)
+            assert part < whole * 0.5, (part, whole)
+            private_files._cursor.clear()
+            found = set(private_files._stale_sealed(session))
             for _ in range(10):
                 found |= private_files._stale_sealed(session)
     private_files._cursor.clear()
