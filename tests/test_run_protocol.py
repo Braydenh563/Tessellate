@@ -345,3 +345,21 @@ def test_debug_is_a_mode_of_the_protocol_for_three_languages():
     assert 'mode === "debug" ? lang.debug' in source
     app = _js("app.js")
     assert '"/js/run-debug.js"]' in app
+
+
+def test_a_run_stopped_by_the_timeout_is_recorded_as_stopped_not_completed(client):
+    """L-documents-293: the tab ends a run it stopped after 10 s with `?outcome=timeout`;
+    Activity's record says it was stopped, not completed."""
+    from tessellate.core import activity, jobruns
+
+    activity.clear()
+    jobruns.clear_finished()
+    job = client.post("/documents/run-jobs", json={"label": "Running loop.js"}).json()["id"]
+    ended = client.delete(f"/documents/run-jobs/{job}?outcome=timeout")
+    assert ended.status_code == 200
+    row = next(r for r in jobruns.finished() if r["title"] == "Running loop.js")
+    assert row["outcome"] == "cancelled"
+    assert "10 seconds" in row["detail"]
+    plain = client.post("/documents/run-jobs", json={"label": "Running ok.js"}).json()["id"]
+    client.delete(f"/documents/run-jobs/{plain}")
+    assert next(r for r in jobruns.finished() if r["title"] == "Running ok.js")["outcome"] == "completed"

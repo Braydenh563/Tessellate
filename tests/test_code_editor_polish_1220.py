@@ -5,7 +5,10 @@ Code editor polish from the deep audit of 2026-12-19 (K-xx rows, L-documents-283
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
