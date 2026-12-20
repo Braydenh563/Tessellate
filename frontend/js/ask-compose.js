@@ -63,10 +63,10 @@
     const cause = off ? askAiOffCause() : "";
     const label = box.closest("label");
     if (label) label.title = off ? `${cause} Answers come from your notes. Connect a model in Settings, Models.` : ASK_AI_ON_TITLE;
-    //: The Ask notice names the cause too, after the poll rebuilds it.
-    const text = document.querySelector("#ask-offline .ai-offline-text");
-    const line = off ? `${cause} Ask shows the matching records below.` : "";
-    if (text && line && text.textContent !== line) text.textContent = line;
+    //: The Ask notice says the same sentence as the other surfaces (L-chat-777: one builder, no product
+    //: name or address in the words); the exact cause waits in the action's hover text.
+    const action = document.querySelector("#ask-offline .ai-offline-split > button, #ask-offline > button");
+    if (action && off && !action.title.includes(cause)) action.title = `${cause} ${action.title}`;
   }
 
   function wireAskUseAi() {

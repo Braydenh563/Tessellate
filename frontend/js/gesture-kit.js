@@ -53,30 +53,21 @@ function chatTurnTranscript(bubble, text) {
   return parts.length ? parts.join("\n\n") : text || "";
 }
 
-async function openChatModelPanel() {
-  const name = modelStatus && modelStatus.chat_model;
-  const panel = $("chat-model-panel");
-  if (!panel || !name) return;
-  panel.replaceChildren();
-  const head = document.createElement("div");
-  head.className = "row space-between chat-model-panel-head";
-  const title = document.createElement("strong");
-  title.textContent = name;
-  title.className = "chat-model-panel-name";
-  head.appendChild(title);
-  const close = smallButton("ph:x", "Close", () => panel.classList.add("hidden"));
-  close.classList.add("icon-only");
-  head.appendChild(close);
-  panel.appendChild(head);
-
-  const list = document.createElement("dl");
-  list.className = "chat-model-facts";
-  const loading = document.createElement("p");
-  loading.className = "muted";
-  setLabel(loading, "ph:spin Reading the model's own specification…");
-  panel.append(list, loading);
+//: The panel with no model: what answers instead, the model this chat would use, and the one action (L-chat-778).
+function showChatModelPanelOff(panel, name) {
+  const note = document.createElement("p");
+  note.className = "muted";
+  note.textContent = `Answers come from your notes (the composer). ${name} is the model this chat would use.`;
+  panel.appendChild(note);
+  panel.appendChild(smallButton("ph:plugs Connect a model", "Open Settings, Models", () => {
+    panel.classList.add("hidden");
+    openSettingsModal("models");
+  }));
   panel.classList.remove("hidden");
   placeChatModelPanel();
+}
+
+function wireChatModelPanelDismiss(panel) {
   //: Escape and a press outside shut it, and focus goes back to the badge
   //: (audit 1030 A27). One pair of listeners at a time, dropped on the first
   //: event that finds the panel closed, so reopening never stacks them.
@@ -97,6 +88,37 @@ async function openChatModelPanel() {
   panel._dismiss = dismiss;
   document.addEventListener("keydown", dismiss);
   document.addEventListener("mousedown", dismiss);
+}
+
+async function openChatModelPanel() {
+  const name = modelStatus && modelStatus.chat_model;
+  const panel = $("chat-model-panel");
+  if (!panel || !name) return;
+  panel.replaceChildren();
+  //: **Off is its own state** (L-chat-778): no model answers, so the panel says that and names the
+  //: one this chat would use, never the window and tool numbers of a model that is not running.
+  const noModel = aiIsOff();
+  const head = document.createElement("div");
+  head.className = "row space-between chat-model-panel-head";
+  const title = document.createElement("strong");
+  title.textContent = noModel ? "No model is connected" : name;
+  title.className = "chat-model-panel-name";
+  head.appendChild(title);
+  const close = smallButton("ph:x", "Close", () => panel.classList.add("hidden"));
+  close.classList.add("icon-only");
+  head.appendChild(close);
+  panel.appendChild(head);
+
+  if (noModel) return showChatModelPanelOff(panel, name);
+  const list = document.createElement("dl");
+  list.className = "chat-model-facts";
+  const loading = document.createElement("p");
+  loading.className = "muted";
+  setLabel(loading, "ph:spin Reading the model's own specification…");
+  panel.append(list, loading);
+  panel.classList.remove("hidden");
+  placeChatModelPanel();
+  wireChatModelPanelDismiss(panel);
 
   const spec = await apiJson(`/models/spec?name=${encodeURIComponent(name)}`).catch(() => null);
   //: The panel was measured empty a moment ago; it is a different height now.

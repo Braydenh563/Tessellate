@@ -123,6 +123,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: one word count for a document, the editor's dock count (markdown marks left out), in the list, the card and the read tool (L-chat-672)
 - Chat: "Summarise my newest notes" no longer carries the writer's last word past the "how busy with assignments" clause (L-chat-671)
 - Chat: the fact check ties a span to the row its clause names and a count to the label it names, not any date gap or any count of the noun (L-chat-865, L-chat-866)
+- Fixed L-chat-931: role voices no longer address you as bro, dude, brah, sister, brother or kinsman; name-gating of a {name} prompt moves to L-chat-962
+- Tested L-chat-927: the personas-off phrasings reach the same setting card with a model on, and the inverted personas/personas_off mapping in app_acts is commented
+- Closed L-chat-850: the captioning and OCR paths log one line when the model server is down, and no bell is raised for it, so there is no bell wording to change; the offline notice is covered by L-chat-776/777
+- Fixed L-chat-774: the reply seed carries the hour as well as the day, so a greeting in a new chat no longer repeats the same fixed line at every hour
+- Fixed L-chat-867: fact_check reads a counted noun up to five words after the figure, so '3 very old rarely opened notes' is a count of notes, not a bare figure
+- Fixed L-chat-779: the Guide welcome states its scope once ('Here I only answer about the app... ask those in Chat') instead of speaking as a different Atlas
+- Closed L-chat-784: measured at 1440, the Ask switch's label target is 66x28 (the 32x18 is the inner track) and chips are 28px tall, both on the 28px --target-min floor; no change needed
+- Closed: the holidays regions route already answers an empty list when the package is missing (L-general-648)
+- API: a fault inside a list item names the list and the item ('In history, item 1: the question is missing') (L-chat-786)
+- Chat: a one-note answer's trail says 'Cited the one note found' and skips the shaping line (L-chat-785)
+- Chat: the why trail reads the lane the answer was built from: a dated lane says it read notes and reminders dated that day, a newest-first fallback the model was told matched nothing says so (L-chat-789)
+- Chat: the friendly tone line belongs to Atlas alone; another persona gets its own prompt plus 'Keep it brief and plain', and the draft and facts briefs no longer say warm (L-chat-788)
+- Guide: a Related link needs a word the question shares with it (a persona question no longer lists People and things), and a source label never shows an underscore (L-chat-780)
+- Chat: with no model connected the chat model panel says so and offers Connect a model, and the chat pill's hover text no longer states a running model's name as fact (L-chat-778)
+- Chat: the no-model banner's action sits beside its close (the split wrapper no longer grows with the words), and the Ask banner says the same sentence as the others, with the cause in the action's hover text (L-chat-776, 777)
 - Search (L-general-797): a first page ranks the notebook once, not twice, and writes snippets and explanations only for the rows it returns (the search share of a request, CPU p50, 17.4 to 12.1 ms on the 500-note fixture; the "30 of 152" count is unchanged).
 - Boards gallery: a large board's thumbnail keeps the board's shape. The sampler keeps one item per cell of a coarse grid laid over the board instead of every Nth item, so a 300-item grid (20 by 15) draws as 36 blocks in 9 columns and 4 rows (before: 40 blocks on diagonal strands, 20 distinct x and 14 distinct y), and an outlier keeps its place (L-whiteboard-146).
 - Whiteboard: an SVG chosen, dropped or pasted as a picture is refused in words that fit it ("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram."), with nothing sent; the upload route has the SVG case for every other caller (before: a 415 and "Only images, PDFs and MP4 or WebM video can be dropped in here"; L-whiteboard-143).

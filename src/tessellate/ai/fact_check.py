@@ -123,8 +123,8 @@ def _value(token: str) -> str | None:
 
 
 def _noun_after(tokens: list[str], i: int) -> str | None:
-    """The counted noun a figure at `i` is of, within two words, if any."""
-    for word in tokens[i + 1 : i + 4]:
+    """The counted noun a figure at `i` is of, within the next five words, up to a stop word, if any."""
+    for word in tokens[i + 1 : i + 6]:
         if word in _NOUNS:
             return _NOUNS[word]
         if word in _STOPS or not word[0].isalpha() or _value(word) is not None:

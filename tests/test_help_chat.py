@@ -929,3 +929,11 @@ def test_a_model_that_fails_mid_stream_gets_the_helps_own_answer_and_a_log_line(
     assert events[-1]["type"] == "done" and events[-1].get("composed") is True
     assert events[-1]["content"] and events[-1]["badges"]
     assert any("the model call ended: the connection closed" in r.getMessage() for r in caplog.records)
+
+
+def test_guide_welcome_names_its_scope_l_chat_779():
+    index = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    start = index.index('id="help-chat-empty"')
+    line = " ".join(index[start : start + 700].split())
+    assert "Here I only answer about the app" in line
+    assert "ask those in Chat" in line

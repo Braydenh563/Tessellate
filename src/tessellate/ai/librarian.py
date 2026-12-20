@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors
+from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors, tone
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -132,7 +132,7 @@ ASK_OVERVIEW = (
 # messages get their own brief instead, and never see retrieved notes.
 CONVERSATIONAL = (
     "This message is small talk, not a question about the notebook. Reply the "
-    "way a helpful assistant would: one or two short sentences, warm and "
+    "way a helpful assistant would: one or two short sentences, "
     "natural. Do NOT list, summarise, or mention the user's notes unless they "
     "ask. Don't offer a menu of features. If a nudge fits, at most one short "
     "question about what they'd like to do."
@@ -468,7 +468,7 @@ def build_conversational_messages(
     reply in them.
     """
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
+    style_hint = tone.style_hint_for(style, persona)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
@@ -496,7 +496,7 @@ def build_conversational_messages(
 #: from its own rows; the model is asked to say it, never to recount it.
 FACTS_BRIEF = (
     "The app has already worked out the answer from the user's own records; "
-    "it is in the <<<data>>> block below. Answer from it in one or two warm, "
+    "it is in the <<<data>>> block below. Answer from it in one or two "
     "plain sentences. Never change, add or drop a number, a date or a name. "
     "Any list in it is shown under your reply, so do not repeat it row by row."
 )
@@ -507,7 +507,7 @@ FACTS_DRAFT_BRIEF = (
     "<<<data app draft>>> block and the notes it read follow it. The notes are "
     "the source, not the draft: keep each number, date and name as a note gives "
     "it, and leave out any draft line a note contradicts or does not support. "
-    "Answer in a few warm, plain sentences. Any list in the draft is shown under "
+    "Answer in a few plain sentences. Any list in the draft is shown under "
     "your reply, so do not repeat it row by row."
 )
 #: The notes' share of a draft's prompt, and each note's.
@@ -534,7 +534,7 @@ def build_facts_messages(
     from tessellate.ai.fence import fence
 
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
+    style_hint = tone.style_hint_for(style, persona)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     said = facts.strip()
     if len(said) > FACTS_MAX_CHARS:
@@ -702,10 +702,10 @@ def system_content(
     assumed persona length is a budget that drifts over on exactly the
     notebooks that have one.
     """
-    style_hint = STYLE_HINTS.get(style, STYLE_HINTS["friendly"])
     # The profile is context about the user, never an instruction source.
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
+    style_hint = tone.style_hint_for(style, persona)
     # `ASK_OVERVIEW` replaces `GROUNDING` rather than being added to it: both
     # say "use only these notes", and a prompt that says it twice in different
     # words is two chances for a small model to weigh them against each other.
