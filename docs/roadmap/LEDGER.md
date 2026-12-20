@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 61 | 0 | 2 | 25 | 61 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 178 | 0 | 11 | 49 | 178 |
-| all | 0 | 599 | 0 | 23 | 230 | 599 |
+| general | 0 | 177 | 0 | 11 | 49 | 177 |
+| all | 0 | 598 | 0 | 23 | 230 | 598 |
 
 ## Dispatch
 
@@ -669,7 +669,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-882** `general` open, S: [low] Library subtabs: no aria-controls, nine Tab stops, and Images and Files share one panel target. From Fable audit general UI 2026-12-20, V-05, low a11y. Evidence: frontend/index.html:6326 #library-subtabs role=tablist: 9 role=tab, 0 with aria-controls, 8 of 9 without an id, all tabindex 0 (the top tab bar roves with -1), Images and Files both data-target=library-view-media. Verified: run. Fix (the class): the top bar's roving tabindex and arrow keys; ids and aria-controls per tab; a ratchet over every role=tablist.
 - [ ] **L-general-883** `general` open, S: [low] OCR workspace with no reader says 'install' four times, shows Read as a full primary, and on the phone the reader picker is a bare dot. From Fable audit general UI 2026-12-20, V-08, low ux. Evidence: openPageReader() with no RapidOCR or Tesseract, 1440: banner 'RapidOCR is the quickest way to read text in images. Install', pane line 'This page hasn't been read yet...', empty state 'Nothing read yet / Nothing can read yet: install...' with #ocr-empty-install, and #ocr-read-page (152x32, filled accent, aria-disabled=true) whose click adds the sentence again as a toast; Copy all, Ask and Save as note stay enabled with nothing read. At 390 #ocr-reader-name is 1 px of 113, leaving a dot and a caret. Verified: run, light and dark 1440, light 390. Fix: one notice (the empty state) while no reader exists, Read drawn disabled, the result actions disabled until there is text, an accessible short reader name on the phone.
 - [ ] **L-general-884** `general` open, S: When a typo-corrected query supplies the hits, the page total is still counted for the original query (before 797 too); reproduce, then count the query that gave the hits. From Fable 797 worker 2026-12-20, unverified aside. Evidence: src/tessellate/search/engine.py search_with_reach
-- [ ] **L-general-960** `general` open, S: Seal a chat run's stored title and label in job_run_log when a vault exists (the hub's recommendation on 637: keep the words on screen, out of the log lines, sealed at rest). From review of L-general-637, 2026-12-20. Evidence: src/tessellate/core/jobrun_log.py:26 writes job_run_log.title and .label from chat_said._run_title (the question's words, INBOX 805) in the clear; the log lines now give the length (jobruns.Run.log_title)
 
 ## Owner calls
 

@@ -18,6 +18,8 @@ QUESTION_ACTIONS = frozenset({"queried", "forgot"})
 QUESTION_HIDDEN = "question hidden"
 #: `AskTurn.question`'s locked words (its `SealedText(locked=...)`).
 TURN_HIDDEN = "A private question"
+#: The kind of a chat run, whose stored title quotes the question (`job_run_log`, L-general-960).
+CHAT_RUN_KIND = "generation"
 #: Rows the sweep rewrites per commit, and sealed rows a search decrypts.
 BATCH = 500
 SEARCH_CAP = 2000
@@ -90,6 +92,12 @@ _PLAIN_TURNS = text(
     "SELECT id, question FROM ask_turns WHERE question IS NOT NULL AND question != '' AND question != :hidden"
     " AND substr(question, 1, :n) != :prefix LIMIT :batch"
 )
+#: A chat run's title quotes the question as " '...'"; "Private chat" quotes nothing.
+_PLAIN_RUNS = text(
+    "SELECT run_id, title, label FROM job_run_log WHERE kind = :kind AND instr(title, ' ''') > 0"
+    " AND substr(title, 1, :n) != :prefix LIMIT :batch"
+)
+_SEAL_RUN = text("UPDATE job_run_log SET title = :title, label = :label WHERE run_id = :id")
 _SEAL_AUDIT = text("UPDATE audit_log SET detail = :sealed WHERE id = :id")
 _SEAL_TURN = text("UPDATE ask_turns SET question = :sealed WHERE id = :id")
 
@@ -117,4 +125,15 @@ def seal_legacy() -> int:
                 session.execute(write, [{"id": row_id, "sealed": crypto.encrypt(key, words)} for row_id, words in rows])
                 session.commit()
                 sealed += len(rows)
+        while (key := vault.key()) is not None:
+            found = {"kind": CHAT_RUN_KIND, "n": len(crypto.PREFIX), "prefix": crypto.PREFIX, "batch": BATCH}
+            rows = session.execute(_PLAIN_RUNS, found).all()
+            if not rows:
+                break
+            session.execute(_SEAL_RUN, [
+                {"id": run_id, "title": crypto.encrypt(key, title), "label": crypto.encrypt(key, label or "")}
+                for run_id, title, label in rows
+            ])
+            session.commit()
+            sealed += len(rows)
     return sealed
