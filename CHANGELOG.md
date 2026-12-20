@@ -204,6 +204,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: an edit after the editor was emptied at a lock no longer throws "Position is out of range" from the spelling plugin; findings made for another text are dropped (L-documents-266)
 - Documents: Lua, Perl, PowerShell, Scala, GraphQL, Protocol Buffers, Vue, .env and Makefile files now import and open as code files, and .mts, .cts, .ipynb and .gql map to their types (L-documents-290)
 ## [0.8.0] - 2026-12-13
+- CSS (L-world-class-1041): 99 rules that only an open board reads left the boot sheet `07-whiteboard-misc.css` for `board-lazy.css`, which loads with the board; the boot CSS is 1,748 bytes smaller gzipped (150,770 to 149,022 of a 150,800 cap) and the board looks the same (computed styles compared before and after at 1440 light and 360 dark)
 - Settings, Models: the fix for a stopped Ollama reads "Get Ollama from ollama.com, then start it." and sits right under the status line; it read "Get it from" two notices further down, with nothing for "it" to mean
 - Dashboard: on a new notebook the banner and the search bar each run the full width again; they sat side by side as two half-width cards, 102 and 109px tall
 - First steps: the name saves on leaving the field as well as on Enter, and the phone keyboard's key reads Done

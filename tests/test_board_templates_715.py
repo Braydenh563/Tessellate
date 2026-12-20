@@ -217,7 +217,7 @@ def test_the_dialog_chooses_its_kind_with_a_tab_strip_and_groups_its_rows():
     assert "wbTemplatePicture(choice, kind)" in gallery
     assert '"ArrowLeft", "ArrowRight", "Home", "End"' in gallery
     # The name field's word clears the field's focus ring by --space-2.
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "board-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index(".space-dialog label.wb-template-name-row {") :]
     rule = rule[: rule.index("}")]
     assert "display: grid" in rule and "gap: calc(var(--space-2) + var(--ring-room))" in rule
