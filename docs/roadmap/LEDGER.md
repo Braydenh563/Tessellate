@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 191 | 0 | 5 | 55 | 191 |
-| whiteboard | 0 | 36 | 0 | 1 | 6 | 36 |
+| whiteboard | 0 | 37 | 0 | 1 | 6 | 37 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 170 | 0 | 13 | 50 | 170 |
-| all | 0 | 556 | 0 | 25 | 231 | 556 |
+| all | 0 | 557 | 0 | 25 | 231 | 557 |
 
 ## Dispatch
 
@@ -315,6 +315,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 - [ ] **L-whiteboard-155** `whiteboard` open, M: Template zone sub-writing edit keeps its text and undoes correctly. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-32, area whiteboard, impact 3. Evidence: no fix found
 - [ ] **L-whiteboard-166** `whiteboard` open, S: Seal a private board's audit-log payloads (layer names in before and after). From hub 5, wb164 agent report 2026-12-20. Evidence: events.record on board settings writes keeps layer names in before and after in plain text for a private board (src/tessellate/api/wb_board.py settings route)
+- [ ] **L-whiteboard-168** `whiteboard` open, S: Sync: a private board's settings that do not open with the sender key wait like its content, never stored as None. From hub 5, sync166 agent report 2026-12-20. Evidence: src/tessellate/entry/sync_extras_apply.py Apply._settings_text: a failed sender-key decrypt stores the board's settings as None while content and canvas rows wait, so the three can disagree and the settings are lost
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
