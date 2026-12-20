@@ -1086,6 +1086,7 @@ TOPIC_META: dict[str, dict] = {
     "tools-setting": {"title": "Tools it can use", "path": "Settings, Tools it can use"},
     "learned": {"title": "What it learned", "path": "Settings, What it learned"},
     "general-settings": {"title": "General settings", "path": "Settings, General"},
+    "briefing": {"title": "Scheduled briefing", "path": "Settings, General, Briefing"},
     "currency-rates": {"title": "Currency rates", "path": "Settings, Search and index, Currency rates"},
     "search-index": {"title": "Search and index", "path": "Settings, Search and index"},
     "search-engine-moved": {"title": "Old search files", "path": "Settings, Search and index, Old search files"},
@@ -1312,7 +1313,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "privacy", "security", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
-        "profile", "general-settings", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
+        "profile", "general-settings", "briefing", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
     )),
 ]
 

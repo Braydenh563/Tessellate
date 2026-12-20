@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings, General, Briefing: a chat of what is due, what is overdue and which notes changed is written on a schedule (never, every day, on weekdays or every Monday, at a time you pick), once when its time comes; a closed spell makes one briefing on the next start, and switching it on writes nothing for a time already past (L-general-749). The app had no briefing code before, so there was no older trigger to replace; the request-time "brief me" (L-chat-870) is separate.
 - Ask: a theme line names a title-less note whose first words say "this week" or "tomorrow" by its day ("your note from 17 July") once that day has gone, instead of quoting it as if it were now (L-general-744, INBOX 1339).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).

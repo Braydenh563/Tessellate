@@ -36,6 +36,8 @@
     { key: "personal_wording", id: "pref-personal-wording" },
     { key: "writing_style", id: "pref-writing-style" },
     { key: "week_start", id: "pref-week-start" },
+    { key: "briefing_frequency", id: "pref-briefing-frequency" },
+    { key: "briefing_time", id: "pref-briefing-time" },
     { key: "season_hemisphere", id: "pref-season-hemisphere" },
     { key: "holiday_region", id: "pref-holiday-region" },
     { key: "before_includes_day", id: "pref-before-includes-day" },

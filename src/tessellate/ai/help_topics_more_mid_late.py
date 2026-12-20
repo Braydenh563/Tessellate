@@ -111,5 +111,20 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
+        #: L-general-749: ai/briefing.py, Settings, General, Briefing.
+        {
+            "id": "briefing",
+            "keywords": ("briefing", "morning briefing", "daily briefing", "schedule a briefing", "brief me", "weekday briefing", "what is due today"),
+            "body": (
+                "Settings, General, Briefing writes a chat for you on a schedule: never (the "
+                "default), every day, on weekdays or every Monday, at the time you pick. It "
+                "lists what is due today, what is overdue and which notes changed since the "
+                "last one, and is kept in Chat titled with the day. It is written once when "
+                "its time comes while Tessellate is open; if the app was closed then, one "
+                "briefing is written when it next opens, not one per missed day. Switching it "
+                "on never writes one for a time that has already passed today."
+            ),
+            "badge": {"label": "General", "section": "general", "target": "briefing-row"},
+        },
     ]
 )
