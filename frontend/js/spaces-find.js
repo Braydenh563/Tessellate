@@ -399,6 +399,8 @@ function renderSpaceMenu() {
     nameEl.title = current ? current.name : "All spaces";
   }
   if (iconEl) iconEl.className = `ph ${current ? current.icon : "ph-circles-four"}`;
+  //: The name is hidden on phones, so the button's own name says which space is open.
+  $("space-switcher-btn")?.setAttribute("aria-label", `Space: ${current ? current.name : "All spaces"}`);
   //: Past twelve spaces the menu is typed to (row 1643, `listFilter`).
   listFilter(menu, { label: "Filter spaces", inside: true, rows: ":scope > .space-option:not(:has(#space-create-open))" })?.refresh();
 }

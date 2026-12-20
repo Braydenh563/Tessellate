@@ -23,9 +23,9 @@ const SCROLL_STICK_SLACK = 40; // px: a scrollbar rarely lands exactly at 0
 //: A wheel up, drag down or up key lets go at once, and that gesture's own
 //: scroll events cannot re-stick it (INBOX 458: a notch moved less than the
 //: slack, so the next token dragged the reader back).
-const SCROLL_RELEASE_MS = 300;
 
 function followReleased(element) {
+  const SCROLL_RELEASE_MS = 300;
   return performance.now() - Number(element.dataset.releasedAt || 0) < SCROLL_RELEASE_MS;
 }
 
@@ -887,7 +887,6 @@ function updateDraftCount() {
 // previous wording and the notes you wrote it from, with nothing to go back
 // to. Handing your writing to the AI should never be a one-way door.
 const draftUndoStack = [];
-const MAX_DRAFT_UNDO = 20;
 
 //: Rule 1.8: each point is also one entry on the app's undo stack, so the
 //: pane's Undo, the status bar's, Ctrl+Z outside a field and the history menu
@@ -895,6 +894,7 @@ const MAX_DRAFT_UNDO = 20;
 //: read when the undo runs, because the pass is still arriving when the
 //: point is taken.
 function pushDraftUndo() {
+  const MAX_DRAFT_UNDO = 20;
   const point = {
     thoughts: $("draft-thoughts").value,
     draft: $("draft-text").value,

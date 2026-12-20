@@ -206,10 +206,10 @@ window.wireHorizontalWheelScrolling = wireHorizontalWheelScrolling;
 //: fast to read a phrase before it changed (2026-09-28).
 const THINKING_WORD_MIN_MS = 3750;
 const THINKING_WORD_JITTER_MS = 1500;
-const THINKING_WORD_RECHECK_MS = 500;
 const THINKING_WORD_GRACE_TICKS = 4;
 
 function scheduleThinkingWordTick(dots, wordEl, list, index, missingTicks) {
+  const THINKING_WORD_RECHECK_MS = 500;
   dots._thinkingWordTimer = setTimeout(() => {
     //: **Stop on phase "writing"**, checked here rather than only in
     //: `setPhase`, so the one tick already in flight when the phase flips

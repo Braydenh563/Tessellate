@@ -16,8 +16,10 @@ raises: a check that cannot answer is a warn that says so.
 from __future__ import annotations
 
 import re
+import socket
 import sys
 import tempfile
+from urllib.parse import urlparse
 from pathlib import Path
 
 from tessellate.core import diskspace
@@ -27,7 +29,7 @@ from tessellate.core import diskspace
 SHARED_ROWS = ("Python", "Disk", "Port", "Ollama", "Provider", "Notes", "Last run")
 
 #: Rows only this one prints: the app knows them and the shell cannot.
-APP_ROWS = ("Search model", "Other devices")
+APP_ROWS = ("Search model", "Other devices", "Web search")
 
 #: The launcher's own threshold (start.sh's mm_doctor, start.bat's :doctor_disk).
 LOW_DISK_BYTES = 1024 * 1024 * 1024
@@ -36,8 +38,16 @@ LOW_DISK_BYTES = 1024 * 1024 * 1024
 _LOG_FAULT = re.compile(r"\[x\]|error|traceback|failed", re.IGNORECASE)
 
 
-def _row(status: str, label: str, value: str, fix: str = "") -> dict:
-    return {"status": status, "label": label, "value": value, "fix": fix if status != "ok" else ""}
+#: The repair a warning row offers as a button (L-general-700); settings-controls-maintenance.js knows each by name.
+REPAIRS = ("start-searxng", "open-models", "reindex")
+
+
+def _row(status: str, label: str, value: str, fix: str = "", repair: str = "") -> dict:
+    row = {"status": status, "label": label, "value": value, "fix": fix if status != "ok" else ""}
+    if repair and status != "ok":
+        assert repair in REPAIRS, repair
+        row["repair"] = repair
+    return row
 
 
 def python_row() -> dict:
@@ -100,9 +110,10 @@ def model_row(provider: str, client) -> dict:  # noqa: ANN001  # a Provider
         return _row(
             "warn", label, f"nothing answered at {url}",
             "Start the model server, or switch provider in Settings, Models. Notes and search work without it.",
+            "open-models",
         )
     if not models:
-        return _row("warn", label, f"{url}, no models installed", "Settings, Models downloads one.")
+        return _row("warn", label, f"{url}, no models installed", "Settings, Models downloads one.", "open-models")
     return _row("ok", label, f"{url}, models installed: {len(models)}")
 
 
@@ -128,6 +139,7 @@ def search_model_row(embeddings) -> dict:  # noqa: ANN001  # an EmbeddingService
     return _row(
         "warn", "Search model", f"{name or 'none'}, not loaded yet",
         "Search matches words until it loads. Settings, Search and index says why.",
+        "reindex",
     )
 
 
@@ -161,7 +173,38 @@ def last_run_row(data_dir: Path) -> dict:
     return _row("ok", "Last run", f"no errors in {newest.name}")
 
 
-def run(*, data_dir: Path, port: int | None, provider: str, client, embeddings, described: dict) -> list[dict]:  # noqa: ANN001
+def _listening(url: str) -> bool | None:
+    """Does something accept connections at a loopback URL? None for a host that is not this computer: a doctor
+    never calls out (nothing leaves the machine for a health check)."""
+    parts = urlparse(url if "//" in url else f"//{url}")
+    host = parts.hostname or ""
+    if host not in {"127.0.0.1", "localhost", "::1"}:
+        return None
+    try:
+        with socket.create_connection((host, parts.port or 80), timeout=1.0):
+            return True
+    except OSError:
+        return False
+
+
+def web_search_row(searxng_url: str, provider: str, listening=_listening) -> dict:  # noqa: ANN001
+    """SearXNG's verdict (L-general-699): the web search provider, and when SearXNG is the one in use, whether it answers."""
+    url = (searxng_url or "").strip()
+    if provider == "duckduckgo":
+        return _row("ok", "Web search", "DuckDuckGo, no SearXNG needed")
+    if not url and provider != "searxng":
+        return _row("ok", "Web search", "automatic, no SearXNG set up, so it uses DuckDuckGo")
+    if not url:
+        return _row("warn", "Web search", "SearXNG is chosen but not started", "Settings, Web search starts it.", "start-searxng")
+    up = listening(url)
+    if up is None:
+        return _row("ok", "Web search", f"SearXNG at {url}, on another computer, not checked")
+    if up:
+        return _row("ok", "Web search", f"SearXNG at {url}, answering")
+    return _row("warn", "Web search", f"SearXNG at {url}, not answering", "Settings, Web search starts it again.", "start-searxng")
+
+
+def run(*, data_dir: Path, port: int | None, provider: str, client, embeddings, described: dict, web: tuple[str, str] = ("", "auto")) -> list[dict]:  # noqa: ANN001
     """Every row, in the shell table's order, the app's own rows last."""
     data_dir = Path(data_dir)
     return [
@@ -173,6 +216,7 @@ def run(*, data_dir: Path, port: int | None, provider: str, client, embeddings, 
         last_run_row(data_dir),
         search_model_row(embeddings),
         other_devices_row(described),
+        web_search_row(*web),
     ]
 
 

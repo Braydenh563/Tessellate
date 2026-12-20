@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame, realise, recognise
+from tessellate.ai import realise, recognise, study
 
 #: The word a slot question asks with: what is asked for, never the thing asked about. "What room?" after
 #: the mid sem is the mid sem's room, not a search for a note holding "room".
@@ -125,8 +125,8 @@ def _sentences(content: str) -> list[str]:
 
 
 def _cited(note_id: int, content: str) -> str:
-    #: The one reader of a note's name (composer_frame.note_title, F13), not a ninth.
-    return f"from your [{composer_frame.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
+    #: The one reader of a note's name (study.note_title, F13), not a ninth.
+    return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
 
 
 def _spans(sentence: str, now: datetime) -> list:

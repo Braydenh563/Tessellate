@@ -123,7 +123,7 @@ FRONT_TOPICS: list[dict] = [
             "(a disagreement only once). It stays quiet for 20 seconds after you "
             "type, with Motion off, while you carry it, or while it sleeps. To stop "
             "it, turn off Say something from your notes in Settings, Appearance, "
-            "Atlas and faces, Corner companion, What it does on its own."
+            "Atlas and faces, Corner companion, What it does on its own. After the app has been locked a few minutes the companion is at home on the lock screen; Settings, Account & security, Screensaver chooses home, still or off."
         ),
         "badge": {"label": "Corner companion", "section": "appearance", "target": "avatar-buddy-row"},
     },
@@ -721,8 +721,8 @@ FRONT_TOPICS: list[dict] = [
             "Settings, About, Maintenance runs the launcher's own actions from "
             "the app. Check this computer runs the checks doctor.sh and "
             "doctor.bat print (Python, free disk, the port, the model server, "
-            "the notes folder, the last launch) plus the search model and other "
-            "devices, each row with a tick, a warning or a cross and what to do. "
+            "the notes folder, the last launch) plus the search model, web search (whether SearXNG answers) and other "
+            "devices, each row with a tick, a warning or a cross and what to do, with a button for the repair where there is one (Start SearXNG, Open Models, Re-index). "
             "Reinstall on next start rebuilds the app's Python environment the "
             "next time start.sh or start.bat opens the app, the same as "
             "reinstall.sh; your notes, settings and models are not touched, and "

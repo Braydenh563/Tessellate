@@ -469,7 +469,7 @@ MORE_TOPICS: list[dict] = [
             "Choosing opens a preview: every note it found with its first words "
             "and a tick (a note already here starts unticked), Select all or none, "
             "then Import N. Closing it imports nothing. After the import, the "
-            "toast's Undo moves exactly those notes to the recycle bin. Folders and notebooks become categories, "
+            "toast's Undo moves exactly those notes to the recycle bin. Folders and notebooks become categories (not ones named Notes or Inbox, whose notes are filed by their words), "
             "tags and dates come along where the app wrote them, and links between "
             "Notion pages become wiki links. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
             "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. Imported text is treated as someone else's "

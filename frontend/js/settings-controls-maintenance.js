@@ -63,8 +63,36 @@
     value.className = "setting-control muted";
     value.textContent = row.value;
     el.append(label, value);
+    const repair = row.repair && DOCTOR_REPAIRS[row.repair];
+    if (repair && row.status !== "ok") {
+      const fix = document.createElement("button");
+      fix.type = "button";
+      fix.className = "ghost small";
+      fix.dataset.doctorRepair = row.repair;
+      fix.textContent = repair.label;
+      fix.title = repair.title;
+      fix.addEventListener("click", async () => {
+        fix.disabled = true;
+        try {
+          await repair.run();
+          if (repair.again) runMaintenanceDoctor();
+        } catch (error) {
+          toast(error.message || "That did not work.", true);
+        } finally {
+          fix.disabled = false;
+        }
+      });
+      el.appendChild(fix);
+    }
     return el;
   }
+
+  //: The button a warning row can carry (core/doctor.py `REPAIRS`, L-general-700), each the same call its own Settings pane makes.
+  const DOCTOR_REPAIRS = {
+    "start-searxng": { label: "Start SearXNG", title: "Start the bundled SearXNG", again: true, run: () => ensureModule("webClip").then(() => startSearxng(false, toast)) },
+    "open-models": { label: "Open Models", title: "Settings, Models", again: false, run: async () => openSettingsModal("models") },
+    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: startReindex },
+  };
 
   async function runMaintenanceDoctor() {
     const button = $("maintenance-doctor");

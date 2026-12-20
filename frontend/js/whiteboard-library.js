@@ -1855,7 +1855,7 @@
 
   function wbPagePresent(id) {
     const at = wbFramesInOrder().findIndex((f) => f.id === id);
-    wbStartPresenting();
+    wbStartPresenting({ from: "start" });
     if (at > 0 && wbPresent) requestAnimationFrame(() => requestAnimationFrame(() => wbPresentShow(at)));
   }
 
