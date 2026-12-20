@@ -34,7 +34,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import fence, filing_certainty, learning, lexical_filing, librarian
+from tessellate.ai import model_category, fence, filing_certainty, learning, lexical_filing, librarian
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
@@ -668,9 +668,9 @@ def _ask_llm(
         # Thinking models reason before answering; only the answer part
         # can contain the JSON we asked for.
         data = _extract_json(reply["content"])
-        category = str(data["category"]).strip()
-        if not category:
-            raise ValueError("empty category")
+        category = model_category.known_category_or_propose(data["category"], existing)
+        if category is None:
+            return UNCATEGORISED, 0, "none"
         raw = _confidence_of(data)
         confidence = filing_certainty.calibrated(
             session, content, category, raw, "llm", exclude_entry_id=exclude_entry_id
@@ -833,7 +833,7 @@ def _late_answer(reply: dict, on_late) -> None:  # noqa: ANN001
         data = _extract_json(reply["content"])
         category = str(data["category"]).strip()
         if category:
-            on_late(category, _confidence_of(data))
+            on_late(category, _confidence_of(data))  # `arrived` resolves it against the notebook
     except Exception:  # noqa: BLE001 - a late answer is best effort
         logger.debug("janitor: the model's late filing answer was unusable", exc_info=True)
 

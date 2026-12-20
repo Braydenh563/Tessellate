@@ -33,7 +33,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import events
 from tessellate.entry import timewords
-from tessellate.entry.cleantext import clean_name, name_key
+from tessellate.entry.cleantext import CATEGORY_NAME_MAX, clean_category_name, clean_name, name_key  # noqa: F401
 from tessellate.entry.tagnames import normalise_tags
 
 # Where entries land when no AI is available or the AI can't decide.
@@ -171,12 +171,11 @@ MAX_CATEGORY_LENGTH = 100
 BROKEN_BAR = "\u00a6"
 
 def category_label(name: str | None) -> str:
-    """A category name as it is stored (audit 1031 N6): invisible characters
-    gone, spacing collapsed, ends trimmed, clipped to 100, and a blank name is
-    Uncategorised. The one rule every writer shares, as `normalise_tags` is for
-    tags, so a note route cannot make a name `/categories` would refuse."""
-    return clean_name((name or "").replace(BROKEN_BAR, "&"))[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
-
+    """A category name as it is stored (audit 1031 N6, L-general-601): cleaned
+    by `clean_category_name`, and a blank or junk name is Uncategorised. The
+    one rule every writer shares, as `normalise_tags` is for tags, so a note
+    route cannot make a name `/categories` would refuse."""
+    return clean_category_name(name) or UNCATEGORISED
 
 
 def get_or_create_category(

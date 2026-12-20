@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_certainty, janitor, lexical_filing
+from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import manager, manager_links, manager_private, manager_text, manager_wiki
@@ -486,6 +486,15 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
     return explained
 
 
+def _proposal_chip(entry, category: str, call) -> dict | None:  # noqa: ANN001
+    """The "New category" chip: the model's own new name (L-general-600), a chip
+    and never a write, ahead of the pack's, which only guesses from topic words."""
+    named = model_category.proposal_for(entry.id)
+    if named and category == manager.UNCATEGORISED:
+        return {"name": named, "why": "The model suggests a category you do not have yet."}
+    return {"name": call.proposal.name, "why": call.proposal.why} if call.proposal is not None else None
+
+
 def _offered_categories(session: Session, entry, category: str) -> tuple[list[str], dict[str, str], dict | None, dict | None, str]:  # noqa: ANN001
     """`(suggestions, reasons, proposal, held, why)`: up to three categories to offer as
     one-tap choices (INBOX 434), each one's line, a new category the pack proposes
@@ -507,8 +516,7 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
             explained = [(call.category, call.why)] + [row for row in explained if row[0] != call.category]
             call = dataclasses.replace(call, why=lexical_filing.ASK_WHY)
         explained = explained[:3]
-        if call.proposal is not None:
-            proposal = {"name": call.proposal.name, "why": call.proposal.why}
+        proposal = _proposal_chip(entry, category, call)
         if call.held and call.choices:
             held = {"category": call.choices[0][0], "topic": call.held}
         why = call.why

@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor
+from tessellate.ai import janitor, model_category
 from tessellate.core import companion_events, deps, jobs
 from tessellate.core.database import Entry
 from tessellate.entry import (
@@ -135,6 +135,10 @@ def _new_note_text(session: Session, body) -> tuple[str, list[str]]:
 def _finish_new_entry(session: Session, entry, body, defer: bool) -> None:  # noqa: ANN001
     """Everything after the commit that must never cost someone their note."""
     if not defer:
+        #: A category the model named that the notebook lacks waits as a chip (L-general-600).
+        named = model_category.take_model_proposal()
+        if named:
+            model_category.remember_proposal(entry.id, named)
         #: Filed already: keep its tag suggestions now, from the notebook's
         #: own tags (no second model call on the request; a note filed in the background
         #: gets the model's in the background pass).
