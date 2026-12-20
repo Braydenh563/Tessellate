@@ -104,7 +104,20 @@ def test_an_actions_section_counts_as_open_lines(client):
 
 def test_a_made_quiz_is_said_and_can_be_taken_back(client):
     client.post("/entries", json={"content": "# Cloud computing\n\nCloud computing rents servers by the hour. A region is a group of data centres. Serverless runs code on demand."})
-    said = _said(_events(client, "quiz me on cloud computing"))
+    #: Since L-chat-691 a quiz is kept only when the person says so after the score, so the
+    #: saying and the taking back are read from "Save this quiz", not from the start.
+    question, history = "quiz me on cloud computing with 2 questions", []
+    said = _said(_events(client, question))
+    assert "Quiz on" in said and "Saved to your Library" not in said, said
+    for _ in range(4):
+        if "Quiz finished" in said:
+            break
+        history.append({"question": question, "answer": said})
+        question = "skip"
+        said = _said(_events(client, question, history))
+    assert "Quiz finished" in said, said
+    history.append({"question": question, "answer": said})
+    said = _said(_events(client, "Save this quiz", history))
     assert "Saved to your Library as “Quiz:" in said and "undo that" in said, said
 
 
