@@ -218,6 +218,8 @@ def _model_events(said: str, running: bool, name: str) -> list[dict]:
         text = "No model is connected, so these answers are composed from your notes. Connect one in Settings, Models."
         if ollama:
             text = "Ollama is not running here, so no model is connected and these answers are composed from your notes. Connect one in Settings, Models."
+        elif _hit(_CONNECT, said) and not _hit(_MODEL, said):
+            text = "Connect a model in Settings, Models. No model is connected now, so these answers are composed from your notes."  # a how-to leads with the how
         elif who:
             text = "I composed it from your notes: with no model connected, answers quote what you wrote. Connect one in Settings, Models to have it write more freely."
     if re.match(r"(?:please )?(?:open|show|go to|take me to|bring up|pull up)\b", said.lower()):

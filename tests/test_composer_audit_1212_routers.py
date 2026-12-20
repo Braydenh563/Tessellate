@@ -26,10 +26,11 @@ def ask_guides(client, session, monkeypatch):
     return lambda q: _chat(client, q)["text"]
 
 
-@pytest.mark.parametrize("question", ["help", "are you a model", "what can you do without a model"])
-def test_a_capability_ask_is_answered_before_the_notes(ask, question):
+#: "are you a model" is the model-status ask since L-chat-797: still the app's own answer before any note, in its own words.
+@pytest.mark.parametrize(("question", "marker"), [("help", "I answer from your notes"), ("are you a model", "composed from your notes"), ("what can you do without a model", "I answer from your notes")])
+def test_a_capability_ask_is_answered_before_the_notes(ask, question, marker):
     said = ask(question)
-    assert "I answer from your notes" in said, said
+    assert marker in said, said
     assert "service model" not in said.lower(), said
 
 

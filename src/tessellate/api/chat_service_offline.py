@@ -37,6 +37,11 @@ def _persona(req: _StreamRequest) -> tuple[str, ...]:
     return tuple(_persona_voice(req).names)
 
 
+def _speaker(req: _StreamRequest) -> str:
+    """Who the capability rundown names: Atlas in the default voice (L-chat-862), no one under a persona (L-chat-769)."""
+    return "Atlas" if _persona(req) == ("atlas",) else ""
+
+
 def _cs():  # noqa: ANN202
     """`chat_service` read at call time, from `sys.modules` (it imports this module, so no import statement points back)."""
     return sys.modules["tessellate.api.chat_service"]
@@ -46,7 +51,7 @@ def _cs():  # noqa: ANN202
 def _capability_response(body: ChatRequest, session: Session, prepared: dict, ollama_running: bool, seen: tuple) -> ChatResponse | None:
     if prepared["intent"] != intent.ABOUT_APP:  # the only intent `_asks_capability` accepts: no request to build for the rest
         return None
-    answer = _capability_answer(req, ollama_running, _composer_voice()) if _asks_capability(req := _cs()._stream_request(body, session, seen), prepared) else None
+    answer = _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req := _cs()._stream_request(body, session, seen), prepared) else None
     return answer and ChatResponse(ai_response=answer, raw_results=[], search_mode=prepared["search_mode"], ollama_running=ollama_running)
 
 
@@ -197,7 +202,7 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
         return itself
     if _asks_capability(req, prepared):
         #: The question the rundown suggests is a chip beside its follow-ons, with or without a model (L-chat-468).
-        said = [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice())}]
+        said = [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice(), _speaker(req))}]
         return composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, lift=ask_chips.lift, own=lambda: chat_recent.own_asks(req.session), own_first=True).apply(said)
     if req.address is not None and req.address.call:
         return _call_events(req)
@@ -429,7 +434,7 @@ def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running
         context="\n".join(
             part
             for part in (
-                _capability_answer(req, ollama_running, _composer_voice()) if _asks_capability(req, prepared) else "",
+                _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req, prepared) else "",
                 composer_aware.model_context(_awareness(req)) if req.body.screen else "", chat_extra.remark_facts(req.session, req.question or ""),  # remark parity, INBOX 1749
                 persona_smalltalk.MODEL_LINE if req.persona_prompt and composer_smalltalk.social_kind(req.question or "") in persona_smalltalk.KINDS else "",  # persona small talk parity (the owner 2026-12-13)
             )
