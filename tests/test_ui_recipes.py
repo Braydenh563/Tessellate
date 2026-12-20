@@ -6141,6 +6141,9 @@ def test_the_chat_strip_is_one_pill_family() -> None:
         None,
     )
     assert family, "the strip's family rule must name the mode segments beside the chips"
+    assert ".chat-dock-controls .chat-voice-pill" in next(sel for sel in rules if ".chat-dock-controls .seg>button" in sel and "border-radius" in rules[sel]), (
+        "the persona and length pill is one of the strip's pills (L-ui-modernisation-537: it drew radius-md beside pills)"
+    )
     for decl in ("border-radius: var(--radius-pill)", "border: 1px solid transparent", "background: var(--chip-bg)"):
         assert decl in family, decl
     assert "background: none" in rules.get(".chat-dock-controls .seg", ""), "the well behind the segments draws no second ground"

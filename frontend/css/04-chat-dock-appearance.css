@@ -1093,6 +1093,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls .note-picker>button,
 .chat-dock-controls .chat-dock-more>button,
 .chat-dock-controls .seg>button,
+.chat-dock-controls .chat-voice-pill,
 .chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
