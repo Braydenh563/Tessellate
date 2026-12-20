@@ -447,7 +447,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
       }
     });
   } else {
-    d3.tree().nodeSize([Math.max(24, TREE_ROW * spreadBy), TREE_COL * nearBy])(laid);
+    gcTreeWrap.layout(laid, width, height, TREE_ROW * spreadBy, TREE_COL * nearBy); //: graph-tree-wrap.js: d3.tree, long lists wrapped to the canvas.
   }
 
   const placed = [];

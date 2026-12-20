@@ -13,9 +13,13 @@ import pytest
 
 from tests.test_graph_layout import D3, GRAPH, _const, _graph_function
 
+GRAPH_TREE_WRAP = D3.parent.parent / "js" / "graph-tree-wrap.js"
+
 SCRIPT = "\n".join(
     [
-        f"const d3 = require({json.dumps(str(D3))});",
+        "globalThis.window = globalThis;",
+        f"globalThis.d3 = require({json.dumps(str(D3))});",
+        (GRAPH_TREE_WRAP).read_text(encoding="utf-8"),
         *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_FIT")),
         _graph_function("graphGroupNode"),
         _graph_function("radialRings"),
