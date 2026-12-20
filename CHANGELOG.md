@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Timeline sweep: the pinned-head check measures the first day that has rows; an empty day ahead is a head alone and scrolls away by design, which the 1024 run had landed on (head gap 0px at 1440, 1024 and 390) (L-ui-modernisation-646).
 - Timeline: a row is a list item holding one open button (its title), so screen readers hear a list of items again and the row's own buttons no longer sit inside a button; Enter, Space, Escape and the arrows work as before (L-ui-modernisation-498).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).

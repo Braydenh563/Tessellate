@@ -112,8 +112,16 @@ const check = (label, ok, detail) => {
     const stuck = await page.evaluate(() => {
       const scroller = document.getElementById('timeline-scroll');
       const box = scroller.scrollHeight - scroller.clientHeight > 40 ? scroller : document.scrollingElement;
+      // A day ahead with nothing in it is its head and an Add button, so its head has nothing to
+      // stick over and scrolls away (L-ui-modernisation-646). Measure the first populated bucket,
+      // scrolled 100px into its rows, so the result does not depend on where this width left the feed.
+      const live = document.querySelector('section[data-bucket]:not([data-empty])');
+      const start = box === scroller && live
+        ? scroller.scrollTop + live.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+        : box.scrollTop;
+      box.scrollTop = start;
       const before = box.scrollTop;
-      box.scrollTop = before + 260;
+      box.scrollTop = before + 100;
       const top = box === document.scrollingElement
         ? (document.querySelector('header#top-bar')?.getBoundingClientRect().bottom ?? 0)
         : scroller.getBoundingClientRect().top;
