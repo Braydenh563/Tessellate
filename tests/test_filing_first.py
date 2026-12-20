@@ -138,3 +138,11 @@ def test_a_quotation_files_in_quotes_and_a_dated_line_in_the_calendar_when_the_n
     event = filing_first.read_first(session, "Dentist Thursday 3pm")
     assert (quote.name, event.name) == ("Quotes", "Calendar")
     assert event.why == "It reads as an event note, which you keep in Calendar."
+
+
+def test_a_verb_and_a_price_a_night_are_not_words_of_the_note():
+    """L-general-1001: "book the ryokan" is booking, "250 a night" is a price; neither says what the note is about."""
+    assert lexical_filing.tokens("Kyoto: book the ryokan before March. Budget 250 a night.") == ["kyoto", "ryokan", "budget"]
+    assert lexical_filing.tokens("Book a table for six") == ["table"]
+    assert "book" in lexical_filing.tokens("Finished the book of poems") and "book" in lexical_filing.tokens("Book club on Thursday")
+    assert "night" in lexical_filing.tokens("Slept badly last night") and "night" in lexical_filing.tokens("Night shift rostered")
