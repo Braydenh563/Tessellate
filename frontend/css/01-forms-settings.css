@@ -4114,8 +4114,20 @@ html.modal-open body {
 }
 .dash-list li {
   padding: 0.25rem 0.4rem;
+  /* A row is one target, so it is never shorter than one (L-general-632:
+     a one-line row measured 23px, and 23px on a phone too). The padding
+     grows evenly, so the words stay in the middle of the row. */
+  padding-block: max(0.25rem, calc((var(--target-min) - 1lh) / 2));
   border-radius: var(--radius-md);
   cursor: pointer;
+}
+/* The pattern's words are a link inside a sentence (dash-day.js), 16px tall.
+   Padding is the hit area and the equal negative margin takes it back, so
+   the line keeps its height (L-general-632). */
+.dash-pattern-open {
+  display: inline-block;
+  padding-block: max(0px, calc((var(--target-min) - 1lh) / 2));
+  margin-block: min(0px, calc((1lh - var(--target-min)) / 2));
 }
 @media (hover: hover) {
   .dash-list li:not(.digest-day-said):hover,
