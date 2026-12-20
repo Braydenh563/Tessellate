@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15070, test files 4481, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15075, test files 4482, tests 30674, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15070)
+## Backend modules (15075)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18874,16 +18874,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `no_todo` | src/tessellate/ai/composer_ages.py:99 |
 | `read` | src/tessellate/ai/composer_ages.py:51 |
 
-### src/tessellate/ai/composer_ahead.py (6)
+### src/tessellate/ai/composer_ahead.py (9)
 
 | Name | File:line |
 |---|---|
 | `_abbreviated` | src/tessellate/ai/composer_ahead.py:28 |
-| `_clock_word` | src/tessellate/ai/composer_ahead.py:52 |
-| `_first_date` | src/tessellate/ai/composer_ahead.py:62 |
+| `_clock_word` | src/tessellate/ai/composer_ahead.py:59 |
+| `_first_date` | src/tessellate/ai/composer_ahead.py:69 |
 | `date_in` | src/tessellate/ai/composer_ahead.py:18 |
 | `distance` | src/tessellate/ai/composer_ahead.py:39 |
-| `long_form` | src/tessellate/ai/composer_ahead.py:80 |
+| `event_text` | src/tessellate/ai/composer_ahead.py:111 |
+| `gone` | src/tessellate/ai/composer_ahead.py:52 |
+| `long_form` | src/tessellate/ai/composer_ahead.py:87 |
+| `rolled_ahead` | src/tessellate/ai/composer_ahead.py:116 |
 
 ### src/tessellate/ai/composer_aliases.py (6)
 
@@ -20174,45 +20177,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `start_it` | src/tessellate/ai/composer_extra.py:55 |
 | `when` | src/tessellate/ai/composer_extra.py:77 |
 
-### src/tessellate/ai/composer_figures.py (35)
+### src/tessellate/ai/composer_figures.py (37)
 
 | Name | File:line |
 |---|---|
 | `_ahead` | src/tessellate/ai/composer_figures.py:65 |
 | `_all_notes` | src/tessellate/ai/composer_figures.py:121 |
-| `_amounts` | src/tessellate/ai/composer_figures.py:129 |
-| `_birthday_of` | src/tessellate/ai/composer_figures.py:315 |
-| `_birthdays` | src/tessellate/ai/composer_figures.py:329 |
-| `_budget_answer` | src/tessellate/ai/composer_figures.py:180 |
-| `_budget_compare` | src/tessellate/ai/composer_figures.py:158 |
-| `_budget_total` | src/tessellate/ai/composer_figures.py:175 |
-| `_budgets` | src/tessellate/ai/composer_figures.py:192 |
+| `_amounts` | src/tessellate/ai/composer_figures.py:139 |
+| `_birthday_of` | src/tessellate/ai/composer_figures.py:337 |
+| `_birthdays` | src/tessellate/ai/composer_figures.py:351 |
+| `_budget_answer` | src/tessellate/ai/composer_figures.py:190 |
+| `_budget_compare` | src/tessellate/ai/composer_figures.py:168 |
+| `_budget_total` | src/tessellate/ai/composer_figures.py:185 |
+| `_budgets` | src/tessellate/ai/composer_figures.py:202 |
 | `_chained` | src/tessellate/ai/composer_figures.py:79 |
-| `_cold` | src/tessellate/ai/composer_figures.py:368 |
+| `_cold` | src/tessellate/ai/composer_figures.py:390 |
 | `_count` | src/tessellate/ai/composer_figures.py:57 |
-| `_dates_answer` | src/tessellate/ai/composer_figures.py:300 |
+| `_dates_answer` | src/tessellate/ai/composer_figures.py:322 |
 | `_day` | src/tessellate/ai/composer_figures.py:61 |
-| `_events` | src/tessellate/ai/composer_figures.py:288 |
+| `_event_day` | src/tessellate/ai/composer_figures.py:311 |
+| `_events` | src/tessellate/ai/composer_figures.py:298 |
 | `_frames` | src/tessellate/ai/composer_figures.py:110 |
-| `_from_notes` | src/tessellate/ai/composer_figures.py:361 |
-| `_how_many_about` | src/tessellate/ai/composer_figures.py:344 |
+| `_from_notes` | src/tessellate/ai/composer_figures.py:383 |
+| `_how_many_about` | src/tessellate/ai/composer_figures.py:366 |
 | `_last_result` | src/tessellate/ai/composer_figures.py:73 |
-| `_length` | src/tessellate/ai/composer_figures.py:239 |
+| `_length` | src/tessellate/ai/composer_figures.py:249 |
 | `_name_of` | src/tessellate/ai/composer_figures.py:125 |
 | `_notes` | src/tessellate/ai/composer_figures.py:114 |
+| `_noun_phrase` | src/tessellate/ai/composer_figures.py:134 |
 | `_num` | src/tessellate/ai/composer_figures.py:53 |
-| `_runs_answer` | src/tessellate/ai/composer_figures.py:252 |
-| `_runs_in` | src/tessellate/ai/composer_figures.py:244 |
-| `_seconds` | src/tessellate/ai/composer_figures.py:229 |
-| `_spent` | src/tessellate/ai/composer_figures.py:196 |
-| `_spent_elsewhere` | src/tessellate/ai/composer_figures.py:215 |
-| `_stays_answer` | src/tessellate/ai/composer_figures.py:267 |
-| `_tagged` | src/tessellate/ai/composer_figures.py:340 |
-| `_total_for` | src/tessellate/ai/composer_figures.py:220 |
-| `_total_of` | src/tessellate/ai/composer_figures.py:154 |
-| `_word` | src/tessellate/ai/composer_figures.py:147 |
-| `answer` | src/tessellate/ai/composer_figures.py:382 |
-| `budget_lines` | src/tessellate/ai/composer_figures.py:133 |
+| `_runs_answer` | src/tessellate/ai/composer_figures.py:262 |
+| `_runs_in` | src/tessellate/ai/composer_figures.py:254 |
+| `_seconds` | src/tessellate/ai/composer_figures.py:239 |
+| `_spent` | src/tessellate/ai/composer_figures.py:206 |
+| `_spent_elsewhere` | src/tessellate/ai/composer_figures.py:225 |
+| `_stays_answer` | src/tessellate/ai/composer_figures.py:277 |
+| `_tagged` | src/tessellate/ai/composer_figures.py:362 |
+| `_total_for` | src/tessellate/ai/composer_figures.py:230 |
+| `_total_of` | src/tessellate/ai/composer_figures.py:164 |
+| `_word` | src/tessellate/ai/composer_figures.py:157 |
+| `answer` | src/tessellate/ai/composer_figures.py:404 |
+| `budget_lines` | src/tessellate/ai/composer_figures.py:143 |
 
 ### src/tessellate/ai/composer_flavor.py (3)
 
@@ -37658,7 +37663,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30670)
+## Tests (30674)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38954,6 +38959,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_date_order_q25.py | 5 |
 | tests/test_date_ranges_l_chat_240.py | 4 |
 | tests/test_dates_1031.py | 4 |
+| tests/test_dates_past_l941.py | 4 |
 | tests/test_day_digest.py | 6 |
 | tests/test_day_digest_refine_l200.py | 7 |
 | tests/test_db_pragmas_and_indexes.py | 13 |

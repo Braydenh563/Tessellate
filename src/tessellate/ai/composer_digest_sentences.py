@@ -786,7 +786,7 @@ def _fact_names_title(view, fact: str) -> bool:  # noqa: ANN001
 def _when_tail(view, fact: str, today: date) -> str:  # noqa: ANN001
     """", written on 11 August, ..." after a fact, or, for a fact whose own day is still ahead, how far off it
     is (", in 23 days"): the write date is noise beside it (R9-17)."""
-    ahead = composer_ahead.distance(fact, today)
+    ahead = composer_ahead.distance(fact, today) or composer_ahead.gone(fact, today)
     if ahead and _TIMED.get() and _WHEN_ASK.get():
         return f", {ahead}"
     #: A fact that carries its own date ("Her birthday is on 14 March") is not dated again by the day it was written (W8 B11).

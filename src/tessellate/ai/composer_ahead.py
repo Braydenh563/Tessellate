@@ -49,6 +49,13 @@ def distance(fact: str, today: date) -> str:
     return f"in {days} days" if days <= 60 else f"in about {round(days / 30)} months"
 
 
+def gone(fact: str, today: date) -> str:
+    """"that was 6 days ago" for a fact whose day went by in the last two months (L-chat-941), else ""."""
+    day = date_in(fact, today)
+    days = (today - day).days if day else 0
+    return f"that was {days} day{'' if days == 1 else 's'} ago" if 0 < days <= 60 else ""
+
+
 def _clock_word(text: str) -> str:
     """The clock the date's own words carry ("9:30", "8am"), as written; "" when it names none. The recogniser read
     the date; this only carries its words over."""
@@ -94,3 +101,19 @@ def long_form(fact: str, today: date) -> str:
     said = realise.say_day(day, today)
     joiner = " at " if clock and f"at {clock.lower()}" in last.text.lower() else ", "
     return f"{fact[:start]}{said}{joiner + clock if clock else ''}{fact[last.end:]}"
+
+
+#: The day an answer was written ("(today)", "You wrote that down") is no event of the thing it answers (L-chat-941).
+_WRITTEN_MARK = re.compile(r"\s*\((?:today|yesterday|\d{1,2} [A-Z][a-z]+)\)|\bYou wrote that down\b\.?", re.I)
+_PAST_LEAD = re.compile(r"\b(?:started|began|finished|ended|joined|went|moved|bought|learnt|learned|wrote|played|did|was|were)\b", re.I)
+
+
+def event_text(lead: str) -> str:
+    """An answer's lead without the marks that say when the note was written, so only the event's own days are read."""
+    return _WRITTEN_MARK.sub("", lead)
+
+
+def rolled_ahead(day: date, today: date, lead: str) -> bool:
+    """A yearless day `resolve` put ahead that the answer says of the past: a long way ahead, or a past verb ("Started golf
+    in March") puts it in the year gone by."""
+    return (day - today).days > 300 or (day > today and bool(_PAST_LEAD.search(lead)))
