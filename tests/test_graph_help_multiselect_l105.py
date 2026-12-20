@@ -19,8 +19,8 @@ def test_the_map_help_names_the_three_ways_to_select_several_notes():
 
 def test_the_guide_names_them_too_in_a_topic_of_their_own():
     """The controls topic sat five characters under the reply budget, so the gestures have their own topic."""
-    from tessellate.ai.help_topics_more_front import FRONT_TOPICS
+    from tessellate.ai.help_topics_more import MORE_TOPICS
 
-    topic = next(t for t in FRONT_TOPICS if t["id"] == "graph-select")
+    topic = next(t for t in MORE_TOPICS if t["id"] == "graph-select")
     for words in ("Shift-click each one", "Shift-drag on empty map to draw a box", "on touch hold empty map, then drag", "Pin, Unpin, Tag"):
         assert words in topic["body"]
