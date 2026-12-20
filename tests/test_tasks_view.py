@@ -1,4 +1,6 @@
-"""Notes, Tasks (L-general-992): the sub-tab's wiring and its help.
+"""Source text: the tab, its lazy module and its help are wiring that a browser run only sees when shown.
+
+Notes, Tasks (L-general-992): the sub-tab's wiring and its help.
 
 The list itself is driven in the running app (CHANGELOG has the numbers);
 these hold the parts a later edit can drop without a failing sweep: the tab
@@ -22,7 +24,7 @@ def test_the_sub_tab_and_its_section_are_a_pair():
 
 def test_the_view_is_lazy_and_shown_by_its_event():
     js = app_js_text()
-    assert 'tasksView: ["/css/goals-lazy.css", "/css/tasks-lazy.css", "/js/capture-ask-late.js", "/js/tasks-view.js"]' in js
+    assert 'tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-view.js"]' in js
     assert 'ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")))' in js
     assert '"notes-tasks": { tab: "notes", open: () => showNotesSection("tasks")' in js
 

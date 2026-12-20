@@ -114,7 +114,6 @@ CSS_FILES = [
     #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
     CSS_DIR / "goals-lazy.css",
     #: The Notes tab's Tasks view (tasks-view.js loads it, L-general-992).
-    CSS_DIR / "tasks-lazy.css",
     #: The voice-note recorder and Library, Recordings (meetings.js, Brief 80).
     CSS_DIR / "meetings-lazy.css",
     #: What a click shows fades in and out (`LAZY_MODULES.uiReveal`, INBOX 1565).
