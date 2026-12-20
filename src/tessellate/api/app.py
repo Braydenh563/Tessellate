@@ -1003,6 +1003,14 @@ def _has_password() -> bool:
         return False
 
 
+def _warm_extras_footprints() -> None:
+    """Read the installed extras' sizes on a thread at launch, so the first Settings open finds them
+    cached (L-general-566)."""
+    from tessellate.core import extras
+
+    jobs.thread("extras-footprints", extras.warm_footprints)
+
+
 def _warm_search_at_launch() -> None:
     """The search model's load (the session factory is handed in so
     embeddings never has to import the dependency container) and the speller's
@@ -1497,6 +1505,8 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         from tessellate.api import routes_models
 
         routes_models.prewarm_installed()
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            _warm_extras_footprints()
         _warm_routes(_app)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             from tessellate.api import routes_websearch

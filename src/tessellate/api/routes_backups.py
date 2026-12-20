@@ -41,6 +41,8 @@ def _retention(config) -> int:
 
 class RetentionBody(BaseModel):
     keep: int = Field(ge=MIN_RETENTION, le=MAX_RETENTION)
+    #: Backups past the number are deleted only when this says so (L-general-644).
+    confirm: bool = False
 
 
 @router.get("/storage")
@@ -154,16 +156,16 @@ def backup_now(session: Session = Depends(get_session)) -> dict:
 
 @router.put("/backups/retention")
 def set_retention(body: RetentionBody) -> dict:
-    """How many backups to keep, and prune immediately to match, asked
-    about directly ("backup retention should be a setting"). Immediate,
-    not just for the next scheduled backup: lowering the number and still
-    seeing the old count is the "did that even save" moment every other
-    preference in this app avoids by writing straight through.
-    """
+    """How many backups to keep. The number is saved at once and every later backup
+    obeys it; backups already past it are deleted only with `confirm` (L-general-644:
+    a spinner click used to delete one, `keep: 1` deleted five). Without it the reply
+    says how many would go (`would_remove`)."""
     config = deps.get_config()
     config.set_preference("backup_retention_count", body.keep)
-    removed = backup.prune(config.data_dir, body.keep)
-    return {"keep": body.keep, "removed": removed}
+    stale = max(0, len(backup.backup_files(config.data_dir)) - body.keep)
+    if not body.confirm:
+        return {"keep": body.keep, "removed": 0, "would_remove": stale}
+    return {"keep": body.keep, "removed": backup.prune(config.data_dir, body.keep), "would_remove": 0}
 
 
 #: How long a restore waits for a running background job to finish.

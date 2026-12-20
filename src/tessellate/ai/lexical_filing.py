@@ -581,6 +581,7 @@ class _NoteRead:
     profiles: dict
     lexicon: dict
     proper: frozenset = frozenset()  # the people the note names (`filing_noise.proper_names`)
+    totals: dict = field(default_factory=dict)  # filing_evidence's memo
 
 
 def _take_out_excluded(corpus, scope, names: dict, exclude_entry_id: int | None, held: dict, profiles: dict) -> None:  # noqa: ANN001
@@ -701,7 +702,7 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         },
         notes=count, named=named, lexicon=list(taught),
     )
-    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums, read.proper)
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums, read.totals, proper=read.proper)
     return candidate
 
 
@@ -740,8 +741,7 @@ def _note_read(session: Session, note: tuple, query_bag: dict, corpus_side: tupl
     norm = math.sqrt(sum(v * v for v in query_vec.values())) or 1.0
     query_vec = {word: value * stray.get(word, 1.0) for word, value in query_vec.items()}
     return _NoteRead(
-        wanted, hits, note_topics, strong, knn_votes, query_vec, norm,
-        idf, sums, lengths, profiles, personal_lexicon(session),
+        wanted, hits, note_topics, strong, knn_votes, query_vec, norm, idf, sums, lengths, profiles, personal_lexicon(session),
     )
 
 

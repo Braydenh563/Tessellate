@@ -68,6 +68,25 @@ def shown(action: str, detail, hidden_now: bool):  # noqa: ANN001, ANN201
     return QUESTION_HIDDEN if hidden_now and action in QUESTION_ACTIONS and detail else detail
 
 
+def hide_runs(rows: list[dict]) -> list[dict]:
+    """Chat runs of the in-memory history and the live list, their quoted question hidden while the key is not
+    loaded (L-general-973), as `jobrun_log.stored` hides the stored copy."""
+    from tessellate.core import deps
+
+    quoting = [r for r in rows if r.get("kind") == CHAT_RUN_KIND and " '" in f"{r.get('title') or ''}{r.get('label') or ''}"]
+    if not quoting:
+        return rows
+    with deps.get_db().session() as session:
+        if not hiding(session):
+            return rows
+    for row in quoting:
+        row["title"] = row["label"] = TURN_HIDDEN
+        for part in ("log", "lines"):  # a run's own lines can quote it too
+            if part in row:
+                row[part] = [] if isinstance(row[part], list) else ""
+    return rows
+
+
 def run_log_title(title: str, question) -> str:  # noqa: ANN001
     """A run title as the app log says it: the length, never the words (L-general-804).
     "" (the title itself) for a title that quotes nothing, as a private chat's."""

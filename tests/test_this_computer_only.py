@@ -22,6 +22,7 @@ HOST_ONLY = {
     "routes_files_exports": {"/files/open-exports-folder", "/files/save"},  # moved out of routes_files
     "routes_maintenance": {"/system/maintenance", "/system/doctor", "/system/reinstall-on-start",
                            "/system/open-logs-folder", "/system/desktop-shortcut"},
+    "routes_mcp": {"/mcp-clients", "/mcp-clients/{client_id}/restore"},  # L-general-640: a long-lived token
     "routes_models": {"/provider", "/pull", "/delete", "/embedding-backend"},
     "routes_settings": {"/system/console-mode", "/system/restart"},
     "routes_settings_extras": {"/extras/bulk", "/extras/{extra_id}/install",
