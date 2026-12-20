@@ -260,6 +260,19 @@ def state() -> dict:
     return snapshot
 
 
+@router.get("/suggestion")
+def suggestion() -> dict:
+    """The welcome's model step (L-chat-834): one installed model the last finished bench
+    recommends over the chat model in use, with a one-line reason, or null. Read only."""
+    from tessellate.api.routes_models import _installed_models
+
+    provider = deps.get_ollama()
+    if not facts.enabled(deps.get_config(), "model_bench") or not provider.is_running():
+        return {"suggestion": None}
+    names = [m["name"] for m in _installed_models(True)]
+    return {"suggestion": bench.suggestion(_last_report(), names, deps.get_model_manager().chat_model())}
+
+
 @router.post("/stop", dependencies=[Depends(this_computer_only)])
 def stop() -> dict:
     _stop.set()

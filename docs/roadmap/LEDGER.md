@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 163 | 0 | 0 | 55 | 163 |
+| chat | 0 | 161 | 0 | 0 | 55 | 161 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 356 | 2 | 8 | 233 | 358 |
+| all | 0 | 354 | 2 | 8 | 233 | 356 |
 
 ## Dispatch
 
@@ -174,15 +174,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-827** `chat` open, M: Add the missing agent tools: delete_reminder, export_notes and the event tools. From BACKLOG audit 2026-12-19, BL-14-1, area chat-ai, impact 2. Evidence: grep src/tessellate/ai/tools finds no delete_reminder, export_notes, add_event or list_events tool (delete_reminder exists only as an act in ai/commands.py:1357)
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
-- [ ] **L-chat-831** `chat` open, M: Run again on a finished skill run over a different note scope. From BACKLOG audit 2026-12-19, BL-21-9, area chat-ai, impact 2. Evidence: Only step re-run in answer-kit.js:313; no Run again on a skill run header (grep skills.js empty)
-- [ ] **L-chat-834** `chat` open, M: Suggest a default model from the model bench on first run. From BACKLOG audit 2026-12-19, BL-27-6, area chat-ai, impact 2. Evidence: model-bench.js and ai/bench.py built; onboarding.js has no suggestion
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
 - [ ] **L-chat-843** `chat` open, M: Route agent diagrams through a Mermaid verifier before the board. From BACKLOG audit 2026-12-19, BL-96-12, area chat-ai, impact 2. Evidence: ai/diagram_ask.py checked is the composer path only
 - [ ] **L-chat-844** `chat` open, M: Add a render_mermaid check tool for the agent. From BACKLOG audit 2026-12-19, BL-96-19, area chat-ai, impact 2. Evidence: no such tool in ai/tools
 - [ ] **L-chat-845** `chat` open, L: Add tiered notebook-level AI memory. From BACKLOG audit 2026-12-19, BL-101-2, area chat-ai, impact 2. Evidence: no tiered memory code
 - [ ] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
-- [ ] **L-chat-848** `chat` open, S: Harper suggestion UI in plain text boxes. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-7, area composer, impact 2. Evidence: past tense and polish built; plain-box suggestions not found; L-documents-268 is a different panel
 - [ ] **L-chat-851** `chat` open, M: Missing slash commands: edited, list, with, time, open, starred, thisweek, onthisday, questions, new. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-7, area composer, impact 3. Evidence: 19 commands in ai/slash.py slash_more.py slash_table.py; these not found
 - [ ] **L-chat-853** `chat` open, S: Typo repair chips for unknown slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-10, area composer, impact 2. Evidence: only slash.py:140 Try suggestions text
 - [ ] **L-chat-854** `chat` open, M: Slash argument helper chips and live preview. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-11, area composer, impact 2. Evidence: chatSlashRows frontend/js/editor.js:274 popup built; chips not found
@@ -246,6 +243,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1460** `chat` open, M: Measure follow-up trimming on a real model: shorten the last answer on no-retrieval follow-ups without breaking 'save that as a note'. From L-chat-825 follow-up. Evidence: Notes shortened (followup_context.py); answer clipping left at 600/4000, needs scratchpad/llama-dev.sh serve and pytest -m evals
 - [ ] **L-chat-1461** `chat` open, M: Chats older than the newest 40 are recalled by words only; give past chats a stored embedding index if that bites. From L-chat-838 follow-up. Evidence: ai/chat_recall.py RECENT_CHATS; on-the-fly vectors, no index
+- [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
