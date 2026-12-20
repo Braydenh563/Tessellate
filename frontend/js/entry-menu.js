@@ -189,6 +189,14 @@
           }
         },
       }]),
+      //: **Kept in every chat** (L-chat-846): three notes at most ride each turn, a few hundred characters each, until unpinned.
+      ...(entry.is_private ? [] : [{
+        label: entry.pinned_context ? "ph:push-pin-slash Stop keeping in chat" : "ph:push-pin Keep in every chat",
+        title: entry.pinned_context
+          ? "Chat and agent turns no longer carry this note unless they find it"
+          : "Every chat and agent turn carries the start of this note, until you stop it (three at most)",
+        run: () => toggleKeptInChat(entry),
+      }]),
       {
         label: "ph:chat-circle Ask Atlas about this note",
         title: "Start a chat about this note and what it connects to",
@@ -417,6 +425,21 @@
 
   //: **Headings (S74).** The card draws the text after its title line, so the title's own heading is not one to jump to.
   //: A clipped row carries the server's count of the whole text (`heading_count`); a whole row is counted here.
+  //: Flipped on the server first (it refuses a fourth pin), then undoable as every note edit is.
+  async function toggleKeptInChat(entry) {
+    const was = Boolean(entry.pinned_context);
+    closeActionMenus();
+    try {
+      await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify({ pinned_context: !was }) });
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "pin that note"), true);
+      return;
+    }
+    pushEntryPutUndo(entry.id, was ? "Stopped keeping a note in chat" : "Kept a note in every chat", { pinned_context: was }, { pinned_context: !was });
+    await refreshEntries([entry.id]);
+    toast(was ? "Chat no longer carries this note." : "Every chat will carry the start of this note.");
+  }
+
   fillEntryMenu.headingCount = function (entry) {
     const titled = entry.title ? 1 : 0;
     if (entry.content_truncated) return Math.max(0, (entry.heading_count ?? 0) - titled);

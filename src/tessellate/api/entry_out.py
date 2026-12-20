@@ -97,6 +97,7 @@ def to_out(
         edited_at=getattr(entry, "edited_at", None),
         parent_id=entry.parent_id,
         pinned=entry.pinned,
+        pinned_context=bool(entry.pinned_context),
         colour=getattr(entry, "colour", None),
         user_filed=entry.user_filed,
         is_private=bool(getattr(entry, "is_private", False)),

@@ -244,6 +244,8 @@ class _NoteCtx:
     category_names: dict = field(default_factory=dict)
     #: The categories a person also put each note in (L-world-class-173).
     also_in: dict = field(default_factory=dict)
+    #: Pinned as AI context (L-chat-846): the prompt marks and clips these.
+    pinned_ids: set = field(default_factory=set)
 
 
 def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:

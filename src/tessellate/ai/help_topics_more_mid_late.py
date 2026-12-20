@@ -111,5 +111,22 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
+        {
+            "id": "pinned-chat-context",
+            "keywords": (
+                "keep in every chat", "pin a note to chat", "pinned note", "pinned context", "always in chat",
+                "stop keeping in chat", "chat always knows", "remember this note in chat",
+            ),
+            "body": (
+                "Keep in every chat is a note's menu row (the three dots, under Atlas). A note kept this way "
+                "rides every chat and agent turn, ahead of what the search finds: the first few hundred "
+                "characters, marked as pinned by you, so the model can read the rest with get_note when it needs "
+                "it. Three notes at most; a fourth is refused until you stop one with Stop keeping in chat, "
+                "which also undoes from the undo bar. A private note is never offered: it stays out of the AI, "
+                "and one made private after pinning is left out until it is readable again. A chat about an "
+                "earlier day leaves pinned notes out."
+            ),
+            "badge": {"label": "Chat", "tab": "chat"},
+        },
     ]
 )

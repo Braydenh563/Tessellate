@@ -132,6 +132,7 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
         #: place in the turn's `raw_results`, where the bubble looks it up.
         f"{librarian._pictures_hint(note, i)}"
         f"{' (attached by me)' if note.get('attached') else ''}"
+        f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{librarian._match_info_hint(note.get('match_info'))} "
         f"{render(note)}"
