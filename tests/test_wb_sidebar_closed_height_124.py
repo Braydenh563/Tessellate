@@ -12,4 +12,4 @@ CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "07-whitebo
 
 
 def test_closed_sidebar_sizes_to_its_tabs():
-    assert ".wb-sidebar:has(> .wb-sidebar-panel.hidden) {\n  bottom: auto;\n  min-height: 0;\n}" in CSS
+    assert ".wb-sidebar:has(>.hidden) {\n  bottom: auto;\n}" in CSS

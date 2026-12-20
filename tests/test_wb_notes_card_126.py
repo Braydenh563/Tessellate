@@ -21,5 +21,5 @@ def test_card_has_meta_and_thumbnail():
 
 
 def test_thumbnail_sits_in_a_grid_column():
-    assert ".wb-library-item.has-thumb {\n  display: grid;\n  grid-template-columns: 2.5rem minmax(0, 1fr);" in CSS
+    assert ".wb-library-item.has-thumb {\n  display: grid;\n  grid-template-columns: var(--control-h-touch) minmax(0, 1fr);" in CSS
     assert ".wb-library-item-meta {" in CSS

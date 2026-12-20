@@ -7238,18 +7238,18 @@ body.library-media-selecting
   }
 }
 /* The map's chip is one short word; the picker beside it gives way first. */
+/* The map's chip is one short word; the picker beside it gives way first. */
 .wb-topbar #wb-map-chip {
   flex: none;
 }
-/* The icon and the word sit a token apart, and the chip a token from the picker (L-whiteboard-123):
-   a text space between them was a different width in every font. */
+/* Icon, word and picker a token apart (L-whiteboard-123). */
 .wb-topbar #wb-map-chip:not([hidden]) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   margin-inline-start: var(--space-2);
 }
-.wb-topbar #wb-map-chip .ph-lead {
+#wb-map-chip .ph-lead {
   margin: 0;
 }
 @media (max-width: 599.98px) {
@@ -13078,12 +13078,9 @@ summary,
      overlap its foot there, which is the lesser fault. */
   min-height: min(14rem, 60%);
 }
-/* **A closed sidebar ends with its last tab** (L-whiteboard-124, INBOX 1922 (e)): with no panel open the rail held
-   its full-height box, a 4-tab strip 675px tall at 1440x900. Closed, it sizes to its tabs; open, the panel gives it
-   the height again. */
-.wb-sidebar:has(> .wb-sidebar-panel.hidden) {
+/* A closed sidebar ends with its last tab (L-whiteboard-124); open, the panel gives the height back. */
+.wb-sidebar:has(>.hidden) {
   bottom: auto;
-  min-height: 0;
 }
 /* **Beside a side dock, not over it** (INBOX 596: the dock "clashes with
    the side panel"). Docked at the side, the tools are a column at the left

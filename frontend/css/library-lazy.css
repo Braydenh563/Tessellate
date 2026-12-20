@@ -14168,13 +14168,13 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 .wb-library-item.has-thumb {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-columns: var(--control-h-touch) minmax(0, 1fr);
   column-gap: var(--space-2);
 }
 .wb-library-item-thumb {
   grid-row: 1 / span 3;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--control-h-touch);
+  height: var(--control-h-touch);
   border-radius: var(--radius-sm);
   object-fit: cover;
 }
