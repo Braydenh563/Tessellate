@@ -14,3 +14,12 @@ def test_the_empty_palette_ranks_places_first_and_drops_the_current_tab():
     src = (JS / "app-palette.js").read_text(encoding="utf-8")
     assert 'prefs.get("activeTab", "")' in src and "c.tab === here" in src
     assert "place(b) - place(a) || used(b) - used(a)" in src
+
+
+def test_the_onboarding_card_has_one_height_floor_and_a_pinned_footer():
+    """L-ui-modernisation-483: measured 480 px at 1440 and 560 px at 390 on every step, Next at the same y."""
+    css = (JS.parent / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = css[css.index("#onboarding-card {") :].split("}", 1)[0]
+    assert "min-height: 30rem;" in rule and "flex-direction: column;" in rule
+    assert "#onboarding-card > .onboarding-footer {\n  margin-top: auto;" in css
+    assert "min-height: 35rem;" in css

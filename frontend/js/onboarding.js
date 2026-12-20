@@ -440,6 +440,7 @@
     skip.title = last
       ? "Go straight to the app. You can start the tour any time from Settings, Help."
       : "Close the welcome and go straight to the app";
+    onboardingRaiseHeight();
   }
 
   //: **First run: one thing at a time** (the owner, 2026-10-10: "popups and
@@ -590,7 +591,22 @@
     overlayReturnFocus = document.activeElement;
     renderOnboardingSlide();
     $("onboarding-overlay").classList.remove("hidden");
+    $("onboarding-card").style.minHeight = "";
     $("onboarding-next").focus();
+  }
+
+  //: **One card height for every step** (L-ui-modernisation-483: 458, 465 and 474 px at 1440 moved Next 3 to 8 px a press, 492 to 541
+  //: at 390): a floor above the tallest step is in 04-chat-dock-appearance.css and the footer is pinned to the bottom.
+  //: A step that fills itself later (Your setup, the preferences, the recovery key) only ever raises it: the card's
+  //: observer lifts the floor to the height reached, so going back never shrinks it.
+  let onboardingHeightWatch = null;
+  function onboardingRaiseHeight() {
+    if (onboardingHeightWatch || typeof ResizeObserver !== "function") return;
+    const card = $("onboarding-card");
+    onboardingHeightWatch = new ResizeObserver(() => {
+      if (card.offsetHeight > parseFloat(card.style.minHeight || "0")) card.style.minHeight = `${card.offsetHeight}px`;
+    });
+    onboardingHeightWatch.observe(card);
   }
 
   function closeOnboarding(withTour = false) {

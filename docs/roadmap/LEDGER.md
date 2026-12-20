@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 56 | 0 | 1 | 25 | 56 |
+| ui-modernisation | 0 | 55 | 0 | 1 | 25 | 55 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 174 | 0 | 2 | 49 | 174 |
-| all | 0 | 592 | 0 | 3 | 230 | 592 |
+| all | 0 | 591 | 0 | 3 | 230 | 591 |
 
 ## Dispatch
 
@@ -426,7 +426,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-480** `ui-modernisation` open, S: [med] Mind map opens unfitted. From deep audit ux 2026-12-19, UX-04, med bug. Evidence: 390: 2 of 3 topics cut at the edges at 65%; 1440 after resize root at x 110, branch under the tool strip (x < 54); light Verified: run. Fix (the class): fit-to-content on open and on resize, shared with the board's zoom to fit, padded by the tool strip
 - [ ] **L-ui-modernisation-481** `ui-modernisation` open, S: [low] Graph isolated-node arc starts under the Options dock; legend omits the largest groups. From deep audit ux 2026-12-19, UX-05, low polish. Evidence: 390: arc at y about 150 under the dock; legend shows 5 categories, not Uncategorised (40 of 46) nor Work; light Verified: run. Fix (the class): graph fit padding includes dock rects; legend built from the drawn categories
 - [ ] **L-ui-modernisation-482** `ui-modernisation` open, S: [low] Narrow docks truncate the title and cards waste height. From deep audit ux 2026-12-19, UX-06, low polish. Evidence: Reminders 390: "Your remin..."; reminder cards 105 px with about 45 px empty; Documents editor bar wraps to 114 px at 390 (46 px at 1024); light Verified: run. Fix (the class): `.dock` narrow rule: title above controls or controls into the kebab; card min-height off
-- [ ] **L-ui-modernisation-483** `ui-modernisation` open, S: [low] Onboarding card height jumps between steps. From deep audit ux 2026-12-19, UX-07, low polish. Evidence: #onboarding-overlay 458/506/474 px at 1440, 492/598/593 at 390, so Next moves 24 and 53 px; light and dark Verified: run. Fix (the class): min-height to the tallest step, footer pinned to the card bottom
 - [ ] **L-ui-modernisation-484** `ui-modernisation` open, L: [med] 650 spacing literals bypass `--density` and the lint cannot see them. From deep audit ux 2026-12-19, UX-08, med consistency. Evidence: margin, padding, gap with raw rem or px (0.4rem x110, 0.25rem x101, ...); 01-forms-settings 106, 05-sidebars-themes 102, 02-chat-graph 100, 03-dashboard-widgets 89; tests/test_style_scale.py accepts on-scale literals Verified: code. Fix (the class): `var(--space-*)` required for spacing in test_style_scale; codemod the literals
 - [ ] **L-ui-modernisation-485** `ui-modernisation` open, S: [med] Focus indicator differs by control. From deep audit ux 2026-12-19, UX-09, med consistency. Evidence: focus.js both themes: `.search-field-input` x6 shows a 1 px bottom border and fill change only; #dash-find and #first-steps-name a 2 px outline; `strong.library-card-title` focusable with no change Verified: run. Fix (the class): one focus-ring token (2 px outline, offset) applied to every focusable, the search-field recipe included; drop tabindex from the title or give it the ring
 - [ ] **L-ui-modernisation-486** `ui-modernisation` open, M: [med] Search fields: 14 of 35 skip the recipe. From deep audit ux 2026-12-19, UX-10, med consistency. Evidence: finder-input, #settings-search (bordered, no magnifier), wb-template-search, dash-widgets-search, ask-history-search, web-query, graph-group-query, doc-outline-filter, wb-search-input, global-find-input, ocr-find, learned-search, tool-filter, index.html:3319 Verified: code + run (Settings). Fix (the class): `.search-field-input` everywhere plus a lint in tests/test_ui_recipes.py
