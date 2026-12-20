@@ -732,7 +732,7 @@ TAIL_TOPICS.extend(
                 "back), as on a mind map topic. Group by theme… sorts the selected stickies into named themes and shows "
                 "each sticky with the notes in your notebook that back it; tick the themes to keep, rename them if "
                 "you like, and each becomes a frame holding its stickies, in one Undo step. With no model running "
-                "the stickies are grouped by the words they share. Workshop timer… opens "
+                "the stickies are grouped by the words they share. With the chat drafts a question in the chat for you to send: Summarise this frame, Explain this link; Stickies to a mind map opens the themes as a new map. Workshop timer… opens "
                 "1, 3, 5, 10, 15 or 30 minutes: a clock under the board's top bar counts down and says "
                 "when time is up; its X stops it. The timer is for this window only and is not saved."
             ),

@@ -203,6 +203,9 @@ function mapPaletteCommands() {
     row("This topic", "ph:eyedropper Copy this topic's style", () => wbCopySelectedStyle(), "Ctrl+Alt+C");
     row("This topic", "ph:paint-bucket Paste style onto this topic", () => wbPasteCopiedStyle(), "Ctrl+Alt+V");
     row("This topic", "ph:stack Use this look for its level", () => wbMapUseLookForLevel(node.id));
+    //: Boundaries as frames and a sticky on a topic (L-mindmap-46).
+    row("This topic", "ph:selection Box this branch", () => wbMapSetStructure(node, { boundary: node.data?.boundary || "rounded" }, "Branch boxed."));
+    row("This topic", "ph:note Add a sticky note…", () => wbMapLazy.editSticky(node));
     row("This topic", "ph:text-align-left Summarise this branch", () => wbMapSummariseBranch(node));
     if (!(node.parent_id == null && wbMapLevels(wbMapIndex()).get(node.id) === 0)) row("This topic", "ph:arrow-bend-right-down Move under…", () => wbMapMoveUnder(node.id), "M");
     row("This topic", "ph:copy Copy this branch as an outline", () => wbMapCopyBranchOutline(node.id));
