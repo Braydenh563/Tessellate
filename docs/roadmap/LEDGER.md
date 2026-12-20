@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 357 | 2 | 8 | 233 | 359 |
+| general | 0 | 82 | 2 | 4 | 51 | 84 |
+| all | 0 | 356 | 2 | 8 | 233 | 358 |
 
 ## Dispatch
 
@@ -412,7 +412,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-736** `general` open, S: Reading and Captioning chip with ring on Library tiles and lightbox. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-34, area performance, impact 2. Evidence: no chip found
 - [ ] **L-general-737** `general` open, M: UI stalls while OCR and captioning start. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-36, area performance, impact 2. Evidence: uploads parsed in child process (CHANGELOG 1846); startup stall not verified
 - [ ] **L-general-743** `general` open, M: More companion biological actions. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-11, area companions, impact 1. Evidence: poses done (CHANGELOG 4192); open-ended
-- [ ] **L-general-744** `general` open, S: Theme paragraph relative time. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-13, area notes, impact 1. Evidence: not verified
 - [ ] **L-general-746** `general` partly, S: E2E flake on held answers: reproduced 2 of 16 and 3 of 24 (`--repeat-each`, 3 workers, notebook project); the form's row is rebuilt by a list redraw landing in the first ~100 ms after Edit (the element handle is detached, or focus sits on body and `restoreFocusTo` then gives it to the CodeMirror body), so the typed tag goes nowhere. Next: find which redraw (the capture's filing finishing) and carry the edit row through it; a rAF guard in the body focus alone did not clear it. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed
 - [ ] **L-general-747** `general` open, L: Contact record: details, free fields and interaction log, private-notes rules. From BACKLOG audit 2026-12-19, BL-contact-book-own-1, area notes, impact 3. Evidence: no contacts feature or LEDGER row
 - [ ] **L-general-748** `general` open, M: At-mention menu for contacts in notes, documents and chat. From BACKLOG audit 2026-12-19, BL-contact-book-own-3, area notes, impact 3. Evidence: no contacts feature
