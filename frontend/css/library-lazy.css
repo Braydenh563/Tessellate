@@ -6012,6 +6012,18 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .wb-present-pick-title:where(:not(.action-menu)) {
   overflow: hidden;
 }
+/* The words keep the widest page's caption as a hidden sizer, so the centred bar and its
+   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`). */
+.wb-present-pick-title {
+  text-align: center;
+}
+.wb-present-pick-title::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 
 .action-menu .menu-item.wb-present-pick-row:where(:not(.action-menu .menu-item[aria-current="true"], .action-menu .menu-item[aria-pressed="true"], .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"])) {
   font-weight: 600;
