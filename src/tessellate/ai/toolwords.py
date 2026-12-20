@@ -262,7 +262,9 @@ def looks_like_a_question_about(text: str) -> bool:
 #: search the web for ..." was answered from two unrelated notes (owner,
 #: 2026-10-12), because a note matched and the web was only the fallback.
 _ASKS_WEB = re.compile(
-    r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b",
+    r"\b(?:search|look(?: it)? up|google|check)\b.{0,12}?\b(?:the )?(?:web|internet|online)\b|\bsearch up\b|\bweb search\b|\bon the (?:web|internet)\b"
+    # "google" as a verb, never the company a note names: followed by "it" or a question word (L-chat-826).
+    r"|\bgoogle (?:it|that|this|for|who|what|when|where|why|how|which|whether|if)\b",
     re.I,
 )
 
