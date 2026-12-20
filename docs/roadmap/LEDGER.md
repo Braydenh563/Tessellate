@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 173 | 0 | 0 | 55 | 173 |
+| chat | 0 | 172 | 0 | 0 | 55 | 172 |
 | whiteboard | 0 | 10 | 0 | 0 | 6 | 10 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 377 | 2 | 9 | 231 | 379 |
+| all | 0 | 376 | 2 | 9 | 231 | 378 |
 
 ## Dispatch
 
@@ -190,7 +190,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-831** `chat` open, M: Run again on a finished skill run over a different note scope. From BACKLOG audit 2026-12-19, BL-21-9, area chat-ai, impact 2. Evidence: Only step re-run in answer-kit.js:313; no Run again on a skill run header (grep skills.js empty)
 - [ ] **L-chat-834** `chat` open, M: Suggest a default model from the model bench on first run. From BACKLOG audit 2026-12-19, BL-27-6, area chat-ai, impact 2. Evidence: model-bench.js and ai/bench.py built; onboarding.js has no suggestion
 - [ ] **L-chat-838** `chat` open, M: Recall past chats by meaning, also outside agent mode. From BACKLOG audit 2026-12-19, BL-79b-8, area chat-ai, impact 2. Evidence: chats.py:132 is keyword search in agent mode only
-- [ ] **L-chat-839** `chat` open, M: Offer tool-free mode after two tool-path failures. From BACKLOG audit 2026-12-19, BL-95-2, area harness, impact 3. Evidence: ollama_client.py:827 _tools_path_is_broken; no offer event
 - [ ] **L-chat-840** `chat` open, M: Rerank the top results with the utility model. From BACKLOG audit 2026-12-19, BL-95-4, area search, impact 3. Evidence: search/engine.py only comments
 - [ ] **L-chat-841** `chat` open, M: Add an agent dry-run mode. From BACKLOG audit 2026-12-19, BL-95-9, area harness, impact 3. Evidence: no dry-run code found
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py

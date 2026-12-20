@@ -970,7 +970,7 @@
       openSettingsModal("models", "chat-model-select");
     });
     change.classList.add("quiet");
-    row.appendChild(change);
+    row.append(change, ...(event.offer === "tools_off" ? [toolsOffButton()] : []));
     //: Above the turn's facts line, where it was drawn before it moved here.
     container.insertBefore(row, container.querySelector(":scope > .msg-meta"));
     row.before(line);

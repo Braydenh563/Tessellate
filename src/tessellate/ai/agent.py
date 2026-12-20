@@ -544,6 +544,8 @@ def _unsupported_events(
         "type": "unsupported",
         "model": agent_model,
         "message": tools_unsupported_message(agent_model, getattr(exc, "declared", True)),
+        #: L-chat-839: a model that declares tools but failed on them twice is offered tool-free chat, one tap.
+        "offer": None if getattr(exc, "declared", True) else "tools_off",
     }
 
 
