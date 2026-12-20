@@ -116,6 +116,11 @@ KEEP_FINISHED_ROWS = 500
 
 ACTIVE_STATES = ("queued", "running")
 
+#: What this build writes into `jobs.schema_version`. Raise it when a row's
+#: payload or handler contract changes in a way an older app would misread: an
+#: app meets a higher number than its own and leaves the row for the newer one.
+SCHEMA_VERSION = 1
+
 #: This process's name on the rows it leases. The pid for a person reading
 #: the table, a random tail because pids are reused.
 OWNER = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
@@ -248,7 +253,7 @@ def resolve(kind: str):  # noqa: ANN201
 # -- the writes ---------------------------------------------------------------
 
 
-def record(kind: str, args: tuple, kwargs: dict, name: str = "", dedupe_key: object = None, db=None) -> int | None:  # noqa: ANN001
+def record(kind: str, args: tuple, kwargs: dict, name: str = "", dedupe_key: object = None, db=None, workspace_id: str = "default") -> int | None:  # noqa: ANN001
     """Remember a queued job. Returns its row id, or None when it is not
     remembered (no database, arguments that are not data, a failed write)."""
     db = _database(db)
@@ -263,7 +268,7 @@ def record(kind: str, args: tuple, kwargs: dict, name: str = "", dedupe_key: obj
         from tessellate.core.database import DurableJob
 
         with db.session() as session:
-            row = DurableJob(kind=kind, name=_clip(name)[:200], payload=payload, dedupe_key=key, state="queued")
+            row = DurableJob(kind=kind, name=_clip(name)[:200], payload=payload, dedupe_key=key, state="queued", schema_version=SCHEMA_VERSION, workspace_id=workspace_id or "default")
             session.add(row)
             session.commit()
             job_id = int(row.id)
@@ -291,7 +296,7 @@ def lease(job_id: int, db=None) -> bool:  # noqa: ANN001
         with db.session() as session:
             claimed = session.execute(
                 update(DurableJob)
-                .where(DurableJob.id == job_id, DurableJob.state == "queued")
+                .where(DurableJob.id == job_id, DurableJob.state == "queued", DurableJob.schema_version <= SCHEMA_VERSION)
                 .values(
                     state="running",
                     owner=OWNER,
@@ -560,6 +565,10 @@ def _triage_active(session, now, counts: dict) -> tuple[list, float | None]:  # 
     to_run: list[tuple[int, str, str, str, str | None]] = []
     rows = list(session.scalars(select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES)).order_by(DurableJob.id)))
     for row in rows:
+        if (row.schema_version or 1) > SCHEMA_VERSION:
+            #: Left as it is (not closed): the newer app that wrote it can still run it.
+            logger.info("left job %s (%s) for the newer app that wrote it", row.id, row.kind)
+            continue
         held, wait = _standing_lease(row, now)
         if held:
             if wait is not None:
@@ -632,6 +641,11 @@ _timer: threading.Timer | None = None
 _timer_lock = threading.Lock()
 
 
+#: Starts a one-shot timer and returns it (`jobs.timer`). `core/jobs.py` sets it
+#: when it loads, as it sets `start_beater`; until then nothing is scheduled.
+start_timer = None
+
+
 def _schedule(delay: float, db, enqueue) -> None:  # noqa: ANN001
     """Look again when a standing lease would have run out. One timer at a
     time; `stop` cancels it, so a closed app never resumes into its own
@@ -640,9 +654,7 @@ def _schedule(delay: float, db, enqueue) -> None:  # noqa: ANN001
     with _timer_lock:
         if _timer is not None:
             _timer.cancel()
-        _timer = threading.Timer(delay, resume, kwargs={"db": db, "enqueue": enqueue})
-        _timer.daemon = True
-        _timer.start()
+        _timer = start_timer("job-resume", delay, resume, db=db, enqueue=enqueue) if start_timer else None
 
 
 def stop() -> None:
@@ -708,10 +720,11 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
 
 
-def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None) -> list[dict]:  # noqa: ANN001
+def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None, workspace_id: str | None = None) -> list[dict]:  # noqa: ANN001
     """The work in hand first (oldest first, the order it will run), then
     the most recent endings, at most `limit` rows in all. `labels` is the
-    pool's wording per kind (`jobs.LABELS`)."""
+    pool's wording per kind (`jobs.LABELS`). `workspace_id` narrows to one
+    space's rows; None or "all" is every row (L-general-1631)."""
     db = _database(db)
     if db is None:
         return []
@@ -721,10 +734,11 @@ def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None) ->
 
         from tessellate.core.database import DurableJob
 
+        space = [DurableJob.workspace_id == workspace_id] if workspace_id and workspace_id != "all" else []
         with db.session() as session:
             active = list(
                 session.scalars(
-                    select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES)).order_by(DurableJob.id).limit(limit)
+                    select(DurableJob).where(DurableJob.state.in_(ACTIVE_STATES), *space).order_by(DurableJob.id).limit(limit)
                 )
             )
             room = max(0, limit - len(active))
@@ -732,7 +746,7 @@ def list_jobs(db=None, limit: int = 50, labels: dict[str, str] | None = None) ->
                 list(
                     session.scalars(
                         select(DurableJob)
-                        .where(DurableJob.state.notin_(ACTIVE_STATES))
+                        .where(DurableJob.state.notin_(ACTIVE_STATES), *space)
                         .order_by(DurableJob.id.desc())
                         .limit(room)
                     )

@@ -51,7 +51,6 @@ in the panel beside the file readings (`reading`, a Job on the request's thread)
 from __future__ import annotations
 
 import contextlib
-import importlib
 import itertools
 import logging
 import os
@@ -59,9 +58,10 @@ import queue
 import threading
 import time
 from collections.abc import Callable, Iterator
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 
 from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin
+from tessellate.core.jobs_stop import AT_QUIT, CANCELLABLE_KINDS, CANCELLERS, _resolve, cancel_kind, stop_all  # noqa: F401  (re-exported)
 
 logger = logging.getLogger("tessellate.jobs")
 
@@ -896,6 +896,64 @@ def future(name: str, fn: Callable, *args) -> Future:  # noqa: ANN002
     return out
 
 
+def timer(name: str, delay: float, fn: Callable, *args, **kwargs) -> threading.Timer:  # noqa: ANN002, ANN003
+    """`fn(*args, **kwargs)` once after `delay` seconds, started now; `.cancel()`
+    on the returned timer stops it before it fires (L-general-1631).
+
+    While waiting it is only a timer (a request deadline arms one per
+    request, and a row for each would be noise); once it fires, `fn` runs as
+    a listed thread Job like any other one-shot, so a quit can see it.
+    `threading.Timer` is looked up at call time, as the deadline tests hook it.
+    """
+    work = jobcarry.carried(lambda: fn(*args, **kwargs))
+
+    def fire() -> None:
+        job = Job(next(_side_seq), name, None, name=name, seat="thread")
+        job.thread = threading.current_thread()
+        _seat(job)
+        try:
+            work()
+        finally:
+            _unseat(job)
+
+    armed = threading.Timer(delay, fire)
+    armed.name = name
+    armed.daemon = True
+    armed.start()
+    return armed
+
+
+jobstore.start_timer = timer
+
+
+def executor(name: str, workers: int) -> ThreadPoolExecutor:
+    """A bounded pool of `workers` daemon-less threads named `name-N`, for a
+    caller that needs `run_in_executor` (the LAN server's plain-http answers).
+    Created here so pools have one home; its threads are the pool's own and
+    are not listed as Jobs, because they live as long as the server does."""
+    return ThreadPoolExecutor(max_workers=workers, thread_name_prefix=name)
+
+
+def map_parallel(name: str, fn: Callable, items: list, workers: int) -> None:
+    """Run `fn(item)` for every item on at most `workers` listed thread Jobs
+    and wait for all of them. `fn` must not raise (a caller that wants errors
+    catches them inside, as the web prefetch does)."""
+    todo = queue.SimpleQueue()
+    for item in items:
+        todo.put(item)
+
+    def drain() -> None:
+        while True:
+            try:
+                item = todo.get_nowait()
+            except queue.Empty:
+                return
+            fn(item)
+
+    for waiting in [future(name, drain) for _ in range(min(workers, len(items)))]:
+        waiting.result()
+
+
 def threads() -> list[dict]:
     """The thread Jobs running now: name, seconds up, and whether one can be stopped."""
     now = time.time()
@@ -929,85 +987,6 @@ def join_threads(timeout: float = 5.0) -> None:
     for job in _seated("thread"):
         if job.thread is not None and not job.stoppable:
             job.thread.join(max(0.0, deadline - time.time()))
-
-
-# -- stopping a kind, or everything at quit (was core/bgtasks.py) -------------
-#
-# Two requests, one mechanism: *"allow the quitting/killing of background
-# tasks as well"* (the panel listed eight kinds and offered Quit on two) and
-# *"make sure that if the app is quit, all ai tasks and bg tasks stop as
-# well"* (a pip install is a child process that outlives its parent, and a
-# SearXNG build killed halfway leaves a half-written checkout). The kinds share
-# no implementation, only the `kind` string `/tasks` reports, so the table is
-# keyed on it and each canceller lives with the work it stops. They are named
-# by dotted path and resolved on use, as `jobstore.resolve` does: those owners
-# import this module, so a real import would close a cycle.
-#
-# A canceller takes the job's name, is safe to call when nothing runs
-# (`stop_all` calls every one) and returns `(acted, message)`; `False` with a
-# message is a normal answer. Nothing here kills a thread: a stop is a flag
-# checked at the next boundary or a `terminate()` on a child process.
-
-#: kind -> "module:function". `embeddings` is the warm-up: a download in it
-#: stops after its file and nothing follows the load (L650); the load call
-#: itself is the one step that cannot be interrupted, and the row says so.
-CANCELLERS: dict[str, str] = {
-    "embeddings": "tessellate.ai.embeddings:stop_warmup",
-    "reindex": "tessellate.ai.model_manager:stop_reindex",
-    "pull": "tessellate.ai.model_manager:stop_pulls",
-    "autonomous": "tessellate.ai.autonomous:stop_pass",
-    "extra": "tessellate.core.extras:cancel",
-    "embedding-model": "tessellate.core.embedmodels:cancel",
-    "embed-switch": "tessellate.core.embedswitch:cancel",
-    "searxng": "tessellate.search.searxng_manager:cancel_install",
-    "searxng-start": "tessellate.search.searxng_manager:cancel_start",
-    "tidy-link-reasons": "tessellate.entry.tidy:cancel_link_reasons",
-}
-
-#: What the panel puts a Quit button on, derived from the table so it cannot drift.
-CANCELLABLE_KINDS = frozenset(CANCELLERS)
-
-#: Asked at quit after every kind: the autonomous scheduler (joined, so a pass
-#: part-way through a write finishes it) and a SearXNG service this app started.
-#: Each returns the kind it stopped, or "".
-AT_QUIT = ("tessellate.ai.autonomous:stop_for_quit", "tessellate.search.searxng_manager:stop_for_quit")
-
-
-def _resolve(path: str) -> Callable[..., object]:
-    module, _, attr = path.partition(":")
-    return getattr(importlib.import_module(module), attr)
-
-
-def cancel_kind(kind: str, name: str = "") -> tuple[bool, str]:
-    """Stop one kind of job. Returns (acted, message): never raises."""
-    path = CANCELLERS.get(kind)
-    if path is None:
-        return False, "That job can't be stopped."
-    try:
-        return _resolve(path)(name)
-    except Exception as exc:  # noqa: BLE001  # a failed stop is a message
-        # `kind` arrives in a request body: untrusted text going into a log
-        # line (CodeQL py/log-injection). A newline could forge a record in the
-        # log Settings shows; a kind never legitimately holds one.
-        safe_kind = kind.replace("\r", "").replace("\n", "")
-        logger.warning("couldn't stop the %s job: %s", safe_kind, exc, exc_info=True)
-        return False, "Couldn't stop that job, see Settings, Logs."
-
-
-def stop_all() -> list[str]:
-    """Stop every kind of background work; what was actually stopped. Called
-    on the way out, so it is fast and never raises: a shutdown that hangs on a
-    stuck job is the thing it exists to prevent."""
-    stopped = [kind for kind in CANCELLERS if cancel_kind(kind)[0]]
-    for path in AT_QUIT:
-        try:
-            if kind := _resolve(path)():
-                stopped.append(kind)
-        except Exception as exc:  # noqa: BLE001  # one stuck stopper must not keep the others running
-            logger.warning("couldn't stop %s at quit: %s", path, exc)
-    if stopped:
-        logger.info("stopped background work at shutdown: %s", ", ".join(sorted(set(stopped))))
-    return stopped
 
 
 # -- the app's one pool -------------------------------------------------------

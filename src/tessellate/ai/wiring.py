@@ -64,11 +64,26 @@ def build_llm_client(config: ConfigManager) -> Provider:
         return OpenAICompatClient(
             base_url=base_url or deps.DEFAULT_BASE_URLS["openai"],
             api_key=str(config.get_preference("llm_api_key", "") or ""),
+            fallback_urls=_allowed_fallbacks(config),
         )
     # `config.ollama_url` carries the OLLAMA_URL environment variable, which
     # predates this setting: so it stays the default for the Ollama path
     # rather than being overwritten by an empty preference.
     return OllamaClient(base_url=base_url or config.ollama_url)
+
+
+def _allowed_fallbacks(config: ConfigManager) -> list[str]:
+    """The saved fallback endpoints that pass the same lock as the main one.
+
+    The preferences file is hand-editable, so each address is checked here as
+    well as when it is saved (the reasoning is `build_llm_client`'s).
+    """
+    from tessellate.ai import endpoint_fallback
+    from tessellate.core import security
+
+    local_only = bool(config.get_preference("local_only_ai", True))
+    saved = endpoint_fallback.clean_urls(config.get_preference("llm_fallback_endpoints", []))
+    return [url for url in saved if security.check_backend_url(url, local_only=local_only)[0]]
 
 
 def _sampling_overrides() -> dict:

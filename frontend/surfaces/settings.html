@@ -63,6 +63,15 @@
                   <code>:1234/v1</code>); fill it in if you started the server on
                   your own port.
                 </p>
+                <p>
+                  Fallback addresses are off while the box is empty. Add one
+                  address per line and a turn the main server answers with a
+                  busy or failing status (429, 500, 502, 503, 504), or does not
+                  answer at all, is asked once of each fallback in order. They
+                  use the same key and the same on-this-network rule, and a
+                  reply already on its way is never switched midway. The log
+                  names which address answered.
+                </p>
               </div>
               <div class="row" data-this-computer>
                 <select id="llm-provider-select" aria-label="Which AI backend to use" title="Which AI backend to use">
@@ -72,6 +81,11 @@
                 <input id="llm-base-url" aria-label="Server address" type="text" spellcheck="false" placeholder="Default address">
                 <button id="llm-provider-apply" class="small">Connect</button>
               </div>
+              <label class="stack" data-this-computer>
+                <span class="muted">Fallback addresses</span>
+                <textarea id="llm-fallback-urls" class="setting-control" rows="2" spellcheck="false"
+                  aria-label="Fallback server addresses, one per line" placeholder="Off. One address per line"></textarea>
+              </label>
               <!-- The long version moved into #backend-help above; one short
                    line is what the rule allows to stay in the form itself. -->
               <p class="muted" id="llm-provider-note">

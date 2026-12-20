@@ -639,11 +639,11 @@ def run_pass_now(kind: str) -> dict:
 
 
 @router.get("/jobs")
-def list_jobs(limit: int = Query(default=50, ge=1, le=500)) -> dict:
+def list_jobs(request: Request, limit: int = Query(default=50, ge=1, le=500)) -> dict:
     """The durable job table (WORLD_CLASS_PLAN B2): what is queued and
     running, oldest first, then the latest endings. Survives a restart, like
-    `/jobs/last-runs` and unlike `/tasks`."""
-    return {"jobs": jobstore.list_jobs(deps.get_db(), limit=limit, labels=bgpool.LABELS)}
+    `/jobs/last-runs` and unlike `/tasks`. `X-Workspace-ID` narrows it to a space."""
+    return {"jobs": jobstore.list_jobs(deps.get_db(), limit=limit, labels=bgpool.LABELS, workspace_id=request.headers.get("X-Workspace-ID"))}
 
 
 @router.post("/jobs/{job_id}/cancel")

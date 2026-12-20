@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import model_cards, model_digests, sampling
+from tessellate.ai import endpoint_fallback, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -93,6 +93,7 @@ class ProviderBody(BaseModel):
     provider: Literal["ollama", "openai"]
     base_url: str = ""
     api_key: str | None = None  # None = leave whatever is stored alone
+    fallback_endpoints: list[str] | None = Field(default=None, max_length=8)  # None keeps the list; [] is off (L-chat-829)
 
 
 #: What to call the backend in a message the user reads. "Ollama isn't
@@ -590,6 +591,7 @@ def _status_chat_fields(  # noqa: ANN001
         # than claiming Ollama when the answers came from LM Studio.
         "provider": provider,
         "base_url": ollama.base_url,
+        "fallback_endpoints": endpoint_fallback.shown(ollama),
         "provider_default_base_urls": deps.DEFAULT_BASE_URLS,
         # False means notes leave this machine to be answered. Reported on
         # every poll so the warning persists rather than showing once.
@@ -1288,6 +1290,7 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     if not allowed:
         raise HTTPException(status_code=400, detail=reason)
 
+    endpoint_fallback.save(config, body.fallback_endpoints)
     config.set_preference("llm_provider", body.provider)
     config.set_preference("llm_base_url", base_url)
     if body.api_key is not None:

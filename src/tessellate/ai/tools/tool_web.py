@@ -52,8 +52,7 @@ def prefetch_web(calls: list[tuple[str, dict]]) -> None:
     Nothing here raises: a failed fetch is simply not cached, and the real
     call meets the same failure and reports it the ordinary way.
     """
-    from concurrent.futures import ThreadPoolExecutor
-
+    from tessellate.core import jobs
     from tessellate.search import websearch
 
     config = deps.get_config()
@@ -71,8 +70,7 @@ def prefetch_web(calls: list[tuple[str, dict]]) -> None:
         except Exception:  # noqa: BLE001  # the real call reports it
             logging.getLogger(__name__).debug("one: the real call reports it", exc_info=True)
 
-    with ThreadPoolExecutor(max_workers=min(PREFETCH_WORKERS, len(calls))) as pool:
-        list(pool.map(one, calls))
+    jobs.map_parallel("web-prefetch", one, list(calls), PREFETCH_WORKERS)
 
 
 def _read_url(session: Session, args: dict) -> dict:

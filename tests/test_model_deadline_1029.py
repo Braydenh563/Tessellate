@@ -133,7 +133,7 @@ def causes(monkeypatch):
 
             super().__init__(seconds, go, *args, **kwargs)
 
-    monkeypatch.setattr(deadline.threading, "Timer", Timer)
+    monkeypatch.setattr(threading, "Timer", Timer)
     real = provider_http._send
 
     def send(method, url, kwargs):  # noqa: ANN001, ANN202
@@ -421,7 +421,7 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
     # calls, not before: on a slow runner /chat's own setup can outlast 0.6 s,
     # and the cut then lands before any call reaches the model (PR 333 CI,
     # py3.11, held == 0). The budget is unchanged; only its start is fixed.
-    counting = deadline.threading.Timer
+    counting = threading.Timer
 
     class ChatHeldFirst(counting):
         def __init__(self, seconds, fn, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
@@ -432,7 +432,7 @@ def test_the_non_streaming_chat_answers_after_its_deadline_and_cuts_the_model(ap
 
             super().__init__(seconds, go, *args, **kwargs)
 
-    monkeypatch.setattr(deadline.threading, "Timer", ChatHeldFirst)
+    monkeypatch.setattr(threading, "Timer", ChatHeldFirst)
     # Which answer calls the route itself made (not the app's mm- jobs, nor the
     # status probe): under load the route can answer from the notes alone after
     # its deadline fired, with no model call to cut (PR 333 CI, py3.12).

@@ -284,9 +284,7 @@ def session_ended(remaining: int) -> None:
         _idle_since = clock()
         if _timer is not None:
             _timer.cancel()
-        _timer = threading.Timer(IDLE_STOP_SECONDS, idle_check)
-        _timer.daemon = True
-        _timer.start()
+        _timer = jobs.timer("captions-idle-stop", IDLE_STOP_SECONDS, idle_check)
 
 
 def cancel_idle() -> None:

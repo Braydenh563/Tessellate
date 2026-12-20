@@ -184,6 +184,10 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # Only ever needed by a hosted gateway; local servers ignore it. Kept out
     # of the support bundle by the same redaction that hides other secrets.
     "llm_api_key": "",
+    # L-chat-829: other OpenAI-dialect endpoints a chat or agent turn is retried
+    # on, in order, when the main one answers 429/500/502/503/504 or is not
+    # reachable. Empty means off. They use the main endpoint's key.
+    "llm_fallback_endpoints": [],
     # Q22: the outside tool server's token (a secret setting, kept in the keyring or an owner-only file) and its write switch.
     "mcp_token": "",
     "mcp_writes_enabled": False,

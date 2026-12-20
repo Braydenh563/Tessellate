@@ -161,6 +161,8 @@ function renderBackendPicker(status) {
     url.value = "";
   }
   url.placeholder = fallback || "Default address";
+  const spare = $("llm-fallback-urls");
+  if (spare && document.activeElement !== spare) spare.value = (status.fallback_endpoints || []).join("\n");
 
   // Drawn from the status poll, not only from the Connect response. A warning
   // that shows once and disappears on the next reload is a warning about a
