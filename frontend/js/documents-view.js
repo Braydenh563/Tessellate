@@ -827,11 +827,14 @@ function docCmSyncFileType() {
   if (!docCmView || !CM || !docCmParts.language) return;
   const type = docFileType();
   const effects = docCmLanguageEffects(CM);
-  if (docCmChanged("type", `${type.ext}|${docView === "plain"}`)) {
+  const typeChanged = docCmChanged("type", `${type.ext}|${docView === "plain"}`);
+  if (typeChanged) {
     effects.push(docCmParts.wrap.reconfigure(docCmDrawFor(CM, type)));
     if (docCmParts.code) effects.push(docCmParts.code.reconfigure(docCodeTools(CM)));
   }
   if (effects.length) docCmView.dispatch({ effects });
+  //: After, not in the same transaction: a nested compartment keeps its content when its parent is reconfigured, so the slot still held the previous type's pass (L-documents-278).
+  if (typeChanged) window.docIdeExtensions?.reconfigure();
 }
 
 //: **What Plain means, in one function.** The owner: "I want to be able to
@@ -864,6 +867,7 @@ function docCmSyncLanguage() {
   if (!effects.length) return;
   docCmView.dispatch({ effects });
   docCmSyncCodeTools();
+  window.docIdeExtensions?.reconfigure();
 }
 
 //: **A setting the view already has is not sent again** (lagfix-1031:

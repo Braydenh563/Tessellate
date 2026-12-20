@@ -48,7 +48,8 @@ const { boot } = require('./lib.js');
     // Private to avatars.js (one closure): arm it, and boot's timerFns kept the callback.
     nameMarkBuddySchedule(); clearTimeout(nmb.timer); nmb.timer = 0;
     window.__timerFns.nameMarkBuddyTick(true);
-    const sleepy = document.getElementById('nm-buddy').dataset.expr || '';
+    // The held face, not the shown one: the tick may also pick an act whose own face shows for two seconds over the hold (a facepalm's unimpressed, CI on e81ca140).
+    const sleepy = nmb.exprHold || '';
     // Cleared to rest: a peek the tick chose ends in `emerge` (out from behind the panel first, avatars-act.js), and
     // an act in flight is never interrupted by a wave, so that is cleared too (CI on #222: act emerge, no wave).
     for (let i = 0; nmb.act && i < 3; i++) nameMarkBuddyAct('');

@@ -140,7 +140,9 @@
     wbPresentRingAt(null);
     //: A mode's own part of the step (Build up shows its topics) before the caption and the fit.
     steps[at].enter?.();
+    const held = document.activeElement;
     wbPresentCaption(at, steps);
+    wbPresentSteady(held, at, steps);
     //: **The page number, typeable** (INBOX 1694 b, value-field.js): a small field before the page picker, "2" then
     //: "of 5 · Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
     //: removed with it; the picker beside it is the list of every page with its title.

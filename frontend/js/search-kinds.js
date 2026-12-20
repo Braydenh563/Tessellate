@@ -10,7 +10,7 @@
     thumb.src = mediaSrc(hit.thumb);
     thumb.alt = "";
     thumb.loading = "lazy";
-    thumb.addEventListener("error", () => thumb.remove());
+    thumb.addEventListener("error", async () => (await keptAsLockedPicture(thumb)) || thumb.remove());
     return thumb;
   }
 

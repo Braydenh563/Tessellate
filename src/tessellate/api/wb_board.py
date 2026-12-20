@@ -21,6 +21,7 @@ from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, Wh
 from sqlalchemy.orm import Session
 from datetime import datetime
 from tessellate.core.deps import get_session
+from tessellate.entry import private_board
 from tessellate.api.wb_model import BOARD_LAYOUTS, BOARD_TYPES, DEFAULT_BOARD_LAYOUT, DEFAULT_BOARD_TYPE, MAP_APP_DEFAULT_PINS, MAP_LEVELS, MAP_LEVEL_FIELDS, MAP_LEVEL_THEME_FIELDS, MAP_THEME_FIELDS, MAP_THEME_FONT_RANGE, MEDIA_URL_RE, WhiteboardSketchOut, WhiteboardStateOut, _object_to_out
 
 router = APIRouter()
@@ -206,12 +207,7 @@ def _board_settings(entry: Entry | None) -> tuple[str, str]:
     """
     if entry is None:
         return DEFAULT_BOARD_TYPE, DEFAULT_BOARD_LAYOUT
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        parsed = {}
-    if not isinstance(parsed, dict):
-        parsed = {}
+    parsed = private_board.settings_of(entry)
     board_type = parsed.get("type")
     layout = parsed.get("layout")
     return (
@@ -234,15 +230,10 @@ def _store_board_settings(
     current_type, current_layout = _board_settings(entry)
     resolved_type = board_type or current_type
     resolved_layout = layout or current_layout
-    try:
-        existing = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        existing = {}
-    if not isinstance(existing, dict):
-        existing = {}
+    existing = private_board.settings_of(entry)
     existing["type"] = resolved_type
     existing["layout"] = resolved_layout
-    entry.board_settings = json.dumps(existing)
+    private_board.store_settings(entry, existing)
     return resolved_type, resolved_layout
 
 
@@ -326,13 +317,7 @@ def _board_theme(entry: Entry | None) -> dict:
     """This map's theme, defaulted and validated on the way out."""
     if entry is None:
         return {}
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        return {}
-    if not isinstance(parsed, dict):
-        return {}
-    return _clean_theme(parsed.get("theme"))
+    return _clean_theme(private_board.settings_of(entry).get("theme"))
 
 
 def _store_board_theme(entry: Entry, theme: dict) -> dict:
@@ -358,14 +343,9 @@ def _store_board_theme(entry: Entry, theme: dict) -> dict:
         else:
             merged[field] = value
     resolved = _clean_theme(merged)
-    try:
-        existing = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        existing = {}
-    if not isinstance(existing, dict):
-        existing = {}
+    existing = private_board.settings_of(entry)
     existing["theme"] = resolved
-    entry.board_settings = json.dumps(existing)
+    private_board.store_settings(entry, existing)
     return resolved
 
 
@@ -410,27 +390,18 @@ def _board_numbered(entry: Entry | None) -> bool:
     """
     if entry is None:
         return False
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        return False
-    return isinstance(parsed, dict) and parsed.get("numbered") is True
+    return private_board.settings_of(entry).get("numbered") is True
 
 
 def _store_board_numbered(entry: Entry, numbered: bool) -> None:
     """`_store_board_theme`'s read-modify-write, for its reason: the blob is
     a family, and replacing it would clear the type, layout and theme."""
-    try:
-        existing = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        existing = {}
-    if not isinstance(existing, dict):
-        existing = {}
+    existing = private_board.settings_of(entry)
     if numbered:
         existing["numbered"] = True
     else:
         existing.pop("numbered", None)
-    entry.board_settings = json.dumps(existing)
+    private_board.store_settings(entry, existing)
 
 
 #: A colour the board is drawn on: `#rrggbb` only, because it is written into
@@ -467,11 +438,7 @@ def _board_layers(entry: Entry | None) -> list[dict]:
     """The board's named layers as stored, each re-checked on the way out."""
     if entry is None:
         return []
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        return []
-    stored = parsed.get("layers") if isinstance(parsed, dict) else None
+    stored = private_board.settings_of(entry).get("layers")
     out = []
     for raw in stored if isinstance(stored, list) else []:
         try:
@@ -484,12 +451,7 @@ def _board_layers(entry: Entry | None) -> list[dict]:
 def _store_board_layers(entry: Entry, layers: list[BoardLayer]) -> list[dict]:
     """Replace the whole list: a layer's order is the list's order, so a
     patch per layer would have to say where it goes."""
-    try:
-        existing = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        existing = {}
-    if not isinstance(existing, dict):
-        existing = {}
+    existing = private_board.settings_of(entry)
     seen, out = set(), []
     for layer in layers[:MAX_BOARD_LAYERS]:
         if layer.id not in seen:
@@ -502,7 +464,7 @@ def _store_board_layers(entry: Entry, layers: list[BoardLayer]) -> list[dict]:
         existing["layers"] = out
     else:
         existing.pop("layers", None)
-    entry.board_settings = json.dumps(existing)
+    private_board.store_settings(entry, existing)
     return out
 
 
@@ -692,11 +654,7 @@ def _board_background(entry: Entry | None) -> dict:
     """The board's stored background, only the fields that hold a value."""
     if entry is None:
         return {}
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        return {}
-    stored = parsed.get("background") if isinstance(parsed, dict) else None
+    stored = private_board.settings_of(entry).get("background")
     if not isinstance(stored, dict):
         return {}
     out = {}
@@ -723,17 +681,12 @@ def _store_board_background(entry: Entry, patch: BoardBackground) -> dict:
     if merged.get("paper") != "custom":
         merged.pop("paper_w", None)
         merged.pop("paper_h", None)
-    try:
-        existing = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        existing = {}
-    if not isinstance(existing, dict):
-        existing = {}
+    existing = private_board.settings_of(entry)
     if merged:
         existing["background"] = merged
     else:
         existing.pop("background", None)
-    entry.board_settings = json.dumps(existing)
+    private_board.store_settings(entry, existing)
     return merged
 
 

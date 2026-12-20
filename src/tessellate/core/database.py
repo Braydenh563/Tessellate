@@ -60,6 +60,7 @@ from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers
     WorkspaceMixin,
     _SEALED_COLUMNS,
     _SPACE_SEALED,
+    note_private,
     plain_reason,
     stamp,
     utcnow,
@@ -322,18 +323,22 @@ def _forget_uncommitted_writes(session):
     session.info.pop(_WRITTEN, None)
 
 
-def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str] | None = None) -> bool:
+def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
     if isinstance(obj, tuple(_SPACE_SEALED)):
         # Before `_set_workspace` has stamped a new row: the request's space.
         space = obj.workspace_id or session.info.get("workspace_id") or "default"
-        return space in (_private_space_ids(session) if private_spaces is None else private_spaces)
-    if isinstance(obj, Document):
+        # L-general-643: a private note's file too, wherever the note lives;
+        # L-general-784: and a picture while any private note embeds it.
+        private = space in (_private_space_ids(session) if private_spaces is None else private_spaces)
+        if isinstance(obj, MediaUpload):
+            return private or bool(obj.in_private_note)
+        return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
+    if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
     if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
-    owner = session.get(Entry, obj.board_id) if getattr(obj, "board_id", None) is not None else None
-    return bool(owner is not None and owner.is_private)
+    return note_private(session, getattr(obj, "board_id", None), boards)
 
 
 def _already_sealed(value: str) -> bool:
@@ -375,8 +380,9 @@ def _seal_private_writes(session, flush_context, instances):
     with session.no_autoflush:
         rows = [obj for obj in list(session.new) + list(session.dirty) if type(obj) in _SEALED_COLUMNS]
         private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else set()
+        boards: dict = {}
         for obj in rows:
-            if _sealed_owner_private(session, obj, private_spaces):
+            if _sealed_owner_private(session, obj, private_spaces, boards):
                 seal_row(obj)
 
 
@@ -612,8 +618,7 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     filing_state: Mapped[str] = mapped_column(String(10), default="done")
     #: The note this one turned out to be a near-duplicate of, found by the
     #: same background pass that files it. Only ever set on a background-filed save:
-    #: a synchronous one still returns its `similar` in the create response,
-    #: because it has already paid for the search by then. NULL is the
+    #: a synchronous one returns its `similar` in the create response. NULL is the
     #: overwhelmingly common case and means "no duplicate, or not looked for
     #: yet", the two are not worth distinguishing, since a warning nobody
     #: has been shown yet and a warning there is nothing to show lead to
@@ -623,6 +628,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: and an advisory pointer going stale must never take a `DELETE` down
     #: with it. `filing_status` resolves it and shrugs when it is gone.
     filing_similar_id: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: The model's proposed new category (L-general-600), kept for the chip; "" is none.
+    filing_proposal: Mapped[str] = mapped_column(String(80), default="", server_default="")
     # Bumped every time this entry is opened or returned by a chat
     # question: feeds the "most used" dashboard.
     access_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -763,7 +770,7 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: Nothing queries *inside* it in SQL: `list_boards` already materialises
     #: every board to build its preview, so the `?type=map` filter reads this
     #: in Python over a list that is tens of rows long, not thousands.
-    board_settings: Mapped[str | None] = mapped_column(Text, default=None)
+    board_settings: Mapped[str | None] = mapped_column(SealedText(locked=""), default=None)
 
     @property
     def board_kind(self) -> str | None:
@@ -1838,8 +1845,7 @@ _SEALED_COLUMNS.update(
         Document: ("title", "content", "threads"),
         DocumentRevision: ("title", "content"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"),
-        WhiteboardSketch: ("data",),
-        WhiteboardObject: ("data",),
+        Entry: ("board_settings",), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),  # L-whiteboard-164
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
         Reminder: ("text",),

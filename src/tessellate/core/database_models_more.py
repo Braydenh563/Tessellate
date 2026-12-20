@@ -558,11 +558,12 @@ class MediaUpload(Base, WorkspaceMixin, PermanentIds):
     #: `list_media` backfills any NULL it finds once, from a real `stat()`,
     #: and never stats again after that.
     size_bytes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: True once a private note has embedded this file (SEC-A2). A locked
-    #: note's text is ciphertext, so nothing else says which files are its
-    #: pictures; the flag is what lets a locked session refuse the file and
-    #: its readings. Only ever set, never cleared: a stale True costs a
-    #: readable-note-less file staying sealed until unlock, never a leak.
+    #: True while a private note embeds this file (SEC-A2). A locked note's
+    #: text is ciphertext, so nothing else says which files are its pictures;
+    #: the flag lets a locked session refuse the file and its readings, and
+    #: seals its bytes and text (L-general-784, `entry/private_files.py`).
+    #: Cleared only with the key, once no private note embeds it: a stale
+    #: True costs a picture staying sealed, never a leak.
     in_private_note: Mapped[bool] = mapped_column(Boolean, default=False)
     #: A picture placed on a board or map stays there (owner-1026b K18): no
     #: Library row, no search hit, no caption or reading job, until the person
@@ -618,8 +619,9 @@ class JobRunLog(Base):
 
     run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
     kind: Mapped[str] = mapped_column(String(40), default="")
-    title: Mapped[str] = mapped_column(String(400), default="")
-    label: Mapped[str] = mapped_column(String(400), default="")
+    #: A chat run's quote the question: sealed with a vault (L-general-960, `jobrun_log.persist`).
+    title: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
+    label: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
     origin: Mapped[str] = mapped_column(String(20), default="")
     why: Mapped[str] = mapped_column(String(400), default="")
     outcome: Mapped[str] = mapped_column(String(12), default="completed")
@@ -726,7 +728,8 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(50))  # created/edited/deleted/...
     entity_type: Mapped[str] = mapped_column(String(50))  # entry/category/...
     entity_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    detail: Mapped[str | None] = mapped_column(Text, default=None)
+    #: Sealed only when `events.record` marks it (a typed question, L-general-637); locked reads as the placeholder.
+    detail: Mapped[str | None] = mapped_column(SealedText(locked="question hidden"), default=None)
     #: Who did it: `user`, `ai:<tool or skill>`, or `system:<job>`. Free text
     #: rather than an enum because the tail of it (which tool, which job) is
     #: the half a reader actually wants, and an enum would have to be widened
