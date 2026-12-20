@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 67 | 0 | 0 | 3 | 67 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 57 | 0 | 0 | 25 | 57 |
+| ui-modernisation | 0 | 56 | 0 | 1 | 25 | 56 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 602 | 0 | 2 | 230 | 602 |
+| all | 0 | 601 | 0 | 3 | 230 | 601 |
 
 ## Dispatch
 
@@ -424,7 +424,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-475** `ui-modernisation` open, M: INBOX 1906 (d): Goals empty state: add a New goal button (and New list) in the empty state itself, using the `.empty-state` action recipe. From INBOX 1906 (d), owner 2026-12-14. Evidence: Goals empty state: add a New goal button (and New list) in the empty state itself, using the `.empty-state` action recipe.
 - [ ] **L-ui-modernisation-476** `ui-modernisation` open, M: INBOX 1906 (e): Typing `[[` with no notes shows "No notes yet" in the suggestion popup instead of nothing; the same for no match. From INBOX 1906 (e), owner 2026-12-14. Evidence: Typing `[[` with no notes shows "No notes yet" in the suggestion popup instead of nothing; the same for no match.
 - [ ] **L-ui-modernisation-479** `ui-modernisation` open, M: [med] Two page widths: some tabs capped, others full bleed. From deep audit ux 2026-12-19, UX-03, med consistency. Evidence: at 2560: Notes, Chat, Library, Reminders and dashboard body 380-2180; dashboard hero and search, Graph, Timeline 8-2552; Timeline Words and Links 2000 px from Title; light and dark Verified: run. Fix (the class): one `--page-max` on the tab page shell for every tab (wide tables included)
-- [ ] **L-ui-modernisation-480** `ui-modernisation` open, S: [med] Mind map opens unfitted. From deep audit ux 2026-12-19, UX-04, med bug. Evidence: 390: 2 of 3 topics cut at the edges at 65%; 1440 after resize root at x 110, branch under the tool strip (x < 54); light Verified: run. Fix (the class): fit-to-content on open and on resize, shared with the board's zoom to fit, padded by the tool strip
+- [ ] **L-ui-modernisation-480** `ui-modernisation` owner-call, S: [med] Mind map opens unfitted. Worker w-d2a-1220 2026-12-20: opening already frames (`wbFrameMapOnOpen`, a fit or 1:1 on the root below `WB_MAP_OPEN_MIN_SCALE`, so the 65% phone floor cut topics on purpose); the open question is the resize: `wbRefitIfFitted` skips a map that opened at 1:1 (`wbFit.on` false), and reframing on every resize would snap a view the person panned. Owner: reframe a map on resize only while its root is hidden under the chrome, or leave it? From deep audit ux 2026-12-19, UX-04, med bug. Evidence: 390: 2 of 3 topics cut at the edges at 65%; 1440 after resize root at x 110, branch under the tool strip (x < 54); light Verified: run. Fix (the class): fit-to-content on open and on resize, shared with the board's zoom to fit, padded by the tool strip
 - [ ] **L-ui-modernisation-481** `ui-modernisation` open, S: [low] Graph isolated-node arc starts under the Options dock; legend omits the largest groups. From deep audit ux 2026-12-19, UX-05, low polish. Evidence: 390: arc at y about 150 under the dock; legend shows 5 categories, not Uncategorised (40 of 46) nor Work; light Verified: run. Fix (the class): graph fit padding includes dock rects; legend built from the drawn categories
 - [ ] **L-ui-modernisation-482** `ui-modernisation` open, S: [low] Narrow docks truncate the title and cards waste height. From deep audit ux 2026-12-19, UX-06, low polish. Evidence: Reminders 390: "Your remin..."; reminder cards 105 px with about 45 px empty; Documents editor bar wraps to 114 px at 390 (46 px at 1024); light Verified: run. Fix (the class): `.dock` narrow rule: title above controls or controls into the kebab; card min-height off
 - [ ] **L-ui-modernisation-483** `ui-modernisation` open, S: [low] Onboarding card height jumps between steps. From deep audit ux 2026-12-19, UX-07, low polish. Evidence: #onboarding-overlay 458/506/474 px at 1440, 492/598/593 at 390, so Next moves 24 and 53 px; light and dark Verified: run. Fix (the class): min-height to the tallest step, footer pinned to the card bottom
