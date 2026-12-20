@@ -41,3 +41,12 @@ def test_the_last_board_edited_is_a_whiteboard_and_names_the_newer_map(client, l
     assert "Roadmap board" in said and "Ideas map" in said, said
     assert said.index("Roadmap board") < said.index("Ideas map"), said
     assert "mind map" in said, said
+
+
+def test_a_short_correction_redoes_the_last_answer_with_the_kind_named(client, library):
+    """L-chat-675: "that's a map tho" after a board answer lists the mind map, not a search for the words."""
+    with client.stream("POST", "/chat/stream", json={"question": "that's a map tho", "use_tools": False,
+                                                       "history": [{"question": "what was the last board I edited", "answer": "x"}]}) as response:
+        events = [json.loads(line) for line in response.iter_lines() if line.strip()]
+    said = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
+    assert "Ideas map" in said and "mind map" in said, said
