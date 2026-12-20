@@ -214,36 +214,30 @@
   function placeFoldHelp(wrap) {
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
-    if (!help || !slot || !slot.offsetParent) return;
+    if (!help || !slot || !slot.offsetParent) return null;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
     const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
-    help.style.top = `${(at.top - box.top) / scale}px`;
-    help.style.left = `${(at.left - box.left) / scale}px`;
-    help.style.right = "auto";
+    //: Returns the write, so a report of many wraps reads them all first: one layout, not one per wrap (L-general-650).
+    return () => {
+      help.style.top = `${(at.top - box.top) / scale}px`;
+      help.style.left = `${(at.left - box.left) / scale}px`;
+      help.style.right = "auto";
+    };
   }
 
   const foldHelpsSeen = new WeakSet();
-  let foldHelpObserver = null;
+  //: On the shared observer (`observeSize`, prefs.js), a job per wrap: every job's reads run before any write, so the
+  //: pane-dock vars another job writes in the same report cannot force a layout under these reads (L-general-650).
   function wireFoldHelps() {
-    const wraps = [...document.querySelectorAll("#settings-modal .fold-help-wrap")].filter((wrap) => !foldHelpsSeen.has(wrap));
-    if (!wraps.length || typeof ResizeObserver !== "function") return;
-    const observer = (foldHelpObserver ??= new ResizeObserver((entries) => {
-      const seen = new Set();
-      for (const entry of entries) {
-        const wrap = entry.target.closest(".fold-help-wrap");
-        if (wrap && !seen.has(wrap)) {
-          seen.add(wrap);
-          placeFoldHelp(wrap);
-        }
-      }
-    }));
-    for (const wrap of wraps) {
+    for (const wrap of document.querySelectorAll("#settings-modal .fold-help-wrap")) {
+      if (foldHelpsSeen.has(wrap)) continue;
       foldHelpsSeen.add(wrap);
-      observer.observe(wrap);
+      const job = { read: () => placeFoldHelp(wrap), write: (place) => place?.() };
+      observeSize(wrap, job);
       const summary = wrap.querySelector(":scope > details > summary");
-      if (summary) observer.observe(summary);
+      if (summary) observeSize(summary, job);
     }
   }
 
