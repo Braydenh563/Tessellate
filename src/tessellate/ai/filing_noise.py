@@ -22,6 +22,16 @@ NOISE = frozenset(_WHEN + _FILLER)
 _CLOCK = re.compile(r"^\d{1,2}(?::\d{2})?(?:am|pm)$|^\d{1,2}(?:st|nd|rd|th)$")
 
 
+#: A web address: its scheme, "www" and the endings of its host say nothing; its site name and path do.
+_URL = re.compile(r"https?://(\S+)", re.I)
+_HOST_ENDINGS = frozenset("www com org net gov edu co io au uk nz ca us html htm php aspx".split())
+
+
+def plain_links(text: str) -> str:
+    """`text` with each address cut to its telling words: "https://www.ato.gov.au/calculators" is "ato calculators"."""
+    return _URL.sub(lambda m: " ".join(w for w in re.split(r"[^A-Za-z0-9]+", m.group(1)) if w.lower() not in _HOST_ENDINGS), text)
+
+
 def is_noise(word: str) -> bool:
     return word in NOISE or word.isdigit() or bool(_CLOCK.match(word))
 

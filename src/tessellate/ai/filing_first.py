@@ -7,8 +7,9 @@ notebook's own categories and notes, no model:
 
 * **the opening**: the first word, or a short "Label:" lead, is a category's name (or its
   singular), or the word at least two of that category's notes open with ("Decided" in Decisions);
-* **the kind**, read from the note's shape (checklist, contact, spending line, bill, journal line,
-  quotation), filed in the category the notebook keeps for that kind, by name, never a new one.
+* **the kind**, read from the note's shape (checklist, contact, spending line, bill, recipe, link, journal
+  line, quotation), filed in the category the notebook keeps for that kind, by name (a link where it keeps that
+  site's links), never a new one.
 
 `lexical_filing.decide` calls `read_first` and only files by the vote when it finds nothing.
 """
@@ -47,6 +48,13 @@ _JOURNAL = re.compile(rf"^\W*(?:today\s+)?{_FEELING}", re.I)
 _BILL = re.compile(
     r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I
 )
+#: Two measured ingredients ("2 cups flour", "1 tsp mustard", "pinch of salt") make a recipe.
+_MEASURE = re.compile(
+    r"\b\d+(?:[./]\d+)?\s?(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|grams?|cloves?|eggs?)\b|\bpinch of\b", re.I
+)
+_URL = re.compile(r"https?://(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\S*", re.I)
+#: A link with at most this many words beside it is a link note; more, and the words are the note.
+LINK_WORDS = 8
 _QUOTE = re.compile(r'^\s*["“].{3,}["”]\.?\s*$', re.S)
 
 #: The category names a notebook keeps each kind in, best first. A kind with none of them
@@ -56,6 +64,8 @@ HOMES = {
     "contact": ("people", "contacts", "friends", "family"),
     "spending": ("money", "finance", "finances", "budget", "expenses", "spending"),
     "bill": ("bills", "money", "finance", "finances", "budget", "expenses"),
+    "recipe": ("recipes", "cooking", "food", "baking", "kitchen"),
+    "link": ("links", "bookmarks"),
     "journal": ("personal", "journal", "diary", "life", "feelings"),
     "quote": ("quotes", "quotations", "sayings"),
 }
@@ -81,10 +91,14 @@ def kind_of(content: str) -> str | None:
         return "journal"
     if len(text.split()) <= 8 and _PHONE.search(text):
         return "contact"
+    if len(_MEASURE.findall(text)) >= 2:
+        return "recipe"
     if len(_MONEY_PAIR.findall(text)) >= 3:
         return "spending"
     if _BILL.search(text):
         return "bill"
+    if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
+        return "link"
     return None
 
 
@@ -110,20 +124,28 @@ def _named_by(words: list[str], names: dict[int, str]) -> str | None:
     return None
 
 
-def _opened_by(session: Session, word: str, names: dict[int, str], exclude: int | None) -> str | None:
-    """The category at least `MIN_OPENERS` of whose notes open with `word`, when no other has more."""
+def _kept_in(session: Session, names: dict[int, str], exclude: int | None, has) -> str | None:  # noqa: ANN001
+    """The category at least `MIN_OPENERS` of whose notes pass `has(text)`, when no other has as many."""
     rows = session.execute(
         select(Entry.id, Entry.category_id, Entry.content).where(Entry.category_id.in_(list(names)), Entry.is_deleted.is_(False))
     ).all()
-    opened: Counter[int] = Counter()
-    for entry_id, category_id, text in rows:
-        first = _WORD.findall((text or "")[:40].lower())[:1]
-        if entry_id != exclude and first == [word]:
-            opened[category_id] += 1
-    if not opened:
+    kept = Counter(category_id for entry_id, category_id, text in rows if entry_id != exclude and has(text or ""))
+    if not kept:
         return None
-    (best, count), *rest = opened.most_common(2)
+    (best, count), *rest = kept.most_common(2)
     return names[best] if count >= MIN_OPENERS and not (rest and rest[0][1] >= count) else None
+
+
+def _opened_by(session: Session, word: str, names: dict[int, str], exclude: int | None) -> str | None:
+    """The category whose notes open with `word`."""
+    return _kept_in(session, names, exclude, lambda text: _WORD.findall(text[:40].lower())[:1] == [word])
+
+
+def _linked_from(session: Session, content: str, names: dict[int, str], exclude: int | None) -> tuple[str, str] | None:
+    """`(category, site)` where the notebook keeps its links to the site this link note names."""
+    site = _URL.search(content).group(1).lower()
+    name = _kept_in(session, names, exclude, lambda text: any(m.group(1).lower() == site for m in _URL.finditer(text)))
+    return (name, site) if name else None
 
 
 def _opens_a_topic(word: str) -> bool:
@@ -146,6 +168,9 @@ def read_first(session: Session, content: str, exclude_entry_id: int | None = No
     if name:
         return First(name, f"It opens with {words[0].capitalize()}, as your {name} notes do.", LEAD_CONFIDENCE)
     kind = kind_of(content)
+    linked = _linked_from(session, content, names, exclude_entry_id) if kind == "link" else None
+    if linked:
+        return First(linked[0], f"It links to {linked[1]}, as your {linked[0]} notes do.", KIND_CONFIDENCE)
     home = _home(kind, names) if kind else None
     if kind and home:
         return First(home, f"It reads as a {kind} note, which you keep in {home}.", KIND_CONFIDENCE)

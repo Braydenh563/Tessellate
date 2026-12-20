@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Filing: a link note files where the notebook already keeps that site's links, or in Links or Bookmarks, and "http", "www" and "com" no longer count as its words; a recipe (two measured ingredients) files in the category kept for recipes (`ai/filing_first.py`, `ai/filing_noise.py` `plain_links`, L-general-874 in part).
 - Filing: a person's name is no reason to file alone: "Dinner with Raj" is offered Courses & Study as a chip instead of filed there at 65% because one study note names Raj; a name beside a topic or a second shared word still files (`ai/filing_noise.py` `proper_names`, L-general-873 in part).
 - Filing: 26 of 30 everyday notes file right with no model, from 22 (`tests/test_filing30.py`, target 24): an interview reads as Career and uni as Education (`memorymap_everyday.json`), an amount beside "due" is a bill kept with money notes (`ai/filing_first.py`), and a price a night is a stay, not the household budget (`taxonomy.in_context`), L-general-870.
 - Tests: the inverse-zoom readers list names the mind map's 44 px touch areas (L-whiteboard-138), which take the value from their row or chevron and stay out of the zoom sheet, and the frame test follows L-whiteboard-144's kept canvas size.

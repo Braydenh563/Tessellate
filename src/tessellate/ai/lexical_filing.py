@@ -100,7 +100,7 @@ def tokens(text: str) -> list[str]:
     out = []
     for run in _CJK.findall(text or ""):
         out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
-    for word in _WORD.findall((text or "").lower()):
+    for word in _WORD.findall(filing_noise.plain_links(text or "").lower()):
         word = word.replace("'", "")
         if len(word) >= 2 and word not in _STOP and not filing_noise.is_noise(word):
             out.append(filing_noise.fold(word))
