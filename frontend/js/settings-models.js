@@ -329,6 +329,8 @@
   function modelProgressText(pull) {
     if (!pull || !pull.total) return "Starting…";
     const pct = Math.min(100, Math.round((pull.done / pull.total) * 100));
+    //: A download that has sent nothing for half a minute says so (L-chat-813); Stop still works.
+    if (pull.idle >= 30) return `${pct}% · nothing received for ${pull.idle} s. You can stop it and try again.`;
     return `${pct}% · ${modelBytes(pull.done)} of ${modelBytes(pull.total)}`;
   }
 
