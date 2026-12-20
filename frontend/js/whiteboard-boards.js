@@ -171,6 +171,15 @@
     }
   }
 
+  //: A save found an item already deleted or undone (a 404 from save-many): the board is read again and the person is told (L-whiteboard-136).
+  const WB_STALE_SAVE_NOTE = "Something on this board changed before your last move was saved, so the board was read again. Check it and move it again if needed.";
+  //: On the exported name, so the shared scope does not grow.
+  fetchWhiteboardState.afterStaleSave = async () => {
+    await fetchWhiteboardState();
+    wbScheduleRender();
+    toast(WB_STALE_SAVE_NOTE, "info");
+  };
+
   // Reported directly: "the different board options confuse me." It used to
   // be every note in the notebook, since architecturally any note can serve as
   // a board_id: the picker took that literally and offered a 50-item dropdown
