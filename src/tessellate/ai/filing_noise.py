@@ -26,6 +26,25 @@ def is_noise(word: str) -> bool:
     return word in NOISE or word.isdigit() or bool(_CLOCK.match(word))
 
 
+#: A capitalised word that does not open a sentence or a line, said as a person: after "with", "call",
+#: "ask" and the like, before "said", "called", "mobile", or owning something ("Raj's"). A title or a
+#: place ("Finished Piranesi", "Shot 91 at Riverside") is what its note is about and stays evidence.
+_NAME = r"[A-Z][a-z]+"
+_PERSON = re.compile(
+    rf"(?<![.!?:\n]\s)(?<!^)(?:\b(?:with|from|call|called|ring|rang|text|texted|email|emailed|ask|asked|tell|told|meet|met|and)\s+({_NAME})\b"
+    rf"|\b({_NAME})(?:'s\b|\s+(?:said|says|called|rang|texted|wants|mobile|phone|number)\b))"
+)
+
+
+def proper_names(text: str) -> set[str]:
+    """The people the note names, folded as `tokens` folds ("Dinner with Raj", "Raj mobile", "Mum said"),
+    everyday words left out. A person's name the notebook shares says who, not what the note is about (L-general-873)."""
+    from tessellate.ai import common_words
+
+    found = {(m.group(1) or m.group(2)).lower() for m in _PERSON.finditer(text.strip())}
+    return {fold(word) for word in found if word not in common_words.WORDS and not is_noise(word)}
+
+
 def fold(word: str) -> str:
     """A light plural and past-tense fold: "squats" is "squat", "rostered" is "roster"."""
     if len(word) > 4 and word.endswith("ies"):

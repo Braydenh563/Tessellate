@@ -580,6 +580,7 @@ class _NoteRead:
     lengths: dict
     profiles: dict
     lexicon: dict
+    proper: frozenset = frozenset()  # the people the note names (`filing_noise.proper_names`)
 
 
 def _take_out_excluded(corpus, scope, names: dict, exclude_entry_id: int | None, held: dict, profiles: dict) -> None:  # noqa: ANN001
@@ -700,7 +701,7 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         },
         notes=count, named=named, lexicon=list(taught),
     )
-    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums)
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums, read.proper)
     return candidate
 
 
@@ -728,10 +729,7 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
 
 
 def _word_counts(wanted: list) -> dict:
-    bag: dict[str, float] = {}
-    for word in wanted:
-        bag[word] = bag.get(word, 0.0) + 1.0
-    return bag
+    return {word: float(wanted.count(word)) for word in dict.fromkeys(wanted)}
 
 
 def _note_read(session: Session, note: tuple, query_bag: dict, corpus_side: tuple, stray: dict) -> _NoteRead:
@@ -782,6 +780,7 @@ def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None
     covered = shape is not None and _holds_topic(shape[0], held, profiles)
     note_topics = _shape_said(shape, covered, note_topics, strong)
     read = _note_read(session, (wanted, hits, note_topics, strong, knn_votes), query_bag, (idf, sums, lengths, profiles), stray)
+    read.proper = frozenset(filing_noise.proper_names(content))
     ranked = [c for c in (_candidate_for(name, count, read) for name, count in held.items()) if c is not None]
     ranked.sort(key=lambda c: c.score, reverse=True)
     decision = Decision(ranked=ranked, filed=None, sensitive=sensitive)

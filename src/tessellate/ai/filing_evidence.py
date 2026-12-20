@@ -22,16 +22,19 @@ CEILING = {1: 65, 2: 75, 3: 85}
 DISTINCT_SHARE = 0.6
 
 
-def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, sums: dict) -> int:
-    """Independent reasons the note belongs in `name` (see the module text)."""
+def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, sums: dict, proper: frozenset = frozenset()) -> int:  # noqa: PLR0913
+    """Independent reasons the note belongs in `name` (see the module text). A shared name of the
+    note's (`proper`: "Raj") is a reason only beside another: alone it says who, not what (L-general-873)."""
     points = STRONG * (bool(topics) + named + taught)
+    names = 0
     for word in words:
         if word in plain_words.EVERYDAY:
             continue
         total = sum(bag.get(word, 0.0) for bag in sums.values())
         if total and sums.get(name, {}).get(word, 0.0) >= DISTINCT_SHARE * total:
             points += 1
-    return points
+            names += word in proper
+    return 0 if points and points == names else points
 
 
 def confidence(points: int, share: float) -> int:

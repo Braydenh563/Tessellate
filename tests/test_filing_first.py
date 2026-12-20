@@ -63,3 +63,23 @@ def test_a_kind_files_in_the_category_the_notebook_keeps_it_in_and_never_makes_o
     assert filing_first.read_first(session, "- [ ] buy milk\n- [ ] post the card").name == "Personal"
     assert filing_first.read_first(session, "The car rego is due 3 March, 890 dollars.").name == "Money"
     assert filing_first.read_first(session, '"A line worth keeping."') is None  # no Quotes category: left to the vote
+
+
+def test_one_shared_name_alone_does_not_file_and_is_offered(app_state, session):
+    """L-general-873: "0412 555 198 Raj mobile" filed under Courses & Study at 65% on "raj"."""
+    lexical_filing.forget_corpus()
+    for category, text in [
+        ("Courses & Study", "Raj has the accounting tutorial answers."), ("Courses & Study", "Exam revision with past papers."),
+        ("Home", "Fix the leaking tap in the bathroom."), ("Home", "Bin night, mop the floors."),
+    ]:
+        manager.create_entry(session, text, category_name=category)
+    session.commit()
+    assert filing_noise.proper_names("Golf with Raj on Sunday. The Plumber came, Mum said so") == {"raj", "mum"}
+    assert filing_noise.proper_names("Finished Piranesi in two sittings. Shot 91 at Riverside with Monday off") == set()
+    lone = lexical_filing.decide(session, "Dinner with Raj on Sunday")
+    assert lone.filed is None and [c.name for c in lone.ranked][:1] == ["Courses & Study"]
+    call = lexical_filing.filing_call(session, "Dinner with Raj on Sunday")
+    assert call.category is None and call.choices and call.choices[0][0] == "Courses & Study"
+    # A name beside the category's own word still files.
+    assert lexical_filing.decide(session, "Raj and the accounting tutorial").filed.name == "Courses & Study"
+
