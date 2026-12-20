@@ -722,7 +722,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "A new notebook's Dashboard shows First steps, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
-            "2. Write a note, 3. Ask your notebook, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
+            "2. Write a note, 3. Ask your notes, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "
             "Saved. The caret folds the steps to one line. The card's ... menu holds Try a sample notebook, which adds eight example notes, tagged "
@@ -1351,7 +1351,7 @@ MORE_TOPICS.append({
         "\"code editor\", keeps the notes and documents that mention it and ends with a Show me link to that tool."
     ),
 })
-TOPIC_META["find-a-place"] = {"title": "Finding where something is", "path": "Notes tab, Ask your notebook"}
+TOPIC_META["find-a-place"] = {"title": "Finding where something is", "path": "Notes tab, Ask your notes"}
 MORE_TOPICS.append(MCP_LINKS)
 MORE_TOPICS.extend(EXTRA_TOPICS)
 TOPIC_META.update(EXTRA_META)

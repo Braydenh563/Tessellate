@@ -81,7 +81,7 @@ HELP_TOPICS: list[dict] = [
             "currency", "no-model badge",
         ),
         "body": (
-            '"Ask your notebook" (Notes tab) and the Chat tab both answer from '
+            '"Ask your notes" (Notes tab) and the Chat tab both answer from '
             "saved notes, with the raw notes beside the answer, each saying why it is there; "
             "Enter asks and Escape clears the question, and the clock button "
             "answers from your notes as they were on a day you pick. Its AI switch "
@@ -179,17 +179,17 @@ HELP_TOPICS: list[dict] = [
         #: that rule deliberately does not guess at.
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
-            "The Reminders tab groups items into Overdue / Today / Upcoming / "
-            "Done. To add one, at the top of Reminders, type it in plain words on the "
-            "Magic add line and press the sparkle (hedges such as “probably "
+            "Reminders groups items into Overdue / Today / Upcoming / "
+            "Done. To add one, type it in plain words on the "
+            "Magic add line and press the sparkle (hedges like “probably "
             "around 7pm” are read as the time, and a place like “when I get "
-            "home” is left out of the title), or fill in Remind me to, the "
-            "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each, or all at once "
-            "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line to it "
+            "home” is left out of the title; each chip has a pencil to change it; a dashed chip adds what it left out), or fill in Remind me to, the "
+            "date and the time, then Add. Overdue has Triage: keep, drop or reschedule each or all "
+            "(Undo restores). Ticking off a reminder from a note asks how it went and adds that line "
             "(Skip adds nothing). One naming a person or topic your notes know offers Brief "
             "on its toast when it fires: the last notes about them. Set a priority, snooze, edit inline, or make one recurring: "
             '"every weekday", "every 2 weeks", "the last Friday of the month", '
-            'with an early alert such as "1 day before". '
+            'with an early alert like "1 day before". '
             "The date and time fields open a month and the day's times, and read "
             '"next friday". '
             'Or say "call mum tomorrow evening" in a note and '

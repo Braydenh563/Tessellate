@@ -5711,6 +5711,11 @@ def test_what_a_field_was_read_as_is_one_chip_row() -> None:
     own = {"quickadd.js"}
     builders = [p.name for p in JS if p.name not in own and "qa-chips" in p.read_text(encoding="utf-8")]
     assert not builders, f"a chip row built outside quickadd.js: {builders}"
+    #: One chip per field (L-ui-modernisation-642): the editor is the chip's
+    #: pencil and the app's picker, never a second set of controls in the row.
+    edit = (ROOT / "frontend" / "js" / "quickadd-edit.js").read_text(encoding="utf-8")
+    assert 'chip("ph:pencil-simple", "tag qa-chip-edit"' in edit and "qa-chip-host" in edit
+    assert "shown.has(field)" in edit, "a field with a read chip must not get an add chip too"
     readers = [
         p.name
         for p in JS
@@ -9155,6 +9160,26 @@ def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
     base = re.search(r"\n\.dgm-dialog\s*\{([^}]*)\}", lazy)
     assert base and not re.search(r"(?<![a-z-])(width|height):", base.group(1))
     assert "`.dialog-large`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_the_large_dialog_rule_is_loaded_wherever_a_dialog_wears_it() -> None:
+    """Source text: which stylesheet a class is declared in against which scripts name it; nothing runs.
+
+    L-ui-modernisation-545 (a reviewer's follow-up, decided 2026-12-20 with the owner's authority): `.dialog-large`
+    stays in diagram-lazy.css while the diagram builder is its only wearer, because the boot sheet had 35 bytes of
+    headroom under its cap and the rule costs about 40 gzipped. The day a second dialog wears the class, a dialog
+    opened without the diagram bundle would get no size at all, so this fails and the rule moves to a sheet both
+    load (never by raising the boot cap)."""
+
+    wearers = sorted(
+        path.name
+        for folder, pattern in (("frontend/js", "*.js"), ("frontend", "*.html"), ("frontend/surfaces", "*.html"))
+        for path in (ROOT / folder).glob(pattern)
+        if "dialog-large" in path.read_text(encoding="utf-8")
+    )
+    assert wearers == ["diagram-embed.js"], f"move .dialog-large out of diagram-lazy.css: {wearers} wear it"
+    declared = sorted(p.name for p in (ROOT / "frontend" / "css").glob("*.css") if re.search(r"\.dialog-large\s*\{", p.read_text(encoding="utf-8")))
+    assert declared == ["diagram-lazy.css"], declared
 
 
 def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:

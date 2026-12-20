@@ -1217,7 +1217,7 @@ const LAZY_MODULES = {
   //: The Capture box's template picker (note-templates.js's header).
   noteTemplates: ["/js/note-templates.js"],
   meetings: ["/css/meetings-lazy.css", "/js/media-late.js", "/js/meetings.js", "/js/meetings-recordings.js", "/js/meetings-recordings-more.js"],
-  quickAdd: ["/css/quickadd-lazy.css", "/js/quickadd.js"],
+  quickAdd: ["/css/quickadd-lazy.css", "/js/quickadd.js", "/js/quickadd-edit.js"],
   //: The Statistics page and This week (statistics.js's header).
   statistics: ["/css/utilities-lazy.css", "/js/navigation-late.js", "/js/ask-chart.js", "/js/statistics.js"],
   utilities: ["/css/utilities-lazy.css", "/js/utility-tools.js"],

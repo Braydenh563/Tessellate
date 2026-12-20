@@ -1082,7 +1082,7 @@ function dockChatAttachments(toStrip) {
   const movers = [composer.querySelector(":scope > .note-picker"), composer.querySelector(":scope > #attach-image")]
     .filter(Boolean);
   const parked = [...strip.querySelectorAll(":scope > [data-composer-home]")];
-  //: The placeholder gives too: "Ask your notebook anything..." wraps to two
+  //: The placeholder gives too: "Ask your notes anything..." wraps to two
   //: lines in the 182px the box has beside its two buttons, and autogrow
   //: sizes the box to its placeholder (measured: 59px tall, empty). Five
   //: words become two on the phone and come back with the width.

@@ -53,7 +53,7 @@ sentence.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/ask.png" alt="Ask your notebook answering a question about a Portugal trip, with numbered citations in the answer and the matching notes beside it" width="850">
+  <img src="docs/screenshots/ask.png" alt="Ask your notes answering a question about a Portugal trip, with numbered citations in the answer and the matching notes beside it" width="850">
   <br><sub><b>Ask</b>: questions answered from your notes, a citation per sentence</sub>
 </p>
 

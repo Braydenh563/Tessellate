@@ -31,4 +31,4 @@ def test_the_sheet_marks_its_menu():
     """Source text: the guard reads the flag `openKebabSheet` sets when it takes the menu in."""
     text = (ROOT / "frontend" / "js" / "gesture-kit.js").read_text(encoding="utf-8")
     start = text.index("function openKebabSheet(")
-    assert "menu._inSheet = true;" in text[start : text.index("\n}\n", start)]
+    assert "menu._inSheet = true;" in text[start : text.index("\n  }\n", start)]  # inside the file's wrapper, two spaces in

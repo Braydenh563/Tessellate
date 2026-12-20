@@ -18,7 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 #: The glossary rows this lint holds, by the word they say.
-LINTED = ("mind map",)
+#: "Ask your notes" and "New note" joined on L-ui-modernisation-610: the same Notes sub-tab was "Ask your notes" on
+#: the Dashboard tile, the palette row and the tour and "Ask your notebook" in its own heading, the first steps and
+#: the Guide. The shorter one is the name: measured in the Dashboard tile at 390 and 768 wide, "Ask your notes" is
+#: 103 and 119px in a 103 and 119px label, "Ask your notebook" 124 and 134px (cut). The empty states' button for
+#: the New note action said "Capture a note".
+LINTED = ("mind map", "Ask your notes", "New note")
 
 
 def _retired() -> dict[str, list[str]]:
@@ -84,6 +89,8 @@ def test_the_glossary_rows_this_lint_holds_are_in_design_md():
     retired = _retired()
     assert set(retired) == set(LINTED), retired
     assert retired["mind map"] == ["concept map"], retired
+    assert retired["Ask your notes"] == ["Ask your notebook"], retired
+    assert retired["New note"] == ["Capture a note"], retired
 
 
 def test_no_retired_word_where_people_read_it():

@@ -218,7 +218,9 @@
   min-width: 6rem;
 }
 
-.dgm-sideways-acts {
+/* `.dgm-sideways >`: `.notice > :not(.ph, button, .notice-end)` (07-whiteboard-misc.css) is more specific than the class alone and
+   gave this group `flex: 1 1 6rem; min-width: 0`, so it shrank under its buttons and Keep ran 19px past the row (W34 sweep, 1440). */
+.dgm-sideways > .dgm-sideways-acts {
   display: flex;
   flex: none;
   gap: var(--space-2);

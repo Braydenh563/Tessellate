@@ -549,7 +549,7 @@
       renderMcpClients();
     };
     const actions = rowActions([
-      { label: "Approve", title: "Let this app in with the notes chosen above", run: answer("approve") },
+      { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: answer("approve") },
       { label: "Deny", title: "Refuse this sign-in", danger: true, run: answer("deny") },
     ], `${request.client_name} sign-in actions`);
     row.append(name, facts, actions);

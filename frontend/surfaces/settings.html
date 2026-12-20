@@ -937,7 +937,7 @@
               </div>
               <div class="row">
                 <label for="pref-answer-length" class="muted">How long answers are</label>
-                <select id="pref-answer-length" title="Short is one or two sentences, Normal a short paragraph or two, Detailed adds a supporting sentence for each source">
+                <select id="pref-answer-length" title="Length of answers" aria-description="Short is one or two sentences, Normal a short paragraph or two, Detailed adds a supporting sentence for each source">
                   <option value="quick">Short</option>
                   <option value="normal">Normal (default)</option>
                   <option value="detailed">Detailed</option>
@@ -1002,7 +1002,7 @@
               </div>
               <div class="row">
                 <label for="pref-voice" class="muted">How Atlas sounds with no model</label>
-                <select id="pref-voice" title="The voice Atlas answers from your notes in when no model is running">
+                <select id="pref-voice" title="Voice with no model running" aria-description="The voice Atlas answers from your notes in when no model is running">
                   <option value="natural">Warm and concise (default)</option>
                   <option value="professional">Neutral</option>
                   <option value="playful">Playful</option>
@@ -1029,7 +1029,7 @@
               </div>
               <div class="row">
                 <label for="pref-insight" class="muted">What Atlas adds of its own</label>
-                <select id="pref-insight" title="Whether an answer ends with a pattern Atlas found in your notes">
+                <select id="pref-insight" title="Add a pattern to answers" aria-description="Whether an answer ends with a pattern Atlas found in your notes">
                   <option value="off">Nothing</option>
                   <option value="one">One line (default)</option>
                   <option value="all">Everything it finds</option>
@@ -1870,7 +1870,7 @@
               <div id="theme-presets" class="theme-presets"></div>
               <div class="row theme-surprise-row">
                 <button id="theme-surprise" class="ghost small"
-                  title="Try a theme you are not using, picked at random">
+                  title="Try a theme at random" aria-description="Try a theme you are not using, picked at random">
                   Random theme</button>
               </div>
               <p class="muted" id="theme-override-note"></p>
@@ -1914,17 +1914,17 @@
                     <button id="look-export" class="ghost small"
                       title="Download this look as a JSON file">Export look</button>
                     <button id="look-import" class="ghost small"
-                      title="Apply a look from a JSON file; Undo puts yours back">Import look</button>
+                      title="Apply a look from a JSON file" aria-description="Apply a look from a JSON file; Undo puts yours back">Import look</button>
                     <input id="look-import-file" aria-label="Import a look from a JSON file" title="Import a look from a JSON file" type="file" accept=".json" class="hidden">
                   </div>
                 </div>
               </div>
               <div class="row theme-reset-row">
                 <button id="theme-reset" class="ghost small"
-                  title="Go back to the app's default look, keeping your own changes">
+                  title="Back to the default look" aria-description="Go back to the app's default look, keeping your own changes">
                   Reset theme to default</button>
                 <button id="theme-clear-overrides" class="ghost small"
-                  title="Drop your manual changes and show the theme on its own">
+                  title="Drop your manual changes" aria-description="Drop your manual changes and show the theme on its own">
                   Clear my changes, keep the theme</button>
               </div>
             </details>
@@ -1947,7 +1947,7 @@
                 aria-label="Curated palettes"></div>
               <div class="row theme-surprise-row">
                 <button id="look-surprise" class="ghost small"
-                  title="Pick a palette, accent and density at random; Undo puts yours back">
+                  title="Random palette, accent, density" aria-description="Pick a palette, accent and density at random; Undo puts yours back">
                   Mix palette, accent and density</button>
               </div>
 
@@ -3078,7 +3078,7 @@
                 <h3 class="inline-h3">Capture from anywhere</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Give this command a key in your system's keyboard settings to capture a note over any app.</p>
+              <p class="muted">Give this command a key in your system's keyboard settings to write a note over any app.</p>
               <div class="help-body hidden" id="capture-anywhere-help" role="dialog" aria-label="About capturing from anywhere">
                 <p>
                   Windows: a desktop shortcut with this command as its target,
@@ -3238,7 +3238,7 @@
               </div>
               <div class="row">
                 <label for="pref-date-order" class="muted">Dates like 3/4 mean</label>
-                <select id="pref-date-order" title="How a date written with slashes is read in searches and questions, and which way round answers say a day">
+                <select id="pref-date-order" title="How slashed dates are read" aria-description="How a date written with slashes is read in searches and questions, and which way round answers say a day">
                   <option value="auto">From my language and region (default)</option>
                   <option value="day">Day first (3 April)</option>
                   <option value="month">Month first (4 March)</option>
@@ -3246,7 +3246,7 @@
               </div>
               <div class="row">
                 <label for="pref-time-format" class="muted">Clock</label>
-                <select id="pref-time-format" title="Whether times show as 3:05 PM or 15:05, everywhere in the app">
+                <select id="pref-time-format" title="12 or 24 hour times" aria-description="Whether times show as 3:05 PM or 15:05, everywhere in the app">
                   <option value="auto">From my language and region (default)</option>
                   <option value="12">12 hour (3:05 PM)</option>
                   <option value="24">24 hour (15:05)</option>
@@ -3254,11 +3254,11 @@
               </div>
               <div class="row">
                 <label for="pref-birthday" class="muted">My birthday</label>
-                <input id="pref-birthday" type="date" title="So a reminder on my birthday knows the day">
+                <input id="pref-birthday" type="date" title="For birthday reminders" aria-description="So a reminder on my birthday knows the day">
               </div>
               <div class="row">
                 <label for="pref-season-hemisphere" class="muted">Seasons</label>
-                <select id="pref-season-hemisphere" title="Which half of the year summer and winter mean">
+                <select id="pref-season-hemisphere" title="What summer and winter mean" aria-description="Which half of the year summer and winter mean">
                   <option value="auto">From my language and region (default)</option>
                   <option value="north">Northern hemisphere</option>
                   <option value="south">Southern hemisphere</option>
@@ -3267,7 +3267,7 @@
               <!-- L-timeline-20: shown once the locale's country has states in the holidays library (settings-prefs.js). -->
               <div class="row align-center hidden" id="pref-holiday-region-row">
                 <label for="pref-holiday-region" class="muted">State or region</label>
-                <select id="pref-holiday-region" title="Whose public holidays the calendar and dates use">
+                <select id="pref-holiday-region" title="Whose public holidays are used" aria-description="Whose public holidays the calendar and dates use">
                   <option value="">Most states (default)</option>
                 </select>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
@@ -3341,7 +3341,7 @@
               <h3>Writing</h3>
               <div class="row">
                 <label for="pref-writing-style" class="muted">New starts with</label>
-                <select id="pref-writing-style" title="Which surface New opens, and the page style a document starts in">
+                <select id="pref-writing-style" title="Starting surface and page style" aria-description="Which surface New opens, and the page style a document starts in">
                   <option value="notes">Short notes (default)</option>
                   <option value="documents">Long documents</option>
                 </select>
@@ -3927,7 +3927,7 @@
               <label for="pref-filing-wait" class="form-label form-label-spaced">Wait for Atlas to file a note (seconds, 5 to 60)</label>
               <div class="row">
                 <input type="number" id="pref-filing-wait" min="5" max="60" placeholder="15"
-                  title="Past this, the note is filed by meaning at once, and Atlas's answer replaces that when it arrives. Raise it on a slower computer.">
+                  title="Wait before filing by meaning" aria-description="Past this, the note is filed by meaning at once, and Atlas's answer replaces that when it arrives. Raise it on a slower computer.">
                 <button id="pref-filing-wait-reset" class="ghost small" type="button">Reset to default</button>
               </div>
               <label class="check-row">
@@ -4180,11 +4180,11 @@
                 </p>
               </div>
               <div class="row">
-                <button id="export-json" class="ghost small" title="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export JSON</button>
-                <button id="export-csv" class="ghost small" title="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export CSV</button>
-                <button id="export-md" class="ghost small" title="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
-                <button id="export-folder" class="ghost small" title="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
-                <button id="export-backup-zip" class="small" title="A portable zip of your database, media and attached files">Export full backup</button>
+                <button id="export-json" class="ghost small" title="Notes only" aria-description="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export JSON</button>
+                <button id="export-csv" class="ghost small" title="Notes only" aria-description="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export CSV</button>
+                <button id="export-md" class="ghost small" title="Notes only, as .md files" aria-description="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
+                <button id="export-folder" class="ghost small" title="Notes, files, documents, boards" aria-description="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
+                <button id="export-backup-zip" class="small" title="Database, media and files as a zip" aria-description="A portable zip of your database, media and attached files">Export full backup</button>
               </div>
               <div class="row settings-row-spaced">
                 <label for="export-backup-password" class="muted">Seal the full backup with a password</label>
@@ -5612,7 +5612,7 @@
               </div>
               <div class="dock-actions">
                 <button type="button" id="logs-refresh" class="icon-only ghost small"
-                  title="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
+                  title="Read the log again now" aria-description="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
                 <div class="help-body hidden" id="logs-help" role="dialog" aria-label="About the log">
                   <p>The app's own log, updating live. Filter the records by text, switch between a list and a terminal view, and use the three dots to narrow by which log and how serious. Records a filter hides are not deleted: Show them clears the filters, and scrolling up draws older ones. The circular arrow reads the log again now. Support bundle saves a zip of the log, your settings and the app's status, for a bug report. To send us what is slow or broken, open the three dots and press Copy diagnostics: one plain-text report (lag, errors, slow routes, how big your notebook is, no note text) to paste into a message, or Save diagnostics as file.</p>
                 </div>
@@ -5668,9 +5668,9 @@
                          screenshot). The bundle button is the primary; the mail
                          door is one row below it here. -->
                     <button id="logs-email-bundle" class="doc-dock-menu-item" type="button"
-                      title="Save the bundle, then open your mail app with the report addressed to the developer"><i class="ph ph-envelope-simple ph-lead" aria-hidden="true"></i> Email the support bundle</button>
+                      title="Save the bundle, then email it" aria-description="Save the bundle, then open your mail app with the report addressed to the developer"><i class="ph ph-envelope-simple ph-lead" aria-hidden="true"></i> Email the support bundle</button>
                     <button id="logs-diag-copy" class="doc-dock-menu-item" type="button"
-                      title="One plain-text report of lag, errors and slow routes, with no note text, to paste into a message"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> Copy diagnostics</button>
+                      title="Copy a plain-text report" aria-description="One plain-text report of lag, errors and slow routes, with no note text, to paste into a message"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> Copy diagnostics</button>
                     <button id="logs-diag-save" class="doc-dock-menu-item" type="button"
                       title="The same report as a text file"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i> Save diagnostics as file</button>
                     <label class="dock-menu-check checkbox-label"
@@ -5682,7 +5682,7 @@
                   </div>
                 </details>
                 <button id="logs-bundle" class="small" type="button"
-                  title="Save a zip with the log, your settings and app status, for a bug report"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Support bundle</button>
+                  title="Save a zip for a bug report" aria-description="Save a zip with the log, your settings and app status, for a bug report"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Support bundle</button>
               </div>
             </div>
             <!-- Terminal view: the same records the List view shows, formatted

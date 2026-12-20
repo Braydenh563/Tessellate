@@ -275,7 +275,7 @@
         run: () => startNewNote(),
       }),
       firstStepButton({
-        number: 3, done: state.asked, icon: "ph:chat-circle", label: "Ask your notebook",
+        number: 3, done: state.asked, icon: "ph:chat-circle", label: "Ask your notes",
         note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
         run: () => openAskFromDashboard(),
       })
@@ -333,7 +333,7 @@
         run: () => startNewNote(),
       },
       {
-        done: state.asked, label: "Ask your notebook",
+        done: state.asked, label: "Ask your notes",
         note: "An answer from your notes, no AI model needed.", doneNote: "Done. Ask again from Notes, Ask.",
         run: () => openAskFromDashboard(),
       },

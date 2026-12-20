@@ -318,19 +318,20 @@
     const path = (network, verb = "") => `/auth/lan-networks/${encodeURIComponent(network.key)}${verb && `/${verb}`}`;
     const forget = (network) => ({
       label: "Forget",
-      title: "Forget: take it off both lists; it comes back untrusted if the app sees it again",
+      title: "Forget this network",
+      description: "Take it off both lists; it comes back untrusted if the app sees it again",
       danger: true,
       run: () => send(path(network), { method: "DELETE" }),
     });
     const trusted = (state.networks || []).map((network) =>
       lanListRow(name(network), [network.subnet, network.added && `trusted ${network.added}`], [
-        { label: "Stop trusting", title: "Stop trusting: keep other devices out on this network", run: () => send(path(network, "untrust"), { method: "POST" }) },
+        { label: "Stop trusting", title: "Stop trusting this network", description: "Keep other devices out on this network", run: () => send(path(network, "untrust"), { method: "POST" }) },
         forget(network),
       ])
     );
     const untrusted = (state.untrusted || []).map((network) =>
       lanListRow(name(network), [network.subnet, network.blocked ? "you stopped trusting it" : network.added && `seen ${network.added}`], [
-        { label: "Trust", title: "Trust: let other devices in on this network; asks for your password", run: () => lanTrustNetwork(network, paint) },
+        { label: "Trust", title: "Trust this network", description: "Let other devices in on this network; asks for your password", run: () => lanTrustNetwork(network, paint) },
         forget(network),
       ])
     );

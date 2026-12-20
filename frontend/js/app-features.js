@@ -87,7 +87,7 @@ function featureCatalog() {
       { name: "Bin", desc: "Deleted notes, documents, reminders and OCR readings are recoverable until the bin is cleared.", reveal: "recycle-bin" },
     ]},
     { group: "Ask & chat", items: [
-      { name: "Ask your notebook", desc: "Questions answered strictly from your own notes.", reveal: "notes-ask" },
+      { name: "Ask your notes", desc: "Questions answered strictly from your own notes.", reveal: "notes-ask" },
       { name: "Chat", desc: "A full conversation with your notebook, saved and resumable.", reveal: "chat-input" },
       { name: "Attach to a message", desc: "Point a message at notes, documents, files, images or a map you already have.", reveal: "chat-attach" },
       { name: "Saved conversations", desc: "Every chat is kept, searchable, and can be picked up later.", reveal: "chat-conversations" },

@@ -18,7 +18,7 @@ def test_kebab_sheet_stamps_menu_opened_at():
     """Source text: the scroll grace depends on a timestamp set when a menu opens in the page; this pins where it is set."""
     text = (ROOT / "frontend" / "js" / "gesture-kit.js").read_text(encoding="utf-8")
     start = text.index("function openKebabSheet(")
-    body = text[start : text.index("\n}\n", start)]
+    body = text[start : text.index("\n  }\n", start)]  # it sits inside the file's wrapper, two spaces in
     assert "window._menuOpenedAt = performance.now();" in body
     # Before the sheet is built, so the grace covers the whole open.
     assert body.index("_menuOpenedAt") < body.index("openSheet({")

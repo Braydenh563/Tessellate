@@ -1156,15 +1156,6 @@ body.scroll-top-visible #library-view-skills {
 }
 
 @media (max-width: 1099.98px) {
-#tab-library .library-controls {
-    padding-inline: 0;
-    padding-top: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 #tab-library .library-overview {
     display: none;
   }
@@ -20094,13 +20085,9 @@ input[type="color"].wb-mixed {
    measured. `--selectbar-top` less the ring room is the inset the selection bars already use here (00-tokens-shell.css:
    the section's scroll-padding comes off a sticky inset). Same window as Notes: not on a phone, not on a short
    window. A selection bar is sticky in the same band a layer higher in the markup order (it follows the dock), so it
-   takes the band over the dock and carries Select all and Done itself. The All view's controls card holds only the
-   dock and its filters, the list is its sibling, so there the card stops drawing a box of its own (`display: contents`,
-   the same bare look it already has under 1100px) and the dock is a child of the scroller. */
+   takes the band over the dock and carries Select all and Done itself. The All view's card holds its items as well
+   as its dock (L-ui-modernisation-543), so its dock sticks inside its card like the other seven. */
 @media (min-width: 600px) and (min-height: 480px) {
-  #library-view-documents > .library-controls {
-    display: contents;
-  }
   .library-view-section .dock[data-dock-name^="library"] {
     position: sticky;
     top: calc(var(--selectbar-top) - var(--ring-room));

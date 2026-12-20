@@ -285,6 +285,7 @@
         : `Read “${span.text}” as this. ${on ? "Press to leave it as words." : "Press to use it."}`;
       row.insertBefore(el, ask);
     }
+    quickAddAttach.edit?.draw(state, spans, qaDraw, qaSlotsOf);
     //: A question asked stays until the slot it asked for is there.
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
     row.classList.toggle("hidden", !spans.length && ask.classList.contains("hidden"));
@@ -336,6 +337,7 @@
       slots.seconds = null;
     }
     if (allOn && typeof own.recurring === "string" && qaRecurring(own.recurring)) slots.recurring = qaRecurring(own.recurring);
+    quickAddAttach.edit?.apply(state, slots);
     if (slots.date && !slots.range && state.surface === "timeline") slots.range = { start: slots.date, end: slots.date };
     //: The words with the read spans taken out, end first so the offsets
     //: stay true; the reading's own title when it gives one.
@@ -439,9 +441,10 @@
     state.pending = null;
     state.off.clear();
     state.on.clear();
+    state.edits = null;
     state.answered = false;
     state.held = null;
-    for (const old of state.row.querySelectorAll(".qa-chip")) old.remove();
+    for (const old of state.row.querySelectorAll(".qa-chip, .qa-chip-edit, .qa-chip-add, .qa-chip-host")) old.remove();
     qaSetAsk(state, "");
   }
 
@@ -474,7 +477,7 @@
       const reminder = slots
         ? await apiJson("/reminders", {
             method: "POST",
-            body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
+            body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
           })
         : await apiJson("/reminders/parse", {
             method: "POST",
@@ -647,7 +650,7 @@
     try {
       const reminder = await apiJson("/reminders", {
         method: "POST",
-        body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
+        body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
       });
       askNotificationPermission();
       loadReminders();
@@ -894,6 +897,4 @@
   //: The per-field state, read by the quickadd.js sweep (L532); a property, not a new global.
   quickAddAttach.fields = qaFields;
   Object.assign(window, { magicAddReminder, noteOffersAttach, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
-  //: Read by scratchpad/ui-sweeps/quickadd.js; a property, not a name in the shared scope.
-  quickAddAsk.sweep = { qaFields };
 })();
