@@ -273,11 +273,23 @@ def _without_reported(sentence: str) -> str:
     return (sentence[: cut + 1 if cut >= 0 else 0] + " " + sentence[found.end() :]).strip(" ,")
 
 
+#: A comma before a last clause that ends the message on a question mark.
+_FINAL_CLAUSE = lazy_compile(r",\s+(?=[^,;]+\?\s*$)")
+
+
+def _lead_in_cut(sentence: str):  # noqa: ANN202
+    """The comma between a first-person lead-in and the question clause that ends the message ("I need to plan my
+    week, what exams are coming up?"): the last clause is the question (L-chat-949)."""
+    found = list(_FINAL_CLAUSE.finditer(sentence))
+    last = unfilled(sentence[found[-1].end():]) if found else ""
+    return found[-1] if found and (_WH_START.match(last) or _AUX_ASK.match(last)) else None
+
+
 def _split_trailing(sentence: str) -> list[str]:
     """A sentence that tells, then asks after a comma, as its two halves."""
     if _asks(sentence):
         return [sentence]
-    found = _TRAILING_ASK.search(sentence)
+    found = _TRAILING_ASK.search(sentence) or _lead_in_cut(sentence)
     #: "Lisbon or Tokyo, which is cheaper": the half before the comma is the choice the ask is between, not a
     #: thing told; split, the ask lost its sides to "which is cheaper about lisbon tokyo" (z58, 1031, 1108).
     if found and _CHOICES.search(sentence[: found.start()]):
