@@ -29,16 +29,12 @@ def is_its_own_time(new: datetime, current: datetime) -> bool:
     return abs(naive_utc(new) - naive_utc(current)) < timedelta(minutes=1)
 
 
-def refuse(detail: str) -> None:
-    raise HTTPException(status_code=422, detail=detail)
-
-
 def check(kind: str | None, start: datetime, end: datetime | None) -> None:
     """422 for an end before the start, or an end on a plain reminder."""
     if kind != "event" and end is not None:
-        refuse("An end belongs to an event: make it an event first.")
+        raise HTTPException(status_code=422, detail="An end belongs to an event: make it an event first.")
     if end is not None and naive_utc(end) < naive_utc(start):
-        refuse("The event's end is before its start.")
+        raise HTTPException(status_code=422, detail="The event's end is before its start.")
 
 
 def stored(kind: str, end: datetime | None) -> dict:

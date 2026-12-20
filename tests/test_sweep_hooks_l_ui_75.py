@@ -42,7 +42,7 @@ def test_notes_sidebar_is_wired_when_its_surface_is_built():
 def test_floating_new_buttons_follow_their_surfaces_for_notes_and_library():
     text = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
     assert (
-        'for (const name of ["notes", "library", "reminders", "timeline", "graph"]) onSurface(name'
+        'for (const name of ["notes", "notesTasks", "library", "reminders", "timeline", "graph"]) onSurface(name'
         in text
     )
 
