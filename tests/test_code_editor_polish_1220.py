@@ -45,3 +45,13 @@ def _command_rows() -> dict[str, str]:
     table = text[text.index("const DOC_COMMANDS = [") : text.index("// DOC-COMMANDS-END")]
     rows = re.split(r"\n    \{ id: ", table)[1:]
     return {re.match(r'"([^"]+)"', row).group(1): row for row in rows}
+
+
+def test_prose_only_commands_are_marked_so_a_code_palette_leaves_them_out():
+    """L-documents-298: statistics, paste as plain text and the calculator are prose commands."""
+    rows = _command_rows()
+    for command in ("stats", "paste-plain", "insert-calculator"):
+        assert "prose: true" in rows[command], command
+    js = (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    assert "command.run && docCommandFits(command, docFileType())" in js
+    assert "function docCommandFits(command, type)" in js

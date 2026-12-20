@@ -68,7 +68,7 @@
     { id: "insert-sections", icon: "ph:graph", label: "Insert a graph of this document's linked sections", keys: "none", prose: true,
       run: () => applyMarkdown("sections") },
     { id: "insert-calculator", icon: "ph:calculator", label: "Open the calculator", keys: "Ctrl+Shift+'",
-      run: () => applyMarkdown("calculator") },
+      prose: true, run: () => applyMarkdown("calculator") },
     { id: "view-edit", icon: "ph:pencil-simple", label: "Edit this document", keys: "none", prose: true,
       run: () => setDocView(lastEditView) },
     { id: "view-read", icon: "ph:book-open", label: "Read this document", keys: "none", prose: true,
@@ -88,7 +88,7 @@
     { id: "paste-special", icon: "ph:clipboard-text", label: "Paste special: plain text, Markdown source, code, quote, table, link or checklist", keys: "none", prose: true,
       run: () => docPasteSpecialMenu() },
     { id: "paste-plain", icon: "ph:clipboard-text", label: "Paste as plain text", keys: "Ctrl+Shift+V",
-      run: () => docPasteSpecial("plain") },
+      prose: true, run: () => docPasteSpecial("plain") },
     { id: "paste-source", icon: "ph:file-code", label: "Paste as Markdown source, no conversion", keys: "none", prose: true,
       run: () => docPasteSpecial("source") },
     { id: "paste-match", icon: "ph:text-indent", label: "Paste matching the surrounding text, list marks and quotes carried on", keys: "none", prose: true,
@@ -108,7 +108,7 @@
     { id: "line-spacing", icon: "ph:arrows-vertical", label: "Line spacing: compact, comfortable or relaxed", keys: "none", prose: true,
       run: () => docRunControl("doc-line-spacing", "Line spacing") },
     { id: "stats", icon: "ph:chart-bar", label: "Document statistics: words, reading ease, repeated words", keys: "none",
-      run: () => docRunTextTool("stats") },
+      prose: true, run: () => docRunTextTool("stats") },
     { id: "case-upper", icon: "ph:text-aa", label: "Selection to UPPER CASE", keys: "none",
       run: () => docRunTextTool("upper") },
     { id: "case-lower", icon: "ph:text-aa", label: "Selection to lower case", keys: "none",
@@ -182,7 +182,7 @@
       code: true, run: () => docEmmetBalance(false) },
     { id: "emmet-balance-in", icon: "ph:arrows-in-line-horizontal", label: "Select the tag inside (Emmet balance inward)", keys: "none",
       code: true, run: () => docEmmetBalance(true) },
-    //: VS Code's Ctrl+Shift+O, without the chord: the registry gives it to a
+    //: VS Code's Ctrl+Shift+O works in the editor too; elsewhere the registry gives it to a
     //: new chat. The outline panel lists the same symbols.
     { id: "symbols", icon: "ph:list-magnifying-glass", label: "Go to a symbol in this file", keys: "Ctrl+Alt+O",
       code: true, run: () => docOpenSymbols() },
@@ -305,6 +305,14 @@
   //: belongs in the shortcut sheet, which is a list of what the keys do, and not
   //: in a palette, which is a list of things a press can perform.
   // DOC-COMMANDS-END
+  //: **The one predicate for which commands fit a file type** (L-documents-298):
+  //: `code` rows are for code files, `prose` rows for prose ones, and `runs` rows
+  //: for a type the sandbox can run. A row with none of the three fits every type.
+  function docCommandFits(command, type) {
+    const code = !type.previewable;
+    return (!command.code || code) && (!command.prose || !code) && (!command.runs || !!window.docRunnable?.(type));
+  }
+
   function docPaletteCommands() {
     let tab = "";
     try {
@@ -315,7 +323,7 @@
     }
     if (tab !== "documents" || !currentDoc) return [];
     const code = !docFileType().previewable;
-    return DOC_COMMANDS.filter((command) => command.run && (!command.code || code) && (!command.prose || !code) && (!command.runs || window.docRunnable?.(docFileType()))).map((command) => ({
+    return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
       keys: command.keys === "none" ? "" : (command.alt || command.keys),
