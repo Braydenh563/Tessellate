@@ -87,6 +87,8 @@
     "restore_note": "restore the boiler note from the bin",
     "set_reminder": "remind me to call mum on Friday at 9",
     "list_reminders": "what reminders do I have",
+    "add_event": "log an event lunch with Sam yesterday at 1pm",
+    "list_events": "what events do I have this week",
     "complete_reminder": "mark the dentist reminder as done",
     "rename_tag": "rename the tag kitchen to cooking everywhere",
     "rename_category": "rename the category Garden to Outdoors",

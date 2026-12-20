@@ -28,7 +28,7 @@ WRITE_TOOLS = {
     # a single call to it re-opens every already-answered read for repetition.
     "delete_note",
     "restore_note",
-    "set_reminder",
+    "set_reminder", "add_event",
     "complete_reminder",
     "rename_tag",
     "delete_tag",
@@ -90,7 +90,7 @@ ADD_TOOLS = frozenset({
     "pin_note", "archive_note",
     "link_notes",
     "restore_note",
-    "set_reminder",
+    "set_reminder", "add_event",
     "complete_reminder",
     "create_document",
     "add_whiteboard_card",
@@ -177,9 +177,9 @@ TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
         ),
     ),
     (
-        ("set_reminder", "list_reminders", "complete_reminder", "propose_act"),
+        ("set_reminder", "list_reminders", "complete_reminder", "add_event", "list_events", "propose_act"),
         (
-            "remind", "reminder", "forget", "due", "deadline", "tomorrow",
+            "event", "meeting", "met with", "called", "remind", "reminder", "forget", "due", "deadline", "tomorrow",
             "tonight", "later", "schedule", "chase", "follow up", "o'clock",
             "next week", "on monday", "on tuesday", "on wednesday",
             "on thursday", "on friday", "on saturday", "on sunday", "alarm",

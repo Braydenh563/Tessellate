@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15069, test files 4481, tests 30669, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15085, test files 4483, tests 30687, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -16800,7 +16800,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_folders` | src/tessellate/api/routes_chat_folders.py:50 |
 |  | GET | `list_goals` | src/tessellate/api/routes_goals.py:54 |
 |  | GET | `list_questions` | src/tessellate/api/routes_questions.py:26 |
-|  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:515 |
+|  | GET | `list_reminders` | src/tessellate/api/routes_reminders.py:516 |
 |  | GET | `list_tags` | src/tessellate/api/routes_tags.py:41 |
 |  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:71 |
 |  | GET | `list_types` | src/tessellate/api/routes_relations.py:43 |
@@ -16820,7 +16820,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `create_document` | src/tessellate/api/routes_documents.py:552 |
 |  | POST | `create_entry` | src/tessellate/api/routes_entries.py:151 |
 |  | POST | `create_goal` | src/tessellate/api/routes_goals.py:75 |
-|  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:552 |
+|  | POST | `create_reminder` | src/tessellate/api/routes_reminders.py:553 |
 |  | POST | `create_type` | src/tessellate/api/routes_relations.py:54 |
 |  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:214 |
@@ -16939,7 +16939,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/corrections/{correction_id}` | DELETE | `remove_correction` | src/tessellate/api/routes_learned.py:501 |
 | `/count` | GET | `count_entries` | src/tessellate/api/routes_entries.py:511 |
 | `/counts` | GET | `counts` | src/tessellate/api/routes_questions.py:45 |
-| `/counts` | GET | `reminder_counts` | src/tessellate/api/routes_reminders.py:257 |
+| `/counts` | GET | `reminder_counts` | src/tessellate/api/routes_reminders.py:258 |
 | `/daily` | GET | `daily_journal` | src/tessellate/api/routes_entries.py:196 |
 | `/daily/{day}` | GET | `daily_note` | src/tessellate/api/routes_entries.py:222 |
 | `/daily/{day}` | POST | `open_daily_note` | src/tessellate/api/routes_entries.py:238 |
@@ -16967,7 +16967,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/documents/run-sandbox/python` | GET | `run_sandbox_python` | src/tessellate/api/run_sandbox.py:237 |
 | `/documents/{document_id}/code-assist` | POST | `code_assist_route` | src/tessellate/api/routes_code_assist.py:37 |
 | `/done` | POST | `done_insight` | src/tessellate/api/routes_insights.py:570 |
-| `/due` | GET | `reminders_due` | src/tessellate/api/routes_reminders.py:299 |
+| `/due` | GET | `reminders_due` | src/tessellate/api/routes_reminders.py:300 |
 | `/embedding-backend` | POST | `set_embedding_backend` | src/tessellate/api/routes_models.py:1342 |
 | `/embedding-models` | GET | `list_embedding_models` | src/tessellate/api/routes_settings_extras.py:88 |
 | `/embedding-models/choices` | GET | `embedding_model_choices` | src/tessellate/api/routes_settings_extras.py:127 |
@@ -16991,7 +16991,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/events/undo` | POST | `undo_actor` | src/tessellate/api/routes_settings_audit.py:200 |
 | `/export` | GET | `export_bookmarks` | src/tessellate/api/routes_bookmarks.py:112 |
 | `/export` | GET | `export_learned` | src/tessellate/api/routes_learned.py:237 |
-| `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:414 |
+| `/export.ics` | GET | `export_ics` | src/tessellate/api/routes_reminders.py:415 |
 | `/export/backup` | GET | `export_backup` | src/tessellate/api/routes_settings_transfer.py:56 |
 | `/export/board-folder` | POST | `export_board_folder` | src/tessellate/api/routes_settings_transfer.py:343 |
 | `/export/csv` | GET | `export_csv` | src/tessellate/api/routes_settings_transfer.py:851 |
@@ -17088,7 +17088,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/images` | GET | `list_images` | src/tessellate/api/wb_boards.py:185 |
 | `/import` | POST | `import_bookmarks` | src/tessellate/api/routes_bookmarks.py:126 |
 | `/import` | POST | `import_document` | src/tessellate/api/routes_documents.py:667 |
-| `/import.ics` | POST | `import_ics` | src/tessellate/api/routes_reminders.py:485 |
+| `/import.ics` | POST | `import_ics` | src/tessellate/api/routes_reminders.py:486 |
 | `/import/app` | POST | `import_app` | src/tessellate/api/routes_import.py:206 |
 | `/import/app/batches` | POST | `open_batch` | src/tessellate/api/routes_import.py:111 |
 | `/import/app/batches/{batch_id}` | DELETE | `drop_batch` | src/tessellate/api/routes_import.py:148 |
@@ -17229,7 +17229,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/openapi.json` | GET | `openapi_schema` | src/tessellate/api/app.py:1334 |
 | `/outline` | GET | `documents_outline` | src/tessellate/api/routes_documents.py:525 |
 | `/overview` | POST | `make_overview` | src/tessellate/api/routes_studio.py:95 |
-| `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:637 |
+| `/parse` | POST | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:641 |
 | `/password-check` | POST | `password_check` | src/tessellate/api/routes_auth_recovery.py:510 |
 | `/password-on-open` | POST | `set_password_on_open` | src/tessellate/api/routes_auth.py:1225 |
 | `/patterns` | GET | `patterns` | src/tessellate/api/routes_insights.py:452 |
@@ -17370,7 +17370,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/stop` | POST | `stop` | src/tessellate/api/routes_bench.py:263 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:48 |
 | `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:64 |
-| `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:609 |
+| `/suggest` | POST | `suggest_reminder` | src/tessellate/api/routes_reminders.py:613 |
 | `/suggest-tags` | POST | `suggest_tags_for_draft` | src/tessellate/api/routes_entries.py:315 |
 | `/suggested` | GET | `suggested` | src/tessellate/api/routes_models.py:938 |
 | `/suggestions` | GET | `suggestions` | src/tessellate/api/routes_chat_meta.py:74 |
@@ -17456,7 +17456,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:328 |
 | `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:303 |
 | `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:311 |
-| `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:585 |
+| `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:589 |
 | `/whiteboard/boards/{board_id}/paste` | POST | `paste_board_items` | src/tessellate/api/routes_board_library.py:1291 |
 | `/whiteboard/boards/{board_id}/place` | POST | `place_library_item` | src/tessellate/api/routes_board_library.py:1176 |
 | `/{bookmark_id}` | DELETE | `delete_bookmark` | src/tessellate/api/routes_bookmarks.py:289 |
@@ -17581,16 +17581,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{key}/apply` | POST | `tidy_apply` | src/tessellate/api/routes_tidy.py:123 |
 | `/{key}/dismiss` | POST | `tidy_dismiss` | src/tessellate/api/routes_tidy.py:109 |
 | `/{key}/undismiss` | POST | `tidy_undismiss` | src/tessellate/api/routes_tidy.py:117 |
-| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:853 |
-| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:740 |
+| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:865 |
+| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:756 |
 | `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:19 |
-| `/{reminder_id}/calendar-links` | GET | `calendar_links` | src/tessellate/api/routes_reminders.py:429 |
-| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:781 |
-| `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:422 |
-| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:830 |
-| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:813 |
-| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:869 |
-| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:862 |
+| `/{reminder_id}/calendar-links` | GET | `calendar_links` | src/tessellate/api/routes_reminders.py:430 |
+| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:793 |
+| `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:423 |
+| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:842 |
+| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:825 |
+| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:881 |
+| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:874 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
 | `/{session_id}/stop` | POST | `stop` | src/tessellate/api/routes_captions.py:152 |
 | `/{turn_id}` | DELETE | `delete_ask_turn` | src/tessellate/api/routes_ask_history.py:166 |
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15069)
+## Backend modules (15085)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17676,13 +17676,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Act` | src/tessellate/ai/act_registry.py:98 |
 | `_listing` | src/tessellate/ai/act_registry.py:468 |
-| `act_topic` | src/tessellate/ai/act_registry.py:628 |
+| `act_topic` | src/tessellate/ai/act_registry.py:630 |
 | `app_verb` | src/tessellate/ai/act_registry.py:362 |
 | `app_verb_line` | src/tessellate/ai/act_registry.py:373 |
 | `ask_line` | src/tessellate/ai/act_registry.py:385 |
 | `capability_line` | src/tessellate/ai/act_registry.py:333 |
 | `capability_short` | src/tessellate/ai/act_registry.py:346 |
-| `cued_tool` | src/tessellate/ai/act_registry.py:596 |
+| `cued_tool` | src/tessellate/ai/act_registry.py:598 |
 | `guide_topic` | src/tessellate/ai/act_registry.py:415 |
 | `guide_topic_boards` | src/tessellate/ai/act_registry.py:431 |
 | `palette_rows` | src/tessellate/ai/act_registry.py:396 |
@@ -18453,8 +18453,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_flat` | src/tessellate/ai/cards.py:81 |
 | `_note_item` | src/tessellate/ai/cards.py:102 |
 | `_reminder_item` | src/tessellate/ai/cards.py:183 |
-| `_rows` | src/tessellate/ai/cards.py:389 |
-| `result_cards` | src/tessellate/ai/cards.py:396 |
+| `_rows` | src/tessellate/ai/cards.py:391 |
+| `result_cards` | src/tessellate/ai/cards.py:398 |
 
 ### src/tessellate/ai/chat_acts.py (7)
 
@@ -26881,7 +26881,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_fold` | src/tessellate/ai/tools/contracts.py:70 |
 | `_ids` | src/tessellate/ai/tools/contracts.py:59 |
 | `_linked` | src/tessellate/ai/tools/contracts.py:236 |
-| `_loggable` | src/tessellate/ai/tools/contracts.py:361 |
+| `_loggable` | src/tessellate/ai/tools/contracts.py:362 |
 | `_post_binned` | src/tessellate/ai/tools/contracts.py:265 |
 | `_post_category_gone` | src/tessellate/ai/tools/contracts.py:302 |
 | `_post_category_present` | src/tessellate/ai/tools/contracts.py:292 |
@@ -26901,8 +26901,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_pre_targets_live` | src/tessellate/ai/tools/contracts.py:116 |
 | `_wanted_tags` | src/tessellate/ai/tools/contracts.py:198 |
 | `near_category` | src/tessellate/ai/tools/contracts.py:78 |
-| `postcondition` | src/tessellate/ai/tools/contracts.py:380 |
-| `precondition` | src/tessellate/ai/tools/contracts.py:366 |
+| `postcondition` | src/tessellate/ai/tools/contracts.py:381 |
+| `precondition` | src/tessellate/ai/tools/contracts.py:367 |
 
 ### src/tessellate/ai/tools/documents.py (9)
 
@@ -27132,19 +27132,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_edit_goals` | src/tessellate/ai/tools/tool_confirm.py:66 |
 | `_ids` | src/tessellate/ai/tools/tool_confirm.py:31 |
 | `_move_notes` | src/tessellate/ai/tools/tool_confirm.py:42 |
-| `_note_title` | src/tessellate/ai/tools/tool_confirm.py:139 |
+| `_note_title` | src/tessellate/ai/tools/tool_confirm.py:140 |
 | `_notes` | src/tessellate/ai/tools/tool_confirm.py:35 |
 | `_q` | src/tessellate/ai/tools/tool_confirm.py:26 |
-| `_sentence` | src/tessellate/ai/tools/tool_confirm.py:165 |
+| `_sentence` | src/tessellate/ai/tools/tool_confirm.py:166 |
 | `_tag_note` | src/tessellate/ai/tools/tool_confirm.py:48 |
-| `confirm_label` | src/tessellate/ai/tools/tool_confirm.py:152 |
-| `confirm_resolves` | src/tessellate/ai/tools/tool_confirm.py:160 |
+| `confirm_label` | src/tessellate/ai/tools/tool_confirm.py:153 |
+| `confirm_resolves` | src/tessellate/ai/tools/tool_confirm.py:161 |
 
 ### src/tessellate/ai/tools/tool_dry.py (1)
 
 | Name | File:line |
 |---|---|
 | `dry_run_result` | src/tessellate/ai/tools/tool_dry.py:8 |
+
+### src/tessellate/ai/tools/tool_events.py (4)
+
+| Name | File:line |
+|---|---|
+| `_add_event` | src/tessellate/ai/tools/tool_events.py:44 |
+| `_list_events` | src/tessellate/ai/tools/tool_events.py:72 |
+| `_said` | src/tessellate/ai/tools/tool_events.py:23 |
+| `_span` | src/tessellate/ai/tools/tool_events.py:29 |
 
 ### src/tessellate/ai/tools/tool_failure.py (1)
 
@@ -27318,14 +27327,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_describe_tool` | src/tessellate/ai/tools/tool_table.py:70 |
-| `_example_value` | src/tessellate/ai/tools/tool_table.py:1457 |
-| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1437 |
-| `_list_skills` | src/tessellate/ai/tools/tool_table.py:83 |
-| `_list_tools` | src/tessellate/ai/tools/tool_table.py:53 |
-| `_save_skill` | src/tessellate/ai/tools/tool_table.py:132 |
-| `_tool_group` | src/tessellate/ai/tools/tool_table.py:44 |
-| `call_example` | src/tessellate/ai/tools/tool_table.py:1405 |
+| `_describe_tool` | src/tessellate/ai/tools/tool_table.py:71 |
+| `_example_value` | src/tessellate/ai/tools/tool_table.py:1451 |
+| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1431 |
+| `_list_skills` | src/tessellate/ai/tools/tool_table.py:84 |
+| `_list_tools` | src/tessellate/ai/tools/tool_table.py:54 |
+| `_save_skill` | src/tessellate/ai/tools/tool_table.py:133 |
+| `_tool_group` | src/tessellate/ai/tools/tool_table.py:45 |
+| `call_example` | src/tessellate/ai/tools/tool_table.py:1399 |
 
 ### src/tessellate/ai/tools/tool_tasks.py (5)
 
@@ -28786,6 +28795,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_with_fact` | src/tessellate/api/remarks_proactive.py:22 |
 | `build` | src/tessellate/api/remarks_proactive.py:84 |
 | `on_this_day` | src/tessellate/api/remarks_proactive.py:96 |
+
+### src/tessellate/api/reminder_events.py (8)
+
+| Name | File:line |
+|---|---|
+| `Fields` | src/tessellate/api/reminder_events.py:24 |
+| `apply_update` | src/tessellate/api/reminder_events.py:75 |
+| `check` | src/tessellate/api/reminder_events.py:41 |
+| `fields` | src/tessellate/api/reminder_events.py:65 |
+| `has_ended` | src/tessellate/api/reminder_events.py:60 |
+| `naive_utc` | src/tessellate/api/reminder_events.py:33 |
+| `refuse` | src/tessellate/api/reminder_events.py:37 |
+| `stored` | src/tessellate/api/reminder_events.py:49 |
 
 ### src/tessellate/api/routes_ask_history.py (12)
 
@@ -30733,54 +30755,55 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:20 |
 
-### src/tessellate/api/routes_reminders.py (44)
+### src/tessellate/api/routes_reminders.py (45)
 
 | Name | File:line |
 |---|---|
 | `MagicAddBody` | src/tessellate/api/routes_reminders.py:79 |
-| `NotificationAct` | src/tessellate/api/routes_reminders.py:823 |
+| `NotificationAct` | src/tessellate/api/routes_reminders.py:835 |
 | `ReminderCreate` | src/tessellate/api/routes_reminders.py:55 |
 | `ReminderUpdate` | src/tessellate/api/routes_reminders.py:90 |
-| `SuggestBody` | src/tessellate/api/routes_reminders.py:604 |
-| `WhenBody` | src/tessellate/api/routes_reminders.py:580 |
-| `_apply_done` | src/tessellate/api/routes_reminders.py:731 |
-| `_event_details` | src/tessellate/api/routes_reminders.py:357 |
-| `_existing` | src/tessellate/api/routes_reminders.py:230 |
-| `_ics_event` | src/tessellate/api/routes_reminders.py:369 |
-| `_ics_fold` | src/tessellate/api/routes_reminders.py:334 |
-| `_ics_response` | src/tessellate/api/routes_reminders.py:400 |
-| `_ics_text` | src/tessellate/api/routes_reminders.py:323 |
-| `_ics_time` | src/tessellate/api/routes_reminders.py:352 |
-| `_is_its_own_time` | src/tessellate/api/routes_reminders.py:723 |
-| `_naive_utc` | src/tessellate/api/routes_reminders.py:716 |
+| `SuggestBody` | src/tessellate/api/routes_reminders.py:608 |
+| `WhenBody` | src/tessellate/api/routes_reminders.py:584 |
+| `_apply_done` | src/tessellate/api/routes_reminders.py:735 |
+| `_event_details` | src/tessellate/api/routes_reminders.py:358 |
+| `_existing` | src/tessellate/api/routes_reminders.py:231 |
+| `_ics_event` | src/tessellate/api/routes_reminders.py:370 |
+| `_ics_fold` | src/tessellate/api/routes_reminders.py:335 |
+| `_ics_response` | src/tessellate/api/routes_reminders.py:401 |
+| `_ics_text` | src/tessellate/api/routes_reminders.py:324 |
+| `_ics_time` | src/tessellate/api/routes_reminders.py:353 |
+| `_is_its_own_time` | src/tessellate/api/routes_reminders.py:727 |
+| `_move_start` | src/tessellate/api/routes_reminders.py:744 |
+| `_naive_utc` | src/tessellate/api/routes_reminders.py:720 |
 | `_notice` | src/tessellate/api/routes_reminders.py:154 |
-| `_outlook_time` | src/tessellate/api/routes_reminders.py:462 |
-| `_past_and_open` | src/tessellate/api/routes_reminders.py:476 |
+| `_outlook_time` | src/tessellate/api/routes_reminders.py:463 |
+| `_past_and_open` | src/tessellate/api/routes_reminders.py:477 |
 | `_reject_if_in_the_past` | src/tessellate/api/routes_reminders.py:109 |
-| `_repeat_words` | src/tessellate/api/routes_reminders.py:202 |
-| `_rule_words` | src/tessellate/api/routes_reminders.py:213 |
-| `_same_instant` | src/tessellate/api/routes_reminders.py:771 |
+| `_repeat_words` | src/tessellate/api/routes_reminders.py:203 |
+| `_rule_words` | src/tessellate/api/routes_reminders.py:214 |
+| `_same_instant` | src/tessellate/api/routes_reminders.py:783 |
 | `_target` | src/tessellate/api/routes_reminders.py:124 |
 | `_to_out` | src/tessellate/api/routes_reminders.py:161 |
-| `_writable` | src/tessellate/api/routes_reminders.py:234 |
-| `act_from_notification` | src/tessellate/api/routes_reminders.py:831 |
-| `calendar_links` | src/tessellate/api/routes_reminders.py:430 |
-| `complete_reminder` | src/tessellate/api/routes_reminders.py:782 |
-| `create_reminder` | src/tessellate/api/routes_reminders.py:553 |
-| `delete_reminder` | src/tessellate/api/routes_reminders.py:854 |
-| `export_ics` | src/tessellate/api/routes_reminders.py:415 |
-| `export_one_ics` | src/tessellate/api/routes_reminders.py:423 |
-| `import_ics` | src/tessellate/api/routes_reminders.py:486 |
-| `list_reminders` | src/tessellate/api/routes_reminders.py:516 |
-| `magic_add_reminder` | src/tessellate/api/routes_reminders.py:638 |
-| `notification_token` | src/tessellate/api/routes_reminders.py:814 |
-| `purge_reminder` | src/tessellate/api/routes_reminders.py:870 |
-| `read_when` | src/tessellate/api/routes_reminders.py:586 |
-| `reminder_counts` | src/tessellate/api/routes_reminders.py:258 |
-| `reminders_due` | src/tessellate/api/routes_reminders.py:300 |
-| `restore_reminder` | src/tessellate/api/routes_reminders.py:863 |
-| `suggest_reminder` | src/tessellate/api/routes_reminders.py:610 |
-| `update_reminder` | src/tessellate/api/routes_reminders.py:741 |
+| `_writable` | src/tessellate/api/routes_reminders.py:235 |
+| `act_from_notification` | src/tessellate/api/routes_reminders.py:843 |
+| `calendar_links` | src/tessellate/api/routes_reminders.py:431 |
+| `complete_reminder` | src/tessellate/api/routes_reminders.py:794 |
+| `create_reminder` | src/tessellate/api/routes_reminders.py:554 |
+| `delete_reminder` | src/tessellate/api/routes_reminders.py:866 |
+| `export_ics` | src/tessellate/api/routes_reminders.py:416 |
+| `export_one_ics` | src/tessellate/api/routes_reminders.py:424 |
+| `import_ics` | src/tessellate/api/routes_reminders.py:487 |
+| `list_reminders` | src/tessellate/api/routes_reminders.py:517 |
+| `magic_add_reminder` | src/tessellate/api/routes_reminders.py:642 |
+| `notification_token` | src/tessellate/api/routes_reminders.py:826 |
+| `purge_reminder` | src/tessellate/api/routes_reminders.py:882 |
+| `read_when` | src/tessellate/api/routes_reminders.py:590 |
+| `reminder_counts` | src/tessellate/api/routes_reminders.py:259 |
+| `reminders_due` | src/tessellate/api/routes_reminders.py:301 |
+| `restore_reminder` | src/tessellate/api/routes_reminders.py:875 |
+| `suggest_reminder` | src/tessellate/api/routes_reminders.py:614 |
+| `update_reminder` | src/tessellate/api/routes_reminders.py:757 |
 
 ### src/tessellate/api/routes_resurface.py (7)
 
@@ -36825,14 +36848,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wiki_sources` | src/tessellate/repo/relations.py:105 |
 | `with_type` | src/tessellate/repo/relations.py:65 |
 
-### src/tessellate/repo/reminders.py (23)
+### src/tessellate/repo/reminders.py (26)
 
 | Name | File:line |
 |---|---|
-| `complete` | src/tessellate/repo/reminders.py:205 |
+| `complete` | src/tessellate/repo/reminders.py:245 |
 | `count` | src/tessellate/repo/reminders.py:117 |
 | `counts_for_notes` | src/tessellate/repo/reminders.py:121 |
-| `create` | src/tessellate/repo/reminders.py:179 |
+| `create` | src/tessellate/repo/reminders.py:219 |
 | `due_by` | src/tessellate/repo/reminders.py:153 |
 | `due_days` | src/tessellate/repo/reminders.py:148 |
 | `due_in` | src/tessellate/repo/reminders.py:142 |
@@ -36840,18 +36863,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `find` | src/tessellate/repo/reminders.py:28 |
 | `get` | src/tessellate/repo/reminders.py:38 |
 | `get_any` | src/tessellate/repo/reminders.py:45 |
-| `import_event` | src/tessellate/repo/reminders.py:187 |
+| `import_event` | src/tessellate/repo/reminders.py:227 |
 | `its_note` | src/tessellate/repo/reminders.py:32 |
 | `matching` | src/tessellate/repo/reminders.py:136 |
-| `move_to_bin` | src/tessellate/repo/reminders.py:238 |
+| `move_to_bin` | src/tessellate/repo/reminders.py:278 |
 | `on_note` | src/tessellate/repo/reminders.py:132 |
-| `open_on_notes` | src/tessellate/repo/reminders.py:261 |
+| `open_on_notes` | src/tessellate/repo/reminders.py:301 |
 | `open_stamp` | src/tessellate/repo/reminders.py:95 |
+| `pack_people` | src/tessellate/repo/reminders.py:182 |
 | `page` | src/tessellate/repo/reminders.py:56 |
-| `purge` | src/tessellate/repo/reminders.py:252 |
-| `restore` | src/tessellate/repo/reminders.py:245 |
-| `snooze` | src/tessellate/repo/reminders.py:228 |
+| `people_links` | src/tessellate/repo/reminders.py:196 |
+| `purge` | src/tessellate/repo/reminders.py:292 |
+| `restore` | src/tessellate/repo/reminders.py:285 |
+| `snooze` | src/tessellate/repo/reminders.py:268 |
 | `twin` | src/tessellate/repo/reminders.py:165 |
+| `unpack_people` | src/tessellate/repo/reminders.py:192 |
 
 ### src/tessellate/repo/resurface.py (1)
 
@@ -37657,7 +37683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30669)
+## Tests (30687)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39407,6 +39433,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_eval_numbers_l30.py | 2 |
 | tests/test_event_columns_migration.py | 2 |
 | tests/test_event_log_cost.py | 4 |
+| tests/test_event_tools.py | 7 |
 | tests/test_events.py | 25 |
 | tests/test_events_undo.py | 19 |
 | tests/test_every_route_is_locked.py | 4 |
@@ -41056,6 +41083,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_edit_form_alert.py | 4 |
 | tests/test_reminder_edit_heights_l193.py | 2 |
 | tests/test_reminder_edit_save.py | 8 |
+| tests/test_reminder_events_api.py | 11 |
 | tests/test_reminder_feedback_dog1.py | 3 |
 | tests/test_reminder_form_1028b.py | 3 |
 | tests/test_reminder_holiday_thing_1110.py | 2 |

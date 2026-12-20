@@ -110,6 +110,7 @@ _LABELS = {
     "save_skill": lambda a, n: f"Save the skill {_q(a.get('name'))}" + (f" using {', '.join(a['tools'][:6])}" if a.get("tools") else ""),
     "delete_skill": lambda a, n: f"Delete the saved skill {_q(a.get('name'))}",
     "set_reminder": lambda a, n: f"Set a {'repeating ' if str(a.get('recurring') or 'none').lower() in ('daily', 'weekly', 'monthly') else ''}reminder {_q(a.get('text'))}" + (f" for {_q(a.get('when') or a.get('due_at'))}" if a.get("when") or a.get("due_at") else "") + (f" about {_notes(a, n)}" if a.get("note_id") is not None else ""),
+    "add_event": lambda a, n: f"Add the event {_q(a.get('text'))}" + (f" at {_q(a.get('when'))}" if a.get("when") else "") + (f" with {', '.join(map(str, a['people'][:5]))}" if isinstance(a.get("people"), list) and a["people"] else ""),
     "complete_reminder": lambda a, n: f"Mark reminder #{a.get('reminder_id', _NONE)} {'not done' if a.get('done') is False else 'done'}",
     "edit_chats": _edit_chats,
     "edit_goals": _edit_goals,

@@ -340,6 +340,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "set_reminder": (_R(),),
     "list_reminders": (_R("reminders"),),
     "complete_reminder": (_R(),),
+    "add_event": (_R(),),
+    "list_events": (_R("reminders"),),
     # --- everything else: numbers, names and prose ------------------------
     # Each of these returns counts, names or text with nothing behind it that
     # has a page in this app. Listing them here rather than leaving them out
