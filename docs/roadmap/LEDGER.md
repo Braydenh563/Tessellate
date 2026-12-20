@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 13 | 0 | 0 | 7 | 13 |
+| graph | 0 | 12 | 0 | 0 | 7 | 12 |
 | chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 330 | 3 | 9 | 233 | 333 |
+| all | 0 | 329 | 3 | 9 | 233 | 332 |
 
 ## Dispatch
 
@@ -59,7 +59,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
 - [ ] **L-graph-129** `graph` open, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms.
-- [ ] **L-graph-1501** `graph` open, S: Tessellation sits 2.2 to 2.7% right of centre where it meets the minimap corner. From L-graph-95 sweep, 2026-12-20. Evidence: scratchpad/ui-sweeps/graphfitlayouts.js: tessellation centre 2.7% right at 1280x800 (fill 94%) and 2.2% at 2560x1440 (fill 97%); the box meets the minimap corner, so L-graph-130's gcWholeShift moves it right of centre. Threshold is 2%; fix by sizing the cells to the width left of the corner, or accept and say so.
 - [ ] **L-graph-1505** `graph` open, M: L-graph-110 follow-up: first visit at 2,000 notes is dominated by single frames, not the settle (cap on settle draws did not help). From perf worker 2026-12-20. Evidence: A/B 1x first visit, 4 alternating runs each on a loaded 4-core box: baseline sums 377/554/495/264 ms max 92-143; with draws capped at 4 a second and no seating above alpha 0.3 sums 741/529/437/499 max 160-246 (worse, reverted). Tasks seen by profile: first gcDraw 281 ms, minimap init 221 ms (applyMinimapPosition), atomic gcLabelItems slice 159 ms (not sliceable, 16 ms budget ignored), gcDrawLight 50 to 115 ms each. Next: slice gcLabelItems, defer minimap init.
 - [ ] **L-graph-1506** `graph` open, M: L-graph-129 follow-up: search frame still 60 to 150 ms at 1x after the kept names. From perf worker 2026-12-20. Evidence: CDP profile of typing 'note 1' at 2,000 notes: gcSeatLabels inclusive 880 of 1084 ms (gcLabelItems 698, gcLabelText 367 self) before; 658 total after the kept names. Remaining: gcLabelItems 83, gcLabelRooms 40, scan 51, clashes 28 self. Wall-clock long tasks stayed 6 to 9 over 50 ms (max 130 to 210, noisy: load 4). Next: skip seating for a highlight-only change (names unchanged) and reuse the kept seating.
 - [ ] **L-graph-1507** `graph` open, M: L-graph-128 not started: Graph tab return profile needed. From perf worker 2026-12-20. Evidence: Baseline 1x return: 3/2/4 long tasks max 81/81/221 ms; 4x: 19/19/12 tasks max 559/1001/291 ms sum 2386/3393/1289. Not profiled or changed.

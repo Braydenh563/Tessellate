@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: Tessellation and Treemap cells are sized to the width the minimap's corner leaves, so the box is centred with no shift (was 2.2 to 2.7% right of centre; now 0 at 1280x800 and 2560x1440, fill 94% and 97%) (L-graph-1501).
 - Graph: an arc that meets the minimap's corner keeps its row whole and squashes only its rise to clear it (centre 7.5% right of the free canvas, longest axis 77%, to centred, 91% at 1280x800), instead of giving the row's length up for a band side (L-graph-1500).
 - Graph: a Subway layout (categories as coloured lines, notes as stations on a grid, links routed straight or at 45 degrees with rounded corners, stations that join three or more other lines ringed; design brief in the graph plan) (L-graph-116; route avoidance is L-graph-1510).
 - Graph: a Timeline layout (notes left to right by when they were made, links as arcs above the line, a month or year axis chosen from the span; notes made close together stack in up to 16 rows, undated ones sit at the newest end) (L-graph-115).
