@@ -602,7 +602,7 @@
           //: whole-body hop, so the large view keeps INBOX 669's limits.
           const move = { pleased: "wave", wave: "wave", playful: "wiggle", laugh: "wiggle", curious: "look", spin: "" }[how];
           if (!nameMarkBuddyStill() && move !== "") nameMarkBuddyAct(nmb.pose === "hang" ? "swing" : move);
-          nameMarkSay(buddy, nameMarkLine(buddy.dataset.seed || ""));
+          nameMarkBuddyRemark(buddy);
         };
         react();
         if (nose && !wasAsleep) nmb.touch.boop(buddy);

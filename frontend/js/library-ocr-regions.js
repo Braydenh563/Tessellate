@@ -123,8 +123,8 @@ function ocrRenderRegions(body) {
   }
   source.hidden = false;
   source.classList.toggle("ocr-source-weak", body.source !== "tesseract");
-  message.textContent = body.message || "";
-  message.classList.toggle("hidden", !body.message);
+  message.textContent = body.message && (hasReading || !ocrReaders.engine || ocrCan("any")) ? body.message : "";
+  message.classList.toggle("hidden", !message.textContent);
 
   const positioned = body.source === "tesseract";
   //: **"I dont think that the regions works."** It did: there was simply

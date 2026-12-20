@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import model_cards, sampling
+from tessellate.ai import model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -751,6 +751,7 @@ def status(session: Session = Depends(get_session)) -> dict:
     pulls = jobs.pull_statuses()
     if running:
         installed, pulls = _installed_after_pulls(ollama, installed, pulls)
+        installed = model_digests.annotate(installed)
     chat_model = manager.chat_model()
     utility_resolved, utility_reason = manager.utility_resolution()
     # Resolved once. It walks the installed models asking each whether it can

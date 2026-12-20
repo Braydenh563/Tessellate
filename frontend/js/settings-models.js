@@ -102,6 +102,8 @@
       installed,
       pull,
       roles: modelRoles(installed, status),
+      //: The runner's digest is no longer the one it had when the app downloaded it (a Hub tag that moved).
+      changed: !!(status.installed_models || []).find((m) => m.digest_changed && modelSame(m.name, installed)),
       kind: running ? "downloading" : installed ? "installed" : pull && pull.status === "error" ? "failed" : "available",
       //: No backend answering (audit 1028 E38): the cards still show, Download waits.
       offline: !status.ollama_running,
@@ -406,18 +408,10 @@
     }
     card.appendChild(head);
 
-    if (model.purpose) {
-      const purpose = document.createElement("p");
-      purpose.className = "model-card-purpose muted";
-      purpose.textContent = model.purpose;
-      card.appendChild(purpose);
-    } else if (model.detail) {
-      const detail = document.createElement("p");
-      detail.className = "model-card-purpose muted";
-      detail.textContent = model.detail;
-      card.appendChild(detail);
-    }
+    const blurb = model.purpose || model.detail;
+    if (blurb) card.appendChild(Object.assign(document.createElement("p"), { className: "model-card-purpose muted", textContent: blurb }));
     if (model.size || model.ram_gb) card.appendChild(modelFacts(model));
+    if (state.changed) card.appendChild(Object.assign(document.createElement("p"), { className: "muted model-card-changed", textContent: "Changed since you downloaded it. Its files differ from the copy you first got." }));
     const good = (model.good_for || []).map((tag) => MODEL_GOOD_FOR[tag] || tag);
     const hf = /^hf\.co\/([^/]+)\//.exec(model.name);
     const about = [];

@@ -284,7 +284,7 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
     A tool call logs `<tool> <arguments>`, and an `edit_note` carries the new text. The row's payload names the notes
     it touched (ids only), so sealing a note finds them; the row stays as `<tool> (private note)`.
     """
-    from tessellate.ai.tools.tool_audit import SEALED_DETAIL
+    from tessellate.ai.tools.tool_audit import SEALED_DETAIL, sealed_detail
     from tessellate.core.database_models_more import AuditLog
 
     scrubbed = 0
@@ -292,7 +292,7 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
         ids = row.payload.get("note_ids") if isinstance(row.payload, dict) else None
         if not isinstance(ids, list) or entry_id not in ids or SEALED_DETAIL in (row.detail or ""):
             continue
-        row.detail = f"{(row.detail or '').split(' ', 1)[0]} {SEALED_DETAIL}"
+        row.detail = sealed_detail(row.detail or "")
         scrubbed += 1
     return scrubbed
 
@@ -364,6 +364,25 @@ def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa
     if changed:
         conversation.messages = json.dumps(messages)
     return redacted
+
+
+def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
+    """A note's reminders: their search rows go (or come back) with it, and sealing scrubs the words their audit rows quote.
+
+    The reminder's own text stays, since it fires a notification with the vault locked and every lister already words
+    it as a private one; what is removed is the copy in the search index and the first 80 characters in the log.
+    """
+    from tessellate.core.database_models_more import AuditLog
+    from tessellate.core.database import Reminder
+
+    search_index = importlib.import_module("tessellate.search.index")
+    ids = session.scalars(select(Reminder.id).where(Reminder.entry_id == entry_id)).all()
+    for reminder_id in ids:
+        search_index.touch(session, "reminders", reminder_id)
+    if private and ids:
+        for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "reminder", AuditLog.entity_id.in_(ids))):
+            if row.detail and row.detail not in ("done", "reopened", "rolled on"):
+                row.detail = "(private note)"
 
 
 @events.writes("entry", "edited")
@@ -445,6 +464,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         private_files.unseal(session, entry)
         if entry.is_board:
             private_board.unseal_board_items(session, entry, key)
+    _reindex_reminders(session, entry.id, private)  # L-general-638: the copies made from a reminder's words follow the note
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).
     search_index = importlib.import_module("tessellate.search.index")

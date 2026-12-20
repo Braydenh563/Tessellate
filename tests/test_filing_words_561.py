@@ -104,6 +104,21 @@ def test_a_receipt_and_a_bill_offer_finance_when_no_category_holds_it(session) -
         assert decision.proposal is not None and decision.proposal.name == "Finance", text
 
 
+def test_a_bill_is_not_filed_by_what_it_paid_for_but_a_receipt_still_is(session) -> None:
+    """L-general-961: 'paid for the electricity bill' is a Finance note, not a Home one; a till
+    receipt or invoice keeps its items (the garage invoice is a Car note in notes.json)."""
+    _seed(session, SHAPE_SEED)
+    bill = lexical_filing.decide(session, BILL)
+    assert bill.filed is None and bill.proposal.name == "Finance"
+    receipt = lexical_filing.decide(session, RECEIPT)
+    assert receipt.proposal is not None and receipt.proposal.name == "Finance"
+    _seed(session, [("Paid 61.00 for the phone bill, direct debit", "Finance"), ("Tax return, paid 120.00 to the accountant", "Finance"), ("Savings account interest paid, bank statement", "Finance")])
+    lexical_filing.forget_corpus()
+    held = lexical_filing.decide(session, BILL)
+    #: Finance is a sensitive subject, so it is offered at the top, not filed outright.
+    assert held.ranked[0].name == "Finance"
+
+
 def test_an_event_is_not_filed_by_its_dinner(session) -> None:
     _seed(session, SHAPE_SEED)
     decision = lexical_filing.decide(session, DINNER)

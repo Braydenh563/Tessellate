@@ -1214,6 +1214,9 @@ def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
             name=name,
             duration_ms=(time.monotonic() - started) * 1000,
         )
+        from tessellate.ai import model_digests
+
+        model_digests.remember_after_pull(client, name)
         for hook in AFTER_PULL:
             try:
                 hook(name)

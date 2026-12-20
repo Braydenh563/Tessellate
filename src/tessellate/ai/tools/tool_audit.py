@@ -65,6 +65,14 @@ def mask_arguments(value: object, key: str = "") -> object:
         if len(value) > _CUT:
             return f"{value[:_CUT]}... ({len(value)} chars)"
     return value
+#: The ways a call is made that `audit_detail` appends (`routes_chat_meta`): kept when an old row is scrubbed.
+_HOW_SUFFIX = re.compile(r" \((?:card pressed|undo or redo|undo)\)$")
+
+
+def sealed_detail(detail: str) -> str:
+    """An existing row's detail with its arguments taken out: `<tool> (private note)`, and how it was made, if said."""
+    how = _HOW_SUFFIX.search(detail or "")
+    return f"{(detail or '').split(' ', 1)[0]} {SEALED_DETAIL}{how.group(0) if how else ''}"
 
 
 def audit_detail(session: Session, name: str, arguments: dict | None, note_ids: list[int], how: str = "") -> str:

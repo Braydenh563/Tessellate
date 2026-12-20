@@ -32,10 +32,18 @@ _VISIT = re.compile(r"\b(?:appointment|clinic|surgery|dentist|doctor|gp|nurse|ch
 #: A receipt is not one: an invoice for brake pads is a Car note as often as a Finance one.
 HOLDS = frozenset({"Events", "Gardening"})
 #: How a shape is said to the person.
+#: A bill or payment is held to like the shapes above (Finance is its subject, whatever it paid
+#: for); a till receipt or an invoice is not, its items may be the subject (L-general-961).
+BILL_CUES = frozenset({"paid", "pay", "owe", "owed", "bill", "direct debit"})
 READS_AS = {"Finance": "a receipt or a bill", "Events": "an event", "Gardening": "a garden job"}
 ITEM_FACTOR = {"Finance": 0.35, "Events": 0.5, "Gardening": 0.6}
 #: What the shape's topic adds to the note's own topic weights.
 SHAPE_WEIGHT = 3.0
+
+
+def holds(shape: tuple[str, str] | None) -> bool:
+    """Whether the note's shape must be held by a category (or proposed) rather than filed by its items."""
+    return shape is not None and (shape[0] in HOLDS or (shape[0] == "Finance" and shape[1] in BILL_CUES))
 
 
 def shape_of(text: str) -> tuple[str, str] | None:
