@@ -180,6 +180,13 @@ def sections(content: str) -> list[Section]:
 _TITLE_MARK = re.compile(r"^(?:[-*+]\s+|\d{1,3}[.)]\s+)?(?:\[[ xX]\]\s+)?")
 
 
+def note_title(content: object, *, size: int = 80) -> str:
+    """`title_of` for the text or a note dict, without a label's colon
+    ("Ice Breakers:" over its list is named "Ice Breakers", L-chat-481). ""
+    for a note with no words; a caller that wants "Untitled" says so itself."""
+    return title_of(content.get("content") if isinstance(content, dict) else content, size=size).rstrip(":").rstrip()
+
+
 def title_of(content: str, *, size: int = 80) -> str:
     """**The one reader of a note's name from its text** (second eye F13: eight
     readers named one note eight ways; `composer_frame.note_title` is its

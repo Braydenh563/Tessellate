@@ -61,6 +61,12 @@ def test_the_merge_reaches_the_matchers_and_leaves_the_pack_file_alone() -> None
     assert "boiler" not in pack["taxonomy"]["Home"]
 
 
+def test_an_interview_is_career_and_uni_is_education() -> None:
+    """L-general-870: "KPMG interview Tuesday" and "the uni portal" named no topic."""
+    assert "Career" in taxonomy.strong_topics("KPMG interview Tuesday 10am, bring ID")
+    assert "Education" in taxonomy.strong_topics("Password for the uni portal")
+
+
 def test_a_weak_word_needs_company() -> None:
     assert set(EXTRA["weak"]) & {"season"}
     assert "Entertainment" not in taxonomy.strong_topics("Pumpkins are best in season")

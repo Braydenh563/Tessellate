@@ -725,6 +725,19 @@ def installed_bytes() -> int:
     return total
 
 
+def warm_footprints() -> None:
+    """Read every installed extra's version and size once, off any request
+    (L-general-566: the first `GET /extras` walked every installed package's
+    files, 5,058 ms on the owner's machine, the first open of Settings). Run
+    at launch on a thread; an extra that fails to read is left for the request."""
+    for extra in EXTRAS:
+        try:
+            if is_installed(extra):
+                footprint(extra)
+        except Exception:  # noqa: BLE001  # a warm-up must never stop the launch
+            _logger.debug("couldn't warm the footprint of %s", extra.id, exc_info=True)
+
+
 def _forget_footprints() -> None:
     _footprints.clear()
 

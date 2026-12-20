@@ -66,4 +66,5 @@ def test_903_first_run_dashboard_is_two_filled_columns_and_only_then():
     assert re.search(re.escape(state) + r"\s*>\s*#dash-grid\s*\{[^}]*grid-column: 2", block)
     # The grid's own auto-fill would leave the one card a third wide: a column.
     assert "display: flex" in block and "flex-direction: column" in block
-    assert "align-self: stretch" in block and "!important" not in block
+    # Owner 2026-12-14 (L-general-589, 590): each card is its own height and starts at the top of the row.
+    assert "align-self: start" in block and "align-self: stretch" not in block and "!important" not in block

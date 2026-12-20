@@ -52,7 +52,7 @@
     return wbStudy.on ? wbMapStudySteps() : wbMapPresentSteps();
   }
 
-  function wbStartPresenting() {
+  function wbStartPresenting({ from = "selection" } = {}) {
     const steps = wbPresentSteps();
     if (!steps.length) {
       toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (F): each frame is one step of the presentation.");
@@ -61,10 +61,11 @@
     const host = document.getElementById("library-view-whiteboard");
     const container = wbInstances.container();
     if (!host || !container) return;
+    const startAt = from === "start" ? 0 : wbPresentStartIndex(steps);
     clearWbSelection();
     wbPresent = {
       steps,
-      at: 0,
+      at: startAt,
       wasFull: host.classList.contains("wb-fullscreen"),
       camera: d3.zoomTransform(container),
       focus: document.activeElement,
@@ -83,7 +84,7 @@
     wbPresentCursorWake();
     //: After the chrome has gone, so the frame is fitted to the room it has.
     requestAnimationFrame(() => {
-      wbPresentShow(0);
+      wbPresentShow(startAt);
       document.getElementById(folded ? "wb-present-handle" : "wb-present-next")?.focus({ preventScroll: true });
     });
   }
