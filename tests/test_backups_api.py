@@ -344,13 +344,3 @@ def test_an_abandoned_partial_copy_is_swept_up(app_state):
     assert not abandoned.exists()
     assert fresh.exists(), "a partial written seconds ago is not abandoned"
 
-
-def test_the_retention_field_asks_before_deleting_backups():
-    """Source text: the field's confirm step needs a browser to click; the server half is the test above (L-general-644)."""
-    from pathlib import Path
-
-    text = (Path(__file__).resolve().parents[1] / "frontend/js/settings-controls.js").read_text(encoding="utf-8")
-    start = text.index('wire("backup-retention")')
-    body = text[start : text.index("renderBackups();\n    } catch", start)]
-    assert "result.would_remove" in body and "confirmDialog(" in body and "confirm: true" in body
-    assert body.index("confirmDialog(") < body.index("confirm: true")
