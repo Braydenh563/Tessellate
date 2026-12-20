@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: the far-move file is fetched when the companion is scheduled, not at its first tick, so the first tab change no longer walks 735px while it loads (a 30 to 50px jump), and the portal's exit fades over 170ms instead of cutting (companionentry 6 of 6 clean, was 1 in 2 under load); "sort my notes by date" lists oldest first again (L-general-1766, L-chat-1648)
 - Tour: the Widgets step lights the first widget's title row, so a widget full of notes taller than a phone window no longer leaves the card nowhere to sit but over it (sweeps-b red on b833bff4)
 - Code scanning: reminder field and importance patterns run in linear time on long runs of blanks; re-exports nobody read are gone and tests patch the module that holds the value (the money scan page and the "ask when unsure" line were patched on a copy)
 - Filing: a topic only a stray word says is no reason to file ("dinner" no longer files a birthday note in Cooking), and "running shoes", "trainers" and "birthday card" are read as what they are, so the owner-shaped run files 19 of 19 right (L-general-1761).
