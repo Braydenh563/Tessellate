@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies, meaning
+from tessellate.ai import act_registry, composer_openers, composer_replies, meaning, question_noise
 
 log = logging.getLogger(__name__)
 
@@ -286,6 +286,49 @@ def fill_slot(question: str, history: list[dict], notes: list[tuple[int, str]]) 
     if len(exact) == 1:
         return f"{verb} the note about {next(t for i, t in notes if i == exact[0])}"
     return f"{verb} the note about {name}"
+
+
+# --- the answer to "What should the note say?" (L-chat-733) ------------------------------
+#
+# The reply to a bare verb's question is that question's slot, said whole as the act it completes
+# ("note: Bought ...", "rename the gym note to Strength plan"), never a search. A reply that is a
+# request or a question of its own is not the slot's.
+
+#: What goes in front of the reply, by the act the bare verb began.
+_DETAIL_PREFIX = {
+    "new": "note: ", "reminder": "remind me to ", "tag": "tag ", "rename": "rename ", "move": "move ", "link": "link ", "unlink": "unlink ",
+    "untag": "remove the tag ", "append": "add ",
+}
+_DETAIL_NEW_ASK = re.compile(r"^(?:(?:what|when|where|who|whom|which|why|how|is|are|do|does|did|can|could|would|show|find|open|list|search|tell|give)\b|no\b|not\b|never mind\b|forget\b|cancel\b|stop\b)", re.I)
+
+
+#: "nvm", "cancel that" after "What should the note say?" drop the open act; nothing is waiting for Confirm yet.
+_DETAIL_DROP = re.compile(r"^(?:nvm|never ?mind|cancel|forget it|drop it|skip it|scrap that)\b", re.I)
+reword_opener = composer_openers.reword
+
+
+def pending_detail(history: list[dict] | None) -> str:
+    """The act whose detail the last answer asked for, else "": the last question was a bare verb and the answer was its question."""
+    if not history:
+        return ""
+    last = history[-1]
+    kind = open_ended(str(last.get("question") or ""))
+    answer = " ".join(str(last.get("answer") or "").split())
+    #: "remind me" and "remind me to call Sam" (no day) ask the same thing: what, and when.
+    if answer.startswith("What should I remind you about, and when?"):
+        return "reminder"
+    return kind if kind in _DETAIL_PREFIX and answer.startswith(_DETAIL[kind]) else ""
+
+
+def fill_detail(question: str, history: list[dict] | None) -> str | None:
+    """The act `question` completes, said whole, or None when it is not the slot's answer."""
+    kind = pending_detail(history)
+    said = " ".join((question or "").split())
+    if kind and _DETAIL_DROP.match(said):
+        return "never mind"
+    if not kind or not said or "?" in said or open_ended(said) or _DETAIL_NEW_ASK.match(said) or question_noise.social_kind(said):
+        return None
+    return _DETAIL_PREFIX[kind] + said
 
 
 def _pick(options: list, question: str, seed: str):  # noqa: ANN001, ANN202

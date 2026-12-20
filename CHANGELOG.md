@@ -4,6 +4,13 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- "Delete the note about chess" and "summarise the note about sleep" after an answer about another note act on the note named, not the one before. L-chat-764.
+- "Add a task: buy golf tees" asks where it goes (a list or a reminder at a time) instead of only asking when. L-chat-763.
+- Sign-offs and fillers ("got it", "no thanks", "hold on", "um", "dunno", "idk") get a short reply instead of a search or a re-answer, and "nvm" or "cancel that" drops an open "What should the note say?" question. L-chat-739.
+- Chat plans "add a step to the golf goal: X", "mark <step> as done" for a goal step with no goal named, and "new document called X" (blank) as acts. L-chat-732.
+- Chat reads "ok", "by the way", "actually" and "back to the trip," as openers rather than topics, and "no, I meant the chess club" asks the turn before again about that note. L-chat-737.
+- An answer to a question the composer just asked (a new note's text, a reminder's wording, a rename) now fills that slot instead of being searched as a question. L-chat-733.
+- A reminder is said as a reminder: "due 23 December" not "written on", its due date no longer feeds "first mentioned / last", "only reminder that names X" (new composer_item_words.py, composer_spans.py, `tests/test_composer_reminder_kind_735.py`); L-chat-735.
 - Ask lists, as Matching records, the notes a composed or command answer links in its text but no search returned (new chat_pool_linked.py, `tests/test_ask_records_linked_962.py`); L-chat-962
 - The 300-word compose budget test warms on the long message and times it with the collector off (cpu_time reports the collector share), cap unchanged; L-chat-935.
 - Moved a cohesive block out of each of composer.py, composer_dialogue.py and lexical_filing.py (new composer_fit.py, composer_turn_frame.py, lexical_hold.py), re-exported, caps lowered; L-chat-928.

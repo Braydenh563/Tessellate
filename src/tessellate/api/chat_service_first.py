@@ -304,7 +304,7 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
         follow_kind=follow.kind if follow else "", said=follow.said if follow else "",
         #: The answer to "which note?" was turned into its act (`chat_extra.slot_reply`); the typed words ("like the
         #: bean note") would be read again as a "like" filter here, so that turn reads the act, not the typing.
-        asked="" if composer_suggest.pending_kind(req.history or []) else req.body.question, ask=bool(req.body.notes_only),
+        asked="" if composer_suggest.pending_kind(req.history or []) or composer_suggest.fill_detail(req.body.question, req.history) else req.body.question, ask=bool(req.body.notes_only),
         voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""),
     )
     #: A quiz or deck made this turn is kept in the Library (L-chat-285).

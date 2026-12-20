@@ -47,3 +47,11 @@ def app_verb(text: str) -> bool:
 
     #: "split that between 2" is the calculator's, not the app's Split (test_composer_figures_1110).
     return bool(act_registry.app_verb(text)) and not re.search(r"\d", text)
+
+
+def no_follow(text: str) -> bool:
+    """A turn that is no follow-on to read: the app's own verb, or a sign-off ("got it", "no thanks", "hold on") that the
+    follow readers would take for a correction or a "that" (L-chat-739). "yes" stays: it answers an offer."""
+    from tessellate.ai import question_noise
+
+    return app_verb(text) or (bool(question_noise.social_kind(text)) and not re.match(r"^(?:yes|yep|yeah|yup|sure|please|ok(?:ay)?)\b", text.strip(), re.I))

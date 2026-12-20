@@ -9,7 +9,7 @@ from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
-    composer_ask, composer_chip_subject, composer_frame,
+    composer_ask, composer_chip_subject, composer_frame, composer_item_words,
     composer_likeness,
     composer_slots, composer_verbuse,
     realise,
@@ -621,6 +621,8 @@ def only_one_line(question: str) -> str:
     """The "only note" closing, or "". With several notes read the Sources footer counts them all, so
     "your only note on it" contradicted it (the owner, 2026-12-13): it then says one of those read."""
     views = _VIEWS.get()
-    if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
+    held = _scored_members(_subject(question), views) if asks_for_a_topic(question) else []
+    if not asks_for_a_topic(question) or len(held) > 1:
         return ""
-    return PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+    line = PHRASES["only_note"] if len(views) <= 1 else "Of the notes I read, just the one note mentions that."
+    return composer_item_words.as_kind(line, held[0][1]) if held else line

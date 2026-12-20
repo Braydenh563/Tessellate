@@ -420,7 +420,8 @@ _OWN_SUBJECT = r"\b(?:about|called|named|titled|regarding|concerning)\s+\S"
 _REFER_HEAD = (r"(?:delete|bin|pin|unpin|open|show(?: me)?|summari[sz]e|rename|move|tag|untag|read|explain|link|unlink|compare|"
                r"tell me more about|more about|remind me about|what(?:'s| is) in|what does)")
 _REFER_FILLER = r"(?:(?:and|then|now|ok|okay|also|please|can you|could you)\s+)*"
-_REFER_IT = re.compile(rf"^{_REFER_FILLER}(?P<head>{_REFER_HEAD})\s+(?P<it>it|that one|this one|that note|that|this|the note)\b(?P<rest>.*)$")
+#: "the note about chess" names a note, so it is no "it" for the note before (L-chat-764).
+_REFER_IT = re.compile(rf"^{_REFER_FILLER}(?P<head>{_REFER_HEAD})\s+(?P<it>it|that one|this one|that note|that|this|the note(?!\s+(?:about|on|called|named|titled|with|for|from|regarding|containing)\b))\b(?P<rest>.*)$")
 _REFER_THE = re.compile(rf"^{_REFER_FILLER}(?P<head>{_REFER_HEAD})\s+(?:the\s+)?(?P<x>[a-z0-9' -]{{2,40}}?)(?: note)?$")
 _REFER_MORE = re.compile(r"^(?:and |ok |okay )*(?:tell me more|more|go on|what else|keep going|carry on)$")
 _REFER_SMALL = frozenset("the a an of to in on and or for my your note notes".split())

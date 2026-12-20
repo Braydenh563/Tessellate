@@ -35,7 +35,7 @@ import zlib
 from datetime import date, datetime, timedelta
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
+from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_item_words, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
@@ -776,9 +776,9 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     fact = _titled_body(view, name, s) or _who_fact(view, s)
     if len({v.id for v, _ in found}) == 1:
         role = _role_line(view, name, fact)
-        out.lines.append(role or PHRASES["who_once"].format(name=_name_said(name), day=_day(view.written, today), fact=fact))
+        out.lines.append(role or composer_item_words.who_once(view, _name_said(name), fact, today, _day) or PHRASES["who_once"].format(name=_name_said(name), day=_day(view.written, today), fact=fact))
         if not role:
-            out.closing.append(PHRASES["only_names"].format(name=_name_said(name, first=not name.lower().startswith("my "))))
+            out.closing.append(composer_item_words.as_kind(PHRASES["only_names"].format(name=_name_said(name, first=not name.lower().startswith("my "))), view))
             if line := composer_entity.card(name, found, today):
                 out.closing.append(line)
     else:

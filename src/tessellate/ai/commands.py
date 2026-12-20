@@ -36,7 +36,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, template_acts, topic_acts, when
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, task_where, template_acts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, recognise
 from tessellate.ai import composer_calendar
 from tessellate.ai.composer_frame import note_title
@@ -753,6 +753,8 @@ def _plan_task(session: Session, parsed: dict) -> dict:
         return task_acts.plan_snooze(session, parsed, _card, title, lambda due: reminder_when(due, now), now)
     if intent == "uncomplete":
         return task_acts.plan_uncomplete(session, parsed, _card, title)
+    if task_acts.pick(session, parsed, title)[0] is None and (step := goal_acts.step_card(session, parsed, _parity_helpers())):
+        return step
     return task_acts.plan_complete(session, parsed, _card, title)
 
 
@@ -1048,6 +1050,8 @@ def ask_when_for(parsed: dict) -> str:
         return f"{parsed['unreadable']}. When should I remind you?"
     if not (parsed.get("said") or parsed.get("text")):
         return _ASK_WHAT_AND_WHEN
+    if parsed.get("task") and not parsed.get("thing"):
+        return task_where.ask(parsed.get("said") or parsed["text"])
     return ask_when(parsed.get("said") or parsed["text"], thing=bool(parsed.get("thing")))
 
 
