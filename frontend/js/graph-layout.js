@@ -715,8 +715,18 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: on its next timer frame, and the canvas paints one frame before it.
   //: As long as the notes' own glide (`GC_LAYOUT_MS`), so frame and notes
   //: arrive together.
-  if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
-  else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
+  //: **A radial is balanced on its names too** (L-graph-93: the disc was 67% of the height at 2000x1100, a
+  //: cap of 1:1 on a shape read whole): once the camera has arrived `gcBalanceFit` fits the dots and the
+  //: names they drew to the map less its overlays, magnifying past 1:1 where the room allows.
+  const balance = () => {
+    if (!radial || !own) return;
+    gcTab.fitCheck = 2;
+    gcRequestDraw(gcTab);
+  };
+  if (instant) {
+    svg.interrupt().call(zoomBehavior.transform, framed);
+    balance();
+  } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
 }
 
 // The graph was redrawn, so the two picked nodes are stale objects from the

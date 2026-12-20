@@ -69,3 +69,11 @@ def test_the_minimap_draws_the_arcs_on_the_notes_places():
     mini = frontend_text("graph-minimap.js")
     assert '"path", "graph-minimap-edge graph-minimap-arc"' in mini
     assert "n._toX" in mini
+
+
+def test_a_radial_is_balanced_on_its_names_after_the_camera_arrives_l_graph_93():
+    """Measured, 40 notes at 1440x900: the disc went from 82% to 96% of the free height, centred at 717/455
+    (canvas 720/455); at 2000x1100 the zoom is 1.29 (it was held at 1:1)."""
+    layout = frontend_text("graph-layout.js")
+    body = layout[layout.index("function frameTree(") :]
+    assert "if (!radial || !own) return;" in body and '.on("end", balance)' in body

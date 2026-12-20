@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 28 | 0 | 1 | 7 | 28 |
+| graph | 0 | 27 | 0 | 1 | 7 | 27 |
 | chat | 0 | 192 | 0 | 5 | 55 | 192 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 66 | 0 | 2 | 3 | 66 |
@@ -17,10 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 551 | 0 | 24 | 231 | 551 |
+| all | 0 | 550 | 0 | 24 | 231 | 550 |
 
 ## graph
-- [ ] **L-graph-93** `graph` open, M: INBOX 1923 (c): Radial: the disc spans ~700 to 1410 by ~330 to 930 (about 36% of the width, 67% of the height); it could fill the height. Fit by the label-inclusive . From INBOX 1923 (c), owner 2026-12-16. Evidence: Radial: the disc spans ~700 to 1410 by ~330 to 930 (about 36% of the width, 67% of the height); it could fill the height. Fit by the label-inclusive radius.
 - [ ] **L-graph-94** `graph` open, M: INBOX 1923 (d): Tessellation: cells run x 195 to 1870, so ~180 px empty left and ~120 px right; the bottom row runs under the zoom controls and the companion (Core . From INBOX 1923 (d), owner 2026-12-16. Evidence: Tessellation: cells run x 195 to 1870, so ~180 px empty left and ~120 px right; the bottom row runs under the zoom controls and the companion (Core Concepts, Literature and an unlabelled green cell cut at the right edge; Literature's count is missing). Fit inside the canvas less the zoom dock and companion corner, centred.
 - [ ] **L-graph-95** `graph` open, M: INBOX 1923 (e): Test: a sweep per layout (arc, arc with minimap, radial, tessellation, force) at 1280x800 and 2560x1440 asserting the drawn bounding box (labels . From INBOX 1923 (e), owner 2026-12-16. Evidence: Test: a sweep per layout (arc, arc with minimap, radial, tessellation, force) at 1280x800 and 2560x1440 asserting the drawn bounding box (labels included) is centred within 2% and its limiting axis fills at least 90% of the free canvas, with no box under `.graph-zoom` or the companion.
 - [ ] **L-graph-96** `graph` open, M: INBOX 1923 (f): The owner, ~14:30Z (screenshot: the Tree layout, labels "I'm taking one Information...", "Uni is done!! :D", "I had three lectures for my...", . From INBOX 1923 (f), owner 2026-12-16. Evidence: The owner, ~14:30Z (screenshot: the Tree layout, labels "I'm taking one Information...", "Uni is done!! :D", "I had three lectures for my...", "CAB432 LLM Agents Lecture...", "Meeting" piled around one node near the top, straight lines fanning from it under the toolbar, Social Connections' curved edges tidy below): "the graph on the tree view often looks real;ly messy with a bunch of lines at the top an bottom at first but as I scroll up they all fix themselves." Recommendation (taken): the first paint draws edges and labels at stale or unsettled positions and only a scroll repaints them, so the tree's first frame must come after its layout is final, or a settle must repaint once without input; reproduce at 42 notes with the tree as the opening layout, then a test that reads edge endpoints against node positions on the first painted frame and after a scroll and asserts they match. Start at `gcTreeRefits` (`frontend/js/graph-canvas-render.js:612`) and `gcFitWhenSeated` (`frontend/js/graph-canvas-frame.js:106`). Also: the tree fits under the toolbar (the root node sits behind the Highlight notes bar), which (a) to (e)'s fit fix covers.
