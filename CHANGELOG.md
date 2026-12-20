@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- UI sweeps: diskspace.js is back (the sweeps-a CI leg still runs it; dbbf1c7b removed it for the scratchpad cap), and the one-off screen990.js goes instead (L-chat-990 is closed in HISTORY); the scratchpad stays at its cap.
 - Boards: a lone card's or text box's grips work again from their own top layer (L-whiteboard-121): a click on the turn grip no longer clears the selection, so double-click resets the rotation and saves it, and the rotation reset and the fit-to-text double-click find the item through the grip frame; canvasconventions and wbgroupguides read the grips where they now live.
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
