@@ -115,4 +115,7 @@
   //: is still the lazy stand-in, so `.run` landed on the stand-in and the real function never had it (L-general-460).
   //: The desk window has no `handleFileUpload` at all (L-ui-modernisation-350).
   Object.assign(window, { ATTACH_ACCEPT, attachAcceptRun: run });
+  //: The note form's file picker greys out what the note route refuses (L-chat-728), as the capture bar and Chat do.
+  const entryPick = document.getElementById("entry-attach-file-input");
+  if (entryPick) entryPick.accept = ATTACH_ACCEPT;
 })();

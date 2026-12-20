@@ -87,7 +87,9 @@
     const ui = build();
     //: A step already running when the app locks is let go of, not waited for (L-chat-1012): the walk ends at once.
     const onLock = () => end("locked");
-    document.addEventListener("app-locked", onLock);
+    //: Watched on the overlay itself, so the lock code (app.js) carries nothing for the walk.
+    const lockWatch = new MutationObserver(() => locked() && onLock());
+    lockWatch.observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
     WATCHED.forEach((type) => window.addEventListener(type, theirs, { capture: true, passive: type !== "keydown" }));
     try {
       for (const [at, step] of steps.entries()) {
@@ -105,7 +107,7 @@
       //: Steps never reached end as stopped, each its own row.
       steps.forEach((step, at) => outcomes[at] === "stopped" && report(walk, step, "stopped"));
       WATCHED.forEach((type) => window.removeEventListener(type, theirs, { capture: true }));
-      document.removeEventListener("app-locked", onLock);
+      lockWatch.disconnect();
       ui.frame.remove();
       ui.bar.remove();
       run = null;

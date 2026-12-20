@@ -28,9 +28,10 @@ def test_every_attach_button_is_a_paperclip_that_says_files():
 
 
 def test_the_note_editor_picker_reads_the_one_list():
-    js = frontend_text("settings-wiring.js")
-    assert '$("entry-attach-file-input").accept = ATTACH_ACCEPT' in js
-    assert "attach-accept.js" in js
+    # The list file sets the picker itself (it loads at boot from wiring.js), so no boot script carries the line.
+    js = frontend_text("attach-accept.js")
+    assert 'getElementById("entry-attach-file-input")' in js
+    assert "entryPick.accept = ATTACH_ACCEPT" in js
 
 
 def test_the_one_list_names_no_audio_or_video_the_route_would_refuse():

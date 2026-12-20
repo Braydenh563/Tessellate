@@ -72,8 +72,9 @@ def test_a_walk_can_be_undone():
 def test_the_lock_stops_a_running_step_and_escape_is_not_swallowed():
     """L-chat-1012. Measured: after a lock the bar stayed up (old), and one Escape left the settings modal open (old);
     now the walk ends within 231 ms of the lock and one Escape takes down the walk's modal as well."""
-    assert 'document.addEventListener("app-locked", onLock)' in CODE and 'document.removeEventListener("app-locked", onLock)' in CODE
-    assert 'document.dispatchEvent(new Event("app-locked"))' in (JS_DIR / "app.js").read_text(encoding="utf-8")
+    # The walk watches the lock overlay's class itself; app.js carries no event for it (boot script size).
+    assert 'lockWatch.observe($("lock-overlay")' in CODE and "lockWatch.disconnect()" in CODE
+    assert "app-locked" not in (JS_DIR / "app.js").read_text(encoding="utf-8")
     #: A step in flight is let go of, so the walk does not wait behind the lock for its opener.
     assert "mine.cut = () => resolve(false)" in CODE and "run.cut?.();" in CODE
     assert "if (locked()) return false;" in CODE
