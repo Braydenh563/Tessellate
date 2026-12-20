@@ -239,7 +239,25 @@
       const d = Math.hypot(px - p.x, py - p.y);
       if (d <= bestDist) { bestDist = d; best = p.anchor; }
     }
-    return best;
+    return best || wbEdgeAnchor(kind, item, px, py, thresholdPx);
+  }
+
+  //: **Any point along an edge** (L-whiteboard-152): none of the fixed points is near, but the click is within
+  //: `thresholdPx` of the item's border, so the end sits there as a fraction of the box (read back by `wbAnchorPoint`,
+  //: turned with the item). Further in, `null` still means a floating end.
+  function wbEdgeAnchor(kind, item, px, py, thresholdPx) {
+    const box = wbItemBBox(kind, item);
+    if (!box) return null;
+    const w = box.maxX - box.minX, h = box.maxY - box.minY;
+    if (w <= 0 || h <= 0) return null;
+    const q = wbRotatePoint({ x: px, y: py }, wbBoxCenter(box), -wbItemRotation(kind, item));
+    const fx = (q.x - box.minX) / w, fy = (q.y - box.minY) / h;
+    const sides = [[Math.abs(q.y - box.minY), "t"], [Math.abs(box.maxY - q.y), "b"], [Math.abs(q.x - box.minX), "l"], [Math.abs(box.maxX - q.x), "r"]];
+    const [dist, side] = sides.reduce((a, b) => (b[0] < a[0] ? b : a));
+    const inBand = side === "t" || side === "b" ? fx >= 0 && fx <= 1 : fy >= 0 && fy <= 1;
+    if (dist > thresholdPx || !inBand) return null;
+    const clamp = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+    return side === "t" ? { x: clamp(fx), y: 0 } : side === "b" ? { x: clamp(fx), y: 1 } : side === "l" ? { x: 0, y: clamp(fy) } : { x: 1, y: clamp(fy) };
   }
 
   //: The standard rectangle/ray intersection: where the line from this box's

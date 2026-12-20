@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Whiteboard: a connector end dropped near an item's border, away from the fixed points, sits at that point on the edge (L-whiteboard-152).
 - Whiteboard: the closed left sidebar rail sizes to its tabs instead of a full-height empty column (L-whiteboard-124).
 - Whiteboard: a Mermaid timeline imports as one frame per period with a sticky per event, sections and title as text (L-whiteboard-150).
 - Boards: a palm or finger touch no longer draws while a pen is in use (4 s) or when its contact is wider than 30px; a lone finger still draws (L-whiteboard-153).

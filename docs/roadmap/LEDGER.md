@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 216 | 0 | 0 | 55 | 216 |
-| whiteboard | 0 | 18 | 0 | 0 | 6 | 18 |
+| whiteboard | 0 | 17 | 0 | 0 | 6 | 17 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 593 | 0 | 2 | 230 | 593 |
+| all | 0 | 592 | 0 | 2 | 230 | 592 |
 
 ## Dispatch
 
@@ -315,7 +315,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-145** `whiteboard` open, M: [low] First open of a board downloads about 788 KB gzip of script (whiteboard bundle 446 KB, library bundle 290 KB, ink 53 KB) and 3.2 MB raw sits in 100 whiteboard files. A cold open of a 700-item board took 4.9 s at load 4. From deep audit board 2026-12-19, W-11, low perf. Evidence: p40.js response headers (`content-length` with gzip): 445,869 + 290,048 + 52,590 bytes. `cat frontend/js/whiteboard*.js boards-gallery.js map-preview.js | wc -c` is 3,231,680 (965,646 gzip). Verified: A smaller first open (split the map layer and the format panel behind their first use).. Fix (the class): Lazy-load the format panel, the library sidebar, the export module on first use.
 - [ ] **L-whiteboard-149** `whiteboard` open, M: Index board text semantically and let generate_diagram extend a board. From BACKLOG audit 2026-12-19, BL-29e-9, area whiteboard, impact 2. Evidence: ai/tools/whiteboard.py:331 no embedding index over text boxes
 - [ ] **L-whiteboard-151** `whiteboard` open, M: Exchange mind maps with Mermaid mindmap and copy a frame as Mermaid. From BACKLOG audit 2026-12-19, BL-96-17, area whiteboard, impact 2. Evidence: whiteboard-export.js:1293 whole board only
-- [ ] **L-whiteboard-152** `whiteboard` open, M: Let a connector end sit at any point along an edge. From BACKLOG audit 2026-12-19, BL--103-reported-li-4, area whiteboard, impact 1. Evidence: whiteboard-connectors.js:236 wbNearestAnchor snaps to 8 anchors
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 - [ ] **L-whiteboard-155** `whiteboard` open, M: Template zone sub-writing edit keeps its text and undoes correctly. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-32, area whiteboard, impact 3. Evidence: no fix found
 - [ ] **L-whiteboard-200** `whiteboard` open, S: [med] Opening a board with a mouse click selects whatever object lands under the pointer. From Fable audit general UI 2026-12-20, V-06, med bug. Evidence: Library, Boards & maps, click the card title 'Harbor launch board' at 437,240 (1440x900): the board opens with its banner text selected, 8 .wb-resize-handle and 1 .wb-rotate-handle drawn; elementFromPoint(437,240) is .wb-text-content. Opening the same board with Enter selects nothing. openWhiteboardBoard is frontend/js/whiteboard.js:1327. Verified: run. Fix: ignore the pointerup or click that opened the board (arm selection on the next pointerdown). Covers part of the gap in L-general-880.
