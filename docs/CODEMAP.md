@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4334, tests 30195, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14837, test files 4335, tests 30196, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9837)
 
@@ -17401,7 +17401,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14834)
+## Backend modules (14837)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17718,22 +17718,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_tool_event` | src/tessellate/ai/agent_events.py:19 |
 | `_tool_events` | src/tessellate/ai/agent_events.py:93 |
 
-### src/tessellate/ai/agent_guards.py (14)
+### src/tessellate/ai/agent_guards.py (15)
 
 | Name | File:line |
 |---|---|
 | `_Call` | src/tessellate/ai/agent_guards.py:56 |
-| `_audit_parked` | src/tessellate/ai/agent_guards.py:196 |
+| `_audit_parked` | src/tessellate/ai/agent_guards.py:201 |
 | `_barred` | src/tessellate/ai/agent_guards.py:92 |
 | `_confirm_gate` | src/tessellate/ai/agent_guards.py:133 |
-| `_first_verdict` | src/tessellate/ai/agent_guards.py:300 |
+| `_first_verdict` | src/tessellate/ai/agent_guards.py:305 |
 | `_not_permitted` | src/tessellate/ai/agent_guards.py:104 |
-| `_note_copy` | src/tessellate/ai/agent_guards.py:244 |
-| `_repeated_failure` | src/tessellate/ai/agent_guards.py:225 |
-| `_repeated_read` | src/tessellate/ai/agent_guards.py:269 |
-| `_repeated_write` | src/tessellate/ai/agent_guards.py:255 |
-| `_tool_spent` | src/tessellate/ai/agent_guards.py:209 |
-| `_unasked_web` | src/tessellate/ai/agent_guards.py:189 |
+| `_note_copy` | src/tessellate/ai/agent_guards.py:249 |
+| `_repeated_failure` | src/tessellate/ai/agent_guards.py:230 |
+| `_repeated_read` | src/tessellate/ai/agent_guards.py:274 |
+| `_repeated_write` | src/tessellate/ai/agent_guards.py:260 |
+| `_tool_spent` | src/tessellate/ai/agent_guards.py:214 |
+| `_unasked` | src/tessellate/ai/agent_guards.py:189 |
+| `_unasked_web` | src/tessellate/ai/agent_guards.py:194 |
 | `_unreadable_arguments` | src/tessellate/ai/agent_guards.py:116 |
 | `plan_now` | src/tessellate/ai/agent_guards.py:46 |
 
@@ -32013,42 +32014,43 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `kind_for` | src/tessellate/core/docview.py:695 |
 | `write_text_file` | src/tessellate/core/docview.py:774 |
 
-### src/tessellate/core/egress.py (32)
+### src/tessellate/core/egress.py (33)
 
 | Name | File:line |
 |---|---|
 | `_add_purpose` | src/tessellate/core/egress.py:187 |
-| `_caller` | src/tessellate/core/egress.py:244 |
+| `_caller` | src/tessellate/core/egress.py:248 |
 | `_current_purpose` | src/tessellate/core/egress.py:179 |
-| `_flush_job` | src/tessellate/core/egress.py:503 |
-| `_flush_locked` | src/tessellate/core/egress.py:568 |
-| `_hook` | src/tessellate/core/egress.py:355 |
-| `_is_address` | src/tessellate/core/egress.py:236 |
+| `_flush_job` | src/tessellate/core/egress.py:507 |
+| `_flush_locked` | src/tessellate/core/egress.py:572 |
+| `_hook` | src/tessellate/core/egress.py:359 |
+| `_is_address` | src/tessellate/core/egress.py:240 |
 | `_now_iso` | src/tessellate/core/egress.py:194 |
-| `_on_connect` | src/tessellate/core/egress.py:327 |
-| `_on_lookup` | src/tessellate/core/egress.py:341 |
-| `_read_ledger` | src/tessellate/core/egress.py:458 |
-| `_record` | src/tessellate/core/egress.py:286 |
-| `_row_out` | src/tessellate/core/egress.py:415 |
-| `_row_with_history` | src/tessellate/core/egress.py:552 |
-| `_schedule_flush` | src/tessellate/core/egress.py:482 |
-| `_stored_rows` | src/tessellate/core/egress.py:544 |
-| `_take_unflushed` | src/tessellate/core/egress.py:523 |
-| `configure` | src/tessellate/core/egress.py:469 |
-| `destinations` | src/tessellate/core/egress.py:433 |
-| `flush` | src/tessellate/core/egress.py:511 |
-| `install` | src/tessellate/core/egress.py:370 |
-| `installed` | src/tessellate/core/egress.py:389 |
+| `_numeric_host` | src/tessellate/core/egress.py:198 |
+| `_on_connect` | src/tessellate/core/egress.py:331 |
+| `_on_lookup` | src/tessellate/core/egress.py:345 |
+| `_read_ledger` | src/tessellate/core/egress.py:462 |
+| `_record` | src/tessellate/core/egress.py:290 |
+| `_row_out` | src/tessellate/core/egress.py:419 |
+| `_row_with_history` | src/tessellate/core/egress.py:556 |
+| `_schedule_flush` | src/tessellate/core/egress.py:486 |
+| `_stored_rows` | src/tessellate/core/egress.py:548 |
+| `_take_unflushed` | src/tessellate/core/egress.py:527 |
+| `configure` | src/tessellate/core/egress.py:473 |
+| `destinations` | src/tessellate/core/egress.py:437 |
+| `flush` | src/tessellate/core/egress.py:515 |
+| `install` | src/tessellate/core/egress.py:374 |
+| `installed` | src/tessellate/core/egress.py:393 |
 | `labelled` | src/tessellate/core/egress.py:154 |
 | `purpose` | src/tessellate/core/egress.py:138 |
-| `recent` | src/tessellate/core/egress.py:440 |
-| `record_incoming` | src/tessellate/core/egress.py:263 |
-| `reset` | src/tessellate/core/egress.py:393 |
-| `scope_of` | src/tessellate/core/egress.py:198 |
+| `recent` | src/tessellate/core/egress.py:444 |
+| `record_incoming` | src/tessellate/core/egress.py:267 |
+| `reset` | src/tessellate/core/egress.py:397 |
+| `scope_of` | src/tessellate/core/egress.py:209 |
 | `short` | src/tessellate/core/egress.py:173 |
-| `since` | src/tessellate/core/egress.py:406 |
-| `totals` | src/tessellate/core/egress.py:410 |
-| `verdict` | src/tessellate/core/egress.py:449 |
+| `since` | src/tessellate/core/egress.py:410 |
+| `totals` | src/tessellate/core/egress.py:414 |
+| `verdict` | src/tessellate/core/egress.py:453 |
 
 ### src/tessellate/core/embedfind.py (17)
 
@@ -34819,14 +34821,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `space_for` | src/tessellate/entry/import_spaces.py:11 |
 | `vault_space` | src/tessellate/entry/import_spaces.py:38 |
 
-### src/tessellate/entry/importer.py (4)
+### src/tessellate/entry/importer.py (5)
 
 | Name | File:line |
 |---|---|
-| `convert_to_markdown` | src/tessellate/entry/importer.py:43 |
-| `is_plain_text` | src/tessellate/entry/importer.py:38 |
+| `can_read` | src/tessellate/entry/importer.py:38 |
+| `convert_to_markdown` | src/tessellate/entry/importer.py:48 |
+| `is_plain_text` | src/tessellate/entry/importer.py:43 |
 | `markitdown_available` | src/tessellate/entry/importer.py:29 |
-| `split_into_sections` | src/tessellate/entry/importer.py:58 |
+| `split_into_sections` | src/tessellate/entry/importer.py:63 |
 
 ### src/tessellate/entry/link_facts.py (7)
 
@@ -37104,7 +37107,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30195)
+## Tests (30196)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40696,7 +40699,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_skill_eval_repros.py | 19 |
 | tests/test_skill_evals.py | 6 |
 | tests/test_skill_fact_words_room.py | 1 |
-| tests/test_skill_fixtures.py | 11 |
+| tests/test_skill_fixtures.py | 12 |
 | tests/test_skill_gating_lchat184.py | 7 |
 | tests/test_skill_normalise_paths.py | 6 |
 | tests/test_skill_origin_outside.py | 6 |
@@ -40976,7 +40979,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tool_cli.py | 5 |
 | tests/test_tool_client_l403.py | 2 |
 | tests/test_tool_command.py | 8 |
-| tests/test_tool_consent.py | 11 |
+| tests/test_tool_consent.py | 10 |
+| tests/test_tool_consent_unasked_copy.py | 1 |
 | tests/test_tool_contracts.py | 14 |
 | tests/test_tool_dialect_evals.py | 5 |
 | tests/test_tool_history_l163.py | 6 |
@@ -41809,7 +41813,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:579 |
 | Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:555 |
 | Direction, 2026-10-10 (Fable orchestrating): the thesis, the policies, the tracks | docs/ROADMAP.md:26 |
-| Dispatch | docs/roadmap/LEDGER.md:31 |
+| Dispatch | docs/roadmap/LEDGER.md:22 |
 | Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:433 |
 | Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:545 |
 | Found by an agent while measuring something else (2026-09-08, graph) | docs/roadmap/CHAT_PLAN.md:580 |
@@ -41840,12 +41844,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:694 |
+| Needs hardware | docs/roadmap/LEDGER.md:680 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:666 |
+| Owner calls | docs/roadmap/LEDGER.md:652 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42028,7 +42032,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:925 |
+| Plan session briefs | docs/roadmap/LEDGER.md:911 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42084,26 +42088,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:96 |
-| chat | docs/roadmap/LEDGER.md:941 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1025 |
-| documents | docs/roadmap/LEDGER.md:343 |
-| documents | docs/roadmap/LEDGER.md:965 |
-| general | docs/roadmap/LEDGER.md:497 |
-| graph | docs/roadmap/LEDGER.md:63 |
-| graph | docs/roadmap/LEDGER.md:929 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1037 |
+| chat | docs/roadmap/LEDGER.md:87 |
+| chat | docs/roadmap/LEDGER.md:927 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1011 |
+| documents | docs/roadmap/LEDGER.md:331 |
+| documents | docs/roadmap/LEDGER.md:951 |
+| general | docs/roadmap/LEDGER.md:485 |
+| graph | docs/roadmap/LEDGER.md:54 |
+| graph | docs/roadmap/LEDGER.md:915 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1023 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:411 |
-| mindmap | docs/roadmap/LEDGER.md:977 |
-| timeline | docs/roadmap/LEDGER.md:480 |
-| timeline | docs/roadmap/LEDGER.md:1001 |
-| ui-modernisation | docs/roadmap/LEDGER.md:418 |
-| ui-modernisation | docs/roadmap/LEDGER.md:989 |
-| whiteboard | docs/roadmap/LEDGER.md:312 |
-| whiteboard | docs/roadmap/LEDGER.md:953 |
-| world-class | docs/roadmap/LEDGER.md:484 |
-| world-class | docs/roadmap/LEDGER.md:1013 |
+| mindmap | docs/roadmap/LEDGER.md:399 |
+| mindmap | docs/roadmap/LEDGER.md:963 |
+| timeline | docs/roadmap/LEDGER.md:468 |
+| timeline | docs/roadmap/LEDGER.md:987 |
+| ui-modernisation | docs/roadmap/LEDGER.md:406 |
+| ui-modernisation | docs/roadmap/LEDGER.md:975 |
+| whiteboard | docs/roadmap/LEDGER.md:300 |
+| whiteboard | docs/roadmap/LEDGER.md:939 |
+| world-class | docs/roadmap/LEDGER.md:472 |
+| world-class | docs/roadmap/LEDGER.md:999 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

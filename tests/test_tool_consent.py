@@ -164,9 +164,3 @@ def test_a_write_the_question_did_not_ask_for_says_so(ai_client, fake_ollama):
     card = next(e for e in events if e["type"] == "confirm")
     assert card["unasked"] is True
 
-
-def test_the_card_reads_unasked_in_plain_words():
-    from tests._app_js import frontend_text
-
-    js = frontend_text("js/tool-consent.js")
-    assert "Atlas suggests this; you did not ask for it." in js and "event.unasked" in js

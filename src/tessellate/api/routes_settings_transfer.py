@@ -753,7 +753,7 @@ def import_document(file: UploadFile, session: Session = Depends(get_session)) -
     otherwise: `import_markdown`'s "each file becomes a note" for the common
     case, once markitdown has turned it into something with that shape.
     """
-    if not importer.markitdown_available() and not importer.is_plain_text(file.filename or ""):
+    if not importer.can_read(file.filename):
         raise HTTPException(status_code=503, detail=importer.INSTALL_HINT)
 
     data = file.file.read(MAX_DOCUMENT_IMPORT_BYTES + 1)

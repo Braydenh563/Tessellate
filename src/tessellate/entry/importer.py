@@ -35,7 +35,12 @@ def markitdown_available() -> bool:
 PLAIN_SUFFIXES = (".txt", ".md", ".markdown", ".csv")
 
 
-def is_plain_text(name: str) -> bool:
+def can_read(name: str | None) -> bool:
+    """Whether a file of this name can be read here: plain text always, anything else with the add-on."""
+    return markitdown_available() or is_plain_text(name)
+
+
+def is_plain_text(name: str | None) -> bool:
     return Path(name or "").suffix.lower() in PLAIN_SUFFIXES
 
 
