@@ -74,6 +74,7 @@ HANDS_ON = {
     "api/chat_attach.py::_picture_sizes": "core/imagesize reads the header through sealed_files",
     "api/chat_request.py::_image_caption_context": "_caption_of unseals or skips",
     "entry/export_folder.py::write": "_write_attachments seals a private space's file",
+    "entry/app_import.py::write": "an app import's files go through export_folder._write_attachments, which seals a private space's file",
     "api/routes_captions.py::_keep_audio": "_seal_if_private seals the kept WAV",
     "api/routes_board_library.py::_process_pasted_images": "media_process skips a sealed file",
     "api/routes_conversations.py::_process_committed_media": "media_process skips a sealed file",
