@@ -165,7 +165,8 @@ def test_each_fold_help_sits_beside_its_fold_over_a_slot():
 def test_the_button_is_placed_over_its_slot_and_still_opens_its_fold():
     place = _function(SETTINGS, "placeFoldHelp")
     assert ".fold-help-slot" in place and "getBoundingClientRect" in place
-    assert "ResizeObserver" in _function(SETTINGS, "wireFoldHelps")
+    # The shared observer (observeSize, prefs.js), not an observer of its own: L-general-650.
+    assert "observeSize(" in _function(SETTINGS, "wireFoldHelps")
     assert 'onSettingsPanes(wireFoldHelps);' in SETTINGS
     folds = _function(SETTINGS, "wireSettingsFolds")
     assert ".fold-help-wrap > .fold-help" in folds

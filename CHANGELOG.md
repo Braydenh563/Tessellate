@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: a pane switch no longer forces layout in the press: the pane's sticky-offset job makes no first run inside the click, and the fold "?" placement is one read-then-write job on the shared size observer instead of an observer that read and wrote per fold (L-general-650). Measured at 4x, 46 notes, 21 panes: forced style and layout summed over a switch of each pane 1,780 ms before, 252 ms after; the nav click handler's forced time 22 to 116 ms before, 0 to 4 ms after.
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).

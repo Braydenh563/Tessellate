@@ -156,7 +156,8 @@
     observeSize(nav, stick);
     //: A target shown or hidden changes its size from or to nothing, which re-runs the job and brings its tab back.
     for (const tab of tabs) observeSize(aim(tab), stick);
-    stick.write(stick.read());
+    //: No first run here: `observeSize` reports every box it is given once, before the frame is painted, with the layout
+    //: clean; a read in the pane's own build forced the whole pane's layout inside the press (L-general-650).
   }
 
   //: The Pop out button at the top of Settings, Appearance: the same controls in
