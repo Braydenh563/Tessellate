@@ -1406,6 +1406,7 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/goals-view.js"],
+  tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-view.js"],
   settingsData: ["/js/settings-data.js"],
   //: settings-pane-tools.js is in settingsControls too: the palette's settings rows (settings-find.js) read `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],

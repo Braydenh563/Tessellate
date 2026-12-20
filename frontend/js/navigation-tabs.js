@@ -361,7 +361,7 @@ function stripMarkdownPreview(text) {
 // Notes sections not collapsing at all a few sessions ago, one implementation
 // quietly undoing the other.
 
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals"];
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks"];
 const NOTES_SECTION_STORE = "notesSection";
 
 // --- a new session starts at the front of every tab ----------------------------
@@ -498,6 +498,10 @@ function showNotesSection(name, { focus = false } = {}) {
   //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
   if (name === "goals") {
     ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
+  }
+  //: Tasks (L-general-992) re-reads too: a box ticked in a note shows here.
+  if (name === "tasks") {
+    ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")));
   }
   //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
   //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those

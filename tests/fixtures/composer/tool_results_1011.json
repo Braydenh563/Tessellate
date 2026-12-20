@@ -2821,6 +2821,29 @@
     }
    }
   ],
+  "find_on_screen": [
+   {
+    "args": {
+     "places": [
+      "Graph view"
+     ]
+    },
+    "result": {
+     "shown": [
+      "Graph view"
+     ],
+     "client": {
+      "screen": [
+       {
+        "name": "Graph view",
+        "tab": "graph"
+       }
+      ]
+     },
+     "label": "ph:compass Showing Graph view"
+    }
+   }
+  ],
   "start_quiz": [
    {
     "args": {

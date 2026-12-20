@@ -803,6 +803,10 @@ def complete_reminder(
     was = reminder.due_at.isoformat()
     reminder_repo.complete(session, reminder, tz_offset_minutes)
     session.commit()
+    #: A reminder that names a task on its note ticks it (L-general-992).
+    from tessellate.api.routes_note_tasks import task_of_reminder
+
+    task_of_reminder(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 

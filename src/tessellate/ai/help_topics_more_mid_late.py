@@ -68,5 +68,46 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Account & security", "section": "account"},
         },
+        #: L-general-992: tasks-view.js.
+        {
+            "id": "note-tasks",
+            "keywords": (
+                "tasks in my notes", "task list", "sub-task", "sub-tasks", "subtasks", "projects", "new project",
+                "someday", "park a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
+            ),
+            "body": (
+                "Notes, Tasks shows every checklist line in your notes as one list. "
+                "A task is a line written as - [ ] something; a box indented under it "
+                "is its sub-task; the note that holds them is the project, named by its "
+                "first line. New project makes a note with its first task, and the add "
+                "line on a card adds a task to that note. Ticking a box edits the note, "
+                "kept in its History. A task's menu adds a sub-task, sets a reminder "
+                "(shown as the task's due time; ticking either ticks the other) or parks "
+                "it for Someday, which writes #someday on the line; a note tagged someday "
+                "parks all of its tasks. The bar shows Open, Someday or Done. Private "
+                "notes stay out of the list."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        #: L-chat-990: screen-driver.js, ai/screen_places.py.
+        {
+            "id": "screen-driving",
+            "keywords": (
+                "show me where", "take me to", "walk me through", "show me around", "agent drives the screen",
+                "atlas is showing you", "frame around the window", "stop atlas", "drive the app", "screen audit log",
+            ),
+            "body": (
+                "Ask Atlas in Chat where something is (show me where reminders are, take me to "
+                "the graph) and it takes you there: it opens the tab or the menu and rings the "
+                "control. While it does, a frame rings the window and a bar at the top says "
+                "Atlas is showing you, with a Stop button. Stop, Escape, or any click, key or "
+                "scroll of yours ends it at once. Atlas only moves and points at places listed "
+                "in Tools and features; it never presses, types or changes anything this way, "
+                "and changes still ask you first. Every place it showed, could not find or was "
+                "stopped before is a row in Library, Activity. Switch it off in "
+                "Settings, Tools: Show on screen."
+            ),
+            "badge": {"label": "Chat", "tab": "chat"},
+        },
     ]
 )

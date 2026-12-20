@@ -118,3 +118,26 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* The Tasks view (L-general-992, tasks-view.js) is the same card, bar, item
+   and add line; these four rules are what a tree of tasks adds. */
+.task-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.task-children {
+  padding-left: var(--space-5);
+}
+
+.task-due {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.task-project-open {
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}

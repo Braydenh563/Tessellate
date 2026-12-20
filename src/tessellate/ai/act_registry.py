@@ -492,6 +492,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("browser_follow", r"\bfollow the (?:link|\w+ link)\b"),
     ("browser_find", r"\bfind .+ on (?:the|this) (?:open )?page\b"),
     ("browser_back", r"\bgo back a page\b|\bback to the (?:last|previous) page\b"),
+    #: The agent takes the person there (L-chat-990): only when the sentence says "on screen" or names a tab or page to be taken to.
+    ("find_on_screen", r"\bshow me where\b.+\bon (?:the |my )?screen\b|\btake me to the .+ (?:tab|page|screen)\b|\bpoint (?:me )?(?:to|at) .+ on (?:the |my )?screen\b"),
     ("read_url", r"https?://"),
     ("web_search", r"\b(?:search|look up|google)\b.*\b(?:the web|online|internet)\b"),
     ("edit_document", r"\b(?:rewrite|revise|edit) the document\b|\b(?:rewrite|edit|revise|change)\b.*\b(?:paragraph|section|line|sentence)s? (?:of|in) the .*document\b"),

@@ -1,0 +1,183 @@
+"""Tasks (L-general-992): the checklist lines of the notes, as one list.
+
+`GET /note-tasks` reads every live note that holds a box and answers its tasks as
+a tree, grouped by note (the project). The writes tick, add and park one
+line, and save the note through the editor's own path (`editing.update`), so
+a tick from here leaves a revision, re-indexes the note and can be undone
+like any edit. The text logic is `entry/task_lines.py`.
+
+A reminder on the note whose words are a task's is that task's due time:
+ticking the task completes it here, and `task_of_reminder` ticks the task
+when the reminder is completed.
+"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.api.edit_conflicts import one_save_at_a_time
+from tessellate.api.schemas import EntryUpdate
+from tessellate.core.database import Entry
+from tessellate.core.deps import get_session
+from tessellate.entry import editing, manager, manager_text, private_space, task_lines
+from tessellate.repo import reminders as reminder_repo
+from tessellate.repo.content import NOTES
+
+router = APIRouter(prefix="/note-tasks", tags=["note-tasks"])
+
+
+def _title(text: str) -> str:
+    """The note's first line with any heading mark off, as the lists name it."""
+    first = next((line for line in (text or "").split("\n") if line.strip()), "")
+    return first.strip().lstrip("#").strip()[:120] or "Untitled note"
+
+
+def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
+    tasks = task_lines.parse(text)
+    if not tasks:
+        return None
+    for task in task_lines.flat(tasks):
+        reminder = due.get(task["text"].casefold())
+        if reminder is not None and not task["done"]:
+            task["reminder_id"] = reminder.id
+            task["due_at"] = reminder.due_at.isoformat()
+    parked = task_lines.SOMEDAY_TAG in manager.entry_tags(entry)
+    return {
+        "entry_id": entry.id,
+        "title": _title(text),
+        "someday": parked,
+        "counts": task_lines.counts(tasks, parked),
+        "tasks": tasks,
+    }
+
+
+def _due_by_words(session: Session, entry_ids: list[int]) -> dict[int, dict[str, object]]:
+    """Per note: its open reminders by their words, the soonest kept."""
+    out: dict[int, dict[str, object]] = {}
+    for reminder in reminder_repo.open_on_notes(session, entry_ids):
+        out.setdefault(reminder.entry_id, {}).setdefault((reminder.text or "").strip().casefold(), reminder)
+    return out
+
+
+def _one(session: Session, entry: Entry) -> dict:
+    due = _due_by_words(session, [entry.id]).get(entry.id, {})
+    project = _project(entry, manager_text.readable_content(entry), due)
+    return project or {"entry_id": entry.id, "title": "", "someday": False, "counts": task_lines.counts([]), "tasks": []}
+
+
+@router.get("")
+def list_tasks(session: Session = Depends(get_session)) -> dict:
+    """`{projects, counts}`: every live note with a box, newest edit first.
+    Private notes stay out, as they do from every list that is not theirs."""
+    entries = list(
+        session.scalars(
+            select(Entry)
+            .where(
+                Entry.is_deleted == False,  # noqa: E712
+                Entry.is_private == False,  # noqa: E712
+                Entry.is_board == False,  # noqa: E712
+                Entry.archived_at.is_(None),
+                Entry.content.like("%[%]%"),
+            )
+            .order_by(Entry.updated_at.desc(), Entry.id.desc())
+        )
+    )
+    due = _due_by_words(session, [entry.id for entry in entries])
+    projects = [p for e in entries if (p := _project(e, e.content, due.get(e.id, {})))]
+    totals = {"open": 0, "done": 0, "someday": 0}
+    for project in projects:
+        for key in totals:
+            totals[key] += project["counts"][key]
+    return {"projects": projects, "counts": totals}
+
+
+def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # noqa: ANN001
+    """One line of one note changed and saved as an edit, under its save lock.
+    Answers the note and its text before and after, which is the Undo's two
+    bodies (`pushEntriesPutUndo`). A private note is not in the list, so it
+    is not written from it either."""
+    with one_save_at_a_time("entry", entry_id):
+        entry = NOTES.writable(session, entry_id)
+        if entry.is_private or entry.is_board:
+            raise HTTPException(status_code=404, detail="That note could not be found.")
+        before = manager_text.readable_content(entry)
+        try:
+            new = change(before)
+        except LookupError as exc:
+            raise HTTPException(status_code=409, detail="That task is no longer in the note. Reload to see it.") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        try:
+            editing.update(session, entry, EntryUpdate(content=new))
+        except private_space.NeedsKey as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return entry, {"before": before, "content": new}
+
+
+class _Line(BaseModel):
+    line: int = Field(ge=0, le=200_000)
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class TickIn(_Line):
+    done: bool
+
+
+class SomedayIn(_Line):
+    someday: bool
+
+
+class AddIn(BaseModel):
+    text: str = Field(min_length=1, max_length=task_lines.MAX_TASK)
+    under_line: int | None = Field(default=None, ge=0, le=200_000)
+    under_text: str | None = Field(default=None, max_length=2000)
+
+
+@router.post("/{entry_id}/tick")
+def tick(entry_id: int, body: TickIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.tick(text, body.line, body.text, body.done))
+    if body.done:
+        wanted = task_lines.shown(body.text).casefold()
+        for reminder in reminder_repo.open_on_notes(session, [entry.id]):
+            once = not reminder.recurring or reminder.recurring == "none"
+            if once and (reminder.text or "").strip().casefold() == wanted:
+                reminder_repo.complete(session, reminder, 0)
+        session.commit()
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/someday")
+def someday(entry_id: int, body: SomedayIn, session: Session = Depends(get_session)) -> dict:
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.park(text, body.line, body.text, body.someday))
+    return {**_one(session, entry), **texts}
+
+
+@router.post("/{entry_id}/add")
+def add(entry_id: int, body: AddIn, session: Session = Depends(get_session)) -> dict:
+    under = (body.under_line, body.under_text) if body.under_line is not None and body.under_text else None
+    entry, texts = _rewrite(session, entry_id, lambda text: task_lines.add(text, body.text, under))
+    return {**_one(session, entry), **texts}
+
+
+def task_of_reminder(session: Session, reminder) -> None:  # noqa: ANN001
+    """A completed one-off reminder ticks the task it names on its note, when
+    the note has exactly that task open. Quiet when there is none: most
+    reminders are not tasks."""
+    if not reminder.entry_id or not reminder.done:
+        return
+    try:
+        with one_save_at_a_time("entry", reminder.entry_id):
+            entry = NOTES.writable(session, reminder.entry_id)
+            if entry.is_private:
+                return
+            text = manager_text.readable_content(entry)
+            wanted = (reminder.text or "").strip().casefold()
+            open_ones = [t for t in task_lines.flat(task_lines.parse(text)) if not t["done"] and t["text"].casefold() == wanted]
+            if len(open_ones) != 1:
+                return
+            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, open_ones[0]["line"], wanted, True)))
+    except (HTTPException, LookupError, private_space.NeedsKey):
+        return
