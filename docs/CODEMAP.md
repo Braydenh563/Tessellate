@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14714, test files 4307, tests 30009, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14716, test files 4308, tests 30012, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14714)
+## Backend modules (14716)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -35021,40 +35021,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `store_settings` | src/tessellate/entry/private_board.py:49 |
 | `unseal_board_items` | src/tessellate/entry/private_board.py:127 |
 
-### src/tessellate/entry/private_files.py (30)
+### src/tessellate/entry/private_files.py (32)
 
 | Name | File:line |
 |---|---|
-| `_board_writes` | src/tessellate/entry/private_files.py:328 |
-| `_embed` | src/tessellate/entry/private_files.py:157 |
-| `_flag_board_media` | src/tessellate/entry/private_files.py:417 |
-| `_forget_after_rollback` | src/tessellate/entry/private_files.py:286 |
-| `_object_write` | src/tessellate/entry/private_files.py:298 |
-| `_path` | src/tessellate/entry/private_files.py:76 |
-| `_plain_media` | src/tessellate/entry/private_files.py:367 |
-| `_plain_rows` | src/tessellate/entry/private_files.py:349 |
-| `_privately_embedded` | src/tessellate/entry/private_files.py:202 |
-| `_queue` | src/tessellate/entry/private_files.py:92 |
-| `_readable` | src/tessellate/entry/private_files.py:174 |
-| `_release_board_pictures` | src/tessellate/entry/private_files.py:341 |
-| `_release_unreferenced` | src/tessellate/entry/private_files.py:431 |
-| `_rows` | src/tessellate/entry/private_files.py:87 |
-| `_settings_write` | src/tessellate/entry/private_files.py:311 |
-| `_settle` | src/tessellate/entry/private_files.py:258 |
-| `_settle_after_commit` | src/tessellate/entry/private_files.py:279 |
-| `_stale_sealed` | src/tessellate/entry/private_files.py:384 |
-| `_sweep` | src/tessellate/entry/private_files.py:482 |
-| `_uploads` | src/tessellate/entry/private_files.py:145 |
-| `after_grant` | src/tessellate/entry/private_files.py:494 |
-| `board_media` | src/tessellate/entry/private_files.py:178 |
-| `edited` | src/tessellate/entry/private_files.py:166 |
-| `embed_media` | src/tessellate/entry/private_files.py:150 |
-| `media_names` | src/tessellate/entry/private_files.py:140 |
-| `queue_release` | src/tessellate/entry/private_files.py:292 |
-| `release_media` | src/tessellate/entry/private_files.py:238 |
-| `seal` | src/tessellate/entry/private_files.py:101 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:444 |
-| `unseal` | src/tessellate/entry/private_files.py:112 |
+| `_board_writes` | src/tessellate/entry/private_files.py:358 |
+| `_embed` | src/tessellate/entry/private_files.py:159 |
+| `_flag_board_media` | src/tessellate/entry/private_files.py:447 |
+| `_forget_after_rollback` | src/tessellate/entry/private_files.py:316 |
+| `_object_write` | src/tessellate/entry/private_files.py:328 |
+| `_path` | src/tessellate/entry/private_files.py:78 |
+| `_plain_media` | src/tessellate/entry/private_files.py:397 |
+| `_plain_rows` | src/tessellate/entry/private_files.py:379 |
+| `_privately_embedded` | src/tessellate/entry/private_files.py:204 |
+| `_queue` | src/tessellate/entry/private_files.py:94 |
+| `_read_again` | src/tessellate/entry/private_files.py:292 |
+| `_readable` | src/tessellate/entry/private_files.py:176 |
+| `_release_board_pictures` | src/tessellate/entry/private_files.py:371 |
+| `_release_unreferenced` | src/tessellate/entry/private_files.py:461 |
+| `_rows` | src/tessellate/entry/private_files.py:89 |
+| `_settings_write` | src/tessellate/entry/private_files.py:341 |
+| `_settle` | src/tessellate/entry/private_files.py:262 |
+| `_settle_after_commit` | src/tessellate/entry/private_files.py:283 |
+| `_stale_sealed` | src/tessellate/entry/private_files.py:414 |
+| `_sweep` | src/tessellate/entry/private_files.py:512 |
+| `_uploads` | src/tessellate/entry/private_files.py:147 |
+| `_uploads_by_id` | src/tessellate/entry/private_files.py:310 |
+| `after_grant` | src/tessellate/entry/private_files.py:524 |
+| `board_media` | src/tessellate/entry/private_files.py:180 |
+| `edited` | src/tessellate/entry/private_files.py:168 |
+| `embed_media` | src/tessellate/entry/private_files.py:152 |
+| `media_names` | src/tessellate/entry/private_files.py:142 |
+| `queue_release` | src/tessellate/entry/private_files.py:322 |
+| `release_media` | src/tessellate/entry/private_files.py:240 |
+| `seal` | src/tessellate/entry/private_files.py:103 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:474 |
+| `unseal` | src/tessellate/entry/private_files.py:114 |
 
 ### src/tessellate/entry/private_space.py (32)
 
@@ -36906,7 +36908,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30009)
+## Tests (30012)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40185,6 +40187,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_relation_types_kg3.py | 11 |
 | tests/test_relations_kg2.py | 15 |
 | tests/test_release_smoke_step.py | 22 |
+| tests/test_released_picture_reread_791.py | 3 |
 | tests/test_relocated_phrases.py | 6 |
 | tests/test_remark_counts_1206.py | 3 |
 | tests/test_remark_enter_1102.py | 8 |

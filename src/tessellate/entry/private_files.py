@@ -64,6 +64,8 @@ logger = logging.getLogger(__name__)
 _PENDING = "private_files_pending"
 #: `session.info` key: pictures a board write may have freed, released before the commit.
 _RELEASE = "private_files_release"
+#: Pictures released this transaction: read again once the file is plain (L-general-791).
+_REREAD = "private_files_reread"
 _running = threading.Lock()
 #: Held by every writer of a file's seal (the request path's `_settle` and the sweep's):
 #: a file is read against its row and written back as one step (L-general-792).
@@ -253,6 +255,8 @@ def release_media(session: Session, names: set[str], skip: int | None = None) ->
         if not sealed_files.wanted(session, row.workspace_id):
             unseal_row(row)
             _queue(session, row)
+            if row.id is not None:
+                session.info.setdefault(_REREAD, set()).add(row.id)
 
 
 def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
@@ -280,6 +284,32 @@ def _settle_after_commit(session: Session) -> None:
     ids = session.info.pop(_PENDING, None)
     if ids:
         _settle(session.get_bind(), ids)
+    reread = session.info.pop(_REREAD, None)
+    if reread:
+        _read_again(reread)
+
+
+def _read_again(ids: set[int]) -> None:
+    """A picture flagged private while its caption or vision read ran was dropped
+    (no key could seal the write); released, it is read again (L-general-791, owner
+    2026-12-20). A reader that has its text already is skipped by `_due`; the file
+    still sealed (no key to open it) takes the sealed path, which starts no model."""
+    from tessellate.core import deps, media_process
+
+    media = deps.get_config().data_dir / "media"
+    try:
+        with deps.get_db().session() as fresh:
+            for upload in _uploads_by_id(fresh, ids):
+                for reader in ("caption", "vision", "pdf"):
+                    media_process._ASKED.discard((upload.id, reader))
+                media_process.process_committed_upload(upload, media)
+    except Exception:  # noqa: BLE001 - the commit has landed: a reader that cannot start is not a failed request
+        logger.warning("a released picture was not queued to be read again", exc_info=True)
+
+
+def _uploads_by_id(session: Session, ids: set[int]) -> list[MediaUpload]:
+    with impersonate_workspace(session, ""):
+        return list(session.scalars(select(MediaUpload).where(MediaUpload.id.in_(ids))))
 
 
 @event.listens_for(Session, "after_soft_rollback")
