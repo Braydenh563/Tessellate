@@ -325,7 +325,7 @@ installStandIns({
   studio: ["openStudio", "speakNatural"],
   syncFolder: ["openFolderSync"],
   privateSpaces: ["privateSpaces"],
-  companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyAsk"],
+  companionRemark: ["nameMarkBuddyRemark"],
   chatPrivate: ["chatPrivateStart", "chatPrivateToggle", "chatPrivateLeave"],
   settingsPanes: ["renderTasks", "renderTaskHistory", "renderHealthBlock", "renderSamplingRows", "renderPersonas", "savePersonaList"],
   noteActions: ["openImprove", "closeImprove", "runImprove", "applyImprove", "reevaluateEntry", "attachFileTo", "attachFromLibrary"],

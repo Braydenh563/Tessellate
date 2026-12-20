@@ -406,24 +406,10 @@
     }
     card.appendChild(head);
 
-    if (model.purpose) {
-      const purpose = document.createElement("p");
-      purpose.className = "model-card-purpose muted";
-      purpose.textContent = model.purpose;
-      card.appendChild(purpose);
-    } else if (model.detail) {
-      const detail = document.createElement("p");
-      detail.className = "model-card-purpose muted";
-      detail.textContent = model.detail;
-      card.appendChild(detail);
-    }
+    const blurb = model.purpose || model.detail;
+    if (blurb) card.appendChild(Object.assign(document.createElement("p"), { className: "model-card-purpose muted", textContent: blurb }));
     if (model.size || model.ram_gb) card.appendChild(modelFacts(model));
-    if (state.changed) {
-      const moved = document.createElement("p");
-      moved.className = "muted model-card-changed";
-      moved.textContent = "Changed since you downloaded it. Its files differ from the copy you first got.";
-      card.appendChild(moved);
-    }
+    if (state.changed) card.appendChild(Object.assign(document.createElement("p"), { className: "muted model-card-changed", textContent: "Changed since you downloaded it. Its files differ from the copy you first got." }));
     const good = (model.good_for || []).map((tag) => MODEL_GOOD_FOR[tag] || tag);
     const hf = /^hf\.co\/([^/]+)\//.exec(model.name);
     const about = [];

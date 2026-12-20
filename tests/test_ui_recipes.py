@@ -3320,6 +3320,7 @@ PILL_CONTROLS = {
     ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
     ".chat-dock-controls .note-picker>button": "the note picker moved into that row at 390 (phone-shell.js), beside #attach-image (L441)",
     ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
+    ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
     ".chat-dock-controls .seg": "the chat composer's row is pills",
     ".chat-dock-controls .seg button": "the chat composer's row is pills",
     ".chat-dock-controls .seg>button": "the same segments in the strip's family rule (L-world-class-250)",

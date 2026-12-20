@@ -3236,12 +3236,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAsk` | frontend/js/companion-remark.js:116 |
-| `nameMarkBuddyRemark` | frontend/js/companion-remark.js:61 |
+| `nameMarkBuddyRemark` | frontend/js/companion-remark.js:62 |
 | `nameMarkRemarkAct` | frontend/js/companion-remark.js:36 |
+| `nameMarkRemarkAsk` | frontend/js/companion-remark.js:118 |
 | `nameMarkRemarkMay` | frontend/js/companion-remark.js:31 |
 | `nameMarkRemarkPick` | frontend/js/companion-remark.js:26 |
-| `nameMarkRemarkShow` | frontend/js/companion-remark.js:92 |
+| `nameMarkRemarkShow` | frontend/js/companion-remark.js:94 |
 
 ### frontend/js/companion-settings.js (15)
 
@@ -7302,28 +7302,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ocrApplyFind` | frontend/js/library-ocr-readers.js:389 |
+| `ocrApplyFind` | frontend/js/library-ocr-readers.js:391 |
 | `ocrCan` | frontend/js/library-ocr-readers.js:236 |
-| `ocrChooseReader` | frontend/js/library-ocr-readers.js:272 |
-| `ocrFindMarkRegion` | frontend/js/library-ocr-readers.js:366 |
-| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:416 |
-| `ocrFindStep` | frontend/js/library-ocr-readers.js:445 |
+| `ocrChooseReader` | frontend/js/library-ocr-readers.js:274 |
+| `ocrFindMarkRegion` | frontend/js/library-ocr-readers.js:368 |
+| `ocrFindShowCurrent` | frontend/js/library-ocr-readers.js:418 |
+| `ocrFindStep` | frontend/js/library-ocr-readers.js:447 |
 | `ocrIsLocal` | frontend/js/library-ocr-readers.js:229 |
 | `ocrLoadReadersNow` | frontend/js/library-ocr-readers.js:4 |
-| `ocrLocalName` | frontend/js/library-ocr-readers.js:245 |
-| `ocrReadImage` | frontend/js/library-ocr-readers.js:457 |
-| `ocrReadRange` | frontend/js/library-ocr-readers.js:634 |
+| `ocrLocalName` | frontend/js/library-ocr-readers.js:247 |
+| `ocrReadImage` | frontend/js/library-ocr-readers.js:459 |
+| `ocrReadRange` | frontend/js/library-ocr-readers.js:636 |
 | `ocrReader` | frontend/js/library-ocr-readers.js:222 |
-| `ocrReaderName` | frontend/js/library-ocr-readers.js:260 |
-| `ocrReaderNameFor` | frontend/js/library-ocr-readers.js:249 |
+| `ocrReaderName` | frontend/js/library-ocr-readers.js:262 |
+| `ocrReaderNameFor` | frontend/js/library-ocr-readers.js:251 |
 | `ocrRefusedPress` | frontend/js/library-ocr-readers.js:207 |
-| `ocrRegionPage` | frontend/js/library-ocr-readers.js:303 |
-| `ocrRevealRegionsForPage` | frontend/js/library-ocr-readers.js:331 |
-| `ocrShowReadPages` | frontend/js/library-ocr-readers.js:597 |
+| `ocrRegionPage` | frontend/js/library-ocr-readers.js:305 |
+| `ocrRevealRegionsForPage` | frontend/js/library-ocr-readers.js:333 |
+| `ocrShowReadPages` | frontend/js/library-ocr-readers.js:599 |
 | `ocrSyncCanRead` | frontend/js/library-ocr-readers.js:182 |
-| `ocrSyncMoreMenu` | frontend/js/library-ocr-readers.js:529 |
+| `ocrSyncMoreMenu` | frontend/js/library-ocr-readers.js:531 |
 | `ocrSyncReaderButton` | frontend/js/library-ocr-readers.js:134 |
-| `ocrWireRegionJump` | frontend/js/library-ocr-readers.js:311 |
+| `ocrWireRegionJump` | frontend/js/library-ocr-readers.js:313 |
 
 ### frontend/js/library-ocr-reads.js (16)
 
@@ -7350,18 +7350,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:469 |
-| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:461 |
-| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:479 |
-| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:496 |
-| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:563 |
-| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:547 |
+| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:467 |
+| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:459 |
+| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:477 |
+| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:494 |
+| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:561 |
+| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:545 |
 | `ocrRenderRegions` | frontend/js/library-ocr-regions.js:4 |
-| `ocrRunRegion` | frontend/js/library-ocr-regions.js:661 |
-| `ocrSelectImage` | frontend/js/library-ocr-regions.js:451 |
-| `ocrSelectStage` | frontend/js/library-ocr-regions.js:447 |
-| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:584 |
-| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:733 |
+| `ocrRunRegion` | frontend/js/library-ocr-regions.js:659 |
+| `ocrSelectImage` | frontend/js/library-ocr-regions.js:449 |
+| `ocrSelectStage` | frontend/js/library-ocr-regions.js:445 |
+| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:582 |
+| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:731 |
 
 ### frontend/js/library-ocr-tools.js (19)
 
@@ -9377,20 +9377,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `buildModelCard` | frontend/js/settings-models.js:386 |
-| `checkCustomModel` | frontend/js/settings-models.js:827 |
+| `checkCustomModel` | frontend/js/settings-models.js:813 |
 | `modelAction` | frontend/js/settings-models.js:352 |
 | `modelBase` | frontend/js/settings-models.js:70 |
 | `modelBytes` | frontend/js/settings-models.js:326 |
 | `modelCancel` | frontend/js/settings-models.js:215 |
-| `modelCardFor` | frontend/js/settings-models.js:532 |
+| `modelCardFor` | frontend/js/settings-models.js:518 |
 | `modelDisplayName` | frontend/js/settings-models.js:115 |
 | `modelDownload` | frontend/js/settings-models.js:196 |
 | `modelFacts` | frontend/js/settings-models.js:148 |
 | `modelFitReasonText` | frontend/js/settings-models.js:141 |
 | `modelFitTitle` | frontend/js/settings-models.js:130 |
 | `modelGb` | frontend/js/settings-models.js:120 |
-| `modelGroupOpen` | frontend/js/settings-models.js:559 |
-| `modelHardwareSentence` | frontend/js/settings-models.js:708 |
+| `modelGroupOpen` | frontend/js/settings-models.js:545 |
+| `modelHardwareSentence` | frontend/js/settings-models.js:694 |
 | `modelHidesBig` | frontend/js/settings-models.js:62 |
 | `modelInstalledName` | frontend/js/settings-models.js:80 |
 | `modelMenuItems` | frontend/js/settings-models.js:263 |
@@ -9402,16 +9402,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `modelSignature` | frontend/js/settings-models.js:337 |
 | `modelState` | frontend/js/settings-models.js:97 |
 | `modelUse` | frontend/js/settings-models.js:227 |
-| `openModelHardwareForm` | frontend/js/settings-models.js:747 |
-| `paintModelHardware` | frontend/js/settings-models.js:723 |
-| `putModelHardware` | frontend/js/settings-models.js:760 |
-| `refreshModelHardware` | frontend/js/settings-models.js:733 |
-| `renderCustomCards` | frontend/js/settings-models.js:799 |
-| `renderEmbeddingPicker` | frontend/js/settings-models.js:900 |
-| `renderInstalledModels` | frontend/js/settings-models.js:581 |
-| `renderSuggested` | frontend/js/settings-models.js:597 |
-| `saveModelHardware` | frontend/js/settings-models.js:766 |
-| `updateModelProgress` | frontend/js/settings-models.js:518 |
+| `openModelHardwareForm` | frontend/js/settings-models.js:733 |
+| `paintModelHardware` | frontend/js/settings-models.js:709 |
+| `putModelHardware` | frontend/js/settings-models.js:746 |
+| `refreshModelHardware` | frontend/js/settings-models.js:719 |
+| `renderCustomCards` | frontend/js/settings-models.js:785 |
+| `renderEmbeddingPicker` | frontend/js/settings-models.js:886 |
+| `renderInstalledModels` | frontend/js/settings-models.js:567 |
+| `renderSuggested` | frontend/js/settings-models.js:583 |
+| `saveModelHardware` | frontend/js/settings-models.js:752 |
+| `updateModelProgress` | frontend/js/settings-models.js:504 |
 | `wireModelCards` | frontend/js/settings-models.js:364 |
 
 ### frontend/js/settings-packages.js (22)

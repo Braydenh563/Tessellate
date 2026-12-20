@@ -235,6 +235,8 @@ function ocrIsLocal(reader) {
 //: RapidOCR is a choice of its own (INBOX 717): one option, one engine.
 function ocrCan(reader) {
   const engine = ocrReaders.engine;
+  //: "any": something can read, so "not read yet" has a next step; with none, the empty state is the one notice (L-general-883).
+  if (reader === "any") return ["tesseract", "rapidocr", "vision", "ocr"].some(ocrCan);
   if (reader === "tesseract") return engine ? Boolean(engine.binary && engine.package) : Boolean(ocrReaders.tesseract);
   if (reader === "rapidocr") return Boolean(engine?.rapidocr);
   return reader === "ocr" ? Boolean(ocrReaders.ocr) : Boolean(ocrReaders.vision);

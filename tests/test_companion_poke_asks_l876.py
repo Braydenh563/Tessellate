@@ -1,4 +1,4 @@
-"""L-general-876: a poke on the in-app companion says the notebook's next news (with its act),
+"""Source text: node-run on the real file, since the companion needs a browser. L-general-876: a poke on the in-app companion says the notebook's next news (with its act),
 each press the next one, and a mood line only when nothing is due. Run in node on the real file."""
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ global.document = { hidden: false };
 const buddy = { isConnected: true, dataset: {}, querySelector: () => null };
 new Function(fs.readFileSync(process.argv[1], "utf8")).call(global);
 (async () => {
-  for (let i = 0; i < spec.pokes; i++) await window.nameMarkBuddyAsk(buddy);
+  for (let i = 0; i < spec.pokes; i++) await window.nameMarkBuddyRemark(buddy);
   console.log(JSON.stringify(said));
 })();
 """
@@ -58,7 +58,7 @@ def test_a_poke_with_nothing_due_or_no_answer_says_its_mood_line():
 
 def test_the_poke_calls_the_ask_and_the_day_cap_is_only_for_unprompted_remarks():
     build = (ROOT / "frontend/js/avatars-build.js").read_text(encoding="utf-8")
-    assert "nameMarkBuddyAsk(buddy);" in build
+    assert "nameMarkBuddyRemark(buddy);" in build
     lazy = (ROOT / "frontend/js/companion-remark.js").read_text(encoding="utf-8")
-    ask = lazy[lazy.index("async function nameMarkBuddyAsk"):]
+    ask = lazy[lazy.index("async function nameMarkRemarkAsk"):]
     assert "nameMarkRemarkMay" not in ask

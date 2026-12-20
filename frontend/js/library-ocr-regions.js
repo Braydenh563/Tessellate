@@ -123,10 +123,8 @@ function ocrRenderRegions(body) {
   }
   source.hidden = false;
   source.classList.toggle("ocr-source-weak", body.source !== "tesseract");
-  //: With no reader at all the empty state already says so, with its Install: the line "not read yet" is a third copy (L-general-883).
-  const noReader = Boolean(ocrReaders.engine) && !hasReading && !["tesseract", "rapidocr", "vision", "ocr"].some((reader) => ocrCan(reader));
-  message.textContent = noReader ? "" : body.message || "";
-  message.classList.toggle("hidden", noReader || !body.message);
+  message.textContent = body.message && (hasReading || !ocrReaders.engine || ocrCan("any")) ? body.message : "";
+  message.classList.toggle("hidden", !message.textContent);
 
   const positioned = body.source === "tesseract";
   //: **"I dont think that the regions works."** It did: there was simply

@@ -58,7 +58,9 @@
     bubble.appendChild(row);
   }
 
-  async function nameMarkBuddyRemark() {
+  //: Given a buddy it is a poke's answer (`nameMarkRemarkAsk`); with none, the unprompted remark.
+  async function nameMarkBuddyRemark(poked) {
+    if (poked) return nameMarkRemarkAsk(poked);
     const now = Date.now();
     const today = new Date(now).toLocaleDateString("en-CA");
     const day = prefs.json(NMB_REMARK_DAY, {});
@@ -113,7 +115,7 @@
   let askAt = 0;
   let askNext = 0;
 
-  async function nameMarkBuddyAsk(buddy) {
+  async function nameMarkRemarkAsk(buddy) {
     const mood = () => nameMarkSay(buddy, nameMarkLine(buddy.dataset.seed || ""));
     if (Date.now() - askAt > NMB_ASK_FRESH_MS) {
       try {
@@ -133,5 +135,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { nameMarkBuddyRemark, nameMarkBuddyAsk });
+  Object.assign(window, { nameMarkBuddyRemark });
 })();

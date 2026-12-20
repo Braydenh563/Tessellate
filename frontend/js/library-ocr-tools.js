@@ -147,7 +147,7 @@ function ocrStageRead(read) {
     if (!read) {
       if (button.getAttribute("aria-disabled") !== "true") button.dataset.ocrTitle = button.title || "";
       button.setAttribute("aria-disabled", "true");
-      button.title = "Read the page first: there is no text yet.";
+      button.title = "Read the page first.";
     } else if (button.getAttribute("aria-disabled") === "true") {
       button.removeAttribute("aria-disabled");
       button.title = button.dataset.ocrTitle || "";
