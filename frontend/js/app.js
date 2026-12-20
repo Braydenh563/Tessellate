@@ -604,7 +604,7 @@ function showLockScreen(setupMode) {
   //: length rule, which was only ever shown after a failed attempt, and that
   //: `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this machine. Your notes stay here, and nothing goes online unless you turn it on later."
+    ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's
