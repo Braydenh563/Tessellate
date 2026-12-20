@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30668, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15072, test files 4481, tests 30672, plan headings 674, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15068)
+## Backend modules (15072)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17980,43 +17980,43 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_TurnPlan` | src/tessellate/ai/agent_turn.py:380 |
-| `_TurnState` | src/tessellate/ai/agent_turn.py:736 |
-| `_cleared_page` | src/tessellate/ai/agent_turn.py:1161 |
-| `_clip_strings` | src/tessellate/ai/agent_turn.py:831 |
-| `_composition_tokens` | src/tessellate/ai/agent_turn.py:516 |
-| `_copies_what_was_read` | src/tessellate/ai/agent_turn.py:311 |
-| `_first_round_tools` | src/tessellate/ai/agent_turn.py:1002 |
-| `_first_toolbox` | src/tessellate/ai/agent_turn.py:567 |
-| `_fit_result` | src/tessellate/ai/agent_turn.py:857 |
-| `_fit_toolboxes` | src/tessellate/ai/agent_turn.py:475 |
-| `_focus` | src/tessellate/ai/agent_turn.py:360 |
-| `_focus_names` | src/tessellate/ai/agent_turn.py:423 |
-| `_forced_round_keep` | src/tessellate/ai/agent_turn.py:985 |
-| `_names_an_existing_category` | src/tessellate/ai/agent_turn.py:961 |
-| `_narrow_keeps` | src/tessellate/ai/agent_turn.py:408 |
+| `_TurnPlan` | src/tessellate/ai/agent_turn.py:385 |
+| `_TurnState` | src/tessellate/ai/agent_turn.py:741 |
+| `_cleared_page` | src/tessellate/ai/agent_turn.py:1166 |
+| `_clip_strings` | src/tessellate/ai/agent_turn.py:836 |
+| `_composition_tokens` | src/tessellate/ai/agent_turn.py:521 |
+| `_copies_what_was_read` | src/tessellate/ai/agent_turn.py:316 |
+| `_first_round_tools` | src/tessellate/ai/agent_turn.py:1007 |
+| `_first_toolbox` | src/tessellate/ai/agent_turn.py:572 |
+| `_fit_result` | src/tessellate/ai/agent_turn.py:862 |
+| `_fit_toolboxes` | src/tessellate/ai/agent_turn.py:480 |
+| `_focus` | src/tessellate/ai/agent_turn.py:365 |
+| `_focus_names` | src/tessellate/ai/agent_turn.py:428 |
+| `_forced_round_keep` | src/tessellate/ai/agent_turn.py:990 |
+| `_names_an_existing_category` | src/tessellate/ai/agent_turn.py:966 |
+| `_narrow_keeps` | src/tessellate/ai/agent_turn.py:413 |
 | `_notes_section` | src/tessellate/ai/agent_turn.py:105 |
 | `_now_hint` | src/tessellate/ai/agent_turn.py:45 |
-| `_picture_in_hand` | src/tessellate/ai/agent_turn.py:334 |
-| `_plan_exempt` | src/tessellate/ai/agent_turn.py:418 |
-| `_prefetch_outbound` | src/tessellate/ai/agent_turn.py:884 |
-| `_prepare_turn` | src/tessellate/ai/agent_turn.py:599 |
-| `_recent_text` | src/tessellate/ai/agent_turn.py:263 |
-| `_requires_a_call` | src/tessellate/ai/agent_turn.py:914 |
-| `_round_limits` | src/tessellate/ai/agent_turn.py:552 |
-| `_round_stream` | src/tessellate/ai/agent_turn.py:1046 |
-| `_shortened` | src/tessellate/ai/agent_turn.py:842 |
-| `_whole_card` | src/tessellate/ai/agent_turn.py:1066 |
-| `_wrap_up_round` | src/tessellate/ai/agent_turn.py:1177 |
-| `all_it_names` | src/tessellate/ai/agent_turn.py:1135 |
-| `build_agent_messages` | src/tessellate/ai/agent_turn.py:158 |
-| `exact_act_instead` | src/tessellate/ai/agent_turn.py:1109 |
-| `from_outside` | src/tessellate/ai/agent_turn.py:1060 |
-| `recovery_for` | src/tessellate/ai/agent_turn.py:241 |
-| `settle_round` | src/tessellate/ai/agent_turn.py:1219 |
-| `stuck_answer` | src/tessellate/ai/agent_turn.py:1238 |
-| `unrun_act_events` | src/tessellate/ai/agent_turn.py:1090 |
-| `waiting_line` | src/tessellate/ai/agent_turn.py:1085 |
+| `_picture_in_hand` | src/tessellate/ai/agent_turn.py:339 |
+| `_plan_exempt` | src/tessellate/ai/agent_turn.py:423 |
+| `_prefetch_outbound` | src/tessellate/ai/agent_turn.py:889 |
+| `_prepare_turn` | src/tessellate/ai/agent_turn.py:604 |
+| `_recent_text` | src/tessellate/ai/agent_turn.py:268 |
+| `_requires_a_call` | src/tessellate/ai/agent_turn.py:919 |
+| `_round_limits` | src/tessellate/ai/agent_turn.py:557 |
+| `_round_stream` | src/tessellate/ai/agent_turn.py:1051 |
+| `_shortened` | src/tessellate/ai/agent_turn.py:847 |
+| `_whole_card` | src/tessellate/ai/agent_turn.py:1071 |
+| `_wrap_up_round` | src/tessellate/ai/agent_turn.py:1182 |
+| `all_it_names` | src/tessellate/ai/agent_turn.py:1140 |
+| `build_agent_messages` | src/tessellate/ai/agent_turn.py:163 |
+| `exact_act_instead` | src/tessellate/ai/agent_turn.py:1114 |
+| `from_outside` | src/tessellate/ai/agent_turn.py:1065 |
+| `recovery_for` | src/tessellate/ai/agent_turn.py:246 |
+| `settle_round` | src/tessellate/ai/agent_turn.py:1224 |
+| `stuck_answer` | src/tessellate/ai/agent_turn.py:1243 |
+| `unrun_act_events` | src/tessellate/ai/agent_turn.py:1095 |
+| `waiting_line` | src/tessellate/ai/agent_turn.py:1090 |
 
 ### src/tessellate/ai/anchor_acts.py (3)
 
@@ -23326,6 +23326,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ask` | src/tessellate/ai/follow_items.py:225 |
 | `read` | src/tessellate/ai/follow_items.py:210 |
 | `shown` | src/tessellate/ai/follow_items.py:55 |
+
+### src/tessellate/ai/followup_context.py (4)
+
+| Name | File:line |
+|---|---|
+| `_norm` | src/tessellate/ai/followup_context.py:38 |
+| `named_by_last_answer` | src/tessellate/ai/followup_context.py:42 |
+| `named_ids` | src/tessellate/ai/followup_context.py:49 |
+| `reuses_last_answer` | src/tessellate/ai/followup_context.py:21 |
 
 ### src/tessellate/ai/followups.py (3)
 
@@ -37656,7 +37665,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30668)
+## Tests (30672)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39554,6 +39563,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_follow_scan_bound_1212.py | 2 |
 | tests/test_follow_up_open_loops_676.py | 1 |
 | tests/test_follow_up_subject_l938.py | 14 |
+| tests/test_followup_context.py | 4 |
 | tests/test_followup_ordinal_e14.py | 9 |
 | tests/test_followup_referent_1029.py | 9 |
 | tests/test_followup_trail_490.py | 3 |
@@ -42143,7 +42153,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (673)
+## Plan headings (674)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -42513,6 +42523,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Dispatch | docs/roadmap/LEDGER.md:22 |
 | Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:433 |
 | Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:545 |
+| Follow-ups that need no new retrieval, 2026-12-20 (L-chat-825) | docs/roadmap/CHAT_PLAN.md:1890 |
 | Found by an agent while measuring something else (2026-09-08, graph) | docs/roadmap/CHAT_PLAN.md:580 |
 | Gap audit against XMind and MindNode, 2026-10-25 (wb2) | docs/roadmap/MINDMAP_PLAN.md:1784 |
 | Gap audit against draw.io, 2026-10-25 (wb2) | docs/roadmap/WHITEBOARD_PLAN.md:1343 |
