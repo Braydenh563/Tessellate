@@ -310,8 +310,9 @@
         if (wbInitPointerState.wbLongPress !== lp || wbInitPointerState.wbMarqueeStart) return;
         const [x, y] = getLogicalMouse({ clientX: lp.x, clientY: lp.y });
         wbInitPointerState.wbMarqueeStart = { x, y, shiftKey: false, pointerId: lp.id, pending: true, place: null, move: false, touch: true };
-        lp.block = (ev) => { ev.stopImmediatePropagation(); ev.preventDefault(); };
-        window.addEventListener("touchmove", lp.block, { capture: true, passive: false });
+        //: Passive: the board is `touch-action: none`, so the page never scrolls; stopping d3-zoom's own handlers is enough.
+        lp.block = (ev) => ev.stopImmediatePropagation();
+        window.addEventListener("touchmove", lp.block, { capture: true, passive: true });
         navigator.vibrate?.(8);
       }, 450);
       wbInitPointerState.wbLongPress = lp;

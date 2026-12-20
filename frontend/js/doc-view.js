@@ -3,9 +3,9 @@
 // at call time; one closure, and what other files call is the `Object.assign` at the foot.
 (() => {
   function docZoomStep(current, delta) {
-    const at = DOC_TEXT_SIZES.indexOf(current);
-    const next = Math.min(DOC_TEXT_SIZES.length - 1, Math.max(0, (at < 0 ? 1 : at) + delta));
-    return DOC_TEXT_SIZES[next];
+    const at = docFocusKit.sizes.indexOf(current);
+    const next = Math.min(docFocusKit.sizes.length - 1, Math.max(0, (at < 0 ? 1 : at) + delta));
+    return docFocusKit.sizes[next];
   }
 
   //: **Zoom and column width are kept per document** (L-documents-245): `doc-view-by-doc` maps a
@@ -49,9 +49,9 @@
   function docShowView(id) {
     docViewId = id || null;
     const view = (id && docViewMap()[id]) || {};
-    const now = docTypographyNow();
-    const size = DOC_TEXT_SIZES.includes(view.size) ? view.size : (prefs.get("doc-text-size", null) || "medium");
-    applyDocTypography(DOC_TEXT_SIZES.includes(size) ? size : "medium", now.spacing);
+    const now = docFocusKit.now();
+    const size = docFocusKit.sizes.includes(view.size) ? view.size : (prefs.get("doc-text-size", null) || "medium");
+    docFocusKit.apply(docFocusKit.sizes.includes(size) ? size : "medium", now.spacing);
     applyDocMeasure(Number(view.measure) > 0 ? Number(view.measure) : 0);
   }
 
@@ -62,19 +62,20 @@
       // see docViewSave
     }
     docViewSave({ size });
-    applyDocTypography(size, docTypographyNow().spacing);
+    docFocusKit.apply(size, docFocusKit.now().spacing);
   }
 
   //: Gives back the full screen the editor's own button took, in the browser or the desktop window.
   //: Called when the mode is left and when the Documents tab is hidden (L-documents-258: leaving the
   //: tab with full screen on left the whole app full screen).
   function docFocusReleaseFullscreen() {
-    if (docFocusOwnsFullscreen && docDesktopFs().full) {
-      docDesktopFullscreenToggle().then(docFocusSyncFullscreen);
-    } else if (docFocusOwnsFullscreen && document.fullscreenElement) {
+    const kit = docFocusKit;
+    if (kit.owns() && kit.fs().full) {
+      kit.fsToggle().then(kit.fsSync);
+    } else if (kit.owns() && document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     }
-    docFocusOwnsFullscreen = false;
+    kit.owns(false);
   }
 
   {
@@ -86,7 +87,7 @@
       const step = { "=": 1, "+": 1, "-": -1, "_": -1 }[event.key];
       if (step === undefined && event.key !== "0") return;
       event.preventDefault();
-      const now = docTypographyNow();
+      const now = docFocusKit.now();
       const size = event.key === "0" ? "medium" : docZoomStep(now.size, step);
       if (size !== now.size) docSetSize(size);
     });

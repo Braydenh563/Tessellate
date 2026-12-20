@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9907, frontend ids 3022, CSS sections 557, backend routes 813, backend modules 15052, test files 4464, tests 30629, plan headings 672, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9907, frontend ids 3022, CSS sections 557, backend routes 813, backend modules 15052, test files 4464, tests 30630, plan headings 672, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9907)
 
@@ -9103,21 +9103,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chosenSkillVerify` | frontend/js/settings-controls-data.js:314 |
 | `deleteProfile` | frontend/js/settings-controls-data.js:228 |
 | `exportFullBackup` | frontend/js/settings-controls-data.js:216 |
-| `makeMcpLink` | frontend/js/settings-controls-data.js:565 |
-| `mcpClientRow` | frontend/js/settings-controls-data.js:585 |
-| `mcpLinkSet` | frontend/js/settings-controls-data.js:621 |
-| `mcpScope` | frontend/js/settings-controls-data.js:513 |
-| `mcpScopeWords` | frontend/js/settings-controls-data.js:518 |
-| `mcpSignInRow` | frontend/js/settings-controls-data.js:535 |
+| `makeMcpLink` | frontend/js/settings-controls-data.js:560 |
+| `mcpClientRow` | frontend/js/settings-controls-data.js:580 |
+| `mcpLinkSet` | frontend/js/settings-controls-data.js:616 |
+| `mcpScope` | frontend/js/settings-controls-data.js:508 |
+| `mcpScopeWords` | frontend/js/settings-controls-data.js:513 |
+| `mcpSignInRow` | frontend/js/settings-controls-data.js:530 |
 | `mergeDuplicateGroup` | frontend/js/settings-controls-data.js:118 |
 | `mergeNamedPrompts` | frontend/js/settings-controls-data.js:241 |
 | `renderDuplicateGroups` | frontend/js/settings-controls-data.js:60 |
-| `renderMcpClients` | frontend/js/settings-controls-data.js:503 |
-| `renderMcpSignIns` | frontend/js/settings-controls-data.js:525 |
-| `renderMcpSnippet` | frontend/js/settings-controls-data.js:463 |
+| `renderMcpClients` | frontend/js/settings-controls-data.js:498 |
+| `renderMcpSignIns` | frontend/js/settings-controls-data.js:520 |
+| `renderMcpSnippet` | frontend/js/settings-controls-data.js:458 |
 | `renderStatusBarSettings` | frontend/js/settings-controls-data.js:400 |
 | `restoreFullBackup` | frontend/js/settings-controls-data.js:179 |
-| `revokeMcpLink` | frontend/js/settings-controls-data.js:607 |
+| `revokeMcpLink` | frontend/js/settings-controls-data.js:602 |
 
 ### frontend/js/settings-controls-lan.js (23)
 
@@ -12527,15 +12527,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitPointer` | frontend/js/whiteboard-pointer.js:1106 |
+| `wbInitPointer` | frontend/js/whiteboard-pointer.js:1107 |
 | `wbInitPointerPart1` | frontend/js/whiteboard-pointer.js:4 |
 | `wbInitPointerPart2` | frontend/js/whiteboard-pointer.js:149 |
-| `wbInitPointerPart3` | frontend/js/whiteboard-pointer.js:327 |
-| `wbInitPointerPart4` | frontend/js/whiteboard-pointer.js:458 |
-| `wbInitPointerPart5` | frontend/js/whiteboard-pointer.js:597 |
-| `wbInitPointerPart6` | frontend/js/whiteboard-pointer.js:740 |
-| `wbInitPointerPart7` | frontend/js/whiteboard-pointer.js:883 |
-| `wbInitPointerPart8` | frontend/js/whiteboard-pointer.js:970 |
+| `wbInitPointerPart3` | frontend/js/whiteboard-pointer.js:328 |
+| `wbInitPointerPart4` | frontend/js/whiteboard-pointer.js:459 |
+| `wbInitPointerPart5` | frontend/js/whiteboard-pointer.js:598 |
+| `wbInitPointerPart6` | frontend/js/whiteboard-pointer.js:741 |
+| `wbInitPointerPart7` | frontend/js/whiteboard-pointer.js:884 |
+| `wbInitPointerPart8` | frontend/js/whiteboard-pointer.js:971 |
 
 ### frontend/js/whiteboard-present.js (24)
 
@@ -20527,21 +20527,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_about_groups` | src/tessellate/ai/composer_kinds.py:676 |
-| `_about_hits` | src/tessellate/ai/composer_kinds.py:661 |
+| `_about_groups` | src/tessellate/ai/composer_kinds.py:675 |
+| `_about_hits` | src/tessellate/ai/composer_kinds.py:660 |
 | `_address` | src/tessellate/ai/composer_kinds.py:192 |
-| `_all_hits` | src/tessellate/ai/composer_kinds.py:685 |
+| `_all_hits` | src/tessellate/ai/composer_kinds.py:684 |
 | `_asked` | src/tessellate/ai/composer_kinds.py:126 |
 | `_asked_kind` | src/tessellate/ai/composer_kinds.py:406 |
 | `_aware` | src/tessellate/ai/composer_kinds.py:316 |
 | `_bare` | src/tessellate/ai/composer_kinds.py:159 |
-| `_beside` | src/tessellate/ai/composer_kinds.py:534 |
+| `_beside` | src/tessellate/ai/composer_kinds.py:533 |
 | `_boards` | src/tessellate/ai/composer_kinds.py:320 |
 | `_card` | src/tessellate/ai/composer_kinds.py:113 |
 | `_documents` | src/tessellate/ai/composer_kinds.py:327 |
-| `_edited_at` | src/tessellate/ai/composer_kinds.py:493 |
-| `_edited_on` | src/tessellate/ai/composer_kinds.py:497 |
-| `_events` | src/tessellate/ai/composer_kinds.py:719 |
+| `_edited_at` | src/tessellate/ai/composer_kinds.py:492 |
+| `_edited_on` | src/tessellate/ai/composer_kinds.py:496 |
+| `_events` | src/tessellate/ai/composer_kinds.py:718 |
 | `_files` | src/tessellate/ai/composer_kinds.py:346 |
 | `_found_said` | src/tessellate/ai/composer_kinds.py:197 |
 | `_gather` | src/tessellate/ai/composer_kinds.py:306 |
@@ -20551,13 +20551,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_inventory_match` | src/tessellate/ai/composer_kinds.py:399 |
 | `_is_code` | src/tessellate/ai/composer_kinds.py:64 |
 | `_kind_said` | src/tessellate/ai/composer_kinds.py:70 |
-| `_last_edited` | src/tessellate/ai/composer_kinds.py:502 |
+| `_last_edited` | src/tessellate/ai/composer_kinds.py:501 |
 | `_library_besides` | src/tessellate/ai/composer_kinds.py:432 |
-| `_listing` | src/tessellate/ai/composer_kinds.py:513 |
+| `_listing` | src/tessellate/ai/composer_kinds.py:512 |
 | `_matching` | src/tessellate/ai/composer_kinds.py:183 |
 | `_name` | src/tessellate/ai/composer_kinds.py:108 |
-| `_named_for` | src/tessellate/ai/composer_kinds.py:667 |
-| `_notes_count` | src/tessellate/ai/composer_kinds.py:569 |
+| `_named_for` | src/tessellate/ai/composer_kinds.py:666 |
+| `_notes_count` | src/tessellate/ai/composer_kinds.py:568 |
 | `_panel` | src/tessellate/ai/composer_kinds.py:121 |
 | `_panels` | src/tessellate/ai/composer_kinds.py:256 |
 | `_query` | src/tessellate/ai/composer_kinds.py:75 |
@@ -20569,18 +20569,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_src` | src/tessellate/ai/composer_kinds.py:245 |
 | `_views` | src/tessellate/ai/composer_kinds.py:270 |
 | `_wanted` | src/tessellate/ai/composer_kinds.py:97 |
-| `_window_phrase` | src/tessellate/ai/composer_kinds.py:578 |
-| `about` | src/tessellate/ai/composer_kinds.py:639 |
-| `besides_notes` | src/tessellate/ai/composer_kinds.py:584 |
-| `counts` | src/tessellate/ai/composer_kinds.py:545 |
-| `events` | src/tessellate/ai/composer_kinds.py:710 |
+| `_window_phrase` | src/tessellate/ai/composer_kinds.py:577 |
+| `about` | src/tessellate/ai/composer_kinds.py:638 |
+| `besides_notes` | src/tessellate/ai/composer_kinds.py:583 |
+| `counts` | src/tessellate/ai/composer_kinds.py:544 |
+| `events` | src/tessellate/ai/composer_kinds.py:709 |
 | `find` | src/tessellate/ai/composer_kinds.py:216 |
 | `inventory` | src/tessellate/ai/composer_kinds.py:444 |
-| `listed` | src/tessellate/ai/composer_kinds.py:695 |
-| `not_a_list` | src/tessellate/ai/composer_kinds.py:618 |
-| `picked` | src/tessellate/ai/composer_kinds.py:602 |
-| `random_asked` | src/tessellate/ai/composer_kinds.py:626 |
-| `ranked` | src/tessellate/ai/composer_kinds.py:468 |
+| `listed` | src/tessellate/ai/composer_kinds.py:694 |
+| `not_a_list` | src/tessellate/ai/composer_kinds.py:617 |
+| `picked` | src/tessellate/ai/composer_kinds.py:601 |
+| `random_asked` | src/tessellate/ai/composer_kinds.py:625 |
+| `ranked` | src/tessellate/ai/composer_kinds.py:467 |
 | `rows_of` | src/tessellate/ai/composer_kinds.py:364 |
 
 ### src/tessellate/ai/composer_label.py (2)
@@ -32806,16 +32806,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Status` | src/tessellate/core/hotkey.py:31 |
-| `_listen` | src/tessellate/core/hotkey.py:95 |
+| `_listen` | src/tessellate/core/hotkey.py:96 |
 | `_split` | src/tessellate/core/hotkey.py:41 |
 | `_stop` | src/tessellate/core/hotkey.py:119 |
 | `_virtual_key` | src/tessellate/core/hotkey.py:61 |
-| `apply` | src/tessellate/core/hotkey.py:128 |
+| `apply` | src/tessellate/core/hotkey.py:127 |
 | `normalise` | src/tessellate/core/hotkey.py:77 |
 | `parse` | src/tessellate/core/hotkey.py:69 |
-| `start` | src/tessellate/core/hotkey.py:157 |
-| `status` | src/tessellate/core/hotkey.py:91 |
-| `supported` | src/tessellate/core/hotkey.py:87 |
+| `start` | src/tessellate/core/hotkey.py:156 |
+| `status` | src/tessellate/core/hotkey.py:92 |
+| `supported` | src/tessellate/core/hotkey.py:88 |
 
 ### src/tessellate/core/ics_import.py (13)
 
@@ -37611,7 +37611,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30629)
+## Tests (30630)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41387,7 +41387,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_stats_reminders_both_g3_l252.py | 2 |
 | tests/test_stats_router_subject.py | 2 |
 | tests/test_stats_weekly_offer.py | 4 |
-| tests/test_status_autohide.py | 5 |
+| tests/test_status_autohide.py | 6 |
 | tests/test_status_bar_fit.py | 4 |
 | tests/test_status_bar_fit_1672.py | 4 |
 | tests/test_status_bar_grammar.py | 6 |

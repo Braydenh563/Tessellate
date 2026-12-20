@@ -462,7 +462,6 @@ _RANKED = (
     re.compile(rf"^(?:what (?:was|is) |which (?:was|is) |show me |give me )?(?:my |the )?(?P<last>last|latest|most recent(?:ly edited)?|newest) {_KIND_WORDS}(?: (?:that )?i (?:edited|opened|changed|worked on|updated|used))?$", re.I),
 )
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
-_BOARD_KINDS = {"board", "map"}
 
 
 def ranked(session: Session, typed: str, today: date) -> str | None:

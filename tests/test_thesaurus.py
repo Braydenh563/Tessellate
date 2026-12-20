@@ -7,8 +7,9 @@ from tessellate.ai import related_terms
 
 
 def test_a_word_no_curated_list_holds_has_synonyms():
-    assert "automobile" in related_terms.related("car")
-    assert "attorney" in related_terms.close("lawyer")
+    car, lawyer = related_terms.related("car"), related_terms.close("lawyer")
+    assert "automobile" in car
+    assert "attorney" in lawyer
 
 
 def test_a_word_is_never_its_own_synonym_and_the_licence_travels():

@@ -80,7 +80,8 @@ def normalise(combo: str) -> str:
 
 _lock = threading.Lock()
 _action: Callable[[], None] | None = None
-_thread_id = 0
+#: The listening thread's id, for the quit message that ends its loop (0: none).
+_listener = {"tid": 0}
 _status = Status(False, DEFAULT, False, "The desktop window is not running.")
 
 
@@ -94,8 +95,7 @@ def status() -> Status:
 
 def _listen(mods: int, vk: int, combo: str, done: dict, ready: threading.Event) -> None:
     """One thread owns the registration: the system delivers WM_HOTKEY to the thread that asked."""
-    import ctypes
-    from ctypes import wintypes
+    import ctypes.wintypes
 
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     done["tid"] = kernel32.GetCurrentThreadId()
@@ -104,7 +104,7 @@ def _listen(mods: int, vk: int, combo: str, done: dict, ready: threading.Event) 
         ready.set()
         return
     ready.set()
-    msg = wintypes.MSG()
+    msg = ctypes.wintypes.MSG()
     try:
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
             if msg.message == _WM_HOTKEY and _action:
@@ -117,17 +117,16 @@ def _listen(mods: int, vk: int, combo: str, done: dict, ready: threading.Event) 
 
 
 def _stop() -> None:
-    global _thread_id
-    if _thread_id and supported():
+    if _listener["tid"] and supported():
         import ctypes
 
-        ctypes.windll.user32.PostThreadMessageW(_thread_id, _WM_QUIT, 0, 0)
-    _thread_id = 0
+        ctypes.windll.user32.PostThreadMessageW(_listener["tid"], _WM_QUIT, 0, 0)
+    _listener["tid"] = 0
 
 
 def apply(combo: str, enabled: bool = True) -> Status:
     """Register `combo` (or release the keys when off); the result says why not."""
-    global _status, _thread_id
+    global _status
     with _lock:
         try:
             mods, vk, text = parse(combo)
@@ -149,7 +148,7 @@ def apply(combo: str, enabled: bool = True) -> Status:
             if "error" in done:
                 _status = Status(True, text, False, f"{text} is already used by another program. Pick another combination.")
             else:
-                _thread_id = done.get("tid", 0)
+                _listener["tid"] = done.get("tid", 0)
                 _status = Status(True, text, True, "")
         return _status
 

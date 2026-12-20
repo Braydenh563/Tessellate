@@ -35,3 +35,11 @@ def test_tab_switch_and_reminders_are_announced():
     nav = Path("frontend/js/navigation-tabs.js").read_text()
     assert 'announce(`${tabLabel} page`' in nav
     assert 'announce(`Reminders: ${nounCount(openRows.length, "open reminder")}`' in Path("frontend/js/shell-reminders.js").read_text()
+
+
+def test_status_list_redraw_keeps_the_hide_row():
+    """The row sits in `#status-bar-items`, which `renderStatusBarSettings` redraws: it is put back, or settings-rows.js throws at load."""
+    data = Path("frontend/js/settings-controls-data.js").read_text()
+    body = data.split("function renderStatusBarSettings()")[1].split("\n  }\n")[0]
+    assert '"status-autohide-toggle"' in body.split("box.replaceChildren()")[0]
+    assert "box.append(...fixedLabels)" in body

@@ -401,15 +401,12 @@
     const box = $("status-bar-items");
     if (!box) return;
     const hidden = hiddenStatusSlots();
-    // The clock's own row lives inside this same container now (index.html): 
-    // moved there so it wraps as one more compact chip alongside STATUS_SLOTS'
-    // instead of stretching full-width as a lone sibling after the flex box.
-    // `replaceChildren()` below is only ever meant to clear the *generated*
-    // rows this loop is about to rebuild; without pulling the static clock
-    // label out first, it would delete that markup along with them on every
-    // call and silently orphan `#status-bar-clock-toggle` for the rest of
-    // this function.
-    const clockLabel = document.getElementById("status-bar-clock-toggle")?.closest("label");
+    // The clock's and "Hide until needed" rows are static markup in this same
+    // container (settings.html), wrapping as chips alongside STATUS_SLOTS'.
+    // `replaceChildren()` below clears only the *generated* rows: the static
+    // labels are pulled out first and put back, or a redraw deletes them and
+    // settings-rows.js finds no `#status-autohide-toggle` (a load-time throw).
+    const fixedLabels = ["status-bar-clock-toggle", "status-autohide-toggle"].map((id) => document.getElementById(id)?.closest("label")).filter(Boolean);
     //: The clock's own opt-in toggle, not one of STATUS_SLOTS (it is off by default, so it is wired apart).
     const wireClock = () => {
       const clockToggle = $("status-bar-clock-toggle");
@@ -422,7 +419,7 @@
       };
     };
     //: Drawn once; a later open only sets the ticks (perf audit 1108 P12: 11 listeners and their rows per open).
-    const drawn = box.querySelectorAll(".status-bar-item");
+    const drawn = [...box.querySelectorAll(".status-bar-item")].filter((el) => !fixedLabels.includes(el));
     if (drawn.length === STATUS_SLOTS.length) {
       STATUS_SLOTS.forEach((slot, at) => { drawn[at].querySelector("input").checked = !hidden.has(slot.key); });
       wireClock();
@@ -450,10 +447,8 @@
       label.append(box_, text);
       box.appendChild(label);
     }
-    // Put the clock's row back: see the comment above `clockLabel`'s
-    // declaration. Appended last, so it reads as the odd one out it actually
-    // is (off by default) without visually separating from its siblings.
-    if (clockLabel) box.appendChild(clockLabel);
+    // The static rows go back last (see `fixedLabels`): off by default, they read as the odd ones out.
+    box.append(...fixedLabels);
     wireClock();
   }
 
