@@ -20117,3 +20117,11 @@ input[type="color"].wb-mixed {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* L-documents-240: the formatting bar is sticky at `--layer-stuck + 1`, and the dock's own
+   menus sat in a lower layer, so every open dock menu (the ... menu, the view menu) was
+   drawn under the bar. The dock stands above the bar for as long as one of its menus is open. */
+.doc-dock:has(.doc-dock-menu[open]) {
+  position: relative;
+  z-index: calc(var(--layer-stuck) + 2);
+}

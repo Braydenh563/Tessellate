@@ -936,8 +936,7 @@ function editorTokenAt(textarea, trigger) {
   if (trigger === "[[" && upto.slice(open).includes("]]")) return null;
   if (trigger === "/") {
     const before = open === 0 ? "\n" : upto[open - 1];
-    if (!/\s/.test(before)) return null;
-    if (doc && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
+    if (!/\s/.test(before) || (doc && window.docCmParts?.caretInCode(textarea.view.state, caret))) return null;
     // A slash command runs on past a space only while some row still holds the
     // words typed so far; otherwise a space makes it prose.
     if (/\s/.test(fragment) && !editorTokenAt.phrase(textarea, fragment)) return null;
