@@ -169,7 +169,7 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # passed (the complexity seed only shrinks, a toast or kebab table names the
   # file it lives in, storage goes through prefs, a module's line cap). About
   # 30 seconds, most of it the complexity walk.
-  tests/test_complexity.py tests/test_error_toasts.py tests/test_icon_conventions.py
+  tests/test_complexity.py tests/test_complexity_js.py tests/test_error_toasts.py tests/test_icon_conventions.py
   tests/test_prefs_module.py tests/test_module_line_caps.py
   # The site's own checks, including that no retired docs/ copy of
   # CHANGELOG, CONTRIBUTING or SECURITY comes back (L787): the changed-test

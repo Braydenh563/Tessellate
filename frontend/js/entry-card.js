@@ -297,6 +297,129 @@
     return mark;
   }
 
+  //: The tag row of a card (split out of `entryItem`, L-general-668): tags, suggestions, the "+ Tag" chip.
+  function appendTagChips(meta, entry, options) {
+    //: `hashtag` marks a real tag: `tag` alone is also the quiet look the
+    //: documents, the source and the space borrow, and only a tag gets the #.
+    for (const tag of entry.tags) {
+      //: The meeting chip says it, and opens the meeting (INBOX 644): a
+      //: "#meeting" beside it was the same fact twice on one line.
+      if (options.actions && tag === "meeting" && !entry.is_board) continue;
+      const tagChip = options.actions
+        ? chip(tag, "tag hashtag", (event) => {
+          event.stopPropagation();
+          filterNotesByTag(tag);
+        })
+        : chip(tag, "tag hashtag");
+      if (options.actions) {
+        const carrying = tagAddChipKind.carrying(tag);
+        tagChip.title = `Notes tagged #${tag}${carrying ? ` (${carrying})` : ""}`;
+        tagChip.setAttribute("aria-haspopup", "menu");
+        //: The chip's own menu (INBOX 447 (4)): Show notes, Rename, Remove from
+        //: this note. Right-click and the menu keys; a plain click still filters.
+        rowOn(tagChip, "contextmenu", (event) => {
+          event.preventDefault(); event.stopPropagation();
+          openTagChipMenu(tagChip, entry, tag, event.clientX, event.clientY);
+        });
+        //: A hold on a phone is the same menu, and takes the hold away from the
+        //: note's own menu (`rowMenuAtEvent` leaves `[data-chip-menu]` alone).
+        tagChip.dataset.chipMenu = "tag";
+        tagChip.dataset.rowHold = "1";
+        rowOn(tagChip, "hold", (event, point) => openTagChipMenu(tagChip, entry, tag, point.x, point.y));
+        rowOn(tagChip, "keydown", (event) => {
+          if (event.key !== "ContextMenu"&& !(event.key === "F10" && event.shiftKey)) return;
+          event.preventDefault(); event.stopPropagation();
+          openTagChipMenu(tagChip, entry, tag);
+        });
+      }
+      tagChip.dataset.tag = tag;
+      meta.appendChild(tagChip);
+    }
+    //: Where the tags that do not fit go (INBOX 455 (1), `fitNoteMetas`).
+    meta.appendChild(noteMetaMore(entry));
+    appendSuggestedTags(meta, entry, options);
+    appendAddTagChips(meta, entry, options);
+  }
+  //: Tags filing suggested for a note, kept on it (INBOX 440).
+  function appendSuggestedTags(meta, entry, options) {
+    //: A split chip: its first half takes the tag, its x half dismisses it for good.
+    const suggestions = options.actions && !entry.is_board ? entry.suggested_tags || [] : [];
+    for (const tag of suggestions) {
+      //: Two sibling buttons in one chip, take and discard, not a button
+      //: holding a button (axe nested-interactive, found by the density pass).
+      const group = chip("", "tag suggested-tag"); group.replaceChildren();
+      group.dataset.tag = tag;
+      //: Real buttons (N37), not spans with a role: a keyboard, a screen reader and a
+      //: finger all meet a control. The look is the chip's own (01-forms-settings.css).
+      const take = document.createElement("button");
+      take.type = "button"; take.className = "suggested-tag-take";
+      setLabel(take, `ph:plus ${tag}`);
+      //: Each suggestion says what in the note backs it (WORLD_CLASS 23,
+      //: decision 5): "It mentions “exam”."
+      const reason = entry.suggested_tag_reasons?.[tag];
+      take.title = reason ? `Add tag ${tag}. ${reason}` : `Add tag ${tag}`;
+      rowOn(take, "click", (event) => { event.stopPropagation(); answerTags(entry, { take: [tag] }); });
+      //: A short name: the reason belongs to the hover, not to a screen reader's every pass.
+      take.setAttribute("aria-label", `Add tag ${tag}`);
+      group.appendChild(take);
+      const discard = document.createElement("button");
+      discard.type = "button";
+      //: Its own half of the chip, not `.unlink`'s glyph after the words
+      //: (INBOX 1583: "those x button on the suggested tags are badly designed").
+      discard.className = "suggested-tag-dismiss";
+      setLabel(discard, "ph:x");
+      discard.title = `Stop suggesting #${tag}`;
+      rowOn(discard, "click", (event) => { event.stopPropagation(); answerTags(entry, { discard: [tag] }); });
+      discard.setAttribute("aria-label", `Dismiss tag ${tag}`);
+      group.appendChild(discard);
+      meta.appendChild(group);
+    }
+  }
+  //: The "+ Tag" and "Add tags" chips of a card.
+  function appendAddTagChips(meta, entry, options) {
+    //: **A note with no tags says so, where the tags would be** (INBOX 162),
+    //: and the chip is the fix: the edit form, cursor in the tags field.
+    //: **Fewer than three tags: a quiet "+ Tag" after them** (brief 89, the
+    //: owner: "should add tags show for notes with 0-2/3 tags on them??"). It
+    //: opens a small popover with up to three suggested tags, the field, and a
+    //: menu that turns suggestions off for this note (tag-suggest.js).
+    if (tagAddChipKind(entry, options) === "more") {
+      const more = chip("ph:plus Tag", "untagged tag-add", (event) => {
+        event.stopPropagation();
+        ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
+      });
+      more.title = "Add or pick a tag";
+      more.setAttribute("aria-haspopup", "dialog"); more.setAttribute("aria-expanded", "false");
+      meta.appendChild(more);
+    }
+    if (tagAddChipKind(entry, options) === "add"
+        || (!options.actions && options.facts && !entry.tags.length && !entry.is_board && !entry.is_draft)) {
+      //: On a read-only row it is a fact only (INBOX 297).
+      const untagged = options.actions
+        ? chip("ph:tag Add tags", "untagged", (event) => {
+          event.stopPropagation();
+          openNoteEditor(entry.id, { focusTags: true });
+        })
+        : chip("ph:tag No tags yet", "untagged");
+      untagged.title = options.actions
+        ? "Add tags to this note"
+        : "This note has no tags yet";
+      meta.appendChild(untagged);
+      //: **And the offer to have them written** (INBOX 292). Left out rather
+      //: than gated with no model answering: `disabled` does nothing to a
+      //: span, and an offer that cannot be honoured is worse than none.
+      //: Not on a private note: the route refuses it (sweep 1004 item 7), so the
+      //: chip's only answer would be a refusal toast.
+      if (options.actions && !entry.is_private && !aiIsOff(true)) {
+        const askAtlas = chip("ph:sparkle Tag with Atlas", "untagged-ai", (event) => {
+          event.stopPropagation();
+          reevaluateEntry(entry);
+        });
+        askAtlas.title = "Atlas suggests tags to approve";
+        meta.appendChild(askAtlas);
+      }
+    }
+  }
   function entryItem(entry, options = {}) {
     if (entryItem.live?.dataset.id == entry.id) {
       if (appState.get("note") !== entry.id) entryItem.live = null;
@@ -759,130 +882,7 @@
       }
       for (const name of entry.groups || []) meta.appendChild(chip(`ph:folders ${name}`, "tag"));
     }
-    //: `hashtag` marks a real tag: `tag` alone is also the quiet look the
-    //: documents, the source and the space borrow, and only a tag gets the #.
-    for (const tag of entry.tags) {
-      //: The meeting chip says it, and opens the meeting (INBOX 644): a
-      //: "#meeting" beside it was the same fact twice on one line.
-      if (options.actions && tag === "meeting" && !entry.is_board) continue;
-      const tagChip = options.actions
-        ? chip(tag, "tag hashtag", (event) => {
-          event.stopPropagation();
-          filterNotesByTag(tag);
-        })
-        : chip(tag, "tag hashtag");
-      if (options.actions) {
-        const carrying = tagAddChipKind.carrying(tag);
-        tagChip.title = `Notes tagged #${tag}${carrying ? ` (${carrying})` : ""}`;
-        tagChip.setAttribute("aria-haspopup", "menu");
-        //: The chip's own menu (INBOX 447 (4)): Show notes, Rename, Remove from
-        //: this note. Right-click and the menu keys; a plain click still filters.
-        rowOn(tagChip, "contextmenu", (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          openTagChipMenu(tagChip, entry, tag, event.clientX, event.clientY);
-        });
-        //: A hold on a phone is the same menu, and takes the hold away from the
-        //: note's own menu (`rowMenuAtEvent` leaves `[data-chip-menu]` alone).
-        tagChip.dataset.chipMenu = "tag";
-        tagChip.dataset.rowHold = "1";
-        rowOn(tagChip, "hold", (event, point) => openTagChipMenu(tagChip, entry, tag, point.x, point.y));
-        rowOn(tagChip, "keydown", (event) => {
-          if (event.key !== "ContextMenu"&& !(event.key === "F10" && event.shiftKey)) return;
-          event.preventDefault();
-          event.stopPropagation();
-          openTagChipMenu(tagChip, entry, tag);
-        });
-      }
-      tagChip.dataset.tag = tag;
-      meta.appendChild(tagChip);
-    }
-    //: Where the tags that do not fit go (INBOX 455 (1), `fitNoteMetas`).
-    meta.appendChild(noteMetaMore(entry));
-    //: Tags filing suggested, kept on the note (INBOX 440): a split chip, its
-    //: first half takes the tag, its x half dismisses it for good.
-    const suggestions = options.actions && !entry.is_board ? entry.suggested_tags || [] : [];
-    for (const tag of suggestions) {
-      //: Two sibling buttons in one chip, take and discard, not a button
-      //: holding a button (axe nested-interactive, found by the density pass).
-      const group = chip("", "tag suggested-tag");
-      group.replaceChildren();
-      group.dataset.tag = tag;
-      //: Real buttons (N37), not spans with a role: a keyboard, a screen reader and a
-      //: finger all meet a control. The look is the chip's own (01-forms-settings.css).
-      const take = document.createElement("button");
-      take.type = "button";
-      take.className = "suggested-tag-take";
-      setLabel(take, `ph:plus ${tag}`);
-      //: Each suggestion says what in the note backs it (WORLD_CLASS 23,
-      //: decision 5): "It mentions “exam”."
-      const reason = entry.suggested_tag_reasons?.[tag];
-      take.title = reason ? `Add tag ${tag}. ${reason}` : `Add tag ${tag}`;
-      rowOn(take, "click", (event) => {
-        event.stopPropagation();
-        answerTags(entry, { take: [tag] });
-      });
-      //: A short name: the reason belongs to the hover, not to a screen reader's every pass.
-      take.setAttribute("aria-label", `Add tag ${tag}`);
-      group.appendChild(take);
-      const discard = document.createElement("button");
-      discard.type = "button";
-      //: Its own half of the chip, not `.unlink`'s glyph after the words
-      //: (INBOX 1583: "those x button on the suggested tags are badly designed").
-      discard.className = "suggested-tag-dismiss";
-      setLabel(discard, "ph:x");
-      discard.title = `Stop suggesting #${tag}`;
-      rowOn(discard, "click", (event) => {
-        event.stopPropagation();
-        answerTags(entry, { discard: [tag] });
-      });
-      discard.setAttribute("aria-label", `Dismiss tag ${tag}`);
-      group.appendChild(discard);
-      meta.appendChild(group);
-    }
-    //: **A note with no tags says so, where the tags would be** (INBOX 162),
-    //: and the chip is the fix: the edit form, cursor in the tags field.
-    //: **Fewer than three tags: a quiet "+ Tag" after them** (brief 89, the
-    //: owner: "should add tags show for notes with 0-2/3 tags on them??"). It
-    //: opens a small popover with up to three suggested tags, the field, and a
-    //: menu that turns suggestions off for this note (tag-suggest.js).
-    if (tagAddChipKind(entry, options) === "more") {
-      const more = chip("ph:plus Tag", "untagged tag-add", (event) => {
-        event.stopPropagation();
-        ensureModule("tagSuggest").then(() => openNoteTagPopover(entry, more));
-      });
-      more.title = "Add or pick a tag";
-      more.setAttribute("aria-haspopup", "dialog");
-      more.setAttribute("aria-expanded", "false");
-      meta.appendChild(more);
-    }
-    if (tagAddChipKind(entry, options) === "add"
-        || (!options.actions && options.facts && !entry.tags.length && !entry.is_board && !entry.is_draft)) {
-      //: On a read-only row it is a fact only (INBOX 297).
-      const untagged = options.actions
-        ? chip("ph:tag Add tags", "untagged", (event) => {
-          event.stopPropagation();
-          openNoteEditor(entry.id, { focusTags: true });
-        })
-        : chip("ph:tag No tags yet", "untagged");
-      untagged.title = options.actions
-        ? "Add tags to this note"
-        : "This note has no tags yet";
-      meta.appendChild(untagged);
-      //: **And the offer to have them written** (INBOX 292). Left out rather
-      //: than gated with no model answering: `disabled` does nothing to a
-      //: span, and an offer that cannot be honoured is worse than none.
-      //: Not on a private note: the route refuses it (sweep 1004 item 7), so the
-      //: chip's only answer would be a refusal toast.
-      if (options.actions && !entry.is_private && !aiIsOff(true)) {
-        const askAtlas = chip("ph:sparkle Tag with Atlas", "untagged-ai", (event) => {
-          event.stopPropagation();
-          reevaluateEntry(entry);
-        });
-        askAtlas.title = "Atlas suggests tags to approve";
-        meta.appendChild(askAtlas);
-      }
-    }
+    appendTagChips(meta, entry, options);
     //: **What points at this note, on the card** (INBOX 246's third gap).
     //: Only when the counts for this page have landed; `ensureCardCounts`
     //: patches the chip in afterwards for cards rendered before they had.
