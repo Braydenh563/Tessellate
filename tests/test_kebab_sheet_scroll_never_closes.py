@@ -10,6 +10,8 @@ visible", UI sweeps slice 3, twice on 2026-12-06).
 
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -29,6 +31,6 @@ def test_sheet_menus_are_left_open_by_a_scroll():
 
 def test_the_sheet_marks_its_menu():
     """Source text: the guard reads the flag `openKebabSheet` sets when it takes the menu in."""
-    text = (ROOT / "frontend" / "js" / "gesture-kit.js").read_text(encoding="utf-8")
+    text = unwrapped((ROOT / "frontend" / "js" / "gesture-kit.js").read_text(encoding="utf-8"))  # the file is one wrapped scope (boot budget)
     start = text.index("function openKebabSheet(")
     assert "menu._inSheet = true;" in text[start : text.index("\n}\n", start)]
