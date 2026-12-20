@@ -22,13 +22,11 @@
     if (!probes.has(src)) {
       probes.set(
         src,
-        fetch(src, { headers: { Range: "bytes=0-0" } })
-          .then(async (response) => {
-            if (response.status === 423) return true;
-            if (response.status !== 409) return false;
-            return (await response.json().catch(() => ({}))).detail === "Unlock first.";
-          })
-          .catch(() => false)
+        //: Through the door (tests/test_no_bare_fetch.py): quiet, and a 401 is this probe's answer, not a lockout.
+        //: A served byte is not sealed; a refusal says so by its status and detail.
+        api(src, { silent: true, ownsAuthErrors: true, headers: { Range: "bytes=0-0" } })
+          .then(() => false)
+          .catch((err) => err.status === 423 || (err.status === 409 && err.detail === "Unlock first."))
       );
     }
     return probes.get(src);

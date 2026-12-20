@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9835, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14754, test files 4323, tests 30101, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9836, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14754, test files 4323, tests 30101, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
-## Frontend functions (9835)
+## Frontend functions (9836)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7502,12 +7502,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachFromLibrary` | frontend/js/lightbox-actions.js:72 |
 | `reevaluateEntry` | frontend/js/lightbox-actions.js:6 |
 
-### frontend/js/lightbox-doc.js (2)
+### frontend/js/lightbox-doc.js (3)
 
 | Name | File:line |
 |---|---|
 | `lightboxDocumentPanel` | frontend/js/lightbox-doc.js:5 |
-| `lightboxShow` | frontend/js/lightbox-doc.js:150 |
+| `lightboxPictureBroken` | frontend/js/lightbox-doc.js:152 |
+| `lightboxShow` | frontend/js/lightbox-doc.js:158 |
 
 ### frontend/js/lightbox-film.js (1)
 
@@ -7581,13 +7582,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `isSealed` | frontend/js/locked-picture.js:21 |
-| `judge` | frontend/js/locked-picture.js:76 |
-| `lockedPictureHolds` | frontend/js/locked-picture.js:109 |
-| `lockedPictureLightbox` | frontend/js/locked-picture.js:118 |
-| `lockedPictureTile` | frontend/js/locked-picture.js:52 |
-| `reload` | frontend/js/locked-picture.js:37 |
-| `restore` | frontend/js/locked-picture.js:41 |
-| `stateKnown` | frontend/js/locked-picture.js:68 |
+| `judge` | frontend/js/locked-picture.js:74 |
+| `lockedPictureHolds` | frontend/js/locked-picture.js:107 |
+| `lockedPictureLightbox` | frontend/js/locked-picture.js:116 |
+| `lockedPictureTile` | frontend/js/locked-picture.js:50 |
+| `reload` | frontend/js/locked-picture.js:35 |
+| `restore` | frontend/js/locked-picture.js:39 |
+| `stateKnown` | frontend/js/locked-picture.js:66 |
 
 ### frontend/js/manual.js (7)
 
@@ -17135,8 +17136,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sampling` | GET | `sampling_settings` | src/tessellate/api/routes_models.py:875 |
 | `/sampling` | PUT | `save_sampling_settings` | src/tessellate/api/routes_models.py:923 |
 | `/seed-examples` | POST | `seed_example_entries` | src/tessellate/api/routes_entries.py:520 |
-| `/sessions` | GET | `list_sessions` | src/tessellate/api/routes_auth_sessions.py:36 |
-| `/sessions/end` | POST | `end_session` | src/tessellate/api/routes_auth_sessions.py:72 |
+| `/sessions` | GET | `list_sessions` | src/tessellate/api/routes_auth_sessions.py:33 |
+| `/sessions/end` | POST | `end_session` | src/tessellate/api/routes_auth_sessions.py:69 |
 | `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:855 |
 | `/shutdown` | POST | `shutdown` | src/tessellate/api/routes_tasks.py:889 |
 | `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:162 |
@@ -28497,15 +28498,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `rotate_vault_key` | src/tessellate/api/routes_auth_recovery.py:63 |
 | `save_recovery_key` | src/tessellate/api/routes_auth_recovery.py:300 |
 
-### src/tessellate/api/routes_auth_sessions.py (5)
+### src/tessellate/api/routes_auth_sessions.py (4)
 
 | Name | File:line |
 |---|---|
-| `SessionEndBody` | src/tessellate/api/routes_auth_sessions.py:68 |
-| `VaultScope` | src/tessellate/api/routes_auth_sessions.py:91 |
-| `end_session` | src/tessellate/api/routes_auth_sessions.py:73 |
-| `list_sessions` | src/tessellate/api/routes_auth_sessions.py:37 |
-| `session_id` | src/tessellate/api/routes_auth_sessions.py:32 |
+| `SessionEndBody` | src/tessellate/api/routes_auth_sessions.py:65 |
+| `end_session` | src/tessellate/api/routes_auth_sessions.py:70 |
+| `list_sessions` | src/tessellate/api/routes_auth_sessions.py:34 |
+| `session_id` | src/tessellate/api/routes_auth_sessions.py:29 |
 
 ### src/tessellate/api/routes_backups.py (17)
 
@@ -30944,6 +30944,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_span_landed` | src/tessellate/api/timeline_span.py:110 |
 | `_span_said_by_model` | src/tessellate/api/timeline_span.py:33 |
 | `_span_said_in_time` | src/tessellate/api/timeline_span.py:70 |
+
+### src/tessellate/api/vault_scope.py (1)
+
+| Name | File:line |
+|---|---|
+| `VaultScope` | src/tessellate/api/vault_scope.py:13 |
 
 ### src/tessellate/api/versioning.py (2)
 

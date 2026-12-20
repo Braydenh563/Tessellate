@@ -43,7 +43,7 @@ _dek: bytes | None = None
 _granted: set[str] = set()
 
 #: The session token of the request being served. Set by
-#: `routes_auth_sessions.VaultScope`, an ASGI middleware, from the X-Auth-Token header;
+#: `vault_scope.VaultScope`, an ASGI middleware, from the X-Auth-Token header;
 #: FastAPI copies the context into the threadpool that runs sync routes and
 #: dependencies, and into a streaming body's iterator, so every read on a
 #: request's behalf sees it. `_OUTSIDE` is no request at all: a background

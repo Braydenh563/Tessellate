@@ -19,7 +19,7 @@
 //: Settings, private spaces and the lock screen included, also tells `vaultstate`
 //: listeners (locked-picture.js, L-general-790).
 let vaultOpenValue = null;
-Object.defineProperty(window, "vaultOpen", {
+Object.defineProperty(globalThis, "vaultOpen", {
   get: () => vaultOpenValue,
   set(value) {
     if (value === vaultOpenValue) return;

@@ -823,7 +823,9 @@ def _activity(session: Session, q: str = "") -> list[dict]:
     space hook narrows every other read; a row about anything else is the
     notebook's and shows in every space.
     """
-    rows, hidden_now = library_repo.activity(session, q, PER_KIND_LIMIT), question_seal.hiding(session)
+    rows = library_repo.activity(session, q, PER_KIND_LIMIT)
+    #: The vault lookup only when a question is listed (tests/test_perf_2000.py's statement budget).
+    hidden_now = any(row.action in question_seal.QUESTION_ACTIONS for row in rows) and question_seal.hiding(session)
     items = []
     for row in rows:
         word = _ACTION_WORDS.get(row.action, row.action.capitalize())
