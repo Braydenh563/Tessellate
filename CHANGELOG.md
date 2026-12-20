@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Hub 8 merge pass: fifteen worker branches merged; LEDGER ids de-duplicated (L-graph-131 tessellation upgrade, L-chat-1100 to 1102, L-documents-1100 to 1102, L-general-1021, 1100, 1101); composer boundary back at 60 (moving.py reads titles from ai.study); L-general-1102 closed.
 - Graph: the hover card fills after a half-second rest (was 120 ms), so skimming dots behind it is not blocked (L-general-1006).
 - Screen readers: the live region says which page a tab press landed on and how many reminders are open (L-general-689; Notes, Library, Graph, Timeline already said theirs). A real screen reader check stays owner-side.
 - Focus: a search field's ring is the 2 px accent ring every other control wears; the Library card already draws its ring on the card (L-ui-modernisation-485).
