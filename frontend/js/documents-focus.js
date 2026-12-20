@@ -701,9 +701,9 @@
 
   //: The file's surface: what other files call (L-documents-117).
   Object.assign(window, { docReadingModes, docReadingPlugin, docTypewriterExtension, docFocusOn, DOC_FOCUS_NARROW, setDocFocusSidebar, toggleDocFocus, docFocusKit: {
-    //: What doc-view.js reads at call time (one name, the shared scope's names are capped); `owns` reads or sets the full-screen claim.
-    sizes: DOC_TEXT_SIZES, apply: applyDocTypography, now: docTypographyNow, fs: docDesktopFs, fsToggle: docDesktopFullscreenToggle,
-    fsSync: docFocusSyncFullscreen, owns: (value) => (value === undefined ? docFocusOwnsFullscreen : (docFocusOwnsFullscreen = value)),
+    //: What doc-view.js reads at call time (one name, the shared scope's names are capped); `ownsFullscreen` reads or sets the full-screen claim.
+    textSizes: DOC_TEXT_SIZES, setTypography: applyDocTypography, typographyNow: docTypographyNow, desktopFs: docDesktopFs,
+    desktopFsToggle: docDesktopFullscreenToggle, syncFullscreen: docFocusSyncFullscreen, ownsFullscreen: (value) => (value === undefined ? docFocusOwnsFullscreen : (docFocusOwnsFullscreen = value)),
   } });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
