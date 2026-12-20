@@ -537,7 +537,7 @@
         return event.type !== "mousedown";
       }
       toDOM(view) {
-        //: The figure and its tool in one box: a redraw (a theme change) replaces the figure's children, not the button.
+        //: The figure in a box of its own (the menu is the figure's child, made again with each picture).
         const wrap = document.createElement("div");
         wrap.className = "cm-md-mermaid-wrap";
         const figure = document.createElement("figure");
@@ -560,26 +560,28 @@
           view.focus();
         });
         //: Edit as blocks (1546 D6): the same builder a diagram document opens in, in a dialog; Done replaces this fence's lines only.
-        const edit = smallButton("ph:squares-four", "Edit as blocks", () => {
-          const near = Math.min(view.posAtDOM(figure), view.state.doc.length);
-          openDiagramBuilder({
-            source: this.source,
-            title: "Edit diagram",
-            draft: `doc:${currentDoc?.id ?? ""}`,
-            offer: { fence: [view, this.source, near] },
-            onDone: (next, changed) => {
-              if (!changed) return;
-              const at = diagramModel.fence(docStr(view.state.doc), this.source, near);
-              //: The printer ends its source with a line break; the fence's closing line has its own.
-              if (at) view.dispatch({ changes: { from: at.from, to: at.to, insert: next.replace(/\n+$/, "") }, userEvent: "input.diagram" });
-              else toast("That diagram is no longer in the document.", "info");
-            },
-          });
-        });
-        //: Save to Library (R9c), beside Edit.
-        const keep = smallButton("ph:books", "Save to Library", async () => (await ensureModule("diagramEmbed")) && diagramModel.embed.save(this.source, { fence: [view, this.source, view.posAtDOM(figure)] }));
-        for (const b of [edit, keep]) (b.classList.add("md-mermaid-edit", "icon-only"), b.addEventListener("mousedown", (event) => event.stopPropagation()));
-        wrap.append(figure, edit, keep);
+        //: The figure's one menu (mermaid-figure-menu.js) carries it and Save to Library; this host is what only Live can do.
+        figure.mermaidHost = {
+          edit: () => {
+            const near = Math.min(view.posAtDOM(figure), view.state.doc.length);
+            openDiagramBuilder({
+              source: this.source,
+              title: "Edit diagram",
+              draft: `doc:${currentDoc?.id ?? ""}`,
+              offer: { fence: [view, this.source, near] },
+              onDone: (next, changed) => {
+                if (!changed) return;
+                const at = diagramModel.fence(docStr(view.state.doc), this.source, near);
+                //: The printer ends its source with a line break; the fence's closing line has its own.
+                if (at) view.dispatch({ changes: { from: at.from, to: at.to, insert: next.replace(/\n+$/, "") }, userEvent: "input.diagram" });
+                else toast("That diagram is no longer in the document.", "info");
+              },
+            });
+          },
+          //: Save to Library (R9c): the swap offer links this fence.
+          save: async () => (await ensureModule("diagramEmbed")) && diagramModel.embed.save(this.source, { fence: [view, this.source, view.posAtDOM(figure)] }),
+        };
+        wrap.append(figure);
         return wrap;
       }
     }

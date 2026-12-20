@@ -1492,6 +1492,5 @@ Measured first (call-site grep): emoji, paste special (eight forms, Ctrl+Shift+V
 | L-documents-257 | The matrix answer: each candidate marked built, built here, or a row | section 27 |
 | L-documents-260 | Align left, centre, right, justify on the current blocks; video in Insert | `<p align="center">` wrappers, which other Markdown readers honour; a video is a plain link on its own line |
 | L-documents-300 | The AI panel gains an Ask mode: a question about the document answered in a thread kept per document, never an edit | a thread table row per document |
-| L-documents-308 | One figure menu (`kebabMenu`) on chat and document diagrams: copy as image, copy source, save as SVG or PNG, open in the diagram editor, save to the library | none |
 | L-documents-1103 | Status bar chip "Spaces: 2" (or "Tabs"), a menu to change it for this document only | a per-document setting |
 | L-documents-252 | The owner's umbrella message: closed when 253, 254 and 256 are | none |
