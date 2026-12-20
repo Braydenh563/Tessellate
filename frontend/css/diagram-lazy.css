@@ -2045,6 +2045,30 @@
   align-self: center;
   margin-inline-end: auto;
   font-size: var(--text-xs);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* The foot is one line per control at every width (L-whiteboard-133): no label wraps, the views are one row of three,
+   icons only under 720px, and the note leaves before it would wrap. */
+.dgm-views {
+  flex-wrap: nowrap;
+}
+
+.dgm-dialog .space-dialog-actions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 56rem) {
+  .dgm-viewnote {
+    display: none;
+  }
+}
+
+@media (max-width: 45rem) {
+  .dgm-views .ph-text {
+    display: none;
+  }
 }
 
 @media (max-width: 599.98px) {
