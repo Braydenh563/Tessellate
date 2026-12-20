@@ -580,6 +580,8 @@ class _NoteRead:
     lengths: dict
     profiles: dict
     lexicon: dict
+    #: Each word's weight over every category, filled as candidates ask (filing_evidence).
+    totals: dict = field(default_factory=dict)
 
 
 def _take_out_excluded(corpus, scope, names: dict, exclude_entry_id: int | None, held: dict, profiles: dict) -> None:  # noqa: ANN001
@@ -700,7 +702,7 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         },
         notes=count, named=named, lexicon=list(taught),
     )
-    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums)
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums, read.totals)
     return candidate
 
 

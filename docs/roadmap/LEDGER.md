@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 165 | 0 | 11 | 49 | 165 |
-| all | 0 | 581 | 0 | 24 | 230 | 581 |
+| general | 0 | 164 | 0 | 11 | 49 | 164 |
+| all | 0 | 580 | 0 | 24 | 230 | 580 |
 
 ## Dispatch
 
@@ -632,7 +632,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-782** `general` open, S: [med] Sealing by space does not scrub a note's earlier tool-call audit rows. From reviewer on highs batch 2, 2026-12-19. Evidence: manager_private.py:358 scrubs earlier ai_tool rows only in set_private; marking a space private or moving a note into one leaves earlier rows' text until a later seal. The migration e5c8a3f7b2d4 covered spaces once.
 - [ ] **L-general-783** `general` open, S: [low] Tool audit tidy: one duplicate line, ids read as note ids for every tool, the (how) suffix. From reviewer on highs batch 2, 2026-12-19. Evidence: tool_run.py computes touched_note_ids twice in a row; migration e5c8a3f7b2d4 reads every tool's ids as note ids (could over-scrub detail text, never rows); a scrubbed row loses its (how) suffix.
 - [ ] **L-general-785** `general` open, S: [medium] Deleting a private note's file stashes its row in undo-bin/<token>/ as JSON with ocr_text, caption and vision_ocr_text decrypted, kept 14 days in clear (not in backups). Same for a private space's file. Fix: stash the raw column values (ciphertext) or drop the readings for a sealed row. From L-general-643 follow-up, 2026-12-19. Evidence: src/tessellate/api/routes_files.py:1066 undo_bin.row_dict reads the decrypted columns (read, not run)
-- [ ] **L-general-787** `general` open, S: filing_evidence.evidence recomputes each word's total over every category for every candidate (categories squared times words): compute the totals once per note in the caller; time it at 300 categories. From review of L-general-596, 2026-12-19. Evidence: src/tessellate/ai/filing_evidence.py:30 sums every category bag per shared word per candidate
 - [ ] **L-general-788** `general` open, S: deepflows settings flow put-back click is intercepted by #settings-modal at 1440 dark in CI only: find what the click targets outside the modal (scratchpad/ui-sweeps/deepflows-flows.js:758 putBack, clickSwitch) and wait on it, not on a timeout. From CI 984cf923, UI sweeps 3 of 4, 2026-12-19. Evidence: CI job 155861279847: FAIL settings @1440 dark [put them back] page.click: Timeout 8000ms, #settings-modal intercepts pointer events; passes locally on 984cf923 (69 s); main's sweep shard 4 also red on ad22df77
 - [ ] **L-general-802** `general` open, S: Companion parity test: in-app and desktop act tables, sleep and mood rules. From L-general-562 design, hub 5 2026-12-20. Evidence: frontend/js/avatars-acts.js and src/tessellate/core/overlay/catalogue.py are two act tables with no parity check. Accept: 0 mismatches outside an allowlist with written reasons
 - [ ] **L-general-803** `general` open, S: Imports: a source notebook or folder name is a filing hint, not a user filing at 100% (Notion, Evernote, Apple Notes). From hub 5, import612 agent report 2026-12-20. Evidence: src/tessellate/api/app_import.py: Notion, Evernote and Apple Notes importers store a notebook or folder name as filed by you at 100%, skipping the filer; /import/markdown (routes_settings_transfer.py) untouched; L-general-612 queues one job per note, not batches

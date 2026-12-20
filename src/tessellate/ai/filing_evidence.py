@@ -22,13 +22,19 @@ CEILING = {1: 65, 2: 75, 3: 85}
 DISTINCT_SHARE = 0.6
 
 
-def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, sums: dict) -> int:
-    """Independent reasons the note belongs in `name` (see the module text)."""
+def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, sums: dict, totals: dict | None = None) -> int:
+    """Independent reasons the note belongs in `name` (see the module text).
+    `totals` is the caller's per-note memo of each word's weight over every
+    category, so the sum is made once per word, not once per candidate."""
+    if totals is None:
+        totals = {}
     points = STRONG * (bool(topics) + named + taught)
     for word in words:
         if word in plain_words.EVERYDAY:
             continue
-        total = sum(bag.get(word, 0.0) for bag in sums.values())
+        total = totals.get(word)
+        if total is None:
+            total = totals[word] = sum(bag.get(word, 0.0) for bag in sums.values())
         if total and sums.get(name, {}).get(word, 0.0) >= DISTINCT_SHARE * total:
             points += 1
     return points
