@@ -7153,8 +7153,8 @@ def test_close_is_the_last_control_of_every_popup_head() -> None:
 
     js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8"))
     settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
-    assert "tail.insertBefore(st.min, closeBtn)" in settle, "minimise goes directly before Close"
-    assert '"[data-help-for], .menu-wrap, .atlas-menu"' in settle, "reset and push go before the head's help and more"
+    # INBOX 1910: the settle builds the whole end group (reset, help, minimise, Close), not only the reset's place.
+    assert "[st.push, st.reset, help, st.min, closeBtn]" in settle, "push, reset, help, minimise, Close, in that order"
     assert js.count("panelHeadSettle(panel, st);") == 1 and "panelHeadSettle(panel, st);\n  if (st.min) {" in js, "every adopt settles the head"
 
     # No head button has a fill of its own at rest (hover, focus and pressed may).
@@ -7167,6 +7167,44 @@ def test_close_is_the_last_control_of_every_popup_head() -> None:
             fill = re.search(r"(?:^|;)\s*background(?:-color)?:\s*([^;]+)", body)
             if rest and fill and not re.fullmatch(r"none|transparent|inherit|initial|unset", fill.group(1).strip()):
                 raise AssertionError(f"{path.name}: {rest[0][:70]} fills a head button at rest ({fill.group(1).strip()[:40]})")
+
+
+def test_a_panel_head_has_one_end_group_in_recipe_order() -> None:
+    """INBOX 1910 (L-ui-modernisation-471), the owner: "the position of the
+    reset position and size and ? tooltip button in panels isnt always the same
+    ... they should be aligned to the right next to the minimise and x close
+    button". The head is the title at the start and one end group: the head's
+    tools, move aside, reset, help, minimise, Close. `panelHeadSettle` builds it
+    for every panel on `panelMovable`; a head written by hand that is not on
+    it (the Activity panel) and a '?' a script adds must put the help just
+    before minimise and Close. Measured by `scratchpad/ui-sweeps/panel-headers.js`."""
+    js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8"))
+    settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
+    assert "[st.push, st.reset, help, st.min, closeBtn]" in settle
+    assert 'group.className = "dialog-head-actions"' in settle, "a Close with no wrapper gets the end group"
+    assert "dialog-head-btn" in settle, "a moved help is the head's 32px button"
+    adopt = js[js.index("function panelAdopt") : js.index("function panelGripRoom")]
+    assert "panelHeadSettle(panel, st);" in adopt and "tools.insertBefore(btn, slot)" in adopt
+    spaces = (ROOT / "frontend" / "js" / "private-spaces.js").read_text(encoding="utf-8")
+    assert 'tools.insertBefore(help, tools.querySelector(".panel-min, [data-close-dialog]"))' in spaces, "a script's '?' joins the end group"
+    assert 'head.querySelector(".dialog-head-actions").before(help)' not in spaces
+
+    # A head that is not on `panelMovable` has no settle: the Activity panel writes its help just before Close.
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    monitor = html[html.index('<h3 class="panel-head monitor-header dialog-head">') :]
+    monitor = monitor[: monitor.index("</h3>")]
+    buttons = re.findall(r"<button\b[^>]*>", monitor)
+    assert len(buttons) == 4 and 'data-help-for="activity-help"' in buttons[2] and 'id="agent-monitor-close"' in buttons[3], (
+        "the Activity head reads its tools, then help, then Close"
+    )
+
+    # Close sits at the card's own inset in the one panel whose head padded itself.
+    appearance = (ROOT / "frontend" / "css" / "appearance-panel-own-lazy.css").read_text(encoding="utf-8")
+    head = re.search(r"\.appearance-panel > \.dialog-head \{([^}]*)\}", appearance)
+    assert head and "padding: var(--space-3) var(--space-5)" in head.group(1), "the Appearance head is padded like every card"
+
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "`panelHeadSettle` builds the group" in design and "test_a_panel_head_has_one_end_group_in_recipe_order" in design
 
 
 def test_the_motion_vocabulary_is_one_set() -> None:

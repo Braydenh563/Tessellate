@@ -33,7 +33,8 @@
 }
 .appearance-panel > .dialog-head {
   flex: none;
-  padding: var(--space-3) var(--space-4);
+  /* The inline padding is the cards' (`--space-5`), so Close sits at the same inset as every other panel's (INBOX 1910). */
+  padding: var(--space-3) var(--space-5);
 }
 /* The sticky section strip: outside the scroller, so it is always in view. It is the popup
    glyph tab row (`.tabs-line.popup-kinds`, popup-anatomy-lazy.css); the chosen tab is the one the
@@ -60,7 +61,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-3) var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-5) var(--space-6);
 }
 /* Peek: the ground goes to a token mix and nothing else fades, so the controls stay sharp
    (Settings' Peek in 06-timeline-dialogs.css does the same with the same mix). */

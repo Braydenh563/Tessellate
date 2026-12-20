@@ -916,9 +916,6 @@
     <h3 class="panel-head monitor-header dialog-head">
       <span class="monitor-title dialog-head-title"><i class="ph ph-activity pop-glyph" aria-hidden="true"></i> Activity</span>
       <span class="row monitor-header-actions">
-        <button type="button" class="icon-only ghost small dialog-head-btn graph-help-toggle"
-          data-help-for="activity-help" aria-controls="activity-help" aria-expanded="false"
-          title="About Activity" aria-label="About Activity"><i class="ph ph-question" aria-hidden="true"></i></button>
         <!-- The ⋯ is `kebabMenu`, built into this slot by agent-activity.js. -->
         <span id="activity-more" class="menu-wrap"></span>
         <button id="agent-monitor-clear" class="icon-only ghost small dialog-head-btn" type="button"
@@ -926,6 +923,9 @@
         <button id="agent-monitor-log-toggle" class="icon-only ghost small dialog-head-btn" type="button"
           aria-controls="agent-monitor-logs" aria-expanded="false"
           aria-label="Show the log" title="Show the log"><i class="ph ph-terminal-window" aria-hidden="true"></i></button>
+        <button type="button" class="icon-only ghost small dialog-head-btn graph-help-toggle"
+          data-help-for="activity-help" aria-controls="activity-help" aria-expanded="false"
+          title="About Activity" aria-label="About Activity"><i class="ph ph-question" aria-hidden="true"></i></button>
         <button id="agent-monitor-close" class="icon-only ghost small dialog-head-btn" type="button"
           aria-label="Close" title="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>

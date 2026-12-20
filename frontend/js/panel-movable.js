@@ -865,29 +865,28 @@
     const el = panel.querySelector(".dialog-head-title");
     return el ? el.dataset.panelName || el.textContent.trim().replace(/\s+/g, " ") || "Panel" : "Panel";
   }
-  //: **One order for every popup head** (INBOX 1498, the owner: "this order of
-  //: buttons on the guide doesnt make sense"): the actions this file adds (move
-  //: the app aside, put back in the middle) first, then the head's own help and
-  //: more, then minimise, and Close last. The reset sat after Close in a head
-  //: with no actions wrapper (1491), and beside help in the others, so no two
-  //: popups agreed. Idempotent, so every adopt can run it; it moves nothing that
-  //: is already in place, which keeps a focused button focused.
+  //: **One end group for every popup head** (INBOX 1498, 1910: the reset and '?' were not
+  //: in one place): the title, then one `.dialog-head-actions` group of the head's own tools,
+  //: move aside, reset, help, minimise and Close, `--space-1` apart. Built here, idempotent
+  //: (it moves only what is out of place, so a focused button stays focused).
   function panelHeadSettle(panel, st) {
     const head = panelHeadOf(panel);
     const closeBtn = panelCloseBtn(panel);
     if (!head || !closeBtn || !st.reset || !st.push) return;
-    const tail = closeBtn.parentElement;
-    if (st.min && st.min.nextElementSibling !== closeBtn) tail.insertBefore(st.min, closeBtn);
-    let host = [...head.querySelectorAll("[data-help-for], .menu-wrap, .atlas-menu")].find((el) => !el.closest(".panel-reset, .panel-push"));
-    //: Stops at the row that also holds Close: climbing past it to the head put
-    //: the reset beside the title, floating mid-head (Appearance, the owner
-    //: 2026-11-01: "this header's arrangement is wierd").
-    while (host && host.parentElement !== head && host.parentElement !== tail && !host.parentElement.contains(tail)) host = host.parentElement;
-    const ref = host || st.min || closeBtn;
-    const box = ref.parentElement;
-    if (ref.previousElementSibling === st.reset && st.reset.previousElementSibling === st.push) return;
-    box.insertBefore(st.push, ref);
-    box.insertBefore(st.reset, ref);
+    let group = closeBtn.parentElement;
+    if (group === head) {
+      group = document.createElement("span");
+      group.className = "dialog-head-actions";
+      head.appendChild(group);
+      group.appendChild(closeBtn);
+    }
+    const help = [...head.querySelectorAll("button[data-help-for]")].find((b) => !head.contains(b.closest(".menu-wrap, .atlas-menu")));
+    if (help && !help.classList.contains("dialog-head-btn")) help.classList.add("dialog-head-btn");
+    const tail = [st.push, st.reset, help, st.min, closeBtn].filter(Boolean);
+    const want = [...[...group.children].filter((el) => !tail.includes(el)), ...tail];
+    want.forEach((el, i) => {
+      if (group.children[i] !== el) group.insertBefore(el, group.children[i] || null);
+    });
   }
   function panelCloseBtn(panel) {
     const head = panelHeadOf(panel);

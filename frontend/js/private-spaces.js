@@ -187,7 +187,7 @@
       const head = $(`${prefix}-dialog`).querySelector(".dialog-head");
       const help = document.createElement("button");
       help.type = "button";
-      help.className = "icon-only ghost small graph-help-toggle";
+      help.className = "icon-only ghost small dialog-head-btn graph-help-toggle";
       help.setAttribute("data-help-for", `${prefix}-help`);
       help.setAttribute("aria-controls", `${prefix}-help`);
       help.setAttribute("aria-expanded", "false");
@@ -197,7 +197,10 @@
       mark.className = "ph ph-question";
       mark.setAttribute("aria-hidden", "true");
       help.appendChild(mark);
-      head.querySelector(".dialog-head-actions").before(help);
+      //: Into the end group, before minimise and Close (INBOX 1910): beside the title it sat before the
+      //: reset the panel adds, so the order was help, reset, minimise, Close.
+      const tools = head.querySelector(".dialog-head-actions");
+      tools.insertBefore(help, tools.querySelector(".panel-min, [data-close-dialog]"));
       const body = document.createElement("div");
       body.className = "help-body hidden";
       body.id = `${prefix}-help`;
