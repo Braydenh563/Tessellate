@@ -201,7 +201,9 @@
         touched: [...touchedItems.values()],
         sources: turnSources,
       });
-      if (sourcesPanel) recordsHolder.appendChild(sourcesPanel);
+      //: A stop before the first word cites nothing (L-chat-819).
+      const citesNothing = t.stopped && !answerRaw && !toolEvents.length;
+      if (sourcesPanel && !citesNothing) recordsHolder.appendChild(sourcesPanel);
       if (t.chatTip) {
         const tip = document.createElement("p");
         tip.className = "muted answer-tip";
