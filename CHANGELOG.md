@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Web clipper: a link with a user name or password is refused by saying so, not as a non-web address (L-general-622)
 - Import: a .txt, .md or .csv file imports without the documents add-on (L-general-613)
 - Filing: the corrections block fences a moved note's words as quoted data, like neighbours (L-general-610)
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
