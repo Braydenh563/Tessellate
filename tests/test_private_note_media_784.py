@@ -370,3 +370,95 @@ def test_the_pdf_reader_is_not_run_on_a_private_file(signed_in, monkeypatch):
     assert vision_ocr.pdf_vision_ocr_and_store(upload_id, path, force=True) is None
     assert calls == []
     assert all(entry["outcome"] != "failed" for entry in taskhistory.recent())
+
+
+# --- L-general-793: release on edit, purge ordering, a crash before the file is settled ----
+
+
+def test_an_edit_releases_only_the_picture_whose_last_private_reference_it_removed(signed_in):
+    client = signed_in
+    kept_id, kept = _upload(client)
+    gone_id, gone = _upload(client)
+    entry_id = client.post("/entries", json={"content": f"![a](/media/{kept}) ![b](/media/{gone})"}).json()["id"]
+    _privacy(client, entry_id, True)
+    other = _note(client, kept, private=True)
+    assert _sealed(kept) and _sealed(gone)
+
+    edited = client.put(f"/entries/{entry_id}", json={"content": "no pictures now"})
+    assert edited.status_code == 200, edited.text
+    _assert_plain(gone_id, gone)  # nothing private embeds it any more
+    assert _sealed(kept), "another private note still embeds it"
+    assert _raw(kept_id)[2]
+    assert other
+
+
+def test_purge_scans_after_the_rows_are_gone_and_names_the_pictures_before(signed_in, monkeypatch):
+    """`_hard_delete` reads the note's pictures while its text is still there,
+    and releases them only once the row is deleted: a scan that still saw the
+    purged note would keep the picture sealed for good."""
+    from tessellate.entry import private_files
+
+    client = signed_in
+    upload_id, name = _upload(client)
+    entry_id = _note(client, name, private=True)
+    seen: dict = {}
+    real = private_files.release_media
+
+    def watching(session, names, skip=None):
+        seen["names"] = set(names)
+        seen["row_left"] = session.connection().exec_driver_sql(
+            "SELECT COUNT(*) FROM entries WHERE id = ?", (entry_id,)
+        ).scalar()
+        return real(session, names, skip)
+
+    monkeypatch.setattr(private_files, "release_media", watching)
+    client.delete(f"/entries/{entry_id}")
+    seen.clear()  # the bin's own call, if any
+    assert client.delete(f"/entries/{entry_id}/purge").status_code == 200
+    assert seen["names"] == {name}
+    assert seen["row_left"] == 0
+    _assert_plain(upload_id, name)
+
+
+def _crash_in_settle(monkeypatch):
+    from tessellate.entry import private_files
+
+    def crash(bind, ids):
+        raise RuntimeError("the process died after the commit")
+
+    monkeypatch.setattr(private_files, "_settle", crash)
+
+
+def test_a_crash_after_the_commit_that_made_a_note_ordinary_is_settled_by_the_next_run(signed_in, monkeypatch):
+    from tessellate.entry import private_files
+
+    client = signed_in
+    upload_id, name = _upload(client)
+    entry_id = _note(client, name, private=True)
+    with monkeypatch.context() as crashing:
+        _crash_in_settle(crashing)
+        with pytest.raises(RuntimeError):
+            client.post(f"/entries/{entry_id}/privacy", json={"private": False})
+    # Committed: the row is plain, the file still sealed (never plain under a private row).
+    assert _sealed(name)
+    assert _media_hits() == []
+    with vault.request_scope(client.token):
+        assert private_files.seal_legacy() == 1
+    _assert_plain(upload_id, name)
+
+
+def test_a_crash_after_the_commit_that_made_a_note_private_leaves_no_clear_picture(signed_in, monkeypatch):
+    from tessellate.entry import private_files
+
+    client = signed_in
+    upload_id, name = _upload(client)
+    entry_id = _note(client, name, private=False)
+    with monkeypatch.context() as crashing:
+        _crash_in_settle(crashing)
+        with pytest.raises(RuntimeError):
+            client.post(f"/entries/{entry_id}/privacy", json={"private": True})
+    #: The row text is sealed in the transaction; the bytes follow the commit.
+    assert crypto.is_encrypted(_raw(upload_id)[0])
+    with vault.request_scope(client.token):
+        private_files.seal_legacy()
+    _assert_sealed(client, upload_id, name)
