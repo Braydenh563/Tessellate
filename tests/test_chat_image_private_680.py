@@ -28,7 +28,8 @@ def test_a_private_picture_is_flagged_on_its_message_and_unlisted_until_added(cl
     assert up["url"].split("/")[-1] in str(client.get("/media").json())
 
     # Undo of Add to library: private to the chat again.
-    assert client.delete(f"/media/{up['id']}/library").status_code == 204
+    undone = client.delete(f"/media/{up['id']}/library")
+    assert undone.status_code == 204
     card = client.get(f"/conversations/{conv['id']}").json()["messages"][0]["attachments"][0]
     assert card["private"] is True
     assert up["url"].split("/")[-1] not in str(client.get("/media").json())

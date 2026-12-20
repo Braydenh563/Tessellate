@@ -1,4 +1,4 @@
-"""L-mindmap-46: boundary fills and topic stickies are stored, drawn and menu-reachable."""
+"""Source text: the menu entries are a JS table built on a right-click, so the labels are read from the source; L-mindmap-46: boundary fills and topic stickies are stored, drawn and menu-reachable."""
 from pathlib import Path
 
 from tessellate.api.wb_map import MAP_CONTENT_FIELDS
@@ -24,7 +24,7 @@ def test_fill_pattern_and_sticky_length_rejected():
 
 
 def test_menu_palette_and_lazy_rows():
-    menu = (JS / "whiteboard-ctxmenu.js").read_text()
+    menu = (JS / "whiteboard-ctxmenu.js").read_text() + (JS / "whiteboard-map-more.js").read_text()  # the entries moved to helpers there
     for label in ("Box this branch", "Fill the boundary", "Add a sticky note", "Remove the sticky note"):
         assert label in menu
     assert "Add a sticky note" in (JS / "whiteboard-map-edit.js").read_text()

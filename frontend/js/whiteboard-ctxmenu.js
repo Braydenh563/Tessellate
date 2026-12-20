@@ -172,9 +172,7 @@
           sub("Remove the callout", "The topic stays; Ctrl+Z brings it back", () =>
             wbMapSetExtra(mapNode, { callout: null }, "Callout removed."));
         }
-        //: A sticky note beside the topic (L-mindmap-46).
-        sub(mapNode.data?.sticky ? "Change the sticky note…" : "Add a sticky note…", "A paper note beside this topic that moves with it", () => wbMapLazy.editSticky(mapNode));
-        if (mapNode.data?.sticky) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(mapNode, { sticky: null }, "Sticky removed."));
+        wbMapLazy.stickyMenuItems(sub, mapNode);
         //: Labels under the topic (XMind; canvasdepth2).
         const labelled = Boolean(mapNode.data?.labels?.length);
         sub(labelled ? "Change the labels…" : "Add labels…", "Short tags drawn under this topic", () => wbMapEditLabels(mapNode));
@@ -315,12 +313,7 @@
           }
           sub(mapNode.data?.boundary_label ? "Change the boundary's label…" : "Label the boundary…", "Words over its top edge", () =>
             wbMapAskStructureWords(mapNode, "boundary_label", "What should the boundary say?", "Label it"));
-          sub("Fill the boundary", "The next colour: branch colour, red, amber, green, teal, blue, violet, pink", () => {
-            const fills = [null, ...wbMapLazy.fills];
-            wbMapLazy.fillBoundary(mapNode, fills[(fills.indexOf(mapNode.data?.boundary_fill || null) + 1) % fills.length]);
-          });
-          sub("Remove the boundary", "The topics stay; Ctrl+Z brings it back", () =>
-            wbMapSetStructure(mapNode, { boundary: null, boundary_label: null, boundary_set: null, boundary_fill: null }, "Boundary removed."));
+          wbMapLazy.boundaryTailItems(sub, mapNode);
         }
         //: A summary beside a run of siblings (decision 20); a root takes none.
         if (!rooted && mapNode.data?.summary) {

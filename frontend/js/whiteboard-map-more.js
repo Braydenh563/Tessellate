@@ -756,7 +756,26 @@
     await wbMapSetStructure(node, { boundary_fill: WB_BOUNDARY_FILLS.includes(name) ? name : null }, name ? `Boundary filled ${name}.` : "Boundary back to the branch colour.");
   }
 
+  //: The context menu's sticky entries (L-mindmap-46); here so wbBuildContextMenu stays within its size seed.
+  function wbMapStickyMenuItems(sub, node) {
+    const has = Boolean(node.data?.sticky);
+    sub(has ? "Change the sticky note…" : "Add a sticky note…", "A paper note beside this topic that moves with it", () => wbMapEditSticky(node));
+    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { sticky: null }, "Sticky removed."));
+  }
+
+  //: The last entries of a drawn boundary's menu: its fill (the next colour round) and Remove.
+  function wbMapBoundaryTailItems(sub, node) {
+    sub("Fill the boundary", "The next colour: branch colour, red, amber, green, teal, blue, violet, pink", () => {
+      const fills = [null, ...WB_BOUNDARY_FILLS];
+      wbMapFillBoundary(node, fills[(fills.indexOf(node.data?.boundary_fill || null) + 1) % fills.length]);
+    });
+    sub("Remove the boundary", "The topics stay; Ctrl+Z brings it back", () =>
+      wbMapSetStructure(node, { boundary: null, boundary_label: null, boundary_set: null, boundary_fill: null }, "Boundary removed."));
+  }
+
   Object.assign(window.wbMapLazy, {
+    stickyMenuItems: wbMapStickyMenuItems,
+    boundaryTailItems: wbMapBoundaryTailItems,
     labelChip: wbMapLabelChip,
     stickyMarks: wbMapStickyMarks,
     editSticky: wbMapEditSticky,

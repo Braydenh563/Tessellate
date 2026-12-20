@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9921, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30655, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30655, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9921)
+## Frontend functions (9923)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -10897,15 +10897,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBuildContextMenu` | frontend/js/whiteboard-ctxmenu.js:10 |
-| `wbCloseContextMenu` | frontend/js/whiteboard-ctxmenu.js:525 |
-| `wbGuardMenuCorner` | frontend/js/whiteboard-ctxmenu.js:569 |
-| `wbKeepMenuBesideBar` | frontend/js/whiteboard-ctxmenu.js:505 |
-| `wbMapNodeScreenBox` | frontend/js/whiteboard-ctxmenu.js:557 |
-| `wbMenuAnchorOk` | frontend/js/whiteboard-ctxmenu.js:551 |
-| `wbMenuSpotBeside` | frontend/js/whiteboard-ctxmenu.js:663 |
-| `wbOpenContextMenuFor` | frontend/js/whiteboard-ctxmenu.js:728 |
-| `wbOpenMapNodeMenu` | frontend/js/whiteboard-ctxmenu.js:590 |
-| `wbSetMenuSpot` | frontend/js/whiteboard-ctxmenu.js:699 |
+| `wbCloseContextMenu` | frontend/js/whiteboard-ctxmenu.js:518 |
+| `wbGuardMenuCorner` | frontend/js/whiteboard-ctxmenu.js:562 |
+| `wbKeepMenuBesideBar` | frontend/js/whiteboard-ctxmenu.js:498 |
+| `wbMapNodeScreenBox` | frontend/js/whiteboard-ctxmenu.js:550 |
+| `wbMenuAnchorOk` | frontend/js/whiteboard-ctxmenu.js:544 |
+| `wbMenuSpotBeside` | frontend/js/whiteboard-ctxmenu.js:656 |
+| `wbOpenContextMenuFor` | frontend/js/whiteboard-ctxmenu.js:721 |
+| `wbOpenMapNodeMenu` | frontend/js/whiteboard-ctxmenu.js:583 |
+| `wbSetMenuSpot` | frontend/js/whiteboard-ctxmenu.js:692 |
 
 ### frontend/js/whiteboard-drag.js (7)
 
@@ -12011,7 +12011,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapSuggestBranches` | frontend/js/whiteboard-map-marks.js:611 |
 | `wbMapSummariseBranch` | frontend/js/whiteboard-map-marks.js:584 |
 
-### frontend/js/whiteboard-map-more.js (42)
+### frontend/js/whiteboard-map-more.js (44)
 
 | Name | File:line |
 |---|---|
@@ -12042,11 +12042,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbGanttTicks` | frontend/js/whiteboard-map-more.js:78 |
 | `wbGanttWireBar` | frontend/js/whiteboard-map-more.js:143 |
 | `wbGanttWords` | frontend/js/whiteboard-map-more.js:74 |
+| `wbMapBoundaryTailItems` | frontend/js/whiteboard-map-more.js:767 |
 | `wbMapEditSticky` | frontend/js/whiteboard-map-more.js:746 |
 | `wbMapFillBoundary` | frontend/js/whiteboard-map-more.js:755 |
 | `wbMapLabelChip` | frontend/js/whiteboard-map-more.js:711 |
 | `wbMapOpenGantt` | frontend/js/whiteboard-map-more.js:229 |
 | `wbMapStickyMarks` | frontend/js/whiteboard-map-more.js:731 |
+| `wbMapStickyMenuItems` | frontend/js/whiteboard-map-more.js:760 |
 | `wbMapTopicsFromRecording` | frontend/js/whiteboard-map-more.js:369 |
 | `wbSecondRoot` | frontend/js/whiteboard-map-more.js:623 |
 | `wbShapeCopy` | frontend/js/whiteboard-map-more.js:546 |
