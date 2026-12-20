@@ -860,7 +860,9 @@ def warm_filing_model(model_manager: ModelManager, ollama: OllamaClient) -> None
     chose and nothing installed is never sent to the server. A fresh install
     first chooses from what is there, as the launch step does."""
     try:
-        if not ollama.is_running():
+        from tessellate.core import power
+
+        if not power.allowed("warmup") or not ollama.is_running():
             return
         from tessellate.ai import model_manager as mm
 

@@ -636,7 +636,7 @@ FRONT_TOPICS: list[dict] = [
         "id": "background-tasks",
         "keywords": (
             "background tasks", "running now", "what is it doing", "job", "jobs",
-            "battery", "battery-efficient", "save power", "quit the app",
+            "battery", "battery-efficient", "low power", "on battery", "plugged in", "save power", "quit the app",
             "quit tessellate", "quit memorymap", "stop the server", "close the app properly",
             "last run", "last ran", "background jobs", "job history", "did it run",
             "run now", "night shift", "stop a job", "cancel a job", "scheduled pass",
@@ -664,7 +664,9 @@ FRONT_TOPICS: list[dict] = [
             "records, with times. Autonomous background AI is here too. Battery-efficient "
             "mode pauses background AI, heavy graph work and the moving "
             "artwork, and chat answers from your notes with no model, "
-            "saying so in one line. Quit Tessellate stops the app and its server properly, so "
+            "saying so in one line. Low power, in the same place, lets you choose "
+            "what may run on battery and what may run when plugged in: animations, "
+            "the moving background, background jobs and model warm-up. Quit Tessellate stops the app and its server properly, so "
             "the next start finds its port free."
         ),
         "badge": {"label": "Background tasks", "section": "tasks"},

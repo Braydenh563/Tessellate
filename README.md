@@ -268,6 +268,7 @@ None is needed for the core app.
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
+| Browser-like web reads (curl_cffi) | Open sites that refuse the plain web reader, when you switch it on in Settings |
 | Search inside images (Tesseract OCR) | Text in images becomes searchable; also needs the Tesseract program |
 | Read images without Tesseract (RapidOCR) | A second local reader, nothing else to install; used when Tesseract isn't ready |
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |

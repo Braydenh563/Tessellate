@@ -24,6 +24,35 @@ function batteryModeOn() {
   return Boolean(prefsCache && prefsCache.battery_efficient_mode);
 }
 
+//: **Low power** (L-general-997, Settings, Tasks, Low power; `core/power.py`): four switches per power source,
+//: all on by default. The page reads the battery (`getBattery`; a computer that cannot say counts as plugged in),
+//: tells the server (its jobs and warm-ups cannot read it) and re-applies on a plug or unplug. Here, beside
+//: `batteryModeOn`, because the art, the dashboard and the companion's rest all ask it.
+const Power = (() => {
+  const switches = ["animations", "art", "jobs", "warmup"].flatMap((item) => [[item, "battery"], [item, "mains"]]);
+  let onBattery = false;
+  const allows = (item) => !(prefsCache && prefsCache[`power_${item}_${onBattery ? "battery" : "mains"}`] === false);
+  const apply = () => {
+    globalThis.startBgArt?.();
+    globalThis.renderDashboard?.();
+    globalThis.atlasTailCalm?.rest?.wake?.forEach((fn) => fn());
+  };
+  //: A beacon, not a write the person made: the reading is the browser's, and it survives the page closing.
+  const report = () => navigator.sendBeacon?.("/power/state", new Blob([JSON.stringify({ on_battery: onBattery })], { type: "application/json" }));
+  navigator.getBattery?.().then((battery) => {
+    const read = () => {
+      const now = !battery.charging;
+      const changed = now !== onBattery;
+      onBattery = now;
+      report();
+      if (changed) apply();
+    };
+    read();
+    battery.addEventListener("chargingchange", read);
+  }, () => {});
+  return { switches, allows, apply, report };
+})();
+
 // `label` is the reduced-motion fallback: with animations off the dots can't
 // convey "working", so a word has to. Callers that already print their own
 // sentence beside the indicator pass theirs in, the weekly digest used to

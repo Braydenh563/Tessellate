@@ -1586,6 +1586,7 @@ function startBgArt() {
     bgMotion === "still" ||
     perfModeOn() ||
     batteryModeOn() ||
+    !Power.allows("art") ||
     (bgMotion !== "moving" && reducedMotionWanted());
   if (typeof bgArtRun !== "function") {
     ensureModule("bgArt").then((ok) => ok && startBgArt());

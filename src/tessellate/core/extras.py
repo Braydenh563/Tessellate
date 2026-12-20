@@ -475,6 +475,12 @@ BUNDLES: tuple[Bundle, ...] = (
         about="Run Python files inside the app, and lint them, offline.",
         extras=("pyodide", "ruff"),
     ),
+    Bundle(
+        id="webreads",
+        label="Web reads",
+        about="Open sites that refuse the plain reader by presenting a browser's handshake, when you turn it on.",
+        extras=("browserreads",),
+    ),
 )
 
 BUNDLES_BY_ID = {bundle.id: bundle for bundle in BUNDLES}
@@ -1092,6 +1098,7 @@ EXTRA_BOUNDS = (
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
+    "curl_cffi>=0.17,<0.18",
 )
 
 

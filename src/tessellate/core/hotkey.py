@@ -1,0 +1,166 @@
+"""The global quick-capture hotkey (L-general-999).
+
+Ctrl+Alt+N by default, changeable in Settings, Capture. On Windows it asks the
+system for the keys with `RegisterHotKey` (ctypes, no new package): the system
+refuses a combination another program already holds, which is the clash
+detection, so a clash is shown with a pick-another prompt instead of failing
+silently. Elsewhere there is no registration and the status says so.
+
+The window side is a callback (`start(action)`): the desktop launcher passes
+the tray's "New note", so the key raises the window and focuses a new note.
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+import threading
+from dataclasses import dataclass
+from typing import Callable
+
+logger = logging.getLogger(__name__)
+
+DEFAULT = "Ctrl+Alt+N"
+_MODS = {"ctrl": 0x2, "alt": 0x1, "shift": 0x4, "win": 0x8}
+_MOD_ORDER = ("Ctrl", "Alt", "Shift", "Win")
+_MOD_NOREPEAT = 0x4000
+_WM_HOTKEY, _WM_QUIT = 0x0312, 0x0012
+
+
+@dataclass(frozen=True)
+class Status:
+    supported: bool
+    combo: str
+    registered: bool
+    reason: str = ""
+
+    def as_dict(self) -> dict:
+        return {"supported": self.supported, "combo": self.combo, "registered": self.registered, "reason": self.reason}
+
+
+def _split(combo: str) -> tuple[int, str]:
+    parts = [p.strip() for p in (combo or "").replace(" ", "").split("+") if p.strip()]
+    if not parts:
+        raise ValueError("Press a key combination, such as Ctrl+Alt+N.")
+    mods, key = 0, ""
+    for p in parts:
+        low = "ctrl" if p.lower() == "control" else p.lower()
+        if low in _MODS:
+            mods |= _MODS[low]
+        elif key:
+            raise ValueError("Use one key with its modifiers, such as Ctrl+Alt+N.")
+        else:
+            key = p.upper()
+    if not key:
+        raise ValueError("Add a key after the modifiers, such as Ctrl+Alt+N.")
+    if not mods & (_MODS["ctrl"] | _MODS["alt"] | _MODS["win"]):
+        raise ValueError("Include Ctrl, Alt or Win, or typing that key would trigger it.")
+    return mods, key
+
+
+def _virtual_key(key: str) -> int:
+    if len(key) == 1 and key.isalnum() and key.isascii():
+        return ord(key)
+    if key[0] == "F" and key[1:].isdigit() and 1 <= int(key[1:]) <= 24:
+        return 0x70 + int(key[1:]) - 1
+    raise ValueError("Use a letter, a digit or F1 to F24 as the key.")
+
+
+def parse(combo: str) -> tuple[int, int, str]:
+    """`(modifier bits, virtual key, normalised text)`, or ValueError saying what to change."""
+    mods, key = _split(combo)
+    vk = _virtual_key(key)
+    names = [n for n in _MOD_ORDER if mods & _MODS[n.lower()]]
+    return mods, vk, "+".join([*names, key])
+
+
+def normalise(combo: str) -> str:
+    return parse(combo)[2]
+
+
+_lock = threading.Lock()
+_action: Callable[[], None] | None = None
+_thread_id = 0
+_status = Status(False, DEFAULT, False, "The desktop window is not running.")
+
+
+def supported() -> bool:
+    return sys.platform == "win32"
+
+
+def status() -> Status:
+    return _status
+
+
+def _listen(mods: int, vk: int, combo: str, done: dict, ready: threading.Event) -> None:
+    """One thread owns the registration: the system delivers WM_HOTKEY to the thread that asked."""
+    import ctypes
+    from ctypes import wintypes
+
+    user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+    done["tid"] = kernel32.GetCurrentThreadId()
+    if not user32.RegisterHotKey(None, 1, mods | _MOD_NOREPEAT, vk):
+        done["error"] = ctypes.get_last_error() or ctypes.GetLastError()
+        ready.set()
+        return
+    ready.set()
+    msg = wintypes.MSG()
+    try:
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            if msg.message == _WM_HOTKEY and _action:
+                try:
+                    _action()
+                except Exception:  # noqa: BLE001
+                    logger.exception("quick-capture hotkey action failed")
+    finally:
+        user32.UnregisterHotKey(None, 1)
+
+
+def _stop() -> None:
+    global _thread_id
+    if _thread_id and supported():
+        import ctypes
+
+        ctypes.windll.user32.PostThreadMessageW(_thread_id, _WM_QUIT, 0, 0)
+    _thread_id = 0
+
+
+def apply(combo: str, enabled: bool = True) -> Status:
+    """Register `combo` (or release the keys when off); the result says why not."""
+    global _status, _thread_id
+    with _lock:
+        try:
+            mods, vk, text = parse(combo)
+        except ValueError as exc:
+            _status = Status(supported(), combo or DEFAULT, False, str(exc))
+            return _status
+        _stop()
+        if not supported():
+            _status = Status(False, text, False, "A global hotkey works in the Windows app for now.")
+        elif _action is None:
+            _status = Status(True, text, False, "The desktop window is not running.")
+        elif not enabled:
+            _status = Status(True, text, False, "")
+        else:
+            done: dict = {}
+            ready = threading.Event()
+            threading.Thread(target=_listen, args=(mods, vk, text, done, ready), daemon=True, name="hotkey").start()
+            ready.wait(5)
+            if "error" in done:
+                _status = Status(True, text, False, f"{text} is already used by another program. Pick another combination.")
+            else:
+                _thread_id = done.get("tid", 0)
+                _status = Status(True, text, True, "")
+        return _status
+
+
+def start(action: Callable[[], None]) -> Status:
+    """Called once by the desktop launcher with what the key does; registers the saved combination."""
+    global _action
+    from tessellate.core import deps
+
+    _action = action
+    cfg = deps.peek_config()
+    combo = (cfg.get_preference("quick_capture_hotkey", DEFAULT) if cfg else DEFAULT) or DEFAULT
+    on = bool(cfg.get_preference("quick_capture_hotkey_on", True)) if cfg else True
+    return apply(combo, on)

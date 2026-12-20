@@ -1016,6 +1016,10 @@ def _warm_search_at_launch() -> None:
     embeddings never has to import the dependency container) and the speller's
     lists and the UK/US pairs (INBOX 895), about a second built once on the
     job pool, so the first question does not wait for them."""
+    from tessellate.core import power
+
+    if not power.allowed("warmup"):
+        return
     embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
     from tessellate.ai import spelling
 
