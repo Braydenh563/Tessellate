@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9934, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30659, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9934, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4473, tests 30661, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9934)
 
@@ -6630,22 +6630,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `closeGraphNewNote` | frontend/js/graph-minimap.js:49 |
 | `exportGraphPng` | frontend/js/graph-minimap.js:107 |
-| `graphGlide` | frontend/js/graph-minimap.js:526 |
-| `graphGlideMs` | frontend/js/graph-minimap.js:457 |
-| `graphMinimapCanShow` | frontend/js/graph-minimap.js:210 |
-| `graphMinimapChildren` | frontend/js/graph-minimap.js:232 |
-| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:165 |
-| `graphMinimapFinite` | frontend/js/graph-minimap.js:562 |
-| `graphMinimapFrame` | frontend/js/graph-minimap.js:576 |
-| `graphMinimapPaint` | frontend/js/graph-minimap.js:304 |
-| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:217 |
-| `graphMinimapSet` | frontend/js/graph-minimap.js:250 |
-| `graphMinimapShown` | frontend/js/graph-minimap.js:202 |
+| `graphGlide` | frontend/js/graph-minimap.js:525 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:456 |
+| `graphMinimapCanShow` | frontend/js/graph-minimap.js:209 |
+| `graphMinimapChildren` | frontend/js/graph-minimap.js:231 |
+| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:164 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:561 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:575 |
+| `graphMinimapPaint` | frontend/js/graph-minimap.js:303 |
+| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:216 |
+| `graphMinimapSet` | frontend/js/graph-minimap.js:249 |
+| `graphMinimapShown` | frontend/js/graph-minimap.js:201 |
 | `graphNewMayLeave` | frontend/js/graph-minimap.js:31 |
-| `graphRailOffset` | frontend/js/graph-minimap.js:703 |
-| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:663 |
-| `initGraphRailToken` | frontend/js/graph-minimap.js:708 |
-| `initGraphToastClearance` | frontend/js/graph-minimap.js:735 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:702 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:662 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:707 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:734 |
 | `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
 | `saveGraphNewNote` | frontend/js/graph-minimap.js:60 |
 
@@ -10824,11 +10824,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `cfgApply` | frontend/js/whiteboard-config.js:38 |
+| `cfgApply` | frontend/js/whiteboard-config.js:37 |
 | `cfgBuild` | frontend/js/whiteboard-config.js:11 |
 | `cfgExport` | frontend/js/whiteboard-config.js:23 |
-| `cfgImport` | frontend/js/whiteboard-config.js:59 |
-| `cfgImportText` | frontend/js/whiteboard-config.js:47 |
+| `cfgImport` | frontend/js/whiteboard-config.js:58 |
+| `cfgImportText` | frontend/js/whiteboard-config.js:46 |
 
 ### frontend/js/whiteboard-connectors.js (54)
 
@@ -11491,29 +11491,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:505 |
 | `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
 | `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1179 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1178 |
 | `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:753 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1174 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1162 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1168 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1151 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1223 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1287 |
-| `wbDrawioBox` | frontend/js/whiteboard-interchange.js:868 |
-| `wbDrawioCells` | frontend/js/whiteboard-interchange.js:823 |
-| `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:845 |
-| `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:875 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1245 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1173 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1161 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1167 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1150 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1222 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1286 |
+| `wbDrawioBox` | frontend/js/whiteboard-interchange.js:867 |
+| `wbDrawioCells` | frontend/js/whiteboard-interchange.js:822 |
+| `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:844 |
+| `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:874 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1244 |
 | `wbExportDrawio` | frontend/js/whiteboard-interchange.js:789 |
 | `wbExportMermaid` | frontend/js/whiteboard-interchange.js:772 |
 | `wbExportOutline` | frontend/js/whiteboard-interchange.js:800 |
 | `wbExportRows` | frontend/js/whiteboard-interchange.js:521 |
 | `wbImportBoardRows` | frontend/js/whiteboard-interchange.js:549 |
-| `wbImportDrawio` | frontend/js/whiteboard-interchange.js:925 |
+| `wbImportDrawio` | frontend/js/whiteboard-interchange.js:924 |
 | `wbImportMermaid` | frontend/js/whiteboard-interchange.js:597 |
 | `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:700 |
-| `wbImportText` | frontend/js/whiteboard-interchange.js:973 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1232 |
+| `wbImportText` | frontend/js/whiteboard-interchange.js:972 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1231 |
 | `wbMermaidCap` | frontend/js/whiteboard-interchange.js:664 |
 | `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:398 |
 | `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:760 |
@@ -11523,14 +11523,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMermaidPlaceNode` | frontend/js/whiteboard-interchange.js:671 |
 | `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:458 |
 | `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:333 |
-| `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:807 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1188 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1304 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1267 |
-| `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1049 |
-| `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1070 |
-| `wbThumbMark` | frontend/js/whiteboard-interchange.js:1053 |
-| `wbThumbRows` | frontend/js/whiteboard-interchange.js:1061 |
+| `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:806 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1187 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1303 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1266 |
+| `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1048 |
+| `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1069 |
+| `wbThumbMark` | frontend/js/whiteboard-interchange.js:1052 |
+| `wbThumbRows` | frontend/js/whiteboard-interchange.js:1060 |
 
 ### frontend/js/whiteboard-items-drag.js (5)
 
@@ -37664,7 +37664,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30659)
+## Tests (30661)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41166,6 +41166,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sampling.py | 17 |
 | tests/test_save_chords_329.py | 2 |
 | tests/test_save_cost_flat.py | 4 |
+| tests/test_save_file_one_toast_l106.py | 2 |
 | tests/test_save_power_l216.py | 3 |
 | tests/test_saved_answer_not_retrieved.py | 2 |
 | tests/test_saved_finds_render_160.py | 2 |
@@ -42541,12 +42542,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:454 |
+| Needs hardware | docs/roadmap/LEDGER.md:453 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:447 |
+| Owner calls | docs/roadmap/LEDGER.md:446 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42729,7 +42730,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:685 |
+| Plan session briefs | docs/roadmap/LEDGER.md:684 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42786,26 +42787,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:701 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:785 |
-| documents | docs/roadmap/LEDGER.md:259 |
-| documents | docs/roadmap/LEDGER.md:725 |
-| general | docs/roadmap/LEDGER.md:355 |
+| chat | docs/roadmap/LEDGER.md:83 |
+| chat | docs/roadmap/LEDGER.md:700 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:784 |
+| documents | docs/roadmap/LEDGER.md:258 |
+| documents | docs/roadmap/LEDGER.md:724 |
+| general | docs/roadmap/LEDGER.md:354 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:689 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:797 |
+| graph | docs/roadmap/LEDGER.md:688 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:796 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:308 |
-| mindmap | docs/roadmap/LEDGER.md:737 |
-| timeline | docs/roadmap/LEDGER.md:342 |
-| timeline | docs/roadmap/LEDGER.md:761 |
-| ui-modernisation | docs/roadmap/LEDGER.md:313 |
-| ui-modernisation | docs/roadmap/LEDGER.md:749 |
-| whiteboard | docs/roadmap/LEDGER.md:251 |
-| whiteboard | docs/roadmap/LEDGER.md:713 |
-| world-class | docs/roadmap/LEDGER.md:346 |
-| world-class | docs/roadmap/LEDGER.md:773 |
+| mindmap | docs/roadmap/LEDGER.md:307 |
+| mindmap | docs/roadmap/LEDGER.md:736 |
+| timeline | docs/roadmap/LEDGER.md:341 |
+| timeline | docs/roadmap/LEDGER.md:760 |
+| ui-modernisation | docs/roadmap/LEDGER.md:312 |
+| ui-modernisation | docs/roadmap/LEDGER.md:748 |
+| whiteboard | docs/roadmap/LEDGER.md:250 |
+| whiteboard | docs/roadmap/LEDGER.md:712 |
+| world-class | docs/roadmap/LEDGER.md:345 |
+| world-class | docs/roadmap/LEDGER.md:772 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

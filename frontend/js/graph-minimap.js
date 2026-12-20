@@ -135,7 +135,6 @@ async function exportGraphPng() {
       out.toBlob((result) => (result ? resolve(result) : reject(new Error("Couldn't export the graph."))), "image/png")
     );
     await saveFile("graph.png", blob);
-    toast("Graph exported as PNG.");
   } catch (error) {
     toast(error.message || voiceLine("failed", "export the graph"), true);
   }
