@@ -17,7 +17,6 @@ from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, compose
 from tessellate.ai import (
     intent,
     librarian,
-    question_noise,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.api import chat_extra, chat_recent, chat_unsure, chat_service_walk

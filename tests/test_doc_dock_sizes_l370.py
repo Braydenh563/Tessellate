@@ -52,7 +52,7 @@ def test_collapsed_doc_dock_icons_are_as_wide_as_the_row_is_tall_372():
     assert "flex: 0 0 var(--target-min);" not in css[css.index("container: docdock") :]
     # The sizing is now two shared rules (the text-hidden one and the code-file one) rather than one per button, so the pin
     # is that each of the three buttons sits in a selector list whose body carries the width.
-    sized = " ".join(m.group(1) for m in re.finditer(r"([^{}]*)\{[^{}]*flex: 0 0 max\(var\(--control-h\), var\(--target-min\)\);", css))
+    sized = " ".join(m.group(1) for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]*)\{[^{}]*flex: 0 0 max\(var\(--control-h\), var\(--target-min\)\);", css))
     for button in ("#doc-ai", "#doc-format-show", "#doc-code-snippets-open"):
         assert button in sized, button
 
