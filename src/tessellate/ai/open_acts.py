@@ -71,7 +71,7 @@ def _is_a_topic(verb: str, rest: str, kind: str | None, quoted: bool, raw: str =
     return not rest or verb in ("find", "show me") or bool(_TOPIC.match(rest))
 
 
-def read(text: str) -> dict | None:
+def read(text: str, soft: bool = False) -> dict | None:
     """{"intent": "open_object", "verb", "name", "kind", "full"} for "open the document Test Document", else None.
 
     "find" and "show me" read only with a kind word or a quoted name (a bare "find passport" stays the note
@@ -86,7 +86,8 @@ def read(text: str) -> dict | None:
     if not rest or rest.lower().removesuffix(" tab").removesuffix(" page").removesuffix(" view") in _surfaces():
         return None
     kind, name = _split_kind(rest)
-    if _is_a_topic(verb, name, kind, quoted, rest):
+    #: `soft`: "open my resume" reads as a title when the words, without "my", are no topic; the caller keeps only a document or board it finds (L-chat-947).
+    if _is_a_topic(verb, _unarticled(name) if soft else name, kind, quoted, rest if not soft else _unarticled(rest)):
         return None
     return {"intent": "open_object", "verb": verb, "name": _unarticled(name), "kind": kind, "full": _unarticled(rest)}
 

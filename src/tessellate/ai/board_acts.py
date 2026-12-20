@@ -52,6 +52,8 @@ _CROSS = re.compile(rf"{_LEAD}(?:cross-?link|link|connect)\s+(?:the )?(?P<a>.+?)
 _DIAGRAM = re.compile(rf"{_LEAD}draw\s+(?:me\s+)?(?:a |the )?(?:diagram|tree)\s+of\s+(?P<r>.+?)\s+(?:with|showing|from|made of)\s+(?P<k>.+?)(?:\s+{_ON})?$", re.I)
 _DOCUMENT = re.compile(
     rf"{_LEAD}(?:write|create|make|start|draft)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:document|doc|report|essay|write-?up)\s+(?:called|named|titled|about|on)\s+(?P<t>[^:]+?)\s*:\s*(?P<b>.+)$", re.I)
+#: A titled document with no text is a blank one: it needs no model (L-chat-947).
+BLANK_DOC = re.compile(rf"{_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |an |the )?(?:new |blank |empty )*(?:document|doc)\s+(?:called|named|titled)\s+(?P<t>(?:(?!(?:about|on|for|that|which|with|covering|explaining)\b)[^:\s]+\s*){{1,8}}?)\W*$", re.I)
 _SKILL = re.compile(rf"{_LEAD}save\s+(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
 _CHECK = re.compile(rf"{_LEAD}(?:check|audit|re-?read)\s+what\s+(?:you|it|atlas)(?:['’]ve| have| has| had)?\s+learned$", re.I)
 _STEP = 200
@@ -88,6 +90,7 @@ _READERS = (
     (_CHECK, "check_learned", lambda f: {}),
     (_SKILL, "make_skill", lambda f: {"name": _name(f.group("n")), "prompt": _name(f.group("p"))}),
     (_DOCUMENT, "make_document", _titled),
+    (BLANK_DOC, "make_document", lambda f: {"title": _name(f.group("t")), "body": ""}),
     (_SHAPE, "board_shape", _shaped),
     (_LIBRARY, "board_library", lambda f: {"query": _name(f.group("q"))}),
     (_MOVE, "board_move", lambda f: {**_aimed(f), "direction": f.group("d").lower()}),
@@ -295,7 +298,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
     if intent == "make_diagram":
         return _plan_diagram(parsed, c)
     if intent == "make_document":
-        return _say(c, f"Save the document “{parsed['title']}”", _step("create_document", title=parsed["title"], content=parsed["body"]))
+        return _say(c, f"Make the {'blank ' if not parsed['body'] else ''}document “{parsed['title']}”" if not parsed["body"] else f"Save the document “{parsed['title']}”", _step("create_document", title=parsed["title"], content=parsed["body"]))
     if intent == "make_skill":
         return _say(c, f"Save the skill “{parsed['name']}”", _step("save_skill", name=parsed["name"], prompt=parsed["prompt"]))
     return _say(c, "Check what it has learned against your notes", _step("check_learned"))

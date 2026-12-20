@@ -1182,7 +1182,7 @@ def _one_steps(session: Session, intent: str, parsed: dict, entry, name: str) ->
 def _plan_one(session: Session, parsed: dict, note_ids: list[int] | None) -> dict:
     """Delete, pin, rename, add to, link: one note, named or attached."""
     intent = parsed["intent"]
-    if intent == "append" and (listed := goal_acts.append_to_list(session, parsed, _parity_helpers())):
+    if intent == "append" and (listed := goal_acts.append_to_list(session, parsed, _parity_helpers()) or doc_acts.append_to_document(session, parsed, _parity_helpers())):
         return listed
     entry, question = _resolve_one(session, parsed.get("about"), note_ids, bool(parsed.get("these")), parsed.get("note_id"))
     if entry is None and intent == "append":
