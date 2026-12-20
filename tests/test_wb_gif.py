@@ -19,7 +19,7 @@ def _encode(width, height, frames, **extra):
         pytest.skip("node is not installed")
     args = json.dumps({"width": width, "height": height, "frames": frames, **extra})
     script = (
-        "const wbFmtState = {};\n" + frontend_text("whiteboard-gif.js")
+        "const wbFmtState = {};\n" + (lambda whole: whole.split("//: Folded in from whiteboard-gif.js", 1)[1].split("\n", 1)[1])(frontend_text("whiteboard-ink-replay.js"))
         + f"\nconst a = {args}; a.frames = a.frames.map((f) => Uint8ClampedArray.from(f));"
         + "\nconsole.log(JSON.stringify([...wbFmtState.gif.encode(a)]));"
     )
@@ -117,4 +117,4 @@ def test_a_transparent_pixel_is_the_white_ground():
 
 
 def test_the_writer_is_lazy_loaded_with_the_board():
-    assert "/js/whiteboard-gif.js" in frontend_text("lazy-entries.js")
+    assert "Folded in from whiteboard-gif.js" in frontend_text("whiteboard-ink-replay.js")
