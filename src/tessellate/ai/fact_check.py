@@ -669,20 +669,30 @@ def _row_label(line: str) -> set[str]:
     return {w for w in _LABEL_WORD.findall(head) if w not in _STOPS and w not in _MONTHS and w not in _WEEKDAYS}
 
 
-def _spans_tied(prose: str, facts: str, now: datetime | None) -> bool:
-    """Whether each span a clause of the prose says is one of the row that clause names ("book dentist is in 22 days"
-    is the dentist's own distance, not the gap between two other rows). A clause naming no dated row keeps the pooled check."""
-    if now is None:
-        return True
+def _clauses_tied(prose: str, facts: str, splitter, said_of, have_of, kept) -> bool:
+    """Each clause of the prose that names a fact row must say figures that are that row's own. A clause naming no row,
+    or a row with none of the kind, keeps the pooled check."""
     rows = [(_row_label(line), line) for line in facts.splitlines() if line.strip()]
-    for clause in _CLAUSE.split(prose):
-        said = [(v, n) for v, n in _figures(clause) if _is_span(n)]
+    for clause in splitter.split(prose):
+        said = said_of(clause)
         words = set(_LABEL_WORD.findall(clause.lower()))
-        named = [line for label, line in rows if label and label <= words]
-        spans = [x for line in named for x in _spans(line) + _dated_spans(line, now)]
-        if said and spans and not all(_span_kept(v, n, spans) for v, n in said):
+        have = [x for label, line in rows if label and label <= words for x in have_of(line)]
+        if said and have and not all(kept(s, have) for s in said):
             return False
     return True
+
+
+def _spans_tied(prose: str, facts: str, now: datetime | None) -> bool:
+    """Whether each span a clause of the prose says is one of the row that clause names ("book dentist is in 22 days"
+    is the dentist's own distance, not the gap between two other rows)."""
+    if now is None:
+        return True
+    return _clauses_tied(
+        prose, facts, _CLAUSE,
+        lambda c: [(v, n) for v, n in _figures(c) if _is_span(n)],
+        lambda line: _spans(line) + _dated_spans(line, now),
+        lambda s, have: _span_kept(s[0], s[1], have),
+    )
 
 
 _COUNT_CLAUSE = re.compile(r"[.;!?\n,]+|\s(?:and|but|while)\s")
@@ -690,16 +700,13 @@ _COUNT_CLAUSE = re.compile(r"[.;!?\n,]+|\s(?:and|but|while)\s")
 
 def _counts_tied(prose: str, facts: str) -> bool:
     """Whether each count a clause says is one of the row it names: "python has 7 notes" is travel's 7 where the facts
-    list "python: 4 notes" and "travel: 7 notes". A clause naming no row, or a row with no count, keeps the pooled check."""
-    rows = [(_row_label(line), line) for line in facts.splitlines() if line.strip()]
-    for clause in _COUNT_CLAUSE.split(prose):
-        said = [v for v, n in _figures(clause) if n and n != "*" and not _is_span(n)]
-        words = set(_LABEL_WORD.findall(clause.lower()))
-        named = [line for label, line in rows if label and label <= words]
-        have = {v for line in named for v, n in _figures(line) if n and not _is_span(n)}
-        if said and have and not all(v in have for v in said):
-            return False
-    return True
+    list "python: 4 notes" and "travel: 7 notes"."""
+    return _clauses_tied(
+        prose, facts, _COUNT_CLAUSE,
+        lambda c: [v for v, n in _figures(c) if n and n != "*" and not _is_span(n)],
+        lambda line: [v for v, n in _figures(line) if n and not _is_span(n)],
+        lambda v, have: v in set(have),
+    )
 
 
 def _dates_kept(prose: str, stated: str, now: datetime | None) -> bool:

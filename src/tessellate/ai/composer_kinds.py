@@ -474,27 +474,40 @@ def ranked(session: Session, typed: str, today: date) -> str | None:
     if kind not in ("document", "board", "map", "diagram", "code"):
         return None
     last = "last" in m.re.groupindex and m.group("last")
-    rows = sorted(rows_of(session, kind), key=lambda r: _aware(r.get("edited") or r["made"]) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    rows = sorted(rows_of(session, kind), key=lambda r: _edited_at(r) or _EPOCH, reverse=True)
     word = _WORD[kind]
     if not rows:
         return f"You have no {word}s yet."
-    def edited(r: dict) -> str:
-        day = r.get("edited") or r["made"]
-        return f" ({day.day} {day:%B})" if day else ""
     if last:
-        top = rows[0]
-        said = f"Your last {word} edited: {_name(kind, top['id'], top['title'])}{edited(top)}."
-        if kind == "board":
-            newer = [r for r in rows_of(session, "map") if _aware(r.get("edited") or r["made"]) and _aware(r.get("edited") or r["made"]) > (_aware(top.get("edited") or top["made"]) or datetime.min.replace(tzinfo=timezone.utc))]
-            if newer:
-                newest = max(newer, key=lambda r: _aware(r.get("edited") or r["made"]))
-                said += f" You edited the mind map {_name('map', newest['id'], newest['title'])} after it."
-        return said
+        return _last_edited(session, kind, word, rows)
     n = m.group("n")
     count = int(n) if n and n.isdigit() else _NUMBER_WORDS.get(n or "", len(rows)) if n else len(rows)
     shown = rows[:max(count, 1)]
-    names = "\n".join(f"- {_name(kind, r['id'], r['title'])}{edited(r)}" for r in shown)
+    names = "\n".join(f"- {_name(kind, r['id'], r['title'])}{_edited_on(r)}" for r in shown)
     return (f"The app keeps no usage record for {word}s yet, so these are your {len(shown)} most recently edited, last edited first:\n\n{names}")
+
+
+_EPOCH = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _edited_at(row: dict) -> datetime | None:
+    return _aware(row.get("edited") or row["made"])
+
+
+def _edited_on(row: dict) -> str:
+    day = row.get("edited") or row["made"]
+    return f" ({day.day} {day:%B})" if day else ""
+
+
+def _last_edited(session: Session, kind: str, word: str, rows: list[dict]) -> str:
+    top = rows[0]
+    said = f"Your last {word} edited: {_name(kind, top['id'], top['title'])}{_edited_on(top)}."
+    if kind == "board":
+        newer = [r for r in rows_of(session, "map") if _edited_at(r) and _edited_at(r) > (_edited_at(top) or _EPOCH)]
+        if newer:
+            newest = max(newer, key=_edited_at)
+            said += f" You edited the mind map {_name('map', newest['id'], newest['title'])} after it."
+    return said
 
 
 def _listing(session: Session, kind: str, today: date, window: tuple | None = None, dated: bool = False, also_images: bool = True) -> str:
