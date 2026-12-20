@@ -257,7 +257,7 @@ const TIMELINE_KINDS = [
   { key: "note", label: "Notes", glyph: "ph-note" },
   //: A map is a board too (its row says "Map" and opens it as one), so the
   //: kind names both rather than leaving a map under "Boards" alone.
-  { key: "board", label: "Boards and maps", glyph: "ph-tree-structure" },
+  { key: "board", label: "Boards & maps", glyph: "ph-tree-structure" },
   { key: "document", label: "Documents", glyph: "ph-file-text" },
   { key: "reminder", label: "Reminders", glyph: "ph-alarm" },
   //: An open goal with a target day, on that day (L-timeline-15).
@@ -266,12 +266,11 @@ const TIMELINE_KINDS = [
 const TIMELINE_KIND_GLYPHS = Object.fromEntries(
   TIMELINE_KINDS.map((kind) => [kind.key, kind.glyph])
 );
-//: The singular, for the table's Kind column. "Map" rather than "Board"
-//: because that is the word the rest of the app uses for the thing a board
-//: holds (MINDMAP_PLAN.md), and this column used to say it.
+//: The singular, for the table's Kind column: "Board", the word the filter and the sub-tab use ("Boards & maps",
+//: L-ui-modernisation-493), not a second name for the same kind.
 const TIMELINE_KIND_NAMES = {
   note: "Note",
-  board: "Map",
+  board: "Board",
   document: "Document",
   reminder: "Reminder",
   goal: "Goal",

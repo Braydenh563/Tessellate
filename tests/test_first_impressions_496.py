@@ -23,3 +23,12 @@ def test_the_onboarding_card_has_one_height_floor_and_a_pinned_footer():
     assert "min-height: 30rem;" in rule and "flex-direction: column;" in rule
     assert "#onboarding-card > .onboarding-footer {\n  margin-top: auto;" in css
     assert "min-height: 35rem;" in css
+
+
+def test_the_timeline_vocabulary_is_one_set_of_words():
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/timeline.js").read_text()
+    html = (Path(__file__).resolve().parents[1] / "frontend/index.html").read_text()
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/06-timeline-dialogs.css").read_text()
+    assert '"Boards & maps"' in js and 'board: "Board"' in js
+    assert 'placeholder="Find anything here"' in html
+    assert ".timeline-table th:nth-child(4)" in css
