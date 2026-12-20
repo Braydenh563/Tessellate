@@ -515,7 +515,7 @@
       );
       lb.img.classList.toggle("hidden", !ok);
       lb.broken.classList.toggle("hidden", ok);
-      if (!ok) lb.broken.textContent = `Couldn't load "${item.filename || "this image"}", the file may have been deleted.`;
+      if (!ok) (lb.broken.textContent = `Couldn't load "${item.filename || "this image"}", the file may have been deleted.`), vaultOpen !== true && lazyScript("/js/locked-picture.js").then((loaded) => loaded && lockedPictureLightbox(lb, lb.img.getAttribute("src"))); // sealed, not deleted (L-general-790)
       lb.overlay.setAttribute("aria-label", item.filename || "Image preview");
       lb.syncTitle(item);
       const caption = (item.caption || "").trim();
