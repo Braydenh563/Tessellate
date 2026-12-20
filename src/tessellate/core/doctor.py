@@ -38,8 +38,16 @@ LOW_DISK_BYTES = 1024 * 1024 * 1024
 _LOG_FAULT = re.compile(r"\[x\]|error|traceback|failed", re.IGNORECASE)
 
 
-def _row(status: str, label: str, value: str, fix: str = "") -> dict:
-    return {"status": status, "label": label, "value": value, "fix": fix if status != "ok" else ""}
+#: The repair a warning row offers as a button (L-general-700); settings-controls-maintenance.js knows each by name.
+REPAIRS = ("start-searxng", "open-models", "reindex")
+
+
+def _row(status: str, label: str, value: str, fix: str = "", repair: str = "") -> dict:
+    row = {"status": status, "label": label, "value": value, "fix": fix if status != "ok" else ""}
+    if repair and status != "ok":
+        assert repair in REPAIRS, repair
+        row["repair"] = repair
+    return row
 
 
 def python_row() -> dict:
@@ -102,9 +110,10 @@ def model_row(provider: str, client) -> dict:  # noqa: ANN001  # a Provider
         return _row(
             "warn", label, f"nothing answered at {url}",
             "Start the model server, or switch provider in Settings, Models. Notes and search work without it.",
+            "open-models",
         )
     if not models:
-        return _row("warn", label, f"{url}, no models installed", "Settings, Models downloads one.")
+        return _row("warn", label, f"{url}, no models installed", "Settings, Models downloads one.", "open-models")
     return _row("ok", label, f"{url}, models installed: {len(models)}")
 
 
@@ -130,6 +139,7 @@ def search_model_row(embeddings) -> dict:  # noqa: ANN001  # an EmbeddingService
     return _row(
         "warn", "Search model", f"{name or 'none'}, not loaded yet",
         "Search matches words until it loads. Settings, Search and index says why.",
+        "reindex",
     )
 
 
@@ -185,13 +195,13 @@ def web_search_row(searxng_url: str, provider: str, listening=_listening) -> dic
     if not url and provider != "searxng":
         return _row("ok", "Web search", "automatic, no SearXNG set up, so it uses DuckDuckGo")
     if not url:
-        return _row("warn", "Web search", "SearXNG is chosen but not started", "Settings, Web search starts it.")
+        return _row("warn", "Web search", "SearXNG is chosen but not started", "Settings, Web search starts it.", "start-searxng")
     up = listening(url)
     if up is None:
         return _row("ok", "Web search", f"SearXNG at {url}, on another computer, not checked")
     if up:
         return _row("ok", "Web search", f"SearXNG at {url}, answering")
-    return _row("warn", "Web search", f"SearXNG at {url}, not answering", "Settings, Web search starts it again.")
+    return _row("warn", "Web search", f"SearXNG at {url}, not answering", "Settings, Web search starts it again.", "start-searxng")
 
 
 def run(*, data_dir: Path, port: int | None, provider: str, client, embeddings, described: dict, web: tuple[str, str] = ("", "auto")) -> list[dict]:  # noqa: ANN001

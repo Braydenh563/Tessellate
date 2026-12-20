@@ -266,3 +266,13 @@ def test_the_web_search_row_gives_searxng_a_verdict():
     assert down["status"] == "warn" and "not answering" in down["value"] and down["fix"]
     assert "not checked" in row("https://search.example", "searxng", listening=lambda url: None)["value"]
     assert doctor._listening("https://search.example") is None
+
+
+def test_a_warning_row_names_its_repair_and_the_page_knows_each_repair():
+    """L-general-700: the doctor's fix text had no button; every repair a row names is one the pane can run."""
+    down = doctor.web_search_row("http://127.0.0.1:8888", "auto", listening=lambda url: False)
+    assert down["repair"] == "start-searxng"
+    assert "repair" not in doctor.web_search_row("", "duckduckgo")
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings-controls-maintenance.js").read_text(encoding="utf-8")
+    for name in doctor.REPAIRS:
+        assert f'"{name}"' in js or f"{name}:" in js, name

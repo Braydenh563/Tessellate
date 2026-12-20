@@ -63,8 +63,36 @@
     value.className = "setting-control muted";
     value.textContent = row.value;
     el.append(label, value);
+    const repair = row.repair && DOCTOR_REPAIRS[row.repair];
+    if (repair && row.status !== "ok") {
+      const fix = document.createElement("button");
+      fix.type = "button";
+      fix.className = "ghost small";
+      fix.dataset.doctorRepair = row.repair;
+      fix.textContent = repair.label;
+      fix.title = repair.title;
+      fix.addEventListener("click", async () => {
+        fix.disabled = true;
+        try {
+          await repair.run();
+          if (repair.again) runMaintenanceDoctor();
+        } catch (error) {
+          toast(error.message || "That did not work.", true);
+        } finally {
+          fix.disabled = false;
+        }
+      });
+      el.appendChild(fix);
+    }
     return el;
   }
+
+  //: The button a warning row can carry (core/doctor.py `REPAIRS`, L-general-700), each the same call its own Settings pane makes.
+  const DOCTOR_REPAIRS = {
+    "start-searxng": { label: "Start SearXNG", title: "Run the bundled SearXNG and switch web search to it", again: true, run: () => apiJson("/websearch/searxng/start", { method: "POST" }) },
+    "open-models": { label: "Open Models", title: "Settings, Models: start or pick a model, or download one", again: false, run: async () => openSettingsModal("models") },
+    reindex: { label: "Re-index", title: "Re-embed every note with the current search model", again: true, run: () => apiJson("/reindex", { method: "POST" }) },
+  };
 
   async function runMaintenanceDoctor() {
     const button = $("maintenance-doctor");
