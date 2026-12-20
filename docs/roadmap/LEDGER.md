@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 217 | 0 | 0 | 55 | 217 |
-| whiteboard | 0 | 22 | 0 | 0 | 6 | 22 |
+| whiteboard | 0 | 21 | 0 | 0 | 6 | 21 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
 | ui-modernisation | 0 | 47 | 0 | 0 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 557 | 0 | 2 | 230 | 557 |
+| all | 0 | 556 | 0 | 2 | 230 | 556 |
 
 ## Dispatch
 
@@ -307,7 +307,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
-- [ ] **L-whiteboard-121** `whiteboard` open, M: INBOX 1922 (b): Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle . From INBOX 1922 (b), owner 2026-12-16. Evidence: Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle over an overlapping item.
 - [ ] **L-whiteboard-122** `whiteboard` open, M: INBOX 1922 (c): Library, Boards and maps: thumbnails render again with the board's own background, no blue fill; a sweep asserts each card's thumbnail has drawn . From INBOX 1922 (c), owner 2026-12-16. Evidence: Library, Boards and maps: thumbnails render again with the board's own background, no blue fill; a sweep asserts each card's thumbnail has drawn pixels and no fallback colour (this came back before: find why the last fix did not hold).
 - [ ] **L-whiteboard-123** `whiteboard` open, M: INBOX 1922 (d): The Map button gets the token gap from its icon and from the picker. From INBOX 1922 (d), owner 2026-12-16. Evidence: The Map button gets the token gap from its icon and from the picker.
 - [ ] **L-whiteboard-124** `whiteboard` open, M: INBOX 1922 (e): The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom. From INBOX 1922 (e), owner 2026-12-16. Evidence: The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom.
