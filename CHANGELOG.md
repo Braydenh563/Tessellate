@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed L-general-578: an idle Dashboard in nmb-act-look schedules 0.3 requestAnimationFrame calls a second, not 41 (L-general-578)
 - Closed L-general-564: Appearance Reset no longer reproduces, 96 ms synchronous at 4x CPU with one layout read per consumer (L-general-564)
 - Closed L-general-573: no Settings handler runs while typing in Chat; the per-key cost is the composer's autoGrow fast path (L-general-573)
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.

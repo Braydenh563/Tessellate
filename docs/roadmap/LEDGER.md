@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 171 | 1 | 3 | 49 | 172 |
-| all | 0 | 595 | 1 | 3 | 230 | 596 |
+| general | 0 | 170 | 1 | 3 | 49 | 171 |
+| all | 0 | 594 | 1 | 3 | 230 | 595 |
 
 ## Dispatch
 
@@ -514,7 +514,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-575** `general` open, M: INBOX 1911 (c): Notes view switch: `notes-list-view.js #notes-view-cards/gallery.onclick` 50 to 61ms, input 136 to 232ms. From INBOX 1911 (c), owner 2026-12-14. Evidence: Notes view switch: `notes-list-view.js #notes-view-cards/gallery.onclick` 50 to 61ms, input 136 to 232ms.
 - [ ] **L-general-576** `general` open, M: INBOX 1911 (d): Dashboard boot: the answer-kit bundle `onload 126ms (forced layout 99ms)`; frames of 235 and 263ms; `prefs.js afterFrames 45 to 47ms (forced layout . From INBOX 1911 (d), owner 2026-12-14. Evidence: Dashboard boot: the answer-kit bundle `onload 126ms (forced layout 99ms)`; frames of 235 and 263ms; `prefs.js afterFrames 45 to 47ms (forced layout 45ms)`.
 - [ ] **L-general-577** `general` open, M: INBOX 1911 (e): Ask: `reply-kit.js open 150ms (forced layout 74ms)` opening a citation preview. From INBOX 1911 (e), owner 2026-12-14. Evidence: Ask: `reply-kit.js open 150ms (forced layout 74ms)` opening a citation preview.
-- [ ] **L-general-578** `general` open, M: INBOX 1911 (f): Idle Dashboard: `bundle.js next` rAF at 41 calls a second, 3.4ms each (139ms of every second) with the companion in `nmb-act-look`. A look act stops . From INBOX 1911 (f), owner 2026-12-14. Evidence: Idle Dashboard: `bundle.js next` rAF at 41 calls a second, 3.4ms each (139ms of every second) with the companion in `nmb-act-look`. A look act stops its loop when nothing moves.
 - [ ] **L-general-579** `general` open, M: INBOX 1911 (g): Voice: `/voice/captions/start` 4,921ms and `/voice/captions/<id>/audio` 5,301ms on the server. Find what start waits for (model load) and answer at . From INBOX 1911 (g), owner 2026-12-14. Evidence: Voice: `/voice/captions/start` 4,921ms and `/voice/captions/<id>/audio` 5,301ms on the server. Find what start waits for (model load) and answer at once with a progress state.
 - [ ] **L-general-581** `general` open, M: INBOX 1911 (i): The desk companion overlay ticks at 31 to 75ms, mostly `draw` 30 to 53ms; it needs a 16ms budget. From INBOX 1911 (i), owner 2026-12-14. Evidence: The desk companion overlay ticks at 31 to 75ms, mostly `draw` 30 to 53ms; it needs a 16ms budget.
 - [ ] **L-general-582** `general` open, M: INBOX 1909 (a): The persona greeting joins interjection, time phrase and name with two commas ("Hush, post-lunch, Brayden."; parts from `ai/persona_roles.py` and . From INBOX 1909 (a), owner 2026-12-14. Evidence: The persona greeting joins interjection, time phrase and name with two commas ("Hush, post-lunch, Brayden."; parts from `ai/persona_roles.py` and `persona_roles_more.py`). Build it so a time phrase reads as part of a sentence ("Hush, Brayden, it is post-lunch." or "Post-lunch hush, Brayden."), at most one comma before the name, and pin every persona's interjection with every time phrase in a test that counts commas.
