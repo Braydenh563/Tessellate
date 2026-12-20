@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15087, test files 4485, tests 30684, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15088, test files 4486, tests 30686, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15087)
+## Backend modules (15088)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22253,7 +22253,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `concepts` | src/tessellate/ai/composer_tables.py:361 |
 | `voice_of` | src/tessellate/ai/composer_tables.py:37 |
 
-### src/tessellate/ai/composer_talk.py (44)
+### src/tessellate/ai/composer_talk.py (45)
 
 | Name | File:line |
 |---|---|
@@ -22284,6 +22284,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_other_chart` | src/tessellate/ai/composer_talk.py:163 |
 | `_part_of` | src/tessellate/ai/composer_talk.py:256 |
 | `_previous_turn` | src/tessellate/ai/composer_talk.py:272 |
+| `_sign_off` | src/tessellate/ai/composer_talk.py:655 |
 | `_tag_list` | src/tessellate/ai/composer_talk.py:201 |
 | `_weekdays` | src/tessellate/ai/composer_talk.py:127 |
 | `_window` | src/tessellate/ai/composer_talk.py:74 |
@@ -22298,9 +22299,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `keep_subject` | src/tessellate/ai/composer_talk.py:460 |
 | `previous` | src/tessellate/ai/composer_talk.py:103 |
 | `reply` | src/tessellate/ai/composer_talk.py:290 |
-| `social_turn` | src/tessellate/ai/composer_talk.py:658 |
+| `social_turn` | src/tessellate/ai/composer_talk.py:667 |
 | `study_yes` | src/tessellate/ai/composer_talk.py:383 |
-| `stumped_asks` | src/tessellate/ai/composer_talk.py:653 |
+| `stumped_asks` | src/tessellate/ai/composer_talk.py:662 |
 
 ### src/tessellate/ai/composer_tally.py (15)
 
@@ -37680,7 +37681,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30684)
+## Tests (30686)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41366,6 +41367,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sidebar_peek_width.py | 2 |
 | tests/test_sidebar_rail_selector.py | 3 |
 | tests/test_sideways_phone_header_ui37.py | 1 |
+| tests/test_sign_off_chips_l951.py | 2 |
 | tests/test_silent_model_probe_l130.py | 1 |
 | tests/test_silent_mutations.py | 2 |
 | tests/test_similar_pairs_cache.py | 7 |
