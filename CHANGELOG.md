@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tour: the Reminders section walks all 4 cards at 1440 again. Quick set moved into the closed More options fold (L-ui-modernisation-603), so its step was dropped mid-run; a tab step now opens the fold round its control (the menu itself stays shut) and the tour closes it again at the end.
 - Boards: a new sticky note saves again. L-mindmap-46 stored a topic's note as a second `sticky` field on the object data, which replaced the board sticky's yes or no flag, so every new sticky was refused (422); the topic's note is `sticky_note` now.
 - UI sweeps: phoneshare answers the "Keep it in Capture?" ask a share from a browser tab now makes (L-general-628), and checks that it asks; it read #capture before the ask was answered and threw.
 - UI sweeps: diskspace.js is back (the sweeps-a CI leg still runs it; dbbf1c7b removed it for the scratchpad cap), and the one-off screen990.js goes instead (L-chat-990 is closed in HISTORY); the scratchpad stays at its cap.

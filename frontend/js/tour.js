@@ -909,6 +909,7 @@
     }
     if (step.tab) {
       if (tourActiveTab() !== step.tab) await switchTab(step.tab);
+      tourOpenFoldsAround(step, "parent");
     }
     if (step.notes) showNotesSection(step.notes);
     if (step.library) tourLibraryView(step.library);
@@ -952,13 +953,11 @@
   //: only where the reader happened to have opened "Atlas and faces". The
   //: folds the tour opens are closed again when it ends (`tourClose`), so
   //: the reader's own choice of what is open is what they come back to.
-  function tourOpenFoldsAround(step) {
+  //: `around: "parent"` leaves a tab step's own menu shut, opening only the fold round it (Quick set, L-ui-modernisation-603).
+  function tourOpenFoldsAround(step, around = "self") {
     let el = null;
-    try {
-      el = document.querySelector(step.target);
-    } catch {
-      return;
-    }
+    try { el = document.querySelector(step.target); } catch { return; }
+    if (around === "parent") el = el?.parentElement;
     for (let fold = el?.closest("details:not([open])"); fold; fold = fold.parentElement?.closest("details:not([open])")) {
       fold.open = true;
       if (tourRun) (tourRun.openedFolds ||= []).push(fold);
