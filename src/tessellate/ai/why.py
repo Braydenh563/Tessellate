@@ -161,10 +161,14 @@ def lines(
         retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
     kind = (shape or "").split(":", 1)[-1]
     _answer_say(say, composed, model, matched, context)
-    if kind in SHAPES:
+    #: One source has nothing to group or rank, so the shaping line and the "1 of the 1" count are skipped (L-chat-785).
+    if kind in SHAPES and not (matched == 1 and kind in ("overview", "likes")):
         say("answered", f"Shaped as {SHAPES[kind]}.")
     if retrieval and matched:
-        cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
+        if matched == 1 and used:
+            cited = "Cited the one note found"
+        else:
+            cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
         say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
     if web_failed:
         say("searched", WEB_FAILED_LINE)

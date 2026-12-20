@@ -50,7 +50,7 @@ def test_a_worked_out_answer_says_no_model_and_a_scope_says_so():
     assert "Atlas worked it out itself, with no model." in worked
     scoped = _texts(why.lines(intent="notes", mode="category", matched=1, used=1, scoped=True, composed=True, marks={}))
     assert scoped[1] == "Read only the notes you pointed it at: 1 note matched."
-    assert scoped[-2] == "Cited 1 of the 1."
+    assert scoped[-2] == "Cited the one note found."
 
 
 def test_every_line_is_house_copy():
@@ -116,3 +116,10 @@ def test_the_trail_reads_the_lane_the_answer_was_built_from():
     assert fell[1] == "No note matched the words; showed the newest 11."
     plain = _texts(why.lines(intent="notes", mode="recent", matched=11, used=0, composed=False, model="m", marks={}))
     assert plain[1] == "Searched your notes newest first: 11 notes matched."
+
+
+def test_one_note_answer_says_it_once():
+    """L-chat-785: no "1 of the 1" and no grouping line for a single note."""
+    rows = _texts(why.lines(intent="notes", mode="hybrid", matched=1, used=1, composed=True, shape="digest:overview", marks={}))
+    assert "Cited the one note found." in rows
+    assert not any(t.startswith("Shaped as an overview") for t in rows)
