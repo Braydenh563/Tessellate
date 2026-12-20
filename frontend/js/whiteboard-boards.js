@@ -297,7 +297,7 @@
     if (opt.value !== String(window.currentBoardId)) return;
     const sketches = wbState.sketches || [];
     let links = 0;
-    for (const sk of sketches) if (String(sk.data).includes('"type":"link-')) links++;
+    for (const sk of sketches) if (wbIsLinkSketch(sk)) links++;
     const text = `${opt.dataset.kind} · ${opt.dataset.title} (${wbBoardCountWords(wbIsMap(),
     (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length)})`;
     if (opt.textContent !== text) opt.textContent = text;

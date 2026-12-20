@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Whiteboard: the picker's item count and the offline outbox tell a connector by reading its type, so a saved and reloaded connector no longer counts as an item (3 server-stored connectors between 2 text boxes read "5 items" before, "2 items" now; L-whiteboard-137).
 - Whiteboard and mind map: a pan or zoom frame no longer reads the canvas size (it is kept and follows a resize), and label grammar checks wait for the board to rest. On a 250-topic map at 4x CPU, forced style passes inside animation frames went from 29 to 0 on a pan and 12 to 0 on a zoom, zoom tasks over 50 ms from 3 to 1, and a 20-step zoom's main-thread time from 1,293 to 920 ms (L-whiteboard-144).
 - Mind map on a phone: a topic's add and link buttons keep a 44 px touch area when the zoom draws them smaller (34 px at 65 % before), the fold chevron reaches 44 px wide and up to a Compact map's pitch tall, and the present bar's page field is 44 px (40 before; L-whiteboard-138).
 - Whiteboard: opening a board after a mind map no longer leaves the map's invisible mid-line add buttons in the page, tabbable and clickable (4 of 4 left on a 5-topic map before, 0 now; L-whiteboard-135).
