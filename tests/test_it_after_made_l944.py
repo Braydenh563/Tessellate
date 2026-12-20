@@ -214,6 +214,51 @@ def test_an_attached_note_wins_over_the_frame(client, session):
     assert not [e for e in events.get("act", []) if made.id in _ids(e)], "the turn is about the attached note, not the framed one"
 
 
+@pytest.mark.parametrize("said", ["tag it home", "tag this note home", "pin it", "delete it", "add buy milk to it"])
+def test_it_is_the_one_attached_note_and_the_act_gets_its_card(client, session, said):
+    """L-chat-960: an act said with a note attached answered "Tag note home is one of the app's own tools", no card."""
+    made = manager.create_entry(session, "The plumber is coming on tuesday")
+    other = manager.create_entry(session, "# Boiler\n\nService due in March.")
+    session.commit()
+    for history in ([], _framed(made.id)):
+        events = _ask(client, said, history=history, note_ids=[other.id])
+        assert _ids(_card(events)) == {other.id}, events["text"]
+        assert "own tools" not in events["text"], events["text"]
+
+
+def test_an_act_that_names_its_note_by_id_is_done_whatever_is_attached(client, session):
+    made = manager.create_entry(session, "The plumber is coming on tuesday")
+    other = manager.create_entry(session, "# Boiler\n\nService due in March.")
+    session.commit()
+    assert _ids(_card(_ask(client, f"tag note {made.id} home", note_ids=[other.id]))) == {made.id}
+    assert _ids(_card(_ask(client, f"tag note {other.id} home", note_ids=[other.id]))) == {other.id}
+
+
+def test_it_in_a_question_is_the_attached_note_not_the_answer_before(client, session):
+    made = manager.create_entry(session, "The plumber is coming on tuesday")
+    other = manager.create_entry(session, "# Boiler\n\nService due in March.")
+    session.commit()
+    history = [{"question": "when is the plumber coming", "answer": "On Tuesday.", "frame": {"note_ids": [made.id], "subject": "plumber"}}]
+    for said in ("what is it about", "summarise it"):
+        text = _ask(client, said, history=history, note_ids=[other.id])["text"]
+        assert "March" in text and "plumber" not in text.lower(), text
+
+
+def test_with_several_notes_attached_it_names_none_of_them(client, session):
+    one = manager.create_entry(session, "The plumber is coming on tuesday")
+    two = manager.create_entry(session, "# Boiler\n\nService due in March.")
+    session.commit()
+    assert frame_refs.note_act(session, "tag it home", [], [one.id, two.id], NOW) is None
+
+
+def test_summarise_this_keeps_its_attached_note(client, session):
+    """ "Summarise this" reads the attached note as it is: written as an act by id, the attachment was dropped (L228)."""
+    manager.create_entry(session, "The plumber is coming on tuesday")
+    other = manager.create_entry(session, "# Boiler\n\nService due in March.")
+    session.commit()
+    assert "March" in _ask(client, "summarise this", note_ids=[other.id])["text"]
+
+
 def test_a_sentence_that_names_its_own_note_stands_alone(client, session):
     made = manager.create_entry(session, "The plumber is coming on tuesday")
     other = manager.create_entry(session, "# Boiler\n\nService due in March.")

@@ -1,6 +1,6 @@
 """Reads of visible notes (not deleted, not private) that a chat turn binds to.
 
-The turn's follow-on scope (`api/chat_turn.py`: `_turn_scope`, `_framed_scope`,
+The turn's follow-on scope (`api/chat_service_scope.py`: `_cited_scope`, `_framed_scope`,
 `_visible_elsewhere`) reads ids the client sent back and words the user typed,
 so every read here keeps the bin and private floors. Reads only: see
 `repo/__init__.py` (flush, never commit).

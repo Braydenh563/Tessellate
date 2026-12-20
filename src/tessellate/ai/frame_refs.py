@@ -169,10 +169,22 @@ def note_it(question: str, note_id: int | None, now: datetime) -> str | None:
 def note_act(session: Session, question: str, history: list[dict] | None, attached: list[int] | None, now: datetime) -> str | None:
     """"Tag it home" right after the chat made or changed one note: the act on that note by the id in the
     turn's frame, not a search for its title and not "which note?". The id is client input, read again
-    here, so a binned, private or locked note is never reached. A turn with a note attached is about that
-    note, and is left as it was."""
+    here, so a binned, private or locked note is never reached. With one note attached, "it" is that note
+    (L-chat-960); with several attached, the turn is left as it was."""
     from tessellate.repo import visible_notes
 
-    note_id = None if attached else framed_note(history)
+    from tessellate.ai import commands
+
+    note_id = attached[0] if len(attached or []) == 1 else None if attached else framed_note(history)
     sentence = note_it(question, note_id, now.replace(tzinfo=None))
+    if sentence and attached and not history and (commands.read(sentence, now.replace(tzinfo=None)) or {}).get("intent") == "summarise":
+        return None  # a first "summarise this" reads what is attached: there is no answer before to mistake it for (L228)
     return sentence if sentence and visible_notes.by_ids(session, [note_id]) else None
+
+
+def names_note(question: str, now: datetime) -> bool:
+    """Whether `question` is an act on a note it names by id ("tag note 2 home"): its subject is that note,
+    whatever is attached to the turn."""
+    from tessellate.ai import commands
+
+    return type((commands.read(" ".join((question or "").split()), now.replace(tzinfo=None)) or {}).get("note_id")) is int

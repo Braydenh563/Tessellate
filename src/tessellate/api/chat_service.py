@@ -44,8 +44,8 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_composed, chat_turn
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _cited_scope, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _searched_question, _trim_answer, _uncut, _verdicts, _why, _will_answer
+from tessellate.api import chat_service_scope, chat_service_composed, chat_turn
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -259,14 +259,15 @@ def _stream_prepare(req: _StreamRequest) -> dict:
     only with a turn before it: a model reads the history itself, and the
     routing (`_composed`) is unchanged by it."""
     recognise.note_locale(req.body.locale)
-    follow = None if _own_window(req) else _follow_up(req)
+    own = _own_window(req)
+    follow = None if own else _follow_up(req)
     charted = _charted(req)
     early = charted or _app_first_events(req, follow, req.ollama.is_running())
     chat_turn_kind.person_by_kind(req, follow)
-    scoped = [] if _own_window(req) else _cited_scope(req, follow)
+    searched, scoped, kept = chat_service_scope.read(req, follow, own)
     prepared = _prepare(
         req.session,
-        _searched_question(req, follow),
+        searched,
         scoped or req.body.note_ids,
         force_notes_intent=_forced_notes(req, follow),
         attached_notes_only=bool(scoped) or req.body.attached_notes_only,
@@ -287,7 +288,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
         said=chat_items.said_by(req.body),
     )
-    prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
+    prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
 
 
