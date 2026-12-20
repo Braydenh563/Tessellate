@@ -670,3 +670,31 @@ def _fresh_digest_context():
                     # A variable with no default has nothing an earlier test could
                     # have left behind, so there is nothing to reset.
                     continue
+
+
+@pytest.fixture(autouse=True)
+def _interpreter_state_guard():
+    """L-general-570: a test that leaves a tracer, a profiler, tracemalloc or
+    the collector changed makes every later test of the worker slower (a CPU
+    budget test billed 5.8 s for 0.1 s of work on one CI worker). Record the
+    state before the test (coverage installs its own tracer at session start,
+    so the baseline is whatever is there, not None) and fail the test that
+    leaves any of it different, naming what changed and restoring it so the
+    next test starts clean."""
+    import gc
+    import tracemalloc
+
+    before = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing(), gc.isenabled(), gc.get_threshold())
+    yield
+    after = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing(), gc.isenabled(), gc.get_threshold())
+    if after == before:
+        return
+    names = ("sys.gettrace()", "sys.getprofile()", "tracemalloc.is_tracing()", "gc.isenabled()", "gc.get_threshold()")
+    changed = [f"{n}: {b!r} -> {a!r}" for n, b, a in zip(names, before, after) if b != a]
+    sys.settrace(before[0])
+    sys.setprofile(before[1])
+    if before[2] != after[2]:
+        tracemalloc.start() if before[2] else tracemalloc.stop()
+    (gc.enable if before[3] else gc.disable)()
+    gc.set_threshold(*before[4])
+    pytest.fail("test left interpreter state changed (" + "; ".join(changed) + "); restore it in a finally", pytrace=False)
