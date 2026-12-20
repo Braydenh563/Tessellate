@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10054, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15324, test files 4624, tests 31262, plan headings 676, app scripts 44, boot scripts 59, script files 655.
+Counts: frontend functions 10054, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15324, test files 4629, tests 31269, plan headings 676, app scripts 44, boot scripts 59, script files 655.
 
 ## Frontend functions (10054)
 
@@ -38328,7 +38328,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31262)
+## Tests (31269)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39593,6 +39593,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_copy_places_1029b.py | 7 |
 | tests/test_core.py | 23 |
 | tests/test_core_message_wording.py | 15 |
+| tests/test_corrections_i7_evals.py | 1 |
 | tests/test_corrections_wrong_card_i7.py | 4 |
 | tests/test_count_wording_1026.py | 5 |
 | tests/test_counters_l122.py | 4 |
@@ -40092,6 +40093,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_entities.py | 7 |
 | tests/test_entities_kg5.py | 8 |
 | tests/test_entity_claims_b4.py | 9 |
+| tests/test_entity_extraction_evals.py | 1 |
 | tests/test_entity_merge_undo.py | 3 |
 | tests/test_entity_page_private.py | 2 |
 | tests/test_entity_pages_b4.py | 7 |
@@ -40696,6 +40698,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_intent_howto_app.py | 2 |
 | tests/test_it_after_made_l944.py | 22 |
 | tests/test_it_means_what_was_made_l731.py | 5 |
+| tests/test_item_cards_evals.py | 2 |
 | tests/test_janitor_knn.py | 8 |
 | tests/test_janitor_short.py | 5 |
 | tests/test_janitor_warm.py | 2 |
@@ -42434,6 +42437,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_timeline_typed_day.py | 1 |
 | tests/test_timeline_wheel_has_160.py | 3 |
 | tests/test_timeline_zones.py | 1 |
+| tests/test_timetravel_judge_evals.py | 1 |
 | tests/test_timetravel_yesterday_1114.py | 2 |
 | tests/test_timewords.py | 25 |
 | tests/test_timezone.py | 7 |
@@ -42870,6 +42874,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_web_reply_meta_1550.py | 1 |
 | tests/test_web_result_highlight.py | 7 |
 | tests/test_web_retry_193.py | 3 |
+| tests/test_web_search_evals.py | 2 |
 | tests/test_web_search_toggle_order.py | 2 |
 | tests/test_web_store_1111.py | 8 |
 | tests/test_web_tool_kept_on_small_windows.py | 3 |
