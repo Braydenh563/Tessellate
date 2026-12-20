@@ -64,8 +64,7 @@ def _preview_sample(points: list[tuple[float, float]]) -> list[int]:
     cells is laid over the board's span, shaped like it, and each occupied cell keeps the
     row nearest its centre (`_preview_bin`): a grid stays a grid and an outlier keeps its
     cell. A board that fills few cells (two far clusters) is binned finer while it still
-    fits the cap, so the budget is spent on what is there. At or under the cap every row is
-    kept.
+    fits the cap, so the budget is spent on what is there. Under the cap every row is kept.
     """
     if len(points) <= PREVIEW_POINTS:
         return list(range(len(points)))
