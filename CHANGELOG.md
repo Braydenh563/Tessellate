@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: a money total is the notes' own and shows its rows. "Spent 6.50 on coffee, 14 on lunch and 62 on petrol" is a row a clause, two payments of the same amount are two rows, a total over sentences and lines counts both, each row is listed with its note, and a figure the reader could not place makes the total "at least" (coffee 11.50 to 18, with a model or none; L-chat-937).
 - Imports: App imports that name no category are queued for background filing (one job per note, the vault folder joins the name vote, private spaces never); the per-kind filing table records 9 of 12 for imports, 0 before; a 200-note import queues in under 10 s of CPU (L-general-612).
 - Atlas asleep: the nap shuts its eyes like sleep and lying do, the lids drop and the gaze holds at zero (24 of 24 look, state and size combinations shut, 0 of 24 before; L-general-593).
 - Sync: a private board's layers and background arrive re-sealed under the receiving computer's key, not as the sender's ciphertext (they showed as defaults and a later save overwrote them); the export no longer flushes (L-whiteboard-167).
