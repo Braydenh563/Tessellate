@@ -115,6 +115,7 @@ def seal_board_items(session: Session, entry: Entry, key: bytes, *, hide_log: bo
     for item in _board_items(session, entry.id):
         seal_row(item, every_column=True)
     _item_log(session, entry.id, key, seal=True)
+    _settings_log(session, entry.id, key, seal=True)
     if hide_log:
         session.execute(
             update(AuditLog)
@@ -132,6 +133,7 @@ def unseal_board_items(session: Session, entry: Entry, key: bytes) -> None:
     for item in _board_items(session, entry.id):
         unseal_row(item)
     _item_log(session, entry.id, key, seal=False)
+    _settings_log(session, entry.id, key, seal=False)
 
 
 def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> None:
@@ -157,3 +159,40 @@ def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> Non
         if changed:
             row.payload = {**payload, **changed}
 
+
+
+#: The one field a sealed side of a board's own logged change holds.
+SEALED_SIDE = "sealed"
+
+
+def _settings_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> None:
+    """The board's own logged changes carry its settings (layer names, the
+    background's file) in `before` and `after`: each side is sealed whole with
+    the board and opened with it (L-whiteboard-166). A side the key cannot
+    open (an older vault's) stays as it lies."""
+    from tessellate.core import crypto
+
+    rows = session.scalars(
+        select(AuditLog).where(AuditLog.entity_type == "board", AuditLog.entity_id == board_id, AuditLog.payload.is_not(None))
+    )
+    for row in rows:
+        payload = row.payload if isinstance(row.payload, dict) else None
+        if not payload:
+            continue
+        changed = {}
+        for side in ("before", "after"):
+            state = payload.get(side)
+            if not isinstance(state, dict):
+                continue
+            cipher = state.get(SEALED_SIDE)
+            if seal and not (isinstance(cipher, str) and crypto.is_encrypted(cipher)):
+                changed[side] = {SEALED_SIDE: crypto.encrypt(key, json.dumps(state))}
+            elif not seal and isinstance(cipher, str) and crypto.is_encrypted(cipher):
+                try:
+                    opened = json.loads(crypto.decrypt(key, cipher))
+                except (crypto.DecryptionError, ValueError):
+                    continue
+                if isinstance(opened, dict):
+                    changed[side] = opened
+        if changed:
+            row.payload = {**payload, **changed}

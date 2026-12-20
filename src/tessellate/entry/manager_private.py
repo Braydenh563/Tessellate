@@ -119,7 +119,7 @@ def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
                 continue
             fresh = {
                 name: swap(state[name])
-                for name in ("content", "reason")
+                for name in ("content", "reason", "data", "sealed")  # a board's items and its own settings (L-whiteboard-166)
                 if isinstance(state.get(name), str) and crypto.is_encrypted(state[name])
             }
             if fresh:
@@ -154,6 +154,38 @@ def _rekey_link_columns(session: Session, swap) -> None:  # noqa: ANN001
             )
 
 
+def _rekey_sealed_columns(session: Session, swap) -> None:  # noqa: ANN001
+    """Every `SealedText` column of every table (a private board's settings,
+    objects and sketches, a private document's text, a file's caption): the
+    rotation moved the notes' text only, so these stopped opening under the
+    new key (L-whiteboard-169). Raw SQL, as the typed column reads plaintext;
+    the session's pending writes go first, so none lands under the old key."""
+    from tessellate.core import crypto
+    from tessellate.core.database_base import Base, SealedText
+
+    session.flush()
+    conn = session.connection()
+    for table in Base.metadata.sorted_tables:
+        keys = [c.name for c in table.primary_key.columns]
+        if len(keys) != 1:
+            continue
+        for column in table.columns:
+            if not isinstance(column.type, SealedText):
+                continue
+            rows = conn.execute(
+                text(f'SELECT "{keys[0]}", "{column.name}" FROM "{table.name}" WHERE "{column.name}" LIKE :p'),  # noqa: S608 (names from the models)
+                {"p": crypto.PREFIX + "%"},
+            ).all()
+            for row_id, stored in rows:
+                fresh = swap(stored)
+                if fresh != stored:
+                    conn.execute(
+                        text(f'UPDATE "{table.name}" SET "{column.name}" = :v WHERE "{keys[0]}" = :i'),  # noqa: S608
+                        {"v": fresh, "i": row_id},
+                    )
+    session.expire_all()
+
+
 def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> None:
     """Move what a private note keeps outside its own row onto a new key.
 
@@ -181,6 +213,7 @@ def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> No
             revision.content = swap(revision.content)
     _rekey_audit_payloads(session, swap)
     _rekey_link_columns(session, swap)
+    _rekey_sealed_columns(session, swap)
 
 
 #: What a stored answer says once a note it quoted has been made private
