@@ -65,14 +65,17 @@ def _fold_urgent(text: str) -> tuple[str, bool, bool, bool]:
                 text, polite, changed = text[len(word):].lstrip(" ,"), True, True
                 break
         low = text.lower()
-        for word in _TRAILING:
-            if low.endswith(word):
-                text, changed = text[: -len(word)].rstrip(" ,"), True
-                break
+        #: Urgent tails first: " right now" ends in the casual " now", and a stale `low`
+        #: after that strip cut five letters too many ("the mascot right now" read "the ma").
         for word in _URGENT_TAIL:
             if low.endswith(word):
                 text, changed, urgent = text[: -len(word)].rstrip(" ,"), True, True
                 break
+        else:
+            for word in _TRAILING:
+                if low.endswith(word):
+                    text, changed = text[: -len(word)].rstrip(" ,"), True
+                    break
     return text, question, polite, urgent
 
 
