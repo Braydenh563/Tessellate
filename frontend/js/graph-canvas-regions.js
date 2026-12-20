@@ -87,6 +87,7 @@
     return best;
   }
   function gcTreeFrameNodes(tree, nodes) {
+    if (tree.frame) return tree.frame;
     return tree.treemap && tree.treemap.length
       ? tree.treemap.flatMap((r) => [{ x: r.x0, y: r.y0, corner: true }, { x: r.x1, y: r.y1, corner: true }])
       : nodes.map((n) => (n._toX === undefined ? n : { x: n._toX, y: n._toY, depth: n.depth }));

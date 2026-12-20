@@ -91,7 +91,7 @@ function graphNodeRadius(node) {
 
 function graphLayout() {
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix"].includes(saved) ? saved : "force";
 }
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
@@ -355,6 +355,8 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
   };
   const spreadBy = scale(physics?.spread);
   const nearBy = scale(100 - Number(physics?.gravity ?? 50));
+  //: Matrix, Timeline and Subway: each in a file of its own (`gcLayouts`, graph-matrix.js and its siblings).
+  if (window.gcLayouts && window.gcLayouts[kind]) return window.gcLayouts[kind].layout(nodes, width, height, info, physics);
   if (kind === "map") return graphLate.layoutMap(nodes, width, height);
   if (kind === "treemap") return layoutTreemap(nodes, width, height, info);
   if (kind === "tessellation") return gcTess.layout(nodes, width, height, info, prefs.get("graph-tess-look", null));

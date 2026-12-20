@@ -95,6 +95,7 @@
       gcDrawNebulae(ctx, s, inView);
       gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
+      if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
       gcDrawMeaningNames(ctx, s, k);
     }
@@ -181,7 +182,8 @@
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
     //: handful of labels are the point of it, so they are always on there.
-    const labelsOn = s.size !== "full" || (gcEl("graph-labels")?.checked ?? true);
+    //: Matrix names its own rows and columns (`tree.ownNames`).
+    const labelsOn = !s.tree?.ownNames && (s.size !== "full" || (gcEl("graph-labels")?.checked ?? true));
 
     //: Read from the switch itself, like the labels above, so what the menu
     //: shows and what is drawn cannot disagree (the owner: "it is showing
@@ -547,7 +549,7 @@
     const at = edge._pathAt;
     //: And against an arc's flattening (`arcFrame` sets `riseBy` at each fit, a resize included).
     if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y || at[4] !== edge.riseBy) {
-      edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
+      edge._path2d = new Path2D(s.tree.path ? s.tree.path(edge) : s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
       edge._pathAt = [a.x, a.y, b.x, b.y, edge.riseBy];
     }
     return edge._path2d;

@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 28 | 0 | 0 | 7 | 28 |
+| graph | 0 | 27 | 0 | 0 | 7 | 27 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 357 | 2 | 8 | 233 | 359 |
+| all | 0 | 356 | 2 | 8 | 233 | 358 |
 
 ## Dispatch
 
@@ -70,7 +70,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-111** `graph` open, M: [low] `/graph` is 1.35 MB of JSON at 2,000 notes (about 675 bytes per node) and `/graph/projection` takes 616 ms. From deep audit graph 2026-12-19, G-15, low perf. Evidence: m23.js with the browser session: `/graph` 66 ms, 1,350,592 chars, gzip; `/graph/projection` 616 ms, 122,962 bytes; `/graph/structure` 87 ms. Node keys: id, kind, note_type, tags, space_id, has_file, map_ids, age_days, preview, category, access_count, pinned, graph_pin_x, graph_pin_y, parent_id, created_at, words, updated_at, edited_at, degree, centrality. Verified: Payload scales with what is drawn; a slim form exists (`slim` is in the cache key, `routes_graph.py:831`).. Fix (the class): Default the page to `slim` and fetch the rest per popup; cache the projection.
 - [ ] **L-graph-112** `graph` open, M: [low] Phone search box clips its own placeholder to "Highlight no". From deep audit graph 2026-12-19, G-16, low ux. Evidence: Screenshot `ph1.png` (390x844, 2x): placeholder cut. Not measured as a rect; the box is 200 px at desktop and narrower in the phone toolbar. Verified: The placeholder fits or is short on phones ("Find a note").. Fix (the class): Shorter placeholder under 600 px.
 - [ ] **L-graph-113** `graph` open, M: [low] The selection dock sits over the top 46 px of the map and hides notes beneath it. From deep audit graph 2026-12-19, G-17, low ui. Evidence: m26.js: dock rect x 230, y 115, 980x46 over a canvas that starts at y 115 (screenshot `sel2.png`); the fit does not reserve it (the same class as L-ui-modernisation-481 and L-graph-94). I did not count the hidden notes. Verified: The fit and the map leave the dock's band clear, or the dock sits in the toolbar.. Fix (the class): Add the dock rect to `gcFitInsets` while it is open.
-- [ ] **L-graph-114** `graph` open, M: Adjacency matrix layout in the graph layout picker. From BACKLOG audit 2026-12-19, BL-9-5, area graph, impact 2. Evidence: Layout list has no matrix (index.html:4270-4276)
 - [ ] **L-graph-115** `graph` open, M: Timeline graph layout: left to right by date with links as arcs. From BACKLOG audit 2026-12-19, BL-9-6, area graph, impact 2. Evidence: Not in layout list (index.html:4270-4276)
 - [ ] **L-graph-116** `graph` open, L: Subway map layout with orthogonal edge routing. From BACKLOG audit 2026-12-19, BL-9-7, area graph, impact 1. Evidence: Not in layout list
 - [ ] **L-graph-117** `graph` open, M: Galaxy skin: notes as stars sized by access count over the existing layout. From BACKLOG audit 2026-12-19, BL-9-8, area graph, impact 1. Evidence: Only the force shape named galaxy exists (graph-forces-worker.js:293), not an access-count skin
