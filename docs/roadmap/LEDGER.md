@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 164 | 0 | 0 | 55 | 164 |
+| chat | 0 | 163 | 0 | 0 | 55 | 163 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -204,7 +204,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-872** `chat` open, M: Extract times, people, location and description from free text. From BACKLOG audit 2026-12-19, BL-reminders-detail-2, area composer, impact 3. Evidence: not found
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
 - [ ] **L-chat-915** `chat` open, M: Give non-Atlas in-app companions the presence spells (tea, stars, knit) with their own props. From BACKLOG audit 2026-12-19, BL-device-and-owner-46, area companions, impact 1. Evidence: frontend/js/avatars-acts.js:279 NMB_SPELLS weights decide for Atlas acts only; props are .nmp-* on the Atlas figure; not in LEDGER; L152b
-- [ ] **L-chat-916** `chat` open, M: Add dangle, kick, hang with one hand and meditate perch frames for companions made from the person's figure. From BACKLOG audit 2026-12-19, BL-device-and-owner-47, area companions, impact 1. Evidence: src/tessellate/core/overlay engine_deskacts.py and sprites.EXTRA_FRAMES fall back to sit and hang; capture.CAPTURED omits them; L185b
 - [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
 - [ ] **L-chat-1100** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
 - [ ] **L-chat-962** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
