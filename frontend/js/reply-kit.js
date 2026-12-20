@@ -266,10 +266,9 @@
   //: on its Library card, a recording in Recordings (as search.js FINDER_OPEN does), a saved graph view on the Graph tab.
   const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map", file: "File", image: "Image", recording: "Recording", graph_view: "Graph view" };
   function replyOpenPanel(event, holder = null) {
-    const items = event.items || [];
     //: An item the answer already shows as a card is opened from that card (L-chat-677), so it gets no chip of its own.
     const carded = (item) => holder?.querySelector(`[data-item-anchor$=":${item.kind}-${item.id}"]`);
-    const todo = items.filter((item) => !carded(item));
+    const todo = (event.items || []).filter((item) => !carded(item));
     if (!todo.length) return null;
     const panel = document.createElement("div");
     panel.className = "reply-panel reply-open";

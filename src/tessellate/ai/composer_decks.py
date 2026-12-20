@@ -90,15 +90,25 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
                  study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck))
 
 
+_SUBJECT_WORDS = re.compile(r"^(?:my|the|all)\s+|\s+notes?$")
+
+
+def _mixed_flashcards(ctx: Ctx) -> Reply | str:
+    """"make flashcards from your notes": a pooled deck, or the one askable note's title to carry on with (L-chat-686)."""
+    mixed = askable(ctx)
+    if not mixed:
+        return _nothing_askable(ctx, "make flashcards from")
+    if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed)):
+        return pooled
+    return composer_frame.note_title(mixed[0])
+
+
 def _flashcards(ctx: Ctx, topic: str) -> Reply:
-    #: "make flashcards from your notes" is a mix of the notes with enough in them, as a quiz on "a mix of my notes" is (L-chat-686).
     if MIX.match(_FILLER.sub(" ", topic or "").strip(" ,")):
-        mixed = askable(ctx)
-        if not mixed:
-            return _nothing_askable(ctx, "make flashcards from")
-        if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed)):
-            return pooled
-        topic = composer_frame.note_title(mixed[0])
+        got = _mixed_flashcards(ctx)
+        if isinstance(got, Reply):
+            return got
+        topic = got
     if _bare(ctx, topic):
         return _which_source(ctx, "make flashcards from", "Make flashcards from")
     group = category_notes(topic, ctx)
@@ -109,7 +119,10 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
     notes, reply = _target(ctx, topic, "Make flashcards from", "make flashcards from", strict=False)
     if not notes:
         return reply or _which_note(ctx, "make flashcards from", "Make flashcards from")
-    note = notes[0]
+    return _note_flashcards(ctx, topic, notes[0])
+
+
+def _note_flashcards(ctx: Ctx, topic: str, note: dict) -> Reply:
     deck = [c for c in study.cards(str(note.get("content") or ""), facts=True) if c.kind != "pair"] or study.cards(str(note.get("content") or ""), facts=True)
     if not deck:
         return too_thin(ctx, _link(note), [note], "make flashcards from", "Make flashcards from")
@@ -183,7 +196,7 @@ def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
         return group
     #: "my golf notes" is every note about golf, pooled, one fact each, never a quiz over the first one alone (L-chat-696).
     if len(about := topic_notes(topic, ctx, limit=6)) >= 2 and not _titled_as(_FILLER.sub(" ", topic or "").strip(" ,"), ctx, False):
-        return f"{re.sub(r'^(?:my|the|all)\s+|\s+notes?$', '', topic.strip().lower())} notes", about
+        return f"{_SUBJECT_WORDS.sub('', topic.strip().lower())} notes", about
     group = [] if topic_notes(topic, ctx, limit=1) else category_notes(topic.lstrip("#"), ctx)
     notes = [max(group, key=lambda n: len(study.cards(str(n.get("content") or ""), facts=True)))] if group else topic_notes(topic, ctx, limit=1)
     return (composer_frame.note_title(notes[0]), notes) if notes else None

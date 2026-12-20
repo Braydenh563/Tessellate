@@ -650,6 +650,11 @@ def _grade_list(said: set[str], card: Card) -> str:
     return "right" if hit >= max(1, round(len(card.items) * 0.6)) else "close" if hit else "wrong"
 
 
+def _names_subject(card: Card, said: set[str]) -> bool:
+    """A gap answer that names the sentence's subject ("gym" for "Go to the gym ____ a week") is a near miss (L-chat-689)."""
+    return card.kind == "gap" and bool(set(content_stems(card.q.split(":", 1)[-1])) & said)
+
+
 def grade(reply: str, card: Card) -> str:
     """"right", "close" or "wrong": how many of the answer's own content words
     (less the question's) the reply uses. Loose on purpose: a student's own
@@ -665,9 +670,7 @@ def grade(reply: str, card: Card) -> str:
         return "right" if clean(reply).lower() == card.a.lower() else "wrong"
     if card.kind in ("term", "gap") or len(want) <= 2:
         share = len(set(want) & said) / len(want)
-        if share < 0.5 and card.kind == "gap" and set(content_stems(card.q.split(":", 1)[-1])) & said:
-            return "close"  # it names the sentence's subject ("gym" for "Go to the gym ____ a week"), L-chat-689
-        return "right" if share >= 1 else "close" if share >= 0.5 else "wrong"
+        return "right" if share >= 1 else "close" if share >= 0.5 or _names_subject(card, said) else "wrong"
     key = sorted(want, key=lambda s: -len(s))[:6]
     share = len(set(key) & said) / len(key)
     return "right" if share >= 0.6 else "close" if share >= 0.3 else "wrong"
