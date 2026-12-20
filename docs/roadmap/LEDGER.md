@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 174 | 1 | 2 | 49 | 175 |
-| all | 0 | 598 | 1 | 2 | 230 | 599 |
+| general | 0 | 173 | 1 | 3 | 49 | 174 |
+| all | 0 | 597 | 1 | 3 | 230 | 598 |
 
 ## Dispatch
 
@@ -495,7 +495,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1039** `world-class` open, S: Fix the companion sweeps atlasaura, companioneyes (pupil edge, 2 of 16 samples) and the peekdown exit. From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-3.a, area companions, impact 1. Evidence: Failed two measured runs 2026-11-22; companioneyes worst 0.13; BACKLOG-only
 
 ## general
-- [ ] **L-general-553** `general` open, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)
+- [ ] **L-general-553** `general` owner-call, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)
 - [ ] **L-general-554** `general` open, S: Kebab open (chat voice pill) forces style five times: hoist the reads in openActionMenu before its writes. From owner lag log 2026-12-13, item 5. Evidence: menus.js openActionMenu from sheets-selects.js:866: five forced passes per open (nearestScrollParent getComputedStyle :190, opener rect :326, focusMenuItem focus :410, escaped place :779, observer :955), 13-27ms each at 4x, 180-200 el
 - [ ] **L-general-555** `general` open, S: Window restore: a companion timer reads layout before the resize frame, forcing the 1834 element restyle twice. From owner lag log 2026-12-13, item 4. Evidence: restore 1280x752 to 900x600 at 4x: first reader takes the resize restyle (1834 el): tabBarRead prefs.js:313 253ms, nameMarkBuddyAloft.rest to nameMarkBuddyShown rect 265-309ms; settings.js DENSITY_SHORT onchange not seen forced
 - [ ] **L-general-556** `general` open, S: Owner lag log leftovers: statistics close, reply-kit open, idle atlas tail and graph redraw rates, diagnostics save continuation. From owner lag log 2026-12-13, items 3, 6, 7, 8. Evidence: statistics.js close focus :449 9-10ms forced at 4x (owner 93-105); reply-kit open, atlasTailFrame 48-60/s and gcRequestDraw 38/s idle, gcSeatLabels@gcDraw 8-22ms forced not yet measured; /files/save is diagSave (diag-report.js:208), user-triggered
