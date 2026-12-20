@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Graph: Focus from a note's panel leaves the keyboard on the map, and Esc there leaves Focus mode (after a trace and a selection, before leaving the map) (L-graph-104).
+- Graph: a tree taller than the map no longer piles names at its top and bottom edges. A name whose row sat under the toolbar or the legend was set out on a leader into the open map and pushed the visible rows' names out too; a tree's name now keeps its one place beside its dot (L-graph-96; see commit, tests/test_graph_tree_names_l96.py; 60 notes at 1440x900, first paint: leaders 11 to 0, named rows in view 14 to 19 of 21).
 - Graph: a note drawn as a small flat dot (a large map zoomed out) has its colour eased toward the ink until it holds 3:1 on the map, so pale categories no longer vanish (L-graph-102).
 - Graph: the minimap's map is full strength while it is the overview, and a pale category colour is eased toward the ink so every dot holds 3:1 on the panel (L-graph-103).
 - Graph: a fitted map refits clear of the selection bar when it shows and hides, once Shift is let go, so no note sits under it (L-graph-113).
