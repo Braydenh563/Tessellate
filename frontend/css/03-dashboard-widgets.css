@@ -3811,7 +3811,9 @@ button.answer-figure-open {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.6rem;
+  /* On the size ramp: padding plus line height made it 29 px, off the 28 floor every other small control sits on (L-ui-modernisation-488). */
+  padding: 0 0.6rem;
+  min-height: var(--target-min);
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--ink);

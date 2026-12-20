@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Packages head is the pane-head size (14.72 to 16 px) and the graph legend entry sits on the 28 px floor (29 to 28); the Graph isolated arc and legend rows no longer reproduce (L-ui-modernisation-488, 481).
+
 - Prose capped at 72 characters wide (Settings, Library and Reminders notes were 118 to 238 at 1920); the diagram divider's hit area is `--target-min` across for a mouse too; the Doctor's Re-index button no longer breaks the Settings bundle at load (L-ui-modernisation-500, 606).
 
 - Diagram list: a connector label ("· Yes") no longer breaks onto two lines (38px to 19px, same line as its target). The Chat header New chat card no longer reproduces: ghost buttons, transparent border, one 1px panel.

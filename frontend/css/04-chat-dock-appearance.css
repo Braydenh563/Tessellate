@@ -4921,7 +4921,9 @@ span > .chip {
    and every Library view opened on a `.dock` bar at a 16px title, and Logs'
    own title drew 12px (the `.card h3` eyebrow). Every pane now opens on the
    bar, its title the dock's 16px 600 and its '?' in the actions zone. */
-#settings-modal .settings-section > .dock h3 {
+#settings-modal .settings-section > .dock h3,
+/* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
+#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
   font-size: var(--text-body);
   color: var(--ink);
   text-transform: none;
