@@ -443,14 +443,22 @@
     tile.dataset.ref = entry.ref;
     tile.id = `wb-lib-${entry.ref.replace(/[^a-z0-9]+/gi, "-")}`;
     const kindWord = { element: "", shape: "shape", style: "style", palette: "palette", preset: "preset", branch: "branch", template: "template" }[entry.kind] || "";
-    const said = [entry.name, kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", ");
-    tile.setAttribute("aria-label", said);
+    //: The name comes from the tile's own content, not an aria-label: a label that differs from the visible words
+    //: fails axe's label-content-name-mismatch, because it reads a template thumbnail's drawn words ("To do",
+    //: "Doing") as visible text too (L-whiteboard-182). The rest of what is said follows as hidden words.
+    const rest = [kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", ");
     //: No `title`: the browser's tooltip would sit over the peek, which names the tile and its tags.
     tile.append(wbLibThumb(entry));
     const name = document.createElement("span");
     name.className = "wb-lib-name";
     name.textContent = entry.name;
     tile.append(name);
+    if (rest) {
+      const more = document.createElement("span");
+      more.className = "visually-hidden";
+      more.textContent = `, ${rest}`;
+      tile.append(more);
+    }
     if (entry.favourite) {
       const star = document.createElement("i");
       star.className = "ph ph-star star-fill wb-lib-star";

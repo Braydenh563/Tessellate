@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 215 | 0 | 3 | 55 | 215 |
-| whiteboard | 0 | 24 | 0 | 0 | 6 | 24 |
+| whiteboard | 0 | 23 | 0 | 0 | 6 | 23 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 177 | 0 | 5 | 49 | 177 |
-| all | 0 | 589 | 0 | 14 | 230 | 589 |
+| all | 0 | 588 | 0 | 14 | 230 | 588 |
 
 ## Dispatch
 
@@ -325,7 +325,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open.
-- [ ] **L-whiteboard-182** `whiteboard` open, S: [low] Library template tiles fail axe label-content-name-mismatch: the thumbnail's svg text is read as the tile's visible label. From L-whiteboard-140 sweep, 2026-12-20. Evidence: axe 4.x on #library-view-whiteboard with the library open: serious label-content-name-mismatch on 19 .wb-lib-tile; the tile's aria-label is 'Kanban, Templates' while the thumbnail svg text (To do, Doing, Done) counts as its visible text although the svg is aria-hidden
 - [ ] **L-whiteboard-202** `whiteboard` open, M: Board places an SVG: cleaned by default, PNG fallback, optional trust prompt for the original. From L-whiteboard-183, owner 2026-12-20 ~09:15Z. Evidence: Owner: clean the SVG by default (stays sharp), fall back to PNG when cleaning fails; an optional prompt lets the owner trust an SVG and keep the original, still shown only as an image and served with a sandbox CSP so it never runs script; routes_files.py MEDIA_SUFFIXES has no .svg
 
 ## documents

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Library: tiles are named from their content with the kind and set as hidden words, so axe label-content-name-mismatch is 0 on 73 tiles (was 19) (L-whiteboard-182).
 - Boards: a picture has an Alt text row in Format, and a dropped file's name seeds it (L-whiteboard-181).
 - Boards: opening a board by mouse selects nothing (the hover-built handles are display:none); closed with a measurement, no code change (L-whiteboard-200).
 - Boards: a zone's hint line edit keeps its text and undoes in one step; closed with a measurement, no code change (L-whiteboard-155).

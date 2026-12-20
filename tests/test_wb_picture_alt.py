@@ -40,3 +40,12 @@ def test_a_dropped_file_name_seeds_the_alt() -> None:
 
 def test_a_repaint_updates_the_img_alt() -> None:
     assert '.attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")' in ITEMS.split("function wbPaintObject", 1)[-1] or ITEMS.count('d.data.alt || d.data.name') >= 2
+
+
+def test_library_tile_is_named_from_its_content_not_a_label() -> None:
+    """L-whiteboard-182: an aria-label that differs from the visible words fails axe's
+    label-content-name-mismatch (a template thumbnail's drawn words count as visible text)."""
+    lib = frontend_text("whiteboard-library.js")
+    tile = lib[lib.index("function wbLibTile(entry)"):lib.index("function wbLibGroup")]
+    assert 'setAttribute("aria-label"' not in tile
+    assert 'className = "visually-hidden"' in tile
