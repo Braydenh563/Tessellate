@@ -478,7 +478,7 @@
     if (event && event.shiftKey && !node.isGroup) {
       if (s.selected.has(node.id)) s.selected.delete(node.id);
       else s.selected.add(node.id);
-      gcSelectionChanged(s);
+      gcSelectionChanged(s, true);
       gcRequestDraw(s);
       return;
     }

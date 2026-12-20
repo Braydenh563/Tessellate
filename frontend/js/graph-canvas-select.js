@@ -77,7 +77,7 @@
         // A second Shift-lasso adds to the first, so two sweeps build one selection.
         for (const id of caught) s.selected.add(id);
       }
-      gcSelectionChanged(s);
+      gcSelectionChanged(s, event.shiftKey);
       gcRequestDraw(s);
     };
     s.canvas.addEventListener("pointerup", finish);
@@ -149,14 +149,32 @@
   }
 
   // --- Phase 4: the selection dock ---------------------------------------------------
-  function gcSelectionChanged(s = gcTab) {
+  //: **The bar is a panel the fit clears** (L-graph-113): it is a `.dock`, so the size job read it
+  //: as a menu (`GC_FIT_MENUS`) and a fitted map kept 4 of 60 notes under it. With Shift still down
+  //: the refit waits for the key to come up: it moved the map between two Shift-clicks, and the
+  //: second one missed its note.
+  function gcRefitForSelection(s, held) {
+    if (!held) return GC.gcRefitForPanels(s);
+    if (s.shiftWait) return;
+    s.shiftWait = (event) => {
+      if (event.key !== "Shift") return;
+      window.removeEventListener("keyup", s.shiftWait);
+      s.shiftWait = null;
+      GC.gcRefitForPanels(s);
+    };
+    window.addEventListener("keyup", s.shiftWait);
+  }
+
+  function gcSelectionChanged(s = gcTab, held = false) {
     const dock = document.getElementById("graph-selection-dock");
     const count = document.getElementById("graph-selection-count");
     if (!dock || !count) return;
     const live = [...s.selected].filter((id) => s.byId.has(id));
     s.selected = new Set(live);
+    const was = dock.classList.contains("hidden");
     dock.classList.toggle("hidden", !live.length);
     count.textContent = `${live.length} selected`;
+    if (was !== !live.length && s === gcTab) gcRefitForSelection(s, held);
     //: Pins hold in the force layout only: the others compute every position.
     const force = s.layoutKind === "force";
     for (const id of ["graph-selection-pin", "graph-selection-unpin"]) {

@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 20 | 0 | 0 | 7 | 20 |
+| graph | 0 | 19 | 0 | 0 | 7 | 19 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 355 | 2 | 9 | 231 | 357 |
+| all | 0 | 354 | 2 | 9 | 231 | 356 |
 
 ## Dispatch
 
@@ -62,7 +62,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-103** `graph` open, M: [low] The minimap is almost invisible: its dots are 1.3:1 on its own ground in light, 1.5:1 in dark, and it carries no category colour. From deep audit graph 2026-12-19, G-07, low a11y. Evidence: Crop of the minimap box (24,122 to 188,230) in `r40.png`, `g500.png`, `dark40.png`: darkest pixel against median 1.30, 1.30, 1.51 (PIL). At 500 and 2,000 notes it reads as a grey smudge. L-graph-92 covers only the arcs not being drawn. Verified: Dots at 3:1 and tinted by category; the viewport frame at 3:1.. Fix (the class): Draw minimap dots with the category fill at full opacity and a 1 px outline; raise the frame stroke.
 - [ ] **L-graph-110** `graph` open, M: [low] First visit to the graph at 2,000 notes keeps the main thread busy for the whole settle. From deep audit graph 2026-12-19, G-14, low perf. Evidence: m1.js, fresh page, 2,000 notes: 4x throttle 59 long tasks over 30 s, sum 6,933 ms, max 517 ms (TBT over 50 ms about 3,980 ms); 1x 9 long tasks, sum 943 ms, max 299 ms (m1 with CPU=1) and 7 tasks / 577 ms in m32.js (profile: GC 156 ms, `drawImage` 87 ms, `gcLabelText` 42 ms). Tick work in the worker is not the cost; main-thread draws per tick are. Tree switch costs one 395 ms task at 1x, almost all `drawImage` (software canvas, L-general-531). Verified: A first visit never blocks input over 100 ms; draw once per few ticks while alpha is high.. Fix (the class): Cap settle draws at 4 per second above alpha 0.3 and skip label seating while settling.
 - [ ] **L-graph-111** `graph` open, M: [low] `/graph` is 1.35 MB of JSON at 2,000 notes (about 675 bytes per node) and `/graph/projection` takes 616 ms. From deep audit graph 2026-12-19, G-15, low perf. Evidence: m23.js with the browser session: `/graph` 66 ms, 1,350,592 chars, gzip; `/graph/projection` 616 ms, 122,962 bytes; `/graph/structure` 87 ms. Node keys: id, kind, note_type, tags, space_id, has_file, map_ids, age_days, preview, category, access_count, pinned, graph_pin_x, graph_pin_y, parent_id, created_at, words, updated_at, edited_at, degree, centrality. Verified: Payload scales with what is drawn; a slim form exists (`slim` is in the cache key, `routes_graph.py:831`).. Fix (the class): Default the page to `slim` and fetch the rest per popup; cache the projection.
-- [ ] **L-graph-113** `graph` open, M: [low] The selection dock sits over the top 46 px of the map and hides notes beneath it. From deep audit graph 2026-12-19, G-17, low ui. Evidence: m26.js: dock rect x 230, y 115, 980x46 over a canvas that starts at y 115 (screenshot `sel2.png`); the fit does not reserve it (the same class as L-ui-modernisation-481 and L-graph-94). I did not count the hidden notes. Verified: The fit and the map leave the dock's band clear, or the dock sits in the toolbar.. Fix (the class): Add the dock rect to `gcFitInsets` while it is open.
 - [ ] **L-graph-114** `graph` open, M: Adjacency matrix layout in the graph layout picker. From BACKLOG audit 2026-12-19, BL-9-5, area graph, impact 2. Evidence: Layout list has no matrix (index.html:4270-4276)
 - [ ] **L-graph-115** `graph` open, M: Timeline graph layout: left to right by date with links as arcs. From BACKLOG audit 2026-12-19, BL-9-6, area graph, impact 2. Evidence: Not in layout list (index.html:4270-4276)
 - [ ] **L-graph-116** `graph` open, L: Subway map layout with orthogonal edge routing. From BACKLOG audit 2026-12-19, BL-9-7, area graph, impact 1. Evidence: Not in layout list
