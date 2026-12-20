@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: going to another tab with the editor's full screen on gives the full screen back, in the browser and the desktop window; the app-wide toggle is L-documents-319 (L-documents-258).
 - Documents: the editor's feature matrix against everyday editors is DOCUMENTS_PLAN section 27; gaps are L-documents-315 to 318 (L-documents-248).
 - Documents: versions already had names, times, Changes (compare), View and Restore, and the dock shows the save time (L-documents-241); measured in the app, no code change (L-documents-247).
 - Documents: the print dialog draws a live sheet (size, orientation, margins, head and foot) and offers a Style (plain, report, academic) that reaches the printed page; formats from the same dialog is L-documents-316 (L-documents-246).

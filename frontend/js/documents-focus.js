@@ -502,6 +502,18 @@
     }
   }
 
+  //: Gives back the full screen the editor's own button took, in the browser or the desktop window.
+  //: Called when the mode is left and when the Documents tab is hidden (L-documents-258: leaving the
+  //: tab with full screen on left the whole app full screen).
+  function docFocusReleaseFullscreen() {
+    if (docFocusOwnsFullscreen && docDesktopFs().full) {
+      docDesktopFullscreenToggle().then(docFocusSyncFullscreen);
+    } else if (docFocusOwnsFullscreen && document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    docFocusOwnsFullscreen = false;
+  }
+
   function toggleDocFocus(force) {
     const tab = $("tab-documents");
     if (!tab) return;
@@ -548,12 +560,7 @@
     } else {
       docFocusWatch(false);
       clearTimeout(docFocusIdleTimer);
-      if (docFocusOwnsFullscreen && docDesktopFs().full) {
-        docDesktopFullscreenToggle().then(docFocusSyncFullscreen);
-      } else if (docFocusOwnsFullscreen && document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      }
-      docFocusOwnsFullscreen = false;
+      docFocusReleaseFullscreen();
     }
     //: The caret goes back to the page either way: entering, so the next key
     //: is writing; leaving, because the control that was pressed (the floating
@@ -899,6 +906,13 @@
   $("doc-focus-toggle")?.addEventListener("click", () => toggleDocFocus());
 
   $("doc-focus-exit")?.addEventListener("click", () => toggleDocFocus(false));
+
+  //: Going to another tab with the full screen on gives it back (the focus mode itself comes back with the tab).
+  if ($("tab-documents")) {
+    new MutationObserver(() => {
+      if ($("tab-documents").classList.contains("hidden")) docFocusReleaseFullscreen();
+    }).observe($("tab-documents"), { attributes: true, attributeFilter: ["class"] });
+  }
 
   $("doc-focus-fullscreen")?.addEventListener("click", docFocusToggleFullscreen);
 
