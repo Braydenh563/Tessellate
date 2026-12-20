@@ -166,7 +166,8 @@ def _progress(run: jobruns.Run, job: activity.Job) -> export_folder.Progress:
 def _summary(written: dict, label: str) -> str:
     made = written["imported"]
     return f"imported {made} note{'' if made == 1 else 's'} from {label}" + (
-        f", {written['already']} already here" if written["already"] else "")
+        f", {written['already']} already here" if written["already"] else "") + (
+        f", {written['attachments']} file{'' if written['attachments'] == 1 else 's'} kept" if written.get("attachments") else "")
 
 
 def _excluded(text: str) -> set[str]:
@@ -273,7 +274,7 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
         if source == "memorymap":
             written = export_folder.write(session, read, deps.get_config().uploads_dir, progress)
         else:
-            written = app_import.write(session, source, read.notes, progress)
+            written = app_import.write(session, source, read.notes, progress, deps.get_config().uploads_dir)
         made = written.pop("entries")
         for start in range(0, len(made), EMBED_BATCH_NOTES):
             if job.stopped:  # Stop is honoured between batches; the notes are already kept

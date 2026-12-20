@@ -25,7 +25,9 @@ already ships, each reviewed where it lives, and adds no data of its own:
 * `related_pairs`, a small table kept by hand for the pairs no shipped list
   holds ("dawn" and "sunrise", "registering" and "sign up", L-general-191).
 
-A general thesaurus is BACKLOG, not a list here.
+* a general thesaurus (`data/thesaurus.json`, built from WordNet by
+  `scripts/build_thesaurus.py`, L-general-682): one-word synonyms of everyday
+  words, after every list above, so a curated group always ranks first.
 Matching is the caller's: the search engine ORs a word with its related
 words in a pass of its own, ranked under the words as typed.
 """
@@ -152,6 +154,20 @@ def _table() -> tuple:
     return by_form, exact, _places(), _topics()
 
 
+#: Most synonyms the general thesaurus adds for one word.
+THESAURUS_PER_WORD = 4
+
+
+def _thesaurus(word: str) -> list[str]:
+    from tessellate import data
+
+    words = data.table("thesaurus.json")["words"]
+    for form in forms(word):
+        if form in words:
+            return words[form][:THESAURUS_PER_WORD]
+    return []
+
+
 def _from_topics(word: str, topics: tuple, whole: bool = False) -> list[str]:
     """`whole`: a topic's name of several words is one phrase, not its words ("water sports", never "water")."""
     as_term, in_phrase, split, siblings = topics
@@ -209,6 +225,7 @@ def _related(word: str, topics: bool, whole: bool = False) -> tuple[str, ...]:
             out += group
             met.append(group)
         out += sorted(places.get(form, ()))
+    out += _thesaurus(word)
     if topics:
         out += _from_topics(word, topic_table, whole)
     #: One step on through a member's own ending, never further: "purchase"

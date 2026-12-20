@@ -64,6 +64,7 @@ PREFERENCE_LABELS: dict[str, str] = {
     "power_jobs_mains": "Low power switches",
     "power_warmup_battery": "Low power switches",
     "power_warmup_mains": "Low power switches",
+    "web_search_expand": "Wider web searches",
     "mcp_writes_enabled": "Writes from other apps",
     "update_check_enabled": "Update checks",
     "auto_update_enabled": "Automatic updates",
@@ -78,6 +79,7 @@ PREFERENCE_LABELS: dict[str, str] = {
     "learned_audit_enabled": "Learned facts review",
     "auto_capture_enabled": "Automatic capture",
     "smart_model_routing_enabled": "Smart model choice",
+    "search_rerank_enabled": "Re-rank search results",
 }
 
 

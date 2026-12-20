@@ -41,7 +41,12 @@ ORIGINS: dict[str, str] = {
     "update": "Before an update",
     "restore": "Before a restore",
     "erase": "Before deleting everything",
+    "skill": "Before a skill run",
 }
+
+#: A skill run's silent snapshot (L-chat-832) is kept this long, then pruned, and not taken again inside it.
+SKILL_SNAPSHOT_HOURS = 24
+SKILL_SNAPSHOT_GAP_MINUTES = 30
 
 
 def _record_path(path: Path) -> Path:
@@ -511,12 +516,40 @@ def prune(data_dir: Path, keep: int = KEEP_BACKUPS) -> int:
     """Delete every backup past the newest `keep`. Returns how many were
     removed, so a caller changing the limit can say how much that freed up
     rather than the user having to reload the list to find out."""
+    _expire_skill_snapshots(data_dir)
     stale = backup_files(data_dir)[max(0, keep) :]
     for path in stale:
         path.unlink(missing_ok=True)
         forget_record(path)
     _sweep_partials(data_dir)
     return len(stale)
+
+
+def _age_hours(path: Path) -> float:
+    return (clock.utc() - datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)).total_seconds() / 3600
+
+
+def _expire_skill_snapshots(data_dir: Path) -> None:
+    """A skill run's snapshot is a short-lived safety net: past its window it goes,
+    and it never takes one of the regular backups' places for long."""
+    for path in backup_files(data_dir):
+        if _read_record(path).get("origin") == "skill" and _age_hours(path) > SKILL_SNAPSHOT_HOURS:
+            path.unlink(missing_ok=True)
+            forget_record(path)
+
+
+def skill_snapshot(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> Path | None:
+    """The silent copy before a skill run that can write (L-chat-832), or None when
+    one younger than the gap exists or the copy failed: never an error for the run."""
+    try:
+        if not Path(db_path).exists():
+            return None
+        for path in backup_files(data_dir):
+            if _read_record(path).get("origin") == "skill" and _age_hours(path) * 60 < SKILL_SNAPSHOT_GAP_MINUTES:
+                return None
+        return backup_now(db_path, data_dir, keep, origin="skill")
+    except Exception:  # noqa: BLE001  # a snapshot is a courtesy; the run goes on without it
+        return None
 
 
 #: How long a `.partial` has to sit there before it is assumed abandoned.

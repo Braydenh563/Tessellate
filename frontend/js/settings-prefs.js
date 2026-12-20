@@ -13,6 +13,7 @@
 const PREFS_FILLS = [
   ["pref-display-name", "value", () => prefsCache.display_name || ""],
   ["pref-semantic-auto-install", "checked", () => prefsCache.semantic_auto_install ?? false],
+  ["pref-search-rerank", "checked", () => prefsCache.search_rerank_enabled ?? false],
   ["pref-bin-days", "value", () => prefsCache.recycle_bin_days],
   ["pref-chat-retention", "value", () => prefsCache.conversation_retention_days ?? 0],
   ["pref-search-min-sim", "value", () => prefsCache.search_min_similarity],
@@ -150,6 +151,7 @@ async function renderWebSearch() {
   $("pref-web-search").checked = Boolean(prefsCache.web_search_enabled);
   $("pref-web-store").checked = prefsCache.web_store_enabled !== false;
   $("pref-web-browser-reads").checked = Boolean(prefsCache.web_browser_reads);
+  $("pref-web-expand").checked = prefsCache.web_search_expand === true;
   $("pref-searxng").value = prefsCache.searxng_url || "";
   renderAutonomousSettings();
   $("searxng-autostart").checked = Boolean(prefsCache.searxng_autostart);

@@ -6,8 +6,8 @@ with no model, because no list pairs "arrows" with "roadmap", "dawn" with
 "sunrise", "shrine" with "temple" or "registering" with "sign up". Those, and
 the other everyday pairs of the same kind, live here: each row is one group of
 words that name the same thing or one place and its parts, lower case, written
-by hand. A row is added for a miss a person met, never from a download; a bare
-general thesaurus stays out (BACKLOG).
+by hand. A row is added for a miss a person met, never from a download; the general
+thesaurus (`data/thesaurus.json`) is a separate, later list.
 """
 
 from __future__ import annotations

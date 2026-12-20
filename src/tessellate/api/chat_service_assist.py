@@ -219,12 +219,12 @@ def _web_answer(req: _StreamRequest, question: str) -> tuple[dict, list[dict]] |
     half): the search the agent's `web_search` uses, the top pages read as
     text (`fetch_readable_cached`, the reader's own checks), each page a
     source of kind "web" cited by its address. None when nothing answers."""
-    from tessellate.search import websearch
+    from tessellate.search import web_expand, websearch
 
     config = deps.get_config()
     searxng_url, provider = websearch.settings_from(config)
     try:
-        results = websearch.search_web(composer_digest.web_query(question, _home_place(config)), limit=5, searxng_url=searxng_url or None, provider=provider)
+        results = web_expand.search(config, composer_digest.web_query(question, _home_place(config)), limit=5, searxng_url=searxng_url or None, provider=provider)
     except websearch.WebSearchError as exc:
         #: One line: a refused optional service (SearXNG not running) is not a bug.
         logging.getLogger("tessellate.chat").info("chat: web search failed for a composed answer: %s", exc)

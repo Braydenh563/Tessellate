@@ -65,7 +65,7 @@ from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
-from tessellate.search import related_pass, search_manager, title_rank
+from tessellate.search import related_pass, rerank, search_manager, title_rank
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
@@ -1513,7 +1513,7 @@ def search(
     no embedding backend is permanently in.
     """
     found = _ranked(session, q, ctx, limit, hybrid, kinds, depth)
-    return [_hit_for(scored, found[1]) for scored in found[0][:limit]]
+    return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q)
 
 
 def search_with_reach(
@@ -1536,7 +1536,7 @@ def search_with_reach(
     and that one is counted when asked, without writing a hit."""
     found = _ranked(session, q, ctx, limit, hybrid, kinds, CANDIDATE_DEPTH)
     count = functools.partial(_reach_count, found, session, q, ctx, limit, reach, hybrid, kinds)
-    return [_hit_for(scored, found[1]) for scored in found[0][:limit]], count
+    return rerank.apply([_hit_for(scored, found[1]) for scored in found[0][:limit]], q), count
 
 
 def _reach_count(found: tuple, session: Session, q: str, ctx: dict | None, limit: int, reach: int, hybrid: bool, kinds: list[str] | None) -> int:

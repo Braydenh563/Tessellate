@@ -34,6 +34,18 @@ def _existing_columns(table: str) -> set:
     return {row[1] for row in bind.exec_driver_sql(f'PRAGMA table_info("{table}")')}
 
 
+def _drop_indexes_on(table: str, columns: tuple) -> None:
+    """The app's own indexes (`core/database_indexes.py`, made on every start) that name a column about
+    to be dropped: SQLite's batch rebuild recreates every index, and one on a missing column fails the
+    whole downgrade half way (L-general-645)."""
+    bind = op.get_bind()
+    for row in bind.exec_driver_sql(f'PRAGMA index_list("{table}")').fetchall():
+        name = row[1]
+        named = {c[2] for c in bind.exec_driver_sql(f'PRAGMA index_info("{name}")')}
+        if named & set(columns) and not name.startswith("sqlite_autoindex"):
+            op.drop_index(name, table_name=table)
+
+
 def upgrade() -> None:
     """Upgrade schema."""
     for table in TABLES:
@@ -49,8 +61,12 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Downgrade schema."""
+    #: The app's `readings` view (core/readings.py, remade on every start) reads media_uploads, and
+    #: SQLite's batch rebuild renames a table the view names: that fails with "no such table".
+    op.execute("DROP VIEW IF EXISTS readings")
     for table in TABLES:
         have = _existing_columns(table)
+        _drop_indexes_on(table, ("properties", "category_id", "tags"))
         with op.batch_alter_table(table, schema=None) as batch_op:
             for name in ("properties", "category_id", "tags"):
                 if name in have:

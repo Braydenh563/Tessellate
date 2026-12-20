@@ -111,6 +111,10 @@ def sync_pass(body: PassBody, request: Request, session: Session = Depends(get_s
     this computer itself) is listed now, so Remove can always end the pass."""
     data_dir = deps.get_config().data_dir
     _check_current_password(request, session, body.password)
+    if body.want_key and request.headers.get("sec-fetch-site"):
+        #: Decision 12, enforced: a browser always sends `Sec-Fetch-*` (a page's script cannot drop it),
+        #: Tessellate's own pairing client sends none. The key is for a paired notebook, never a browser tab.
+        raise HTTPException(status_code=403, detail="The data key is only given to another Tessellate notebook, not to a browser.")
     raw = request.cookies.get(lantrust.DEVICE_COOKIE, "")
     if not 20 <= len(raw) <= 100:
         raise HTTPException(status_code=403, detail=NO_DEVICE)

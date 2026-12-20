@@ -661,6 +661,7 @@ def run_skill(
     the same trade `core/events.acting_as` already makes.
     """
     spend = budget if budget is not None else run_budget.RunBudget()
+    _snapshot_before(skill)
     mark = _event_mark(session)
     with run_budget.spending(spend):
         inner = _run_skill(
@@ -677,6 +678,26 @@ def run_skill(
             # Stop closes this generator; the run's own must close with it,
             # now, as `yield from` did, not whenever it is collected.
             inner.close()
+
+
+def _can_write(skill: dict) -> bool:
+    """Whether the skill's tool allowlist (none: the whole registry) holds a writing tool."""
+    allowed = skill.get("tools")
+    return not allowed or bool(set(allowed) & set(tools.WRITE_TOOLS))
+
+
+def _snapshot_before(skill: dict) -> None:
+    """One silent snapshot before a run that can write (L-chat-832): Undo covers the run's
+    own writes; this covers what Undo cannot (a bad import into notes it then rewrote)."""
+    if not _can_write(skill):
+        return
+    try:
+        from tessellate.core import backup, deps
+
+        config = deps.get_config()
+        backup.skill_snapshot(config.db_path, config.data_dir, int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS)))
+    except Exception:  # noqa: BLE001
+        logger.info("skill snapshot skipped")
 
 
 def _event_mark(session: Session) -> int:

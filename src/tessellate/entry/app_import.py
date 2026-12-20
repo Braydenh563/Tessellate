@@ -257,6 +257,7 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
                 path=name,
             )
         )
+    _attach_referenced(result.notes, files)
     return result
 
 
@@ -294,7 +295,55 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 path=name,
             )
         )
+    _attach_referenced(result.notes, files)
     return result
+
+
+# --- attachments (L-general-716) ------------------------------------------------
+
+_REF = re.compile(r"!?\[\[([^\[\]|#]+)[^\[\]]*\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
+
+
+def _attach(note: Imported, name: str, data: bytes) -> None:
+    """Keep `data` as one of the note's attachments under `name` (once)."""
+    record = note.record = note.record or {}
+    held = record.setdefault("attachments", [])
+    if any(a["filename"] == name for a in held):
+        return
+    stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
+    held.append({"file": stored, "filename": name})
+    note.files[stored] = data
+
+
+def _targets(text: str) -> list[str]:
+    """The file paths a note's text points at: links, images, embeds and `src`, not web or text pages."""
+    out = []
+    for match in _REF.finditer(text):
+        target = unquote(next(g for g in match.groups() if g)).strip()
+        if "://" in target or target.startswith("data:") or target.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+            continue
+        out.append(target)
+    return out
+
+
+def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> None:
+    """Every non-text file a note's text points at, found in the same upload.
+
+    Looked up relative to the note, then from the root, then (an Obsidian embed
+    names only the file) by its file name."""
+    by_path = dict(files)
+    by_base: dict[str, bytes] = {}
+    for name, data in files:
+        if not name.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
+            by_base.setdefault(posixpath.basename(name).lower(), data)
+    for note in notes:
+        text = _text(by_path.get(note.path) or b"")
+        folder = posixpath.dirname(note.path)
+        for target in _targets(text or ""):
+            found = by_path.get(posixpath.normpath(posixpath.join(folder, target))) or by_path.get(target)
+            found = found or by_base.get(posixpath.basename(target).lower())
+            if found is not None:
+                _attach(note, posixpath.basename(target), found)
 
 
 # --- Evernote -----------------------------------------------------------------
@@ -326,6 +375,51 @@ def _enml(content: str) -> str:
     return _html_body(content)
 
 
+def _resources(note) -> list[tuple[str, bytes]]:  # noqa: ANN001
+    """`[(file name, bytes)]` for a note's `<resource>` elements. One that is not valid
+    base64, empty or over the file cap is left out."""
+    import base64
+    import binascii
+
+    out: list[tuple[str, bytes]] = []
+    for number, resource in enumerate(note.findall("resource"), 1):
+        raw = "".join((resource.findtext("data") or "").split())
+        try:
+            data = base64.b64decode(raw, validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        if not data or len(data) > MAX_FILE_BYTES:
+            continue
+        name = (resource.findtext("resource-attributes/file-name") or "").strip()
+        if not name:
+            mime = (resource.findtext("mime") or "").split("/")[-1].split("+")[0]
+            name = f"attachment {number}" + (f".{mime}" if mime.isalnum() else "")
+        out.append((posixpath.basename(name), data))
+    return out
+
+
+def _evernote_note(name: str, notebook: str, note) -> Imported | None:  # noqa: ANN001
+    """One `<note>` as an `Imported` with its resources attached, or None when it is empty."""
+    title = (note.findtext("title") or "").strip()
+    created = note.findtext("created")
+    body = _enml(note.findtext("content") or "")
+    if not body and not title:
+        return None
+    fingerprint = hashlib.sha1(f"{title}\n{created}\n{body[:200]}".encode("utf-8")).hexdigest()[:20]
+    kept = Imported(
+        key=fingerprint,
+        title=title,
+        body=_with_title(title, body),
+        tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
+        category=notebook or None,
+        created=_enex_time(created),
+        path=f"{name}#{title[:80]}",
+    )
+    for file_name, data in _resources(note):
+        _attach(kept, file_name, data)
+    return kept
+
+
 def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
     from defusedxml import ElementTree
 
@@ -341,25 +435,11 @@ def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
             continue
         notebook = posixpath.splitext(posixpath.basename(name))[0]
         for note in root.iter("note"):
-            title = (note.findtext("title") or "").strip()
-            content = note.findtext("content") or ""
-            created = note.findtext("created")
-            body = _enml(content)
-            if not body and not title:
+            kept = _evernote_note(name, notebook, note)
+            if kept is None:
                 result.skipped.append(f"{name}: an empty note")
-                continue
-            fingerprint = hashlib.sha1(f"{title}\n{created}\n{body[:200]}".encode("utf-8")).hexdigest()[:20]
-            result.notes.append(
-                Imported(
-                    key=fingerprint,
-                    title=title,
-                    body=_with_title(title, body),
-                    tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
-                    hint=notebook or None,
-                    created=_enex_time(created),
-                    path=f"{name}#{title[:80]}",
-                )
-            )
+            else:
+                result.notes.append(kept)
     return result
 
 
@@ -602,11 +682,12 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "path": note.path,
             "tags": note.tags[:5],
             "already": source_key(source, note.key) in existing,
+            "files": len(note.files),
         })
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
 
-def write(session, source: str, notes: list[Imported], progress=None) -> dict:  # noqa: ANN001
+def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None) -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
     `progress` (`export_folder.Progress`) is told every hundred notes and
@@ -623,6 +704,7 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
     already = 0
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
+    attached = 0
     for done, (note, key) in enumerate(zip(notes, keys), 1):
         if progress.stopped is not None and progress.stopped():
             stopped = True
@@ -635,6 +717,10 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
         seen.add(key)
         names = people_and_places(note.body)
         entry = _make(session, note, key, names)
+        if note.files and uploads_dir is not None:
+            session.flush()  # the id the attachment rows point at
+            export_folder._write_attachments(session, entry, note, uploads_dir)
+            attached += len(note.files)
         for kind, found in names.items():
             named[kind].update(found)
         ids.append(entry.id)
@@ -643,4 +729,4 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
             session.commit()  # in batches, not one fsync per note
     session.commit()
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
-            "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
+            "attachments": attached, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
