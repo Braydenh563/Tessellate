@@ -464,6 +464,12 @@ _RANKED = (
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
 
 
+def _made_last(m: re.Match, last) -> bool:  # noqa: ANN001
+    """"My newest board" is the one made last (the one-board answer by size or age), not the one
+    edited last: only "newest board I edited" ranks by edit."""
+    return bool(last) and last.lower() in ("newest", "latest") and not m.group("edit")
+
+
 def ranked(session: Session, typed: str, today: date) -> str | None:
     """"Top 3 most used documents": no usage record is kept, so the kind is ranked by when it was last edited, and the
     answer says so. "The last board I edited" is the last whiteboard, a newer mind map named beside it."""
@@ -473,9 +479,7 @@ def ranked(session: Session, typed: str, today: date) -> str | None:
     if kind not in ("document", "board", "map", "diagram", "code"):
         return None
     last = "last" in m.re.groupindex and m.group("last")
-    #: "My newest board" is the one made last (the one-board answer by size or age), not the one edited last:
-    #: only "newest board I edited" ranks by edit.
-    if last and last.lower() in ("newest", "latest") and not m.group("edit"):
+    if _made_last(m, last):
         return None
     rows = sorted(rows_of(session, kind), key=lambda r: _edited_at(r) or _EPOCH, reverse=True)
     word = _WORD[kind]

@@ -391,6 +391,12 @@ _SUBJECT_END = lazy_compile(r"\s(?:goes|go|is|are|has|have|keeps|makes|lets|show
 _LIST_COMMA = lazy_compile(r"(?<=\w), (?=\w+(?:,| or | and ))")
 
 
+def _asked_objects(ask: dict) -> set[str]:
+    """What the ask is about, as stems. A count word ("all", "two") says how many, not what:
+    "To remove it all" is not about the notes asked of."""
+    return {_stem(w) for w in (ask["direct"] or ask["wanted"]) if w not in ask["doing"] and w not in _HELP_WEAK}
+
+
 def _subject_fit(line: str, ask: dict) -> float:
     """INBOX 1653: what a sentence is about outweighs a word it shares. A
     sentence whose subject carries the asked doing ("A deleted note ... goes to
@@ -401,8 +407,7 @@ def _subject_fit(line: str, ask: dict) -> float:
     #: delete, deleted and deleting are one doing here (`_help_one`).
     said = any(_help_one(d, w) for d in ask["doing"] for w in words)
     subject = {_stem(w) for w in words}
-    #: A count word ("all", "two") says how many, not what: "To remove it all" is not about the notes asked of.
-    objects = {_stem(w) for w in (ask["direct"] or ask["wanted"]) if w not in ask["doing"] and w not in _HELP_WEAK}
+    objects = _asked_objects(ask)
     bonus = 2.5 if said and objects & subject else 0.0
     listing = _EXCEPTION.search(line)
     #: A mention in brackets ("(or Empty the bin at once)") is an aside of a sentence about deleting, not a sentence about emptying.
