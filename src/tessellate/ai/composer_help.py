@@ -20,7 +20,7 @@ from tessellate.ai.composer_dialogue import _MORE
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER  # shared with feature_link, outside the composer
+from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER, surface_word  # shared with feature_link, outside the composer
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 
@@ -487,6 +487,10 @@ def help_line(question: str, topics: list[dict]) -> tuple[str, str] | None:
     sentences = help_chat.help_sentences(str(topic.get("body") or ""))
     if not sentences:
         return None
+    #: "what can the reminders tab do" names the part itself: the topic opens on its point, not on the sentence
+    #: that shares the frame's own word ("tab" in "while a tab is open").
+    if surface_word(question):
+        return _headline(sentences[0]), str(topic.get("id", ""))
     ask = _help_ask(question, topic)
     lead = _help_best(sentences, ask, first=bool(_HOW_TOP.match(question or "")) and not act and not _RETITLING.search(question or "") and not _named_act(question))
     #: A lead is a line, not an inventory (INBOX 1406: "how do I see what
