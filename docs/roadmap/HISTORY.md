@@ -58,6 +58,10 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Moved from the plans, 2026-12-20 (L-general-992, tasks)
+
+Built 1ea8d741 (backend), 91ec8247 (UI). Brief. Decisions (do not re-decide): (1) a task is a checklist line in a note, no table of its own, so the editor, export and search read the same line; (2) a sub-task is a box indented under a box; (3) a project is the note that holds the boxes, named by its first line, and New project makes a note; (4) someday is the word `#someday` on a line (it and what is under it) or the note's `someday` tag; (5) a reminder on the note whose words are a task's is that task's due time, and ticking either ticks the other (one-off reminders only); (6) a write names its line and its words, saves through `editing.update` under the note's save lock (a revision, undoable), and answers 409 when the words are gone; (7) private notes stay out of the list. Files: `entry/task_lines.py`, `api/routes_note_tasks.py` (`/note-tasks`), `frontend/js/tasks-view.js`, `frontend/css/tasks-lazy.css`, Notes sub-tab Tasks. Recipes: `.dock` with a values select, `data-help-for`, `.reminder-group-head` group heads, `dash-list` rows. Tests: `tests/test_task_lines.py`, `tests/test_tasks_view.py`.
+
 ## Moved from the plans, 2026-12-05 (L462 step 1 to 3, Reminders)
 
 Reminders key their rows by id (`windowRows.keyed`); 0 of 120 rows re-created per refresh (was 120); a row added after first paint fades in and a removed one fades out (opacity, --ui-fast, off under reduced motion). Other lists remain on the L462 row.
@@ -57248,6 +57252,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-992** `general` open, L: Tasks as a feature: sub-tasks, projects and someday, built on notes and their checklists. From L-general-688, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build tasks beyond checklists: sub-tasks, projects, someday. Design first (data model on notes, how checklists and reminders map onto it), Opus rung Built: 1ea8d741, 91ec8247; tests/test_task_lines.py, tests/test_tasks_view.py; sweep scratchpad/ui-sweeps/notetasks992.js
 - [x] **L-graph-121** `graph` owner-call, S: Owner looks at shots/tess-pair.png for tessellation side by side. From BACKLOG audit 2026-12-19, BL-9-15, area graph, impact 1. Evidence: Owner's eyes; L-graph-12 not open in LEDGER Built: owner 2026-12-20 ~10:00Z looked at tess-pair.png: needs a visual upgrade, follow-up row added
 - [x] **L-chat-903** `chat` owner-call, S: Owner looks at the 0.3 to 0.9 unit companion sliver at large view. From BACKLOG audit 2026-12-19, BL-device-and-owner-34, area companions, impact 1. Evidence: Needs the owner's eyes; L867 Built: owner 2026-12-20 ~10:00Z looked at the large view (buddy-viewer-atlas-open.png): the ribbon looks fine
 - [x] **L-documents-306** `documents` owner-call, M: Diagram pan p95 under 16 ms on a quiet machine. From BACKLOG audit 2026-12-19, BL-5-20, area documents, impact 1. Evidence: Owner parked 2026-11-21; needs a quiet box at 1440 and 4x CPU; L-documents-102 not open Built: decided by the owner 2026-12-20 ~09:45Z: own layout, as L-documents-311

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Tasks: Notes, Tasks lists every checklist line of your notes as tasks, by project (the note), with sub-tasks (an indented box), Someday (`#someday` on the line, or the note tagged someday), a reminder as the due time (ticking either ticks the other) and Undo on every change; a task stays a line of its note, so the editor, search and export read the same text (L-general-992).
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.
 - Search: the limit flag is read by `_reads_by_limit` at each return, not held in a local CodeQL read as possibly unset (alerts 2655, 2656 on engine.py).
 - Filing: a checklist is counted by reading each line with string methods, not a leading-space regex, so a pasted run of tabs is read in linear time (CodeQL polynomial regex on filing_first.py:71).
