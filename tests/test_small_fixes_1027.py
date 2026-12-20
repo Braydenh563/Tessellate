@@ -72,7 +72,7 @@ def test_a_lasting_toast_steps_aside_for_the_buttons_of_the_section_in_use():
     sheet = (ROOT / "frontend/js/phone-shell.js").read_text(encoding="utf-8")
     opener = sheet[sheet.index("function openSheet(") :]
     opener = opener[: opener.index("\n}\n")]
-    assert "if (document.activeElement === target) break;\n      }\n    }\n" in opener and "    toastYield();\n  }), 1);" in opener
+    assert "if (target && document.activeElement === target) break;\n      }\n    }\n" in opener and "    toastYield();\n  }), 1);" in opener
     stack = js[js.index("function toastStack(box, change) {"):]
     assert 'if (box.id === "toast-box") toastYield();' in stack[: stack.index("\n}\n")]
 

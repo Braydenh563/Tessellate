@@ -36,9 +36,13 @@ def test_439_phone_note_meta_wraps_and_may_shrink():
     forms = read("frontend/css/01-forms-settings.css")
     assert ".entry-meta.note-meta:not(.is-measuring) {\n    flex-wrap: wrap;" in forms
     misc = read("frontend/css/07-whiteboard-misc.css")
-    # The shrink moved from a phone-only rule to the card rule itself (fonts-a, 1440).
-    i = misc.index(":has(> .entry-links) > .entry-meta {")
-    assert "flex: 1 1 auto;" in misc[i : i + 600]
+    # The shrink moved from a phone-only rule to the card rule itself (fonts-a, 1440), and with L-general-1300 (the card is a
+    # column again, the details always a row under the links) to the card's parts: `min-width: 0` on each, no flex basis on
+    # the line, so it is never wider than the card and `fitNoteMetas` still sees the overflow to fold.
+    part = misc.index("#entry-list:not(.is-rows) > li:not(.list-window-sentinel) > * {")
+    assert "min-width: 0;" in misc[part : part + 200]
+    i = misc.index("li:not(.list-window-sentinel, :has(textarea)) > .entry-meta {")
+    assert "flex:" not in misc[i : misc.index("}", i)]
 
 
 def test_440_ai_status_popup_anchors_to_the_bar_on_phones():
