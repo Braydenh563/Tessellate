@@ -1095,5 +1095,4 @@ def _readable_text(page: str) -> str:
         kept.append(line)
     return "\n".join(kept).strip()
 
-
 browser_reads.bind(sys.modules[__name__])

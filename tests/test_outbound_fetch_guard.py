@@ -69,7 +69,6 @@ REACHES_THE_NETWORK = {
     # the normal case here and refusing it would break the product; what is
     # refused is the cloud metadata address, by `security.check_backend_url`.
     "ai/ollama_client.py": "configured",
-    "ai/ollama_pull.py": "configured",
     "ai/openai_client.py": "configured",
     # Configured: the two clients above go through this, which is `requests`
     # with a redirect off the configured host and port refused (S6).
