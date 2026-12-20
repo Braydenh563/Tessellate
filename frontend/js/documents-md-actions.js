@@ -81,6 +81,8 @@
     "align-center": { custom: "align", mode: "center" },
     "align-right": { custom: "align", mode: "right" },
     "align-justify": { custom: "align", mode: "justify" },
+    //: Format painter (documents-painter.js, L-documents-257): picks up the formatting at the caret, paints the next selection.
+    painter: { custom: "painter" },
     //: Properties (DOCUMENTS_PLAN Phase 3 item 4). `custom`, because the block
     //: goes at the top of the document rather than at the caret: it is the one
     //: markdown construct whose position is fixed by what it means.
@@ -401,8 +403,8 @@
       docImagePick(box, boxId, action.custom === "video");
       return;
     }
-    if (action.custom === "align") {
-      docAlign.run(action, box, boxId);
+    if (action.custom === "align" || action.custom === "painter") {
+      (action.custom === "align" ? docAlign : docAlign.painter).run(action, box, boxId);
       return;
     }
     if (action.custom === "properties") {
@@ -726,6 +728,9 @@
 
   window.docAlign = { edit, run, liveScan, MODES };
   // docAlign:end
+  //: `lines` are the line helpers the format painter reuses rather than re-reading Markdown markers; `painter` is filled by documents-painter.js.
+  //: Both ride on this namespace so the shared scope gains no name for them (tests/test_global_scope_ratchet.py).
+  docAlign.lines = { kind: mdLineKind, prefixEdit: mdLinePrefixEdit, QUOTE: MD_LINE_QUOTE };
 
   //: The file's surface: what other files call (L-documents-117).
   Object.assign(window, { MD_ACTIONS, applyMarkdown, finishMarkdownEdit, wrapDocSelection });

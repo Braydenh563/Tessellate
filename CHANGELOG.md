@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a format painter in the formatting bar and the palette picks up the marks and the line kind at the caret (bold, italic, strikethrough, highlight, text colour, underline, super and subscript, code, heading, list, quote, alignment) and paints the next selection or clicked word in one Undo step, Esc cancels; the editor matrix answers "anything else I'm missing" candidate by candidate, with rows for a whole-document style set, paragraph spacing and find in selection (L-documents-257)
 - Documents: a code file's status bar says its indentation in words (Spaces: 4, Tabs) and its menu sets 2, 4 or 8 spaces, a tab or Detect from the file for that document, kept across reloads; Enter, Tab, Format, the guides and the checks all use that one unit and the file's existing indentation is not rewritten (L-documents-1103)
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
 - Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)

@@ -40,6 +40,30 @@ TAIL_LATE_TOPICS.extend(
             "badge": {"label": "Library", "tab": "library"},
         },
         {
+            "id": "documents-painter",
+            "keywords": (
+                "format painter",
+                "copy formatting",
+                "copy format",
+                "paste formatting",
+                "paint formatting",
+                "same formatting",
+                "clone formatting",
+                "match formatting",
+                "paintbrush",
+            ),
+            "body": (
+                "Format painter, the brush in a document's formatting bar and in the palette (Ctrl+K), copies the formatting at the "
+                "caret onto other text. Put the caret in formatted text and press it: bold, italic, strikethrough, highlight, text "
+                "colour, underline, superscript, subscript and inline code are picked up, and so are the heading level, list kind, "
+                "quote and alignment of the line. The button stays pressed; select words or click one, and they take that formatting "
+                "in place of what they had. It switches itself off after one use, and Esc or pressing the brush again cancels it. "
+                "One Undo puts the words back. Plain text is picked up too, so it clears the formatting. There is no key: Ctrl+Shift+C "
+                "and Ctrl+Shift+V are Paste special's."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
             "id": "dashboard-controls",
             "keywords": (
                 "quick access",
