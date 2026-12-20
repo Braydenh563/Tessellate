@@ -228,6 +228,8 @@
     //: While it installs the x is the close and the minimise in one: the notice goes, the install stays, and Activity (status bar) shows its progress.
     close.title = "Hide this notice";
     close.setAttribute("aria-label", "Hide this notice until the package is installed or removed");
+    //: The title stays a short name (L-ui-modernisation-600); what closing does mid-install is said to a screen reader, since the notice goes but the install does not.
+    if (phase === "installing") close.setAttribute("aria-description", "Hiding it does not stop it: the install carries on and Activity shows it.");
     close.addEventListener("click", () => {
       //: Closing a finished install ends its Undo; it is not a "never ask".
       if (phase === "installed") pressed.delete(id);

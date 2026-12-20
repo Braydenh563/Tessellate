@@ -8,8 +8,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 216 | 0 | 1 | 55 | 216 |
+| graph | 0 | 32 | 0 | 0 | 7 | 32 |
+| chat | 0 | 216 | 0 | 0 | 55 | 216 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 605 | 0 | 4 | 230 | 605 |
+| all | 0 | 606 | 0 | 2 | 230 | 606 |
 
 ## Dispatch
 
@@ -83,6 +83,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-126** `graph` open, S: Add a write-a-document button to graph and list selection bars. From BACKLOG audit 2026-12-19, BL-26-7, area graph, impact 3. Evidence: Skill built HISTORY.md:6840; no button in frontend/js
 - [ ] **L-graph-127** `graph` open, S: Mark graph nodes that have references. From BACKLOG audit 2026-12-19, BL-106-2, area graph, impact 1. Evidence: no mark found
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
+- [ ] **L-graph-129** `graph` open, M: Tessellation view visual upgrade: the cell is the note (no centre dot), filled and shaded by category, title inside the cell when it fits, hover and focus on the cell edge, measured at 40, 500 and 2,000 notes. From owner 2026-12-20. Evidence: tess-pair.png at 60 notes: one dot floats in the middle of each cell; owner: looks weird, needs a visual upgrade
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
@@ -680,10 +681,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## Owner calls
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
-- [ ] **L-graph-121** `graph` owner-call, S: Owner looks at shots/tess-pair.png for tessellation side by side. From BACKLOG audit 2026-12-19, BL-9-15, area graph, impact 1. Evidence: Owner's eyes; L-graph-12 not open in LEDGER
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
-- [ ] **L-chat-903** `chat` owner-call, S: Owner looks at the 0.3 to 0.9 unit companion sliver at large view. From BACKLOG audit 2026-12-19, BL-device-and-owner-34, area companions, impact 1. Evidence: Needs the owner's eyes; L867
 
 ## Needs hardware
 

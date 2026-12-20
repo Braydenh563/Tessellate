@@ -41,6 +41,7 @@ _RATE = re.compile(r"\b(?:a|per|each|every)\s+month\b|\bmonthly\b", re.I)
 #: Words before a figure that are verbs and fillers, not what it was for.
 _FILLER = frozenset("i we my our the a an is are was were be been paid pay spent spend bought cost costs costing goes went going will go up down to rises rose increased decreased now about around roughly approximately came come comes total of at on for in and it this that".split())
 _SPLIT = re.compile(r"(?<!\d)[.;!?\n](?!\d)|(?<=\d)\.(?=\s|$)")
+_CLAUSE_END = re.compile(r"(?:[,;]|\band)\s*$", re.I)
 _AFTER = re.compile(r"^\s*(?:for|on)\s+(?:the\s+|my\s+|some\s+)?(?P<what>[A-Za-z][A-Za-z' -]{0,30}?)(?=\s+(?:in|on|at|with|by|to|for|from|because|so)\b|[,.;]|$)", re.I)
 
 
@@ -119,7 +120,11 @@ def _priced(note: dict, sentence: str, written: date, month: date) -> list[Amoun
     said = [m for m in recognise.measures(sentence) if m[0] == "money"]
     for i, measure in enumerate(said):
         start = said[i - 1].end if i else 0
-        category = _category(sentence[start:measure.at])
+        before = sentence[start:measure.at]
+        #: "$84 on groceries this week and $35 on fuel": a figure that opens a new clause is for what follows it; the words
+        #: before it are the last figure's (gold 15).
+        new_clause = bool(i and _CLAUSE_END.search(before) and _AFTER.match(sentence[measure.end:]))
+        category = "" if new_clause else _category(before)
         if not category and (after := _AFTER.match(sentence[measure.end:])):
             category = _category(after.group("what"))
         if not category:
@@ -195,6 +200,10 @@ def of_note(note: dict) -> list[Amount]:
         priced = _priced(note, sentence, written, month)
         #: A clause the priced reader took ("Spent $6.50 on coffee, 14 on lunch": the first) is not read twice.
         listed = [r for r in _spent_list(note, sentence, _said_month(sentence, written) or month, money) if r.amount not in {p.amount for p in priced}]
+        #: One clause left over is a sentence the older reader words better ("$84 in the week of...", gold 15); two or more
+        #: are a list it cannot read, so they are claimed as lines.
+        if len(listed) < 2:
+            listed = [r._replace(line=False) for r in listed]
         found.extend([*priced, *listed] or (_labelled(note, sentence, month, kind) if money else []))
     return found
 

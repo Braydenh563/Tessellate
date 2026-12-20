@@ -133,13 +133,18 @@
   }
 
   function wbInitPointerPart10({ getLogicalMouse, wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl }) {
+    //: Said, not dropped silently (L-whiteboard-36): a board takes pictures and PDFs.
+    //: An SVG is an image to the picker and not to the server (L-whiteboard-143): said here, nothing sent.
+    function wbPictureRefusal(file) {
+      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) return "An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram.";
+      if (!file.type?.startsWith("image/")) return `A board takes pictures and PDFs; ${file.name || "that file"} is neither.`;
+      return "";
+    }
     async function wbPlaceUploadedImage(file, x, y) {
       if (wbFmtState.pdf?.isPdf(file)) return wbFmtState.pdf.place(file, x, y);
       if (!file) return;
-      //: Said, not dropped silently (L-whiteboard-36): a board takes pictures and PDFs.
-      //: An SVG is an image to the picker and not to the server (L-whiteboard-143): said here, nothing sent.
-      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) return toast("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram.", "info");
-      if (!file.type?.startsWith("image/")) return toast(`A board takes pictures and PDFs; ${file.name || "that file"} is neither.`, "info");
+      const refusal = wbPictureRefusal(file);
+      if (refusal) return toast(refusal, "info");
       if (file.size > wbPictureCap) return wbPictureTooBig();
       try {
         const formData = new FormData();
