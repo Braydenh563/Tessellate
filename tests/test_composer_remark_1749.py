@@ -75,8 +75,6 @@ def test_a_question_or_command_is_not_a_remark(message):
 
 
 def test_a_topic_word_never_finds_a_longer_word():
-    import re
-
     pattern = re.compile(composer_remark.topic_pattern("hot"), re.I)
     assert pattern.search("a hot day") and not pattern.search("Hotel Alfama")
     assert re.search(composer_remark.topic_pattern("sleep"), "I slept badly", re.I)

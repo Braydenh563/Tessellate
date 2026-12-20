@@ -14,11 +14,12 @@ import re
 IMPORTANCE = ("normal", "important", "critical")
 
 #: The value is everything up to the next ";" and is stripped in code: a lazy value with a trailing `\s*`
-#: (the old shape) backtracked over a run of tabs once per start (CodeQL polynomial regex).
-_FIELD = re.compile(r"(?:^|(?<=[;,.]))\s*(location|place|description|notes?)\s*:([^;]*)", re.I)
+#: (the old shape) backtracked over a run of tabs once per start (CodeQL polynomial regex). A leading
+#: run is bounded at 20: the scanner reads a lookbehind as no anchor, so `\s*` there still looked unbounded.
+_FIELD = re.compile(r"(?:^|(?<=[;,.]))\s{0,20}(location|place|description|notes?)\s*:([^;]*)", re.I)
 _IMPORTANT = re.compile(
-    r"(?:[,;]\s*|(?<!\s)\s*)\b(?:(?:mark(?:ed)?|make|set)(?: it| this)?(?: as| to)? |importance:? ?)(important|critical)\b"
-    r"|(?:[,;]\s*|(?<!\s)\s*)\b(important|critical) importance\b",
+    r"(?:[,;]\s{0,20}|(?<!\s)\s{0,20})\b(?:(?:mark(?:ed)?|make|set)(?: it| this)?(?: as| to)? |importance:? ?)(important|critical)\b"
+    r"|(?:[,;]\s{0,20}|(?<!\s)\s{0,20})\b(important|critical) importance\b",
     re.I,
 )
 _NAME = r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)?"

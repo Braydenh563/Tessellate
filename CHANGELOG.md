@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code scanning: the reminder field patterns bound a leading run of blanks at 20, and the graph route's three label patterns that nothing read since titles moved to `display_title` are gone
 - Tour: the Widgets step lights the first widget's title row, so a widget full of notes taller than a phone window no longer leaves the card nowhere to sit but over it (sweeps-b red on b833bff4)
 - Code scanning: reminder field and importance patterns run in linear time on long runs of blanks; re-exports nobody read are gone and tests patch the module that holds the value (the money scan page and the "ask when unsure" line were patched on a copy)
 - Tests: about 40 JS and CSS source pins re-pointed at the code that does the job now; three regressions they exposed are restored (board library thumbnail regex is linear again, the Ask Atlas chip title is back, "pinned notes" with a slash command reaches its own help topic)

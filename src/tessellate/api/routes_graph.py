@@ -235,16 +235,6 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
 deps.register_cache_reset(reset_graph_cache)
 
 
-_HEADING_MD = re.compile(r"^\s{0,3}#{1,6}\s+", re.M)
-# A callout's own opening line, `> [!tip] Remember`, is a blockquote marker
-# plus the `[!kind]` tag (editor.js's mdCalloutElement parses the same shape).
-# Left unstripped, a note that opens with a callout showed as a graph node
-# label reading literally "Review > [!tip] Remem…", reported directly, and
-# the fix is the callout equivalent of what _HEADING_MD already does for `#`.
-_CALLOUT_MD = re.compile(r"^\s{0,3}>\s*\[!\w+\]\s*", re.M)
-_WIKI_LINK = re.compile(r"\[\[([^\[\]]{1,120})\]\]")
-
-
 def _preview(text: str, length: int = 40) -> str:
     """A node's one line of a note as plain words (`manager_text.display_title`, the one title every surface
     reads): the first line with words in it, markers stripped, never rendered. A clip that landed mid-`**`
