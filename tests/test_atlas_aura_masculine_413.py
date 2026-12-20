@@ -33,3 +33,12 @@ def test_asleep_the_aura_droops_with_the_figure_1039() -> None:
 
     css = (Path(__file__).resolve().parents[1] / "frontend/css/characters-lazy.css").read_text()
     assert '[data-atlas-mood="sleepy"] .nm-atlas .atl-aura { translate: 0 4px; }' in css
+
+
+def test_an_atlas_head_outside_the_companion_tilts_to_the_pointer_731() -> None:
+    # L-general-731: the follow rule turned `.nm-eyes` and `.nm-body`; an Atlas mark has no `.nm-body`, so its head never
+    # tilted (measured: --nm-lx 1.00 and rotate none). Now the mark turns 6deg at the edge of its reach.
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/characters-lazy.css").read_text()
+    assert '.name-mark.nm-atlas:not(#nm-buddy .name-mark) {\n    rotate: calc(var(--nm-lx) * 6deg);' in css

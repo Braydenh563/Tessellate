@@ -1472,6 +1472,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     translate: calc(var(--nm-lx) * 2.1px) calc(var(--nm-ly) * 1.6px);
     transition: translate var(--motion-fast) var(--ease-out);
   }
+  /* L-general-731: an Atlas head outside the companion (chat, pickers, profile) tilts toward the pointer too; its parts have no
+     `.nm-body`, so the whole mark turns. The companion keeps its own attention (`--nm-lx` is never set there). */
+  :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark.nm-atlas:not(#nm-buddy .name-mark) {
+    rotate: calc(var(--nm-lx) * 6deg);
+    transition: rotate var(--motion-base) var(--ease-out);
+  }
   :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark .nm-body {
     rotate: calc(var(--nm-lx) * 10deg);
   translate: calc(var(--nm-lx) * 0.8px) calc(var(--nm-ly) * 0.5px);
