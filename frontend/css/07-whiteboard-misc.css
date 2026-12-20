@@ -8183,6 +8183,10 @@ header#top-bar > #tab-bar {
 .empty-state > button {
   margin-top: var(--space-4);
 }
+/* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
+.empty-state > button + button {
+  margin-inline-start: var(--space-2);
+}
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
    The painted pill is 32×18.4 and must stay that size (DESIGN.md → Hit
    targets records the slab it became when a min-height was put on the input

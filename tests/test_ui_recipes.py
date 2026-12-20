@@ -9115,3 +9115,12 @@ def test_the_no_model_banners_say_no_model_is_needed() -> None:
     """L-ui-modernisation-473: Ask, Chat, the agent and the writing desk open with what works without a model."""
     js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
     assert js.count('"No model needed:') == 4
+
+
+def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
+    """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
+    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
+    js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
+    assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
