@@ -545,6 +545,10 @@ function atlasMoveFx(layers) {
           if (el.classList.contains("atl-late") === late) wrap.appendChild(el);
         }
       }
+      //: **The confused `?` wobbles on `fx-1` too** (L-world-class-1034): inside the head layer its loop was stepped by the pacer,
+      //: 8 paints and 4 layouts a second while the mood lasted; on the root it is a `transform` the compositor runs.
+      const mark = !late && extras.querySelector(".atl-fx-q");
+      if (mark) fx.appendChild(mark);
     }
   }
 }

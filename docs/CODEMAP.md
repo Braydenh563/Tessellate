@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4474, tests 30658, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9924, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4475, tests 30660, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9923)
+## Frontend functions (9924)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2113,10 +2113,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasPropLoops` | frontend/js/atlas-props.js:52 |
 | `atlasPropsFrame` | frontend/js/atlas-props.js:80 |
 
-### frontend/js/atlas-toss.js (5)
+### frontend/js/atlas-toss.js (6)
 
 | Name | File:line |
 |---|---|
+| `atlasRestHold` | frontend/js/atlas-toss.js:138 |
 | `atlasStarsFade` | frontend/js/atlas-toss.js:124 |
 | `atlasTossAt` | frontend/js/atlas-toss.js:16 |
 | `atlasTossBob` | frontend/js/atlas-toss.js:30 |
@@ -2127,41 +2128,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1104 |
+| `atlasApply` | frontend/js/atlas.js:1108 |
 | `atlasAuraAt` | frontend/js/atlas.js:476 |
-| `atlasAvatar` | frontend/js/atlas.js:986 |
+| `atlasAvatar` | frontend/js/atlas.js:990 |
 | `atlasBodyMasks` | frontend/js/atlas.js:234 |
 | `atlasBuildDefs` | frontend/js/atlas.js:263 |
 | `atlasDefs` | frontend/js/atlas.js:174 |
-| `atlasDraw` | frontend/js/atlas.js:922 |
-| `atlasDrawFigure` | frontend/js/atlas.js:581 |
-| `atlasDressMarks` | frontend/js/atlas.js:990 |
-| `atlasDrift` | frontend/js/atlas.js:1387 |
-| `atlasFigure` | frontend/js/atlas.js:1035 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1083 |
-| `atlasJoinBox` | frontend/js/atlas.js:563 |
+| `atlasDraw` | frontend/js/atlas.js:926 |
+| `atlasDrawFigure` | frontend/js/atlas.js:585 |
+| `atlasDressMarks` | frontend/js/atlas.js:994 |
+| `atlasDrift` | frontend/js/atlas.js:1391 |
+| `atlasFigure` | frontend/js/atlas.js:1039 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1087 |
+| `atlasJoinBox` | frontend/js/atlas.js:567 |
 | `atlasLevelFor` | frontend/js/atlas.js:452 |
-| `atlasLids` | frontend/js/atlas.js:890 |
-| `atlasLowerIntoBreath` | frontend/js/atlas.js:553 |
+| `atlasLids` | frontend/js/atlas.js:894 |
+| `atlasLowerIntoBreath` | frontend/js/atlas.js:557 |
 | `atlasMoveFx` | frontend/js/atlas.js:537 |
-| `atlasOn` | frontend/js/atlas.js:1331 |
-| `atlasOrbits` | frontend/js/atlas.js:756 |
-| `atlasPlay` | frontend/js/atlas.js:1308 |
-| `atlasRepaint` | frontend/js/atlas.js:1123 |
-| `atlasRestingMood` | frontend/js/atlas.js:1175 |
-| `atlasRings` | frontend/js/atlas.js:828 |
-| `atlasStreak` | frontend/js/atlas.js:1410 |
+| `atlasOn` | frontend/js/atlas.js:1335 |
+| `atlasOrbits` | frontend/js/atlas.js:760 |
+| `atlasPlay` | frontend/js/atlas.js:1312 |
+| `atlasRepaint` | frontend/js/atlas.js:1127 |
+| `atlasRestingMood` | frontend/js/atlas.js:1179 |
+| `atlasRings` | frontend/js/atlas.js:832 |
+| `atlasStreak` | frontend/js/atlas.js:1414 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
-| `atlasTailWake` | frontend/js/atlas.js:1000 |
+| `atlasTailWake` | frontend/js/atlas.js:1004 |
 | `atlasTuneStyle` | frontend/js/atlas.js:460 |
-| `atlasUnturnBox` | frontend/js/atlas.js:574 |
-| `atlasWake` | frontend/js/atlas.js:1443 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1070 |
-| `atlasWhenShown` | frontend/js/atlas.js:1015 |
+| `atlasUnturnBox` | frontend/js/atlas.js:578 |
+| `atlasWake` | frontend/js/atlas.js:1447 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1074 |
+| `atlasWhenShown` | frontend/js/atlas.js:1019 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1539 |
-| `setAtlasMood` | frontend/js/atlas.js:1196 |
+| `charactersArrived` | frontend/js/atlas.js:1543 |
+| `setAtlasMood` | frontend/js/atlas.js:1200 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -16146,7 +16147,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17268 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17090 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2827 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4196 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4198 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14687 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5581 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6287 |
@@ -16322,11 +16323,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13482 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3534 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3094 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1495 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1497 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3062 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:754 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15229 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1382 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1384 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15122 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11277 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4391 |
@@ -16702,7 +16703,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 215 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4628 |
+| frontend/css/characters-lazy.css | 4631 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -37653,7 +37654,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30658)
+## Tests (30660)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38423,6 +38424,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_release_warm_1111.py | 4 |
 | tests/test_companion_remarks_743.py | 3 |
 | tests/test_companion_rest_bars_1111.py | 4 |
+| tests/test_companion_rest_mood_1034.py | 2 |
 | tests/test_companion_rest_w14.py | 13 |
 | tests/test_companion_ride_late_scroller.py | 2 |
 | tests/test_companion_scan_1716.py | 11 |
@@ -42789,13 +42791,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:308 |
 | mindmap | docs/roadmap/LEDGER.md:736 |
-| timeline | docs/roadmap/LEDGER.md:342 |
+| timeline | docs/roadmap/LEDGER.md:341 |
 | timeline | docs/roadmap/LEDGER.md:760 |
 | ui-modernisation | docs/roadmap/LEDGER.md:313 |
 | ui-modernisation | docs/roadmap/LEDGER.md:748 |
 | whiteboard | docs/roadmap/LEDGER.md:251 |
 | whiteboard | docs/roadmap/LEDGER.md:712 |
-| world-class | docs/roadmap/LEDGER.md:346 |
+| world-class | docs/roadmap/LEDGER.md:345 |
 | world-class | docs/roadmap/LEDGER.md:772 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |

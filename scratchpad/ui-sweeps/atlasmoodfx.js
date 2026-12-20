@@ -37,6 +37,10 @@ const TAG = process.env.TAG || 'moodfx';
   for (const mood of MOODS) {
     // Held for longer than the measurement, so the mood's effects run
     // throughout; the tick's own acts are kept out of it.
+    // Back to calm first: an expression is taken only from calm (nameMarkBuddyExpress), so without this every
+    // mood after the first was the first one's, held for its 60 s.
+    await page.evaluate(() => { clearTimeout(nmb.timer); nmb.timer = 0; setAtlasMood('calm', 0, { quiet: true }); });
+    await page.waitForTimeout(1200);
     await page.evaluate((m) => { clearTimeout(nmb.timer); nmb.timer = 0; nameMarkBuddyExpress(m, 60000); }, mood);
     //: INJECT=1 puts one effect inside a layer svg, the shape the moods'
     //: effects had before Atlas round 5 moved them onto layer roots, so the
