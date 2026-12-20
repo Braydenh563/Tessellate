@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9924, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4477, tests 30663, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30667, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9924)
+## Frontend functions (9926)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2346,21 +2346,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyStrokes` | frontend/js/avatars-go.js:427 |
 | `nameMarkBuddyWorld` | frontend/js/avatars-go.js:322 |
 
-### frontend/js/avatars-lines.js (11)
+### frontend/js/avatars-lines.js (13)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyMade` | frontend/js/avatars-lines.js:285 |
-| `nameMarkBuddySeed` | frontend/js/avatars-lines.js:238 |
-| `nameMarkIdleAct` | frontend/js/avatars-lines.js:123 |
-| `nameMarkIdleQuiet` | frontend/js/avatars-lines.js:105 |
-| `nameMarkIdleTick` | frontend/js/avatars-lines.js:108 |
-| `nameMarkIdleWake` | frontend/js/avatars-lines.js:96 |
+| `nameMarkBuddyMade` | frontend/js/avatars-lines.js:326 |
+| `nameMarkBuddySeed` | frontend/js/avatars-lines.js:279 |
+| `nameMarkIdleAct` | frontend/js/avatars-lines.js:164 |
+| `nameMarkIdleQuiet` | frontend/js/avatars-lines.js:146 |
+| `nameMarkIdleTick` | frontend/js/avatars-lines.js:149 |
+| `nameMarkIdleWake` | frontend/js/avatars-lines.js:137 |
 | `nameMarkLine` | frontend/js/avatars-lines.js:22 |
 | `nameMarkLive` | frontend/js/avatars-lines.js:35 |
-| `nameMarkMotionStill` | frontend/js/avatars-lines.js:101 |
+| `nameMarkMotionStill` | frontend/js/avatars-lines.js:142 |
 | `nameMarkReact` | frontend/js/avatars-lines.js:43 |
-| `nameMarkSay` | frontend/js/avatars-lines.js:56 |
+| `nameMarkSay` | frontend/js/avatars-lines.js:96 |
+| `nameMarkSayCovered` | frontend/js/avatars-lines.js:59 |
+| `nameMarkSayPlace` | frontend/js/avatars-lines.js:78 |
 
 ### frontend/js/avatars-mark.js (10)
 
@@ -13087,7 +13089,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (3022)
+## Frontend ids (3021)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -14857,7 +14859,6 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `persona-peek` | frontend/index.html:3462 |
 | `persona-peek-panel` | frontend/index.html:3478 |
 | `persona-placeholder-hint` | frontend/surfaces/settings.html:1082 |
-| `persona-prompt` | frontend/index.html:3466 |
 | `persona-prompt` | frontend/surfaces/settings.html:1080 |
 | `persona-prompt-text` | frontend/index.html:3480 |
 | `persona-select` | frontend/index.html:3445 |
@@ -16147,7 +16148,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17268 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17090 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2827 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4194 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4199 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14687 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5604 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6287 |
@@ -16323,11 +16324,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13482 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3534 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3094 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1495 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1500 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3062 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:754 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15229 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1382 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1387 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15122 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11277 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4391 |
@@ -16703,7 +16704,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 215 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4626 |
+| frontend/css/characters-lazy.css | 4631 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -17598,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15067)
+## Backend modules (15068)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -35494,33 +35495,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_link_two_way` | src/tessellate/entry/manager_links.py:478 |
 | `set_link_type` | src/tessellate/entry/manager_links.py:503 |
 
-### src/tessellate/entry/manager_private.py (23)
+### src/tessellate/entry/manager_private.py (24)
 
 | Name | File:line |
 |---|---|
-| `_encrypt_history` | src/tessellate/entry/manager_private.py:34 |
-| `_ids_in` | src/tessellate/entry/manager_private.py:241 |
-| `_json_list` | src/tessellate/entry/manager_private.py:255 |
-| `_links_of` | src/tessellate/entry/manager_private.py:65 |
-| `_quotes` | src/tessellate/entry/manager_private.py:237 |
-| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:300 |
-| `_redact_conversation` | src/tessellate/entry/manager_private.py:338 |
-| `_redact_turn` | src/tessellate/entry/manager_private.py:321 |
-| `_reindex_reminders` | src/tessellate/entry/manager_private.py:369 |
-| `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:107 |
-| `_rekey_link_columns` | src/tessellate/entry/manager_private.py:131 |
-| `_rekey_sealed_columns` | src/tessellate/entry/manager_private.py:157 |
-| `_seal_board_settings` | src/tessellate/entry/manager_private.py:543 |
-| `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
-| `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
-| `_word_runs` | src/tessellate/entry/manager_private.py:232 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:488 |
-| `rekey_private_extras` | src/tessellate/entry/manager_private.py:189 |
-| `scrub_excerpts` | src/tessellate/entry/manager_private.py:263 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:505 |
-| `scrub_tool_details` | src/tessellate/entry/manager_private.py:281 |
-| `seal_board_settings_after_grant` | src/tessellate/entry/manager_private.py:554 |
-| `set_private` | src/tessellate/entry/manager_private.py:389 |
+| `_encrypt_history` | src/tessellate/entry/manager_private.py:36 |
+| `_ids_in` | src/tessellate/entry/manager_private.py:243 |
+| `_json_list` | src/tessellate/entry/manager_private.py:257 |
+| `_links_of` | src/tessellate/entry/manager_private.py:67 |
+| `_quotes` | src/tessellate/entry/manager_private.py:239 |
+| `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:302 |
+| `_redact_conversation` | src/tessellate/entry/manager_private.py:340 |
+| `_redact_turn` | src/tessellate/entry/manager_private.py:323 |
+| `_reindex_reminders` | src/tessellate/entry/manager_private.py:371 |
+| `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:109 |
+| `_rekey_link_columns` | src/tessellate/entry/manager_private.py:133 |
+| `_rekey_sealed_columns` | src/tessellate/entry/manager_private.py:159 |
+| `_scrub_derived` | src/tessellate/entry/manager_private.py:391 |
+| `_seal_board_settings` | src/tessellate/entry/manager_private.py:573 |
+| `_seal_link_reasons` | src/tessellate/entry/manager_private.py:77 |
+| `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:96 |
+| `_word_runs` | src/tessellate/entry/manager_private.py:234 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:518 |
+| `rekey_private_extras` | src/tessellate/entry/manager_private.py:191 |
+| `scrub_excerpts` | src/tessellate/entry/manager_private.py:265 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:535 |
+| `scrub_tool_details` | src/tessellate/entry/manager_private.py:283 |
+| `seal_board_settings_after_grant` | src/tessellate/entry/manager_private.py:584 |
+| `set_private` | src/tessellate/entry/manager_private.py:418 |
 
 ### src/tessellate/entry/manager_purge.py (20)
 
@@ -37654,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30663)
+## Tests (30667)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38336,6 +38338,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_vscode.py | 30 |
 | tests/test_code_worker_1206.py | 10 |
 | tests/test_codemap_closure_z10.py | 3 |
+| tests/test_codemap_comment_ids_l1008.py | 1 |
 | tests/test_codemap_fresh.py | 1 |
 | tests/test_codemap_routes.py | 1 |
 | tests/test_codeql_shapes.py | 4 |
@@ -38360,6 +38363,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_board_layer.py | 3 |
 | tests/test_companion_board_pan_1432.py | 3 |
 | tests/test_companion_body.py | 11 |
+| tests/test_companion_bubble_placement_l877.py | 2 |
 | tests/test_companion_card_nap_wave_1711.py | 2 |
 | tests/test_companion_cat_1673.py | 21 |
 | tests/test_companion_catalogue_1108.py | 9 |
@@ -40895,6 +40899,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_chat.py | 8 |
 | tests/test_private_chat_tools.py | 17 |
 | tests/test_private_chat_ui.py | 7 |
+| tests/test_private_derived_l1010.py | 1 |
 | tests/test_private_excerpt_l609.py | 6 |
 | tests/test_private_excerpt_writers_l665.py | 13 |
 | tests/test_private_file_writers_lock_792b.py | 3 |
@@ -42536,12 +42541,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:450 |
+| Needs hardware | docs/roadmap/LEDGER.md:449 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:443 |
+| Owner calls | docs/roadmap/LEDGER.md:441 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42724,7 +42729,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:681 |
+| Plan session briefs | docs/roadmap/LEDGER.md:680 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42782,25 +42787,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:697 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:781 |
+| chat | docs/roadmap/LEDGER.md:696 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:780 |
 | documents | docs/roadmap/LEDGER.md:259 |
-| documents | docs/roadmap/LEDGER.md:721 |
+| documents | docs/roadmap/LEDGER.md:720 |
 | general | docs/roadmap/LEDGER.md:351 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:685 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:793 |
+| graph | docs/roadmap/LEDGER.md:684 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:792 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:305 |
-| mindmap | docs/roadmap/LEDGER.md:733 |
+| mindmap | docs/roadmap/LEDGER.md:732 |
 | timeline | docs/roadmap/LEDGER.md:338 |
-| timeline | docs/roadmap/LEDGER.md:757 |
+| timeline | docs/roadmap/LEDGER.md:756 |
 | ui-modernisation | docs/roadmap/LEDGER.md:310 |
-| ui-modernisation | docs/roadmap/LEDGER.md:745 |
+| ui-modernisation | docs/roadmap/LEDGER.md:744 |
 | whiteboard | docs/roadmap/LEDGER.md:251 |
-| whiteboard | docs/roadmap/LEDGER.md:709 |
+| whiteboard | docs/roadmap/LEDGER.md:708 |
 | world-class | docs/roadmap/LEDGER.md:342 |
-| world-class | docs/roadmap/LEDGER.md:769 |
+| world-class | docs/roadmap/LEDGER.md:768 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
