@@ -733,7 +733,10 @@ def _is_its_own_time(new: datetime, current: datetime) -> bool:
 
 @router.put("/{reminder_id}")
 def update_reminder(
-    reminder_id: int, body: ReminderUpdate, session: Session = Depends(get_session)
+    reminder_id: int,
+    body: ReminderUpdate,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
 ) -> dict:
     reminder = _writable(session, reminder_id)
     if body.text is not None:
@@ -754,7 +757,10 @@ def update_reminder(
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None
-    if body.done is not None and body.done != reminder.done:
+    #: Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664).
+    if body.done and not reminder.done and reminder.recurring not in (None, "none"):
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    elif body.done is not None and body.done != reminder.done:
         reminder.done = body.done
         log_action(
             session,
