@@ -27,8 +27,10 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is no
 
 def _step(current: str, delta: int) -> str:
     sizes = re.search(r"^const DOC_TEXT_SIZES = .*?;$", DOCUMENTS, re.M).group(0)
-    fn = re.search(r"^ +function docZoomStep\(.*?^  \}", DOCUMENTS, re.S | re.M).group(0)
-    script = f"{sizes}\n{fn}\nprocess.stdout.write(JSON.stringify(docZoomStep({json.dumps(current)}, {delta})));"
+    #: The step lives in doc-view.js now and reads the sizes off `docFocusKit` (documents-focus.js).
+    view = (ROOT / "frontend/js/doc-view.js").read_text(encoding="utf-8")
+    fn = re.search(r"^ +function docZoomStep\(.*?^  \}", view, re.S | re.M).group(0)
+    script = f"const DOC_TEXT_SIZES = {sizes.split('=', 1)[1].strip().rstrip(';')};\nconst docFocusKit = {{ textSizes: DOC_TEXT_SIZES }};\n{fn}\nprocess.stdout.write(JSON.stringify(docZoomStep({json.dumps(current)}, {delta})));"
     return json.loads(
         subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
     )

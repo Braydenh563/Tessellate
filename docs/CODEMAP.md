@@ -24943,7 +24943,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_read` | src/tessellate/ai/ollama_pull.py:50 |
+| `_read` | src/tessellate/ai/ollama_pull.py:51 |
 | `stream` | src/tessellate/ai/ollama_pull.py:24 |
 
 ### src/tessellate/ai/open_acts.py (14)
@@ -33344,20 +33344,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Status` | src/tessellate/core/hotkey.py:31 |
-| `_backend` | src/tessellate/core/hotkey.py:88 |
-| `_listen` | src/tessellate/core/hotkey.py:116 |
-| `_listen_windows` | src/tessellate/core/hotkey.py:127 |
-| `_split` | src/tessellate/core/hotkey.py:41 |
-| `_stop` | src/tessellate/core/hotkey.py:150 |
-| `_virtual_key` | src/tessellate/core/hotkey.py:61 |
-| `_why_not` | src/tessellate/core/hotkey.py:95 |
-| `apply` | src/tessellate/core/hotkey.py:161 |
-| `normalise` | src/tessellate/core/hotkey.py:77 |
-| `parse` | src/tessellate/core/hotkey.py:69 |
-| `start` | src/tessellate/core/hotkey.py:192 |
-| `status` | src/tessellate/core/hotkey.py:112 |
-| `supported` | src/tessellate/core/hotkey.py:108 |
+| `Status` | src/tessellate/core/hotkey.py:33 |
+| `_backend` | src/tessellate/core/hotkey.py:90 |
+| `_listen` | src/tessellate/core/hotkey.py:118 |
+| `_listen_windows` | src/tessellate/core/hotkey.py:129 |
+| `_split` | src/tessellate/core/hotkey.py:43 |
+| `_stop` | src/tessellate/core/hotkey.py:152 |
+| `_virtual_key` | src/tessellate/core/hotkey.py:63 |
+| `_why_not` | src/tessellate/core/hotkey.py:97 |
+| `apply` | src/tessellate/core/hotkey.py:163 |
+| `normalise` | src/tessellate/core/hotkey.py:79 |
+| `parse` | src/tessellate/core/hotkey.py:71 |
+| `start` | src/tessellate/core/hotkey.py:195 |
+| `status` | src/tessellate/core/hotkey.py:114 |
+| `supported` | src/tessellate/core/hotkey.py:110 |
 
 ### src/tessellate/core/hotkey_x11.py (11)
 

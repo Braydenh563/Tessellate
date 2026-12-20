@@ -13,7 +13,7 @@ CSS = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text()
 
 def test_views_are_icons_with_a_name_and_the_open_button_is_short():
     assert '["canvas", "Picture", "image"]' in EMBED and 'b.setAttribute("aria-label", label)' in EMBED
-    assert 'smallButton("ph:folder-open Open...", "Open an existing diagram:' in EMBED
+    assert 'smallButton("ph:folder-open Open…", "Open an existing diagram:' in EMBED
 
 
 def test_foot_never_wraps_inside_a_control():

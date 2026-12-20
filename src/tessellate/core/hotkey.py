@@ -18,6 +18,8 @@ import threading
 from dataclasses import dataclass
 from typing import Callable
 
+from tessellate.core import jobs
+
 logger = logging.getLogger(__name__)
 
 DEFAULT = "Ctrl+Alt+N"
@@ -177,7 +179,8 @@ def apply(combo: str, enabled: bool = True) -> Status:
         else:
             done: dict = {}
             ready = threading.Event()
-            threading.Thread(target=_listen, args=(mods, vk, text, done, ready), daemon=True, name="hotkey").start()
+            #: RegisterHotKey binds to the thread that calls it: `jobs.thread` gives the loop its own, listed and stoppable.
+            jobs.thread("hotkey", lambda: _listen(mods, vk, text, done, ready), stop=_stop)
             ready.wait(5)
             if "error" in done:
                 why = done["error"] if isinstance(done["error"], str) and done["error"] != "" and not done["error"].isdigit() else ""

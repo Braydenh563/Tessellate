@@ -462,7 +462,7 @@ function docRunKeys() {
   const cell = /^\s*(?:#|\/\/|--)\s*%%/m;
   return [
     { key: "Shift-Enter", run: () => !docRunnable(docFileType()) || docCmView.state.selection.main.empty ? false : (docRunSelection(), true) },
-    { key: "Mod-Enter", run: () => !docRunnable(docFileType()) || !cell.test(docCmView.state.doc.toString()) ? false : (docRunCell(), true) },
+    { key: "Mod-Enter", run: () => !docRunnable(docFileType()) || !cell.test(docStr(docCmView.state.doc)) ? false : (docRunCell(), true) },
   ];
 }
 

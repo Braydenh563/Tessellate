@@ -28,8 +28,6 @@ ALLOWED = {
     "core/lanlive.py": "the LAN live view's blocking calls",
     "ai/captions_helper.py": "a separate helper process watching its stdin",
     "ai/tools/tool_web.py": "a pool that lives for one tool round",
-    "ai/ollama_pull.py": "a model download's socket reader, so Stop and a quiet beat reach the pull (L-chat-812)",
-    "core/hotkey.py": "the Windows hotkey's message loop: RegisterHotKey binds to the thread that calls it (L-general-999)",
 }
 _SPAWN = {
     "Thread",

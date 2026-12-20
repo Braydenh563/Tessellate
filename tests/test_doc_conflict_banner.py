@@ -47,7 +47,7 @@ function renderDocPreview() {}
 let text = "mine", conflict = true;
 const puts = [], prompts = [], kept = [];
 const saved = { textContent: "", children: [], append(n) { this.children.push(n); } };
-const el = { value: "T", textContent: "", classList: { add() {} } };
+const el = { value: "T", textContent: "", classList: { add() {}, remove() {}, contains() { return false; } } }; // contains/remove: a good save clears a failure line (L-documents-272)
 function $(id) { return id === "doc-saved" ? saved : el; }
 function docText() { return text; }
 function docNextName() { return "Untitled document 1"; }
@@ -56,6 +56,8 @@ let docSaveFailedSaid = false;
 function docSetStatusText(node, t) { node.textContent = t; }
 function toast() {}
 function docRunAfterSave() {}
+function docMaxChars() { return 1e9; } // the type's own limit (documents-file-kind.js, L-documents-291)
+function docStampSaved() {} // the status bar's saved-at stamp (documents-scroll-status.js)
 function renderDocList() {}
 function keepDocEditLocally() { kept.push(text); }
 function forgetDocEditLocally() {}
