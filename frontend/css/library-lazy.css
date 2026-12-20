@@ -13104,6 +13104,24 @@ body.printing-doc #doc-preview p,
   background: var(--accent);
 }
 
+/* The other three corners: drawn the same, hand-only (the lower right one is the slider the keys use). */
+.cm-md-image-grip-bl,
+.cm-md-image-grip-tl {
+  right: auto;
+  left: -11px;
+}
+
+.cm-md-image-grip-tl,
+.cm-md-image-grip-tr {
+  top: -11px;
+  bottom: auto;
+}
+
+.cm-md-image-grip-bl,
+.cm-md-image-grip-tr {
+  cursor: nesw-resize;
+}
+
 .cm-md-image-grip:focus-visible {
   outline: none;
 }
@@ -13134,8 +13152,23 @@ body.printing-doc #doc-preview p,
 .cm-md-image-frame:hover > .cm-md-image-align,
 .cm-md-image-frame:focus-within > .cm-md-image-grip,
 .cm-md-image-frame:focus-within > .cm-md-image-align,
+.cm-md-image-frame.is-selected > .cm-md-image-grip,
+.cm-md-image-frame.is-selected > .cm-md-image-align,
 .cm-md-image-frame.is-resizing > .cm-md-image-grip {
   opacity: 1;
+}
+
+/* A picture in the document editor is one selectable thing: the frame holds the focus (click or Tab) and is
+   outlined while it does; the handles on its corners and the menu button show with it. The frame takes the keys
+   itself, so its own focus ring is the outline. */
+.cm-md-image-frame[tabindex] {
+  outline: none;
+}
+
+.cm-md-image-frame.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 /* The same frame round a note's picture where it is read (image-layout.js:
@@ -13150,6 +13183,17 @@ body.printing-doc #doc-preview p,
 
 .md-picture > .entry-inline-image {
   margin: 0;
+}
+
+/* Wrap: a left or right picture the text runs beside, in Live and in Read alike. */
+.cm-md-figure-wrap.cm-md-figure-left {
+  float: left;
+  margin: 0 var(--space-5) var(--space-3) 0;
+}
+
+.cm-md-figure-wrap.cm-md-figure-right {
+  float: right;
+  margin: 0 0 var(--space-3) var(--space-5);
 }
 
 .cm-md-figure.cm-md-figure-center > :is(.md-picture, .thumb-wrap) {
@@ -13177,6 +13221,18 @@ body.printing-doc #doc-preview p,
     right: -12px;
     bottom: -12px;
     opacity: 1;
+  }
+
+  .cm-md-image-grip-bl,
+  .cm-md-image-grip-tl {
+    right: auto;
+    left: -12px;
+  }
+
+  .cm-md-image-grip-tl,
+  .cm-md-image-grip-tr {
+    top: -12px;
+    bottom: auto;
   }
 
   .cm-md-image-grip::before {

@@ -301,8 +301,8 @@ def join_blocks(text: str, strip=lambda line: line, limit: int | None = None) ->
 
 
 #: A picture's `|` options in its alt (`![A river|300|right](url)`): a width in
-#: pixels (or `300x200`) and left, centre or right. Not words.
-_IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right", re.IGNORECASE)
+#: pixels (or `300x200`), left, centre or right, and `wrap`. Not words.
+_IMAGE_OPTION = re.compile(r"\d{1,4}(?:x\d{1,4})?|left|centre|center|right|wrap", re.IGNORECASE)
 _IMAGE_ALT_GROUP = 7  # the `!\[(...)\]` group of _INLINE_MD
 
 

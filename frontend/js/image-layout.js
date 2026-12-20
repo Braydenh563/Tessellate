@@ -34,7 +34,7 @@
   function imageOptions(spec) {
     const parts = String(spec == null ? "" : spec).split("|");
     const name = parts.shift();
-    const options = { name: (name || "").trim(), width: null, align: null, caption: "" };
+    const options = { name: (name || "").trim(), width: null, align: null, wrap: false, caption: "" };
     const caption = [];
     for (const raw of parts) {
       const part = raw.trim();
@@ -49,6 +49,11 @@
       const pair = /^(\d{1,4})x(\d{1,4})$/i.exec(part);
       if (pair) {
         options.width = Number(pair[1]);
+        continue;
+      }
+      //: `wrap` lets the text of the next lines run beside a left or right picture.
+      if (/^wrap$/i.test(part)) {
+        options.wrap = true;
         continue;
       }
       const align = /^(left|centre|center|right)$/i.exec(part);
@@ -73,10 +78,49 @@
     const now = imageOptions(alt);
     const kept = parts
       .map((part) => part.trim())
-      .filter((part) => part && !/^\d{1,4}(x\d{1,4})?$/i.test(part) && !/^(left|centre|center|right)$/i.test(part));
+      .filter((part) => part && !/^\d{1,4}(x\d{1,4})?$/i.test(part) && !/^(left|centre|center|right|wrap)$/i.test(part));
     const width = "width" in change ? change.width : now.width;
     const align = "align" in change ? change.align : now.align;
-    return [name, ...(width ? [String(Math.round(width))] : []), ...(align ? [align] : []), ...kept].join("|");
+    const wrap = "wrap" in change ? change.wrap : now.wrap;
+    return [name, ...(width ? [String(Math.round(width))] : []), ...(align ? [align] : []), ...(wrap ? ["wrap"] : []), ...kept].join("|");
+  }
+
+  //: **Where the caret goes when a picture is selected and a key asks for the
+  //: line above or below it** (`dir` -1 or +1; the picture is `text[at, end)`).
+  //: A blank line already there takes the caret; a picture that is first or
+  //: last in the document, flush against other text, or sharing its line with
+  //: text gets an empty line made for it. Returns the one change to apply (or
+  //: null) and the caret's offset after it, so the edit is one Undo step.
+  function imageCaretPlan(text, at, end, dir) {
+    const startOf = (i) => (i <= 0 ? 0 : text.lastIndexOf("\n", i - 1) + 1);
+    const lineFrom = startOf(at);
+    const found = text.indexOf("\n", end);
+    const lineTo = found < 0 ? text.length : found;
+    if (dir < 0) {
+      if (at > lineFrom) return { change: { from: at, to: at, insert: "\n\n" }, caret: at + 1 };
+      if (lineFrom > 0 && startOf(lineFrom - 1) === lineFrom - 1) return { change: null, caret: lineFrom - 1 };
+      return { change: { from: lineFrom, to: lineFrom, insert: "\n" }, caret: lineFrom };
+    }
+    if (end < lineTo) return { change: { from: end, to: end, insert: "\n\n" }, caret: end + 1 };
+    if (lineTo >= text.length) return { change: { from: end, to: end, insert: "\n" }, caret: end + 1 };
+    const next = text.indexOf("\n", lineTo + 1);
+    if ((next < 0 ? text.length : next) === lineTo + 1) return { change: null, caret: lineTo + 1 };
+    return { change: { from: lineTo, to: lineTo, insert: "\n" }, caret: lineTo + 1 };
+  }
+
+  //: **The range to remove when a selected picture is deleted.** A picture alone
+  //: on its line takes its line with it (and one of the blank lines around it,
+  //: so the paragraphs on either side stay one blank line apart); a picture in
+  //: the middle of a sentence takes only itself.
+  function imageDeletePlan(text, at, end) {
+    const lineFrom = at <= 0 ? 0 : text.lastIndexOf("\n", at - 1) + 1;
+    const found = text.indexOf("\n", end);
+    const lineTo = found < 0 ? text.length : found;
+    if (at > lineFrom || end < lineTo) return { from: at, to: end };
+    if (lineTo >= text.length) return { from: Math.max(0, lineFrom - 1), to: lineTo };
+    const blankBefore = lineFrom === 0 || lineFrom === 1 || text[lineFrom - 2] === "\n";
+    const blankAfter = text[lineTo + 1] === "\n";
+    return { from: lineFrom, to: lineTo + 1 + (blankBefore && blankAfter ? 1 : 0) };
   }
 
   // IMAGE-LAYOUT-END
@@ -127,6 +171,8 @@
     const figure = document.createElement("span");
     figure.className = "cm-md-figure";
     if (options.align) figure.classList.add(`cm-md-figure-${options.align}`);
+    //: Wrap only means something beside a side: a centred picture has no side for the text to run on.
+    if (options.wrap && (options.align === "left" || options.align === "right")) figure.classList.add("cm-md-figure-wrap");
     if (img.parentNode) img.replaceWith(figure);
     figure.appendChild(img);
     if (options.caption) {
@@ -138,44 +184,90 @@
     return figure;
   }
 
-  //: The grip and the align button on a picture (decision 8). One control for
+  //: The picture's handles and menu (decision 8). One control for
   //: every surface: `host.write(change)` is the only thing that differs (the
   //: Live editor rewrites its own text, a note card or the timeline's note view
   //: saves the note), and `host.widest()` is the column the picture may fill.
-  //: The grip is a slider to a screen reader and to the keys (the arrows, 10px;
-  //: with Shift, 50px), and a drag to the hand, held to between 40px and the
-  //: column. `host.resize === false` leaves the grip off a thumbnail, which has
-  //: a fixed size by design; the align button stays. Returns both controls
-  //: (`{ align, grip }`, the grip null on a thumbnail), so a surface can give
-  //: the keys back to the one that had them after its write redraws the picture
-  //: (WCAG 2.4.3). The align menu hands its button back as the focus's home,
-  //: not the invisible point it opens at.
+  //: The lower right handle is a slider to a screen reader and to the keys (the
+  //: arrows, 10px; with Shift, 50px) and a drag to the hand; the other three
+  //: corners are the hand's alone (the same size is one key away), and every
+  //: drag keeps the ratio because only the width is ever stored. A drag is held
+  //: to between 40px and the column. `host.resize === false` leaves the handles
+  //: off a thumbnail, which has a fixed size by design; the menu stays. Returns
+  //: both controls (`{ align, grip }`, the grip null on a thumbnail), so a
+  //: surface can give the keys back to the one that had them after its write
+  //: redraws the picture (WCAG 2.4.3). The menu hands its button back as the
+  //: focus's home, not the invisible point it opens at.
   const IMAGE_MIN = 40;
+  const IMAGE_SMALL = 200;
+  const IMAGE_MEDIUM = 400;
 
-  function imageWireEdit(frame, options, host) {
-    const align = document.createElement("button");
-    align.type = "button";
-    align.className = "ghost icon-only small cm-md-image-align";
-    align.setAttribute("aria-label", "Align the picture");
-    align.title = "Align the picture: left, centre or right";
-    const glyph = document.createElement("i");
-    glyph.className = `ph ph-text-align-${options.align || "left"}`;
-    glyph.setAttribute("aria-hidden", "true");
-    align.appendChild(glyph);
-    frame.appendChild(align);
-    align.addEventListener("mousedown", (event) => event.preventDefault());
-    align.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const box = align.getBoundingClientRect();
-      const pick = (value) => () => host.write({ align: value }, "align");
-      openMenuAtPoint([
-        makeMenuItem("ph:text-align-left Left", "On the left, text below it", pick("left")),
-        makeMenuItem("ph:text-align-center Centre", "In the middle of the column", pick("center")),
-        makeMenuItem("ph:text-align-right Right", "On the right", pick("right")),
-        makeMenuItem("ph:text-align-justify Inline", "In the line, as written", pick(null)),
-      ], "Align the picture", box.right - 8, box.bottom + 4, align);
-    });
-    if (host.resize === false) return { align, grip: null };
+  //: **The picture's menu: one function returning its rows**, used by the
+  //: button on the frame and by a right-click on the picture, so a row added
+  //: here is in both. `host` is what `imageWireEdit` was given; `options` is
+  //: the picture's own (`imageOptions`), so the chosen rows are marked.
+  function imagePictureMenuItems(host, options) {
+    const row = (label, title, change, current, group) => ({ label, title, current, group, run: () => host.write(change, "align") });
+    const items = [];
+    if (host.resize !== false) {
+      const full = host.widest();
+      items.push(
+        row("ph:arrows-in Small", "200 pixels wide", { width: IMAGE_SMALL }, options.width === IMAGE_SMALL, "size"),
+        row("ph:image-square Medium", "400 pixels wide", { width: IMAGE_MEDIUM }, options.width === IMAGE_MEDIUM, "size"),
+        row("ph:arrows-out-line-horizontal Full width", "As wide as the column", { width: full }, options.width === full, "size"),
+        row("ph:image Original size", "The size it was saved at", { width: null }, !options.width, "size")
+      );
+    }
+    items.push(
+      row("ph:text-align-left Left", "On the left, text below it", { align: "left" }, options.align === "left", "align"),
+      row("ph:text-align-center Centre", "In the middle of the column", { align: "center", wrap: null }, options.align === "center", "align"),
+      row("ph:text-align-right Right", "On the right", { align: "right" }, options.align === "right", "align"),
+      row("ph:text-align-justify Inline", "In the line, as written", { align: null, wrap: null }, !options.align, "align"),
+      row(
+        "ph:text-indent Wrap text",
+        "Text runs beside it instead of below it",
+        options.wrap ? { wrap: null } : { align: options.align === "right" ? "right" : "left", wrap: true },
+        options.wrap,
+        "wrap"
+      )
+    );
+    return items;
+  }
+
+  //: The handles on a picture's four corners. Dragging one changes the width by
+  //: the pointer's horizontal travel (twice it for a centred picture, which
+  //: grows from its middle, so the corner stays under the pointer); `side` is
+  //: +1 for a right corner and -1 for a left one.
+  function imageWireHandles(frame, options, host) {
+    const shown = () => Math.round(frame.getBoundingClientRect().width);
+    const drag = (handle, side) =>
+      handle.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        handle.setPointerCapture?.(event.pointerId);
+        frame.focus?.({ preventScroll: true });
+        const startX = event.clientX;
+        const start = shown();
+        const max = host.widest();
+        const factor = side * (options.align === "center" ? 2 : 1);
+        let width = start;
+        frame.classList.add("is-resizing");
+        const move = (e) => {
+          width = Math.max(IMAGE_MIN, Math.min(max, Math.round(start + factor * (e.clientX - startX))));
+          frame.style.width = `${width}px`;
+          frame.dataset.sized = "1";
+        };
+        const up = () => {
+          handle.removeEventListener("pointermove", move);
+          handle.removeEventListener("pointerup", up);
+          handle.removeEventListener("pointercancel", up);
+          frame.classList.remove("is-resizing");
+          if (width !== start) host.write({ width }, "frame");
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", up);
+        handle.addEventListener("pointercancel", up);
+      });
     const grip = document.createElement("span");
     grip.className = "cm-md-image-grip";
     grip.tabIndex = 0;
@@ -183,7 +275,14 @@
     grip.setAttribute("aria-label", "Picture width");
     grip.title = "Drag to resize the picture, or use the arrow keys. A note card shows it the same size whatever the width.";
     frame.appendChild(grip);
-    const shown = () => Math.round(frame.getBoundingClientRect().width);
+    drag(grip, 1);
+    for (const [corner, side] of [["bl", -1], ["tr", 1], ["tl", -1]]) {
+      const handle = document.createElement("span");
+      handle.className = `cm-md-image-grip cm-md-image-grip-${corner}`;
+      handle.setAttribute("aria-hidden", "true");
+      frame.appendChild(handle);
+      drag(handle, side);
+    }
     const setValue = () => {
       grip.setAttribute("aria-valuemin", String(IMAGE_MIN));
       grip.setAttribute("aria-valuemax", String(host.widest()));
@@ -191,31 +290,6 @@
       grip.setAttribute("aria-valuetext", `${options.width || shown()} pixels wide`);
     };
     requestAnimationFrame(setValue);
-    grip.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      grip.setPointerCapture?.(event.pointerId);
-      const startX = event.clientX;
-      const start = shown();
-      const max = host.widest();
-      let width = start;
-      frame.classList.add("is-resizing");
-      const move = (e) => {
-        width = Math.max(IMAGE_MIN, Math.min(max, Math.round(start + e.clientX - startX)));
-        frame.style.width = `${width}px`;
-        frame.dataset.sized = "1";
-      };
-      const up = () => {
-        grip.removeEventListener("pointermove", move);
-        grip.removeEventListener("pointerup", up);
-        grip.removeEventListener("pointercancel", up);
-        frame.classList.remove("is-resizing");
-        if (width !== start) host.write({ width });
-      };
-      grip.addEventListener("pointermove", move);
-      grip.addEventListener("pointerup", up);
-      grip.addEventListener("pointercancel", up);
-    });
     grip.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? 50 : 10;
       const now = options.width || shown();
@@ -226,7 +300,39 @@
       const next = keys[event.key];
       host.write({ width: next ? Math.max(IMAGE_MIN, Math.min(host.widest(), next)) : null }, "grip");
     });
-    return { align, grip };
+    return grip;
+  }
+
+  function imageWireEdit(frame, options, host) {
+    const align = document.createElement("button");
+    align.type = "button";
+    align.className = "ghost icon-only small cm-md-image-align";
+    align.setAttribute("aria-label", "Picture size and alignment");
+    align.title = "Picture size and alignment";
+    const glyph = document.createElement("i");
+    glyph.className = `ph ph-text-align-${options.align || "left"}`;
+    glyph.setAttribute("aria-hidden", "true");
+    align.appendChild(glyph);
+    frame.appendChild(align);
+    align.addEventListener("mousedown", (event) => event.preventDefault());
+    const openAt = (x, y, home) => openMenuAtPoint(imagePictureMenuItems(host, options), "Picture size and alignment", x, y, home);
+    align.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const box = align.getBoundingClientRect();
+      openAt(box.right - 8, box.bottom + 4, align);
+    });
+    //: A right-click on the picture, or a hold on a screen with no second button, is the same menu at the pointer (the surface asks for it: a note card keeps the browser's own).
+    if (host.rightClick) {
+      frame.addEventListener("contextmenu", (event) => {
+        if (event.target.closest?.(".cm-md-image-grip")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        openAt(event.clientX, event.clientY, frame.tabIndex >= 0 ? frame : align);
+      });
+      wireLongPress(frame, (_event, point) => openAt(point.x, point.y, frame.tabIndex >= 0 ? frame : align));
+    }
+    if (host.resize === false) return { align, grip: null };
+    return { align, grip: imageWireHandles(frame, options, host) };
   }
 
   //: **A note's picture, laid out**: the hook notes-list.js calls after it has
@@ -433,5 +539,8 @@
   //: Pictures drawn before this file arrived (the first seconds of a session, a
   //: connection saving data) are plain; lay them out now.
   for (const img of document.querySelectorAll(".entry-inline-image, .attachment-thumb")) imageLayout(img);
+  //: The two plans are methods, not globals: the shared scope's name count has no slack.
+  imageLayout.caretPlan = imageCaretPlan;
+  imageLayout.deletePlan = imageDeletePlan;
   Object.assign(window, { IMAGE_MIN, imageAltWith, imageApplyOptions, imageLayout, imageLayoutRoot, imageOptions, imageOptionsFromAlt, imageRefocus, imageWireAll, imageWireEdit });
 })();
