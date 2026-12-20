@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- An answer to a question the composer just asked (a new note's text, a reminder's wording, a rename) now fills that slot instead of being searched as a question. L-chat-733.
 - A reminder is said as a reminder: "due 23 December" not "written on", its due date no longer feeds "first mentioned / last", "only reminder that names X" (new composer_item_words.py, composer_spans.py, `tests/test_composer_reminder_kind_735.py`); L-chat-735.
 - Ask lists, as Matching records, the notes a composed or command answer links in its text but no search returned (new chat_pool_linked.py, `tests/test_ask_records_linked_962.py`); L-chat-962
 - The 300-word compose budget test warms on the long message and times it with the collector off (cpu_time reports the collector share), cap unchanged; L-chat-935.

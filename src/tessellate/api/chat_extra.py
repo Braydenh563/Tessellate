@@ -774,6 +774,8 @@ def slot_reply(session: Session, question: str, history: list[dict]) -> str:
     question itself when the last answer was not asking for a note."""
     if question.strip() == composer_web.NOTES_INSTEAD:
         return notes_instead(history) or question
+    if detail := composer_suggest.fill_detail(question, history):
+        return detail
     if not composer_suggest.pending_kind(history):
         return question
     #: The notes the other readers here read (`_notes`: visible, newest 400), not a query of its own.
