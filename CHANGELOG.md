@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Boards: a board's stored thumbnail is pinned to carry the board's own ground (measured corner pixel 45,80,23 on #2d5016, white and dark defaults right) and the accent fill to reach SVG rects only (L-whiteboard-122).
 - Boards: the Map chip sits a space token from its icon (6.4px) and from the picker (L-whiteboard-123).
 - Boards: a turned frame's children are pinned to turn in the same handler, no easing (L-whiteboard-120; measured: frame and sticky angles equal on every animation frame, nothing moves after release).
 - Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).

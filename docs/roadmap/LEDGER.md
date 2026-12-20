@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 215 | 0 | 3 | 55 | 215 |
-| whiteboard | 0 | 25 | 0 | 0 | 6 | 25 |
+| whiteboard | 0 | 24 | 0 | 0 | 6 | 24 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 177 | 0 | 5 | 49 | 177 |
-| all | 0 | 590 | 0 | 14 | 230 | 590 |
+| all | 0 | 589 | 0 | 14 | 230 | 589 |
 
 ## Dispatch
 
@@ -304,7 +304,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## whiteboard
 - [ ] **L-whiteboard-121** `whiteboard` open, M: INBOX 1922 (b): Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle . From INBOX 1922 (b), owner 2026-12-16. Evidence: Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle over an overlapping item.
-- [ ] **L-whiteboard-122** `whiteboard` open, M: INBOX 1922 (c): Library, Boards and maps: thumbnails render again with the board's own background, no blue fill; a sweep asserts each card's thumbnail has drawn . From INBOX 1922 (c), owner 2026-12-16. Evidence: Library, Boards and maps: thumbnails render again with the board's own background, no blue fill; a sweep asserts each card's thumbnail has drawn pixels and no fallback colour (this came back before: find why the last fix did not hold).
 - [ ] **L-whiteboard-124** `whiteboard` open, M: INBOX 1922 (e): The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom. From INBOX 1922 (e), owner 2026-12-16. Evidence: The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom.
 - [ ] **L-whiteboard-125** `whiteboard` open, M: INBOX 1922 (f): Item drag handles show on hover, focus and selection only, always on touch. From INBOX 1922 (f), owner 2026-12-16. Evidence: Item drag handles show on hover, focus and selection only, always on touch.
 - [ ] **L-whiteboard-126** `whiteboard` open, M: INBOX 1922 (g): The Notes sidebar cards use the library note card recipe (title, gist, kind and date, a thumbnail when the note has one), not a title and a grey line. From INBOX 1922 (g), owner 2026-12-16. Evidence: The Notes sidebar cards use the library note card recipe (title, gist, kind and date, a thumbnail when the note has one), not a title and a grey line.
