@@ -1,8 +1,9 @@
-"""L-documents-245: zoom and page width are kept per document (measured in the app: Ctrl+= 14.72 to 19.32 px,
-Ctrl+- twice to 12.16 px, a 100 px edge drag took the page 699 to 495, and reopening the document restored both)."""
+"""Source text: the zoom keys and the edge drag are pointer and key handlers whose measured result (Ctrl+= 14.72 to
+19.32 px, Ctrl+- twice to 12.16 px, a 100 px edge drag took the page 699 to 495, reopening restored both) needs a
+running app, so this pins the wiring. L-documents-245."""
 from pathlib import Path
 
-SRC = Path("frontend/js/documents-focus.js").read_text(encoding="utf-8")
+SRC = Path("frontend/js/documents-view-size.js").read_text(encoding="utf-8")
 
 
 def test_zoom_keys_and_edge_drag_are_per_document():

@@ -1,4 +1,4 @@
-"""L-documents-255: the formatting bar has an emoji button that opens the one icon picker (measured in the app:
+"""Source text: the button's click opens a picker that needs the running app, so this pins the source. L-documents-255: the formatting bar has an emoji button that opens the one icon picker (measured in the app:
 a 32 px button after Link opens `.icon-picker-list`); `:name` completion already existed (documents-prose.js)."""
 from pathlib import Path
 

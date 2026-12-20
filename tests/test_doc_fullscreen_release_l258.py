@@ -1,11 +1,12 @@
-"""L-documents-258: leaving the Documents tab gives back the full screen the editor took (measured in the app:
-fullscreenElement true and owned, tab hidden, then false and not owned)."""
+"""Source text: full screen is a browser or window state that needs a real window (measured in the app: fullscreenElement
+true and owned, tab hidden, then false and not owned), so this pins who calls the one release path. L-documents-258."""
 from pathlib import Path
 
-SRC = Path("frontend/js/documents-focus.js").read_text(encoding="utf-8")
 
-
-def test_one_release_path_serves_leaving_the_mode_and_hiding_the_tab():
-    assert "function docFocusReleaseFullscreen()" in SRC
-    assert SRC.count("docFocusReleaseFullscreen()") >= 3
-    assert 'new MutationObserver(() => {\n      if ($("tab-documents").classList.contains("hidden")) docFocusReleaseFullscreen();' in SRC
+def test_one_release_path_serves_leaving_the_mode_and_leaving_the_tab():
+    view = Path("frontend/js/documents-view-size.js").read_text(encoding="utf-8")
+    focus = Path("frontend/js/documents-focus.js").read_text(encoding="utf-8")
+    tabs = Path("frontend/js/navigation-tabs.js").read_text(encoding="utf-8")
+    assert "function docFocusReleaseFullscreen()" in view
+    assert "docViewSize.release();" in focus
+    assert 'from === "documents" && name !== "documents") window.docViewSize?.release()' in tabs

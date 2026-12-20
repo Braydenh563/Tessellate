@@ -87,8 +87,7 @@
               $("doc-title").value = saved.title;
               renderDocPreview();
               docDirty = false;
-              $("doc-saved").textContent = "Saved";
-              docStampSaved();
+              $("doc-saved").textContent = "Saved"; docStampSaved();
             }
             docs = docs.map((d) => (d.id === saved.id ? { ...d, ...saved } : d));
             renderDocList();

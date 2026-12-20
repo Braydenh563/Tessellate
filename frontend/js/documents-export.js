@@ -514,7 +514,7 @@ main { max-width: none; margin: 0; }
         sheet.style.width = `${widthRem}rem`;
         sheet.style.aspectRatio = String(ratio);
         //: Padding as a share of the sheet's own width (a % padding would be read against the dialog's).
-        sheet.style.padding = `${(widthRem * parseFloat(DOC_PRINT_MARGINS[setup.margin]) / (wide ? h : w)).toFixed(3)}rem`;
+        sheet.style.padding = `${(widthRem * parseFloat(docPrintSetupRead.margins[setup.margin]) / (wide ? h : w)).toFixed(3)}rem`;
         sheet.dataset.style = setup.style;
         const marks = setup.numbers && docPrintMarginBoxes();
         sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";

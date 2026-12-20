@@ -294,11 +294,7 @@
               const space = doc.sliceString(to, to + 1) === " " ? 1 : 0;
               ranges.push(Decoration.mark({ class: "cm-md-li-mark cm-md-li-num" }).range(from, to + space));
             } else {
-              //: L-documents-241: the marker the caret is on keeps the same 1.6em box (with its space) as the
-              //: bullet and the number do while the caret is elsewhere, so a wrapped line lines up under the
-              //: first line's words while typing, not 7px short of them.
-              const space = doc.sliceString(to, to + 1) === " " ? 1 : 0;
-              ranges.push(Decoration.mark({ class: "cm-md-li-mark cm-md-li-num" }).range(from, to + space));
+              ranges.push(Decoration.mark({ class: "cm-md-li-mark cm-md-li-num" }).range(from, to + (doc.sliceString(to, to + 1) === " " ? 1 : 0))); //: L-documents-241: the caret's marker keeps the 1.6em box of the unfocused one, so wrapped lines align.
             }
           }
           return undefined;
