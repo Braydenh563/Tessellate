@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 177 | 0 | 2 | 49 | 177 |
-| all | 0 | 601 | 0 | 2 | 230 | 601 |
+| general | 0 | 178 | 0 | 2 | 49 | 178 |
+| all | 0 | 602 | 0 | 2 | 230 | 602 |
 
 ## Dispatch
 
@@ -672,6 +672,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-997** `general` open, M: Low power settings section, and ring and orbit animations paused when idle on any power. From L-chat-911, owner 2026-12-20 ~09:35Z. Evidence: Owner chose pause when idle on any power, plus a Low power section in Settings with toggles for what pauses or is allowed on battery and on mains (animations, art, background jobs, model warm-up); about 1,400 layouts a minute measured headless
 - [ ] **L-general-998** `general` open, L: Pip extras installed from per-platform hash lock files with --require-hashes. From L-general-683, owner 2026-12-20 ~09:35Z. Evidence: Owner chose per-platform hash lock files for pip extras, installed with --require-hashes; EXTRA_BOUNDS and pinned model hashes exist in core/extras.py; a script regenerates the locks
 - [ ] **L-general-999** `general` open, M: Global quick-capture hotkey Ctrl+Alt+N, changeable, with clash detection. From L-general-687, owner 2026-12-20 ~09:45Z. Evidence: Owner chose a global quick-capture hotkey, Ctrl+Alt+N by default, changeable in Settings; registration failure (another program holds the keys) is detected and shown with a pick-another prompt; one small new dependency; the Windows overlay check stays with the owner
+- [ ] **L-general-1000** `general` open, S: Composer boundary ratchet is over its cap on the integration branch (61 > 60). From w-g2c-1220 merge check. Evidence: tests/test_composer_boundary.py fails on origin/claude/hub-1219-ledger itself: 61 files outside import a composer module, cap 60; not caused by this package
 
 ## Owner calls
 
