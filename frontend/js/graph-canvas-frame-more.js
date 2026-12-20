@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_ITEMS_MAX, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
@@ -367,9 +367,9 @@
     //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
     //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
     const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
-    const items = [];
-    const rooms = beside ? null : gcLabelRooms(f, labelled, drawn);
-    for (const node of labelled) {
+    const items = [], seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX); // only the ranked head becomes items (L-graph-97)
+    const rooms = beside ? null : gcLabelRooms(f, seatable, drawn);
+    for (const node of seatable) {
       const text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom

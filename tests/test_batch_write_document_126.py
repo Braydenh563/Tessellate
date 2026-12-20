@@ -11,8 +11,8 @@ GRAPH = frontend_text("graph-popup.js")
 
 def test_the_list_bar_writes_a_document_from_the_ticked_notes():
     assert 'label: "ph:file-text Write a document"' in JS
-    body = JS[JS.index("function batchWriteDocument(") :]
-    assert "expandNoteIntoDocument(ids)" in body.split("\n}\n")[0]
+    row = JS[JS.index("Write a document") :].split("\n")[0]
+    assert "expandNoteIntoDocument(batchSelection())" in row
 
 
 def test_the_graph_dock_has_the_same_action():

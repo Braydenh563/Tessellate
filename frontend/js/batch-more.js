@@ -40,7 +40,7 @@ fillBatchMore.run = (host) => {
         { label: "ph:paper-plane-tilt Publish drafts", run: batchPublish, group: "state" },
         { label: "ph:archive Archive", run: batchArchive, group: "state" },
         { label: "ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection()), group: "edit" },
-        { label: "ph:file-text Write a document", title: "Make one document from the selected notes, a section each; the notes stay as they are", run: batchWriteDocument, group: "move" },
+        { label: "ph:file-text Write a document", title: "Make one document from the selected notes, a section each; the notes stay as they are", run: () => (batchSelection().length ? expandNoteIntoDocument(batchSelection()) : toast("Select some notes first.")), group: "move" },
         { label: "ph:stack Move to space…", run: batchMoveToSpace, group: "move" },
         { label: "ph:download-simple Download .md", title: "Save the selected notes as markdown files in one zip", run: batchExport, group: "move" },
       ],
@@ -48,14 +48,6 @@ fillBatchMore.run = (host) => {
     )
   );
 };
-
-//: **A document from the selection** (L-graph-126): the graph dock's
-//: "Compose into a draft", on the Notes list too; the notes are not changed.
-function batchWriteDocument() {
-  const ids = batchSelection();
-  if (!ids.length) return toast("Select some notes first.");
-  expandNoteIntoDocument(ids);
-}
 
 //: **Export the selection** (WORLD_CLASS_PLAN 5 item 6): the Markdown zip
 //: Settings' Export writes, for these notes only.

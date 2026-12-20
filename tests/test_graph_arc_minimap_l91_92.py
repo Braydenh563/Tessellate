@@ -53,16 +53,19 @@ console.log(JSON.stringify({ box: f.box, scale: f.scale, base: f.ty }));
 
 def test_an_arc_is_framed_without_the_minimap_unless_it_meets_it():
     layout = frontend_text("graph-layout.js")
-    body = layout[layout.index("function frameTree(") :]
-    assert "gcFitInsets(gcTab, !arc)" in body
+    assert "gcFrameArc(" in layout[layout.index("function frameTree(") :]
+    pane = frontend_text("graph-canvas-pane.js")
+    body = pane[pane.index("function gcFrameArc(") :]
+    assert "gcFitInsets(gcTab, false)" in body
     assert "meets(a.box)" in body and "gcFitInsets(gcTab, true)" in body
 
 
 def test_the_arc_is_balanced_on_its_names_and_apex_when_the_camera_has_arrived():
-    layout = frontend_text("graph-layout.js")
-    assert '.on("end", balance)' in layout
+    pane = frontend_text("graph-canvas-pane.js")
+    assert '.on("end", balance)' in pane
     motion = frontend_text("graph-canvas-motion.js")
-    assert "if (s.tree?.arc)" in motion and "ARC_FIT.rise" in motion
+    assert "if (s.tree?.arc) return gcBalanceArc(s, placed" in motion
+    assert "ARC_FIT.rise" in pane[pane.index("function gcBalanceArc(") :]
 
 
 def test_the_minimap_draws_the_arcs_on_the_notes_places():

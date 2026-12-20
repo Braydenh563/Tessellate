@@ -90,6 +90,7 @@ function graphSearchCountText(n) {
 }
 
 //: "2 of 4" once Enter has stepped onto a match (L-graph-70: the position was only announced).
+graphSearch.listMax = 100;
 graphSearch.positionText = (at, n) => (at >= 0 && at < n ? `${at + 1} of ${n}` : graphSearchCountText(n));
 
 //: Matches the filters took off the map (L-graph-70): the legend, a group, Hide unlinked or a note
@@ -129,8 +130,10 @@ function graphSearchRefresh(query) {
   const items = query ? found.list : [];
   if (list && list._src !== items) {
     list._src = items;
+    //: **The first `graphSearch.listMax`, newest first** (L-graph-97): "note 1" at 2,000 notes made ~1,100
+    //: items per key, 160 ms of layout in a list nobody sees; the count beside the box still says the total.
     list.replaceChildren(
-      ...items.map((n) => {
+      ...items.slice(0, graphSearch.listMax).map((n) => {
         const li = document.createElement("li");
         li.dataset.id = String(n.id);
         li.textContent = n.preview || "Untitled note";

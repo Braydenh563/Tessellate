@@ -71,47 +71,7 @@
       bottom: (cMaxY - dMaxY) * t.k,
     };
     const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
-    //: **An arc is balanced by moving, not zooming** (L-graph-91): its scale is solved with the height its
-    //: arcs leave (`arcFrame`), so the dots, the names AND the tallest arc's apex are centred in the free
-    //: part of the map at that zoom.
-    if (s.tree?.arc) {
-      //: The dots' own places are where they are going (`_toX`), as `gcTreeFrameNodes` frames them.
-      cMinX = cMinY = Infinity;
-      cMaxX = cMaxY = -Infinity;
-      for (const b of [...(placed || []), ...(s.topicPlates || [])]) {
-        cMinX = Math.min(cMinX, b.left); cMaxX = Math.max(cMaxX, b.right);
-        cMinY = Math.min(cMinY, b.top); cMaxY = Math.max(cMaxY, b.bottom);
-      }
-      for (const n of s.nodes) {
-        if (!GC.gcVisibleAtTime(n, s)) continue;
-        const nx = n._toX ?? n.x, ny = n._toY ?? n.y;
-        if (!Number.isFinite(nx)) continue;
-        const r = n.r || 6;
-        cMinX = Math.min(cMinX, nx - r); cMaxX = Math.max(cMaxX, nx + r);
-        cMinY = Math.min(cMinY, ny - r); cMaxY = Math.max(cMaxY, ny + r);
-      }
-      const down = Boolean(s.tree.vertical);
-      for (const l of s.tree.links || []) {
-        const a = l.source, b = l.target;
-        const half = Math.max(down ? Math.abs(b.y - a.y) / 2 : (b.x - a.x) / 2, 1);
-        const rise = half * ARC_FIT.rise * (l.riseBy ?? 1);
-        if (down) cMinX = Math.min(cMinX, a.x - rise);
-        else cMinY = Math.min(cMinY, a.y - rise);
-      }
-      const free = gcFitInsets(s, Boolean(s.arcBand));
-      const left = free.left || 0, top = free.top || 0;
-      const fw = W - left - (free.right || 0), fh = H - top - (free.bottom || 0);
-      const sx = left + (fw - (cMaxX - cMinX) * t.k) / 2 - cMinX * t.k;
-      const sy = top + (fh - (cMaxY - cMinY) * t.k) / 2 - cMinY * t.k;
-      const dx = Math.abs(t.x - sx) < 1.5 ? 0 : sx - t.x;
-      const dy = Math.abs(t.y - sy) < 1.5 ? 0 : sy - t.y;
-      if (!dx && !dy) return;
-      //: Only an axis the names or arcs pushed off centre moves, by at most the free room on it.
-      const moved = d3.zoomIdentity.translate(t.x + dx, t.y + dy).scale(t.k);
-      if (!graphMinimapFinite(moved.x, moved.y, moved.k)) return;
-      s.svg.interrupt().call(s.zoom.transform, moved);
-      return;
-    }
+    if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
     const insets = gcFitInsets(s);
     const shown = s.nodes.filter((n) => Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
     const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over), box, W, H, insets, over, shown, (n) => n.r || 6);

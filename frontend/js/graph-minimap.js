@@ -254,6 +254,53 @@ function graphMinimapSet(el, name, value) {
   el.setAttribute(name, value);
 }
 
+//: The arcs of an arc layout as paths (L-graph-92); `toMini` maps a map point to the picture.
+graphMinimapPaint.arcs = (edgesGroup, arcLinks, toMini) => {
+  if (edgesGroup.dataset.kind !== "arc") {
+    edgesGroup.replaceChildren();
+    edgesGroup.dataset.kind = "arc";
+  }
+  const paths = graphMinimapChildren(edgesGroup, arcLinks.length, "path", "graph-minimap-edge graph-minimap-arc");
+  for (let i = 0; i < paths.length; i++) {
+    const [ax, ay] = toMini(arcLinks[i].source.x, arcLinks[i].source.y);
+    const [bx, by] = toMini(arcLinks[i].target.x, arcLinks[i].target.y);
+    const along = Math.abs(bx - ax) < 0.01 && by !== ay;
+    const half = Math.max((along ? Math.abs(by - ay) : bx - ax) / 2, 0.5);
+    const rise = half * ARC_FIT.rise * (arcLinks[i].riseBy ?? 1);
+    const d = along
+      ? `M${ax.toFixed(1)},${ay.toFixed(1)}A${rise.toFixed(1)},${half.toFixed(1)} 0 0,${ay <= by ? 0 : 1} ${bx.toFixed(1)},${by.toFixed(1)}`
+      : `M${ax.toFixed(1)},${ay.toFixed(1)}A${half.toFixed(1)},${rise.toFixed(1)} 0 0,1 ${bx.toFixed(1)},${by.toFixed(1)}`;
+    graphMinimapSet(paths[i], "d", d);
+  }
+};
+
+//: The straight links of the other layouts, at most 600 of them.
+graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
+  if (edgesGroup.dataset.kind === "arc") {
+    edgesGroup.replaceChildren();
+    edgesGroup.dataset.kind = "";
+  }
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const pairs = graphMinimapEdgePairs();
+  const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
+  const ends = [];
+  for (let i = 0; i < pairs.length; i += edgeStride) {
+    const from = byId.get(pairs[i][0]);
+    const to = byId.get(pairs[i][1]);
+    if (from && to) ends.push(from, to);
+  }
+  const lines = graphMinimapChildren(edgesGroup, ends.length / 2, "line", "graph-minimap-edge");
+  for (let i = 0; i < lines.length; i++) {
+    const [ax, ay] = toMini(ends[i * 2].x, ends[i * 2].y);
+    const [bx, by] = toMini(ends[i * 2 + 1].x, ends[i * 2 + 1].y);
+    const line = lines[i];
+    graphMinimapSet(line, "x1", ax.toFixed(1));
+    graphMinimapSet(line, "y1", ay.toFixed(1));
+    graphMinimapSet(line, "x2", bx.toFixed(1));
+    graphMinimapSet(line, "y2", by.toFixed(1));
+  }
+};
+
 function graphMinimapPaint() {
   if (graphMinimapQueued) {
     cancelAnimationFrame(graphMinimapQueued);
@@ -317,46 +364,9 @@ function graphMinimapPaint() {
   //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
   if (edgesGroup && arcs) {
-    if (edgesGroup.dataset.kind !== "arc") {
-      edgesGroup.replaceChildren();
-      edgesGroup.dataset.kind = "arc";
-    }
-    const paths = graphMinimapChildren(edgesGroup, arcLinks.length, "path", "graph-minimap-edge graph-minimap-arc");
-    for (let i = 0; i < paths.length; i++) {
-      const [ax, ay] = toMini(arcLinks[i].source.x, arcLinks[i].source.y);
-      const [bx, by] = toMini(arcLinks[i].target.x, arcLinks[i].target.y);
-      const along = Math.abs(bx - ax) < 0.01 && by !== ay;
-      const half = Math.max((along ? Math.abs(by - ay) : bx - ax) / 2, 0.5);
-      const rise = half * ARC_FIT.rise * (arcLinks[i].riseBy ?? 1);
-      const d = along
-        ? `M${ax.toFixed(1)},${ay.toFixed(1)}A${rise.toFixed(1)},${half.toFixed(1)} 0 0,${ay <= by ? 0 : 1} ${bx.toFixed(1)},${by.toFixed(1)}`
-        : `M${ax.toFixed(1)},${ay.toFixed(1)}A${half.toFixed(1)},${rise.toFixed(1)} 0 0,1 ${bx.toFixed(1)},${by.toFixed(1)}`;
-      graphMinimapSet(paths[i], "d", d);
-    }
+    graphMinimapPaint.arcs(edgesGroup, arcLinks, toMini);
   } else if (edgesGroup) {
-    if (edgesGroup.dataset.kind === "arc") {
-      edgesGroup.replaceChildren();
-      edgesGroup.dataset.kind = "";
-    }
-    const byId = new Map(nodes.map((n) => [n.id, n]));
-    const pairs = graphMinimapEdgePairs();
-    const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
-    const ends = [];
-    for (let i = 0; i < pairs.length; i += edgeStride) {
-      const from = byId.get(pairs[i][0]);
-      const to = byId.get(pairs[i][1]);
-      if (from && to) ends.push(from, to);
-    }
-    const lines = graphMinimapChildren(edgesGroup, ends.length / 2, "line", "graph-minimap-edge");
-    for (let i = 0; i < lines.length; i++) {
-      const [ax, ay] = toMini(ends[i * 2].x, ends[i * 2].y);
-      const [bx, by] = toMini(ends[i * 2 + 1].x, ends[i * 2 + 1].y);
-      const line = lines[i];
-      graphMinimapSet(line, "x1", ax.toFixed(1));
-      graphMinimapSet(line, "y1", ay.toFixed(1));
-      graphMinimapSet(line, "x2", bx.toFixed(1));
-      graphMinimapSet(line, "y2", by.toFixed(1));
-    }
+    graphMinimapPaint.lines(edgesGroup, nodes, toMini);
   }
 
   // One <circle> per node, over the lines above. Deliberately not reusing the
