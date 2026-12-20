@@ -87,6 +87,10 @@ VERDICT = {
     "src/tessellate/ai/composer_advice.py": "not a reader: `_STUDY` is a mask that tells 'what should I study before the exam' from a lookup; no word becomes a date, window or quantity, recognise reads any window",
     "src/tessellate/ai/composer_long.py": "not a reader: `_NARRATIVE` is a mask that tells a first-person day entry from a list (today and yesterday are two of its cue words); no word becomes a date or window",
     "src/tessellate/ai/persona_vary.py": "not a reader: `_SPAN` is a mask that keeps the answer's own span ('from 17 July to 4 August') whole when a lead-in is added; the span is copied, never turned into a value",
+    # 2026-12-20 (L-general-1764): three files merged since the last judgement, judged by hand.
+    "src/tessellate/ai/composer_note_time.py": "not a reader: `_RELATIVE_TIME` is a mask that spots a quoted note name saying today or tomorrow so a later answer does not repeat it as current; no word becomes a date, window or quantity, recognise reads the window",
+    "src/tessellate/ai/persona_clock.py": "not a reader: `NIGHT`, `MORNING` and `EVENING` are masks that tell which persona lines claim a part of the day, to keep them to the hours they are true in; the hour is the person's own clock, no word becomes a date, window or quantity",
+    "src/tessellate/ai/slash_extra.py": "not a reader: `INFERRED` is a mask that sends 'what happened on this day' to the existing onthisday command; the command's window is read by the command and recognise, no word becomes a value here",
     "src/tessellate/ai/composer_graph.py": "not a reader: the spelling a quoted figure's unit is labelled with on a chart axis; no value is converted, the figure is the note's own",
 }
 
