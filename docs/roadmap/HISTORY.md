@@ -57248,6 +57248,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-general-993** `general` open, S: Calendar links carry the title only, never the note's text. From L-general-742, owner 2026-12-20 ~09:15Z. Evidence: Owner chose title only: the note's text stays in the app Built: 633ec74d, tests/test_reminder_calendar_links.py
 - [x] **L-general-990** `general` open, M: Lift the splash after the first page of notes at 5,000 notes, not after the whole list. From L-general-765, owner 2026-12-20 ~09:15Z. Evidence: Owner chose lift early: about 1 s sooner, the list fills in view; measured 4,081 ms first interaction at 5,000 notes Built: c9297a4b, tests/test_splash_lifts_early_990.py
 - [x] **L-graph-121** `graph` owner-call, S: Owner looks at shots/tess-pair.png for tessellation side by side. From BACKLOG audit 2026-12-19, BL-9-15, area graph, impact 1. Evidence: Owner's eyes; L-graph-12 not open in LEDGER Built: owner 2026-12-20 ~10:00Z looked at tess-pair.png: needs a visual upgrade, follow-up row added
 - [x] **L-chat-903** `chat` owner-call, S: Owner looks at the 0.3 to 0.9 unit companion sliver at large view. From BACKLOG audit 2026-12-19, BL-device-and-owner-34, area companions, impact 1. Evidence: Needs the owner's eyes; L867 Built: owner 2026-12-20 ~10:00Z looked at the large view (buddy-viewer-atlas-open.png): the ribbon looks fine

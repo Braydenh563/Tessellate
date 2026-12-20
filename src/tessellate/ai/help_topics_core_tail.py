@@ -1958,7 +1958,7 @@ TAIL_TOPICS.extend(
                 "calendar (.ics) in the More menu saves every upcoming one (each event "
                 "carries an alert at its due time, or its early alert); Add to Google "
                 "Calendar and Add to Outlook, beside it, open that service's add-event "
-                "page filled in, only when you press them, and never with a private note's words; Import a "
+                "page with the reminder's title and time, only when you press them, never the note's text; Import a "
                 "calendar (.ics) there reads a calendar file as reminders and names "
                 "any event it skipped. Calendar beside List opens the Timeline's "
                 "calendar with only reminders, where one drags to another day. Press t then r to jump here from anywhere."

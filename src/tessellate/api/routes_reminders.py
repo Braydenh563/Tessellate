@@ -431,17 +431,16 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     """Where "Add to Google Calendar" and "Add to Outlook" open: the provider's
     add-event page with this reminder filled in. Only addresses are built here;
     the browser opens one when the person presses the item, so nothing is sent
-    before then. The details follow the .ics file's rule (`_event_details`)."""
+    before then. **The title only** (L-general-993, the owner): an address goes
+    to a third party and into its history, so the note's text is not in it; the
+    .ics file, saved here, keeps its description (`_event_details`)."""
     reminder = _existing(session, reminder_id)
-    details = _event_details(session, reminder)
     end = reminder.due_at + timedelta(minutes=15)
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
         "dates": f"{_ics_time(reminder.due_at)}/{_ics_time(end)}",
     }
-    if details:
-        google["details"] = details
     rule = _ICS_RRULE.get(reminder.recurring)
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
@@ -454,8 +453,6 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "startdt": _outlook_time(reminder.due_at),
         "enddt": _outlook_time(end),
     }
-    if details:
-        outlook["body"] = details
     return {
         "google": f"https://calendar.google.com/calendar/render?{urlencode(google, quote_via=quote)}",
         "outlook": f"https://outlook.live.com/calendar/0/deeplink/compose?{urlencode(outlook, quote_via=quote)}",

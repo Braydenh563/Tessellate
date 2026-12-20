@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 605 | 0 | 2 | 230 | 605 |
+| general | 0 | 180 | 0 | 2 | 49 | 180 |
+| all | 0 | 604 | 0 | 2 | 230 | 604 |
 
 ## Dispatch
 
@@ -669,7 +669,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-973** `general` open, S: The in-memory run history behind /tasks shows a chat question's words to a locked session until restart: seal or hide it while locked, as the stored copy is. From seal2 agent 2026-12-20, found building L-general-960. Evidence: in-memory run history behind /tasks; L-general-960 sealed only job_run_log
 - [ ] **L-general-991** `general` open, M: Settings: delete everything, behind the password and a typed word, with a backup offered first. From L-general-701, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build it; no DELETE /notebook in routes_backups.py; offer a backup first, then password plus a typed word
 - [ ] **L-general-992** `general` open, L: Tasks as a feature: sub-tasks, projects and someday, built on notes and their checklists. From L-general-688, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build tasks beyond checklists: sub-tasks, projects, someday. Design first (data model on notes, how checklists and reminders map onto it), Opus rung
-- [ ] **L-general-993** `general` open, S: Calendar links carry the title only, never the note's text. From L-general-742, owner 2026-12-20 ~09:15Z. Evidence: Owner chose title only: the note's text stays in the app
 - [ ] **L-general-994** `general` open, S: Readwise and Kindle re-import adds new highlights only and keeps edits. From L-general-705, owner 2026-12-20 ~09:15Z. Evidence: Owner chose add new only: highlights already imported are skipped and edits kept
 - [ ] **L-general-995** `general` open, M: Optional extra: browser-like web reads for bot-walled sites, off by default. From L-general-691, owner 2026-12-20 ~09:25Z. Evidence: Owner chose an optional extra, off by default, turned on in Settings; named wall message stays when it is off; extras recipe in core/extras.py with pinned hashes
 - [ ] **L-general-996** `general` open, S: Make tessellate.localhost the default address, with a 127.0.0.1 fallback. From L-general-745, owner 2026-12-20 ~09:25Z. Evidence: Owner chose default; TESSELLATE_LOCAL_NAME is opt-in today (CHANGELOG 5531); fall back to 127.0.0.1 where .localhost does not resolve
