@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
-| chat | 0 | 217 | 0 | 0 | 55 | 217 |
+| chat | 0 | 218 | 0 | 0 | 55 | 218 |
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 563 | 0 | 2 | 230 | 563 |
+| all | 0 | 564 | 0 | 2 | 230 | 564 |
 
 ## Dispatch
 
@@ -304,6 +304,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-961** `chat` open, M: [high] With a model on, a follow-up the focus readers do not answer still searches past the framed note: after 'when is my mid sem', 'what time?' fetched all 8 seeded notes and 'what room?' after another answer fetched notes outside the frame; the retrieval query should carry the last frame's subject and note ids (measured with the fake transport). From L-chat-938 leftover, 2026-12-20. Evidence: src/tessellate/api/chat_service_first.py:1
 - [ ] **L-chat-990** `chat` open, L: Agent drives the app's screen, with a visible border, a cancel and an audit log. From L-chat-830, L-chat-926, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build it: visible border while the agent drives, a cancel that always works, an audit log of every action; tool registry route and activity monitor exist. Opus design first, then build Built 2026-12-20 (brief in CHAT_PLAN, `find_on_screen`, `screen-driver.js`, `/screen-acts/steps`, tests `test_screen_places.py`, `test_screen_driver.py`); left before closing: the independent security review, a real-model call, the tool run from a chat turn in the app.
 - [ ] **L-chat-991** `chat` open, L: In-app browser pane the AI and MCP clients can read and act on, sandboxed. From L-chat-878, owner 2026-12-20 ~09:35Z. Evidence: Owner chose to build it: a sandboxed in-app browser pane the AI and MCP clients can read and act on, after L-chat-990's border, cancel and audit log; Opus design and a security review first
+- [ ] **L-chat-992** `chat` open, S: Screen driver: stop a running step when the app locks, and let Escape also close what the walk opened. From L-chat-990 security review, 2026-12-20. Evidence: screen-driver.js checks the lock only between steps: a step running when the app locks finishes its opener behind the lock; Escape is swallowed on the first press so a modal a walk opened stays up after Stop
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.

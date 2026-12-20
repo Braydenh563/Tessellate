@@ -30,7 +30,8 @@ def _find_on_screen(session: Session, args: dict) -> dict:  # noqa: ARG001
             hint = f" Closest: {near}." if str(near) else ""
             raise ToolError(f"No place in the app is called “{said[:60]}”.{hint}") from None
     names = ", ".join(step["name"] for step in steps)
-    return {"shown": [step["name"] for step in steps], "client": {"screen": steps}, "label": f"ph:compass Showing {names}"}
+    #: The page reports how each step ended against this walk id (`/screen-acts/steps`); the names are those asked of the page, not a report that it landed.
+    return {"shown": [step["name"] for step in steps], "client": {"screen": steps, "walk": screen_places.issue(steps)}, "label": f"ph:compass Showing {names}"}
 
 
 SCREEN_SPECS = (

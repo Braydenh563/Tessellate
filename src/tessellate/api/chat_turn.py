@@ -566,9 +566,12 @@ def _uncut(title: str) -> str:
 def _find_act_facts(req: _StreamRequest, prepared: dict, planned) -> list[dict]:
     """A find said as an act ("find my gym notes", L-chat-239): its rows are facts the model words under
     the figure check, as a list is; no model, or the Ask box, keeps the act's own path."""
-    from tessellate.ai import acts
+    from tessellate.ai import act_registry, acts
 
     if prepared["intent"] != intent.ACT or req.body.notes_only:
+        return []
+    #: "show me where the graph view is on screen" names a tool, not a find of saved views (L-chat-990).
+    if act_registry.cued_tool(req.question or "") == "find_on_screen":
         return []
     parsed = acts.parse(req.question, user_now(deps.get_config()), req.history)
     return list(planned(req, parsed)) if parsed and parsed["intent"] == "find" else []

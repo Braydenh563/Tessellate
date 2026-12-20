@@ -220,6 +220,11 @@ def keep_first_for(question: str) -> list[str] | None:
         return ["web_search", "read_url", *CORE_TOOLS]
     if asks_for_plan(question):
         return ["make_plan", *CORE_TOOLS]
+    #: "show me where X is on screen" is answered by `find_on_screen` or not at all: last of 27, a tight budget cut it (L-chat-990).
+    from tessellate.ai import act_registry
+
+    if act_registry.cued_tool(question) == "find_on_screen":
+        return ["find_on_screen", *CORE_TOOLS]
     return None
 
 

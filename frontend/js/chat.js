@@ -233,7 +233,7 @@ chatOpenActTarget.client = function applyToolClient(client) {
   if (client.setting) chatOpenActTarget.setting(client.setting.key, client.setting.value);
   if (client.download) chatOpenActTarget({ kind: "export", id: 1, path: client.download });
   //: `find_on_screen` (L-chat-990): the walk, its frame and its Stop are screen-driver.js.
-  if (client.screen) Promise.all([lazyScript("/css/screen-driver-lazy.css"), lazyScript("/js/screen-driver.js")]).then(() => chatOpenActTarget.screen(client.screen));
+  if (client.screen) Promise.all([lazyScript("/css/screen-driver-lazy.css"), lazyScript("/js/screen-driver.js")]).then(() => chatOpenActTarget.screen(client.screen, client.walk));
 };
 
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));

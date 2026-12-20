@@ -589,6 +589,12 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("search_help", r"^how (?:do|can) i\b|^where (?:is|do i find)\b"),
 )
 
+
+def cued_tool(text: str) -> str | None:
+    """The tool the words alone name (`TOOL_CUES`), or None."""
+    low = " ".join(str(text or "").lower().split())
+    return next((tool for tool, pattern in TOOL_CUES if re.search(pattern, low)), None)
+
 #: The read tools Chat runs itself with no model and no arguments, the
 #: answer drawn in its form by the realiser (`realise.tool_answer`).
 NO_MODEL_READS = frozenset({

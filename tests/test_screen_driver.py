@@ -43,7 +43,9 @@ def test_the_person_can_always_stop_it():
 
 def test_a_locked_app_is_not_driven_and_every_walk_is_logged():
     assert '$("lock-overlay")?.classList.contains("hidden")' in CODE
-    assert 'api("/screen-acts/steps", { method: "POST"' in CODE
+    assert 'api("/screen-acts/steps", { method: "POST", keepalive: true' in CODE
+    #: Per step as it ends, so a page closed mid-walk still reports; walks queue, never share `run`.
+    assert "while (run) {" in CODE and "pause(mine, STEP_MS)" in CODE
 
 
 def test_the_frame_takes_no_press_and_sits_under_the_lock():

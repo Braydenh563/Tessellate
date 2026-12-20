@@ -53,10 +53,13 @@
   }
   const WATCHED = ["pointerdown", "keydown", "wheel", "touchstart"];
 
-  const pause = (ms) => new Promise((resolve) => {
+  const pause = (mine, ms) => new Promise((resolve) => {
     const timer = setTimeout(resolve, ms);
-    run.wake = () => { clearTimeout(timer); resolve(); };
+    mine.wake = () => { clearTimeout(timer); resolve(); };
   });
+
+  //: One row a step, as it ends (`keepalive`: a page closed mid-walk still reports what was shown).
+  const report = (walk, step, outcome) => walk && api("/screen-acts/steps", { method: "POST", keepalive: true, body: JSON.stringify({ walk, steps: [{ name: step.name, outcome }] }) }).catch(() => {});
 
   async function land(step) {
     if (step.tab) {
@@ -67,10 +70,11 @@
     return (await revealFeature(step.reveal)) !== false;
   }
 
-  async function driveScreen(steps) {
+  async function driveScreen(steps, walk) {
     steps = (Array.isArray(steps) ? steps : []).filter(sound).slice(0, MOST);
     if (!steps.length) return;
-    if (run) {
+    //: A walk already running ends first; looped, so three calls in a row take turns and never share `run`.
+    while (run) {
       end("stopped");
       await run.done;
     }
@@ -89,9 +93,12 @@
         const landed = await Promise.race([land(step).catch(() => false), new Promise((resolve) => setTimeout(() => resolve(false), HANG_MS))]);
         if (mine.ended) break;
         outcomes[at] = landed ? "shown" : "missing";
-        await pause(STEP_MS);
+        report(walk, step, outcomes[at]);
+        await pause(mine, STEP_MS);
       }
     } finally {
+      //: Steps never reached end as stopped, each its own row.
+      steps.forEach((step, at) => outcomes[at] === "stopped" && report(walk, step, "stopped"));
       WATCHED.forEach((type) => window.removeEventListener(type, theirs, { capture: true }));
       ui.frame.remove();
       ui.bar.remove();
@@ -103,8 +110,6 @@
     //: Undo takes the person back to where the walk found them.
     const last = steps.filter((_, at) => outcomes[at] === "shown").pop();
     if (last && location.hash !== from) pushUndo(`Walk to ${last.name}`, () => (location.hash = from), () => land(last));
-    //: The audit log: one row a step, with how it ended.
-    api("/screen-acts/steps", { method: "POST", body: JSON.stringify({ steps: steps.map((step, at) => ({ name: step.name, outcome: outcomes[at] })) }) }).catch(() => {});
   }
 
   chatOpenActTarget.screen = driveScreen;
