@@ -5799,6 +5799,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docUndoBreak` | frontend/js/documents-undo.js:57 |
 | `docUndoDiffRange` | frontend/js/documents-undo.js:35 |
 
+### frontend/js/documents-view-size.js (7)
+
+| Name | File:line |
+|---|---|
+| `applyDocMeasure` | frontend/js/documents-view-size.js:42 |
+| `docFocusReleaseFullscreen` | frontend/js/documents-view-size.js:71 |
+| `docSetSize` | frontend/js/documents-view-size.js:58 |
+| `docShowView` | frontend/js/documents-view-size.js:49 |
+| `docViewMap` | frontend/js/documents-view-size.js:16 |
+| `docViewSave` | frontend/js/documents-view-size.js:25 |
+| `docZoomStep` | frontend/js/documents-view-size.js:5 |
+
 ### frontend/js/documents-view.js (26)
 
 | Name | File:line |
