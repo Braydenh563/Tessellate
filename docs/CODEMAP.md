@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4482, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4483, tests 30673, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9927)
 
@@ -1253,21 +1253,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calloutHint` | frontend/js/editor-boot.js:393 |
-| `calloutKindOf` | frontend/js/editor-boot.js:324 |
-| `calloutRewriteHead` | frontend/js/editor-boot.js:338 |
+| `calloutHint` | frontend/js/editor-boot.js:402 |
+| `calloutKindOf` | frontend/js/editor-boot.js:333 |
+| `calloutRewriteHead` | frontend/js/editor-boot.js:347 |
 | `editorDocIsCode` | frontend/js/editor-boot.js:53 |
 | `editorEnsureSurfaceModule` | frontend/js/editor-boot.js:114 |
-| `editorFuzzyMatch` | frontend/js/editor-boot.js:346 |
-| `editorFuzzyRank` | frontend/js/editor-boot.js:367 |
-| `editorHeavyOk` | frontend/js/editor-boot.js:255 |
-| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:225 |
+| `editorFuzzyMatch` | frontend/js/editor-boot.js:355 |
+| `editorFuzzyRank` | frontend/js/editor-boot.js:376 |
+| `editorHeavyOk` | frontend/js/editor-boot.js:264 |
+| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:234 |
 | `editorHintPlaceholder` | frontend/js/editor-boot.js:174 |
 | `editorOpenMenuByShortcut` | frontend/js/editor-boot.js:157 |
 | `editorSurfaceFor` | frontend/js/editor-boot.js:90 |
 | `editorSurfaceKind` | frontend/js/editor-boot.js:57 |
-| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:261 |
-| `pickIconOrEmoji` | frontend/js/editor-boot.js:407 |
+| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:270 |
+| `pickIconOrEmoji` | frontend/js/editor-boot.js:416 |
 
 ### frontend/js/editor-selection-bar.js (13)
 
@@ -9204,27 +9204,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:587 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:651 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:164 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:588 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:652 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:165 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:502 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:278 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:503 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:279 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:363 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:180 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:334 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:488 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:364 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:181 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:335 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:489 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:476 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:450 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:379 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:554 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:511 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:543 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:534 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:687 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:477 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:451 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:380 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:555 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:512 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:544 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:535 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:688 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -9579,10 +9579,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ensureSettingsPaneTitle` | frontend/js/settings-sections.js:6 |
 | `fillSettingsSection` | frontend/js/settings-sections.js:41 |
 | `placeFoldHelp` | frontend/js/settings-sections.js:214 |
-| `renderJobOverview` | frontend/js/settings-sections.js:261 |
+| `renderJobOverview` | frontend/js/settings-sections.js:269 |
 | `restoreSettingsFolds` | frontend/js/settings-sections.js:159 |
 | `settingsFoldState` | frontend/js/settings-sections.js:150 |
-| `wireFoldHelps` | frontend/js/settings-sections.js:229 |
+| `wireFoldHelps` | frontend/js/settings-sections.js:235 |
 | `wireSettingsFolds` | frontend/js/settings-sections.js:167 |
 
 ### frontend/js/settings-wiring-late.js (1)
@@ -37657,7 +37657,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30670)
+## Tests (30673)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41286,6 +41286,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_nav_fold.py | 5 |
 | tests/test_settings_no_sideways.py | 4 |
 | tests/test_settings_open_fetches_161.py | 2 |
+| tests/test_settings_open_forced_layout_1108.py | 3 |
 | tests/test_settings_open_waits_161.py | 1 |
 | tests/test_settings_open_weight_1108.py | 5 |
 | tests/test_settings_pane_actions.py | 3 |
