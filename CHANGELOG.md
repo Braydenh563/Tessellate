@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Closed: the holidays regions route already answers an empty list when the package is missing (L-general-648)
 - API: a fault inside a list item names the list and the item ('In history, item 1: the question is missing') (L-chat-786)
 - Chat: a one-note answer's trail says 'Cited the one note found' and skips the shaping line (L-chat-785)
 - Chat: the why trail reads the lane the answer was built from: a dated lane says it read notes and reminders dated that day, a newest-first fallback the model was told matched nothing says so (L-chat-789)
