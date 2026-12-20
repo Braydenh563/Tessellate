@@ -169,6 +169,10 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     if parsed is None:
         yield {"type": "answer", "delta": acts.capability_line()}
         return
+    if parsed["intent"] == "reminder" and parsed.get("time_given") and not parsed.get("on_list"):
+        from tessellate.ai import personal, reminder_dates  # a span with its clock ("the day before at 8am") counts from the event (L-chat-946)
+
+        parsed = reminder_dates.dated(parsed, req.question, personal.notes_of(req.session), user_now(deps.get_config()))
     if parsed["intent"] == "reminder" and not parsed.get("time_given") and not parsed.get("on_list"):
         #: Asked once, never guessed as tomorrow at 9 (decision 50); the
         #: reply's time fills it (`reading._follow_slot`).
