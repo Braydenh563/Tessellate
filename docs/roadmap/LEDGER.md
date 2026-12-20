@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 3 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 89 | 3 | 5 | 51 | 92 |
-| all | 0 | 324 | 3 | 10 | 233 | 327 |
+| general | 0 | 88 | 3 | 5 | 51 | 91 |
+| all | 0 | 323 | 3 | 10 | 233 | 326 |
 
 ## Dispatch
 
@@ -344,7 +344,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-695** `general` partly, L: (design brief written in WORLD_CLASS_PLAN.md, "Brief, L-general-695", 2026-12-20; build next) Multi-category notes: entry_categories join table and janitor rule for two matching centroids. From BACKLOG audit 2026-12-19, BL-23-1, area filing, impact 3. Evidence: the join table and the by-hand second categories are built (EntryCategory, L-world-class-173; entry/memberships.py); left: the janitor rule that adds a second category when two centroids match (CentroidMatch carries only the best; ai/janitor.py _best_centroid_match, the filing caller), with a margin, the excluded set, an Undo and tests
 - [ ] **L-general-696** `general` open, M: Collections: hand-made groups with a join table and no AI. From BACKLOG audit 2026-12-19, BL-23-2, area notes, impact 2. Evidence: No collections table in core/database.py
 - [ ] **L-general-697** `general` open, M: Forgotten connections widget: one background suggestion of two distant related notes. From BACKLOG audit 2026-12-19, BL-24-4, area dashboard, impact 2. Evidence: ai/facts.py:112 JUDGED_KINDS has no connection kind; renderNightWidget dash-night.js:197 shows other findings
-- [ ] **L-general-704** `general` open, S: Add a paste-a-highlight box with source URL and title. From BACKLOG audit 2026-12-19, BL-65-1, area notes, impact 2. Evidence: source_url only in clip.js selection.js entry-card.js
 - [ ] **L-general-708** `general` open, M: Add a one-tap record-a-thought tile that transcribes and files. From BACKLOG audit 2026-12-19, BL-95-8, area notes, impact 3. Evidence: no tile found
 - [ ] **L-general-710** `general` open, M: Merge bullets typed during a recording with the transcript. From BACKLOG audit 2026-12-19, BL-102-3, area notes, impact 3. Evidence: entry/meetings.py has no merge
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found

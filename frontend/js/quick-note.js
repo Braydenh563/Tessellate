@@ -361,7 +361,7 @@
   }
 
   function clearQuickNote() {
-    quickNoteBox().value = "";
+    quickNoteBox().value = ""; createNoteSafely.source.clear();
     quickAddClear(quickNoteBox());
     keepQuickNoteDraft();
   }
@@ -420,6 +420,8 @@
       quickNoteStatus("Write something first, then save.", true);
       return;
     }
+    const src = createNoteSafely.source.read();
+    if (src.error) return quickNoteStatus(src.error, true);
     quickNoteSaving = true;
     const button = $("quick-note-save");
     button.disabled = true;
@@ -427,7 +429,7 @@
     try {
       const slots = await quickAddSlots(quickNoteBox());
       const heldReminder = slots?.due ? { title: slots.title, due: slots.due.toISOString(), recurring: slots.recurring || "none" } : null;
-      const result = await createNoteSafely({ content, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder });
+      const result = await createNoteSafely({ content: src.source ? clippingMarkdown(content, src.source) : content, ...src.fields, tags: slots?.tags || [], ...createNoteSafely.lock.ask($("quick-note-private")) }, { heldReminder });
       clearQuickNote();
       $("quick-note").close();
       if (result.queued) {
@@ -553,6 +555,7 @@
     });
     $("quick-note-save").addEventListener("click", saveQuickNote);
     $("quick-note-more").addEventListener("click", quickNoteToCapture);
+    $("quick-note-source-toggle").addEventListener("click", () => createNoteSafely.source.toggle());
     $("quick-note-private").addEventListener("click", (event) => createNoteSafely.lock.flip(event.currentTarget));
     $("quick-note-close").addEventListener("click", () => $("quick-note").close());
   });

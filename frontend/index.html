@@ -1236,15 +1236,22 @@
         keeps what you wrote for next time. If the server is not answering, the
         note is kept on this device and goes in by itself when it is back.
         Open in Capture moves the words to the full composer, for a title, a
-        category, files or a template. Private seals this one note, out of search
+        category, files or a template. Source adds the address and title of a page
+        you copied the words from: the note is saved as a quote with its link, and
+        its card shows where it came from. Private seals this one note, out of search
         and Atlas; it starts on when Settings, Account &amp; security says new
         notes start private.</p>
     </div>
     <p class="muted">Saved where you are, filed in the background.</p>
     <textarea id="quick-note-text" data-autocorrect rows="5" aria-label="Quick note"
       placeholder="A thought, a link, a #tag. Ctrl+Enter saves."></textarea>
+    <div id="quick-note-source" class="row hidden">
+      <input id="quick-note-source-url" type="url" inputmode="url" maxlength="2000" aria-label="Source address" placeholder="Source address, https://">
+      <input id="quick-note-source-title" type="text" maxlength="300" aria-label="Source title" placeholder="Source title (optional)">
+    </div>
     <p id="quick-note-status" class="status" role="status"></p>
     <div class="row right space-dialog-actions">
+      <button type="button" id="quick-note-source-toggle" class="ghost small" aria-expanded="false" aria-controls="quick-note-source"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Source</button>
       <button type="button" id="quick-note-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
       <button type="button" class="ghost small lock-toggle" id="quick-note-private" aria-pressed="false"><i class="ph ph-lock-open ph-lead" aria-hidden="true"></i> <span class="lock-toggle-label">Private</span></button>
       <button type="button" class="ghost small" id="quick-note-more">Open in Capture</button>
