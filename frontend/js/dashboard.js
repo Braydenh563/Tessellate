@@ -334,7 +334,7 @@ function cachedGreetingPhrase(now = new Date()) {
 //: function, not as a new shared global name.
 async function refreshAiGreeting(forced = false) {
   const now = new Date();
-  if (!forced && cachedGreetingPhrase(now)) return; // still fresh for this block
+  if (!forced && cachedGreetingPhrase(now)) return paintDashFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
   const rotate = forced ? (refreshAiGreeting.rotation = (refreshAiGreeting.rotation || 0) + 1) : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
@@ -346,11 +346,11 @@ async function refreshAiGreeting(forced = false) {
   const appendName = !(body && body.append_name === false);
   prefs.set(
     "greetingCache",
-    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName })
+    JSON.stringify({ slot: greetingCacheSlot(now), phrase, punctuation, appendName, fact: body.fact?.text || "" })
   );
   const el = $("dash-greeting");
   if (el) el.textContent = withDisplayName(phrase, punctuation, appendName);
-  return true;
+  return paintDashFact(), true;
 }
 
 //: The stopper `startMinuteTicker` (shell-reminders.js) hands back, not a timer id: a

@@ -216,7 +216,7 @@ ROLE_HOURS: dict[str, tuple[str, str, str, str, str, str, str]] = {
         "It is midday, so take a moment to pause.",
         "The afternoon is slow, so take it gently.",
         "The evening is here, so set the day down.",
-        "It is late, and you are allowed to rest.",
+        "It is late, and rest is welcome here.",
     ),
     "comedian": (
         "It is a late show, and you are welcome.",

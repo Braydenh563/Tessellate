@@ -156,9 +156,10 @@ def test_every_voice_has_a_deep_pool():
     for name in pv.MOODS:
         assert len(pv.own("open", name)) >= 20 and len(pv.own("close", name)) >= 20, name
     for name in pv.NAMES:
-        #: Reviewed sentences, not a product of parts (L-chat-765): six templates a slot, and the hand lines beside them.
-        assert all(len(tables.SLOTS[name][slot]) >= 6 for slot in tables.SLOTS[name]), name
-        assert len(tables.ANY[name]) >= 6, name
+        #: Reviewed sentences, not a product of parts (L-chat-765). The pet-name templates are retired
+        #: (L-chat-954): each hour has its own sentence and the hand lines, and the any-hour pool two or more.
+        assert all(tables.SLOTS[name][slot] for slot in tables.SLOTS[name]), name
+        assert len(tables.ANY[name]) >= 2, name
 
 
 def _diverse(pool: tuple[str, ...], label: str) -> None:

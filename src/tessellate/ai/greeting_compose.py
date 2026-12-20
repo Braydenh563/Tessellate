@@ -6,13 +6,14 @@ note content, and more??").
 
 Every phrase is name-free and takes ", Name" after it ("Day 4 of your
 streak" + ", Sam" + "."), as the model's do; the frontend adds the name.
-The pick is seeded by the day and the hour, so a reload shows the same line
-and the next hour a new one (the frontend caches it per hour).
+The pick (`greeting_voice.compose`) is seeded by the day and the hour, so a
+reload shows the same line and the next hour a new one (the frontend caches it
+per hour). What the notebook has to say is `greeting_fact`'s: this module holds
+the clock's sentences and the numbers (`gather`) that make them true.
 """
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -93,51 +94,6 @@ def slot_for(hour: int) -> str:
         if hour < end:
             return name
     return SLOTS[-1][1]
-
-
-def _context_phrases(facts: NotebookFacts, slot: str) -> list[tuple[str, str]]:
-    """(phrase, mark) pairs the notebook makes true right now."""
-    out: list[tuple[str, str]] = []
-    if facts.total == 0:
-        return [("A blank page awaits", "."), ("Your first note is waiting", ".")]
-    #: The headline greets and counts nothing: "Open goals: 2, Brayden." and
-    #: "It has been 6 days since your last note" read as a report, not a
-    #: welcome (the owner 2026-12-06, L-chat-302). The sub line has the counts.
-    if facts.days_since_last is not None and facts.days_since_last >= 3:
-        out.append(("Welcome back", "."))
-        out.append(("Good to have you back", "."))
-    if facts.streak >= 3:
-        out.append(("Your streak is still going", "."))
-    if facts.today >= 3:
-        out.append(("Busy day so far", "."))
-        #: The sub line under the greeting says how many; the headline must not.
-        out.append(("A full page today", "."))
-    elif facts.today >= 1:
-        out.append(("Back for more", "."))
-    #: A week is said of notes from more than today: a notebook made seconds
-    #: ago with fourteen notes was "A productive week" (audit 1030 Y18).
-    if facts.this_week >= 10 and facts.this_week - facts.today >= 3:
-        out.append(("A productive week", "."))
-    if facts.recent_category:
-        out.append((f"{facts.recent_category} on your mind lately", "?"))
-    if slot in {"small hours", "late evening"} and facts.today >= 1:
-        out.append(("Burning the midnight oil again", "?") if slot == "small hours" else ("Still writing tonight", "?"))
-    return out
-
-
-def compose(now: datetime, facts: NotebookFacts) -> tuple[str, str]:
-    """A greeting phrase (no name, no final mark) and its mark."""
-    slot = slot_for(now.hour)
-    rng = random.Random(f"{now.date().isoformat()}|{now.hour}")
-    plain = [(p, ".") for p in PHRASES[slot] if _NEEDS.get(p, lambda _f: True)(facts)]
-    weekday = now.weekday()
-    if slot in _WEEKDAY_SLOTS.get(weekday, set()):
-        plain += [(p, ".") for p in WEEKDAY_PHRASES[weekday]]
-    context = _context_phrases(facts, slot)
-    #: About half the time the notebook speaks, when it has something to say.
-    if context and rng.random() < 0.5:
-        return rng.choice(context)
-    return rng.choice(plain)
 
 
 def _naive(value):  # noqa: ANN001, ANN202

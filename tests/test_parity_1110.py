@@ -128,12 +128,14 @@ def test_the_greeting_with_no_model_is_composed_from_the_notebook(client, seeded
     assert body["source"] == "composed" and body["greeting"]
 
 
-def test_the_greeting_with_a_model_is_handed_the_composed_line(ai_client, fake_ollama, seeded):
+def test_the_greeting_with_a_model_is_handed_the_true_fact(ai_client, fake_ollama, seeded):
+    """L-chat-955: the model gets the notebook's one fact, as the composed greeting does (the hello is plain)."""
     routes_insights._GREETING_FLIGHT.clear()
-    composed = routes_insights._composed_greeting(seeded, routes_insights.deps.get_config(), "morning")[0]
+    fact = routes_insights._composed_greeting(seeded, routes_insights.deps.get_config(), "morning")[5]
+    assert fact, "the seeded notebook has a reminder due"
     ai_client.get("/insights/greeting?block=morning")
     system = str(fake_ollama.chat_calls[-1][0]["content"])
-    assert composed in system, system
+    assert fact["text"] in system, system
 
 
 # --- reads the model has tools for: the bin, earlier chats, export -------------------

@@ -95,11 +95,10 @@ def test_the_fragment_builder_is_gone():
     assert not hasattr(pv, "slot_lines") and not hasattr(pv, "any_lines")
 
 
-def test_a_template_has_one_slot_and_a_voice_never_says_two_addresses():
-    for templates in (*gh.SLOT_TEMPLATES.values(), gh.ANY_TEMPLATES):
-        for template in templates:
-            assert template.count("{a}") == 1 and template.endswith(", {a}."), template
-            assert not sentence_problems(template.format(a="matey")), template
+def test_pet_name_templates_are_retired():
+    """The `{a}` address templates are gone: a plain hello carries no pet name (L-chat-954)."""
+    assert not hasattr(gh, "SLOT_TEMPLATES") and not hasattr(gh, "ANY_TEMPLATES")
+    assert not hasattr(tables, "_addresses")
 
 
 def test_every_built_in_persona_slot_has_several_hand_lines():
@@ -156,13 +155,10 @@ def test_no_greeting_speaks_to_a_group_or_an_odd_address():
     assert not plural, plural[:10]
 
 
-def test_a_voice_keeps_a_singular_address_and_every_voice_has_slot_lines():
+def test_every_voice_has_slot_lines():
     for name in pv.NAMES:
-        assert tables._addresses(name), name
         for slot in gh._T:
-            assert len(tables.SLOTS[name][slot]) >= 6, (name, slot)
-        for address in tables._addresses(name):
-            assert not (GROUP & set(_words(address))) and not (address.endswith("s") and not address.endswith("ss")), (name, address)
+            assert tables.SLOTS[name][slot], (name, slot)
 
 
 @pytest.mark.parametrize("slot", gh._T)
@@ -206,7 +202,7 @@ def test_the_own_name_line_reads_right_for_any_name(who):
     from tessellate.ai import greeting_compose as gc
     from tessellate.ai import greeting_voice as gv
 
-    plain, _ctx = gv._pools(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(), datetime(2026, 12, 19, 9))
+    plain = gv._pool(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(), datetime(2026, 12, 19, 9))
     own = [p + m for p, m in plain if who in p]
     assert own and all(not sentence_problems(line) and not re.search(rf"{who} (?:is|are) ", line) for line in own), own
 

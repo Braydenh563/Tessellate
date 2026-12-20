@@ -1,6 +1,15 @@
 // dashboard-cards.js: dashboard stats and note widgets, out of dashboard.js (L-world-class-914 size cap).
 // Classic script, loaded right after dashboard.js, so top-level order is unchanged.
 
+//: The line under the greeting that names the notebook's one true fact (L-chat-954), from the greeting's
+//: cache; hidden while there is nothing true to say.
+function paintDashFact() {
+  const el = $("dash-fact");
+  if (!el) return;
+  el.textContent = prefs.json("greetingCache", null)?.fact || "";
+  el.hidden = !el.textContent;
+}
+
 async function renderStatsWidget(body) {
   const stats = await fetchDashStats();
   const total = document.createElement("p");
