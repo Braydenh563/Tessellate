@@ -38,3 +38,11 @@ def test_escape_ends_a_divider_drag_and_goes_no_further() -> None:
     assert "e.stopPropagation();" in esc and "end();" in esc
     for end in ('"pointerup"', '"pointercancel"', '"blur"', "lostpointercapture"):
         assert end in drag
+
+
+def test_the_lock_form_sends_one_request_at_a_time():
+    """L-general-656: Click, Enter, click sent three /auth/unlock requests."""
+    src = _read("settings-wiring.js")
+    head = src[src.index("async function submitLockForm()"):][:400]
+    assert "if (submitLockForm.busy) return;" in head
+    assert "finally" in head and "submitLockForm.busy = false" in head

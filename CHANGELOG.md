@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+
+- Lock form: one `/auth/unlock` request at a time; a second press while one is out is dropped (L-general-656).
 - Settings, Check this computer: a warning row carries a repair button (Start SearXNG, Open Models, Re-index) (L-general-700)
 - Settings, Check this computer: a Web search row says whether SearXNG answers (loopback only, nothing calls out) (L-general-699)
 - Divider drags: Escape ends the drag and no longer also closes the dialog under it (L-ui-modernisation-502)

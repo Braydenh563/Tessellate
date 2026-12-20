@@ -323,7 +323,17 @@ function lockFailed(error) {
   };
   tick();
 }
+//: One request at a time (L-general-656: Click, Enter, click sent three /auth/unlock); a press while one is out is dropped.
 async function submitLockForm() {
+  if (submitLockForm.busy) return;
+  submitLockForm.busy = true;
+  try {
+    await submitLockFormOnce();
+  } finally {
+    submitLockForm.busy = false;
+  }
+}
+async function submitLockFormOnce() {
   const held = $("lock-submit");
   if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
   const password = $("lock-password").value;
