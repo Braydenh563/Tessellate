@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 85 | 4 | 5 | 52 | 89 |
-| all | 0 | 270 | 5 | 10 | 236 | 275 |
+| general | 0 | 82 | 4 | 5 | 52 | 86 |
+| all | 0 | 267 | 5 | 10 | 236 | 272 |
 
 ## Dispatch
 
@@ -329,9 +329,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1571** `general` open, M: Stop writing a note's whole body into audit_log payloads twice over: store a revision id or a hash, not the text, where entry_revisions already holds it. From L-general-763 measurement 2026-12-20. Evidence: audit_log is 45.6% of a 27 MB scratch notebook; payloads 8.5 MB hold note bodies in created.after (2.8 MB), edited before/after (3.8 MB), revised.before (1.9 MB) that entries and entry_revisions already hold; core/events.py compact keeps the newest 5 events per entity whole; ARCHITECTURE.md standing decisions
 - [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
-- [ ] **L-general-1762** `general` open, M: Leftover CI failures by surface: whiteboard, prompt budget, board instances, PWA shell, movable panel, unslop, overlay presence, answer object. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_whiteboard*, test_prompt_budget (2), test_wb_instances, test_pwa_shell, test_panel_movable, test_unslop_1103, test_overlay_presence_1692, test_ask_answer_object fail alone
-- [ ] **L-general-1763** `general` open, L: About 60 JS source-pin tests name code the merged workers moved or renamed: re-point each at the code that does the job now, intent unchanged. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_doc_conflict_banner (7), test_atlas_vitals (3), test_atlas_rig_ramp (3), test_graph_feel, test_small_fixes, test_forced_layout, test_ide_shell and more; list in scratchpad/ci-triage.md
-- [ ] **L-general-1765** `general` open, S: Recheck act parity for export_notes (mapped to the note-export act as an approximation) and find test_address_g7_1110's order leak (passes alone, fails in the leg). From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_act_parity_l288; test_address_g7_1110
 - [ ] **L-general-1766** `general` open, M: Atlas snaps and pops on tab entry (companionentry sweep red; suspect perch windowFit change d48fede7). From CI sweeps 4/4 on b833bff4. Evidence: companionentry.js: CI snap 39px at t=17097 after chat tab; local 2 runs: pop 0 to 1 in 33ms at t=18237, snaps 34/35/31px at t=11857/11902/29952
 
 ## Owner calls
