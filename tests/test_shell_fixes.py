@@ -166,3 +166,11 @@ def test_the_calendar_add_sheet_returns_focus_to_its_day_cell():
     """L-general-658: Esc after `n` lands on the day cell, not BODY."""
     js = (ROOT / "frontend" / "js" / "timeline-cal-add.js").read_text(encoding="utf-8")
     assert "L-general-658" in js and ".timeline-cal-stop[data-cal-day=" in js
+
+
+def test_the_notes_only_export_caveat_names_goals_and_lists():
+    """L-general-661: Export JSON and CSV say goals and lists are not in them."""
+    html = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    for button in ("export-json", "export-csv"):
+        tag = html[html.index(f'id="{button}"') : html.index(f'id="{button}"') + 260]
+        assert "goals, lists" in tag
