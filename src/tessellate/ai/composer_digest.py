@@ -1526,12 +1526,14 @@ def answer(question: str, notes: list[dict], **kwargs) -> dict | None:  # noqa: 
     texts = composer_ask.NOTE_TEXTS.set(tuple(f"{n.get('title') or ''} {n.get('content') or ''}" for n in notes or ()))
     as_asked = _ASKED_AS.set(question)
     called = composer_aliases.enter(question, notes)
+    nouns = composer_ask.NOUNS.set(composer_ask.contact_nouns(question))
     named = composer_ask.NOTE_CATEGORIES.set(frozenset(re.sub(r"\s+", " ", re.sub(r"\band\b", "&", str(n.get("category") or "").lower())) for n in notes or () if n.get("category")))
     try:
         return composer_event_verdict.answer(question, lambda q: _answer(q, notes, **kwargs), kwargs.get("today") or composer.user_today())
     finally:
         _ASKED_AS.reset(as_asked)
         composer_ask.ALIASES.reset(called)
+        composer_ask.NOUNS.reset(nouns)
         composer_ask.NOTE_CATEGORIES.reset(named)
         composer_ask.NOTE_TEXTS.reset(texts)
         composer_ask.NOTE_WORDS.reset(owned)

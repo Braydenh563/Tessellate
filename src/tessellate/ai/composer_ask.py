@@ -357,10 +357,27 @@ def _build_synonyms(key=None) -> dict[str, frozenset[str]]:  # noqa: ANN001
 ALIASES: contextvars.ContextVar[dict] = contextvars.ContextVar("composer_aliases", default={})
 
 
+#: "when did I buy my phone": a contact word after a determiner is the device or the message, not the act, so it
+#: does not meet a note that says "Called mum" (the question's own, set by `composer_digest.answer`).
+CONTACT_NOUN = re.compile(r"\b(?:my|your|the|a|an|his|her|their|our|new)\s+(" + "|".join(CONTACT_VERBS) + r")s?\b", re.I)
+NOUNS: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar("composer_contact_nouns", default=frozenset())
+
+
+def contact_nouns(question: str) -> frozenset[str]:
+    """The stems of the contact words `question` uses as things."""
+    return frozenset(_stem(m.group(1).lower()) for m in CONTACT_NOUN.finditer(question))
+
+
+@functools.lru_cache(maxsize=1)
+def _contact_stems() -> frozenset[str]:
+    return frozenset(_stem(w) for w in CONTACT_VERBS)
+
+
 def _alternatives(stem: str) -> frozenset[str]:
     """The other stems that name what `stem` names."""
     own = ALIASES.get().get(stem)
-    return _keyed_synonyms().get(stem, frozenset()) | own if own else _keyed_synonyms().get(stem, frozenset())
+    found = _keyed_synonyms().get(stem, frozenset()) | own if own else _keyed_synonyms().get(stem, frozenset())
+    return found - _contact_stems() if stem in NOUNS.get() else found
 
 
 @functools.lru_cache(maxsize=1)
