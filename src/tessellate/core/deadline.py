@@ -15,10 +15,10 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
-import threading
 
 from fastapi import Request
 
+from tessellate.core import jobs
 from tessellate.core.activity import StopEvent
 
 #: Seconds, by (method, route template). A title or a tag list is short work;
@@ -79,9 +79,7 @@ async def guard(request: Request):  # noqa: ANN201
         _log.info("%s %s passed its %s s deadline", request.method, request.url.path, seconds)
         event.set()
 
-    timer = threading.Timer(seconds, expire)
-    timer.daemon = True
-    timer.start()
+    timer = jobs.timer("request-deadline", seconds, expire)
     watcher = asyncio.ensure_future(_watch(request, event))
     _current.set(event)
     try:

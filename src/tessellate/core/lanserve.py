@@ -42,9 +42,7 @@ import socket
 import ssl
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
-
-from tessellate.core import netbind
+from tessellate.core import jobs, netbind
 
 log = logging.getLogger(__name__)
 
@@ -54,7 +52,7 @@ FIRST_BYTE_SECONDS = 10.0
 HEAD_LIMIT = 8192
 #: Plain-http answers run on threads, because the Windows event loop
 #: (Proactor) has no `add_reader`; their request head is already in hand.
-_PEEKERS = ThreadPoolExecutor(max_workers=4, thread_name_prefix="lan-http")
+_PEEKERS = jobs.executor("lan-http", 4)
 _SAFE_PATH = re.compile(r"^/[\x21-\x7e]*$")
 #: How long Settings' "Phone setup QR code" keeps the trust page answering.
 TRUST_WINDOW_SECONDS = 900.0
