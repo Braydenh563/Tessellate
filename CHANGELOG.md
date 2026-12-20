@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Dashboard: the companion remarks are built in the background once the notebook has been quiet 1.5 s after a write, and background job bookkeeping no longer retires their memo, so the first dashboard visit after a note write is a memo read (0.21 to 0.35 s down to 0.006 to 0.009 s at 210 notes; L-general-675).
 - Chat: at most 16 model turns run at once (a 17th is told "Still working on the last one." with a 429), and the notes a question surfaced are counted as used by one background write instead of inside the request, so reads no longer wait behind slow turns (L-general-676).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).

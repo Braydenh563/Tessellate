@@ -295,9 +295,9 @@ def writes(model: type) -> int:
     return _writes.get(model, 0)
 
 
-def writes_total() -> int:
-    """Flushes and commits that wrote any model: moves whenever the notebook does."""
-    return sum(_writes.values())
+def writes_total(ignore: tuple[type, ...] = ()) -> int:
+    """Flushes and commits that wrote any model (moves whenever the notebook does), less the `ignore`d models (L-general-675)."""
+    return sum(n for model, n in tuple(_writes.items()) if model not in ignore)
 
 
 def _bump_writes(models) -> None:  # noqa: ANN001
