@@ -182,6 +182,15 @@ def _in_goals(note: dict, title: str) -> bool:
     return bool(re.search(r"\b(?:goals?|wishlist|targets?)\b", filed, re.I))
 
 
+def _listed(note: dict, sentence: str, written: date, month: date, money: bool, priced: list[Amount]) -> list[Amount]:
+    """The list reader's clauses of one sentence, less those the priced reader took ("Spent $6.50 on coffee,
+    14 on lunch": the first is not read twice)."""
+    listed = [r for r in _spent_list(note, sentence, _said_month(sentence, written) or month, money) if r.amount not in {p.amount for p in priced}]
+    #: One clause left over is a sentence the older reader words better ("$84 in the week of...", gold 15); two or more
+    #: are a list it cannot read, so they are claimed as lines.
+    return listed if len(listed) >= 2 else [r._replace(line=False) for r in listed]
+
+
 def of_note(note: dict) -> list[Amount]:
     """Every amount one note holds, in the order written."""
     title, written = title_of(note), _written(note)
@@ -198,12 +207,7 @@ def of_note(note: dict) -> list[Amount]:
         if not sentence.strip():
             continue
         priced = _priced(note, sentence, written, month)
-        #: A clause the priced reader took ("Spent $6.50 on coffee, 14 on lunch": the first) is not read twice.
-        listed = [r for r in _spent_list(note, sentence, _said_month(sentence, written) or month, money) if r.amount not in {p.amount for p in priced}]
-        #: One clause left over is a sentence the older reader words better ("$84 in the week of...", gold 15); two or more
-        #: are a list it cannot read, so they are claimed as lines.
-        if len(listed) < 2:
-            listed = [r._replace(line=False) for r in listed]
+        listed = _listed(note, sentence, written, month, money, priced)
         found.extend([*priced, *listed] or (_labelled(note, sentence, month, kind) if money else []))
     return found
 

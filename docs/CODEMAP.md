@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14831, test files 4334, tests 30183, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14832, test files 4334, tests 30183, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9837)
 
@@ -17401,7 +17401,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14831)
+## Backend modules (14832)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20765,7 +20765,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/composer_money_kind.py:199 |
 | `holds` | src/tessellate/ai/composer_money_kind.py:189 |
 
-### src/tessellate/ai/composer_money_records.py (16)
+### src/tessellate/ai/composer_money_records.py (17)
 
 | Name | File:line |
 |---|---|
@@ -20773,17 +20773,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_category` | src/tessellate/ai/composer_money_records.py:110 |
 | `_in_goals` | src/tessellate/ai/composer_money_records.py:180 |
 | `_labelled` | src/tessellate/ai/composer_money_records.py:138 |
-| `_leaves` | src/tessellate/ai/composer_money_records.py:248 |
+| `_leaves` | src/tessellate/ai/composer_money_records.py:252 |
+| `_listed` | src/tessellate/ai/composer_money_records.py:185 |
 | `_money_note` | src/tessellate/ai/composer_money_records.py:175 |
 | `_priced` | src/tessellate/ai/composer_money_records.py:115 |
-| `_rows` | src/tessellate/ai/composer_money_records.py:236 |
+| `_rows` | src/tessellate/ai/composer_money_records.py:240 |
 | `_said_month` | src/tessellate/ai/composer_money_records.py:98 |
 | `_spent_list` | src/tessellate/ai/composer_money_records.py:150 |
 | `_title_month` | src/tessellate/ai/composer_money_records.py:88 |
 | `_written` | src/tessellate/ai/composer_money_records.py:79 |
-| `of_note` | src/tessellate/ai/composer_money_records.py:185 |
-| `of_notes` | src/tessellate/ai/composer_money_records.py:211 |
-| `records` | src/tessellate/ai/composer_money_records.py:220 |
+| `of_note` | src/tessellate/ai/composer_money_records.py:194 |
+| `of_notes` | src/tessellate/ai/composer_money_records.py:215 |
+| `records` | src/tessellate/ai/composer_money_records.py:224 |
 | `title_of` | src/tessellate/ai/composer_money_records.py:73 |
 
 ### src/tessellate/ai/composer_money_rows.py (31)
