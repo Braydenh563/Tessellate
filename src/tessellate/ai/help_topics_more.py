@@ -1277,7 +1277,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists", "note-tasks", "screen-driving",
     )),
     ("Documents and code", (
@@ -1491,30 +1491,11 @@ MORE_TOPICS.append({
 })
 #: Slash commands (O6, `ai/slash.py`): written from the registry, so a command
 #: added there is in this topic, `/help` and the "/" menu at once.
-def _slash_commands_topic() -> dict:
-    from tessellate.ai.slash_table import TABLE
+from tessellate.ai import slash_table  # noqa: E402  (the two topics are built beside the commands' words)
 
-    listed = " ".join(f"{usage}: {summary}" for _, usage, summary, _ in TABLE)
-    return {
-        "id": "slash-commands",
-        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
-                     "link preview", "hover a link", "find my board", "random board"),
-        "body": (
-            "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
-            f"{listed} Typing / opens a menu with a row for each command; one that takes words "
-            "fills the box with its name and waits for them. Asking in plain words "
-            "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
-            "a bar for each, and /recent, /today and /made draw a small timeline of when; a day "
-            "with nothing in it says where your notes run and draws that. \"list my diagrams\" or \"a random board\" "
-            "answer with links. A link in a reply previews on hover, focus or a press; one to three notes "
-            "also show as cards under it."
-        ),
-        "badge": {"label": "Chat", "tab": "chat"},
-    }
-
-
-MORE_TOPICS.append(_slash_commands_topic())
+MORE_TOPICS += [slash_table.topic(), slash_table.more_topic()]
 TOPIC_META["slash-commands"] = {"title": "Slash commands", "path": "Chat tab, type / in the box, Commands"}
+TOPIC_META["slash-commands-more"] = {"title": "More slash commands", "path": "Chat tab, type / in the box, Commands"}
 
 
 TOPIC_META["patterns"] = {"title": "Patterns", "path": "The dashboard's line under the greeting, and Notes, Tidy"}

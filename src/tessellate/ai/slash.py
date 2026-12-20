@@ -31,7 +31,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, slash_more, tool_history
+from tessellate.ai import realise, slash_extra, slash_more, tool_history
 from tessellate.ai.slash_more import _more, _notes, _rows, _tags_of
 from tessellate.ai.slash_table import TABLE
 
@@ -88,6 +88,13 @@ def _window(arg: str, today: date) -> tuple[date, date, str] | None:
     if plan.window:
         return plan.window[0], plan.window[1], plan.window_phrase or arg
     return None
+
+
+def _when_said(phrase: str) -> str:
+    """A span as a sentence says it ("last week", "on 3 October"); the one door `slash_extra` reads it through."""
+    from tessellate.ai import composer
+
+    return composer.window_said(phrase)
 
 
 def _made(session: Session, arg: str, now: datetime) -> str:
@@ -158,6 +165,7 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "today": _today,
     "yesterday": _yesterday,
     **slash_more.RUN,
+    **slash_extra.RUN,
     "tools": lambda session, arg, now: tool_history.slash(session, slash_more.count_arg(arg), now),
     "help": _help,
 }
@@ -165,6 +173,16 @@ _RUN: dict[str, Callable[[Session, str, datetime], str]] = {
 COMMANDS: dict[str, Command] = {row[0]: Command(*row, _RUN[row[0]]) for row in TABLE}
 
 _TYPED = re.compile(r"^\s*/([a-z]+)\b\s*(.*)$", re.I | re.S)
+
+
+def spoken(text: str) -> str:
+    """A typed sentence command as the sentence it stands for ("/time perth"
+    is "what's the time in perth", `slash_extra.SAID`); anything else as it
+    was typed. Read where the question is cleaned, so every reader of the
+    turn sees the sentence."""
+    read = parse(text)
+    said = slash_extra.SAID[read[0]](read[1]) if read and read[0] in slash_extra.SAID else None
+    return said or text
 
 
 def parse(text: str) -> tuple[str, str] | None:
@@ -244,6 +262,8 @@ def answer(session: Session, text: str, now: datetime, *, typed_only: bool = Fal
     command = COMMANDS.get(name)
     if command is None:
         return _help(session, name, now)
+    if spoken(text) != text:
+        return None  # a sentence command: the turn answers the sentence
     return command.run(session, arg, now)
 
 

@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -150,7 +150,8 @@ class ChatRequest(BaseModel):
             scanned = study_say.restate(scanned)
         if isinstance(typed, str) and scanned != typed:
             data = {**data, "question": scanned, "raw_question": typed}
-        return data
+        #: A sentence command is its sentence to every reader, the model included ("/time perth", L-chat-851).
+        return {**data, "question": said, "raw_question": None} if isinstance(scanned, str) and (said := slash.spoken(scanned)) != scanned else data
 
     #: Answer from the notebook as it stood at the end of this day
     #: (WORLD_CLASS_PLAN I5, row 23). Read, never act: the turn runs without
