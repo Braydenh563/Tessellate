@@ -7844,7 +7844,8 @@ def test_a_split_inside_a_dialog_or_page_is_the_sidebar_handle_on_a_grid():
         assert needle in split, needle
     # A grid item, not the sidebars' absolute strip, and a variable on the grid, not a width on a panel.
     start = css.index(".dgm-split-handle.sidebar-resize {")
-    assert "position: static;" in css[start : css.index("}", start)]
+    # Relative since L-ui-modernisation-500 (its `::after` hit area needs a positioned box); still a grid item, never the sidebars' absolute strip.
+    assert "position: relative;" in css[start : css.index("}", start)] and "position: absolute;" not in css[start : css.index("}", start)]
     assert "--dgm-list" in css and "minmax(14rem, min(var(--dgm-list)" in css and "240px" in css
     # The diagram files never build a second handle of their own.
     for js in JS:
@@ -9293,7 +9294,6 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
     assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"
 
 
-<<<<<<< HEAD
 def test_the_recipe_index_titles_are_unique():
     """L-ui-modernisation-490: one row per need; a repeated "You need" cell is a stale copy."""
     text = (Path(__file__).resolve().parent.parent / "docs" / "DESIGN.md").read_text(encoding="utf-8")
@@ -9314,7 +9314,8 @@ def test_one_top_bar_glyph_names_one_destination():
     bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
     assert len(set(tabs)) == len(tabs), tabs
     assert bell not in tabs, bell
-=======
+
+
 def test_a_pane_tab_label_is_never_zero_sized() -> None:
     """L-ui-modernisation-602: below 600 the jump row's words were set to
     `font-size: 0`, so eight bare icons were all a phone showed. The row scrolls
@@ -9324,4 +9325,3 @@ def test_a_pane_tab_label_is_never_zero_sized() -> None:
         for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
             if ".pane-tabs" in sels and re.search(r"font-size:\s*0\s*[;}]", body + ";"):
                 raise AssertionError(f"{path.name}: {sels.strip()} hides the tab word with font-size: 0")
->>>>>>> origin/claude/hub-1219-ledger

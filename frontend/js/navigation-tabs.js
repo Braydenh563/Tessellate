@@ -27,6 +27,8 @@ async function switchTab(name) {
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
   revealTab(name);
+  //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
+  if (prefs.has("accent-tabs")) applyEffectiveAccent();
   //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on
   //: the body (a chord, the palette, a back press) the first Tab began in the chrome, 22 to 23 stops before the page.
   //: The page itself (`tabindex="-1"`, no ring: `.tab-page:focus-visible`) takes it; a press on a tab button keeps its own.
