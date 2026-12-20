@@ -60,6 +60,20 @@
     return tokens.inkFloor;
   }
 
+  //: **A dot too small for its rim holds 3:1 itself** (L-graph-102): under `GC_LOD_PX` a note is a flat
+  //: disc with no rim, and the automatic colours are 1.0 to 2.7 on the light ground (1,833 of 2,000 notes
+  //: at fit, 1440x900). Its colour is eased toward the ink until it reads (`gcTess.readable`); a larger
+  //: dot keeps its colour and the rim that already clears. Once per colour per token read.
+  function gcLodInk(s, colour) {
+    const tokens = GC.s.gcTokens;
+    const memo = (tokens.lodInk ||= new Map());
+    if (memo.has(colour)) return memo.get(colour);
+    gcInkFloor(s);
+    const shown = tokens.ground ? gcTess.readable(colour, `rgb(${tokens.ground.join(",")})`, tokens.ink) : colour;
+    memo.set(colour, shown);
+    return shown;
+  }
+
   //: **Every colour rule's lines hold 3:1, not ink's alone** (L-graph-60: under Colour by Age a pale blue line
   //: peaked at 1.36:1 in light). A line's colour, a tint or a token, gets its own floor, and one that cannot reach
   //: 3:1 at full strength is mixed toward the ink a tenth at a time until it can. Once per colour per token read.
@@ -93,7 +107,6 @@
     const scene = !f.over && !f.drag;
     if (scene) {
       gcDrawNebulae(ctx, s, inView);
-      gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
       if (s.tree?.paint) s.tree.paint(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
@@ -176,8 +189,12 @@
       right: (s.dims.w + pad.x - t.x) / k + margin,
       bottom: (s.dims.h + pad.y - t.y) / k + margin,
     };
-    const inView = (n) =>
-      n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+    //: **In the Tessellation view the cell is the note** (L-graph-131): no dot, no floating name while the
+    //: title sits in its tile; a cell is in view while any of its box is.
+    const tess = Boolean(s.tree && s.tree.tess);
+    const inView = tess
+      ? (n) => gcTess.inView(n, view)
+      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
@@ -206,12 +223,14 @@
     };
     gcDrawUnder(f);
 
-    const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
-    GC.gcAddLandmarkLabels(f, labelled, drawn);
+    const { haloByColour, hotHalos, ringed, labelled: wanted, drawn } = gcCollectNodes(f);
+    if (!tess) GC.gcAddLandmarkLabels(f, wanted, drawn);
     if (!unseen) {
-      GC.gcPaintNodes(f, haloByColour, hotHalos);
+      if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);
+      else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
     }
+    const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
     const { book, placedLabels } = s.paintMode === "still" ? { book: s, placedLabels: [] } : GC.gcSeatLabels(f, labelled, drawn);
     //: A whole frame, on the visible canvas, whose only fade is the names: the
@@ -562,5 +581,5 @@
     return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
   }
 
-  Object.assign(GC, { gcArcSky, gcDraw, gcTreePath });
+  Object.assign(GC, { gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();

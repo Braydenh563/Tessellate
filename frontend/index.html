@@ -4133,16 +4133,14 @@ Link to another note with [[its first few words]]."></textarea>
             <li><strong>Hover a note</strong> to see its dates, links and tags
               (move onto the card to use it); click it to edit.</li>
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
-              Double-click empty space to add a note there; its Private button seals it.</li>
+              Double-click empty space to add a note; Private seals it.</li>
+            <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (touch: hold, then drag).</li>
             <li><strong>Trace</strong> shows how any two notes connect.</li>
-            <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it: click to centre, Show all to leave.</li>
-            <li>Solid lines are links you made, dashed are trains of
-              thought, dotted are notes that mean similar things.</li>
+            <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
+            <li>Solid lines are links you made, dashed trains of thought, dotted similar notes.</li>
             <li>A bigger dot has more links. Click a legend colour to hide it.</li>
             <li>Layouts other than Organic stay still; the ? by Options, Layout says what each shows.</li>
-            <li>In Treemap and Tessellation, click a category's name bar to
-              select its notes, double-click to zoom, right-click for its
-              menu; C steps through them.</li>
+            <li>In Treemap and Tessellation a category's name bar selects its notes (double-click zooms, right-click for more; C steps).</li>
             <li>To draw a map yourself, use <strong>mind map</strong>
               in the toolbar.</li>
           </ul>
@@ -4225,7 +4223,7 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="What each layout shows">
               <p>Map of meaning: the closer two notes sit, the more alike they are in meaning, and a name over a group says what its notes share. Faint lines join each note to its nearest by meaning.</p>
               <p>With no search model installed it places notes by the words they share instead; Settings, Search and index installs one for the real map.</p>
-              <p>Treemap sizes categories by their links; Tessellation gives each note a cell.</p>
+              <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
               <p>Matrix lists the notes down and across by category, a filled square where two are linked; past 300 notes it groups by category.</p>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
@@ -4781,6 +4779,10 @@ Link to another note with [[its first few words]]."></textarea>
               <i class="ph ph-note pop-glyph" aria-hidden="true"></i><strong id="graph-popup-title" class="dialog-head-title">Note</strong>
               <span class="graph-popup-filed"><span id="graph-popup-category" class="chip tag hidden"></span><span id="graph-popup-confidence" class="graph-popup-confidence hidden"></span></span>
             </span>
+            <!-- Save stands in the head, shown once the note is edited: in the row
+ under the body it made the panel 16px taller on the first keystroke and
+ clipped the tags box (L-graph-107). -->
+            <button id="graph-popup-save" class="small hidden" type="button">Save</button>
             <button id="graph-popup-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
           <!-- The body is the one part that scrolls (INBOX 1630): the head above and
@@ -4803,16 +4805,16 @@ Link to another note with [[its first few words]]."></textarea>
  the graph"). Any image attachment previews here. -->
           <div id="graph-popup-media" class="graph-popup-media hidden"></div>
           <textarea id="graph-popup-content" data-autocorrect class="autogrow" rows="4" aria-label="Note content"></textarea>
-          <input id="graph-popup-tags" type="text" placeholder="Tags, comma separated"
-            aria-label="Tags">
+          <!-- A visible name: once the box held text nothing said it was the tags
+ (L-graph-108). -->
+          <div class="graph-popup-tags-row">
+            <label for="graph-popup-tags" class="graph-popup-props-label">Tags</label>
+            <input id="graph-popup-tags" type="text" placeholder="Comma separated">
           </div>
-          <!-- The button is hidden until the note is actually edited: a Save
- that is always there is a permanent call to action on a panel
- you mostly open to read. The status line stays in the row
- either way, because "couldn't load this note" has to be able to
- speak before anything has been changed. -->
+          </div>
+          <!-- The status line only: "couldn't load this note" has to be able to
+ speak before anything has been changed. Save itself is in the head. -->
           <div class="row graph-popup-saverow" id="graph-popup-saverow">
-            <button id="graph-popup-save" class="small hidden">Save</button>
             <span id="graph-popup-status" class="status" role="status"></span>
           </div>
           <!-- Everything you can do with this note, without leaving the map -->

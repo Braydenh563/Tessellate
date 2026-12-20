@@ -402,7 +402,7 @@ function gcKeepStraight(s, nodes) {
     await gcYield();
     if (sequence !== s.renderSeq) return;
     //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
-    const { byId, adj } = gcIndex(nodes, edges);
+    const { byId, adj } = gcIndex(nodes, edges, s.tree?.tess?.near);
     //: **A dot's size counts the notebook's links, not the lines drawn**
     //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
     //: size, should they be different??"). A treemap draws no lines, so every
@@ -528,7 +528,9 @@ function gcKeepStraight(s, nodes) {
   }
 
   //: Which note is linked to which, and the lines' ends resolved to the node objects once, here, rather than on every frame.
-  function gcIndex(nodes, edges) {
+  //: `near`: the Tessellation view draws no lines, so its neighbours are the notebook's links (`gcTess.info`):
+  //: a hovered cell lights the cells it links to, and the arrow keys walk them (L-graph-131).
+  function gcIndex(nodes, edges, near = null) {
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const adj = new Map(nodes.map((n) => [n.id, new Set()]));
     for (const edge of edges) {
@@ -540,6 +542,7 @@ function gcKeepStraight(s, nodes) {
       edge.target = byId.get(to) || edge.target;
       edge._path2d = null;
     }
+    for (const [id, set] of near || []) if (adj.has(id)) for (const other of set) if (adj.has(other)) adj.get(id).add(other);
     return { byId, adj };
   }
 
