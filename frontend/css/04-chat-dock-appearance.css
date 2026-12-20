@@ -2440,7 +2440,7 @@ label.setting-check,
   text-align: center;
   /* One height for every step (L-ui-modernisation-483): a floor above the tallest measured step (474 px at 1440, 541 at 390;
      onboarding.js lifts it if a step ever draws taller) and the footer pinned to the bottom. */
-  min-height: 30rem;
+  min-block-size: 30rem;
   display: flex;
   flex-direction: column;
 }
@@ -2451,7 +2451,7 @@ label.setting-check,
 
 @media (max-width: 599.98px) {
   #onboarding-card {
-    min-height: 35rem;
+    min-block-size: 35rem;
   }
 }
 

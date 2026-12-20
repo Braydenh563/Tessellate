@@ -20,9 +20,9 @@ def test_the_onboarding_card_has_one_height_floor_and_a_pinned_footer():
     """L-ui-modernisation-483: measured 480 px at 1440 and 560 px at 390 on every step, Next at the same y."""
     css = (JS.parent / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
     rule = css[css.index("#onboarding-card {") :].split("}", 1)[0]
-    assert "min-height: 30rem;" in rule and "flex-direction: column;" in rule
+    assert "min-block-size: 30rem;" in rule and "flex-direction: column;" in rule
     assert "#onboarding-card > .onboarding-footer {\n  margin-top: auto;" in css
-    assert "min-height: 35rem;" in css
+    assert "min-block-size: 35rem;" in css
 
 
 def test_the_timeline_vocabulary_is_one_set_of_words():
