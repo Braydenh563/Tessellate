@@ -25,7 +25,7 @@ def _arrive(client, board_id: int, *, private: bool, settings: str | None) -> No
     with vault.request_scope(client.token), deps.get_db().session() as session:
         board = session.scalars(select(Entry).where(Entry.id == board_id)).one()
         content = board.content
-        Apply(session, deps.get_config().data_dir, "me", "peer", None)._write_board(board, item, empty, content)  # noqa: SLF001
+        Apply(session, deps.get_config().data_dir, "me", "peer", None)._write_board(board, item, empty, content, settings)  # noqa: SLF001
         session.commit()
 
 

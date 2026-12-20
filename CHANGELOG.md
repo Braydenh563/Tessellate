@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Vault key rotation: every sealed column follows the new key (a private board's settings, objects and sketches, a private document's text, captions), not only the notes' text; before, a private board's next settings save failed after a rotation. Sealed files on disk are L-general-804 (L-whiteboard-169).
 - Sync: a private board whose settings do not open with the sender's key waits whole, like its content and rows; the settings here are kept, never replaced with none (L-whiteboard-168).
 - Private boards: a board's own logged changes (layer names, the background's file) are sealed when it is made private, opened when it is made public again, and follow a new vault key along with its items' logged states (L-whiteboard-166).
 - Imports: App imports that name no category are queued for background filing (one job per note, the vault folder joins the name vote, private spaces never); the per-kind filing table records 9 of 12 for imports, 0 before; a 200-note import queues in under 10 s of CPU (L-general-612).
