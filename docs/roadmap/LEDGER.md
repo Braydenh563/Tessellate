@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 216 | 0 | 1 | 55 | 216 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
-| documents | 0 | 65 | 0 | 2 | 3 | 65 |
+| documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 61 | 0 | 1 | 25 | 61 |
+| ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 602 | 0 | 7 | 230 | 602 |
+| general | 0 | 182 | 0 | 2 | 49 | 182 |
+| all | 0 | 605 | 0 | 4 | 230 | 605 |
 
 ## Dispatch
 
@@ -403,6 +403,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only
 - [ ] **L-documents-309** `documents` open, S: Memoise fitDocToolbarRow on strip width and item signature, as ocrFitDock does. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-3, area performance, impact 2. Evidence: frontend/js/documents-toolbar.js:437 has no memo; openDocument first call 185 ms forced; L708
 - [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238
+- [ ] **L-documents-311** `documents` open, L: Own incremental flowchart layout: add a block under 50 ms, pan p95 under 16 ms. From L-documents-305, L-documents-306, owner 2026-12-20 ~09:45Z. Evidence: Owner chose our own incremental layout for flowcharts: add a block to a 40-block flowchart in one task under 50 ms, pan p95 under 16 ms at 1440 and 4x CPU; Mermaid stays for other diagram kinds; Opus design first
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
@@ -473,6 +474,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-612** `ui-modernisation` open, S: [low] The Reminders tab and Notifications share the bell icon; every other reminder control uses the alarm. From Fable audit general UI 2026-12-20, V-04, low consistency. Evidence: frontend/index.html:159 #tab-btn-reminders is ph-bell, the same glyph as #notif-btn; at 768 the tab bar is icon only, so two bells sit about 110 px apart. Dashboard Remind me, the Reminders widget and note rows use ph-alarm. Verified: run, dark 768. Fix: ph-alarm on the tab and the phone More row; a lint that one glyph names one destination in the top bar.
 - [ ] **L-ui-modernisation-620** `ui-modernisation` open, L: Move the remaining long title tooltips behind data-help-for: Settings rows and selects (pref-*, export-*, theme-*, logs-*), Timeline rows' 'meant' dates, Packages Install buttons, status-back page names, menu-row titles in kebab items. From L-ui-modernisation-600 follow-up. Evidence: tests/title_length_baseline.json lists 643 title literals over 40 characters in 112 files (index.html and surfaces 413); 390x844 touch sweep: Settings panes 4 to 27 each, Timeline 7, Chat 4, Notes 4 still over
 - [ ] **L-ui-modernisation-640** `ui-modernisation` open, M: Short screens: slimmer sub-tabs, auto-hiding status bar, and an auto-hide setting. From L-ui-modernisation-504, owner 2026-12-20 ~09:25Z. Evidence: Owner chose slimmer sub-tabs at short heights, the status bar hidden under 650 px tall and shown on hover, and a Settings option to auto-hide the status bar at any size, like the Windows taskbar; target four whole note cards at 1093x614
+- [ ] **L-ui-modernisation-641** `ui-modernisation` open, S: Companion gaze follows the pointer at half the update rate. From L-ui-modernisation-506, owner 2026-12-20 ~09:45Z. Evidence: Owner chose slower gaze: eyes follow at about half the update rate; measure frames before and after
 
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so
@@ -673,15 +675,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-996** `general` open, S: Make tessellate.localhost the default address, with a 127.0.0.1 fallback. From L-general-745, owner 2026-12-20 ~09:25Z. Evidence: Owner chose default; TESSELLATE_LOCAL_NAME is opt-in today (CHANGELOG 5531); fall back to 127.0.0.1 where .localhost does not resolve
 - [ ] **L-general-997** `general` open, M: Low power settings section, and ring and orbit animations paused when idle on any power. From L-chat-911, owner 2026-12-20 ~09:35Z. Evidence: Owner chose pause when idle on any power, plus a Low power section in Settings with toggles for what pauses or is allowed on battery and on mains (animations, art, background jobs, model warm-up); about 1,400 layouts a minute measured headless
 - [ ] **L-general-998** `general` open, L: Pip extras installed from per-platform hash lock files with --require-hashes. From L-general-683, owner 2026-12-20 ~09:35Z. Evidence: Owner chose per-platform hash lock files for pip extras, installed with --require-hashes; EXTRA_BOUNDS and pinned model hashes exist in core/extras.py; a script regenerates the locks
+- [ ] **L-general-999** `general` open, M: Global quick-capture hotkey Ctrl+Alt+N, changeable, with clash detection. From L-general-687, owner 2026-12-20 ~09:45Z. Evidence: Owner chose a global quick-capture hotkey, Ctrl+Alt+N by default, changeable in Settings; registration failure (another program holds the keys) is detected and shown with a pick-another prompt; one small new dependency; the Windows overlay check stays with the owner
 
 ## Owner calls
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
-- [ ] **L-documents-305** `documents` owner-call, M: Add a block to a 40-block flowchart in one task under 50 ms. From BACKLOG audit 2026-12-19, BL-5-19, area documents, impact 1. Evidence: Blocked on Mermaid incremental layout (upstream), owner parked 2026-11-21; L-documents-112 not open
-- [ ] **L-documents-306** `documents` owner-call, M: Diagram pan p95 under 16 ms on a quiet machine. From BACKLOG audit 2026-12-19, BL-5-20, area documents, impact 1. Evidence: Owner parked 2026-11-21; needs a quiet box at 1440 and 4x CPU; L-documents-102 not open
 - [ ] **L-graph-121** `graph` owner-call, S: Owner looks at shots/tess-pair.png for tessellation side by side. From BACKLOG audit 2026-12-19, BL-9-15, area graph, impact 1. Evidence: Owner's eyes; L-graph-12 not open in LEDGER
-- [ ] **L-ui-modernisation-506** `ui-modernisation` owner-call, S: Cut the companion's pointer-pass restyle further, which changes what the owner sees. From BACKLOG audit 2026-12-19, BL-11-12, area companions, impact 1. Evidence: Owner call (slower gaze or held morph); L-ui-modernisation-367 closed
-- [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) and decide a global capture hotkey. From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
+- [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-chat-903** `chat` owner-call, S: Owner looks at the 0.3 to 0.9 unit companion sliver at large view. From BACKLOG audit 2026-12-19, BL-device-and-owner-34, area companions, impact 1. Evidence: Needs the owner's eyes; L867
 
