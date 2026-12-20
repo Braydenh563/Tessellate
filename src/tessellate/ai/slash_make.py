@@ -1,0 +1,68 @@
+"""The slash commands that make things (L-chat-856; the owner, 2026-10-12:
+"/ commands that make new objects, each also reachable by natural language").
+
+Every one is a sentence command (`slash_extra`): `/board Trip` is "create a
+board called Trip" to the whole turn, so the typed command and the plain
+words are one act, shown as the card it would run and made only on Confirm
+(every act waits for consent). Nothing here writes. A command typed bare, or
+with words it cannot read, says how to type it (`GUIDE`).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+
+_PAIR = re.compile(r"^(.+?)\s+(?:to|and|with)\s+(.+)$", re.I)
+_LEAD = re.compile(r"^(?:me\s+)?(?:to\s+)?", re.I)
+
+
+def _called(sentence: str) -> Callable[[str], str | None]:
+    return lambda arg: f"{sentence} {arg}" if arg else None
+
+
+def _tag(arg: str) -> str | None:
+    """`/tag dentist health`: the last word is the tag, the rest names the note."""
+    note, _, tag = arg.rpartition(" ")
+    return f"tag the {note.strip()} note with {tag.lstrip('#')}" if note.strip() and tag.lstrip("#") else None
+
+
+def _link(arg: str) -> str | None:
+    pair = _PAIR.match(arg)
+    return f"link the {pair.group(1)} note to the {pair.group(2)} note" if pair else None
+
+
+def _remind(arg: str) -> str | None:
+    what = _LEAD.sub("", arg, count=1)
+    return f"remind me to {what}" if what else None
+
+
+SAID: dict[str, Callable[[str], str | None]] = {
+    "note": _called("create a note called"),
+    "quick": lambda arg: f"create a note: {arg}" if arg else None,
+    "checklist": lambda arg: f"make a checklist called {arg}" if ":" in arg else None,
+    "meeting": _called("start a meeting note called"),
+    "remind": _remind,
+    "board": _called("create a board called"),
+    "map": _called("create a mind map called"),
+    "doc": _called("start a document called"),
+    "goal": _called("create a goal called"),
+    "category": _called("create a category called"),
+    "tag": _tag,
+    "link": _link,
+}
+_WAITS = "Nothing is made until you confirm."
+GUIDE = {
+    "note": f"Say the title, then the words: /note Pack list: socks, shirts. {_WAITS}",
+    "quick": f"Say the words to keep: /quick buy stamps. {_WAITS}",
+    "checklist": f"Say the title, a colon, then the items: /checklist Packing: socks, shirts. {_WAITS}",
+    "meeting": f"Say what the meeting is: /meeting Standup. {_WAITS}",
+    "remind": f"Say what and when: /remind call mum tomorrow at 9am. {_WAITS}",
+    "board": f"Say the board's name: /board Trip. {_WAITS}",
+    "map": f"Say the mind map's name: /map Trip. {_WAITS}",
+    "doc": "Say the document's title: /doc Budget. Writing one needs a model.",
+    "goal": f"Say the goal: /goal Run 5k. {_WAITS}",
+    "category": f"Say the category's name: /category Errands. {_WAITS}",
+    "tag": f"Say the note, then the tag: /tag dentist health. {_WAITS}",
+    "link": f"Say the two notes: /link dentist to haircut. {_WAITS}",
+}

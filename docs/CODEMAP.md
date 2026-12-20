@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15083, test files 4477, tests 30682, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15088, test files 4478, tests 30688, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -17597,7 +17597,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15083)
+## Backend modules (15088)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26010,13 +26010,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_edited` | src/tessellate/ai/slash_extra.py:62 |
-| `_guide` | src/tessellate/ai/slash_extra.py:58 |
+| `_edited` | src/tessellate/ai/slash_extra.py:64 |
+| `_guide` | src/tessellate/ai/slash_extra.py:60 |
 | `_list_said` | src/tessellate/ai/slash_extra.py:38 |
-| `_onthisday` | src/tessellate/ai/slash_extra.py:111 |
-| `_questions` | src/tessellate/ai/slash_extra.py:131 |
-| `_thisweek` | src/tessellate/ai/slash_extra.py:105 |
-| `_with` | src/tessellate/ai/slash_extra.py:86 |
+| `_onthisday` | src/tessellate/ai/slash_extra.py:113 |
+| `_questions` | src/tessellate/ai/slash_extra.py:133 |
+| `_thisweek` | src/tessellate/ai/slash_extra.py:107 |
+| `_with` | src/tessellate/ai/slash_extra.py:88 |
+
+### src/tessellate/ai/slash_make.py (4)
+
+| Name | File:line |
+|---|---|
+| `_called` | src/tessellate/ai/slash_make.py:20 |
+| `_link` | src/tessellate/ai/slash_make.py:30 |
+| `_remind` | src/tessellate/ai/slash_make.py:35 |
+| `_tag` | src/tessellate/ai/slash_make.py:24 |
 
 ### src/tessellate/ai/slash_more.py (28)
 
@@ -26061,12 +26070,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `near` | src/tessellate/ai/slash_repair.py:38 |
 | `sure` | src/tessellate/ai/slash_repair.py:49 |
 
-### src/tessellate/ai/slash_table.py (2)
+### src/tessellate/ai/slash_table.py (3)
 
 | Name | File:line |
 |---|---|
-| `more_topic` | src/tessellate/ai/slash_table.py:69 |
-| `topic` | src/tessellate/ai/slash_table.py:47 |
+| `make_topic` | src/tessellate/ai/slash_table.py:104 |
+| `more_topic` | src/tessellate/ai/slash_table.py:85 |
+| `topic` | src/tessellate/ai/slash_table.py:63 |
 
 ### src/tessellate/ai/source_check.py (9)
 
@@ -37684,7 +37694,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30682)
+## Tests (30688)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41394,6 +41404,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_slash_bare_857.py | 3 |
 | tests/test_slash_charts_1333.py | 3 |
 | tests/test_slash_falls_through.py | 1 |
+| tests/test_slash_make_856.py | 6 |
 | tests/test_slash_menu_not_in_code_l270.py | 1 |
 | tests/test_slash_parity_855.py | 3 |
 | tests/test_slash_repair_853.py | 7 |

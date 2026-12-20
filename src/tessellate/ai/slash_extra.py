@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise
+from tessellate.ai import realise, slash_make
 from tessellate.ai.slash_more import SHOWN, _day, _more, _newest, _notes, _pinned, _rows, note_title
 
 #: The kinds `/list` names, and the words the composer's own lists answer to.
@@ -47,11 +47,13 @@ SAID: dict[str, Callable[[str], str | None]] = {
     "open": lambda arg: f"open {arg}" if arg else None,
     "new": lambda arg: f"create a note: {arg}" if arg else None,
     "list": _list_said,
+    **slash_make.SAID,
 }
 GUIDE = {
     "open": "Say which note: /open dentist opens the note that name fits best.",
     "new": "Say what the note holds: /new buy milk and eggs. The first line becomes its title, and nothing is made until you confirm.",
     "list": _LIST_GUIDE,
+    **slash_make.GUIDE,
 }
 
 

@@ -8,12 +8,12 @@ neither needs the other and the composer is not reached through a topic.
 from __future__ import annotations
 
 TABLE: tuple[tuple[str, str, str, str], ...] = (
-    ('recent', '/recent [n]', 'your newest notes, five unless you say how many, with a small timeline of when.', '/recent 10'),
+    ('recent', '/recent [n]', 'your newest notes, five unless you say how many.', '/recent 10'),
     ('count', '/count [tag, category or word]', 'how many notes, or how many carry a tag, sit in a category or mention a word.', '/count golf'),
-    ('made', '/made [day or span]', 'the notes written on a day or over a span, with a small timeline.', '/made last week'),
+    ('made', '/made [day or span]', 'the notes written on a day or over a span.', '/made last week'),
     ('untagged', '/untagged', 'the notes with no tags yet.', '/untagged'),
-    ('today', '/today', 'the notes you wrote today, with a small timeline of the day.', '/today'),
-    ('yesterday', '/yesterday', 'the notes you wrote yesterday, with a small timeline of the day.', '/yesterday'),
+    ('today', '/today', 'the notes you wrote today.', '/today'),
+    ('yesterday', '/yesterday', 'the notes you wrote yesterday.', '/yesterday'),
     ('find', '/find <words>', 'the notes that hold every word you give, newest first.', '/find dentist tuesday'),
     ('pinned', '/pinned', 'the notes you have pinned.', '/pinned'),
     ('oldest', '/oldest [n]', 'your oldest notes, five unless you say how many.', '/oldest 3'),
@@ -35,6 +35,18 @@ TABLE: tuple[tuple[str, str, str, str], ...] = (
     ('time', '/time [place]', 'the time here, or in a place you name.', '/time perth'),
     ('open', '/open <note>', 'the note a name fits best, ready to open.', '/open dentist'),
     ('new', '/new <text>', 'a new note from your words, made once you confirm.', '/new buy milk and eggs'),
+    ('note', '/note <title>: <words>', 'a new note with a title, made once you confirm.', '/note Pack list: socks, shirts'),
+    ('quick', '/quick <words>', 'a quick note from your words, made once you confirm.', '/quick buy stamps'),
+    ('checklist', '/checklist <title>: <items>', 'a note of checkboxes from a list of items.', '/checklist Packing: socks, shirts'),
+    ('meeting', '/meeting <title>', 'a meeting note, started once you confirm.', '/meeting Standup'),
+    ('remind', '/remind <what and when>', 'a reminder, set once you confirm.', '/remind call mum tomorrow at 9am'),
+    ('board', '/board <name>', 'a new board.', '/board Trip'),
+    ('map', '/map <name>', 'a new mind map.', '/map Trip'),
+    ('doc', '/doc <title>', 'a new document, which needs a model to write.', '/doc Budget'),
+    ('goal', '/goal <words>', 'a new goal.', '/goal Run 5k'),
+    ('category', '/category <name>', 'a new category.', '/category Errands'),
+    ('tag', '/tag <note> <tag>', 'a tag put on the note a name fits.', '/tag dentist health'),
+    ('link', '/link <note> to <note>', 'a link between two notes.', '/link dentist to haircut'),
     ('tools', '/tools [n]', 'the assistant\'s last tool calls and what came back.', '/tools 5'),
     ('help', '/help [command]', 'these commands, or how to type one.', '/help made'),
 )
@@ -44,10 +56,14 @@ TABLE: tuple[tuple[str, str, str, str], ...] = (
 MORE = ("edited", "with", "starred", "thisweek", "onthisday", "questions", "list", "time", "open", "new")
 
 
+#: The commands that make things (L-chat-856), each a sentence in disguise (`slash_make`).
+MAKE = ("note", "quick", "checklist", "meeting", "remind", "board", "map", "doc", "goal", "category", "tag", "link")
+
+
 def topic() -> dict:
     """The Guide topic for the first wave, written from the registry; it names the second."""
-    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name not in MORE)
-    also = ", ".join(f"/{name}" for name in MORE)
+    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name not in MORE + MAKE)
+    also = ", ".join(f"/{name}" for name in MORE + MAKE)
     return {
         "id": "slash-commands",
         "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
@@ -80,6 +96,23 @@ def more_topic() -> dict:
             "A command typed without the words it needs says how to type it and offers examples to tap. "
             "A mistyped command is put right: one clear reading is run and said (\"Read as /recent 5.\"), "
             "and otherwise the nearest commands are offered to tap."
+        ),
+        "badge": {"label": "Chat", "tab": "chat"},
+    }
+
+
+def make_topic() -> dict:
+    """The commands that make things (L-chat-856), from the same registry."""
+    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name in MAKE)
+    return {
+        "id": "slash-commands-make",
+        "keywords": ("commands that make things", "creation commands", "note command", "remind command", "board command", "map command",
+                     "checklist command", "meeting command", "tag command", "link command", "category command", "goal command", "doc command"),
+        "body": (
+            f"Commands that make things, typed in the chat box. {listed} "
+            "Each is read as the plain sentence it stands for, so \"/board Trip\" and \"create a board called Trip\" are one thing. "
+            "Atlas shows what it would do as a card, and nothing is made until you press Confirm; Cancel drops it. "
+            "A command typed without its words says how to type it."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
