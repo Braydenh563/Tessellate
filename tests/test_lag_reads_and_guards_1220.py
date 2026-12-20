@@ -55,3 +55,11 @@ def test_the_password_rule_is_said_one_way_on_the_lock_screen() -> None:
     page = (JS.parent / "index.html").read_text(encoding="utf-8")
     assert "Use at least 8 characters; a few" in page and "At least eight" not in page
     assert 'lockFail("Use at least 8 characters.")' in _read("settings-wiring.js")
+
+
+def test_ticking_a_reminder_offers_undo_in_a_toast() -> None:
+    """L-general-659: a tick was undoable only by the hidden Ctrl+Z; snooze and a repeating tick had a toast."""
+    body = _read("shell-reminders.js")
+    fn = body[body.index("async function reminderPutUndoably"):][:900]
+    assert "offerUndo(label, message, undo, redo)" in fn
+    assert 'voiceLine("done", "Reminder done")' in body
