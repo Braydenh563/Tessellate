@@ -380,6 +380,16 @@
   "notice": "frontend/vendor/mammoth/LICENSE"
  },
  {
+  "path": "frontend/vendor/mammoth/VERSION.txt",
+  "sha256": "071795f171e802413204d23918d0547e7eab1aed7c71f04fb3cbd1000c851e5c",
+  "size": 312,
+  "library": "Mammoth",
+  "version": "1.13.0 (mammoth.browser.min.js)",
+  "upstream": "https://github.com/mwilliamson/mammoth.js",
+  "licence": "BSD-2-Clause",
+  "notice": "frontend/vendor/mammoth/LICENSE"
+ },
+ {
   "path": "frontend/vendor/mammoth/mammoth.browser.min.js",
   "sha256": "92914a3708cfdf1e62cb553d1856a7fedab21da83d8ee82845de2f897b368cab",
   "size": 405060,
