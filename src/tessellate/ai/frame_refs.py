@@ -177,8 +177,10 @@ def note_act(session: Session, question: str, history: list[dict] | None, attach
 
     note_id = attached[0] if len(attached or []) == 1 else None if attached else framed_note(history)
     sentence = note_it(question, note_id, now.replace(tzinfo=None))
-    if sentence and attached and not history and (commands.read(sentence, now.replace(tzinfo=None)) or {}).get("intent") == "summarise":
-        return None  # a first "summarise this" reads what is attached: there is no answer before to mistake it for (L228)
+    if sentence and attached and (commands.read(sentence, now.replace(tzinfo=None)) or {}).get("intent") == "summarise":
+        #: A summary of the note attached or open is the digest's own reading, after an answer too (L228, L-chat-982):
+        #: as an act by id it read the note out whole. "it" is said "this" so the turn's own follow-on leaves it alone.
+        return re.sub(r"\bit\b", "this", question.strip(), count=1, flags=re.I) if re.search(r"\bit\b", question, re.I) else None
     return sentence if sentence and visible_notes.by_ids(session, [note_id]) else None
 
 
