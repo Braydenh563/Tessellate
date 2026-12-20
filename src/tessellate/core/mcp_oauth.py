@@ -84,7 +84,7 @@ def _registered() -> list[dict]:
 
 
 def client(client_id: str) -> dict | None:
-    return next((row for row in _registered() if hmac.compare_digest(str(row["client_id"]), str(client_id or ""))), None)
+    return next((row for row in _registered() if hmac.compare_digest(str(row["client_id"]).encode(), str(client_id or "").encode())), None)
 
 
 def _redirects(body: dict) -> list[str]:
@@ -261,7 +261,7 @@ def _verifier_matches(verifier: str, challenge: str) -> bool:
     if not 43 <= len(verifier) <= 128:
         return False
     digest = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii", "replace")).digest()).rstrip(b"=").decode()
-    return hmac.compare_digest(digest, challenge)
+    return hmac.compare_digest(digest.encode(), challenge.encode())
 
 
 def _tokens(token: str, refresh: str, writes: bool) -> dict:
@@ -274,7 +274,7 @@ def _by_code(form: dict) -> dict:
         entry = _codes.pop(_hash(str(form.get("code") or "")), None)  # single use, right or wrong
     if entry is None:
         raise OAuthError("invalid_grant", "That code is wrong, used or expired.")
-    same_client = hmac.compare_digest(entry["client_id"], str(form.get("client_id") or ""))
+    same_client = hmac.compare_digest(str(entry["client_id"]).encode(), str(form.get("client_id") or "").encode())
     same_redirect = entry["redirect_uri"] == str(form.get("redirect_uri") or "")
     if not (same_client and same_redirect and _verifier_matches(str(form.get("code_verifier") or ""), entry["challenge"])):
         raise OAuthError("invalid_grant", "That code is wrong, used or expired.")
@@ -284,7 +284,7 @@ def _by_code(form: dict) -> dict:
 def _by_refresh(form: dict) -> dict:
     given = str(form.get("refresh_token") or "")
     row = mcp_clients.match_refresh(_hash(given)) if given.startswith(REFRESH_PREFIX) else None
-    if row is None or not hmac.compare_digest(str(row.get("oauth_client") or ""), str(form.get("client_id") or "")):
+    if row is None or not hmac.compare_digest(str(row.get("oauth_client") or "").encode(), str(form.get("client_id") or "").encode()):
         raise OAuthError("invalid_grant", "That refresh token is wrong, used or revoked.")
     refresh = REFRESH_PREFIX + secrets.token_urlsafe(32)
     token = mcp_clients.rotate(row["id"], _hash(refresh))

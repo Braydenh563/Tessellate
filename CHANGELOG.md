@@ -378,6 +378,11 @@ below). Versioning is `0.x` while the app stabilises.
 - First steps: the name field's hint shows whole ("Type it"; the old one was 171px in a field with 49 to give) and the name saves on leaving the field as well as on Enter
 - Reminders: an empty list says "Add one with New reminder" below 1100 wide, where the form is a sheet behind that button; it said "Add one above" with nothing above it
 - Reminders: on a phone the list's heading reads "Your reminders" in full (it was cut to "Your re...", 74px of 117 at 360 wide); the view switch keeps only its calendar half there, since the List half is the view already showing
+- Help popovers: closing one whose place in the page had moved no longer raises a page error; it goes back to the end of its section.
+- Reminders: a due time or a repeat that would land past the calendar's last year (31 December 9999 west of UTC, or a monthly repeat rolling into year 10000) is refused in plain words and left as it was, instead of a server error
+- Library: restoring a selection's tags with an item that has no id, or a non-numeric one, answers 422 instead of a server error; Undo of a bulk edit is unchanged
+- Insights: confirming a pattern whose notes are gone now answers 422 in plain words, instead of a server error and a half-written fact
+- Security: a secret, tool tag or OAuth client id made of non-ASCII text is now refused like any wrong one instead of failing with a server error on the origin hand-off, the chat tool run and the MCP sign-in; the comparisons are on bytes
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
 - Graph: the Radial layout is balanced on the names it drew once the camera arrives, so the disc fills the height the overlays leave (82% to 96% of the free height at 1440x900, zoom past 1:1 at 2000x1100) (L-graph-93)
 - Graph: the Arc layout is centred on both axes by its dots, names and tallest arc, is no longer pushed aside by the open minimap, and the minimap draws the arcs; measured 40 notes at 1440x900: centre 786/485 to 720/453 (L-graph-91, 92)

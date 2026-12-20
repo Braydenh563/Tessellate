@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 359 | 2 | 8 | 233 | 361 |
+| general | 0 | 89 | 2 | 4 | 51 | 91 |
+| all | 0 | 365 | 2 | 8 | 233 | 367 |
 
 ## Dispatch
 
@@ -678,6 +678,12 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-777** `general` blocked-hardware, S: Re-measure RapidOCR box positions on a real scan after the merged input preparation. From BACKLOG audit 2026-12-19, BL-blocked-hardware-13, area import-export-backup, impact 1. Evidence: src/tessellate/core/ocr.py _rapidocr_prepared; needs a real scan and RapidOCR; L-general-107
 - [ ] **L-ui-modernisation-541** `ui-modernisation` blocked-hardware, S: Re-measure the 12-05 lag-log handlers on the owner's Windows window with Event Timing and LoAF. From BACKLOG audit 2026-12-19, BL-blocked-hardware-14, area performance, impact 1. Evidence: None reproduced on Linux at 1x; L-ui-modernisation-313
 - [ ] **L-general-778** `general` blocked-hardware, S: Check on Windows that a cold start over 10 s closes the late window and keeps the custom companion look. From BACKLOG audit 2026-12-19, BL-blocked-hardware-15, area companions, impact 1. Evidence: tests/test_overlay_late_start_114.py and test_desk_look_fallback_114.py are fakes; L-general-116
+- [ ] **L-general-1107** `general` open, S: NUL characters are stored in note text and category names from imports. From w-holes-1220. Evidence: POST /import/markdown and category create accept U+0000; stored and returned as is, no 500
+- [ ] **L-general-1108** `general` open, S: A category merge with a bad target is described as a tag name. From w-holes-1220. Evidence: core/validation_copy.py:33 labels 'into' as a tag name; POST /categories/{id}/merge with into='x' says 'The tag name to merge into must be a whole number.'
+- [ ] **L-general-1109** `general` open, M: Two unreproduced crashes from random-click runs: a CodeMirror changeset range error and a tab crash on Settings, Your look. From w-holes-1220. Evidence: random-click runs at 360: one 'CodeMirror plugin crashed: RangeError: Position 4 is out of range for changeset of length 0' (seed 6, ended in the writing room); at 1440 seed 5 Chromium 'Target crashed' after Settings summary 'Your look'. Neither reproduced Also seen: CodeMirror "Selection points outside of document" after New note, Strikethrough, type, Undo at 360.
+- [ ] **L-general-1110** `general` open, S: Over-long quick-add text gets a silent 422 from /read. From w-holes-1220. Evidence: long palette or quick-add text sends GET /read and /read/act with q over the limit: 422, nothing shown
+- [ ] **L-general-1111** `general` open, S: Find what moves the agent help panel's sibling at phone width. From w-holes-1220. Evidence: the 7cef7756 guard stops the page error; the click path (360 wide, agent panel, About the agent, Close) threw 5 times in random runs and never in 8 scripted tries
+- [ ] **L-general-1106** `general` open, S: An unsaved capture draft stays readable in localStorage while the app is locked. From w-holes-1220. Evidence: localStorage.captureDraft holds the unsaved note text in plaintext after Lock; read with the lock overlay up, 2026-12-20 Decision (hub 9, owner authority): clear the stored draft when the app locks, and restore it only after unlock from memory; never leave plaintext in localStorage while locked.
 
 ## Plan session briefs
 
