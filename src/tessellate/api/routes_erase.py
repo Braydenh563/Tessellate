@@ -4,7 +4,8 @@ Every note, document, board, reminder, file and chat goes, in every space, the
 bin included; spaces other than the default are removed and the default stays,
 empty. The password, the settings and the other copies in Backups stay. A copy
 of the notebook is taken first, whatever the screen asked, and named in the
-answer, so the deletion is a step the person can walk back through Backups."""
+answer, so the notes can be brought back through Backups. The copy holds the notebook's
+database, not attached files, recordings or images."""
 
 from __future__ import annotations
 
@@ -59,17 +60,25 @@ def erase_notebook(body: EraseBody, request: Request, session: Session = Depends
     _check_password_for_lan(request, session, body.password)
     if body.word.strip().upper() != ERASE_WORD:
         raise HTTPException(status_code=422, detail=f"Type {ERASE_WORD} to confirm.")
+    if session.info.get("sealed_workspaces"):
+        # A locked private space is out of every query, so it could not be emptied: say so.
+        raise HTTPException(status_code=423, detail="Unlock your private spaces first, so they are deleted too. Nothing was deleted.")
     config = deps.get_config()
     try:
         with jobruns.job_run("backup", origin="you") as run:
             kept = backup.backup_now(config.db_path, config.data_dir, _retention(config), run, origin="erase")
             run.result = f"saved {kept.name}"
+    except HTTPException:
+        raise
     except OSError as exc:
         # No copy, no deletion: the person is told why and nothing is touched.
         raise HTTPException(
             status_code=507,
             detail=f"Couldn't save a copy first, so nothing was deleted: {exc.strerror or 'the disk refused the write'}.",
         ) from exc
+    except Exception as exc:
+        log.warning("erase: copy failed", exc_info=True)
+        raise HTTPException(status_code=500, detail="Couldn't save a copy first, so nothing was deleted.") from exc
     to_unlink: list = []
     with _jobs_held(request):
         for space in session.query(Space).all():

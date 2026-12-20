@@ -77,3 +77,18 @@ def test_erasing_empties_every_space_and_keeps_a_copy_and_the_account(here):
     # The account and the session survive: the notebook is empty, not locked out.
     assert here.get("/auth/status").json()["setup_required"] is False
     assert here.post("/entries", json={"content": "a new start"}).status_code in (200, 201)
+
+
+def test_a_locked_private_space_refuses_the_erase_and_deletes_nothing(here):
+    """Review finding: a sealed space is out of every query, so it would survive as orphans."""
+    from tessellate.core import spacelock
+
+    spacelock.close_all()
+    space = here.post("/spaces", json={"name": "Vault", "is_private": True}).json()["id"]
+    here.post("/private-spaces/unlock", json={"secret": PASSWORD})
+    here.post("/entries", json={"content": "secret wombat"}, headers={"X-Workspace-ID": space})
+    here.post("/private-spaces/lock")
+    got = here.post("/notebook/erase", json={"password": PASSWORD, "word": "DELETE"})
+    assert got.status_code == 423 and "private" in got.json()["detail"].lower()
+    assert not [b for b in backup.list_backups(Path(deps.get_config().data_dir)) if b.get("origin") == "erase"]
+    spacelock.close_all()

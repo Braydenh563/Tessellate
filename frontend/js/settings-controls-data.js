@@ -29,6 +29,9 @@
       status.textContent = "Enter your password.";
       return $("erase-password").focus();
     }
+    const button = $("erase-submit");
+    if (button.disabled) return;
+    button.disabled = true;
     try {
       await apiJson("/notebook/erase", {
         method: "POST",
@@ -39,6 +42,8 @@
       status.textContent = "Deleted. A copy was saved first. Reloading.";
       setTimeout(() => location.reload(), 1200);
     } catch (error) {
+      $("erase-password").value = "";
+      button.disabled = false;
       status.textContent = error.message || "Nothing was deleted.";
     }
   });
