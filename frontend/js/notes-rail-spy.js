@@ -228,20 +228,9 @@
     }
     handle.addEventListener("pointerdown", (event) => {
       event.preventDefault();
-      handle.setPointerCapture(event.pointerId);
       const startX = event.clientX;
       const startW = rail.getBoundingClientRect().width;
-      document.body.classList.add("resizing-sidebar");
-      const move = (e) => apply(startW + (startX - e.clientX));
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        handle.removeEventListener("pointermove", move);
-        handle.removeEventListener("pointerup", stop);
-        handle.removeEventListener("pointercancel", stop);
-      };
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", stop);
-      handle.addEventListener("pointercancel", stop);
+      trackSeparatorValue.drag((e) => apply(startW + (startX - e.clientX)), null, event);
     });
     handle.addEventListener("keydown", (event) => {
       const next = notesRailKeyWidth(event.key, rail.getBoundingClientRect().width);

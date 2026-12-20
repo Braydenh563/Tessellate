@@ -56,7 +56,12 @@
   margin-bottom: var(--space-5);
 }
 
+#library-empty-text {
+  max-inline-size: 72ch;
+}
+
 .library-overview-note {
+  max-inline-size: 72ch; /* the prose measure (L-ui-modernisation-606) */
   flex-basis: 100%;
   margin: 0;
   font-size: var(--text-sm);
@@ -4372,9 +4377,14 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .doc-item:focus-within .doc-item-menu {
   opacity: 1;
 }
+}
+
+/* The status line was inside the hover:none block above, so on a mouse it kept
+   the UA paragraph margin (13.6px a side) and, empty, still took two flex gaps:
+   the editor ended 49.6px above the status bar (L-documents-259). Empty, it
+   leaves the flow but stays a live region. */
 .doc-status {
   margin: 0;
-}
 }
 
 @media (hover: hover) {
@@ -4438,6 +4448,27 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
 }
+/* **The selected item's grips on their own top layer** (L-whiteboard-121,
+   `wbSyncHandleFrame`): a box that mirrors the item and sits last in the layer,
+   so no later item covers a grip. The box lets the pointer through; the grips
+   take it, in the Select tool only, as the reveal below does for an item. */
+.wb-handle-frame {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  /* The stack rank of the items runs past any named layer; the script sets the real one. */
+  z-index: var(--layer-raised);
+}
+
+#whiteboard-container .wb-handle-frame.wb-tiny .wb-resize-handle,
+#whiteboard-container .wb-handle-frame.wb-cropping .wb-resize-handle {
+  display: none;
+}
+
+#whiteboard-container .wb-handle-frame.wb-thin-grips .wb-resize-handle[data-handle]:is([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
+  display: none;
+}
+
 /* Interactive (and visible) only in the Select tool, `:hover` alone fires
    for *any* tool the instant the cursor crosses the card, so without this
    gate a link/pan drag started near a corner still lost to the handle
@@ -4455,7 +4486,8 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-resize-handle,
 #whiteboard-container[data-current-tool="select"] .wb-object:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
-#whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle {
+#whiteboard-container[data-current-tool="select"] .node-card:is(:focus-visible, :has(:focus-visible)):not(.wb-in-group) .wb-rotate-handle,
+#whiteboard-container[data-current-tool="select"] .wb-handle-frame:not(.wb-in-group, .wb-tiny, .wb-cropping) :is(.wb-resize-handle, .wb-rotate-handle) {
   display: block;
   opacity: 1;
   pointer-events: auto;
@@ -6012,6 +6044,18 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .wb-present-pick-title:where(:not(.action-menu)) {
   overflow: hidden;
 }
+/* The words keep the widest page's caption as a hidden sizer, so the centred bar and its
+   arrows do not move between pages (L-whiteboard-141, `wbPresentSteady`). */
+.wb-present-pick-title {
+  text-align: center;
+}
+.wb-present-pick-title::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
 
 .action-menu .menu-item.wb-present-pick-row:where(:not(.action-menu .menu-item[aria-current="true"], .action-menu .menu-item[aria-pressed="true"], .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"])) {
   font-weight: 600;
@@ -6879,6 +6923,28 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 
 .wb-card-more {
   align-self: flex-start;
+}
+
+/* **The note's own mark on a card** (L-whiteboard-127): a link-looking icon
+   at the top right that opens the note. Shown for a hovered, focused or
+   selected card, and always on touch where there is no hover. */
+.wb-card-open {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--accent);
+  opacity: 0;
+}
+
+.node-card:is(:hover, :focus-within, .wb-selected) > .wb-card-open,
+.wb-card-open:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .wb-card-open {
+    opacity: 1;
+  }
 }
 
 /* from 07-whiteboard-misc.css */
@@ -8214,8 +8280,12 @@ textarea.has-gutter {
      by a few pixels twice a minute while someone types. Left-aligned and
      sitting directly against the stats: right-aligning it inside its own
      reserved box is what produced the empty channel that got reported. */
-  min-width: 4rem;
+  min-width: 6.5rem;
   text-align: left;
+}
+/* L-documents-241, 247: the time of the last save, after the word. */
+.doc-saved[data-at]::after {
+  content: " " attr(data-at);
 }
 .doc-title-input {
   flex: 1 1 12rem;
@@ -10215,6 +10285,28 @@ body.printing-doc #doc-preview p,
   stroke-width: 1.5;
 }
 
+/* L-mindmap-46: a named fill (the frame palette) tints the boundary at 0.18; its label sits on a chip; a topic's sticky is paper. */
+.wb-map-boundary[data-fill] {
+  fill-opacity: 0.18;
+}
+
+.wb-map-boundary-chip {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.wb-map-sticky {
+  fill: var(--wb-sticky-paper);
+  stroke: color-mix(in srgb, var(--wb-sticky-paper) 70%, black);
+  stroke-width: 1;
+}
+
+.wb-map-sticky-text {
+  font-family: var(--wb-map-font);
+  font-size: var(--text-xs);
+}
+
 .wb-map-summary-brace {
   fill: none;
   stroke: var(--wb-boundary);
@@ -12135,19 +12227,6 @@ body.printing-doc #doc-preview p,
     transform: scale(calc(20 / 44 * var(--wb-inv-zoom)));
   }
 }
-/* **The controls follow the zoom, within bounds** (INBOX 1450, the owner:
-   "buttons get oversized at zoom, they should adjust in size but only so
-   much"). On screen the fold chevron and the topic's buttons are 28px at
-   100%, grow with the board to 35px (125%) and shrink with it to a 24px
-   floor, the smallest target WCAG 2.5.8 allows; under touch 44 down to 24.
-   Below half zoom a 24px chevron is wider than the topic it sits on (30%:
-   a topic 17px tall carried one on every branch), so it waits for the zoom
-   or for the topic to be selected. */
-#whiteboard-container[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse,
-.wb-embed[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse {
-  display: none;
-}
-
 /* `:not(#wb-map-actions-row)` lifts these over the ghost icon button's own
    `:is(.icon-only):not(.active):not([aria-pressed])...` rule, which paints the
    button transparent (the `:not(#glide)` lift's precedent). */
@@ -12171,6 +12250,89 @@ body.printing-doc #doc-preview p,
 
 .wb-map-actions > button > i {
   font-size: var(--text-body);
+}
+/* **A finger's reach, whatever the zoom** (L-whiteboard-138). The owner's
+   sizes above stand (INBOX 1450: 44 down to 24 with the board), so under a
+   finger the *target* is what keeps the floor: an `::after` that reaches past
+   the drawn button by what the zoom took from 44 screen pixels (measured at
+   390x844, 65%: 34px drawn, size138.js). The reach is that shortfall in
+   the button's own units, written out in each rule (the token budget): 44 * inv / the scale it is drawn at, less its 44.
+   The reach grows away from the topic, and the two stacked buttons grow away
+   from each other, so no area lies over the topic's text or the other button.
+   Below half zoom the one `+` is drawn at 20px beside a parent 19px away (L360):
+   it reaches along the gap only, never across it. */
+@media (pointer: coarse) {
+  .wb-map-actions > button:not(#wb-map-actions-row) {
+    position: relative;
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row)::after,
+  .wb-map-collapse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row)::after {
+    left: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    top: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    bottom: 0;
+  }
+  .wb-map-actions > button:not(#wb-map-actions-row).wb-map-ref::after {
+    top: 0;
+    bottom: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+  }
+  /* Under the topic of a downward tree the pair hangs in a column: sideways for both, down for the lower one. */
+  #whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after,
+  .wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after {
+    left: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) / -2);
+    right: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) / -2);
+  }
+  #whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    top: 0;
+  }
+  /* The far-zoom `+` is drawn at 20 / 44, so 44 on screen is 96.8 of its units, 52.8 more than its own 44. */
+  #whiteboard-container[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed[data-wb-zoom-far] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    left: 0;
+    right: 0;
+    top: calc(var(--target-min) * -0.6);
+    bottom: calc(var(--target-min) * -0.6);
+  }
+  #whiteboard-container[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after,
+  .wb-embed[data-wb-zoom-far] .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after {
+    top: 0;
+    bottom: 0;
+    left: calc(var(--target-min) * -0.6);
+    right: calc(var(--target-min) * -0.6);
+  }
+  /* The chevron reaches out past the topic's far edge, and up and down no further than a Compact map's pitch (60 board
+     pixels, a 44px topic and its 16px gap: 39px on screen at 65%), so two folded neighbours' areas meet between the
+     rows and never overlap. A length, not the spacing token: the pitch does not move with density. */
+  .wb-map-collapse::after {
+    right: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    top: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+    bottom: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+  }
+  .wb-map-down .wb-map-collapse::after {
+    top: 0;
+    bottom: calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)) * -1);
+    left: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+    right: calc(min(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min)), max(0px, 60px / clamp(calc(24 / 44 * var(--wb-inv-zoom)), 1.2, var(--wb-inv-zoom)) - var(--target-min))) / -2);
+  }
+}
+/* **The controls follow the zoom, within bounds** (INBOX 1450, the owner:
+   "buttons get oversized at zoom, they should adjust in size but only so
+   much"). On screen the fold chevron and the topic's buttons are 28px at
+   100%, grow with the board to 35px (125%) and shrink with it to a 24px
+   floor, the smallest target WCAG 2.5.8 allows; under touch 44 down to 24.
+   Below half zoom a 24px chevron is wider than the topic it sits on (30%:
+   a topic 17px tall carried one on every branch), so it waits for the zoom
+   or for the topic to be selected. */
+#whiteboard-container[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse,
+.wb-embed[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse {
+  display: none;
 }
 
 /* **A line you can actually point at.** The drawn edge is 2px wide, which is
@@ -13102,8 +13264,14 @@ body.printing-doc #doc-preview p,
   line-height: 1;
 }
 
-.wb-object.wb-sticker:not(:hover, .wb-selected) .wb-object-grip {
-  opacity: 0;
+/* A drag grip shows for a hovered, focused or selected item, and always where there is no hover (touch): L-whiteboard-125. */
+@media (hover: hover) and (pointer: fine) {
+  .wb-object:not(:hover, :focus-within, .wb-selected) > .wb-object-grip {
+    opacity: 0;
+  }
+  .wb-object > .wb-object-grip {
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
 }
 
 /* --- drag to delete (INBOX 660) -------------------------------------------
@@ -13507,9 +13675,14 @@ button.ghost.doc-template-choice.wb-template-choice {
   color: var(--accent-text);
 }
 
+.ocr-dock .ocr-regions-toggle[aria-disabled="true"],
+#ocr-read-page[aria-disabled="true"],
+:is(#ocr-copy-all, #ocr-to-chat, #ocr-to-note)[aria-disabled="true"] {
+  opacity: 0.6;
+}
+
 .ocr-dock .ocr-regions-toggle[aria-disabled="true"] {
   color: var(--muted);
-  opacity: 0.6;
 }
 
 /* **Zoom, one strip** (the graph zoom's recipe: a button-cornered strip
@@ -14067,6 +14240,31 @@ button.ghost.doc-template-choice.wb-template-choice {
 
 .wb-library-item-title {
   font-weight: 600;
+}
+
+/* The library's note card in the board's Notes list (L-whiteboard-126): a name, one quiet gist line, then kind and
+   date; a picture sits as a small square to the left. */
+.wb-library-item-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-library-item.has-thumb {
+  display: grid;
+  grid-template-columns: var(--control-h-touch) minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+.wb-library-item-thumb {
+  grid-row: 1 / span 3;
+  width: var(--control-h-touch);
+  height: var(--control-h-touch);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.wb-library-item.has-thumb > :not(.wb-library-item-thumb) {
+  grid-column: 2;
 }
 
 .wb-library-item-preview {
@@ -15397,11 +15595,11 @@ sheet-host.doc-history-dialog {
     order: -1;
     width: auto;
   }
-  /* The typeable page number is a target a thumb reaches: 28 px tall beside 44 px buttons (measured at 390, 1694 b3); the touch height token. */
+  /* The typeable page number is a target a thumb reaches: 28 px tall beside 44 px buttons (measured at 390, 1694 b3); the 44px target floor (40 before, L-whiteboard-138). */
   .wb-present-bar .wb-present-page .value-field .value-field-input {
     box-sizing: border-box;
-    min-height: var(--control-h-touch);
-    min-width: var(--control-h-touch);
+    min-height: var(--target-min);
+    min-width: var(--target-min);
     text-align: center;
   }
 }
@@ -19784,6 +19982,24 @@ input[type="color"].wb-mixed {
   transform: translateX(-50%);
   max-width: calc(100% - 2 * var(--space-4));
 }
+/* **The history and present bars are pills, like the tool row and zoom**
+   (L-whiteboard-203, owner 2026-12-20). Doubled class to beat `.card`'s radius
+   and padding without enrolling the bar in a card family; the buttons take the
+   in-pill radius so a hover fill is not a rounded square in a capsule. A narrow
+   window wraps the row, and a wrapped pill reads as a mistake, so it falls
+   back to the card radius there (under 600px). */
+.whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+}
+.whiteboard-floating-panel.wb-present-bar > button {
+  border-radius: var(--radius-in-pill);
+}
+@media (max-width: 599.98px) {
+  .whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {
+    border-radius: var(--radius);
+  }
+}
 .wb-present-count {
   /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
   flex: none;
@@ -19952,4 +20168,72 @@ input[type="color"].wb-mixed {
       radial-gradient(circle at 0 0, transparent calc(var(--radius-lg) - 1px), var(--modal-bg-opaque) calc(var(--radius-lg) - 0.5px)) right top / var(--radius-lg) var(--radius-lg) no-repeat,
       linear-gradient(to bottom, var(--modal-bg-opaque), transparent) left bottom / 100% calc(100% - var(--radius-lg)) no-repeat;
   }
+}
+
+/* L-documents-245: the page's left and right edges drag its width (documents-focus.js). */
+#tab-documents.doc-measure-edge .doc-editor .cm-editor,
+#tab-documents.doc-measure-edge #doc-preview {
+  cursor: col-resize;
+}
+
+/* L-documents-246: the print dialog's live preview sheet (size, orientation, margin, head and foot, style). */
+.doc-print-page {
+  align-self: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--muted);
+}
+
+.doc-print-page-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow: hidden;
+}
+
+.doc-print-page-text > * {
+  display: block;
+  padding-block: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+
+.doc-print-page-text > b {
+  width: 55%;
+  padding-block: var(--space-1);
+  background: var(--muted);
+}
+
+.doc-print-page[data-style="report"] .doc-print-page-text > b {
+  border-bottom: 1px solid var(--text);
+}
+
+.doc-print-page[data-style="academic"] .doc-print-page-text > i {
+  padding-block: var(--space-1);
+}
+
+.doc-print-page-head,
+.doc-print-page-foot {
+  padding-block: var(--space-1);
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* L-documents-240: the formatting bar is sticky at `--layer-stuck + 1`, and the dock's own
+   menus sat in a lower layer, so every open dock menu (the ... menu, the view menu) was
+   drawn under the bar. The dock stands above the bar for as long as one of its menus is open. */
+.doc-dock:has(.doc-dock-menu[open]) {
+  position: relative;
+  z-index: calc(var(--layer-stuck) + 2);
 }

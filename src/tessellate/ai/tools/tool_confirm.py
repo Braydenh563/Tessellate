@@ -18,6 +18,10 @@ from tessellate.ai.tools.tool_read import _named
 #: must not push the verb off it.
 _SHOWN = 60
 
+#: What a sentence says where the call named no id to act on ("note #?"). A private-use mark while the sentence is built,
+#: so `confirm_resolves` can tell a missing target from a "?" in the person's own text; shown as "?".
+_NONE = "\ue000"
+
 
 def _q(value: object, fallback: str = "?") -> str:
     text = " ".join(str(value if value not in (None, "") else fallback).split())
@@ -32,7 +36,7 @@ def _notes(a: dict, note: str | None) -> str:
     ids = _ids(a, "note_id", "note_ids")
     if len(ids) > 1:
         return f"{len(ids)} notes (#{', #'.join(str(i) for i in ids[:6])})"
-    return note or f"note #{ids[0] if ids else '?'}"
+    return note or f"note #{ids[0] if ids else _NONE}"
 
 
 def _move_notes(a: dict, _n: str | None) -> str:
@@ -71,7 +75,7 @@ def _add_map_node(a: dict, n: str | None) -> str:
     said = [_q(a["text"])] if a.get("text") else []
     if a.get("note_id") is not None:
         said.append(_notes(a, n))
-    return f"Add {' for '.join(said) or _q(None)} to map #{a.get('board_id', '?')}"
+    return f"Add {' for '.join(said) or _q(None)} to map #{a.get('board_id', _NONE)}"
 
 
 def _board(a: dict) -> str:
@@ -84,18 +88,18 @@ _LABELS = {
     "edit_note": lambda a, n: f"Change {_notes(a, n)}",
     "restore_note": lambda a, n: f"Bring back {_notes(a, n)} from the recycle bin",
     "archive_note": lambda a, n: f"{'Bring back' if a.get('archived') is False else 'Archive'} {_notes(a, n)}",
-    "pin_note": lambda a, n: f"{'Unpin' if a.get('pinned') is False else 'Pin'} {_notes(a, n)}",
+    "pin_note": lambda a, n: f"{'Unpin' if a.get('pinned') is False else 'Pin'} {'the chat #' + str(a['chat_id']) if a.get('chat_id') is not None and a.get('note_id') is None else _notes(a, n)}",
     "export_note": lambda a, n: f"Export {_notes(a, n) if a.get('note_id') is not None else _q(a.get('title'))}",
-    "link_notes": lambda a, n: f"Link {_notes({'note_id': a.get('note_id')}, n)} to note #{', #'.join(str(i) for i in _ids(a, 'other_note_id', 'other_note_ids')) or '?'}",
-    "unlink_notes": lambda a, n: f"Unlink {_notes(a, n)} from note #{a.get('other_note_id', '?')}",
+    "link_notes": lambda a, n: f"Link {_notes({'note_id': a.get('note_id')}, n)} to note #{', #'.join(str(i) for i in _ids(a, 'other_note_id', 'other_note_ids')) or _NONE}",
+    "unlink_notes": lambda a, n: f"Unlink {_notes(a, n)} from note #{a.get('other_note_id', _NONE)}",
     "map_from_note": lambda a, n: f"Make a map from {_notes(a, n)}",
     "add_whiteboard_card": lambda a, n: f"Put {_notes(a, n)} on {_board(a)}",
     "tag_note": _tag_note,
     "move_notes": _move_notes,
     "create_note": lambda a, n: f"Make a new note{' in ' + _q(a['category']) if a.get('category') else ''}: {_q(a.get('content'))}",
     "create_document": lambda a, n: f"Make the document {_q(a.get('title'))}",
-    "edit_document": lambda a, n: f"Change document #{a.get('document_id', '?')}",
-    "delete_document": lambda a, n: f"Delete document #{a.get('document_id', '?')}",
+    "edit_document": lambda a, n: f"Change document #{a.get('document_id', _NONE)}",
+    "delete_document": lambda a, n: f"Delete document #{a.get('document_id', _NONE)}",
     "create_category": lambda a, n: f"Make the category {_q(a.get('name'))}",
     "delete_category": lambda a, n: f"Delete the category {_q(a.get('name'))}",
     "rename_category": lambda a, n: f"Rename the category {_q(a.get('old'))} to {_q(a.get('new'))}",
@@ -106,25 +110,26 @@ _LABELS = {
     "save_skill": lambda a, n: f"Save the skill {_q(a.get('name'))}" + (f" using {', '.join(a['tools'][:6])}" if a.get("tools") else ""),
     "delete_skill": lambda a, n: f"Delete the saved skill {_q(a.get('name'))}",
     "set_reminder": lambda a, n: f"Set a {'repeating ' if str(a.get('recurring') or 'none').lower() in ('daily', 'weekly', 'monthly') else ''}reminder {_q(a.get('text'))}" + (f" for {_q(a.get('when') or a.get('due_at'))}" if a.get("when") or a.get("due_at") else "") + (f" about {_notes(a, n)}" if a.get("note_id") is not None else ""),
-    "complete_reminder": lambda a, n: f"Mark reminder #{a.get('reminder_id', '?')} {'not done' if a.get('done') is False else 'done'}",
+    "complete_reminder": lambda a, n: f"Mark reminder #{a.get('reminder_id', _NONE)} {'not done' if a.get('done') is False else 'done'}",
     "edit_chats": _edit_chats,
     "edit_goals": _edit_goals,
+    "edit_tasks": lambda a, n: f"Tasks: {str(a.get('action', '?')).replace('_', ' ')} {_q(a.get('task') or a.get('text'))} in {_notes(a, n)}",
     "audit_link_reasons": lambda a, n: f"Check the reasons on up to {a.get('limit', 'all')} note links",
-    "restore_link_reasons": lambda a, n: f"Put back the link reasons from check #{a.get('log_id', '?')}",
+    "restore_link_reasons": lambda a, n: f"Put back the link reasons from check #{a.get('log_id', _NONE)}",
     "check_learned": lambda a, n: "Check what the notebook has learned and drop what no longer holds",
     "add_board_shape": lambda a, n: f"Add a {_q(a.get('shape'))} shape{' saying ' + _q(a['text']) if a.get('text') else ''} to {_board(a)}",
     "add_map_node": _add_map_node,
-    "add_whiteboard_link": lambda a, n: f"Link card #{a.get('from_card_id', '?')} to card #{a.get('to_card_id', '?')} on the whiteboard",
-    "link_map_nodes": lambda a, n: f"Link node #{a.get('from_id', '?')} to node #{a.get('to_id', '?')} on {_board(a)}",
+    "add_whiteboard_link": lambda a, n: f"Link card #{a.get('from_card_id', _NONE)} to card #{a.get('to_card_id', _NONE)} on the whiteboard",
+    "link_map_nodes": lambda a, n: f"Link node #{a.get('from_id', _NONE)} to node #{a.get('to_id', _NONE)} on {_board(a)}",
     "create_mindmap": lambda a, n: f"Make the map {_q(a.get('title'))}",
     "generate_diagram": lambda a, n: f"Draw a diagram of {len(a.get('nodes') or [])} boxes on {_board(a)}",
-    "duplicate_board": lambda a, n: f"Copy the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', '?'))}",
-    "rename_board": lambda a, n: f"Rename the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', '?'))} to {_q(a.get('title'))}",
+    "duplicate_board": lambda a, n: f"Copy the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', _NONE))}",
+    "rename_board": lambda a, n: f"Rename the board {_q(a['board']) if a.get('board') else '#' + str(a.get('board_id', _NONE))} to {_q(a.get('title'))}",
     "place_library_item": lambda a, n: f"Place {_q(a.get('ref'))} on {_board(a)}",
     "restore_board_item": lambda a, n: f"Put back {_q(a.get('item'))} on the board",
-    "move_board_item": lambda a, n: f"Move {a.get('kind', 'item')} #{a.get('item_id', '?')} on the board",
-    "edit_board_item": lambda a, n: f"Change {a.get('kind', 'item')} #{a.get('item_id', '?')} on the board",
-    "delete_board_item": lambda a, n: f"Take {a.get('kind', 'item')} #{a.get('item_id', '?')} off the board",
+    "move_board_item": lambda a, n: f"Move {a.get('kind', 'item')} #{a.get('item_id', _NONE)} on the board",
+    "edit_board_item": lambda a, n: f"Change {a.get('kind', 'item')} #{a.get('item_id', _NONE)} on the board",
+    "delete_board_item": lambda a, n: f"Take {a.get('kind', 'item')} #{a.get('item_id', _NONE)} off the board",
     "read_url": lambda a, n: f"Open {a.get('url', 'a web page')}",
     "web_search": lambda a, n: f"Search the web for {_q(a.get('query'))}",
     **{name: (lambda f: lambda a, n: f(a))(fn) for name, fn in _common.BROWSER_CONFIRMS.items()},
@@ -145,7 +150,22 @@ def _note_title(session: Session | None, arguments: dict) -> str | None:
 
 
 def confirm_label(name: str, arguments: dict, session: Session | None = None) -> str:
-    """Human sentence for the UI's confirm button, naming what it changes."""
+    """Human sentence for the UI's confirm button, naming what it changes.
+
+    The arguments are read in the schema's own names first (`id` for `note_id`), the one reading the executor
+    gives them (`check_arguments`), so the card and the press name the same note (L-chat-808)."""
+    return _sentence(name, arguments, session).replace(_NONE, "?")
+
+
+def confirm_resolves(name: str, arguments: dict, session: Session | None = None) -> bool:
+    """False when the sentence has to say "note #?": the call names no id to act on, so no card is drawn for it."""
+    return _NONE not in _sentence(name, arguments, session)
+
+
+def _sentence(name: str, arguments: dict, session: Session | None) -> str:
+    from tessellate.ai.tools.tool_run import check_arguments
+
+    arguments, _problem = check_arguments(name, dict(arguments or {}))
     label = _LABELS.get(name)
     if label is None:
         words = name.replace("_", " ")

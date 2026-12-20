@@ -14,16 +14,22 @@ layout, the editor) is `tests-e2e/specs/budgets.spec.js`, which reads the same
 caps from `GET /models/bench/budgets`. `scratchpad/ui-sweeps/budgets.js`
 takes the browser numbers the README table is made from.
 
-Timing tests run serially (`-p no:xdist` or a single worker): two of them
-sharing four cores measure each other. A miss is repeated three times before
-it counts, because the machine is shared; a number that misses three times is
-real and is reported as it is, never absorbed by raising the cap.
+The share is timed on the process's CPU clock, not the wall clock: CI runs
+this file beside three other xdist workers on four cores, and a wall-clock
+reading then measures the neighbours (measured 2026-12-19 with six busy
+processes: search 91 to 121 ms on the wall, 23 to 28 ms of CPU, 25 ms alone;
+LEDGER L-general-571). The work a route does is what a slower query or
+serializer changes, and the fixture is read from memory, so nothing a cap
+guards is waiting rather than working. A miss is still repeated three times
+before it counts; a number that misses three times is real and is reported as
+it is, never absorbed by raising the cap.
 """
 
 from __future__ import annotations
 
 import math
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -88,9 +94,9 @@ def test_there_are_six_budgets_and_each_cap_is_one_and_a_half_times_its_measurem
 def test_each_server_share_stays_inside_its_cap(notebook, budget):
     client, ids = notebook
     path = budget.server_path.format(**ids)
-    rounds = [routes_bench.time_share(client.get, path)]
+    rounds = [routes_bench.time_share(client.get, path, timer=time.process_time)]
     while rounds[-1] > budget.server_cap_ms and len(rounds) < ROUNDS:
-        rounds.append(routes_bench.time_share(client.get, path))
+        rounds.append(routes_bench.time_share(client.get, path, timer=time.process_time))
     print(f"\n{budget.key}: {path} p50 {[round(r, 1) for r in rounds]} ms, cap {budget.server_cap_ms} ms")
     assert min(rounds) <= budget.server_cap_ms, (
         f"{budget.label} ({path}) took {min(rounds):.1f} ms at best of {len(rounds)} rounds; "

@@ -34,6 +34,8 @@ _MARK = lazy_compile(rf"{_LEAD}mark\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_
 _FINISH = lazy_compile(rf"{_LEAD}(?P<verb>finish|reopen|re-open)\s+{_G}\W*$", re.I)
 _FINISH_MARK = lazy_compile(rf"{_LEAD}mark\s+{_G}\s+(?:as\s+)?(?P<state>done|complete|finished)\W*$", re.I)
 _DELETE = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+{_G}\W*$", re.I)
+#: "delete the list “Groceries”": kind first, so "delete the groceries list" stays a note's to read (L-chat-934).
+_DELETE_LIST = lazy_compile(rf"{_LEAD}(?:delete|remove|bin|get rid of)\s+(?:the\s+|my\s+)?list\s+[“\"](?P<g>[^”\"]+)[”\"]\W*$", re.I)
 
 
 _LINK = lazy_compile(
@@ -101,6 +103,8 @@ def read(text: str) -> dict | None:
         return {"intent": "goal_finish", "goal": found.group("g").strip(), "done": True}
     if found := _FINISH.match(said):
         return {"intent": "goal_finish", "goal": found.group("g").strip(), "done": found.group("verb").lower() == "finish"}
+    if found := _DELETE_LIST.match(said):
+        return {"intent": "goal_delete", "goal": found.group("g").strip(), "kind": "list"}
     if found := _DELETE.match(said):
         return {"intent": "goal_delete", "goal": found.group("g").strip()}
     return None
@@ -216,8 +220,32 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if intent == "goal_finish":
         return _plan_finish(goal, parsed, c)
     if intent == "goal_delete":
-        return _card(c, f"Delete the goal “{title}”", {"action": "delete", "goal": str(goal.id)})
+        if parsed.get("kind") == "list" and goal.kind != "list":
+            return {"line": f"“{title}” is a goal, not a list."}
+        return _card(c, f"Delete the {goal.kind} “{title}”", {"action": "delete", "goal": str(goal.id)})
     return _plan_tick(session, goal, parsed, c)
+
+
+_KIND_TAIL = lazy_compile(r"^(?:my\s+|the\s+|our\s+)?(?P<name>.+?)\s+(?P<kind>list|checklist|goal)$", re.I)
+
+
+def append_to_list(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN001
+    """"add milk to the groceries list": the one list (or goal) whose title says so, as a step added to it.
+    None when the place names no kind, or no such list: a note answers then, by its title (L-chat-730)."""
+    from sqlalchemy import select
+
+    from tessellate.core.database import Goal
+
+    named = _KIND_TAIL.match((parsed.get("about") or "").strip())
+    if not named:
+        return None
+    kind = "goal" if named.group("kind").lower() == "goal" else "list"
+    name = named.group("name").strip().lower()
+    rows = [g for g in session.scalars(select(Goal).where(Goal.kind == kind)) if name in g.title.lower()]
+    rows = [g for g in rows if g.title.lower() == name] or rows
+    if len(rows) != 1:
+        return None
+    return plan(session, {"intent": "goal_step", "goal": str(rows[0].id), "step": parsed["content"]}, c)
 
 
 def reminder_step(session, text: str, due_iso: str, label: str, steps: list[dict]) -> tuple[str, list[dict]]:  # noqa: ANN001

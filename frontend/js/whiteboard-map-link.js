@@ -242,6 +242,21 @@ function wbMapClearLinkCue() {
 //: Open the library item a reference node stands for. One place, because
 //: "double-click opens it" is the whole reason a reference node is different
 //: from a topic with the same words in it.
+//: **A note on a board opens its note, and the board is one tap back** (L-whiteboard-127).
+//: The card's own button, the command and the menu come here. The toast's
+//: "Show on board" returns to this board and selects the card, so the trip out
+//: is not a one-way door. `flashEntry` is the app's one door to a note.
+wbMapOpenReference.card = function card(nodeId) {
+  const card = (wbState.nodes || []).find((n) => n.id === nodeId);
+  if (!card?.entry_id || typeof flashEntry !== "function") return;
+  const boardId = window.currentBoardId ?? null;
+  flashEntry(card.entry_id);
+  toastAction("Opened the note.", "Show on board", async () => {
+    await openWhiteboardBoard(boardId);
+    selectWbItem("node", nodeId);
+  }, { go: { open: "board", id: boardId } });
+}
+
 function wbMapOpenReference(d) {
   const refId = d.data?.ref_id;
   if (!refId) return;

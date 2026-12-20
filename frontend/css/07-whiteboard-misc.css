@@ -1239,6 +1239,7 @@ textarea.drag-over {
   #reminder-groups .entry-meta > .entry-date {
     grid-area: when;
     white-space: normal;
+    padding-inline-end: 2rem;
   }
   /* The repeat chip is a painted box on the time's line; the row centres it. */
   #reminder-groups .entry-meta > .chip {
@@ -1247,8 +1248,18 @@ textarea.drag-over {
   }
   #reminder-groups .entry-meta > .entry-actions {
     grid-area: acts;
-    justify-self: start;
     margin: 0;
+  }
+}
+
+/* A pointer-driven phone does not reserve a row for hidden buttons (L-ui-modernisation-482): the kebab takes the time's cell, at its end. */
+@media (hover: hover) and (max-width: 599.98px) {
+  #reminder-groups .entry-meta > .entry-actions {
+    grid-area: when;
+    justify-self: end;
+  }
+  #reminder-groups .entry-actions > :not(.menu-wrap) {
+    display: none;
   }
 }
 
@@ -4523,112 +4534,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .wb-map-empty p {
   margin: 0;
 }
-.wb-map-templates {
-  position: absolute;
-  z-index: 2;
-  /* Same clearance as the focus bar above, and for the same reason. The two
-     never show at once: `wbSyncMapTemplates` withdraws the offer while focus
-     is on. */
-  top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
-  /* Both edges anchored with an auto margin, for the reason written out on
-     `.wb-map-empty` above: `left: 50%` alone sized this offer against the
-     half of the board to its right. */
-  left: 0;
-  right: 0;
-  /* Clear of the sidebar rail on both sides, so the centred offer's first
-     tile is not under the rail (dog3 item 21: 34px of it at 720). */
-  width: min(44rem, calc(100% - 9rem));
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-md);
-}
-/* INBOX 715: a head (the title, one muted line, the dialog-head X), then
-   the templates as picture tiles in one row that scrolls, then the
-   first-open hint. */
-.wb-map-templates-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.wb-map-templates-title {
-  font-weight: 600;
-}
-.wb-map-templates-sub {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wb-map-templates-row {
-  display: flex;
-  gap: var(--space-1);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-/* **The first-open hint** (MINDMAP_PLAN §12.5): the quietest line in the
-   card, under the tiles. */
-.wb-map-first-hint {
-  margin: 0;
-  font-size: var(--text-sm);
-  text-align: center;
-}
-/* A phone has no rail beside the offer: it takes the board's width. Its
-   hint line goes too: with it the offer ran 35px under the selected topic's
-   own bar (dog3 item 21, 390x844); the creation toast says the same. */
-@media (max-width: 599.98px) {
-  .wb-map-templates {
-    width: 92%;
-  }
-  .wb-map-first-hint {
-    display: none;
-  }
-}
-/* **The offer must not cover the thing it is an offer about.** Measured at
-   390x844 on a new map: the old card wrapped to 335x237 at the top of the
-   canvas over the map's only topic (y 411 to 455), and with a head over the
-   tiles the card ran under the selected root's own bar. At phone width the
-   head's words go (the card's group is still named by them) and the card is
-   one row: the tiles that scroll, then the X; the hint wraps under them. */
-@media (max-width: 48rem) {
-  .wb-map-templates {
-    flex-flow: row wrap;
-    align-items: center;
-    padding: var(--space-1) var(--space-2);
-    gap: var(--space-1);
-  }
-  .wb-map-templates-head {
-    display: contents;
-  }
-  .wb-map-templates-title,
-  .wb-map-templates-sub {
-    display: none;
-  }
-  .wb-map-templates-row {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  #wb-map-templates-dismiss {
-    order: 1;
-    flex: none;
-  }
-  .wb-map-first-hint {
-    order: 2;
-    flex-basis: 100%;
-  }
-  .wb-map-template-tile.ghost {
-    flex-basis: 4.5rem;
-    width: 4.5rem;
-    padding: var(--space-1);
-  }
-  .wb-map-template-tile .wb-lib-thumb {
-    height: 2.25rem;
-  }
-}
 
 /* A board's actual layout, in miniature. The dots are cards drawn at their
    real relative positions, so two boards look different from each other in
@@ -7237,10 +7142,6 @@ body.library-media-selecting
     flex-shrink: 0;
   }
 }
-/* The map's chip is one short word; the picker beside it gives way first. */
-.wb-topbar #wb-map-chip {
-  flex: none;
-}
 @media (max-width: 599.98px) {
   /* The picker's closed face is the map's name alone here (data-face-narrow),
      so it takes the chip's room: at 390 the name read "Min...". */
@@ -8183,6 +8084,10 @@ header#top-bar > #tab-bar {
 .empty-state > button {
   margin-top: var(--space-4);
 }
+/* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
+.empty-state > button + button {
+  margin-inline-start: var(--space-2);
+}
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
    The painted pill is 32×18.4 and must stay that size (DESIGN.md → Hit
    targets records the slab it became when a min-height was put on the input
@@ -8898,7 +8803,8 @@ input[type="file"] {
 }
 .dock-actions {
   margin-left: auto;
-  flex: 0 0 auto;
+  /* Wraps instead of a fixed row (607): at 200% font the ⋯ stood 20px off-screen. */
+  flex-wrap: wrap;
 }
 /* Every control in a dock is exactly the dock's height: the same rule the
    library toolbar states, repeated here because a dock may hold controls
@@ -9213,6 +9119,11 @@ input[type="file"] {
      like a broken map, and a phone has no other place that says so. */
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
+  }
+  /* Reminders: List is the view already showing, and with it the row cut
+     the heading to 74px of its 117 at 360. */
+  #reminder-view-toggle > [data-view="list"] {
+    display: none;
   }
   /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
      conversation" on a screen where the conversation is the only thing there.
@@ -9862,6 +9773,11 @@ header#top-bar {
   .dock-identity h2 {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* Reminders' empty list names the control on screen: below 1100 the form
+     is a sheet behind New reminder (09-editor.css hides the other wording). */
+  .reminder-form-word {
+    display: none;
   }
 }
 
@@ -11302,11 +11218,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   }
 }
 
-/* The Dashboard's search doorway (`#dash-find`, INBOX 436) is a button
-   dressed as this bar's search field: `ghost`, because it is not a primary,
-   and drawn as the inset every field in a dock is, because a field is what
-   it behaves as (the first key typed lands in Find anything). Restated after
-   the quiet rule above so the inset wins it. */
+/* `#dash-find` (INBOX 436) is a ghost button drawn as the dock's inset field; restated after the quiet rule above so the inset wins. */
 .dock > * > button.ghost.dash-find {
   border: 1px solid var(--border);
   background: var(--field-inset);
@@ -12293,6 +12205,14 @@ body .chip.item-label,
   padding: 0 var(--space-2);
 }
 @media (max-width: 599.98px) {
+  /* 608: on a phone the doorway is its glyph (aria-label names it). */
+  .dash-find-text {
+    display: none;
+  }
+  .dash-find {
+    width: var(--target-min);
+    justify-content: center;
+  }
   /* The hint names a chord a phone has no keyboard for. */
   .dash-find-keys {
     display: none;
@@ -12306,18 +12226,8 @@ body .chip.item-label,
    Nothing is display:none'd that cannot be reached another way: Compact folds,
    Focused hides the bands whose contents are all reachable from the search
    field above them and from the tabs.
-   **What the first cut got wrong, measured** (INBOX 279, the owner: "fix and
-   refine the full compact and focused views on the dashboard as the hero
-   section loses a lot"). At 1440 the three levels stood at 593.6 / 456.6 /
-   282px of chrome above the widget grid, and their heroes at 157.2 / 76.3 /
-   133.2px. Two things are wrong in those six numbers:
-   * the hero does not shrink with the level. Focused, the level that shows
-     least, had the *second largest* hero, because it dropped whole bands and
-     never touched the banner it kept;
-   * Compact kept the clock at `--text-display` (58.3px tall) while cutting the
-     greeting to `--text-lg` (22.1px) and deleting the one line of numbers
-     about the notebook entirely. The decoration outranked the identity, which
-     is what "the hero section loses a lot" is.
+   (INBOX 279: the hero did not shrink with the level, and Compact kept a
+   58px clock over a 22px greeting.)
    So the rule every level now keeps: **the greeting and the one number stay at
    every density, and what shrinks is the art and the secondary rows.** The
    greeting steps down the type scale (h1 / h2 / h3) rather than falling off it,
@@ -13716,7 +13626,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .wb-sidebar .wb-side-section .wb-library-list,
   .wb-sidebar .wb-layers-tree,
   .wb-sidebar .wb-outline-tree {
-    flex: none;
+    flex: 1 0 auto;
     overflow-y: visible;
   }
 }
@@ -13846,10 +13756,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      with the actions, not with the search, and the search takes the row
      under it, so the title has the width the actions leave (measured on
      Notes: 148px for "All notes") and ellipsises past that. The line of its
-     own cost every dock a row: Notes 166px, Reminders two rows for one ⋯. */
-  .dock:has(.dock-find) .dock-identity,
-  .dock:not(:has(.dock-find)) .dock-identity {
-    flex: 1 1 0;
+     own cost every dock a row: Notes 166px, Reminders two rows for one ⋯.
+     Basis `auto`, not 0, so the title's own width is what it keeps
+     (L-ui-modernisation-482: "Your reminders" was cut to 86px of 117). */
+  .dock .dock-identity {
+    flex: 1 1 auto;
     min-width: 0;
   }
   .dock .dock-identity > :is(h1, h2, h3, .dock-chip) {

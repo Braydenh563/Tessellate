@@ -136,7 +136,7 @@ MID_TOPICS.extend(
                 "Timeline): the picture or a kind icon, its name, kind, size and "
                 "date. Click the card to open it; its ... menu has Open, Download, "
                 "Rename, Describe with AI, Edit description, Annotate a copy, Copy "
-                "as a link and Remove. Removing a file can be undone, and the "
+                "as a link, Save as a document and Remove. Removing a file can be undone, and the "
                 "upload is only deleted once nothing else uses it."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
@@ -178,7 +178,7 @@ MID_TOPICS.extend(
                 "week, rename the chat about Paris to Trip plans, pin the chat "
                 "about Paris or move the chat about Paris to the folder Trips; "
                 "each waits for Confirm and has Undo. All in Library opens every chat. "
-                "The agent can also list chats sorted or grouped, or run the Tidy my chats skill."
+                "The agent can also list chats sorted or grouped, or run the Pin the chats I return to skill."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -208,20 +208,20 @@ MID_TOPICS.extend(
                 "notebook card", "attachment card in chat", "preview an attachment", "chat attachment",
             ),
             "body": (
-                "What you attach to a chat message from the notebook (a note, a "
-                "document, a mind map or a library file) is one card: a glyph for "
-                "what it is, its name in words, and one line under it (a note's "
-                "age, or its next words once sent). In the box it is a small pill, the glyph, the name, "
-                "its kind in brackets and an x to take it off (hover it for the full "
-                "name); a passage you asked about and a web page you cited are the same "
-                "pill. Once sent, the cards sit above your message, on its side, "
-                "and a reopened chat draws the same. Press a card, or Tab to it and "
-                "press Enter, for a preview with an Open button (Open note, Open "
-                "document, Open mind map, Open file); Escape closes the preview and "
-                "returns to the card. The Attach panel's Files tab lists both files "
-                "you uploaded in the Library and files attached to notes, and "
-                "anything you drag in from the tray is already ticked there; "
-                "untick a row to take it off."
+                "What you attach to a chat message from the notebook (a note, a document, a mind "
+                "map or a library file) is one card: a glyph for what it is, its name in words, and"
+                " one line under it (a note's age, or its next words once sent). In the box it is a"
+                " small pill, the glyph, the name, its kind in brackets and an x to take it off "
+                "(hover it for the full name); a passage you asked about and a web page you cited "
+                "are the same pill. Once sent, the cards sit above your message, on its side, and a"
+                " reopened chat draws the same. Press a card, or Tab to it and press Enter, for a "
+                "preview with an Open button (Open note, Open document, Open mind map, Open file); "
+                "Escape closes the preview and returns to the card. The Attach panel's Files tab "
+                "lists both files you uploaded in the Library and files attached to notes, and "
+                "anything you drag in from the tray is already ticked there; untick a row to take "
+                "it off. A picture pasted or dropped into the box stays private to that chat (not "
+                "in the Library, not searched, not read for text; the model still sees it); Add to "
+                "library under it files it, with Undo."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -246,10 +246,11 @@ MID_TOPICS.extend(
                 "95%, a pick your other notes disagree with is lowered, and so is "
                 "a pick for a category with few notes. A filing under 50% shows "
                 "check this, and the line under the note box offers the other "
-                "categories as one-tap buttons; a note you filed yourself shows "
+                "categories as one-tap buttons; a note its words filed is read again when you edit it, and shows check this instead of moving if the words now point elsewhere; a note you filed yourself shows "
                 "Filed by you and no percentage. With no AI model running, a "
                 "note is filed by your other notes and a built-in topic list, "
-                "only into a category you have, not by a stray word, and says "
+                "only into a category you have, never on a shared everyday word "
+                "alone such as ask or booked (it needs a telling word or a topic), and says "
                 "why (It mentions squat (Fitness), like the 9 notes in Gym). Unsure, "
                 "it stays in Uncategorised with the closest two or three, and New: "
                 "Fitness when none fits. Health, money and family notes wait unless File "
@@ -439,7 +440,7 @@ MID_TOPICS.extend(
                 "count after a name shows its notes. A category chip on a note opens "
                 "Show notes in the category, Move to another category and Manage "
                 "categories; dragging a note's category label onto another "
-                "category moves it too."
+                "category moves it too. Moving a note Atlas filed teaches it (Learned: X goes to Y); Undo takes it back."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -970,7 +971,7 @@ MID_TOPICS.extend(
                 "EmbeddingGemma, asks you to accept them first. Installed models shows the models you have "
                 "as the same cards, with their size on this computer and what "
                 "each is in use for; a card's menu puts it to use, copies its "
-                "name or removes it (not while it is in use)."
+                "name or removes it (not while it is in use); one that changed since you downloaded it says so."
             ),
             "badge": {"label": "Models", "section": "models"},
         },
@@ -1170,7 +1171,7 @@ MID_TOPICS.extend(
                 "text size for some words", "different font for some words", "colour some words", "highlight colour on a board",
             ),
             "body": (
-                "A sticky (N, or the note "
+                "A note from your notebook is a card, not a sticky: its note button, or right-click, Open the note, opens it in Notes, and the toast's Show on board comes back. A sticky (N, or the note "
                 "on the tool dock) is paper: its colour, a lift, and a folded "
                 "corner. A text box (T) is words on the board, with no fill and a "
                 "faint dashed edge. Select a sticky and its bar starts with a Paper "

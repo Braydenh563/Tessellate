@@ -162,17 +162,33 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
             "can be prepared. Tell them what is queued and why, and do not call this tool again.",
             "prohibit {}, too many waiting for approval",
         )
+    #: The card names what the press will act on (L-chat-808): the arguments are read in the schema's own names, as the
+    #: executor reads them, once, for the sentence and for the card; a call that names nothing to act on (or that
+    #: the executor would refuse) gets no card, the model is told what is missing.
+    arguments, problem = tools.check_arguments(c.name, c.arguments)
+    if problem or not tools.confirm_resolves(c.name, arguments, c.session):
+        c.failed()
+        return c.refuse(
+            problem or f"{c.name}: the call names no id to act on, so nothing was parked for approval",
+            f"Call {c.name} again naming what it acts on, for example {tools.example_arguments(c.name)}.",
+            "warning {}, no target named",
+        )
     #: Parked, not run (L-chat-511): `ran_writes` holds executed calls only, so "I deleted it" above the card is caught.
     c.state.did_write = True
     c.state.parked[c.name] = waiting + 1
     c.state.waiting_calls.add(c.signature)
     _audit_parked(c)
-    label = tools.confirm_label(c.name, c.arguments, c.session)
+    label = tools.confirm_label(c.name, arguments, c.session)
     c.state.waiting_labels.append(label)
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "unasked": _unasked(c.state.why), "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+
+
+def _unasked(why: str) -> bool:
+    """The person's typed words ask for no change, so a write card is the model's own idea (L-chat-818)."""
+    return bool(why) and not toolwords.asks_change(why)
 
 
 def _unasked_web(c: _Call) -> bool:
@@ -282,8 +298,13 @@ def _repeated_read(c: _Call) -> _Verdict | None:
 #: unusable call is refused before a handover, and a handover before the
 #: approval, spent-tool and repeat checks (a copy of a note is refused before it asks).
 #: Read by `agent._dispatch_call` (imported there), so named in `__all__`.
+def _confirm_unless_dry(c: _Call) -> _Verdict | None:
+    """A dry run parks nothing: its writes are described, not asked about (L-chat-841)."""
+    return None if c.state.dry_run and c.name in tools.WRITE_TOOLS else _confirm_gate(c)
+
+
 _BEFORE_HANDOVER = (_not_permitted, _unreadable_arguments)
-_AFTER_HANDOVER = (_note_copy, _confirm_gate, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
+_AFTER_HANDOVER = (_note_copy, _confirm_unless_dry, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
 
 
 def _first_verdict(c: _Call, guards: tuple) -> _Verdict | None:

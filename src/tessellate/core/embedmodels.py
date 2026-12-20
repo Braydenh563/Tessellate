@@ -812,7 +812,19 @@ def fetch(repo: str, build: OnnxBuild | None = None) -> None:
             allow_patterns=[build.model_file, *build.extra_files, *CONFIG_FILES],
             cache_dir=str(cache_root()),
             revision=build.revision or None,
+            token=hub_token() or None,
         )
+
+
+def hub_token() -> str:
+    """The Hugging Face token saved in Settings (a secret setting: keyring or owner-only file), or empty. It goes to
+    the Hub's own download call and nowhere else (L-general-735)."""
+    deps = importlib.import_module("tessellate.core.deps")  # by name: deps builds the embedding service
+
+    try:
+        return str(deps.get_config().get_preference("hf_token", "") or "").strip()
+    except Exception:  # noqa: BLE001  # no config in a bare script: an anonymous download, as before
+        return ""
 
 
 def _sha256_of(path: Path) -> str:

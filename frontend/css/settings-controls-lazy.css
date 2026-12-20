@@ -827,23 +827,59 @@
    glyphs only: the word stays the button's text (read aloud, and its `title`,
    set by ensurePaneTabs) with the size taken from the text, not the glyph. */
 @media (max-width: 599.98px) {
-  /* Eight 44px targets in the 354px row: no gap, or the eighth wraps (380px). */
+  /* Every tab's word beside its glyph, in rows that wrap (L-ui-modernisation-602:
+     eight bare icons, no label and no tooltip on touch). Wrapped, not a sideways
+     scroll: nothing in Settings scrolls sideways (INBOX 622). */
   #settings-modal .settings-section > .pane-tabs {
-    gap: 0;
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
   #settings-modal .settings-section > .pane-tabs > button {
-    font-size: 0;
+    flex: none;
     min-width: var(--target-min);
     padding-inline: var(--space-3);
+    white-space: nowrap;
   }
   #settings-modal .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    font-size: var(--text-lg);
-    margin-inline: 0;
-  }
-  #settings-modal .settings-section > .pane-tabs > button > .pop-count {
-    font-size: var(--text-xs);
+    margin-inline-end: var(--space-1);
   }
 }
 #settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
+}
+
+/* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
+#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
+  font-size: var(--text-body);
+}
+
+/* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
+.log-dropped,
+.extras-caveat {
+  max-inline-size: 72ch;
+}
+
+/* The Settings heads' rhythm, moved here from 01-forms-settings.css for the boot budget: the pane draws after this sheet loads. */
+#settings-modal .settings-group > .help-head {
+  margin: var(--space-6) 0 var(--space-3);
+}
+#settings-modal .settings-group > .help-head:first-child {
+  margin-top: 0;
+}
+/* Same proximity rule the bare-heading case already has: the one short line
+   left under a heading belongs to it, so it sits tight underneath and the
+   next control keeps its distance. */
+#settings-modal .settings-group .help-head + p.muted:not(.empty-line) {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-4);
+}
+
+#settings-modal details.settings-group[data-fold-key] > summary > h3,
+#settings-modal details.settings-group[data-fold-key] > summary > .help-head {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+#settings-modal details.settings-group[data-fold-key][open] {
+  padding-bottom: var(--space-6);
 }

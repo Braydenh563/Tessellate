@@ -1093,6 +1093,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls .note-picker>button,
 .chat-dock-controls .chat-dock-more>button,
 .chat-dock-controls .seg>button,
+.chat-dock-controls .chat-voice-pill,
 .chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
@@ -2391,14 +2392,9 @@ label.setting-check,
   font-weight: 400;
 }
 
-/* A row whose parent is off: dimmed, still usable, and using it turns the
-   parent on (`renderGlassRows`, settings.js). Full strength under the pointer
-   or the keyboard, so it reads as reachable. */
-.dependent-off {
+/* A row whose parent is off: controls dim, never words (611); using one turns the parent on. */
+.dependent-off:not(:hover,:focus-within) :is(input,select,button) {
   opacity: 0.6;
-}
-.dependent-off:is(:hover, :focus-within) {
-  opacity: 1;
 }
 
 .advanced-css summary {
@@ -2969,10 +2965,12 @@ span > .chip {
    Scoped to rows that actually have actions, "All" and "Uncategorised" have
    no `.category-actions` and nothing to reveal, so their count must not
    vanish on hover. */
-#category-list li:has(.category-actions):hover .count,
-#category-list li:has(.category-actions):focus-within .count {
-  opacity: 0;
-  transition: opacity var(--ui-fast) var(--ease-out);
+@media (hover: hover) {
+  #category-list li:has(.category-actions):hover .count,
+  #category-list li:has(.category-actions):focus-within .count {
+    opacity: 0;
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
 }
 
 /* Touch has no hover, so the controls are simply always there, which used
@@ -3260,7 +3258,7 @@ span > .chip {
    flush on it. A 2px outline on top of the accent edge drew 3px, the
    "thick" ring of the picker's report (INBOX 572). */
 .search-field:focus-within {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   border-color: var(--accent);
 }
 

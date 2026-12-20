@@ -410,7 +410,7 @@
     }
     const before = WB_KIND_INFO.object.payload(item);
     item.height = next;
-    el.style.height = `${next}px`;
+    el.style.height = `${next}px`; wbArmHandles.mirror(el);
     await wbSaveObject(item);
     wbPushUndo({ action: "move", kind: "object", id: item.id, before });
     wbScheduleRender();
@@ -506,7 +506,7 @@
     }
     const before = WB_KIND_INFO[isNode ? "node" : "object"].payload(item);
     item.height = next;
-    el.style.height = `${next}px`;
+    el.style.height = `${next}px`; wbArmHandles.mirror(el);
     if (isNode) await wbSaveNode(item);
     else await wbSaveObject(item);
     wbPushUndo({ action: "move", kind: isNode ? "node" : "object", id: item.id, before });
@@ -657,8 +657,7 @@
         else if (!inst.destroyed) inst.reload().catch(() => {});
         return false;
       }
-      await fetchWhiteboardState();
-      wbScheduleRender();
+      await fetchWhiteboardState.afterStaleSave(); //: Says why the move just made may be gone (L-whiteboard-136).
       return false;
     }
   }
@@ -901,7 +900,7 @@
         d.y = newY;
         d.width = newWidth;
         d.height = newHeight;
-        const el = d3.select(this.closest(".wb-object"));
+        const el = d3.select(wbArmHandles.owner(this, ".wb-object"));
         el.style("width", `${d.width}px`)
           .style("height", `${d.height}px`)
           .style("transform", wbItemTransform(d));
@@ -1037,7 +1036,8 @@
     // button removes the object outright rather than leaving a
     // permanently-broken box on the board.
     el.append("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture")
-      .on("error", function () {
+      .on("error", async function () {
+        if (await keptAsLockedPicture(this)) return; // sealed, not deleted (L-general-970)
         d3.select(this).remove();
         if (el.select(".wb-object-deleted").empty()) {
           const placeholder = el.append("div").attr("class", "wb-object-deleted");
@@ -1273,7 +1273,7 @@
       const edge = d.data.border_width > 0 ? d.data.border_width : 0;
       this.style.outline = edge ? `${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}` : "";
       this.style.outlineOffset = edge ? `-${edge}px` : "";
-      el.select("img").attr("src", mediaSrc(d.data.url) || "").style("border-radius", d.data.radii ? "inherit" : null)
+      el.select("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture").style("border-radius", d.data.radii ? "inherit" : null)
         .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
         .style("transform", pix.transform || null).style("filter", pix.filter || null)
         .style("position", turned ? "absolute" : null).style("left", turned ? "50%" : null).style("top", turned ? "50%" : null)

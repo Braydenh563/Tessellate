@@ -544,7 +544,7 @@
     figure.mermaidUrl = url;
     figure.mermaidKey = result.key;
     //: The builder's overlay (diagram-overlay.js) lives in the figure and outlasts a new picture.
-    figure.replaceChildren(img, ...figure.querySelectorAll(":scope > .dgm-overlay"));
+    figure.replaceChildren(img, ...[window.mermaidSaid(img, svg)].filter(Boolean), ...figure.querySelectorAll(":scope > .dgm-overlay"));
     figure.classList.remove("md-mermaid-pending");
     figure.removeAttribute("aria-busy");
     //: The builder's own picture selects blocks; only a document's picture follows a block's link.

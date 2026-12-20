@@ -109,3 +109,18 @@ def test_enter_continues_letter_roman_and_dash_items(r):
     assert e["emptyAlpha"] == {"exit": "- "}
     for key in ("dot", "task", "z", "sentence"):
         assert e[key] is None, key
+
+
+def test_tab_nests_a_numbered_item_down_the_one_a_i_cycle(r):
+    """L-documents-244: Tab on "2." makes "a." under "1."; again, "i."; Shift+Tab carries on the sibling above."""
+    t = r["tab"]
+    assert t["nest"] == "  a. y"
+    assert t["nestAgain"] == "    i. z"
+    assert t["letterToRoman"] == "    i. y"
+    assert t["outCarries"] == "2. w"
+    assert t["outToNumbered"] == "2. z"
+    assert t["outTop"] is None and t["bullet"] is None and t["paren"] is None
+
+
+def test_a_sublist_between_two_letters_does_not_end_the_letter_run(r):
+    assert r["tab"]["gapRun"] == {"insert": "\n  c. "}

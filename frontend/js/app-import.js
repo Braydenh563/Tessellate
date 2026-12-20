@@ -113,6 +113,8 @@
     { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", keep: /\.(md|markdown|txt)$/i },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
     { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", keep: /\.(md|markdown|txt|html?)$/i },
+    { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
+    { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
     { source: "memorymap", button: "import-memorymap", input: "import-memorymap-file", label: "Tessellate" },
   ];
 

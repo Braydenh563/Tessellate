@@ -21,12 +21,22 @@ async function switchTab(name) {
   const from = prefs.get("activeTab", null);
   if (name === "library" || name === "documents") window.docParked = false;
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
+  if (from === "documents" && name !== "documents") window.docViewSize?.release(); //: the full screen the editor took is given back on leaving it (L-documents-258)
   recordTabVisit(name, switchTab.sectionOnScreen(name));
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
   revealTab(name);
+  //: A tab with its own accent (Settings, Appearance) recolours as it opens, and the one it leaves goes back (L-ui-modernisation-508).
+  if (prefs.has("accent-tabs")) applyEffectiveAccent();
+  //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on
+  //: the body (a chord, the palette, a back press) the first Tab began in the chrome, 22 to 23 stops before the page.
+  //: The page itself (`tabindex="-1"`, no ring: `.tab-page:focus-visible`) takes it; a press on a tab button keeps its own.
+  if (!document.activeElement || document.activeElement === document.body) document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
+  //: L-general-689: a screen reader hears which page it landed on; the tab press moves no focus, so nothing else says it.
+  const tabLabel = document.querySelector(`#tab-bar [data-tab="${name}"]`)?.textContent.trim();
+  if (tabLabel && from !== name) announce(`${tabLabel} page`, { settle: 250 });
   if (leavingGraph) {
     //: `typeof` first: leaving Graph before its bundle has arrived (a press on
     //: another tab inside the fetch) reads a name graph.js declares, and a
@@ -313,6 +323,13 @@ function tabPlaceholder(page, on) {
 // this file) is built on it and is called app-wide, and the graph's layout picker
 // listener, which is the graph's control. See timeline.js's header.
 
+//: True when a card's gist is just the note's own opening (compared as plain words), so it is drawn once (L-ui-modernisation-495).
+function gistRepeatsOpening(gist, content) {
+  const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const g = plain(gist);
+  return g.length > 0 && plain(String(content || "").slice(0, g.length * 3 + 40)).startsWith(g);
+}
+
 // The preview is the raw note text sliced to 120 chars server-side (§37J): 
 // `**bold**` and `# a heading` showed their literal punctuation in the one
 // place they're smallest and most cramped to read. Full `renderMarkdown`
@@ -347,7 +364,7 @@ function stripMarkdownPreview(text) {
 // Notes sections not collapsing at all a few sessions ago, one implementation
 // quietly undoing the other.
 
-const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals"];
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals", "tasks"];
 const NOTES_SECTION_STORE = "notesSection";
 
 // --- a new session starts at the front of every tab ----------------------------
@@ -425,15 +442,20 @@ function activeNotesSection() {
 //: question when an answer lands (ask-compose.js), and without one when Ask is shown.
 async function askReloadAnswer(asked) {
   try {
-    if (asked) return sessionStorage.setItem("ask-open-question", asked);
+    if (asked) return sessionStorage.setItem("ask-open-question", JSON.stringify({ q: asked, at: Date.now() }));
   } catch {
     return;
   }
-  let question = null;
-  try { question = sessionStorage.getItem("ask-open-question"); } catch {}
+  let kept = null;
+  try { kept = JSON.parse(sessionStorage.getItem("ask-open-question") || "null"); } catch {}
+  const question = kept?.q;
   if (!question || $("ai-answer")?.textContent.trim()) return;
   const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
-  const turn = body?.turns?.find((row) => row.question === question);
+  //: Only a turn written for this ask: an answer that was never saved (a quiz reply, a private turn) must not
+  //: bring back an older turn that asked the same words, which read "asked 13h ago" under a fresh answer
+  //: (L-chat-694). A minute of slack for the clocks of the page and the server.
+  const since = (kept.at || 0) - 60000;
+  const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
   if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
@@ -484,6 +506,10 @@ function showNotesSection(name, { focus = false } = {}) {
   //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
   if (name === "goals") {
     ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
+  }
+  //: Tasks (L-general-992) re-reads too: a box ticked in a note shows here.
+  if (name === "tasks") {
+    ensureModule("tasksView").then((ok) => ok && document.dispatchEvent(new Event("tasks:show")));
   }
   //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
   //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those

@@ -48,6 +48,17 @@ EXTRAS: tuple[Extra, ...] = (
         "Settings, Models. This only supplies the images.",
     ),
     Extra(
+        id="browserreads",
+        label="Browser-like web reads (curl_cffi)",
+        enables="Lets the web reader open sites that refuse it as a bot (Cloudflare and similar) "
+        "by presenting a real browser's handshake. Used only when you turn on 'Read walled sites "
+        "like a browser' under Settings, Web search, and only for a page that refused the plain reader.",
+        packages=("curl_cffi",),
+        module="curl_cffi",
+        size="~8 MB",
+        caveat="Still needs Web search switched on. Pages it reads are fetched like any other.",
+    ),
+    Extra(
         id="voice",
         label="Voice notes (faster-whisper)",
         enables="The dictation buttons: speak a note or a question and have it typed "

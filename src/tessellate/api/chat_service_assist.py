@@ -96,6 +96,19 @@ def _composer_embed():  # noqa: ANN202
         return None
 
 
+def _notes_share(req, prepared: dict) -> int | None:  # noqa: ANN001
+    """The notes' share of this turn's model window, in characters, or None
+    when the model's window is not known (the brief keeps its fixed size)."""
+    try:
+        budget = librarian.plan_budget(
+            req.model_manager.chat_model(), req.ollama, prepared["style"], prepared["profile"], req.persona_prompt, req.mode
+        )
+        return budget.notes_chars if budget else None
+    except Exception:  # noqa: BLE001  # no window is a state, not an error
+        logging.getLogger("tessellate.chat").debug("brief: no window size", exc_info=True)
+        return None
+
+
 def _assist(req: _StreamRequest, prepared: dict) -> None:
     """The composer's two parts in a turn a model answers (CHAT_PLAN, "the
     composer everywhere" 9 and 10; the owner, 2026-10-06: "ai should still be
@@ -133,7 +146,10 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
             register=_cs()._chat_voice(req),
             style=_composer_style(),
         )
-        packed = composer.brief(req.question, prepared["notes"], recent=recent, embed=embed, composed=composed)
+        packed = composer.brief(
+            req.question, prepared["notes"], recent=recent, embed=embed, composed=composed,
+            notes_chars=_notes_share(req, prepared),
+        )
     except Exception:  # noqa: BLE001  # the model answers from the notes as they are
         logging.getLogger("tessellate.chat").exception("chat: the composer's brief failed")
         return
@@ -203,12 +219,12 @@ def _web_answer(req: _StreamRequest, question: str) -> tuple[dict, list[dict]] |
     half): the search the agent's `web_search` uses, the top pages read as
     text (`fetch_readable_cached`, the reader's own checks), each page a
     source of kind "web" cited by its address. None when nothing answers."""
-    from tessellate.search import websearch
+    from tessellate.search import web_expand, websearch
 
     config = deps.get_config()
     searxng_url, provider = websearch.settings_from(config)
     try:
-        results = websearch.search_web(composer_digest.web_query(question, _home_place(config)), limit=5, searxng_url=searxng_url or None, provider=provider)
+        results = web_expand.search(config, composer_digest.web_query(question, _home_place(config)), limit=5, searxng_url=searxng_url or None, provider=provider)
     except websearch.WebSearchError as exc:
         #: One line: a refused optional service (SearXNG not running) is not a bug.
         logging.getLogger("tessellate.chat").info("chat: web search failed for a composed answer: %s", exc)

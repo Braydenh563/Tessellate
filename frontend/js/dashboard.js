@@ -913,7 +913,7 @@ sizeDashWidgets.read = function sizeDashWidgetsRead() {
   //: Never while hidden (dashcls-1031: a hidden grid measured every card 0px, layout shift 0.34); the
   //: class test avoids the visibility API's whole-page style flush (129 ms at 4x, W25 D7, INBOX 1741).
   if (!grid || grid.closest(".hidden")) return null;
-  const cards = [...grid.querySelectorAll(".dash-widget")];
+  const cards = sizeDashWidgets.letGo(grid, [...grid.querySelectorAll(".dash-widget")]);
   //: One layout a call, reads before writes (INBOX 1591, 85ms forced layout); `align-items: start` makes a
   //: card its content height at any span. Observer-reported heights are used as is (L-world-class-620:
   //: the rect read cost 49 to 307 ms at 4x on 500 notes); only unreported cards are read.
@@ -945,7 +945,7 @@ function watchDashWidgets() {
     }
     //: Not behind the veil (INBOX 1741): the grid is hidden while its cards fill and `renderDashboard`'s settle
     //: sizes it once as it lifts; a pass per fill was 5 or 6 forced layouts at boot.
-    return { follow: dashSizeJob.follow?.read(), plan: grid.classList.contains("dash-filling") ? null : sizeDashWidgets.read() };
+    return { follow: dashSizeJob.follow?.read(), plan: sizeDashWidgets.held(entries, grid) || grid.classList.contains("dash-filling") ? null : sizeDashWidgets.read() };
   };
   dashSizeJob.write = ({ follow, plan }) => {
     dashSizeJob.follow?.write(follow);
@@ -954,7 +954,7 @@ function watchDashWidgets() {
   //: Observing fires once for every card, so the first sizing is the observer's, a frame on,
   //: with the widgets drawn rather than empty: sizing here as well was a whole-page layout
   //: (46 + 25ms at 4x) inside the response that delivered the notes.
-  for (const card of grid.querySelectorAll(".dash-widget")) {
+  for (const card of [...grid.querySelectorAll(".dash-widget"), grid]) {
     dashSizeJob.cards.push(card);
     observeSize(card, dashSizeJob);
   }

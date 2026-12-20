@@ -110,8 +110,10 @@ def test_a_new_map_is_not_fitted_again_after_it_is_framed():
     text = frontend_text("whiteboard.js")
     start = text.index('if (board.type === "map") await wbMapTidyFresh();')
     tail = text[start : start + 400]
-    fit = tail.index("wbZoomToFit({ animate: false })")
+    #: The fit moved into `wbFrameBoardOnOpen` (L-whiteboard-147: a phone's floor scale), which still opens with it.
+    fit = tail.index("wbFrameBoardOnOpen()")
     assert 'board.type !== "map"' in tail[:fit], tail
+    assert re.search(r"function wbFrameBoardOnOpen\(\) \{\s+wbZoomToFit\(\{ animate: false \}\);", text)
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

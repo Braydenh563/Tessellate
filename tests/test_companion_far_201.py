@@ -137,3 +137,22 @@ def test_a_walking_or_poofing_companion_is_never_far() -> None:
     assert "nmb.anim" in moving and "nmb.hopAnim" in moving and "nmb.glideAnim" in moving
     assert '"running"' in moving and '"paused"' in moving
     assert "nameMarkBuddyPointer.moving()" in _block(far, "nameMarkBuddyPointer.away = ", "};")
+
+
+def test_a_moves_end_marks_the_pointer_again() -> None:
+    # L-general-799: marked only when a move starts, a far still mouse left the figure hit-testable after it landed
+    # (data-nmb-far false 4 s after the move, measured; true after the fix).
+    travel = (ROOT / "frontend" / "js" / "avatars-travel.js").read_text(encoding="utf-8")
+    end = _block(travel, "moving?.finished.then(", "}, () => {});")
+    assert "K.nameMarkBuddyPointer?.mark()" in end
+
+
+def test_gaze_follows_at_half_rate_641():
+    """L-ui-modernisation-641 (owner 2026-12-20): the pointer's look and shy check run five times a second, not ten.
+
+    Measured (4 s of 50 moves a second round Atlas's head, MutationObserver on its style writes): 187 before, 96 after.
+    """
+    notice = raw_with_pieces("avatars-notice.js")
+    assert "nameMarkBuddyPointer.gapMs = 200;" in notice
+    assert "now - nmb.shyAt < nameMarkBuddyPointer.gapMs" in notice
+    assert "now - nmb.shyAt < 100" not in notice

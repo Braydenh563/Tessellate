@@ -5599,19 +5599,6 @@ select {
 #settings-modal .settings-group .help-head > h4 {
   margin: 0;
 }
-#settings-modal .settings-group > .help-head {
-  margin: var(--space-6) 0 var(--space-3);
-}
-#settings-modal .settings-group > .help-head:first-child {
-  margin-top: 0;
-}
-/* Same proximity rule the bare-heading case already has: the one short line
-   left under a heading belongs to it, so it sits tight underneath and the
-   next control keeps its distance. */
-#settings-modal .settings-group .help-head + p.muted:not(.empty-line) {
-  margin-top: calc(var(--space-2) * -1);
-  margin-bottom: var(--space-4);
-}
 
 .help-head .atlas-mark-agent {
   width: var(--control-h-dense);
@@ -5619,15 +5606,6 @@ select {
   font-size: var(--text-base);
 }
 
-#settings-modal details.settings-group[data-fold-key] > summary > h3,
-#settings-modal details.settings-group[data-fold-key] > summary > .help-head {
-  flex: 1 1 auto;
-  margin: 0;
-}
-
-#settings-modal details.settings-group[data-fold-key][open] {
-  padding-bottom: var(--space-6);
-}
 /* Collapsed, it is `.hidden` and renders nothing; open, `wireHelpPopover`
    moves it to <body> and adds `.help-popover`, which brings the padding,
    width cap, scroll and caret. So all this needs is the rhythm between the

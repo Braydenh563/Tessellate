@@ -31,7 +31,7 @@ class SpaceCreate(BaseModel):
     # "default" could be created and break the reserved sentinels, so the
     # server no longer trusts it at all rather than merely validating it.
     id: str | None = None
-    name: str = Field(min_length=1)
+    name: str  # an empty name gets routes_spaces' one sentence (L-general-634)
     icon: str = Field(min_length=1, default="ph-circles-four")
     #: A private space (INBOX 1727): made sealed, so it needs the vault key.
     is_private: bool = False
@@ -40,7 +40,7 @@ class SpaceUpdate(BaseModel):
     # Optional: update_space only writes fields the caller actually sent,
     # so omitting one (e.g. renaming without touching the icon) can't
     # blank out the other with None (see routes_spaces.update_space).
-    name: str | None = Field(default=None, min_length=1)
+    name: str | None = None
     icon: str | None = Field(default=None, min_length=1)
     #: None means "leave as it is", the same convention as the two above.
     hidden_from_all: bool | None = None
@@ -466,7 +466,7 @@ class EntryOut(BaseModel):
 class TurnFrame(BaseModel):
     """What a composed answer showed (`composer_dialogue.turn_frame`), echoed back by the page so
     the next turn binds to it before searching (fable-composer-1110 F1). Client input: bounded
-    here, and its note ids are read only through `chat_turn._cited_scope`, which checks each."""
+    here, and its note ids are read only through `chat_service_scope._cited_scope`, which checks each."""
 
     note_ids: list[int] = Field(default_factory=list, max_length=5)
     subject: str = Field(default="", max_length=80)
@@ -475,8 +475,11 @@ class TurnFrame(BaseModel):
     ask: str = Field(default="", max_length=200)
     dates: list[Annotated[str, Field(max_length=10)]] = Field(default_factory=list, max_length=5)
     items: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=12)
+    #: The reminders, goals and documents the answer used, as {"kind", "id"} (L-chat-734); not note ids.
+    refs: list[dict] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def _real_days(self):  # noqa: ANN202
+        self.refs = [{"kind": r["kind"], "id": r["id"]} for r in self.refs if r.get("kind") in ("reminder", "goal", "document") and type(r.get("id")) is int]
         self.dates = [d for d in self.dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         return self

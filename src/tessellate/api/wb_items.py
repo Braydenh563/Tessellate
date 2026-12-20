@@ -443,11 +443,13 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     for item in body.objects:
         _require_object_data(item)
         _require_diagram_row(db, item)
-    for item in body.nodes:
-        _save_node(db, nodes[item.id], item)
-    for item in body.sketches:
-        _save_sketch(db, sketches[item.id], item)
+    # Every kind inside the one guard (L-whiteboard-136): a card or a drawing
+    # deleted under the batch is the same 404 an object is, never a 500.
     try:
+        for item in body.nodes:
+            _save_node(db, nodes[item.id], item)
+        for item in body.sketches:
+            _save_sketch(db, sketches[item.id], item)
         for item in body.objects:
             _save_object(db, objects[item.id], item)
         for item in body.places:

@@ -4680,6 +4680,29 @@ html[data-chrome="native"] #top-bar #brand-logo {
   .doc-finding-line-row > .doc-finding-why {
     grid-column: 2;
   }
+  /* The stacked line takes the button's width (a flex item with min-width 0 shrank
+     to its content's floor, so the word showed as "c...", L-documents-268). The
+     flagged text wraps in full; the reason keeps two lines and the rest is the
+     title on hover and focus. */
+  .doc-finding-line-row {
+    flex: 1 1 0;
+    align-items: start;
+  }
+  .doc-finding-line-row > .doc-finding-words {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+  .doc-finding-line-row > .doc-finding-why {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+  .doc-prose-rowhead {
+    align-items: start;
+  }
 }
 /* The head of the menu says the same three things stacked, because the menu is
    a column 15rem wide and the reason is a sentence. */
@@ -6147,3 +6170,13 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
   }
 }
+
+/* L-mindmap-46: the named fills of a map boundary, the frame palette's own colours. */
+.wb-map-boundary[data-fill="red"] { --wb-boundary: #da5252; }
+.wb-map-boundary[data-fill="amber"] { --wb-boundary: #c99a1c; }
+.wb-map-boundary[data-fill="green"] { --wb-boundary: #15952b; }
+.wb-map-boundary[data-fill="teal"] { --wb-boundary: #159172; }
+.wb-map-boundary[data-fill="blue"] { --wb-boundary: #387fe3; }
+.wb-map-boundary[data-fill="violet"] { --wb-boundary: #9b63e9; }
+.wb-map-boundary[data-fill="pink"] { --wb-boundary: #ce5591; }
+.wb-map-sticky-text { fill: #2b2a1f; }

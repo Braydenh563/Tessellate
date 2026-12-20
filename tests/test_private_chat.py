@@ -45,6 +45,18 @@ def _footprint(session):
     }
 
 
+@pytest.fixture(autouse=True)
+def _vault_open(session):
+    """The Ask again row is read back from sealed audit text (L-general-637): an account has a vault."""
+    from tessellate.core import vault
+
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()
+
+
 @pytest.fixture()
 def beans(session):
     manager.create_entry(session, "The beans need netting next week")

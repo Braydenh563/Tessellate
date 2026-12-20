@@ -434,7 +434,13 @@ MID_TOPICS: list[dict] = [
             "groups under its title: the arrow beside Categories, Most used "
             "or Saved searches folds that section (it stays folded), and "
             "Show empty reveals categories with no notes. Settings, Skills has Reorganise my "
-            "categories and Clean up my tags for a bigger tidy."
+            "categories and Clean up my tags for a bigger tidy. On a card, "
+            "press a category chip for its options, or drag it onto a category "
+            "in the sidebar; press a tag chip to show the notes with that tag, "
+            "and right-click it (or press the menu key) to rename or remove it. "
+            "The calendar chip lists the dates a note mentions, which is not a "
+            "reminder. Tidy, in the Notes bar, reviews weak links, stray tags, "
+            "uncategorised and duplicate notes and old reminders."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },

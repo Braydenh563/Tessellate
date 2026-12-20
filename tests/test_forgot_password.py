@@ -252,7 +252,8 @@ def test_wrong_keys_earn_the_same_waits_as_wrong_passwords(client, monkeypatch):
     monkeypatch.setattr(routes_auth.time, "time", lambda: now)
     for _ in range(routes_auth._FAILURE_ALLOWANCE):
         assert _recover(local, crypto.new_recovery_key()).status_code == 401
-    assert _recover(local, crypto.new_recovery_key()).status_code == 429
+    waited = _recover(local, crypto.new_recovery_key())
+    assert waited.status_code == 429 and "wrong recovery keys" in waited.json()["detail"]  # names what was tried (L-general-630)
     # The same buckets: the right key waits, and so does the password.
     assert _recover(local, key).status_code == 429
     assert local.post("/auth/unlock", json={"password": PASSWORD}).status_code == 429

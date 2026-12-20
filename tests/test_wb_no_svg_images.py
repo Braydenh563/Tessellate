@@ -1,9 +1,11 @@
 """Source text: the routes run through the test client; the page half runs only in a browser (no DOM here), so it is checked as source text.
 
-No SVG reaches a board as an image object (L-whiteboard-39 closed as moot by fact).
+No raw SVG reaches a board as an image object (L-whiteboard-39 closed as moot by fact).
 
-An SVG is markup that can run script, and `/media/` serves from the app's own origin, so it never
-takes one. Each way a picture gets onto a board is checked here, so "there is no SVG image to
+An SVG is markup that can run script, and `/media/` serves from the app's own origin. Since
+L-whiteboard-202 (owner decision) an uploaded SVG is cleaned by the server (`core/svg_clean.py`),
+kept only when listed, and served with a sandbox policy; a data:, outside or unlisted SVG address
+still never takes. The cases for the cleaner itself are in `test_wb_svg_202.py`. Each way a picture gets onto a board is checked here, so "there is no SVG image to
 recolour" stays a fact and not a belief: the upload, the object validation, a template or library
 item, the board paste (what an SVG re-import uses), the link fetch, the converters, and the
 client paths that decide what is uploaded (source tests; the browser half is not run here).
@@ -28,7 +30,7 @@ JS = ROOT / "frontend" / "js"
 SVG = b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><rect/></svg>'
 SVG_URI = "data:image/svg+xml;base64," + base64.b64encode(SVG).decode()
 BAD_URLS = [
-    "/media/evil.svg", "/media/evil.SVG", "/media/evil.svgz", "/media/evil.html", "/media/noext",
+    "/media/evil.svgz", "/media/evil.html", "/media/noext",
     SVG_URI, "data:image/svg+xml,%3Csvg/%3E", "https://example.com/a.svg",
 ]
 
@@ -44,8 +46,8 @@ def _between(text: str, start: str, end: str) -> str:
 
 # --- 1, 2: paste and drop upload first; the upload is the one door -------------------------------------------
 
-@pytest.mark.parametrize("name", ["a.svg", "a.SVG", "a.svgz"])
-def test_upload_refuses_an_svg_file_by_suffix(ai_client, name):
+@pytest.mark.parametrize("name", ["a.svgz"])
+def test_upload_refuses_a_compressed_svg_by_suffix(ai_client, name):
     got = ai_client.post("/media/upload", files={"file": (name, SVG, "image/svg+xml")}, data={"board": "true"})
     assert got.status_code == 415
 
@@ -56,8 +58,15 @@ def test_upload_refuses_svg_markup_named_like_a_picture(ai_client, name):
     assert got.status_code == 415
 
 
-def test_the_upload_list_has_no_svg_and_the_object_rule_matches_it():
-    assert ".svg" not in routes_files.MEDIA_SUFFIXES
+@pytest.mark.parametrize("data", [{}, {"direct": "true"}])
+def test_an_svg_is_taken_only_as_a_board_picture(ai_client, data):
+    #: L-whiteboard-202: the cleaner runs for a board picture; any other door stays shut.
+    got = ai_client.post("/media/upload", files={"file": ("a.svg", SVG, "image/svg+xml")}, data=data)
+    assert got.status_code == 415
+
+
+def test_the_upload_list_takes_svg_and_the_object_rule_matches_it():
+    assert ".svg" in routes_files.MEDIA_SUFFIXES
     #: Uploads also take the two video types (L-documents-75), which a board picture never is.
     assert set(wb_model.MEDIA_PICTURE_SUFFIXES) == set(routes_files.MEDIA_SUFFIXES) - set(routes_files.VIDEO_TYPES)
 
@@ -79,7 +88,7 @@ def test_paste_and_drop_place_only_what_the_upload_returned():
     assert "wbPlaceUploadedImage(new File(" in src
     # The one direct placement is an address already inside this notebook, and it is the only image object made here.
     assert 'if (local.startsWith("/media/")) return wbPlaceImageUrl(local, x, y);' in src
-    assert src.count('wbCreateObject("image"') == 1 and 'wbCreateObject("image", { url }' in src
+    assert src.count('wbCreateObject("image"') == 1 and 'wbCreateObject("image", alt ? { url, alt } : { url }' in src
 
 
 def test_no_client_image_object_is_made_from_a_data_or_outside_address():
@@ -98,10 +107,10 @@ def test_an_image_object_with_an_svg_address_is_refused(ai_client, url):
     assert made.status_code == 422
 
 
-def test_an_existing_image_object_cannot_be_pointed_at_an_svg(ai_client):
+def test_an_existing_image_object_cannot_be_pointed_at_an_svg_data_address(ai_client):
     made = ai_client.post("/whiteboard/objects", json={"kind": "image", "data": {"url": "/media/ok.png"}})
     assert made.status_code == 201, made.text
-    got = ai_client.put(f"/whiteboard/objects/{made.json()['id']}", json={"kind": "image", "data": {"url": "/media/evil.svg"}})
+    got = ai_client.put(f"/whiteboard/objects/{made.json()['id']}", json={"kind": "image", "data": {"url": SVG_URI}})
     assert got.status_code == 422
 
 
@@ -110,13 +119,13 @@ def test_the_picture_suffixes_still_pass(name):
     assert wb_model.MEDIA_URL_RE.match(name)
 
 
-def test_the_topic_picture_refuses_an_svg_address(ai_client):
-    made = ai_client.post("/whiteboard/objects", json={"kind": "text", "data": {"content": "x", "image": "/media/evil.svg"}})
+def test_the_topic_picture_refuses_an_svg_data_address(ai_client):
+    made = ai_client.post("/whiteboard/objects", json={"kind": "text", "data": {"content": "x", "image": SVG_URI}})
     assert made.status_code == 422
 
 
-@pytest.mark.parametrize("url,code", [("/media/evil.svg", 422), ("/media/fill.png", 200)])
-def test_a_picture_fill_refuses_an_svg_address(ai_client, url, code):
+@pytest.mark.parametrize("url,code", [(SVG_URI, 422), ("/media/fill.png", 200)])
+def test_a_picture_fill_refuses_an_svg_data_address(ai_client, url, code):
     data = json.dumps({"d": "M 0 0 L 10 0 L 10 10 Z", "shape": "rect", "color": "#123456", "width": 2, "fill_image": url})
     got = ai_client.post("/whiteboard/sketches", json={"data": data})
     assert got.status_code == code

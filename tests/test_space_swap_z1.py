@@ -155,7 +155,7 @@ EXEMPT = {
     "autoSessionPending": "sign-in state",
     "lockedByHand": "sign-in state",
     "pinHere": "sign-in state",
-    "vaultOpen": "sign-in state",
+    "vaultOpenValue": "sign-in state",
     "_apiCache": "cleared by clearApiCache() in the swap",
     "currentDoc": "closed by the swap (showNoDocument)",
     "docDirty": "saved and reset by the swap",

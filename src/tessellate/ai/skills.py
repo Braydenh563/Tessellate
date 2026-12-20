@@ -1632,8 +1632,8 @@ BUILTIN_SKILLS: list[dict] = [
         "tools": [*_READING_TOOLS, "ask_user", "list_skills", "save_skill"],
     },
     {
-        "name": "Tidy my chats",
-        "description": "Sorts and groups your saved chats and pins the ones worth keeping close.",
+        "name": "Pin the chats I return to",
+        "description": "Looks through your saved chats and pins the ones you come back to; use Tidy my chat list to sort, group or rename them.",
         "when_to_use": "when the saved chats list has grown long, or I ask to sort, group or pin chats",
         "prompt": "Look through my saved chats, group them, and pin the ones I keep coming back to.",
         "steps": [

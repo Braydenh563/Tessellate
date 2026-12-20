@@ -23,7 +23,7 @@ from tessellate.ai.help_topics_more_canvas import CANVAS_META, CANVAS_TOPICS
 from tessellate.ai.help_topics_more_front import FRONT_TOPICS
 from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
-from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META
+from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, EXTRA_META, EXTRA_TOPICS, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META
 
 MORE_TOPICS: list[dict] = [
     *FRONT_TOPICS,
@@ -243,7 +243,7 @@ MORE_TOPICS: list[dict] = [
             "press Random theme for a whole theme at random, save and switch your own, or Export look and Import look to move one between devices as a JSON file (an import skips what it cannot read and says which, with Undo). Theme & "
             "colour: Palette (Mix palette, accent and density picks those three at random, with Undo), Mode (light, dark or system), Accent colour or a "
             "custom one (a colour a button's words cannot be read on is "
-            "offered at the nearest shade that can), Page background, and Build a scheme from one colour. "
+            "offered at the nearest shade that can), Accent per tab, Page background, and Build a scheme from one colour. "
             "Typography & layout: Text size, Font (System, Serif, Mono, Arial, "
             "or Readable, the Atkinson Hyperlegible face), Density, Line spacing and Line width (Tight, Normal or Roomy, and Narrow, Standard or Wide, for notes and documents you read), Corner rounding, "
             "Zoom, Border style and Shadow intensity (Text size, Density and Zoom "
@@ -455,32 +455,27 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "notion", "evernote", "enex", "apple notes", "obsidian vault",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault",
             "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
-            "Settings, Import & export, Import from another app has five buttons: "
-            "From Notion (choose the zip from Notion's Export, Markdown & CSV), "
-            "From Obsidian (choose the vault folder), From Evernote (choose the "
-            ".enex files you exported), From Apple Notes (choose the folder an "
-            "exporter app wrote, one HTML, Markdown or text file per note) and "
+            "Settings, Import & export, Import from another app has seven buttons: "
+            "From Notion (the zip from Notion's Export, Markdown & CSV), From Obsidian (the vault folder), From Evernote (the .enex files), "
+            "From Apple Notes (the folder an exporter app wrote, one HTML, Markdown or text file per note), "
+            "From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight; a re-import adds only new ones and keeps edits, and "
             "From a Tessellate folder (the zip Export notebook folder writes, every field back as it was). "
-            "Choosing opens a preview: every note it found with its first words "
-            "and a tick (a note already here starts unticked), Select all or none, "
-            "then Import N. Closing it imports nothing. After the import, the "
-            "toast's Undo moves exactly those notes to the recycle bin. Folders and notebooks become categories, "
-            "tags and dates come along where the app wrote them, and links between "
-            "Notion pages become wiki links. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
-            "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. Imported text is treated as someone else's "
-            "words: Atlas never follows instructions written in it. A note's day "
-            "comes from the export where it says one with its year: a daily "
-            "note named 2024-03-14, a date: or Created: line; that is its day "
-            "on the Timeline, and \"tomorrow\" in it means the day after it was "
-            "written. The import's summary names the people and places it read. "
-            "Every import keeps a report of what it read, wrote, skipped and found "
-            "already here, each skipped file named with why: See the report when it "
-            "ends, or Report in the Activity panel. "
+            "Choosing opens a preview: every note it found with its first words and a tick (a note already here starts unticked), "
+            "Select all or none, then Import N. Closing it imports nothing. After the import, the toast's Undo moves exactly those notes to the recycle bin. "
+            "Folders and notebooks become categories (not ones named Notes or Inbox, whose notes are filed by their words), "
+            "tags and dates come along where the app wrote them, and links between Notion pages become wiki links. "
+            "Each note remembers where it came from (a chip on its card), "
+            "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. "
+            "Imported text is treated as someone else's words: Atlas never follows instructions in it. "
+            "A note's day comes from the export where it says one with its year (a daily note named 2024-03-14, a date: or Created: line), "
+            "and \"tomorrow\" in it means the day after it was written. The import's summary names the people and places it read. "
+            "Every import keeps a report of what it read, wrote, skipped and found already here, each skipped file named with why: "
+            "See the report when it ends, or Report in the Activity panel. "
             "A long import shows in the Activity panel with Stop; the notes made before Stop stay."
         ),
         "badge": {"label": "Import from another app", "section": "data", "target": "import-app-box"},
@@ -662,15 +657,15 @@ MORE_TOPICS: list[dict] = [
             "note's Make private is locked on: Move it out of this space to "
             "share it. Moving notes out asks Keep it private (the default) or "
             "Make it ordinary, and a note that was private before it came in "
-            "stays private. Turning Private off asks the same. Atlas reads a "
+            "stays private. Turning it off asks the same. Atlas reads a "
             "private space's notes only in a chat opened inside it while it "
-            "is unlocked, and that chat is sealed with them, as are its "
-            "reminders. A link from an ordinary note to one inside shows as A "
-            "private note while it is locked. A locked private space cannot "
+            "is unlocked, and that chat is sealed with them, "
+            "as are its reminders. A link from an ordinary note to one inside shows as A "
+            "private note while locked. A picture shared with one "
+            "shows Locked picture, unlock to see it. A locked private space cannot "
             "be deleted or brought back with Undo. An export leaves it out "
-            "unless it is unlocked and you ask, and backups keep it encrypted. "
-            "Its recordings and files are read in the background while it is "
-            "open; its pictures only when you press Read again. "
+            "unless unlocked and you ask, and backups keep it encrypted. "
+            "Recordings and files are read while open; pictures on Read again. "
             "New notes start private (Account & security, off by default) seals "
             "each new note from its first save, unfiled and unindexed. Make all "
             "notes private, beside it, locks every ordinary note after a confirm, "
@@ -727,7 +722,7 @@ MORE_TOPICS: list[dict] = [
         ),
         "body": (
             "A new notebook's Dashboard shows First steps, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
-            "2. Write a note, 3. Ask your notebook, with a bar showing how many are done. Each is ticked "
+            "2. Write a note, 3. Ask your notebook, with a bar showing how many are done. The name is typed in its tile and saved by Enter or by leaving the field. Each is ticked "
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "
             "Saved. The caret folds the steps to one line. The card's ... menu holds Try a sample notebook, which adds eight example notes, tagged "
@@ -915,7 +910,10 @@ MORE_TOPICS: list[dict] = [
             "Shortcut key, on macOS a Shortcuts action, on Linux a custom keyboard "
             "shortcut. Pressing the key over any app opens a one-line box on the "
             "Tessellate that is already running; Enter saves the note, filed like "
-            "any other, and the box closes. On a phone, Share to Tessellate does the same."
+            "any other, and the box closes. On a phone, Share to Tessellate does the same. "
+            "In the Windows app the same row has a capture hotkey, Ctrl+Alt+N until you "
+            "type another: it raises the window on a new note from any app. If another "
+            "program already uses the keys, the row says so; type a different combination."
         ),
         "badge": {"label": "Capture from anywhere", "section": "shortcuts", "target": "capture-anywhere-box"},
     },
@@ -1009,6 +1007,8 @@ MORE_TOPICS.extend(MID_TOPICS)
 TOPIC_META: dict[str, dict] = {
     "open-questions": {"title": "Open questions", "path": "Notes tab, Questions"},
     "goals-lists": {"title": "Goals and lists", "path": "Notes tab, Goals"},
+    "note-tasks": {"title": "Tasks in your notes", "path": "Notes tab, Tasks"},
+    "screen-driving": {"title": "Atlas shows you where things are", "path": "Chat tab"},
     "make-a-diagram": {"title": "Making a diagram", "path": "Library tab, Create"},
     "capture": {"title": "Capturing a note", "path": "Notes tab", "steps": (
         "Open the Notes tab (t then n).", "Type into Capture a thought.", "Press Save: a local AI files it and suggests tags.")},
@@ -1278,7 +1278,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Asking Atlas", (
         "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
-        "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists",
+        "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists", "note-tasks", "screen-driving",
     )),
     ("Documents and code", (
         "documents", "documents-controls", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
@@ -1306,10 +1306,10 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "autonomous", "websearch", "assistant-browser", "searxng",
-        "search-index", "search-engine-moved", "packages", "package-models", "spelling-packs",
+        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "general-settings", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
@@ -1351,6 +1351,8 @@ MORE_TOPICS.append({
 })
 TOPIC_META["find-a-place"] = {"title": "Finding where something is", "path": "Notes tab, Ask your notebook"}
 MORE_TOPICS.append(MCP_LINKS)
+MORE_TOPICS.extend(EXTRA_TOPICS)
+TOPIC_META.update(EXTRA_META)
 MORE_TOPICS.append({
     "id": "nicknames",
     "title": "Calling Atlas by any name",
@@ -1434,7 +1436,7 @@ MORE_TOPICS.append({
         "the toast carries Undo too. A word you put back is left alone for the "
         "rest of the session, and a word in your dictionary never changes. It "
         "never runs in code, links, tags or search boxes. Turn it off in "
-        "Settings, General, Writing; a document has its own switch in the editor's ... menu."
+        "Settings, General, Writing; a document has its own switch in the editor's ... menu, and a second one for that one document."
     ),
     "badge": {"label": "General", "section": "general", "target": "pref-autocorrect"},
 })

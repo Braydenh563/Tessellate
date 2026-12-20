@@ -34,7 +34,7 @@ _BARE_CALLS = {"urlopen", "hf_hub_download", "snapshot_download", "create_connec
 #: ever talks to this computer; "caller" means a caller inside a purpose block
 #: or a labelled function. Never add a line for new code that can be labelled.
 SITES: dict[str, str] = {
-    "__main__.py::_localhost_works": "loopback: the launcher checks its own port",
+    "__main__.py::_health_failure": "loopback: the launcher checks its own port",
     "__main__.py::_port_holder": "loopback: asks whoever holds this computer's port",
     "__main__.py::_wait_for_server": "loopback: waits for this app's own port",
     "__main__.py::_wait_for_server_with_progress": "loopback: waits for this app's own port",

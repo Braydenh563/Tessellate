@@ -127,23 +127,6 @@ def built(kind: str, names: tuple[str, ...], who: str = "") -> tuple[str, ...]:
     return _expand(frames, stances, slots, (MAX_WORDS, 200))
 
 
-#: Welcomes put together the same way: `S`/`s` a phrase of the time of day.
-GREETING_FRAMES = ("{I}, {a}. {S}", "{S}, {a}", "{I}, {s}", "{S}. {I}, {a}")
-#: A welcome is shorter than an answer line (the banner's headline): words, characters.
-GREETING_MAX = (9, 56)
-
-
-@cache
-def greetings(names: tuple[str, ...], slot: str) -> tuple[str, ...]:
-    """Every welcome the blend `names` can build for one time of day: the
-    first voice's interjections, either voice's address."""
-    from tessellate.ai import persona_frames as frames
-
-    _me, mine, theirs = _records(names, "open")
-    slots = {"I": _parts(mine, "i"), "a": tuple(dict.fromkeys((*_parts(mine, "a"), *_parts(theirs, "a"))))}
-    return _expand(GREETING_FRAMES, _parts({"t": frames.TIMES[slot]}, "t"), slots, GREETING_MAX)
-
-
 @cache
 def voice_parts(names: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """The blend's interjections (the first voice's) and its ways to address

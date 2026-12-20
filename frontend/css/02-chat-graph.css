@@ -1350,7 +1350,10 @@ body.graph-fullscreen-on .sidebar-panel {
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
-  z-index: var(--layer-panel);
+  /* Ctrl+K works over any open panel or dialog (L-general-881): the palette's
+     tier is the finder's (later in the page, so it draws over it), under the
+     confirm tier. At the panel layer it opened underneath Settings. */
+  z-index: calc(var(--layer-over-modal) + 1);
 }
 #palette-card {
   width: min(44rem, 92vw);
@@ -1802,14 +1805,16 @@ kbd {
   transition: none;
 }
 /* The old sky over the new one for a theme change, fading out (dashboard.js,
-   refreshArtForTheme). Three times `--ui-slow`, which is 0 with interface
-   animations off, so that case is instant. */
+   refreshArtForTheme). One and a half times `--ui-slow` (360ms), which is 0
+   with interface animations off, so that case is instant. It was three times:
+   five quick theme switches measured 735ms from the last one to a clear sky,
+   and the owner read that as the constellation loading (L-general-584). */
 .art-holder > .art-veil {
   position: absolute;
   inset: 0;
   opacity: 1;
   pointer-events: none;
-  transition: opacity calc(var(--ui-slow) * 3) var(--ease-in-out);
+  transition: opacity calc(var(--ui-slow) * 1.5) var(--ease-in-out);
 }
 .art-holder > .art-veil.is-leaving {
   opacity: 0;
@@ -3737,7 +3742,9 @@ mark.lightbox-hit {
    that says "this cluster is dense and that one is a chain", and drawn at the
    dots' own weight they swamp the notes they join. `currentColor` so they take
    the panel's accent with everything else in it. */
+/* `fill: none` for the arcs, which are paths (L-graph-92). */
 .graph-minimap-edge {
+  fill: none;
   stroke: currentColor;
   stroke-width: 0.5;
   opacity: 0.3;
@@ -5511,3 +5518,4 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   max-height: min(18rem, 60vh);
   overflow-y: auto;
 }
+

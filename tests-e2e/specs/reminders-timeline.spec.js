@@ -42,6 +42,8 @@ test("a reminder moved to the bin comes back with Undo", async ({ page }) => {
   await openApp(page);
   await openTab(page, "reminders");
   const text = `Return the drill ${Date.now() % 10000}`;
+  // The pickers and their own text field are behind More options (L-ui-modernisation-603).
+  await page.click("#reminder-more > summary");
   await page.fill("#reminder-text", text);
   await page.click("#reminder-add");
   const row = reminderRow(page, text);

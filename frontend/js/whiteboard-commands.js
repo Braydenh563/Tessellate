@@ -61,6 +61,8 @@
     lessLevel: () => wbIsMap() && wbMapBuild.ring(wbMapIndex(), wbMapHidden(wbMapIndex()), -1).ids.length > 0,
     clone: () => Boolean(wbCloneSource()),
     selection: () => wbCommandSelectionCount() > 0,
+    //: One note card selected: its note is the source it opens (`wbMapOpenReference.card`).
+    source: () => wbSelectedItem?.kind === "node" && wbMultiSelection.size <= 1,
     //: A selected part that was placed from the library, and one placed linked (library-more.js `copies`).
     libraryCopy: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).length > 0,
     libraryLinked: () => wbCommandSelectionCount() > 0 && wbFmtState.libraryMore?.copies.collect(wbFmtState.libraryMore.copies.selectionRows()).some((c) => c.ref.linked),
@@ -75,6 +77,8 @@
     topicset: () => wbMapLazy.boundaryTargets().length > 1,
     stickered: () => wbMapLazy.stickerCopies().length > 1,
     stickies: () => wbMapLazy.affinityTargets().length > 1,
+    aiFrame: () => Boolean(wbMapLazy.aiFrame()),
+    aiLink: () => Boolean(wbMapLazy.aiLinkTarget()),
     measurable: () => wbJoinableEntries().length >= 2 || wbCommandTextTarget()?.kind === "link",
     linkable: () => wbMultiSelection.size <= 1 && Boolean(wbSelectedItem) && wbTakesLink(wbSelectedItem.kind, wbFindItem(wbSelectedItem.kind, wbSelectedItem.id)),
     two: () => wbCommandSelectionCount() >= 2,
@@ -277,6 +281,9 @@
     { id: "sticker-match", group: "Edit", icon: "ph:copy-simple", label: "Make every copy of this icon or emoji look like it", menu: "Match all copies", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerMatch() },
     { id: "sticker-swap", group: "Edit", icon: "ph:swap", label: "Swap this icon or emoji for another everywhere it is placed", menu: "Swap everywhere", keys: "", surface: "board", needs: "stickered", run: () => wbMapLazy.stickerSwap() },
     { id: "affinity-sort", group: "Edit", icon: "ph:squares-four", label: "Group the selected stickies into frames by theme", menu: "Group by theme…", keys: "", surface: "board", needs: "stickies", run: () => wbMapLazy.affinitySort() },
+    { id: "ai-summarise-frame", group: "Edit", icon: "ph:sparkle", label: "Summarise the frame: the words inside it, drafted as a question in the chat", menu: "Summarise this frame", keys: "", surface: "board", needs: "aiFrame", run: () => wbMapLazy.aiSummariseFrame() },
+    { id: "ai-stickies-to-map", group: "Edit", icon: "ph:tree-structure", label: "Make a mind map from the selected stickies, grouped by theme", menu: "Stickies to a mind map", keys: "", surface: "board", needs: "stickies", run: () => wbMapLazy.aiStickiesToMap() },
+    { id: "ai-explain-link", group: "Edit", icon: "ph:sparkle", label: "Explain the link on the selected item", menu: "Explain this link", keys: "", surface: "board", needs: "aiLink", run: () => wbMapLazy.aiExplainLink() },
     { id: "react", group: "Edit", icon: "ph:thumbs-up", label: "React to the selected items with a stamp", menu: "React with a stamp", keys: "", surface: "board", needs: "voteable", run: () => wbMapLazy.stampMenu() },
     { id: "clear-stamps", group: "Edit", icon: "ph:eraser", label: "Clear every reaction stamp on this board", menu: "Clear all stamps", keys: "", surface: "board", run: () => wbMapLazy.clearStamps() },
     { id: "clear-votes", group: "Edit", icon: "ph:eraser", label: "Clear every vote dot on this board", menu: "Clear all vote dots", keys: "", surface: "board", run: () => wbClearVotes() },
@@ -306,6 +313,8 @@
     { id: "insert-polygon", group: "Insert", icon: "ph:polygon", label: "Polygon: click each corner, double-click or press Enter to close", menu: "Polygon", keys: "", surface: "board", run: () => wbFmtState.shapesJs?.polygonStart() },
     { id: "insert-diagram", group: "Insert", icon: "ph:flow-arrow", label: "Diagram builder", menu: "Diagram builder…", keys: "", surface: "both", run: () => wbEditDiagram() },
     //: draw.io's Edit data (Ctrl+M): the Format panel's Data tab.
+    //: L-whiteboard-127: a note on a board opens its note, with a way back (`wbMapOpenReference.card`).
+    { id: "open-source", group: "Edit", icon: "ph:arrow-square-out", label: "Open the note", keys: "", surface: "board", needs: "source", run: () => wbMapOpenReference.card(wbSelectedItem.id) },
     { id: "edit-data", group: "Edit", icon: "ph:database", label: "Edit data", keys: "Ctrl+M", surface: "board", needs: "selection", run: () => wbFormatOpen("data") },
     { id: "insert-image", group: "Insert", icon: "ph:image", label: "Image from a file", keys: "I", surface: "board", run: wbClickId("wb-add-image") },
     { id: "insert-note", group: "Insert", icon: "ph:note-pencil", label: "A note from the library", keys: "", surface: "both", run: wbClickId("wb-add-note") },
@@ -358,6 +367,7 @@
     { id: "sidebar", group: "View", icon: "ph:sidebar-simple", label: "Show or hide the sidebar", keys: "", surface: "both", run: wbClickId("wb-add-note") },
     { id: "fullscreen", group: "View", icon: "ph:arrows-out", label: "Full screen", keys: "", surface: "both", run: () => toggleWhiteboardFullscreen() },
     { id: "present", group: "View", icon: "ph:presentation", label: "Present frames", keys: "", surface: "board", run: () => wbStartPresenting() },
+    { id: "present-start", group: "View", icon: "ph:presentation", label: "Present from the start", keys: "", surface: "board", run: () => wbStartPresenting({ from: "start" }) },
     { id: "present-map", group: "View", icon: "ph:presentation", label: "Present branches", keys: "", surface: "map", run: () => wbStartPresenting() },
     // The board
     //: The top bar's first two controls, by name (MINDMAP_PLAN 15 row 9: every
@@ -423,12 +433,16 @@
         stickered: "Select a placed icon or emoji that has copies first.",
         measurable: "Select two or more shapes, or one connector, first.",
         linkable: "Select one shape, text box or picture first.",
+        stickies: "Select two or more stickies first.",
+        aiFrame: "Select one frame first.",
+        aiLink: "Select one item with a link first.",
         shape: "Select one closed shape or one connector first.",
         link: "Select one connector first.",
         clone: "Select one shape or text box first.",
         frame: "Select a frame first.",
         comment: "Select one item first.",
         locked: "Nothing on this board is locked.",
+        source: "Select one note first.",
         topic: "Select a topic first.",
         notetopic: "Select a topic that is one of your notes first.",
         drawing: "Select one drawn shape or pen stroke first.",

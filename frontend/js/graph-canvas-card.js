@@ -221,10 +221,12 @@
     return card;
   }
 
-  //: How long the pointer must stay on one note before its card fills. Under a
-  //: deliberate hover (~300 ms) and over the 60 to 100 ms a note takes to
-  //: cross at sweep speed, so a sweep fills nothing and a stop fills at once.
-  const GC_CARD_REST_MS = 120;
+  //: How long the pointer must stay on one note before its card fills. The
+  //: owner, 2026-12-20: "the graph hover popup stops me from being able to
+  //: quickly hover over nodes behind where it appears. can it like appear
+  //: after a longer delay": a tooltip's half second, so skimming the dots
+  //: (each highlights at once) raises no card over the ones behind it.
+  const GC_CARD_REST_MS = 500;
 
   //: Whether the card for `id` may fill at time `now` (a parameter, so a test
   //: passes its own clock). The keyboard (`pointer` false) is never made to

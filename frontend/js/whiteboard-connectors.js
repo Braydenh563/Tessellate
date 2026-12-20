@@ -239,7 +239,7 @@
       const d = Math.hypot(px - p.x, py - p.y);
       if (d <= bestDist) { bestDist = d; best = p.anchor; }
     }
-    return best;
+    return best || wbItemBBox.edgeAnchor(kind, item, px, py, thresholdPx);
   }
 
   //: The standard rectangle/ray intersection: where the line from this box's

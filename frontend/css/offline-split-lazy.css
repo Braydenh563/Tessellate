@@ -2,7 +2,9 @@
    fetched with offline-split.js. library-lazy.css holds the general recipe
    (`.split-button`) but is the Library's, so this notice carries its own
    few lines. One seam: the caret overlaps the action's end edge. */
-.ai-offline-note > .ai-offline-split {
+.ai-offline-note.notice > .ai-offline-split {
+  /* One control at its own width: `.notice > :not(.ph, button, .notice-end)` and the `> div` rule grew it to 480px with the label mid-pill (L-chat-776). */
+  flex: none;
   display: inline-flex;
   height: auto;
   margin-inline-start: auto;

@@ -279,6 +279,15 @@ def save_media_to_library(upload_id: int, session: Session = Depends(get_session
     )
 
 
+@router.delete("/media/{upload_id}/library", status_code=204)
+def unsave_media_from_library(upload_id: int, session: Session = Depends(get_session)) -> None:
+    """The Undo of Add to library: the picture is private to its chat again
+    and drops out of the Library and search (L-chat-680)."""
+    upload = _existing_upload(session, upload_id)
+    upload.board_only = True
+    session.commit()
+
+
 def _set_caption_by_hand(session: Session, upload, body: CaptionBody) -> None:  # noqa: ANN001
     # A hand-typed caption needs no model at all, set it and return,
     # skipping every Ollama/vision-model check.

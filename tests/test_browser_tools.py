@@ -236,3 +236,17 @@ def test_the_palette_agent_opens_the_same_page_in_the_web_panel():
     assert "cmdPaletteAsk.showBrowserPage(event)" in on_tool
     show = source[source.index("cmdPaletteAsk.showBrowserPage = ") :][:400]
     assert "openWebReader(event.panel_url)" in show and 'event.tool !== "browser_read"' in show
+
+
+def test_a_page_the_person_opens_in_the_panel_is_the_page_the_model_reads(client, monkeypatch):
+    """L-chat-991: the panel and the tools shared one page only when the model opened it. A page the
+    person opened (or followed) in the panel left `browser_read` saying no page was open."""
+    tool_browser.reset()
+    monkeypatch.setattr(websearch, "fetch_readable", lambda url: {"url": url, **PAGES[url]})
+    client.put("/preferences", json={"web_search_enabled": True})
+    assert client.get("/websearch/read?url=https://a.example/two").status_code == 200
+    assert client.get("/websearch/read?url=https://a.example/two").status_code == 200  # a reload is not a new page
+    from tessellate.ai.tools import tool_browser as held
+
+    assert [p["url"] for p in held._history] == ["https://a.example/two"]
+    assert "second page talks about tea" in held._view(held._current())["text"]

@@ -193,7 +193,7 @@
     const atlas = nameMarkBuddyHasAtlas(buddy);
     for (const [act, label] of NM_VIEWER_ACTS) {
       const spec = NAME_MARK_BUDDY_ACTS[act];
-      if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !atlas) || (spec.generated && atlas)) continue;
+      if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
       row.appendChild(chip(label, "nm-viewer-act", () => {
         //: Asked for an act, Atlas opens its eyes for it, in 0.6s. Its face dozes on its own mood (atlas.js), which the
         //: body's sleep does not cover, so a drowsy Atlas waved and cheered with its eyes shut (the owner, 2026-11-04).
@@ -938,7 +938,7 @@
         const spec = NAME_MARK_BUDDY_ACTS[next];
         if (!spec || !spec.poses.includes(nmb.pose) || (nmb.cool[next] || 0) > now || nameMarkBuddyActOff(next)) return "";
         if (NMB_LOUD_ACTS.includes(next) && !nameMarkBuddyCalmAllows(now, nmb.loudAt || 0, nmb.loudGap || NMB_LOUD_GAP_MS, nmb.keyAt || 0, nameMarkBuddyScrollAgo())) return "";
-        if (spec.atlas && !nmb.atlasLook) return "";
+        if (spec.atlas && !spec.plain && !nmb.atlasLook) return "";
         if (spec.generated && nmb.atlasLook) return "";
         return next;
       }
@@ -1112,6 +1112,9 @@
         const box = buddy.querySelector(".atl-figure-box");
         if (box?.atlasRig) {
           box.atlasRig.fresh = true;
+          //: Its reads were taken in the perch's pose (the hang's raised arms, 158 degrees); the not-live frame this asks for
+          //: snaps the joints to them. Dropped, that frame takes its own look, of the settled float (L-world-class-1033).
+          box.atlasRig.reads = null;
           atlasRigWake(box);
         }
       };
@@ -1238,5 +1241,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { companionPathPlan, mountBuddyPresets, nameMarkBuddyMenu, openNameMarkViewer });
+  Object.assign(window, { companionPathPlan, mountBuddyPresets, nameMarkBuddyMenu, nameMarkBuddyVisit, openNameMarkViewer });
 })();

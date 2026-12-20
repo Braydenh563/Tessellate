@@ -28,9 +28,8 @@ from tessellate.core.database import WhiteboardObject
 #: door; the purge (`manager`) checks containment again.
 #:
 #: **And it ends in a picture or PDF suffix** (L-whiteboard-39): `/media/` serves only `MEDIA_SUFFIXES`
-#: (`routes_files.py`, no `.svg`), so a `/media/x.svg` object could never draw; it is refused here too, so
-#: no SVG image object exists to be recoloured. `tests/test_wb_no_svg_images.py` keeps the two lists equal.
-MEDIA_PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf")
+#: (`routes_files.py`); an `.svg` is one since L-whiteboard-202. `tests/test_wb_no_svg_images.py` keeps them equal.
+MEDIA_PICTURE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".svg")
 MEDIA_URL_RE = re.compile(r"^/media/[A-Za-z0-9][A-Za-z0-9._-]{0,119}(?:" + "|".join(re.escape(s) for s in MEDIA_PICTURE_SUFFIXES) + ")$")
 #: One rendered page of an uploaded PDF (`GET /media/pdf-page/{name}/{n}`), the picture a PDF placed as pages shows.
 PDF_PAGE_URL_RE = re.compile(r"^/media/pdf-page/[A-Za-z0-9][A-Za-z0-9._-]{0,115}\.pdf/\d{1,3}$")
@@ -516,6 +515,7 @@ class WhiteboardObjectData(BaseModel):
     #: Hidden by the Layers tab's eye, and its own name there (decision 27).
     hidden: bool | None = None
     name: str | None = Field(default=None, max_length=80)
+    alt: str | None = Field(default=None, max_length=200)
     #: **A table's cells** (canvasdepth2), row by row, every row as long as
     #: the first (`_require_object_data`); and whether its first row is a
     #: header, drawn bold on a tint.
@@ -734,16 +734,16 @@ class WhiteboardObjectData(BaseModel):
     #: plain text, shown on demand from a marker on the topic. Content, like
     #: `task`: no theme sets it and no reset clears it (`MAP_CONTENT_FIELDS`).
     note: str | None = Field(default=None, max_length=MAX_TOPIC_NOTE_CHARS)
-    #: **A frame drawn as a panel** (INBOX 715): a named tint for its ground
-    #: and edge, which turns the title inside its top, and one line under the
-    #: title saying what goes in it. A name rather than a colour so the
-    #: panel is drawn from the theme's own mix in light and dark alike.
+    #: **A frame drawn as a panel** (INBOX 715): a named tint (not a colour, so the theme mixes it in
+    #: light and dark) for its ground and edge, and one hint line under the title.
     tint: str | None = Field(default=None, pattern="^(neutral|red|amber|green|teal|blue|violet|pink)$")
     hint: str | None = Field(default=None, max_length=120)
-    #: **A boundary round this topic's branch** (MINDMAP_PLAN.md decision 19)
-    #: and the words over it. Content, like `note`.
+    #: **A boundary round this topic's branch** (MINDMAP_PLAN.md decision 19), its words; content like `note`.
     boundary: str | None = Field(default=None, pattern="^(rounded|dashed|cloud)$")
     boundary_label: str | None = Field(default=None, max_length=80)
+    #: Boundary fill (a palette name) and a topic's sticky note (L-mindmap-46).
+    boundary_fill: str | None = Field(default=None, pattern="^(red|amber|green|teal|blue|violet|pink)$")
+    sticky: str | None = Field(default=None, max_length=200)
     #: **A frame's binding to a note property** (L-whiteboard-12, `FrameBinds`).
     binds: FrameBinds | None = None
     #: **A boundary round a lasso'd set** (MINDMAP_PLAN 12.2 item 1): the ids of

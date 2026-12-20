@@ -19,7 +19,7 @@ from tessellate.ai import backend_hint
 from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.search import websearch
+from tessellate.search import web_expand, websearch
 from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
@@ -77,7 +77,8 @@ def web_search(
     searxng, chosen = websearch.settings_from(deps.get_config())
     provider = provider or chosen
     try:
-        results = websearch.search_web(
+        results = web_expand.search(
+            deps.get_config(),
             q,
             # Matches this route's own `le=20` bound. Used to clamp to 10
             # regardless of what was asked for: both providers already fetch
@@ -339,6 +340,7 @@ def web_read(url: str, session: Session = Depends(get_session)) -> dict:
     Deliberately not an embedded browser: the page is stripped to text on the
     server, so no third-party script, tracker, or iframe ever runs in the app.
     """
+    from tessellate.ai.tools import tool_browser
     from tessellate.search import websearch
 
     _require_web_search()
@@ -358,6 +360,7 @@ def web_read(url: str, session: Session = Depends(get_session)) -> dict:
         page = websearch.fetch_readable(url)
     except websearch.WebSearchError as exc:
         raise _fetch_failed(exc) from exc
+    tool_browser.hold(page)
     manager.log_action(session, "web_read", "chat", detail=url[:120])
     session.commit()
     return page

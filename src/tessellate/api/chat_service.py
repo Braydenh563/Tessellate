@@ -34,7 +34,7 @@ from tessellate.ai import (
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
-from tessellate.core import activity, deps, model_gate, private_turn
+from tessellate.core import activity, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
@@ -42,10 +42,10 @@ from tessellate.api.chat_meta import check_meta
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _apply_scope, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
-from tessellate.api.chat_agent import HEARTBEAT_SECONDS, stop_when_gone, _agent_events, consent_events, _first_agent_event
+from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_composed, chat_turn
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _cited_scope, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _searched_question, _trim_answer, _uncut, _verdicts, _why, _will_answer
+from tessellate.api import chat_service_scope, chat_service_composed, chat_turn
+from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -259,14 +259,15 @@ def _stream_prepare(req: _StreamRequest) -> dict:
     only with a turn before it: a model reads the history itself, and the
     routing (`_composed`) is unchanged by it."""
     recognise.note_locale(req.body.locale)
-    follow = None if _own_window(req) else _follow_up(req)
+    own = _own_window(req)
+    follow = None if own else _follow_up(req)
     charted = _charted(req)
     early = charted or _app_first_events(req, follow, req.ollama.is_running())
     chat_turn_kind.person_by_kind(req, follow)
-    scoped = [] if _own_window(req) else _cited_scope(req, follow)
+    searched, scoped, kept = chat_service_scope.read(req, follow, own)
     prepared = _prepare(
         req.session,
-        _searched_question(req, follow),
+        searched,
         scoped or req.body.note_ids,
         force_notes_intent=_forced_notes(req, follow),
         attached_notes_only=bool(scoped) or req.body.attached_notes_only,
@@ -287,7 +288,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
         said=chat_items.said_by(req.body),
     )
-    prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
+    prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
 
 
@@ -500,7 +501,7 @@ def _asked(body: ChatRequest, session: Session, skill: dict | None) -> tuple:
     paste); the model is given all of it (`_in_full`)."""
     head, tail = body.question[: composer_intent.PLAN_CHARS], body.question[composer_intent.PLAN_CHARS :]
     #: Filler ("errrmmm. hi") is read past before anything reads it (INBOX 1485).
-    question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_filler(question_noise.tidy(head)))) or head, session, skill)
+    question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_courtesy(question_noise.drop_filler(question_noise.tidy(head))))) or head, session, skill)
     question = recognise.spell_asked_days(question, user_now(deps.get_config()).date(), body.locale, not skill)  # W8 B18
     question = question if skill else question_uncategorised.as_category(question)
     return question, address, None if skill else (body.raw_question or (question + tail if tail else None))
@@ -532,7 +533,7 @@ def _address(question: str, session: Session, skill: dict | None) -> tuple:
 def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = None) -> _StreamRequest:
     """What one chat turn settles before it answers: the same for the stream and
     for the non-streaming route when no model runs."""
-    ollama = one_turn_provider(body)
+    ollama = one_turn_provider(with_dry_run(body))
     #: This surface's own model, if one is set (model_manager.FEATURES).
     #: A view over the same manager, so everything downstream, the agent
     #: loop included, goes on asking for `chat_model()` and gets this
@@ -642,7 +643,7 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
     with model_gate.interactive():
         yield from activity.tracked_stream(
             "generation", label, _lines_for(req), title=_run_title(req), stop_event=req.stop,
-            stopped_line=activity.STOPPED_DONE,
+            stopped_line=activity.STOPPED_DONE, log_title=question_seal.run_log_title(_run_title(req), req.body.question),
         )
 
 

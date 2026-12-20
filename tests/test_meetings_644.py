@@ -294,3 +294,18 @@ def test_summarise_with_a_model(app_state, fake_ollama) -> None:
     #: Nothing was written: the note is as it was.
     kept = client.get(f"/entries/{note['id']}").json()
     assert kept["content"] == NOTE
+
+
+def test_append_refuses_a_note_that_is_not_a_meeting(client) -> None:
+    plain = client.post("/entries", json={"content": "Portugal trip: flights booked"}).json()
+    refused = client.post(f"/entries/{plain['id']}/meeting/append", json={"section": "Notes", "lines": ["x"]})
+    assert refused.status_code == 422
+    assert client.get(f"/entries/{plain['id']}").json()["content"] == "Portugal trip: flights booked"
+
+
+def test_the_sheet_refuses_a_note_that_is_not_a_meeting():
+    """Source text: the sheet is drawn by the page's script, which no Python test runs (L-general-636)."""
+    from tests._app_js import frontend_text
+
+    js = frontend_text("js/meetings.js")
+    assert "if (data.is_meeting === false)" in js and "isn't a meeting" in js

@@ -193,3 +193,14 @@ def test_the_documented_count_matches_the_code():
         assert "requests." in source or "urlopen" in source, (
             f"{where} is listed as {preference}'s outbound call but makes none"
         )
+
+
+def test_the_lock_card_and_the_welcome_card_agree_on_what_goes_online():
+    """Source text: both cards are drawn by the page's script, so the wording is read from it (L-general-629)."""
+    from tests._app_js import frontend_text
+
+    lock = frontend_text("js/app.js")
+    welcome = frontend_text("js/onboarding.js")
+    assert "nothing goes online unless you turn it on later" not in lock
+    assert "Only model downloads, web search and the update check use the internet." in lock
+    assert "downloads models once" in welcome and "web search and the update check" in welcome

@@ -46,5 +46,6 @@ def test_the_kebab_takes_presses_at_rest_and_only_the_other_actions_wait_for_hov
     strip = _rule(wide, "  #reminder-groups li .entry-meta > .entry-actions")
     assert "pointer-events: none" in strip and "background" not in strip
     base = (CSS / "03-dashboard-widgets.css").read_text(encoding="utf-8")
-    assert "#tab-reminders .entry-actions > :not(.menu-wrap) {\n  opacity: 0;" in base
+    #: L-ui-modernisation-605 drew Edit as well (the one primary action), so the ones that wait for hover are the buttons before it, never the kebab's `.menu-wrap`.
+    assert "#tab-reminders .entry-actions > button:not(:last-of-type) {\n  opacity: 0;" in base
     assert "#tab-reminders .entry-actions {\n  opacity: 0" not in base

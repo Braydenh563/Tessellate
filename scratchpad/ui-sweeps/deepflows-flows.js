@@ -747,6 +747,24 @@ async function clickSwitch(env, sw) {
   const el = handle.asElement();
   if (!el) throw new Error(`"${sw.label.slice(0, 40)}" is not on screen to press`);
   await countWrites(env);
+  //: CI only (L-general-788, 1440 dark): the click met #settings-modal itself, the switch's middle not yet
+  //: the hit target (the pane still settling after a section change). Wait for what the click needs, the
+  //: label under its own middle, not for a timeout; a miss names what is there.
+  const reach = () => el.evaluate((n) => {
+    n.scrollIntoView({ block: 'center' });
+    const r = n.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2);
+    return Boolean(hit && n.contains(hit));
+  });
+  let reached = false;
+  for (let tries = 0; tries < 30 && !reached; tries++) {
+    reached = await reach();
+    if (!reached) await env.wait(100);
+  }
+  if (!reached) {
+    const at = await el.evaluate((n) => { const r = n.getBoundingClientRect(); const h = document.elementFromPoint(r.x + Math.min(r.width / 2, 120), r.y + r.height / 2); return h ? `${h.tagName}#${h.id}.${String(h.className).slice(0, 40)}` : 'nothing'; });
+    throw new Error(`"${sw.label.slice(0, 40)}" is covered by ${at} for 3 s`);
+  }
   await el.click({ timeout: 4000 });
 }
 

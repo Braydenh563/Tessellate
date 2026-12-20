@@ -52,7 +52,7 @@
     return wbStudy.on ? wbMapStudySteps() : wbMapPresentSteps();
   }
 
-  function wbStartPresenting() {
+  function wbStartPresenting({ from = "selection" } = {}) {
     const steps = wbPresentSteps();
     if (!steps.length) {
       toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (F): each frame is one step of the presentation.");
@@ -61,10 +61,11 @@
     const host = document.getElementById("library-view-whiteboard");
     const container = wbInstances.container();
     if (!host || !container) return;
+    const startAt = from === "start" ? 0 : wbPresentStartIndex(steps);
     clearWbSelection();
     wbPresent = {
       steps,
-      at: 0,
+      at: startAt,
       wasFull: host.classList.contains("wb-fullscreen"),
       camera: d3.zoomTransform(container),
       focus: document.activeElement,
@@ -83,7 +84,7 @@
     wbPresentCursorWake();
     //: After the chrome has gone, so the frame is fitted to the room it has.
     requestAnimationFrame(() => {
-      wbPresentShow(0);
+      wbPresentShow(startAt);
       document.getElementById(folded ? "wb-present-handle" : "wb-present-next")?.focus({ preventScroll: true });
     });
   }
@@ -140,7 +141,9 @@
     wbPresentRingAt(null);
     //: A mode's own part of the step (Build up shows its topics) before the caption and the fit.
     steps[at].enter?.();
+    const held = document.activeElement;
     wbPresentCaption(at, steps);
+    wbPresentSteady(held, at, steps);
     //: **The page number, typeable** (INBOX 1694 b, value-field.js): a small field before the page picker, "2" then
     //: "of 5 · Title". Type a number and Enter to go there; Escape puts it back. Built on a presentation's first step,
     //: removed with it; the picker beside it is the list of every page with its title.

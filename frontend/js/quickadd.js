@@ -502,6 +502,7 @@
   //: the form, the field marked and focused, never an unhandled rejection.
   function reminderFormError(message, id) {
     const line = $("reminder-form-error");
+    revealReminderMore();
     const control = $(id).closest(".select-shell")?.querySelector(".select-opener") || $(id);
     line.textContent = message;
     line.classList.remove("hidden");

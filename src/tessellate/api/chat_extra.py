@@ -11,7 +11,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools import tool_records
@@ -98,7 +98,9 @@ _CONTRADICTIONS = re.compile(r"\b(?:contradict\w*|conflicting notes?|changed my 
 #: (second eye F13d), which the older readers list as titles.
 _FORGETTING = re.compile(
     r"\bwhat (?:am i|have i been|did i) forget\w*\b|\banything (?:i(?:'m| am)|i have) forgett\w+\b"
-    r"|^(?:is there )?anything (?:i(?:'ve| have)? )?(?:forgot|forgotten|missed|overlooked)\b|\bdid i forget (?:anything|something)\b",
+    r"|^(?:is there )?anything (?:i(?:'ve| have)? )?(?:forgot|forgotten|missed|overlooked)\b|\bdid i forget (?:anything|something)\b"
+    #: "do I need to follow up on anything": the open loops, not a word match on a note about follow-up questions (L-chat-676).
+    r"|\b(?:do i (?:need|have) to|should i|anything (?:i|to)(?: (?:need|have|ought) to)?|is there anything (?:i (?:need|have) )?to|what (?:do|should) i (?:need to )?)\s*follow(?:ing)? up(?: on| with)?\s*(?:anything|something|on anything)?\W*$",
     re.IGNORECASE,
 )
 
@@ -274,6 +276,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
 def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = True) -> list[dict] | None:
     """A kind that is not notes listed, picked or found, with a model up: the reader the no-model turn reads
     in `_early_events` (decision 75, lane P)."""
+    if act_registry.cued_tool(typed) == "find_on_screen":
+        return None  # the tool's, not a find of saved views (L-chat-990)
     try:
         #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
         found = composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
@@ -288,6 +292,10 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
                   bare: str = "", ask: bool = False) -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
+    #: "show me where the graph view is on screen" names the tool that takes the person there, not a find
+    #: of saved graph views, which answered it before any model was asked (L-chat-990).
+    if act_registry.cued_tool(typed) == "find_on_screen":
+        return None
     #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
     if (dropped := composer_cancel.reply(typed, history)) is not None:
         return dropped

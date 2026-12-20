@@ -432,9 +432,19 @@
       autocorrectState.key = Date.now();
       const entry = autocorrectLast;
       if (!entry || event.altKey || event.isComposing) return;
-      //: The document's own correction keeps its own Ctrl+Z; only the underline
-      //: needs to hear that the text moved.
+      //: The document's own correction keeps its own Ctrl+Z; the underline hears that the text moved.
       if (entry.native) {
+        //: L-documents-242: straight after the correction, Backspace puts the typed word back and Ctrl+Z
+        //: (the document's own step) is learnt: either way the word is not corrected again this session.
+        if (autocorrectFresh(entry, event.target)) {
+          if (event.key === "Backspace" && !event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            autocorrectUndo(entry);
+            return;
+          }
+          if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z") autocorrectRefused.add(entry.typed.toLowerCase());
+        }
         setTimeout(() => autocorrectMoved(entry.box.el), 50);
         return;
       }

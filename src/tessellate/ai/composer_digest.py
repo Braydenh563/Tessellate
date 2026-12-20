@@ -1528,7 +1528,8 @@ def answer(question: str, notes: list[dict], **kwargs) -> dict | None:  # noqa: 
     called = composer_aliases.enter(question, notes)
     named = composer_ask.NOTE_CATEGORIES.set(frozenset(re.sub(r"\s+", " ", re.sub(r"\band\b", "&", str(n.get("category") or "").lower())) for n in notes or () if n.get("category")))
     try:
-        return composer_event_verdict.answer(question, lambda q: _answer(q, notes, **kwargs), kwargs.get("today") or composer.user_today())
+        with composer_ask.asked_nouns(question):
+            return composer_event_verdict.answer(question, lambda q: _answer(q, notes, **kwargs), kwargs.get("today") or composer.user_today())
     finally:
         _ASKED_AS.reset(as_asked)
         composer_ask.ALIASES.reset(called)

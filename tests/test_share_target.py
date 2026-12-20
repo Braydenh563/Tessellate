@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "frontend" / "manifest.webmanifest"
@@ -103,3 +103,10 @@ def test_one_bad_file_name_keeps_the_other_shared_files():
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout
     assert json.loads(out) == ["a b.png", "shared-1", "c.png"]
+
+
+def test_a_share_outside_the_installed_app_asks_before_it_lands_in_capture():
+    """L-general-628: a page can open `/?share_text=..`; a browser tab keeps it behind one question."""
+    text = frontend_text("js/shared-intake.js")
+    assert "sharedIntakeInstalled()" in text and "Keep it in Capture?" in text
+    assert text.index("await sharedIntakeAsk(") < text.index('switchTab("notes")')

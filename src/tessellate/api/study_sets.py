@@ -52,7 +52,8 @@ def _save(session: Session, record: dict) -> Document | None:
         if doc is None:
             doc = made = repo.add(session, title)
         doc.content = _text(kind, name, record["cards"])
-        kept = {**(marked(doc) or {}), "kind": kind, "retake": record.get("retake", ""), "cards": len(record["cards"])}
+        kept = {**(marked(doc) or {}), "kind": kind, "retake": record.get("retake", ""), "cards": len(record["cards"]),
+                **({"score": record["score"], "answered": record["answered"]} if record.get("answered") else {})}
     elif doc is not None and record.get("answered"):
         kept = {**(marked(doc) or {}), "score": record["score"], "answered": record["answered"]}
     else:

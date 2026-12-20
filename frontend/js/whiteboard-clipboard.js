@@ -55,6 +55,58 @@
     return /"type"\s*:\s*"link-/.test(sketch.data || "");
   }
 
+  //: A connector's parsed data; null when damaged (it is still a connector).
+  function wbLinkData(sketch) {
+    try {
+      return JSON.parse(sketch.data);
+    } catch {
+      return null;
+    }
+  }
+
+  //: A diagram's own title (L-whiteboard-139): `accTitle:`, front matter, or the `title` line of a
+  //: kind that has one. A flowchart, state, class or sequence diagram has no such line: there
+  //: `title --> b` is a node.
+  function wbMermaidTitle(source) {
+    let lines = String(source || "").split("\n").map((l) => l.trim());
+    let front = "";
+    if (lines[0] === "---") {
+      const end = lines.indexOf("---", 1);
+      if (end > 0) {
+        front = (lines.slice(1, end).map((l) => /^title:\s*(.+)$/.exec(l)).find(Boolean) || [])[1] || "";
+        lines = lines.slice(end + 1);
+      }
+    }
+    lines = lines.filter((l) => l && !l.startsWith("%%"));
+    const acc = lines.map((l) => /^accTitle\s*:\s*(.+)$/.exec(l)).find(Boolean);
+    const named = wbMermaidKind(lines.join("\n")) ? null
+      : lines.map((l) => /^title\s+(.+)$/.exec(l)).find(Boolean) || /^\w+\s+title\s+(.+)$/.exec(lines[0] || "");
+    return ((acc && acc[1]) || front || (named && named[1]) || "").replace(/^["']|["']$/g, "").trim().slice(0, 60);
+  }
+
+  //: One end of a connector in words (L-whiteboard-139): the joined thing's own text, or its
+  //: kind when it has none. "" for a free end, or one whose item is gone.
+  function wbLinkEndWords(kind, id) {
+    const item = id == null ? null : wbLinkItem(kind || "node", id);
+    if (!item) return "";
+    if (kind === "sketch" && wbIsLinkSketch(item)) return "Connector";
+    const said = wbItemSpokenName(kind || "node", item);
+    const at = said.indexOf(": ");
+    return (at < 0 ? said : said.slice(at + 2)).slice(0, 40);
+  }
+
+  //: A picture in words: the words the `<img>` itself carries (`wbBuildObjectImage`).
+  function wbPictureWords(data) {
+    const alt = String(data?.alt || data?.name || data?.title || "").trim().slice(0, 60);
+    return alt ? `Picture: ${alt}` : "Picture";
+  }
+
+  function wbDiagramWords(source) {
+    const title = wbMermaidTitle(source);
+    const what = `Mermaid ${wbMermaidKind(source) || ""} diagram`.replace("  ", " ");
+    return title ? `${what}: ${title}` : what;
+  }
+
   //: The links that go with a copy: every link between two copied things (the
   //: owner, 2026-10-26: copying several things lost the links between them),
   //: and a selected link with one free end whose attached end is copied. A
@@ -305,8 +357,67 @@
 
   function wbStableDragContainer(itemSelector) {
     return function () {
-      return this.closest(itemSelector)?.parentNode || this.parentNode;
+      return this.closest(itemSelector)?.parentNode || this.closest(".wb-handle-frame")?.parentNode || this.parentNode;
     };
+  }
+
+  //: **The selected item's grips draw on their own top layer** (L-whiteboard-121).
+  //: A grip lives inside its item, and an item is a stacking context (its
+  //: `transform`), so an item later in the layer covered the grips of an
+  //: earlier selected one: measured on a 200 by 150 box overlapped by a later
+  //: one, 5 of the 8 sizes and none of the turn grip were the topmost thing at
+  //: their centre. While one card or text box is selected alone, its built
+  //: grips move into `.wb-handle-frame`, the last child of the layer, which
+  //: mirrors the item's box (transform, size, the cull classes). No observer:
+  //: `wbArmHandles.mirror` runs from the places that change the box
+  //: (`wbItemTransform`, the height fits, the cull classes, the crop frame,
+  //: the selection pass).
+  //: Handles keep their datum, so their drags run unchanged; they find the item
+  //: by id, or through `wbArmHandles.owner`.
+  const WB_FRAME_MIRROR = ["wb-tiny", "wb-thin-grips"];
+  wbArmHandles.owner = function owner(node, selector) {
+    return node.closest(selector) || node.closest(".wb-handle-frame")?.__owner || null;
+  }
+  wbArmHandles.frame = function frame(solo) {
+    const state = (wbArmHandles.frame.state ??= { frame: null, owner: null, mirror: null });
+    const handlesOf = (el) => [...el.children].filter((c) => c.classList.contains("wb-resize-handle") || c.classList.contains("wb-rotate-handle"));
+    if (state.frame && (solo !== state.owner || !state.owner?.isConnected)) {
+      const home = state.owner?.isConnected ? state.owner : null;
+      for (const handle of [...state.frame.children]) home ? home.append(handle) : handle.remove();
+      state.frame.remove();
+      state.frame = state.owner = state.mirror = null;
+    }
+    if (solo && state.frame) state.mirror();
+    if (!solo || state.frame || !solo.isConnected || !(solo.classList.contains("wb-object") || solo.classList.contains("node-card"))) return;
+    wbEnsureHandles(solo);
+    const handles = handlesOf(solo);
+    if (!handles.length) return;
+    const frame = document.createElement("div");
+    frame.className = "wb-handle-frame";
+    frame.__owner = solo;
+    //: One above the highest stack rank among the layer's items (they are ranked 1..n, `wbStackRanks`).
+    let top = 0;
+    for (const sibling of solo.parentNode.children) top = Math.max(top, Number(sibling.style.zIndex) || 0);
+    frame.style.zIndex = String(top + 1);
+    const mirror = () => {
+      frame.style.transform = solo.style.transform;
+      frame.style.width = solo.style.width;
+      frame.style.height = solo.style.height;
+      for (const name of WB_FRAME_MIRROR) frame.classList.toggle(name, solo.classList.contains(name));
+      frame.classList.toggle("wb-cropping", Boolean(solo.querySelector(":scope > .wb-crop-frame")));
+      frame.classList.toggle("wb-in-group", solo.classList.contains("wb-in-group"));
+    };
+    mirror();
+    for (const handle of handles) frame.append(handle);
+    solo.parentNode.append(frame);
+    Object.assign(state, { frame, owner: solo, mirror });
+  }
+  //: Cheap no-op unless a frame is up. `item` (a node or its data) limits it to the selected one.
+  wbArmHandles.mirror = function mirror(item) {
+    const state = wbArmHandles.frame.state;
+    if (!state?.frame) return;
+    if (item && item !== state.owner && item !== state.owner.__data__) return;
+    state.mirror();
   }
 
   function wbPlaceBox(start, x, y) {
@@ -653,5 +764,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

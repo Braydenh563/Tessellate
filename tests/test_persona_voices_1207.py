@@ -156,8 +156,9 @@ def test_every_voice_has_a_deep_pool():
     for name in pv.MOODS:
         assert len(pv.own("open", name)) >= 20 and len(pv.own("close", name)) >= 20, name
     for name in pv.NAMES:
-        assert all(len(tables.SLOTS[name][slot]) >= 12 for slot in tables.SLOTS[name]), name
-        assert len(tables.ANY[name]) >= 8, name
+        #: Reviewed sentences, not a product of parts (L-chat-765): six templates a slot, and the hand lines beside them.
+        assert all(len(tables.SLOTS[name][slot]) >= 6 for slot in tables.SLOTS[name]), name
+        assert len(tables.ANY[name]) >= 6, name
 
 
 def _diverse(pool: tuple[str, ...], label: str) -> None:
@@ -169,6 +170,19 @@ def _diverse(pool: tuple[str, ...], label: str) -> None:
         for j in range(i):
             mine, theirs = set(w), set(words[j])
             assert len(mine & theirs) / len(mine | theirs) <= 0.6, (label, pool[j], pool[i])
+
+
+def _varied(pool: tuple[str, ...], label: str) -> None:
+    """A welcome pool is whole sentences, some sharing a template's opening (L-chat-765): no
+    more than two start alike, and no two are nearly the same words (was: none start alike,
+    which only a fragment product of twelve distinct time phrases could meet)."""
+    words = [_WORDS.findall(line.lower()) for line in pool]
+    starts = [tuple(w[:2]) for w in words]
+    assert all(starts.count(s) <= 2 for s in starts), (label, pool)
+    for i, w in enumerate(words):
+        for j in range(i):
+            mine, theirs = set(w), set(words[j])
+            assert len(mine & theirs) / len(mine | theirs) <= 0.8, (label, pool[j], pool[i])
 
 
 def _answer_line_ok(line: str) -> None:
@@ -190,7 +204,7 @@ def test_greeting_pools_vary_in_shape_and_keep_the_copy_rules():
     for name in pv.NAMES:
         for slot, lines in tables.SLOTS[name].items():
             pool = tuple(dict.fromkeys((*lines, *tables.ANY[name])))
-            _diverse(pool, f"{name} {slot}")
+            _varied(pool, f"{name} {slot}")
             for line in pool:
                 assert len(line) <= 56 and len(line.split()) <= 9, line
                 assert not re.search(r"[\d:!\u2014]", line) and "oops" not in line.lower(), line
@@ -204,7 +218,6 @@ def test_no_line_quotes_the_prompt():
         grams = {" ".join(words[i:i + 3]) for i in range(len(words) - 2)}
         lines = [*pv.lines("open", voice.names), *pv.lines("close", voice.names)]
         lines += [*pb.built("open", voice.names, voice.who), *pb.built("close", voice.names, voice.who)]
-        lines += [line for slot in tables.SLOTS[voice.names[0]] for line in pb.greetings(voice.names, slot)]
         lines += [line for n in voice.names for slot in tables.SLOTS[n].values() for line in slot]
         for line in lines:
             assert not any(g in " ".join(_WORDS.findall(line.lower())) for g in grams), (name, line)

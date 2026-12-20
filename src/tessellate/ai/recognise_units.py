@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.lazyre import lazy_compile
+
 
 # --- units and currencies (the tables `ai/utilities.py` converts with) -------------
 
@@ -276,3 +278,18 @@ def stopwatch_times(text: str) -> list[tuple[int, int, int]]:
             continue
         out.append((hours * 3600 + minutes * 60 + seconds, found.start(), found.end()))
     return out
+
+
+#: A bill is an amount said as money beside "due"; a recipe is two or more kitchen measures (filing_first reads both through here).
+_BILL = lazy_compile(r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I)
+_KITCHEN = lazy_compile(r"\b\d+(?:[./]\d+)?\s?(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|grams?|cloves?|eggs?)\b|\bpinch of\b", re.I)
+
+
+def says_bill(text: str) -> bool:
+    """Whether `text` puts an amount of money beside "due" or "overdue"."""
+    return bool(_BILL.search(text or ""))
+
+
+def kitchen_measures(text: str) -> int:
+    """How many kitchen measures ("2 cups", "1 tsp", "pinch of") `text` holds."""
+    return len(_KITCHEN.findall(text or ""))

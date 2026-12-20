@@ -40,6 +40,7 @@ fillBatchMore.run = (host) => {
         { label: "ph:paper-plane-tilt Publish drafts", run: batchPublish, group: "state" },
         { label: "ph:archive Archive", run: batchArchive, group: "state" },
         { label: "ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection()), group: "edit" },
+        { label: "ph:file-text Write a document", title: "One document from the selected notes", run: () => (batchSelection().length ? expandNoteIntoDocument(batchSelection()) : toast("Select some notes first.")), group: "move" },
         { label: "ph:stack Move to space…", run: batchMoveToSpace, group: "move" },
         { label: "ph:download-simple Download .md", title: "Save the selected notes as markdown files in one zip", run: batchExport, group: "move" },
       ],

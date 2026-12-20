@@ -13,6 +13,7 @@
 const PREFS_FILLS = [
   ["pref-display-name", "value", () => prefsCache.display_name || ""],
   ["pref-semantic-auto-install", "checked", () => prefsCache.semantic_auto_install ?? false],
+  ["pref-search-rerank", "checked", () => prefsCache.search_rerank_enabled ?? false],
   ["pref-bin-days", "value", () => prefsCache.recycle_bin_days],
   ["pref-chat-retention", "value", () => prefsCache.conversation_retention_days ?? 0],
   ["pref-search-min-sim", "value", () => prefsCache.search_min_similarity],
@@ -139,6 +140,7 @@ function renderAutonomousSettings() {
   $("pref-autonomous-interval").value = prefsCache.autonomous_tasks_interval_hours || 6;
   $("pref-autonomous-model").value = prefsCache.autonomous_tasks_model || "";
   $("pref-battery-mode").checked = Boolean(prefsCache.battery_efficient_mode);
+  for (const [item, source] of Power.switches) $(`pref-power-${item}-${source}`).checked = prefsCache[`power_${item}_${source}`] !== false;
   $("pref-smart-model-routing").checked = prefsCache.smart_model_routing_enabled ?? true;
   toggleAutonomousPanel();
 }
@@ -148,6 +150,8 @@ async function renderWebSearch() {
   prefsCache = await setPreference.read();
   $("pref-web-search").checked = Boolean(prefsCache.web_search_enabled);
   $("pref-web-store").checked = prefsCache.web_store_enabled !== false;
+  $("pref-web-browser-reads").checked = Boolean(prefsCache.web_browser_reads);
+  $("pref-web-expand").checked = prefsCache.web_search_expand === true;
   $("pref-searxng").value = prefsCache.searxng_url || "";
   renderAutonomousSettings();
   $("searxng-autostart").checked = Boolean(prefsCache.searxng_autostart);

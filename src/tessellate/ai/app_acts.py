@@ -12,6 +12,7 @@ acknowledges them: the page applies the value and patches the Undo with the one 
 from __future__ import annotations
 
 import difflib
+import functools
 import json
 import re
 
@@ -73,6 +74,8 @@ SETTINGS: dict[str, dict] = {
     "desktop_companion": {"store": "server", "key": "desktop_companion", "on": True, "off": False, "noun": "the desktop companion", "default": False},
     "spelling": {"store": "server", "key": "spelling_variant", "on": "auto", "off": "off", "noun": "spell check", "default": "auto"},
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
+    #: Inverted on purpose: the stored key is `personas_off`, so "on" (personas shown) stores False and "off" stores True.
+    "personas": {"store": "server", "key": "personas_off", "on": False, "off": True, "noun": "personas", "default": False},
     "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
 }
 _OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
@@ -122,6 +125,46 @@ def _read_persona(text: str) -> dict | None:
     return None
 
 
+#: Every plain way of changing the voice, built over the persona names the person has, a closed set: a verb
+#: and a real name is the persona act before any note search reads the words (L-chat-796). A bare name
+#: ("coach") or "use coach" with nothing after it stays a notes search: a note may be titled so.
+_SWITCH_TO = r"(?:(?:switch|change|swap|flip)\s+(?:back\s+)?|(?:go|come|get)\s+back\s+)(?:over\s+)?to\s+(?:the |my )?{n}(?:\s+(?:persona|mode|voice))?(?:\s+again)?"
+_USE_AGAIN = r"(?:use|activate|go with|try|put on|wear|be)\s+(?:the |my |a )?{n}\s+(?:again|persona|mode|voice)"
+_BE_THE = r"be\s+(?:the |a |my )?{n}"
+_MAKE_ACTIVE = r"(?:make|set)\s+(?:the |my )?{n}\s+(?:persona\s+)?(?:the\s+)?(?:active|current|main)(?:\s+persona)?"
+_ANSWER_AS = r"(?:answer|speak|respond|reply|talk|write)(?:ing)?\s+(?:to me\s+)?as\s+(?:the |a |my )?{n}"
+_CHANGE_WHO = r"(?:change|switch|set)\s+(?:who|which persona|the voice that)\s+answers?\s+(?:to|with)\s+(?:the )?{n}"
+_YOUR_PERSONA = r"(?:change|switch|set|swap)\s+(?:your|the|my) persona\s+to\s+(?:the )?{n}"
+_I_WANT = r"(?:i want|i['’]d like|i would like)\s+(?:the |my )?{n}(?:\s+persona)?"
+_PERSONA_N = r"persona\s*[:=]?\s+(?:the )?{n}"
+_N_MODE = r"{n}\s+(?:mode|persona|voice)"
+_PERSONA_FORMS = (_SWITCH_TO, _USE_AGAIN, _BE_THE, _MAKE_ACTIVE, _ANSWER_AS, _CHANGE_WHO, _YOUR_PERSONA, _I_WANT, _PERSONA_N, _N_MODE)
+
+
+def _read_persona_switch(text: str) -> dict | None:
+    """"Switch to coach", "use atlas again", "go back to atlas", "be the analyst", "make coach the active persona"."""
+    try:
+        names = tuple(_persona_names())
+    except Exception:  # noqa: BLE001  (no config yet: the built-in personas are still real names)
+        from tessellate.ai import librarian
+
+        names = tuple(str(p["name"]) for p in librarian.BUILTIN_PERSONAS)
+    if not names:
+        return None
+    for form in _PERSONA_FORMS:
+        found = _form(form, names).match(" ".join(text.split()).rstrip(" .!"))
+        if found:
+            said = found.group("n").casefold()
+            return {"intent": "set_setting", "setting": "persona", "name": next(n for n in names if n.casefold() == said)}
+    return None
+
+
+@functools.lru_cache(maxsize=64)
+def _form(form: str, names: tuple[str, ...]) -> re.Pattern:
+    named = "(?P<n>" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")"
+    return re.compile(rf"{_LEAD}{form.format(n=named)}{_PERSONA_TAIL}", re.I)
+
+
 def _read_board(text: str) -> dict | None:
     for pattern in (_RENAME, _RENAME_NAMED):
         if (found := pattern.match(text)) and (old := _named(found.group("old"))) and (new := _text(found.group("new"))):
@@ -156,7 +199,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export, _read_study, _toggle, _read_text_size, _read_persona):
+    for reader in (_read_board, _read_export, _read_study, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -210,7 +253,10 @@ def _persona_names() -> list[str]:
     from tessellate.ai import librarian
     from tessellate.core import deps
 
-    stored = [str(p.get("name") or "") for p in deps.get_config().get_preference("personas", []) or [] if isinstance(p, dict)]
+    #: peek, not get: reading a message must not start the app (test_connected_results).
+    config = deps.peek_config()
+    saved = config.get_preference("personas", []) if config is not None else []
+    stored = [str(p.get("name") or "") for p in saved or [] if isinstance(p, dict)]
     return list(dict.fromkeys([n for n in (*(str(p["name"]) for p in librarian.BUILTIN_PERSONAS), *stored) if n]))
 
 

@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -173,7 +173,7 @@ def refers_back(question: str) -> bool:
     question with a name, a number or a time window of its own, nor one that
     compares: those stand alone."""
     q = " ".join((question or "").split()).rstrip("?.! ")
-    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or rec.without_windows(q) != q:
+    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or composer_stands_alone.stands_alone(q) or rec.without_windows(q) != q:
         return False
     if re.search(r"\b[A-Z][a-z]|\d|\b(?:compare|versus|vs|than|between)\b", q[1:]):
         return False
@@ -249,7 +249,7 @@ class FollowOn:
     #: property of the subject ("what should I pack"): the subject's own question stays the one.
     stands: str = ""
     #: The notes the last answer's frame says this turn is about ("who is it with" after the
-    #: dentist answer): read like an open note, rechecked by the server (`chat_turn._cited_scope`).
+    #: dentist answer): read like an open note, rechecked by the server (`chat_service_scope._cited_scope`).
     note_ids: tuple = ()
     #: Asked instead when the reading gives the answer before again ("and kyoto?" after the
     #: budget is not the budget twice): the new subject asked plainly (fable-composer-1110 F1).
@@ -341,7 +341,7 @@ def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
         return None
     standing = _standing(turns)
     #: Said plainly last: after an answer these bind to the framed note first (F13 a); the server
-    #: lets the binding go when that note has no such line (`chat_turn._framed_scope`).
+    #: lets the binding go when that note has no such line (`chat_service_scope._framed_scope`).
     return _follow_one(question, standing) or _follow_one_repaired(question, standing) or said_plainly(question)
 
 
@@ -649,7 +649,7 @@ def _follow_pronoun(text: str, previous: str, last: dict, turns: list[dict]) -> 
     kind = _pronoun_kind(text)
     if not kind:
         return _NOT_THIS
-    if _DEMONSTRATIVE_THING.search(text):
+    if _DEMONSTRATIVE_THING.search(text) or composer_stands_alone.own_phrase(text):
         return None
     bound = _bound_pronoun(text, kind, previous, last, turns)
     if bound is not None:
@@ -740,7 +740,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     the note that answer showed, read on that note, not searched for "temperature"
     (fable-composer-1110 F1, step 3). Asked of the note's subject; the server keeps the person's
     own words when the note holds them, and lets go when they are another note's
-    (`chat_turn._framed_scope`)."""
+    (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
     if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
         return _NOT_THIS
@@ -982,13 +982,15 @@ _LIST_LINE = lazy_compile(r"^\s*(?:[-*]|\d+[.)])\s+(?P<line>\S.*)$", re.M)
 _MARKS = lazy_compile(r"\[([^\]]*)\]\([^)]*\)|[*_`]|\[\s*[xX ]?\s*\]")
 
 
+def _frame_refs(result: dict) -> list[dict]:
+    """The reminders, goals and documents an answer used, as (kind, id): never `note_ids` (L-chat-734)."""
+    rows = dict.fromkeys((r["kind"], r.get("note_id")) for r in result.get("grounding") or [] if r.get("kind") not in (None, "note"))
+    return [{"kind": k, "id": i} for k, i in rows if isinstance(i, int)][:FRAME_NOTES]
+
+
 def _frame_ids(result: dict) -> list[int]:
-    ids: list[int] = []
-    for row in result.get("grounding") or []:
-        if isinstance(row.get("note_id"), int) and row["note_id"] not in ids:
-            ids.append(row["note_id"])
-    ids += [int(i) for i in _LINKED.findall(str(result.get("text") or "")) if int(i) not in ids]
-    return list(dict.fromkeys(ids))[:FRAME_NOTES]
+    ids = [r["note_id"] for r in result.get("grounding") or [] if isinstance(r.get("note_id"), int) and r.get("kind") in (None, "note")]
+    return list(dict.fromkeys(ids + [int(i) for i in _LINKED.findall(str(result.get("text") or ""))]))[:FRAME_NOTES]
 
 
 def _plain(text: str) -> str:
@@ -1048,18 +1050,18 @@ def turn_frame(asked: str, result: dict, notes: list[dict], today) -> dict:  # n
     question it answered, the days its lead named and its list lines. Small, and nothing a
     later turn could not already read: ids, names and the answer's own words, never a note's
     body. Empty when the answer used no note."""
-    ids = _frame_ids(result)
-    if not ids:
+    ids, refs = _frame_ids(result), _frame_refs(result)
+    if not ids and not refs:
         return {}
-    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0]) or {}
+    lead = {n.get("source_id", n.get("id")): n for n in notes or []}.get(ids[0] if ids else None) or {}
     span = _noun_span(_asked_span(asked, subject_terms(asked)).strip(" “”\"'")) if asked else ""
     text = str(result.get("text") or "")
-    place = _place(text, today)
     return {
         "note_ids": ids,
+        **({"refs": refs} if refs else {}),
         "subject": _plain(span or composer_frame.note_title(lead)),
         "person": _person(asked, lead) if lead else "",
-        **({"place": place} if place else {}),
+        **({"place": place} if (place := _place(text, today)) else {}),
         "ask": " ".join(asked.split())[:200],
         "dates": _frame_days(text, today),
         "window": composer_shift.frame_window(asked, today),

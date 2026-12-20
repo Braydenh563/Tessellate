@@ -693,3 +693,93 @@
   };
   Object.assign(window, { wbMapLazy });
 })();
+
+// Boundaries as frames and a sticky on a topic (L-mindmap-46): its own wrapper, joined to the same `wbMapLazy` table.
+(() => {
+  // --- Boundaries as frames, a sticky on a topic (L-mindmap-46) -------------
+  //
+  //: A boundary's label is a chip (a rounded rect behind the words) and its fill a palette name
+  //: (`boundary_fill`); a topic's sticky (`sticky`) is a paper note above-right of the topic, drawn
+  //: in the structure layer, so it moves with the topic, is outside the layout, and is exported with
+  //: the boundaries and summaries (`structure(".wb-map-summaries > *")`).
+  const WB_STICKY_W = 150;
+  const WB_STICKY_LINE = 15;
+  const WB_STICKY_CHARS = 22;
+  const WB_STICKY_LINES = 7;
+  const WB_SVG = "http://www.w3.org/2000/svg";
+
+  function wbMapLabelChip(x, y, words) {
+    const w = Math.min(260, words.length * 7 + 16);
+    const rect = document.createElementNS(WB_SVG, "rect");
+    rect.setAttribute("class", "wb-map-boundary-chip");
+    for (const [k, v] of Object.entries({ x: x - 8, y: y - 10, width: w, height: 20, rx: 10 })) rect.setAttribute(k, String(v));
+    return rect;
+  }
+
+  //: The words wrapped to the note's width, at most WB_STICKY_LINES lines.
+  function wbStickyLines(words) {
+    const lines = [];
+    let line = "";
+    for (const word of words.split(/\s+/).filter(Boolean)) {
+      if (line && (line + " " + word).length > WB_STICKY_CHARS) { lines.push(line); line = word; }
+      else line = line ? line + " " + word : word;
+    }
+    if (line) lines.push(line);
+    return lines.slice(0, WB_STICKY_LINES).map((l) => l.slice(0, WB_STICKY_CHARS + 6));
+  }
+
+  function wbMapStickyMarks(topic, words) {
+    const lines = wbStickyLines(words);
+    const size = wbMapNodeSize(topic);
+    const h = lines.length * WB_STICKY_LINE + 14;
+    const x = topic.x + size.w - 24;
+    const y = topic.y - h - 6;
+    const rect = document.createElementNS(WB_SVG, "rect");
+    rect.setAttribute("class", "wb-map-sticky");
+    rect.setAttribute("data-topic", String(topic.id));
+    for (const [k, v] of Object.entries({ x, y, width: WB_STICKY_W, height: h, rx: 3 })) rect.setAttribute(k, String(v));
+    const marks = [rect];
+    lines.forEach((line, i) => marks.push(wbMapStructureText("wb-map-sticky-text", x + 8, y + 14 + i * WB_STICKY_LINE, "start", line, null)));
+    return marks;
+  }
+
+  async function wbMapEditSticky(node) {
+    const current = String(node.data?.sticky || "");
+    const next = String((await promptDialog("What should the sticky note on this topic say?", current, { confirmLabel: current ? "Change the sticky" : "Add the sticky" })) ?? "").trim().slice(0, 200);
+    if (!next || next === current) return;
+    await wbMapSetStructure(node, { sticky: next }, current ? "Sticky changed." : "Sticky added.");
+  }
+
+  //: The boundary's fill: a named colour from the frame palette, or the branch colour again.
+  const WB_BOUNDARY_FILLS = ["red", "amber", "green", "teal", "blue", "violet", "pink"];
+  async function wbMapFillBoundary(node, name) {
+    await wbMapSetStructure(node, { boundary_fill: WB_BOUNDARY_FILLS.includes(name) ? name : null }, name ? `Boundary filled ${name}.` : "Boundary back to the branch colour.");
+  }
+
+  //: The context menu's sticky entries (L-mindmap-46); here so wbBuildContextMenu stays within its size seed.
+  function wbMapStickyMenuItems(sub, node) {
+    const has = Boolean(node.data?.sticky);
+    sub(has ? "Change the sticky note…" : "Add a sticky note…", "A paper note beside this topic that moves with it", () => wbMapEditSticky(node));
+    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { sticky: null }, "Sticky removed."));
+  }
+
+  //: The last entries of a drawn boundary's menu: its fill (the next colour round) and Remove.
+  function wbMapBoundaryTailItems(sub, node) {
+    sub("Fill the boundary", "The next colour: branch colour, red, amber, green, teal, blue, violet, pink", () => {
+      const fills = [null, ...WB_BOUNDARY_FILLS];
+      wbMapFillBoundary(node, fills[(fills.indexOf(node.data?.boundary_fill || null) + 1) % fills.length]);
+    });
+    sub("Remove the boundary", "The topics stay; Ctrl+Z brings it back", () =>
+      wbMapSetStructure(node, { boundary: null, boundary_label: null, boundary_set: null, boundary_fill: null }, "Boundary removed."));
+  }
+
+  Object.assign(window.wbMapLazy, {
+    stickyMenuItems: wbMapStickyMenuItems,
+    boundaryTailItems: wbMapBoundaryTailItems,
+    labelChip: wbMapLabelChip,
+    stickyMarks: wbMapStickyMarks,
+    editSticky: wbMapEditSticky,
+    fillBoundary: wbMapFillBoundary,
+    fills: WB_BOUNDARY_FILLS,
+  });
+})();

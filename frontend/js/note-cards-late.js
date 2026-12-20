@@ -51,12 +51,6 @@ async function binNoteWithUndo(entry) {
   }, { also: GO_TO_BIN });
 }
 
-function entryListFocusStop(event) {
-  const li = event.target.closest("li");
-  const items = entryListItems(event.currentTarget);
-  if (li && li.tabIndex !== 0 && items.includes(li)) entryListSetStop(items, li);
-}
-
 //: **The star that says a note is a favourite, in both states.**
 //:
 //: Reported with a screenshot: the active one rendered as an **empty circle**

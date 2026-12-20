@@ -144,9 +144,31 @@ def test_the_edges_settle_follows_the_overlay_draw_and_the_ring_follows_its_boxe
 def test_the_shared_grip_drag_is_defined_and_reads_no_box() -> None:
     """L335 folded three drag loops into `trackSeparatorValue.drag` and left it
     undefined: every grip drag threw on press. The helper exists, cleans up on
-    release and cancel, and reads no box itself."""
-    sheets = (JS / "documents-view.js").read_text(encoding="utf-8")
-    drag = _code(_block(sheets, "trackSeparatorValue.drag = (move, after) =>"))
+    release and cancel, and reads no box itself. It moved to sidebar-resize.js
+    (INBOX 1921 q, 1922 k) so the sidebar, web panel and notes rail grips share
+    it; the intent here is unchanged."""
+    sheets = (JS / "sidebar-resize.js").read_text(encoding="utf-8")
+    drag = _code(_block(sheets, "trackSeparatorValue.drag = (move, after, event) =>"))
     assert not READS.search(drag)
-    for kind in ("pointermove", "pointerup", "pointercancel"):
-        assert f'window.removeEventListener("{kind}"' in drag
+    assert 'window.removeEventListener("pointermove"' in drag
+    assert 'const ENDS = ["pointerup", "pointercancel", "blur"]' in drag
+    assert "for (const kind of ENDS) window.removeEventListener(kind, end)" in drag
+
+
+def test_a_grip_drag_cannot_stay_live() -> None:
+    """INBOX 1921 (q), 1922 (k): a drag whose release never arrived left the
+    cursor on col-resize and the divider following the mouse. One helper for
+    every grip; it takes pointer capture, refuses a second drag, and ends on a
+    lost capture, Escape, a detached grip and a move with no button held."""
+    sheets = (JS / "sidebar-resize.js").read_text(encoding="utf-8")
+    drag = _code(_block(sheets, "trackSeparatorValue.drag = (move, after, event) =>"))
+    for need in ("trackSeparatorValue.drag.end?.()", "setPointerCapture(event.pointerId)",
+                 '"lostpointercapture"', '"Escape"', "e.buttons === 0", "!grip.isConnected"):
+        assert need in drag, need
+    # No grip keeps a drag loop of its own: the class is set in one place.
+    owners = [f.name for f in JS.glob("*.js") if 'classList.add("resizing-sidebar")' in f.read_text(encoding="utf-8")]
+    assert owners == ["sidebar-resize.js"], owners
+    for name in ("documents-findings.js", "documents-ide.js", "diagram-split.js", "notes-rail-spy.js"):
+        text = (JS / name).read_text(encoding="utf-8")
+        call = text[text.index("trackSeparatorValue.drag("):]
+        assert "event)" in call[: call.index(";")], f"{name} passes its pointerdown, so the grip captures the pointer"

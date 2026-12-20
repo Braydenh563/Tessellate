@@ -154,7 +154,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "knight": {
         "cue": r"\bknights?\b|chivalr|paladin|squire|camelot|round table|crusader|\bmy liege|noble steed|jousting|lancelot|arthurian",
-        "i": "Hark|Huzzah|Verily|Lo", "a": "my liege|fair friend|noble one",
+        "i": "Hark|Huzzah|Verily|Lo", "a": "good knight|fair friend|noble one",
         "m": "the castle gate|the great hall|my steed|the royal library",
         "c": "quested far and wide|drew my sword|rode through the night|stormed the castle",
         "b": "For honour|Onward|Ride on|Fare thee well",
@@ -194,7 +194,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "surfer": {
         "cue": r"surfer|surfing|\bdude\b|beach bum|gnarly|\bbrah\b|tubular|cowabunga",
-        "i": "Whoa|Dude|Gnarly|Rad", "a": "dude|brah|buddy",
+        "i": "Whoa|Dude|Gnarly|Rad", "a": "buddy|friend|pal",
         "m": "the beach|the board shack|my surfboard|the big wave",
         "c": "caught a wave|paddled out|waxed my board|checked the swell",
         "b": "Hang loose|Stay stoked|Later, brah|Surf's up",

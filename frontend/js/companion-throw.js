@@ -557,7 +557,11 @@
     //: Worked out once, when first asked: after the first frame, in idle time,
     //: or by the landing itself if the flight is shorter than that.
     let landing = null;
-    const spotNow = () => (landing ||= plan.land());
+    const spotNow = () => (landing ||= (() => {
+      const s = plan.land();
+      nmb.place.read(s, true);
+      return s;
+    })());
     nmb.thrown = { v: [+vx.toFixed(2), +vy.toFixed(2)], from: [Math.round(path[0].x), Math.round(path[0].y)], shaken: !!plan.shaken };
     if (plan.still) {
       nameMarkBuddyThrowLand(buddy, end, tab, spotNow());
@@ -858,6 +862,7 @@ function companionThrowTipOver(buddy) {
     nmb.placedAt = Date.now();
     nmb.afterLand = true;
     nameMarkBuddyMoveTo(buddy, spot);
+    nmb.place.free(true);
     if (nmb.thrown.shaken) companionThrowMiffed();
     //: Its landing act a frame later, not in this one: the move's restyle and
     //: the act's were one 27 to 81ms frame (throw5.js), two now. A one-shot

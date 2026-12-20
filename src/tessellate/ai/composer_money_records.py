@@ -10,7 +10,9 @@ category is the words before the figure, else the thing after "for" or "on".
 And, in a money note (a currency sign, or filed or titled budget, money,
 spending, expenses, bills), a "Label number" clause ("Rent 1800. Groceries
 420."), whose month is the one the note's title names, else the month it was
-written. Saving goals, debts and refunds are not spending and are left out.
+written. A spent list with no sign ("Spent 6.50 on coffee, 14 on lunch and 62
+on petrol", L-chat-937) is a row a clause. Saving goals, debts and refunds
+are not spending and are left out.
 
 Dates and figures are read by the recogniser (`tests/test_one_reader.py`).
 Nothing here writes; the model and the composer read the same rows
@@ -39,7 +41,17 @@ _RATE = re.compile(r"\b(?:a|per|each|every)\s+month\b|\bmonthly\b", re.I)
 #: Words before a figure that are verbs and fillers, not what it was for.
 _FILLER = frozenset("i we my our the a an is are was were be been paid pay spent spend bought cost costs costing goes went going will go up down to rises rose increased decreased now about around roughly approximately came come comes total of at on for in and it this that".split())
 _SPLIT = re.compile(r"(?<!\d)[.;!?\n](?!\d)|(?<=\d)\.(?=\s|$)")
+_CLAUSE_END = re.compile(r"(?:[,;]|\band)\s*$", re.I)
 _AFTER = re.compile(r"^\s*(?:for|on)\s+(?:the\s+|my\s+|some\s+)?(?P<what>[A-Za-z][A-Za-z' -]{0,30}?)(?=\s+(?:in|on|at|with|by|to|for|from|because|so)\b|[,.;]|$)", re.I)
+
+
+#: "Spent 6.50 on coffee", "14 on lunch", "paid 30 for the tickets": one clause of a spent list, the figure right before "on" or "for"
+#: (so "3 hours on the deck" is not one).
+_SPENT_CLAUSE = re.compile(
+    r"^\s*(?:[-*]\s*)?(?:(?:i|we)\s+)?(?:(?:also|then|just)\s+)?(?P<verb>spent|paid|spend|pay)?\s*(?:(?:about|around|roughly)\s+)?"
+    r"(?P<sign>[$£€¥])?\s*(?P<n>\d[\d,]*(?:\.\d+)?)\s+(?:on|for)\s+(?:(?:the|my|some|a|an)\s+)?(?P<what>[A-Za-z][A-Za-z' -]{0,30}?)"
+    r"\s*(?=\s(?:in|on|at|with|by|to|from|because|so)\b|$)", re.I)
+_SPEND_VERB = re.compile(r"\b(?:spent|paid|spend|pay)\b", re.I)
 
 
 class Amount(NamedTuple):
@@ -108,7 +120,11 @@ def _priced(note: dict, sentence: str, written: date, month: date) -> list[Amoun
     said = [m for m in recognise.measures(sentence) if m[0] == "money"]
     for i, measure in enumerate(said):
         start = said[i - 1].end if i else 0
-        category = _category(sentence[start:measure.at])
+        before = sentence[start:measure.at]
+        #: "$84 on groceries this week and $35 on fuel": a figure that opens a new clause is for what follows it; the words
+        #: before it are the last figure's (gold 15).
+        new_clause = bool(i and _CLAUSE_END.search(before) and _AFTER.match(sentence[measure.end:]))
+        category = "" if new_clause else _category(before)
         if not category and (after := _AFTER.match(sentence[measure.end:])):
             category = _category(after.group("what"))
         if not category:
@@ -131,6 +147,31 @@ def _labelled(note: dict, sentence: str, month: date, kind: str) -> list[Amount]
     return found
 
 
+def _spent_list(note: dict, sentence: str, month: date, money: bool) -> list[Amount]:
+    """The clauses of a spent list ("Spent 6.50 on coffee, 14 on lunch and 62 on petrol"), a row each. A clause with no
+    verb of its own counts after one that was read, or in a money note; a spent clause that is not money
+    ("Spent 3 hours on the deck and 2 on the fence") ends the list."""
+    found: list[Amount] = []
+    if _NOT_SPENDING.search(sentence):
+        return found
+    running = money
+    for clause in re.split(r",|;|\band\b", sentence):
+        hit = _SPENT_CLAUSE.match(clause)
+        if _SPEND_VERB.search(clause):
+            running = bool(hit)
+        if not hit or not running:
+            continue
+        what = hit.group("what")
+        #: "45 on groceries today": the day is the recogniser's to read, and no part of what it was for.
+        said = [span.start for span in recognise.recognise(what, now=datetime.combine(month, datetime.min.time()))]
+        what = what[:min(said)] if said else what
+        if not _category(what):
+            continue
+        found.append(Amount(month, _category(what), float(hit.group("n").replace(",", "")),
+                            hit.group("sign") or "", "spent", note.get("id"), title_of(note), clause.strip(), True))
+    return found
+
+
 def _money_note(note: dict, title: str) -> bool:
     filed = " ".join([title, str(note.get("category") or ""), *[str(t) for t in note.get("tags") or ()]])
     return bool(_MONEY_NOTE.search(filed) or re.search(r"[$£€¥]\s?\d", str(note.get("content") or "")))
@@ -139,6 +180,15 @@ def _money_note(note: dict, title: str) -> bool:
 def _in_goals(note: dict, title: str) -> bool:
     filed = " ".join([title, *[str(t) for t in note.get("tags") or ()]])
     return bool(re.search(r"\b(?:goals?|wishlist|targets?)\b", filed, re.I))
+
+
+def _listed(note: dict, sentence: str, written: date, month: date, money: bool, priced: list[Amount]) -> list[Amount]:
+    """The list reader's clauses of one sentence, less those the priced reader took ("Spent $6.50 on coffee,
+    14 on lunch": the first is not read twice)."""
+    listed = [r for r in _spent_list(note, sentence, _said_month(sentence, written) or month, money) if r.amount not in {p.amount for p in priced}]
+    #: One clause left over is a sentence the older reader words better ("$84 in the week of...", gold 15); two or more
+    #: are a list it cannot read, so they are claimed as lines.
+    return listed if len(listed) >= 2 else [r._replace(line=False) for r in listed]
 
 
 def of_note(note: dict) -> list[Amount]:
@@ -157,7 +207,8 @@ def of_note(note: dict) -> list[Amount]:
         if not sentence.strip():
             continue
         priced = _priced(note, sentence, written, month)
-        found.extend(priced or (_labelled(note, sentence, month, kind) if money else []))
+        listed = _listed(note, sentence, written, month, money, priced)
+        found.extend([*priced, *listed] or (_labelled(note, sentence, month, kind) if money else []))
     return found
 
 
@@ -172,11 +223,12 @@ def of_notes(notes: list[dict]) -> list[Amount]:
 
 def records(notes: list[dict]) -> list[Amount]:
     """`of_notes` with each month, category and figure once: a month's budget restating the standing
-    rate ("Rent is $1,800 a month") is one record, the budget's."""
+    rate ("Rent is $1,800 a month") is one record, the budget's. A payment is never such a restatement:
+    two coffees at 6 in a month are two rows (L-chat-937)."""
     seen: set[tuple] = set()
     out = []
     for r in sorted(of_notes(notes), key=lambda r: (r.month, r.kind == "rate", r.note_id or 0)):
-        if (r.month, r.category, r.amount) not in seen:
+        if r.kind == "spent" or (r.month, r.category, r.amount) not in seen:
             seen.add((r.month, r.category, r.amount))
             out.append(r)
     return out

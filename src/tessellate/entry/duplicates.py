@@ -382,3 +382,28 @@ def find_duplicates(
         )
     groups.sort(key=lambda g: -g["similarity"])
     return groups
+
+
+#: How many of the newest notes a save compares itself against (no model).
+SAVE_SCAN = 500
+
+
+def closest(session: Session, entry: Entry, threshold: float = DEFAULT_THRESHOLD) -> tuple[Entry, float] | None:
+    """The saved note whose words `entry` mostly repeats, as `(other, score)`,
+    or None: the save-time check that needs no embedder (L-general-605).
+    A private note neither matches nor is matched, as in `find_duplicates`."""
+    if entry.is_private:
+        return None
+    mine = _prepare(entry.content)
+    best: tuple[Entry, float] | None = None
+    others = session.scalars(
+        select(Entry)
+        .where(Entry.id != entry.id, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+        .order_by(Entry.id.desc())
+        .limit(SAVE_SCAN)
+    )
+    for other in others:
+        score = _score(mine, _prepare(other.content))
+        if score >= threshold and (best is None or score > best[1]):
+            best = (other, score)
+    return best

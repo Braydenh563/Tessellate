@@ -159,6 +159,8 @@ def test_the_bounded_token_scan_matches_the_whole_text_scan():
     body = _function(EDITOR, "function editorTokenAt(", "")
     script = f"""
 {body}
+//: `editorTokenAt` reads `window.docCmParts` for code spans on the engine path; none is loaded here.
+const window = {{}};
 editorTokenAt.phrase = (t, fragment) => fragment.length % 2 === 0;
 {_TOKEN_AT_WHOLE_TEXT}
 let seed = 11;

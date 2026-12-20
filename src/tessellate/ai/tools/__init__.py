@@ -44,5 +44,5 @@ from tessellate.ai.tools.tool_handoff import HANDOFFS, RUN_STARTERS, handoff_eve
 from tessellate.ai.tools.tool_focus import adds_to_a_named_note, focus_detail, focus_for, is_follow_through, needs_confirm  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_schema import COMPACT_DESCRIPTION_CHARS, COUNTING_TOOLS, ORCHESTRATION_TOOLS, SMALL_WINDOW_CHARS, asks_for_plan, budget_for_window, compact_schemas, keep_first_for, ollama_tools, rank_tools, ranking_line, schema_chars, tool_catalog, with_relation_types, within_budget  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_run import _ai_actor, _coerce, check_arguments, example_arguments  # noqa: F401  (moved; re-exported)
-from tessellate.ai.tools.tool_confirm import confirm_label  # noqa: F401  (re-exported)
+from tessellate.ai.tools.tool_confirm import confirm_label, confirm_resolves  # noqa: F401  (re-exported)
 from tessellate.ai.tools.tool_door import execute_tool  # noqa: F401  (`tool_run.execute_tool`, each call kept for `/tools`)

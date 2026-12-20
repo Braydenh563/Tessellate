@@ -633,6 +633,15 @@ def _agent_pass(config, tasks: list[str], started: float, run: "jobruns.Run") ->
     logger.info("autonomous optimisation %s, %d change(s)", outcome, len(changes))
 
 
+def power_hold() -> str:
+    """Why a pass must not run now under Settings, Background tasks, Low power, or "" (core/power.py)."""
+    from tessellate.core import power
+
+    if power.allowed("jobs"):
+        return ""
+    return "Skipped: on battery and background jobs are switched off for battery in Settings, Background tasks, Low power."
+
+
 def _optimization_pass(started: float, run: "jobruns.Run") -> None:
     """The body of one pass, split out so the actor above wraps all of it.
 
@@ -648,6 +657,11 @@ def _optimization_pass(started: float, run: "jobruns.Run") -> None:
         if config.get_preference("battery_efficient_mode"):
             logger.info("skipped: battery efficient mode is on")
             run.result = "Skipped: battery efficient mode is on."
+            return
+        held = power_hold()
+        if held:
+            logger.info("skipped: %s", held)
+            run.result = held
             return
 
         run.step(0)

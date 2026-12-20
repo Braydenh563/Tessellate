@@ -9,6 +9,7 @@ saved preferences and falls back to the defaults.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import re
@@ -867,6 +868,7 @@ class Job:
     status: str = "running"  # running | success | error | cancelled
     error: str = ""
     cancel_requested: bool = False  # cooperative stop (tasks manager)
+    idle: int = 0  # seconds a download has gone without a byte (L-chat-813)
 
     def as_dict(self) -> dict:
         return {
@@ -876,6 +878,7 @@ class Job:
             "done": self.done,
             "status": self.status,
             "error": self.error,
+            "idle": self.idle,
         }
 
 
@@ -1172,28 +1175,37 @@ def same_model_name(a: str, b: str) -> bool:
     return bool(a) and bare(a) == bare(b)
 
 
+def _apply_pull_update(client: OllamaClient, job: Job, update: dict) -> None:
+    """One line of a download's stream into the job (a quiet beat is not progress)."""
+    if "idle" in update:
+        return
+    if update.get("error"):
+        raise OllamaError(update["error"])
+    if update.get("total"):
+        if int(update["total"]) != job.total:
+            _check_room(client, int(update["total"]) - int(update.get("completed") or 0))
+        job.total = int(update["total"])
+        job.done = int(update.get("completed", job.done))
+
+
 def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
     started = time.monotonic()
     try:
         # Ollama streams progress lines with completed/total bytes (§6.5).
-        for update in client.pull(name):
-            if job.cancel_requested:  # user quit it from the tasks manager
-                job.status = "cancelled"
-                taskhistory.record(
-                    "pull",
-                    f"Downloading {name}",
-                    "cancelled",
-                    name=name,
-                    duration_ms=(time.monotonic() - started) * 1000,
-                )
-                return
-            if update.get("error"):
-                raise OllamaError(update["error"])
-            if update.get("total"):
-                if int(update["total"]) != job.total:
-                    _check_room(client, int(update["total"]) - int(update.get("completed") or 0))
-                job.total = int(update["total"])
-                job.done = int(update.get("completed", job.done))
+        with contextlib.closing(client.pull(name)) as updates:
+            for update in updates:
+                job.idle = int(update.get("idle") or 0)
+                if job.cancel_requested:  # user quit it from the tasks manager
+                    job.status = "cancelled"
+                    taskhistory.record(
+                        "pull",
+                        f"Downloading {name}",
+                        "cancelled",
+                        name=name,
+                        duration_ms=(time.monotonic() - started) * 1000,
+                    )
+                    return
+                _apply_pull_update(client, job, update)
         job.status = "success"
         taskhistory.record(
             "pull",
@@ -1202,6 +1214,9 @@ def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
             name=name,
             duration_ms=(time.monotonic() - started) * 1000,
         )
+        from tessellate.ai import model_digests
+
+        model_digests.remember_after_pull(client, name)
         for hook in AFTER_PULL:
             try:
                 hook(name)

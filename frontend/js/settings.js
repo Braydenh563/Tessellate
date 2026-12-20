@@ -210,7 +210,7 @@ function updatePeekAvailability(section) {
 // sub-tab, or Chat) needs to land on that control, not just the top of
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
-async function openSettingsModal(section = "models", scrollToId = null) {
+async function openSettingsModal(section = "general", scrollToId = null) {
   //: The body is fetched on the first open (L-world-class-760), begun at the gear; an open that comes first (palette,
   //: link, key) waits here, before the build would read it with a blocking request (L-general-161).
   if (SURFACES.pending("settings")) await SURFACES.load("settings");
@@ -636,7 +636,11 @@ function currentAccentHex() {
 // visible after "clear my changes".
 function applyEffectiveAccent() {
   const root = document.documentElement;
-  const custom = prefs.get("accent-custom", null);
+  //: **A tab's own accent** (L-ui-modernisation-508): `accent-tabs` is `{tab: "#rrggbb"}`; the open tab's colour wins over the
+  //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
+  const tab = prefs.get("activeTab", null);
+  const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
+  const custom = (typeof own === "string" && hexToRgbParts(own) ? own : null) || prefs.get("accent-custom", null);
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -1586,6 +1590,7 @@ function startBgArt() {
     bgMotion === "still" ||
     perfModeOn() ||
     batteryModeOn() ||
+    !Power.allows("art") ||
     (bgMotion !== "moving" && reducedMotionWanted());
   if (typeof bgArtRun !== "function") {
     ensureModule("bgArt").then((ok) => ok && startBgArt());

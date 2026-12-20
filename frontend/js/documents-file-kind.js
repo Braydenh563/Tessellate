@@ -223,6 +223,9 @@
     //: Wrapping and whitespace are about a file that does not wrap by itself:
     //: every type but prose, plain text and CSV included (INBOX 402).
     for (const id of ["doc-code-wrap-row", "doc-whitespace-row", "doc-minimap-row"]) $(id)?.classList.toggle("hidden", type.previewable);
+    //: Text size, line spacing and the formatting toolbar act on prose only (a code file's gutter is measured from its font, and the toolbar
+    //: is markdown): hidden, not left to do nothing (L-documents-280).
+    for (const id of ["doc-text-size", "doc-line-spacing", "doc-toolbar-mode"]) $(id)?.classList.toggle("hidden", !type.previewable);
 
     // Line numbers, and the monospace/tab behaviour that goes with them.
     //: On the fallback textarea only. CodeMirror owns its own `class` and
@@ -267,7 +270,7 @@
     //: switches, Read aloud and Extract notes mean nothing for a picture (OPEN W18, Q26: hide the file chrome).
     for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");
     //: Rows that read or reshape prose mean nothing in a code file (L-documents-211); `hidden`, since the group flyout leaves `#tab-documents`.
-    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
+    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
 
     //: **The prose check depends on the type, so a type change has to re-run
     //: it.** `openDocument` gets this through `renderDocTools`; changing the
@@ -577,9 +580,34 @@
     "doc-format-toggle", "doc-width-menu", "doc-text-size", "doc-line-spacing", "doc-toolbar-mode", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
-    "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-complete-row",
+    "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
   ])];
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docTypeState, loadDocFileTypes, docFileType, docBlankPlaceholder, syncDocFileType });
+  //: **The file's own indent** (L-documents-281): a tab when more lines open with one than with spaces, else the step
+  //: most often seen between one indented line and the next (2, 3, 4 or 8 spaces); the type's unit when the file has no
+  //: indented lines to read, so Enter in a 4-space file inserts 4.
+  function docDetectIndent(text, fallback) {
+    let tabs = 0;
+    let spaces = 0;
+    let before = 0;
+    const steps = {};
+    for (const line of String(text || "").split("\n", 3000)) {
+      if (!line.trim()) continue;
+      if (line[0] === "\t") {
+        tabs += 1;
+        continue;
+      }
+      const width = line.length - line.trimStart().length;
+      if (width > 0) spaces += 1;
+      const step = Math.abs(width - before);
+      if (step >= 2 && step <= 8) steps[step] = (steps[step] || 0) + 1;
+      before = width;
+    }
+    if (tabs > spaces) return "\t";
+    const best = Object.entries(steps).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    return best ? " ".repeat(Number(best[0])) : fallback;
+  }
+
+  Object.assign(window, { docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docBlankPlaceholder, syncDocFileType });
 })();

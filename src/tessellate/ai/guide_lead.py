@@ -343,11 +343,22 @@ def state_line(topic_id: str, preference) -> str:  # noqa: ANN001
     return f"{name} is {'on' if preference(key, default) else 'off'} now."
 
 
-def related_titles(topics: list[dict], shown: str, title_of) -> list[str]:  # noqa: ANN001
+def related_titles(topics: list[dict], shown: str, title_of, question: str = "") -> list[str]:  # noqa: ANN001
     """The other topics' titles, none the topic just given nor one already
-    said in the answer (G5 h: "Related: Set a reminder" under that answer)."""
+    said in the answer (G5 h: "Related: Set a reminder" under that answer).
+    With the question, only a topic one of whose keywords is a whole word or
+    phrase of it (L-chat-780: "what is a persona" matched People and things
+    through "person", and the link had nothing to do with the asking)."""
     first, said = title_of(topics[0]), shown.lower()
-    return [t for t in (title_of(topic) for topic in topics[1:]) if t != first and t.lower() not in said]
+    asked = f" {re.sub(r'[^a-z0-9]+', ' ', question.lower())} " if question else ""
+
+    def shares(topic: dict) -> bool:
+        if not asked:
+            return True
+        words = [*topic.get("keywords", ()), title_of(topic)]
+        return any(f" {re.sub(r'[^a-z0-9]+', ' ', str(w).lower()).strip()} " in asked for w in words if str(w).strip())
+
+    return [t for t, topic in ((title_of(topic), topic) for topic in topics[1:]) if t != first and t.lower() not in said and shares(topic)]
 
 
 # --- the topic's opening line, and where a place goes (L-chat-41) -----------

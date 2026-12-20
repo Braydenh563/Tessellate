@@ -326,12 +326,10 @@ def _read_whiteboard(session: Session, args: dict) -> dict:
 
 
 def _search_whiteboard(session: Session, args: dict) -> dict:
-    """The search half of ROADMAP item 11's AI+whiteboard integration: a word
-    scan of every board's name, card previews and text boxes answers "which
-    board did I put that on?" (no embedding index over text boxes, data-1011).
-    Words that find nothing are read with their related words: "arrows for the
-    launch" is the Harbor roadmap (L-chat-464)."""
-    from tessellate.ai import loose_match
+    """The search half of ROADMAP item 11's AI+whiteboard integration: a word scan of every board's name, card
+    previews and text boxes answers "which board did I put that on?"; words that find nothing are read with
+    their related words ("arrows for the launch" is the Harbor roadmap, L-chat-464), then text boxes by meaning."""
+    from tessellate.ai import board_meaning, loose_match
 
     term = str(args.get("query") or "").strip().lower()
     if not term:
@@ -348,6 +346,7 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
         matches = _board_matches(session, term, hit)
         if matches:
             break
+    matches = matches or board_meaning.text_boxes(session, term, _board_title, _clip, PREVIEW_CHARS)  # by meaning (L-whiteboard-149)
     return {
         "matches": matches[:limit],
         "total_matching": len(matches),

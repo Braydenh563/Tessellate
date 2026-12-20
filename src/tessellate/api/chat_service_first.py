@@ -19,7 +19,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_extra, study_sets
+from tessellate.api import chat_extra, chat_service_scope, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -272,16 +272,10 @@ _BULK_DELETE = re.compile(
 )
 
 
-def _last_frame(req: _StreamRequest) -> dict:
-    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}. A
-    reply with no frame between ("are you sure") keeps the one before it (L-chat-479)."""
-    return next((t["frame"] for t in reversed((req.history or [])[-3:]) if isinstance((t or {}).get("frame"), dict)), {})
-
-
 def _last_frame_lead(req: _StreamRequest) -> list[int]:
     """The note the last answer led with: "when did I write it" right after an answer means
     that note, never "which note do you mean" (L-chat-329)."""
-    return [i for i in _last_frame(req).get("note_ids") or [] if isinstance(i, int)][:1]
+    return [i for i in chat_service_scope.last_frame(req).get("note_ids") or [] if isinstance(i, int)][:1]
 
 
 def _this_note_said(req: _StreamRequest) -> str | None:
@@ -322,7 +316,7 @@ def _this_note_events(req: _StreamRequest) -> list[dict] | None:
     if not said:
         return None
     #: Said of the note the last answer led with: the frame stays, so the next "it" is that note too.
-    frame = _last_frame(req) if not (req.body.note_ids or req.body.open_note_id) else {}
+    frame = chat_service_scope.last_frame(req) if not (req.body.note_ids or req.body.open_note_id) else {}
     return [{"type": "answer", "delta": said}, *([{"type": "frame", "frame": frame}] if frame else [])]
 
 
@@ -379,7 +373,21 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
     #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
     return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
-            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
+            or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req))
+
+
+def _focus_events(req: _StreamRequest) -> list[dict] | None:
+    """"What room?" right after an answer: the framed note's own place, amount or sentence (L-chat-938), model or none."""
+    from tessellate.ai import ask_focus
+
+    typed = req.body.question or ""  # as typed: a follow-on reading may have rewritten `req.question`
+    #: A note the user attached is what the turn is about; one a follow-on reading bound is the framed note itself.
+    attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
+    now = user_now(deps.get_config()).replace(tzinfo=None)
+    found = None if attached else ask_focus.events(req.session, typed, req.history, now, composer._words)  # noqa: SLF001
+    #: A day the answer named is the frame's, as a composed answer's is: "is it soon" counts from it.
+    days = composer_dialogue._frame_days(found[0]["delta"], now.date()) if found else []
+    return [{**e, "frame": {**e["frame"], "dates": days}} if days and e["type"] == "frame" else e for e in found] if found else None
 
 
 def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
@@ -402,7 +410,7 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
     if not req.skill:
-        found = _this_note_events(req) or _extra_events(req, follow)
+        found = _this_note_events(req) or _focus_events(req) or _extra_events(req, follow)
         if found is not None:
             return found
     link = composer_web.url_in(question)
@@ -465,7 +473,7 @@ def _spoken_act(req: _StreamRequest) -> str | None:
     from tessellate.ai import reading
 
     now = user_now(deps.get_config())
-    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (req.history or [])[-reading.FOLLOW_TURNS:]]
+    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or [], "done_act": t.get("done_act") or ""} for t in (req.history or [])[-reading.FOLLOW_TURNS:]]
     resolved = reading.follow(req.question, turns, now)
     if resolved is None or acts.parse(resolved[0], now) is None:
         return None
@@ -520,13 +528,34 @@ def _charted(req: _StreamRequest):  # noqa: ANN202
     return composer_talk.chart_ask(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date())
 
 
+def _reads_follow_ons(req: _StreamRequest) -> bool:
+    """Whether the composer reads this turn against the one before: it answers the turn, and no note was
+    attached to it. An attached note is what "it" means, not the answer before (L-chat-960); one the
+    frame already holds is the same subject."""
+    attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
+    if attached or (req.body.as_of and composer_dialogue.said_plainly(req.question)):  # as of a day, "what did I write" is that notebook
+        return False
+    return bool(req.body.notes_only and req.body.answer_from == "notes") or not req.ollama.is_running()
+
+
+def _offer_taken(req: _StreamRequest) -> bool:
+    """`take_up_offer`; then an act that names its note by id ("tag note 2 home", or "tag it home" bound to
+    the one attached note) drops the attachment, which would make it a question about that note (L-chat-960)."""
+    from tessellate.ai import frame_refs
+
+    taken = take_up_offer(req)
+    if req.body.note_ids and frame_refs.names_note(req.question, user_now(deps.get_config())):
+        req.body.note_ids = []
+    return taken
+
+
 def _follow_up(req: _StreamRequest):
     """The follow-on the turn before gives this one: a spoken act stands in
     for the question itself; a composed turn's "tell me more" is
     `composer.follow_on`'s; None otherwise."""
     if acts_on_listed_task(req.question, req.history, user_now(deps.get_config())):
         return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
-    composed = ((req.body.notes_only and req.body.answer_from == "notes") or not req.ollama.is_running()) and not (req.body.as_of and composer_dialogue.said_plainly(req.question))  # as of a day, "what did I write" is that notebook
+    composed = _reads_follow_ons(req)
     more = composer.follow_on(req.question, req.history) if composed else None
     #: "go on" after "Say yes to start a mixed quiz" takes the offer (L-chat-301), not more of the pick.
     if more is not None and more.kind == "more" and not composer_talk.study_yes(req.question, req.history):
@@ -535,7 +564,7 @@ def _follow_up(req: _StreamRequest):
         #: name its objects (audit 1030 Z53), "more" after a summary was
         #: rewritten to "tell me more about the Lecture 5 note" and searched.
         return more
-    if take_up_offer(req):
+    if _offer_taken(req):
         return None
     spoken = _spoken_act(req) if req.history and not req.ollama.is_running() else None
     if spoken is not None:

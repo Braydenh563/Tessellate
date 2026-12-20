@@ -233,7 +233,7 @@ computer or network.
 - **A local model.** Settings, Models connects Ollama, LM Studio, llama.cpp's
   `llama-server`, Jan or vLLM. [docs/MODELS.md](docs/MODELS.md) suggests a model
   for your hardware.
-- **Agent mode.** The assistant has 97 tools to search, link, organise and act
+- **Agent mode.** The assistant has 100 tools to search, link, organise and act
   on your notebook, and 29 built-in skills (plus your own) run multi-step jobs
   as a visible checklist. A small-model mode hands a 4B model one step and one
   tool at a time.
@@ -268,6 +268,7 @@ None is needed for the core app.
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
+| Browser-like web reads (curl_cffi) | Open sites that refuse the plain web reader, when you switch it on in Settings |
 | Search inside images (Tesseract OCR) | Text in images becomes searchable; also needs the Tesseract program |
 | Read images without Tesseract (RapidOCR) | A second local reader, nothing else to install; used when Tesseract isn't ready |
 | A second grammar checker (LanguageTool) | Grammar and style findings from a local Java program, merged with the built-in checker's; about 252 MB, needs Java already installed |
@@ -354,7 +355,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 29,000+ tests, fully offline, every AI call faked
+pytest -n auto                  # 30,000+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

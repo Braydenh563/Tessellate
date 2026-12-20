@@ -376,7 +376,9 @@ function syncFeatureModelSelects() {
     //: stale after the other side changed it.
     const wanted = row.overridden ? row.model : "";
     if (select.value !== wanted) select.value = wanted;
-    select.title = row.overridden
+    select.title = modelStatus?.ollama_running === false
+      ? `No model is connected. ${row.label} would use ${row.overridden ? row.model : row.inherits}.`
+      : row.overridden
       ? `${row.label} runs on ${row.model}, its own choice. The same setting as Settings, Models.`
       : `${row.label} runs on ${row.inherits}, inherited. The same setting as Settings, Models.`;
   }
@@ -459,6 +461,7 @@ const DEVICE_ONLY_KEYS = [
   "wb-panel-pos-zoom",
   "panel-pos",
   "panel-push",
+  "status-autohide",
 ];
 
 //: The keys worth surviving a restart. Explicit rather than "everything in
@@ -748,7 +751,9 @@ const lookPull = {
   echoTimer: 0,
 };
 async function pullLookFromNotebook() {
-  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken()) return;
+  //: A change not yet sent (the 15 s hold of `saveUiState`) is this browser's last word, a reset's removed keys included:
+  //: a removed key reads as "this browser has none" to the seed, which then took the notebook's older theme back (L-documents-267).
+  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken() || uiStateSaveTimer) return;
   if (Date.now() - lookPull.at < 5000) return;
   lookPull.busy = true;
   lookPull.at = Date.now();
@@ -776,7 +781,7 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "accent", "accent-custom", "page-bg", "font", "fontsize",
+  "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
   "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "zoom",
   "read-leading", "read-measure",

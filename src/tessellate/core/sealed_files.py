@@ -66,6 +66,8 @@ _TAG = 16
 _MAX = FRAME + _TAG
 OPEN_PREFIX = "tessellate-open-"
 TMP_GLOB = ".seal-*.tmp"
+#: The data folder's folders a sealed file can be in (`sweep_leftovers`, `sealed_rekey`).
+ROOTS = ("uploads", "media", "recordings")
 
 
 class SealedError(RuntimeError):
@@ -708,7 +710,7 @@ def sweep_leftovers(data_dir: Path, folders: tuple[Path, ...] = ()) -> int:
     for folder in (data_dir / "tmp").glob(OPEN_PREFIX + "*"):
         shutil.rmtree(folder, ignore_errors=True)
         gone += 1
-    roots = {data_dir / "uploads", data_dir / "media", data_dir / "recordings", *map(Path, folders)}
+    roots = {*(data_dir / name for name in ROOTS), *map(Path, folders)}
     for root in roots:
         for stray in root.rglob(TMP_GLOB) if root.is_dir() else ():
             stray.unlink(missing_ok=True)
@@ -722,3 +724,15 @@ def wanted(session, workspace_id: str | None) -> bool:  # noqa: ANN001
 
     space = workspace_id or session.info.get("workspace_id") or "default"
     return space in database._private_space_ids(session)
+
+
+def private_picture(session, upload, path: Path) -> bool:  # noqa: ANN001
+    """A `/media` picture the AI must not read (L-general-784, SECURITY.md T10):
+    a private note embeds it, its space is private, or its file is sealed."""
+    return bool(upload.in_private_note) or wanted(session, upload.workspace_id) or is_sealed(path)
+
+
+def wanted_for_note(session, entry) -> bool:  # noqa: ANN001
+    """Whether a file attached to note `entry` now is sealed: its space is
+    private or the note itself is (L-general-643), as its text is."""
+    return bool(entry.is_private) or wanted(session, entry.workspace_id)

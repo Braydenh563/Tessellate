@@ -30,6 +30,7 @@ from tessellate.core import activity, deps, jobs, recordings, sealed_files, spac
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
+from tessellate.core.validation_copy import Said
 from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import bin as other_bin
@@ -72,7 +73,7 @@ class RecordingTrim(BaseModel):
     @model_validator(mode="after")
     def _ordered(self) -> RecordingTrim:
         if self.end_ms <= self.start_ms:
-            raise ValueError("The end must come after the start.")
+            raise Said("The end must come after the start.")
         return self
 
 

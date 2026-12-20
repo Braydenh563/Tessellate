@@ -460,6 +460,95 @@
     },
   };
 
-  Object.assign(GC, { gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
+  //: **An arc is balanced by moving, not zooming** (L-graph-91): its scale is solved with the height its
+  //: arcs leave (`arcFrame`), so the dots, the names AND the tallest arc's apex are centred in the free
+  //: part of the map at that zoom.
+  function gcBalanceArc(s, placed, W, H, t) {
+    let cMinX, cMinY, cMaxX, cMaxY;
+    //: The dots' own places are where they are going (`_toX`), as `gcTreeFrameNodes` frames them.
+    cMinX = cMinY = Infinity;
+    cMaxX = cMaxY = -Infinity;
+    for (const b of [...(placed || []), ...(s.topicPlates || [])]) {
+      cMinX = Math.min(cMinX, b.left); cMaxX = Math.max(cMaxX, b.right);
+      cMinY = Math.min(cMinY, b.top); cMaxY = Math.max(cMaxY, b.bottom);
+    }
+    for (const n of s.nodes) {
+      if (!GC.gcVisibleAtTime(n, s)) continue;
+      const nx = n._toX ?? n.x, ny = n._toY ?? n.y;
+      if (!Number.isFinite(nx)) continue;
+      const r = n.r || 6;
+      cMinX = Math.min(cMinX, nx - r); cMaxX = Math.max(cMaxX, nx + r);
+      cMinY = Math.min(cMinY, ny - r); cMaxY = Math.max(cMaxY, ny + r);
+    }
+    const down = Boolean(s.tree.vertical);
+    for (const l of s.tree.links || []) {
+      const a = l.source, b = l.target;
+      const half = Math.max(down ? Math.abs(b.y - a.y) / 2 : (b.x - a.x) / 2, 1);
+      const rise = half * ARC_FIT.rise * (l.riseBy ?? 1);
+      if (down) cMinX = Math.min(cMinX, a.x - rise);
+      else cMinY = Math.min(cMinY, a.y - rise);
+    }
+    const free = gcFitInsets(s, Boolean(s.arcBand));
+    const left = free.left || 0, top = free.top || 0;
+    const fw = W - left - (free.right || 0), fh = H - top - (free.bottom || 0);
+    const sx = left + (fw - (cMaxX - cMinX) * t.k) / 2 - cMinX * t.k;
+    const sy = top + (fh - (cMaxY - cMinY) * t.k) / 2 - cMinY * t.k;
+    const dx = Math.abs(t.x - sx) < 1.5 ? 0 : sx - t.x;
+    const dy = Math.abs(t.y - sy) < 1.5 ? 0 : sy - t.y;
+    if (!dx && !dy) return;
+    //: Only an axis the names or arcs pushed off centre moves, by at most the free room on it.
+    const moved = d3.zoomIdentity.translate(t.x + dx, t.y + dy).scale(t.k);
+    if (!graphMinimapFinite(moved.x, moved.y, moved.k)) return;
+    s.svg.interrupt().call(s.zoom.transform, moved);
+    return;
+  }
+
+  //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
+  //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
+  //: unshifted drawing's box overlaps the minimap's corner. Moved here from `frameTree` for file size.
+  function gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own) {
+    const inside = (w, h, ins) => ({ w: Math.max(1, w - ins.left - ins.right), h: Math.max(1, h - ins.top - ins.bottom) });
+    let ins = own ? gcFitInsets(gcTab, false) : null;
+    const corner = ins && ins.corner;
+    const fullSize = { width, height };
+    if (ins) {
+      const f = inside(width, height, ins);
+      width = f.w;
+      height = f.h;
+    }
+    let offX = ins ? ins.left : 0;
+    let offY = ins ? ins.top : 0;
+    const tree = typeof gcTab !== "undefined" ? gcTab.tree : null;
+    const xs0 = nodes.map((n) => n.x);
+    const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
+    let a = arcFrame(nodes, tree?.links, width, height, vertical);
+    const at = (box) => ({ left: box.left + offX, right: box.right + offX, top: box.top + offY, bottom: box.bottom + offY });
+    const meets = (box) => corner && at(box).right > corner.left && at(box).left < corner.right && at(box).bottom > corner.top && at(box).top < corner.bottom;
+    if (own) gcTab.arcBand = false;
+    if (meets(a.box)) {
+      if (own) gcTab.arcBand = true;
+      ins = gcFitInsets(gcTab, true);
+      const f = inside(fullSize.width, fullSize.height, ins);
+      offX = ins.left;
+      offY = ins.top;
+      a = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
+    }
+    for (const l of tree?.links || []) l.riseBy = a.riseBy;
+    if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
+    const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
+    //: The names are seated after this frame: centre the drawing on them too (`gcBalanceFit`, L-graph-91),
+    //: once the camera has arrived.
+    const balance = () => {
+      if (!own) return;
+      gcTab.fitCheck = 2;
+      gcRequestDraw(gcTab);
+    };
+    if (instant) {
+      svg.interrupt().call(zoomBehavior.transform, framed);
+      balance();
+    } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
+  }
+
+  Object.assign(GC, { gcBalanceArc, gcFrameArc, gcArriving, gcReveal, gcRevealAfterBalance, graphWireTimePlay });
   Object.assign(window, { graphPaneRerender });
 })();
