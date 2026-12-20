@@ -1239,6 +1239,7 @@ textarea.drag-over {
   #reminder-groups .entry-meta > .entry-date {
     grid-area: when;
     white-space: normal;
+    padding-inline-end: 2rem;
   }
   /* The repeat chip is a painted box on the time's line; the row centres it. */
   #reminder-groups .entry-meta > .chip {
@@ -1247,8 +1248,23 @@ textarea.drag-over {
   }
   #reminder-groups .entry-meta > .entry-actions {
     grid-area: acts;
-    justify-self: start;
     margin: 0;
+  }
+}
+
+/* **A pointer-driven phone does not reserve a row for hidden buttons** (UX-06,
+   L-ui-modernisation-482). The snoozes and Edit are drawn only on hover or
+   touch (03-dashboard-widgets.css), so with a mouse at 390 the third grid row
+   held 44px of nothing under the time: the card was 106px with the kebab
+   alone in it. Without touch the kebab (the way into all of them) takes the
+   time's own cell, at its end (the third grid row is left empty); touch keeps its full row. */
+@media (hover: hover) and (max-width: 599.98px) {
+  #reminder-groups .entry-meta > .entry-actions {
+    grid-area: when;
+    justify-self: end;
+  }
+  #reminder-groups .entry-actions > :not(.menu-wrap) {
+    display: none;
   }
 }
 
@@ -4614,7 +4630,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   }
   #wb-map-templates-dismiss {
     order: 1;
-    flex: none;
+    flex: 1 0 auto;
   }
   .wb-map-first-hint {
     order: 2;
@@ -13715,7 +13731,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .wb-sidebar .wb-side-section .wb-library-list,
   .wb-sidebar .wb-layers-tree,
   .wb-sidebar .wb-outline-tree {
-    flex: none;
+    flex: 1 0 auto;
     overflow-y: visible;
   }
 }
@@ -13845,10 +13861,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      with the actions, not with the search, and the search takes the row
      under it, so the title has the width the actions leave (measured on
      Notes: 148px for "All notes") and ellipsises past that. The line of its
-     own cost every dock a row: Notes 166px, Reminders two rows for one ⋯. */
-  .dock:has(.dock-find) .dock-identity,
-  .dock:not(:has(.dock-find)) .dock-identity {
-    flex: 1 1 0;
+     own cost every dock a row: Notes 166px, Reminders two rows for one ⋯.
+     Basis `auto`, not 0, so the title's own width is what it keeps
+     (L-ui-modernisation-482: "Your reminders" was cut to 86px of 117). */
+  .dock .dock-identity {
+    flex: 1 1 auto;
     min-width: 0;
   }
   .dock .dock-identity > :is(h1, h2, h3, .dock-chip) {

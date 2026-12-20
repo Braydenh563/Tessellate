@@ -42,6 +42,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Skills: a run that can write takes one silent snapshot first (Backups lists it as "Before a skill run", kept a day, not repeated inside 30 minutes) (L-chat-832).
 - Search: an optional re-rank of the top 20 hits by the helper model, blended with the fused order by reciprocal rank, off by default behind Settings, Search "Re-rank search results" (`search/rerank.py`, L-chat-824).
 - Sweeps: deepflows `clickSwitch` waits until the switch is the hit target at its own middle (and names what covers it) instead of timing out on #settings-modal (L-general-788).
+- Diagram list: a connector label ("· Yes") no longer breaks onto two lines (38px to 19px, same line as its target). The Chat header New chat card no longer reproduces: ghost buttons, transparent border, one 1px panel.
+- Note cards draw the gist only when it is not the note's own opening line (no more title-twice). The rail's Search everything and the dock's Filter notes differ in scope and label, so both stay.
+- Narrow docks keep their title whole (no find zone: identity never shrinks below its text, controls wrap only if needed); pointer phones drop the empty reminder action row (card 106px to about 80px).
+- Timeline vocabulary: one "Boards & maps" label and "Board" kind, search placeholder "Find anything here", Kind column wide enough (7rem).
+- Onboarding card keeps one height on every step with the footer pinned (measured card 480 px and Next y 644 at 1440, 560 and 672 at 390, on all three steps; was 458 to 474 and 633 to 641) (L-ui-modernisation-483).
+- Audit: only the week digest card and the focus note render markdown on the dashboard; every other widget shows stripped text; a test pins the set (L-general-698).
+- Closed: Quick access already offers every tab and every palette command as a tile (measured: 85 catalogue tiles, 8 of 8 tabs), so no button is missing (L-general-686).
+- A reload no longer reopens Settings from its address (measured: after reload settings-modal hidden, address #/dashboard; was open on #/settings/general); a pasted address still opens it (L-general-663).
+- Export JSON and CSV tooltips name goals and lists among what is not in them (L-general-661).
+- Escape out of the calendar's add sheet returns focus to the day cell (measured DIV.timeline-cal-cell 2026-12-20, was BODY) (L-general-658).
+- Ticking a reminder gives an Undo toast (measured: "Completed 'Probe 659'. Undo") (L-general-659).
+- After unlock focus lands on the open tab (measured BUTTON#tab-btn-dashboard, was BODY) and the More button carries aria-controls (L-general-655).
+- Settings opens on General and the empty palette lists places before tools without the tab you are on (measured: first six rows Go to Notes to Timeline; section settings-general) (L-ui-modernisation-496).
+- Closed: the palette's count line already says N results (measured: 138 results empty, 27 for "note" at 1440); no code change (L-general-662).
+- The Reminders tab, timeline kind and entity glyph use the alarm so the bell names Notifications only; a lint keeps one top-bar glyph per destination (L-ui-modernisation-612).
+- .start-step tiles align to the start like every other tile (L-ui-modernisation-489).
+- DESIGN.md recipe index: three repeated rows removed and a lint that each need appears once (L-ui-modernisation-490).
+- The holiday regions route already answers an empty labelled list when the holidays package is missing (L-general-648); a test now pins it (L-ui-modernisation-503).
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.
 - Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).
 - Boards: the History and Present bars are pills like the tools row (999px, 4px 6.4px padding, measured; card radius under 600px) (L-whiteboard-203).

@@ -210,7 +210,7 @@ function updatePeekAvailability(section) {
 // sub-tab, or Chat) needs to land on that control, not just the top of
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
-async function openSettingsModal(section = "models", scrollToId = null) {
+async function openSettingsModal(section = "general", scrollToId = null) {
   //: The body is fetched on the first open (L-world-class-760), begun at the gear; an open that comes first (palette,
   //: link, key) waits here, before the build would read it with a blocking request (L-general-161).
   if (SURFACES.pending("settings")) await SURFACES.load("settings");

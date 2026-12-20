@@ -9295,8 +9295,8 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
 
 def test_a_pane_tab_label_is_never_zero_sized() -> None:
     """L-ui-modernisation-602: below 600 the jump row's words were set to
-    `font-size: 0`, so eight bare icons were all a phone showed. The row scrolls
-    sideways with its words instead."""
+    `font-size: 0`, so eight bare icons were all a phone showed. The row wraps
+    with its words instead (nothing in Settings scrolls sideways)."""
     for path in (ROOT / "frontend" / "css").glob("*.css"):
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
@@ -9309,3 +9309,25 @@ def test_the_open_acts_are_a_bare_chip_row():
     body = js[js.index("function replyOpenPanel("):js.index("function replyStatsPanel(")]
     assert "replyPanelShell" not in body and "reply-open-kind" not in body and "reply-open-row" not in body
     assert '"ghost small reply-open-button"' in body and "data-item-anchor" in body
+
+
+def test_the_recipe_index_titles_are_unique():
+    """L-ui-modernisation-490: one row per need; a repeated "You need" cell is a stale copy."""
+    text = (Path(__file__).resolve().parent.parent / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    start = text.index("## The recipe index")
+    end = text.index("\n## ", start + 5)
+    needs = [ln.split("|")[1].strip() for ln in text[start:end].splitlines() if ln.startswith("| ") and ln.count("|") > 3]
+    needs = [n for n in needs if n not in ("You need", "---")]
+    assert len(needs) > 100
+    repeated = sorted({n for n in needs if needs.count(n) > 1})
+    assert not repeated, repeated
+
+
+def test_one_top_bar_glyph_names_one_destination():
+    """L-ui-modernisation-612: no two top-bar tabs, and no tab and the bell, share a glyph."""
+    html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    tabs = re.findall(r'<button role="tab" id="tab-btn-[a-z-]+".*?<i class="ph (ph-[a-z-]+) tab-icon"', html, re.S)
+    assert len(tabs) == 7
+    bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
+    assert len(set(tabs)) == len(tabs), tabs
+    assert bell not in tabs, bell

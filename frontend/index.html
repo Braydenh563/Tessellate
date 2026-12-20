@@ -156,7 +156,7 @@
       <button role="tab" id="tab-btn-timeline" data-tab="timeline"
         aria-selected="false" aria-controls="tab-timeline" tabindex="-1" aria-label="Timeline" title="Timeline (t then i)"><i class="ph ph-clock-counter-clockwise tab-icon" aria-hidden="true"></i><span class="tab-label">Timeline</span></button>
       <button role="tab" id="tab-btn-reminders" data-tab="reminders"
-        aria-selected="false" aria-controls="tab-reminders" tabindex="-1" aria-label="Reminders" title="Reminders (t then r)"><i class="ph ph-bell tab-icon" aria-hidden="true"></i><span class="tab-label">Reminders</span></button>
+        aria-selected="false" aria-controls="tab-reminders" tabindex="-1" aria-label="Reminders" title="Reminders (t then r)"><i class="ph ph-alarm tab-icon" aria-hidden="true"></i><span class="tab-label">Reminders</span></button>
     </nav>
     <div class="header-controls">
       <!-- Fixed-width slot: the pill's text changes as status polls land, and
@@ -3716,7 +3716,7 @@ Link to another note with [[its first few words]]."></textarea>
  dimming them in place (TIMELINE_PLAN decision 2). -->
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-            <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find notes" aria-label="Find matching notes">
+            <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find anything here" aria-label="Find anything on the timeline">
           </div>
           <!-- Which kinds of thing the journal holds (TIMELINE_PLAN.md Phase 4,
  decision 9), as one dropdown (INBOX 214): four chips or a seg well
@@ -9327,7 +9327,7 @@ Link to another note with [[its first few words]]."></textarea>
          recipe instead (DESIGN.md, "A sheet"), which is what the HIG asks for
          at this size and what Phase 11 specifies. -->
     <button type="button" id="phone-more-btn" class="phone-tab-more"
-      aria-haspopup="dialog" aria-expanded="false" aria-label="More"><i class="ph ph-dots-three tab-icon" aria-hidden="true"></i><span class="tab-label">More</span></button>
+      aria-haspopup="dialog" aria-controls="sheet-more" aria-expanded="false" aria-label="More"><i class="ph ph-dots-three tab-icon" aria-hidden="true"></i><span class="tab-label">More</span></button>
   </div>
 
   <!-- A recording that outlives its dialog (meetings.js `syncRecordingDock`,

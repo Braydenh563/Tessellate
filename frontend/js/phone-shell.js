@@ -1259,7 +1259,7 @@ function sheetOverOpener(overlay, returnFocus) {
 function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
   const overlay = document.createElement("div");
   overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
-  overlay.dataset.sheet = name || "";
+  overlay.dataset.sheet = name || ""; if (name && !document.getElementById(`sheet-${name}`)) overlay.id = `sheet-${name}`; // the opener's aria-controls (L-general-655)
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-label", label);
   //: **Modeless above 600** (`modal: false`, the Guide; guideia): no scrim,

@@ -262,6 +262,9 @@
   async function routerRestore() {
     const entry = routeEntry(routerBootHash);
     if (!entry || (entry.tab === "dashboard" && !entry.section)) return false;
+    //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
+    //: (L-general-663, the owner's call: Settings does not persist across a reload).
+    if (entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") return false;
     //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it; the file that opens it is the quick-note bundle's.
     if (entry.tab === "Manual" || entry.tab === "Statistics") {
       ensureModule("quickNote").then(() => openHistoryEntry(entry));

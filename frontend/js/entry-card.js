@@ -584,7 +584,7 @@
     } else {
       //: A long note says what it is about before its clamped lines (CHAT_PLAN B22):
       //: the gist is the server's (`composer_gist`), under 90 characters.
-      if (entry.gist && isLong) {
+      if (entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)) {
         const gist = document.createElement("p");
         gist.className = "entry-gist muted text-sm";
         gist.textContent = stripMarkdownPreview(entry.gist);
