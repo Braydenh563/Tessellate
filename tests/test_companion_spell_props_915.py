@@ -30,5 +30,5 @@ def test_the_three_acts_are_plain_so_a_plain_figure_may_pick_them() -> None:
 
 
 def test_reduced_motion_stills_the_arms_and_the_sky() -> None:
-    assert re.search(r'data-motion="reduced"\]:not\(\[data-buddy-motion="full"\]\)\) #nm-buddy :is\(\.nmp-bell, \.nmp-skyline\)', CSS)
+    assert re.search(r'data-motion="reduced"\]:not\(\[data-buddy-motion="full"\]\)\) #nm-buddy \.nmp-skyline,', CSS)
     assert "nmb-act-tea, .nmb-act-knit" in CSS

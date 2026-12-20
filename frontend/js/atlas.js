@@ -768,16 +768,23 @@ function atlasOrbits() {
     //: 1px, not an empty box: the compositor refuses a loop on one (L138); `transform-origin` is 0 0, so nothing moves.
     frame.style.width = frame.style.height = "1px";
     frame.style.transform = `translate(${cx}px, ${cy}px) rotate(${tilt}deg) scale(1, ${flat})`;
+    //: **One arm turns every planet of the ring** (L-general-588): the planets of a ring share a period and a linear turn, so
+    //: each sits in a static slot at its angle inside one arm that turns from 0. The same angle at every moment as an arm
+    //: apiece, but one animated target a ring where there were two to three (Chrome restyles each every main frame).
+    const arm = document.createElement("span");
+    arm.className = "atl-orbit-arm";
+    arm.style.width = arm.style.height = "1px";
+    frame.appendChild(arm);
     for (const [deg, drawn, kind] of glints) {
       //: A ring's star glint goes round with it too, a small pale body (INBOX
       //: 601: the rings are their own boxes now, `atlasRings`).
       const star = kind === "star";
       const size = star ? drawn * 0.7 : drawn;
-      const arm = document.createElement("span");
-      arm.className = "atl-orbit-arm";
-      arm.style.width = arm.style.height = "1px";
-      arm.style.setProperty("--atl-at", String(+(deg / 360).toFixed(4)));
-      arm.style.rotate = `${deg}deg`;
+      const slot = document.createElement("span");
+      slot.className = "atl-orbit-slot";
+      slot.style.width = slot.style.height = "1px";
+      slot.style.setProperty("--atl-at", String(+(deg / 360).toFixed(4)));
+      slot.style.rotate = `${deg}deg`;
       const body = document.createElement("span");
       body.className = `atl-orbiter atl-orbiter-${star ? "pale atl-orbiter-star" : kind}`;
       const d = `${+(size * 2).toFixed(2)}px`;
@@ -804,8 +811,8 @@ function atlasOrbits() {
       };
       ring("atl-orbiter-glow", "-70%", "radial-gradient(closest-side, rgb(255 255 255 / 0.6), transparent)");
       if (!star) ring("atl-orbiter-swirl", "-150%", "conic-gradient(transparent 0 6%, var(--atl-ring-c) 20%, transparent 34% 52%, rgb(255 255 255 / 0.8) 66%, transparent 80%)", "radial-gradient(closest-side, transparent 50%, #000 58% 68%, transparent 86%)");
-      arm.appendChild(body);
-      frame.appendChild(arm);
+      slot.appendChild(body);
+      arm.appendChild(slot);
     }
     box.appendChild(frame);
   });

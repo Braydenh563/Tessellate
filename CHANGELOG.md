@@ -52,6 +52,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat agent: create_document and edit_document check every mermaid fence they write and return the parse problem to the agent instead of saving a broken diagram (L-chat-843).
 - Chat agent: render_mermaid checks Mermaid source with a Python structural validator (header, brackets and quotes, dangling arrows, subgraph and sequence blocks, pie slices) and answers valid or the error and its line, writing nothing (L-chat-844).
 - Chat agent: new tools delete_reminder (to the bin, confirm card, Undo restores) and export_notes (a markdown zip of notes by ids, tag, category or topic, private notes left out); the composer's cancel-reminder step runs the same handler. No event tools: the notebook has no event store (L-chat-827).
+- Ledger: the tab-switch freeze traced (L-chat-992 c): no non-companion ResizeObserver callback over 13 ms at 4x; companion observer findings filed as L-chat-1642 and L-chat-1643.
+- Atlas: one arm turns every planet of a ring, each planet in a static slot at its angle (same positions), so the enlarged view has 4 fewer animated targets (L-general-588, partly).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).

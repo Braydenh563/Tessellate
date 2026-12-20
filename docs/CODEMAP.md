@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10002, frontend ids 3032, CSS sections 558, backend routes 819, backend modules 15195, test files 4549, tests 30979, plan headings 676, app scripts 43, boot scripts 58, script files 652.
+Counts: frontend functions 10002, frontend ids 3032, CSS sections 558, backend routes 819, backend modules 15195, test files 4550, tests 30982, plan headings 676, app scripts 43, boot scripts 58, script files 652.
 
 ## Frontend functions (10002)
 
@@ -2136,41 +2136,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1108 |
+| `atlasApply` | frontend/js/atlas.js:1115 |
 | `atlasAuraAt` | frontend/js/atlas.js:476 |
-| `atlasAvatar` | frontend/js/atlas.js:990 |
+| `atlasAvatar` | frontend/js/atlas.js:997 |
 | `atlasBodyMasks` | frontend/js/atlas.js:234 |
 | `atlasBuildDefs` | frontend/js/atlas.js:263 |
 | `atlasDefs` | frontend/js/atlas.js:174 |
-| `atlasDraw` | frontend/js/atlas.js:926 |
+| `atlasDraw` | frontend/js/atlas.js:933 |
 | `atlasDrawFigure` | frontend/js/atlas.js:585 |
-| `atlasDressMarks` | frontend/js/atlas.js:994 |
-| `atlasDrift` | frontend/js/atlas.js:1391 |
-| `atlasFigure` | frontend/js/atlas.js:1039 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1087 |
+| `atlasDressMarks` | frontend/js/atlas.js:1001 |
+| `atlasDrift` | frontend/js/atlas.js:1398 |
+| `atlasFigure` | frontend/js/atlas.js:1046 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1094 |
 | `atlasJoinBox` | frontend/js/atlas.js:567 |
 | `atlasLevelFor` | frontend/js/atlas.js:452 |
-| `atlasLids` | frontend/js/atlas.js:894 |
+| `atlasLids` | frontend/js/atlas.js:901 |
 | `atlasLowerIntoBreath` | frontend/js/atlas.js:557 |
 | `atlasMoveFx` | frontend/js/atlas.js:537 |
-| `atlasOn` | frontend/js/atlas.js:1335 |
+| `atlasOn` | frontend/js/atlas.js:1342 |
 | `atlasOrbits` | frontend/js/atlas.js:760 |
-| `atlasPlay` | frontend/js/atlas.js:1312 |
-| `atlasRepaint` | frontend/js/atlas.js:1127 |
-| `atlasRestingMood` | frontend/js/atlas.js:1179 |
-| `atlasRings` | frontend/js/atlas.js:832 |
-| `atlasStreak` | frontend/js/atlas.js:1414 |
+| `atlasPlay` | frontend/js/atlas.js:1319 |
+| `atlasRepaint` | frontend/js/atlas.js:1134 |
+| `atlasRestingMood` | frontend/js/atlas.js:1186 |
+| `atlasRings` | frontend/js/atlas.js:839 |
+| `atlasStreak` | frontend/js/atlas.js:1421 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
-| `atlasTailWake` | frontend/js/atlas.js:1004 |
+| `atlasTailWake` | frontend/js/atlas.js:1011 |
 | `atlasTuneStyle` | frontend/js/atlas.js:460 |
 | `atlasUnturnBox` | frontend/js/atlas.js:578 |
-| `atlasWake` | frontend/js/atlas.js:1447 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1074 |
-| `atlasWhenShown` | frontend/js/atlas.js:1019 |
+| `atlasWake` | frontend/js/atlas.js:1454 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1081 |
+| `atlasWhenShown` | frontend/js/atlas.js:1026 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1543 |
-| `setAtlasMood` | frontend/js/atlas.js:1200 |
+| `charactersArrived` | frontend/js/atlas.js:1550 |
+| `setAtlasMood` | frontend/js/atlas.js:1207 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -16260,7 +16260,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:16454 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:16276 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2825 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4255 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4256 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:13881 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5597 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/board-lazy.css:437 |
@@ -16817,7 +16817,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 1016 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4688 |
+| frontend/css/characters-lazy.css | 4689 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -33913,7 +33913,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `reset_for_tests` | src/tessellate/core/origin.py:71 |
 | `run_deferred` | src/tessellate/core/origin.py:58 |
 
-### src/tessellate/core/overlay/behaviour.py (31)
+### src/tessellate/core/overlay/behaviour.py (30)
 
 | Name | File:line |
 |---|---|
@@ -33922,10 +33922,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Mind` | src/tessellate/core/overlay/behaviour.py:473 |
 | `Pose` | src/tessellate/core/overlay/behaviour.py:47 |
 | `SecondOrder` | src/tessellate/core/overlay/behaviour.py:58 |
-| `Trail` | src/tessellate/core/overlay/behaviour.py:630 |
 | `Variation` | src/tessellate/core/overlay/behaviour.py:126 |
-| `__getattr__` | src/tessellate/core/overlay/behaviour.py:703 |
-| `_amplitude` | src/tessellate/core/overlay/behaviour.py:695 |
+| `__getattr__` | src/tessellate/core/overlay/behaviour.py:635 |
+| `_amplitude` | src/tessellate/core/overlay/behaviour.py:627 |
 | `_from_catalogue` | src/tessellate/core/overlay/behaviour.py:307 |
 | `_k` | src/tessellate/core/overlay/behaviour.py:188 |
 | `_perch_boost` | src/tessellate/core/overlay/behaviour.py:466 |
@@ -33949,12 +33948,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `utility` | src/tessellate/core/overlay/behaviour.py:455 |
 | `vary` | src/tessellate/core/overlay/behaviour.py:134 |
 
-### src/tessellate/core/overlay/behaviour_flow.py (8)
+### src/tessellate/core/overlay/behaviour_flow.py (9)
 
 | Name | File:line |
 |---|---|
 | `Flow` | src/tessellate/core/overlay/behaviour_flow.py:266 |
 | `TailLayer` | src/tessellate/core/overlay/behaviour_flow.py:197 |
+| `Trail` | src/tessellate/core/overlay/behaviour_flow.py:447 |
 | `_arr_pick` | src/tessellate/core/overlay/behaviour_flow.py:259 |
 | `_frac` | src/tessellate/core/overlay/behaviour_flow.py:253 |
 | `flow_baked` | src/tessellate/core/overlay/behaviour_flow.py:88 |
@@ -38002,7 +38002,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30979)
+## Tests (30982)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38209,6 +38209,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_morph_tick_rest_idle.py | 3 |
 | tests/test_atlas_named_face_l_ui_101.py | 3 |
 | tests/test_atlas_one_blink_owner_315.py | 2 |
+| tests/test_atlas_orbit_targets_588.py | 3 |
 | tests/test_atlas_rest_1402.py | 10 |
 | tests/test_atlas_rest_beat_l184.py | 3 |
 | tests/test_atlas_rest_faces.py | 6 |
@@ -42959,12 +42960,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:392 |
+| Needs hardware | docs/roadmap/LEDGER.md:395 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:384 |
+| Owner calls | docs/roadmap/LEDGER.md:386 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43147,7 +43148,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:647 |
+| Plan session briefs | docs/roadmap/LEDGER.md:650 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43205,25 +43206,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:71 |
-| chat | docs/roadmap/LEDGER.md:663 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:747 |
-| documents | docs/roadmap/LEDGER.md:232 |
-| documents | docs/roadmap/LEDGER.md:687 |
-| general | docs/roadmap/LEDGER.md:300 |
+| chat | docs/roadmap/LEDGER.md:666 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:750 |
+| documents | docs/roadmap/LEDGER.md:234 |
+| documents | docs/roadmap/LEDGER.md:690 |
+| general | docs/roadmap/LEDGER.md:302 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:651 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:759 |
+| graph | docs/roadmap/LEDGER.md:654 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:762 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:256 |
-| mindmap | docs/roadmap/LEDGER.md:699 |
-| timeline | docs/roadmap/LEDGER.md:288 |
-| timeline | docs/roadmap/LEDGER.md:723 |
-| ui-modernisation | docs/roadmap/LEDGER.md:261 |
-| ui-modernisation | docs/roadmap/LEDGER.md:711 |
-| whiteboard | docs/roadmap/LEDGER.md:222 |
-| whiteboard | docs/roadmap/LEDGER.md:675 |
-| world-class | docs/roadmap/LEDGER.md:293 |
-| world-class | docs/roadmap/LEDGER.md:735 |
+| mindmap | docs/roadmap/LEDGER.md:258 |
+| mindmap | docs/roadmap/LEDGER.md:702 |
+| timeline | docs/roadmap/LEDGER.md:290 |
+| timeline | docs/roadmap/LEDGER.md:726 |
+| ui-modernisation | docs/roadmap/LEDGER.md:263 |
+| ui-modernisation | docs/roadmap/LEDGER.md:714 |
+| whiteboard | docs/roadmap/LEDGER.md:224 |
+| whiteboard | docs/roadmap/LEDGER.md:678 |
+| world-class | docs/roadmap/LEDGER.md:295 |
+| world-class | docs/roadmap/LEDGER.md:738 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
