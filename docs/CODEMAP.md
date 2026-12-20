@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14747, test files 4317, tests 30068, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9830, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14747, test files 4318, tests 30071, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9830)
 
@@ -12067,13 +12067,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoundaryDraw` | frontend/js/whiteboard-map-stamps.js:397 |
 | `wbBoundarySetBox` | frontend/js/whiteboard-map-stamps.js:371 |
 | `wbBoundaryTargets` | frontend/js/whiteboard-map-stamps.js:386 |
-| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:638 |
-| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:554 |
-| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:627 |
-| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:595 |
-| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:617 |
-| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:559 |
-| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:582 |
+| `wbGrammarApply` | frontend/js/whiteboard-map-stamps.js:647 |
+| `wbGrammarAvailable` | frontend/js/whiteboard-map-stamps.js:557 |
+| `wbGrammarFixes` | frontend/js/whiteboard-map-stamps.js:636 |
+| `wbGrammarPaint` | frontend/js/whiteboard-map-stamps.js:604 |
+| `wbGrammarRepaint` | frontend/js/whiteboard-map-stamps.js:626 |
+| `wbGrammarRun` | frontend/js/whiteboard-map-stamps.js:562 |
+| `wbGrammarSoon` | frontend/js/whiteboard-map-stamps.js:591 |
 | `wbMapCrossLinkToBranch` | frontend/js/whiteboard-map-stamps.js:481 |
 | `wbMapCrossLinkToBranchNow` | frontend/js/whiteboard-map-stamps.js:485 |
 | `wbMapCutCrossLink` | frontend/js/whiteboard-map-stamps.js:510 |
@@ -12845,7 +12845,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAlignTol` | frontend/js/whiteboard-view.js:628 |
+| `wbAlignTol` | frontend/js/whiteboard-view.js:656 |
 | `wbApplyZoomTransform` | frontend/js/whiteboard-view.js:248 |
 | `wbBoardToScreen` | frontend/js/whiteboard-view.js:306 |
 | `wbCanvasOrigin` | frontend/js/whiteboard-view.js:288 |
@@ -12855,23 +12855,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbClearSelectionOverlays` | frontend/js/whiteboard-view.js:85 |
 | `wbClientToBoard` | frontend/js/whiteboard-view.js:311 |
 | `wbCompanionHeld` | frontend/js/whiteboard-view.js:41 |
-| `wbFlushZoomFrame` | frontend/js/whiteboard-view.js:438 |
-| `wbGridType` | frontend/js/whiteboard-view.js:593 |
-| `wbInvZoomRules` | frontend/js/whiteboard-view.js:573 |
+| `wbFlushZoomFrame` | frontend/js/whiteboard-view.js:466 |
+| `wbGridType` | frontend/js/whiteboard-view.js:621 |
+| `wbInvZoomRules` | frontend/js/whiteboard-view.js:601 |
 | `wbIsBareCanvas` | frontend/js/whiteboard-view.js:58 |
 | `wbMarkMoving` | frontend/js/whiteboard-view.js:346 |
-| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:548 |
-| `wbRefreshRaster` | frontend/js/whiteboard-view.js:539 |
-| `wbRotatedBounds` | frontend/js/whiteboard-view.js:636 |
+| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:576 |
+| `wbRefreshRaster` | frontend/js/whiteboard-view.js:567 |
+| `wbRotatedBounds` | frontend/js/whiteboard-view.js:664 |
 | `wbSaveExpandedNodes` | frontend/js/whiteboard-view.js:127 |
 | `wbScheduleCardClampSync` | frontend/js/whiteboard-view.js:185 |
 | `wbScreenToBoard` | frontend/js/whiteboard-view.js:283 |
-| `wbShowZoomLevel` | frontend/js/whiteboard-view.js:411 |
-| `wbSnap` | frontend/js/whiteboard-view.js:610 |
-| `wbSnapOn` | frontend/js/whiteboard-view.js:597 |
+| `wbShowZoomLevel` | frontend/js/whiteboard-view.js:439 |
+| `wbSnap` | frontend/js/whiteboard-view.js:638 |
+| `wbSnapOn` | frontend/js/whiteboard-view.js:625 |
 | `wbStartPanShield` | frontend/js/whiteboard-view.js:332 |
 | `wbSyncCardClamps` | frontend/js/whiteboard-view.js:157 |
-| `wbSyncGridToTransform` | frontend/js/whiteboard-view.js:450 |
+| `wbSyncGridToTransform` | frontend/js/whiteboard-view.js:478 |
 | `wbTrackpadPan` | frontend/js/whiteboard-view.js:17 |
 | `wbZoomFrameWork` | frontend/js/whiteboard-view.js:356 |
 
@@ -36969,7 +36969,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30068)
+## Tests (30071)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41190,6 +41190,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_workspace.py | 13 |
 | tests/test_wb_wrap_range.py | 3 |
 | tests/test_wb_zoom_field_target.py | 1 |
+| tests/test_wb_zoom_frame_reads_144.py | 3 |
 | tests/test_wb_zoom_keys.py | 2 |
 | tests/test_wb_zorder_step.py | 11 |
 | tests/test_wcag_pass.py | 1 |

@@ -371,9 +371,11 @@ function wbZoomFrameWork() {
   //: cannot change size while a pointer is held on the overview.
   const container = wbInstances.container();
   const drag = wbNavState.drag;
+  //: **Kept, not read each frame** (L-whiteboard-144): the read made the browser restyle inside this callback and
+  //: again in the frame's own rendering step (two style passes a frame in a 250-topic trace at 4x, 3 to 8ms the first).
   const size = drag
     ? { width: drag.width, height: drag.height }
-    : container ? { width: container.clientWidth, height: container.clientHeight } : null;
+    : container ? wbZoomFrameWork.size(container) : null;
   wbSyncGridToTransform(t);
   wbFmtState.opts?.drawRulers(t);
   if (typeof nameMarkBuddyCanvasZoom === "function") nameMarkBuddyCanvasZoom(t.k);
@@ -404,6 +406,32 @@ function wbZoomFrameWork() {
   wbNavigatorUpdateViewport(t, size);
   wbShowZoomLevel(t.k);
 }
+
+//: The canvas size, read once and kept; a resize reads it again in the shared size observer's read phase (prefs.js),
+//: where layout is already clean, so no frame pays for the read. The observer's first report (on `observe`) must
+//: refresh, never drop, what was kept: dropped, every zoom step read again (reads144.js). On the frame's own name,
+//: so the shared scope does not grow.
+wbZoomFrameWork.size = (container) => {
+  const kept = wbZoomFrameWork.kept;
+  if (kept && kept.el === container) return kept;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+  //: A hidden board measures 0: read again next time, not kept.
+  if (!width || !height || typeof ResizeObserver === "undefined") return { width, height };
+  wbZoomFrameWork.sizeJob ||= {
+    read: () => {
+      const now = wbZoomFrameWork.kept;
+      if (!now) return;
+      now.width = now.el.clientWidth;
+      now.height = now.el.clientHeight;
+      if (!now.width || !now.height) wbZoomFrameWork.kept = null;
+    },
+  };
+  if (kept) observeSize.stop(kept.el, wbZoomFrameWork.sizeJob);
+  wbZoomFrameWork.kept = { el: container, width, height };
+  observeSize(container, wbZoomFrameWork.sizeJob);
+  return wbZoomFrameWork.kept;
+};
 
 //: The zoom dock says the level (INBOX 1352 gap 5: three icons and no
 //: number). Written only when the rounded percent changes, to an element
