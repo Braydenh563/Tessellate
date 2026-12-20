@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15071, test files 4485, tests 30683, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15071, test files 4488, tests 30689, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9926)
+## Frontend functions (9927)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -782,22 +782,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1500 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
-### frontend/js/navigation-tabs.js (12)
+### frontend/js/navigation-tabs.js (13)
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:435 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:443 |
-| `gistRepeatsOpening` | frontend/js/navigation-tabs.js:327 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:396 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:415 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:474 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:342 |
-| `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:271 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:252 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:262 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:241 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:445 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:453 |
+| `focusArrivingPage` | frontend/js/navigation-tabs.js:7 |
+| `gistRepeatsOpening` | frontend/js/navigation-tabs.js:337 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:406 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:425 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:484 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:352 |
+| `switchTab` | frontend/js/navigation-tabs.js:14 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:281 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:262 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:272 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:251 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -1252,21 +1253,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calloutHint` | frontend/js/editor-boot.js:393 |
-| `calloutKindOf` | frontend/js/editor-boot.js:324 |
-| `calloutRewriteHead` | frontend/js/editor-boot.js:338 |
+| `calloutHint` | frontend/js/editor-boot.js:402 |
+| `calloutKindOf` | frontend/js/editor-boot.js:333 |
+| `calloutRewriteHead` | frontend/js/editor-boot.js:347 |
 | `editorDocIsCode` | frontend/js/editor-boot.js:53 |
 | `editorEnsureSurfaceModule` | frontend/js/editor-boot.js:114 |
-| `editorFuzzyMatch` | frontend/js/editor-boot.js:346 |
-| `editorFuzzyRank` | frontend/js/editor-boot.js:367 |
-| `editorHeavyOk` | frontend/js/editor-boot.js:255 |
-| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:225 |
+| `editorFuzzyMatch` | frontend/js/editor-boot.js:355 |
+| `editorFuzzyRank` | frontend/js/editor-boot.js:376 |
+| `editorHeavyOk` | frontend/js/editor-boot.js:264 |
+| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:234 |
 | `editorHintPlaceholder` | frontend/js/editor-boot.js:174 |
 | `editorOpenMenuByShortcut` | frontend/js/editor-boot.js:157 |
 | `editorSurfaceFor` | frontend/js/editor-boot.js:90 |
 | `editorSurfaceKind` | frontend/js/editor-boot.js:57 |
-| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:261 |
-| `pickIconOrEmoji` | frontend/js/editor-boot.js:407 |
+| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:270 |
+| `pickIconOrEmoji` | frontend/js/editor-boot.js:416 |
 
 ### frontend/js/editor-selection-bar.js (13)
 
@@ -1337,7 +1338,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openAskFromDashboard` | frontend/js/dashboard.js:976 |
 | `openFeatures` | frontend/js/dashboard.js:1646 |
 | `paintDashClock` | frontend/js/dashboard.js:392 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1270 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1269 |
 | `paintDashFace` | frontend/js/dashboard.js:1257 |
 | `quickLinkButton` | frontend/js/dashboard.js:1408 |
 | `quickTintColours` | frontend/js/dashboard.js:1402 |
@@ -9053,19 +9054,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `_segActive` | frontend/js/settings-appearance.js:6 |
-| `applyAccent` | frontend/js/settings-appearance.js:316 |
-| `manualOverrides` | frontend/js/settings-appearance.js:327 |
+| `applyAccent` | frontend/js/settings-appearance.js:318 |
+| `manualOverrides` | frontend/js/settings-appearance.js:329 |
 | `renderAppearance` | frontend/js/settings-appearance.js:108 |
-| `renderBgMotionHint` | frontend/js/settings-appearance.js:478 |
-| `renderBgStyleGrid` | frontend/js/settings-appearance.js:374 |
-| `renderBgStyleHint` | frontend/js/settings-appearance.js:334 |
+| `renderBgMotionHint` | frontend/js/settings-appearance.js:480 |
+| `renderBgStyleGrid` | frontend/js/settings-appearance.js:376 |
+| `renderBgStyleHint` | frontend/js/settings-appearance.js:336 |
 | `renderGlassRows` | frontend/js/settings-appearance.js:95 |
 | `renderPaletteGrid` | frontend/js/settings-appearance.js:237 |
-| `renderProgressMotionHint` | frontend/js/settings-appearance.js:464 |
+| `renderProgressMotionHint` | frontend/js/settings-appearance.js:466 |
 | `renderThemePresets` | frontend/js/settings-appearance.js:12 |
 | `resetAppearance` | frontend/js/settings-appearance.js:289 |
 | `themeDefaultAccent` | frontend/js/settings-appearance.js:71 |
-| `toggleBgArt` | frontend/js/settings-appearance.js:451 |
+| `toggleBgArt` | frontend/js/settings-appearance.js:453 |
 
 ### frontend/js/settings-controls-about.js (12)
 
@@ -9203,27 +9204,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:587 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:651 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:164 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:588 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:652 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:165 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:502 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:278 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:503 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:279 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:363 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:180 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:334 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:488 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:364 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:181 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:335 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:489 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:476 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:450 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:379 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:554 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:511 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:543 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:534 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:687 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:477 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:451 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:380 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:555 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:512 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:544 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:535 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:688 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -9578,10 +9579,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ensureSettingsPaneTitle` | frontend/js/settings-sections.js:6 |
 | `fillSettingsSection` | frontend/js/settings-sections.js:41 |
 | `placeFoldHelp` | frontend/js/settings-sections.js:214 |
-| `renderJobOverview` | frontend/js/settings-sections.js:261 |
+| `renderJobOverview` | frontend/js/settings-sections.js:269 |
 | `restoreSettingsFolds` | frontend/js/settings-sections.js:159 |
 | `settingsFoldState` | frontend/js/settings-sections.js:150 |
-| `wireFoldHelps` | frontend/js/settings-sections.js:229 |
+| `wireFoldHelps` | frontend/js/settings-sections.js:235 |
 | `wireSettingsFolds` | frontend/js/settings-sections.js:167 |
 
 ### frontend/js/settings-wiring-late.js (1)
@@ -37664,7 +37665,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30683)
+## Tests (30689)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40824,6 +40825,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_perf_hot_paths.py | 10 |
 | tests/test_perf_mode.py | 3 |
 | tests/test_perf_rows_1212.py | 8 |
+| tests/test_perf_settings_forced_layout.py | 1 |
 | tests/test_perf_w25_1110.py | 3 |
 | tests/test_perf_w30_1110.py | 2 |
 | tests/test_persona_atlas.py | 6 |
@@ -41297,6 +41299,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_nav_fold.py | 5 |
 | tests/test_settings_no_sideways.py | 4 |
 | tests/test_settings_open_fetches_161.py | 2 |
+| tests/test_settings_open_forced_layout_1108.py | 3 |
 | tests/test_settings_open_waits_161.py | 1 |
 | tests/test_settings_open_weight_1108.py | 5 |
 | tests/test_settings_pane_actions.py | 3 |
@@ -41530,6 +41533,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tab_starters_l118.py | 2 |
 | tests/test_tab_strip_inside_bar_820_1199.py | 2 |
 | tests/test_tab_strip_measure.py | 1 |
+| tests/test_tab_switch_page_focus_deferred_1107.py | 1 |
 | tests/test_tab_tooltips_96.py | 2 |
 | tests/test_table_full_view_1213.py | 6 |
 | tests/test_table_menu_widget.py | 4 |
@@ -41645,7 +41649,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_toast_clear_of_capture_save_314.py | 4 |
 | tests/test_toast_clear_of_settings_94.py | 3 |
 | tests/test_toast_hidden_when_locked.py | 1 |
-| tests/test_toast_lift_no_layout_421.py | 3 |
+| tests/test_toast_lift_no_layout_421.py | 4 |
 | tests/test_toast_over_sheets.py | 2 |
 | tests/test_toast_stack_rest.py | 3 |
 | tests/test_toggle_icons.py | 1 |
@@ -42554,12 +42558,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:449 |
+| Needs hardware | docs/roadmap/LEDGER.md:461 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:441 |
+| Owner calls | docs/roadmap/LEDGER.md:453 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42742,7 +42746,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:688 |
+| Plan session briefs | docs/roadmap/LEDGER.md:700 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42800,25 +42804,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:704 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:788 |
+| chat | docs/roadmap/LEDGER.md:716 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:800 |
 | documents | docs/roadmap/LEDGER.md:259 |
-| documents | docs/roadmap/LEDGER.md:728 |
-| general | docs/roadmap/LEDGER.md:351 |
+| documents | docs/roadmap/LEDGER.md:740 |
+| general | docs/roadmap/LEDGER.md:350 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:692 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:800 |
+| graph | docs/roadmap/LEDGER.md:704 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:812 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:305 |
-| mindmap | docs/roadmap/LEDGER.md:740 |
-| timeline | docs/roadmap/LEDGER.md:338 |
-| timeline | docs/roadmap/LEDGER.md:764 |
-| ui-modernisation | docs/roadmap/LEDGER.md:310 |
-| ui-modernisation | docs/roadmap/LEDGER.md:752 |
+| mindmap | docs/roadmap/LEDGER.md:752 |
+| timeline | docs/roadmap/LEDGER.md:337 |
+| timeline | docs/roadmap/LEDGER.md:776 |
+| ui-modernisation | docs/roadmap/LEDGER.md:309 |
+| ui-modernisation | docs/roadmap/LEDGER.md:764 |
 | whiteboard | docs/roadmap/LEDGER.md:251 |
-| whiteboard | docs/roadmap/LEDGER.md:716 |
-| world-class | docs/roadmap/LEDGER.md:342 |
-| world-class | docs/roadmap/LEDGER.md:776 |
+| whiteboard | docs/roadmap/LEDGER.md:728 |
+| world-class | docs/roadmap/LEDGER.md:341 |
+| world-class | docs/roadmap/LEDGER.md:788 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
