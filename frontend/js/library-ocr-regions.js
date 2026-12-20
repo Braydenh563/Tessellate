@@ -1,6 +1,14 @@
 // library-ocr-regions.js: OCR regions: draw, select and the region popover, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+// Whether a regions or stored-range response holds a reading to act on (a text file's own text is not one).
+function ocrBodyHasReading(body) {
+  return body.source !== "text-file" && (ocrWorkspaceRegions.length > 0
+    || ocrWorkspaceReadings.some((r) => r.in_regions)
+    || Boolean((body.text || "").trim())
+    || (Array.isArray(body.pages) && body.pages.some((page) => (page?.text || "").trim())));
+}
+
 function ocrRenderRegions(body) {
   ocrRenderOtherReadings(body);
   const boxes = $("ocr-boxes");
@@ -21,10 +29,7 @@ function ocrRenderRegions(body) {
   //: readings on a stored-range response, `.some` on the number threw and
   //: took the whole page load down with it ("(body.pages || []).some is not
   //: a function" in the reader's status line, found by measurement).
-  const hasReading = body.source !== "text-file" && (ocrWorkspaceRegions.length > 0
-    || ocrWorkspaceReadings.some((r) => r.in_regions)
-    || Boolean((body.text || "").trim())
-    || (Array.isArray(body.pages) && body.pages.some((page) => (page?.text || "").trim())));
+  const hasReading = ocrBodyHasReading(body);
   $("ocr-delete-reading")?.classList.toggle("hidden", !hasReading);
   //: **"Clean up repeated lines"** (INBOX 423f). Cleans the whole media row's
   //: stored fields (`vision_ocr_text`/`ocr_text`), not a PDF's per-page
