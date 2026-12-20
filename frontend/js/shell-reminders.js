@@ -1197,13 +1197,7 @@ function reminderItem(reminder, label) {
       reminder.entry_id && loadReminders.act("outcome", reminder);
       return;
     }
-    const action = await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked });
-    //: The same Undo toast snooze, delete and edit give; it was Ctrl+Z only (L-general-659).
-    toastAction(`${checkbox.checked ? "Completed" : "Reopened"} ${toastName(reminder.text, "the reminder")}.`, "Undo", async () => {
-      settleUndoFromToast(action);
-      await action.undo().catch((e) => toast(e.message, true));
-      toast(`Put back ${toastName(reminder.text, "the reminder")}.`);
-    });
+    toastUndoOf(`${checkbox.checked ? "Completed" : "Reopened"} ${toastName(reminder.text, "the reminder")}.`, await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }));  // L-general-659
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {
       atlasOn("done");

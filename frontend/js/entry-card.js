@@ -37,15 +37,6 @@
   //: showing; null from three tags up, on a board or draft, and on a read-only
   //: row (a fact only, drawn by the empty-state branch).
   const TAG_ADD_BELOW = 3;
-  //: True when the gist is just the note's opening, compared as plain words with
-  //: case, markdown and trailing punctuation ignored. The card then shows the
-  //: clamped text alone instead of the same line twice.
-  function gistRepeatsOpening(gist, content) {
-    const plain = (t) => stripMarkdownPreview(String(t || "")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    const g = plain(gist);
-    return g.length > 0 && plain(String(content || "").slice(0, g.length * 3 + 40)).startsWith(g);
-  }
-
   function tagAddChipKind(entry, options) {
     if (!options.actions || entry.is_board || entry.is_draft) return null;
     const tags = (entry.tags || []).length;
@@ -593,8 +584,6 @@
     } else {
       //: A long note says what it is about before its clamped lines (CHAT_PLAN B22):
       //: the gist is the server's (`composer_gist`), under 90 characters.
-      //: Only when it is not the note's own opening: a gist that is the first line
-      //: repeats what the clamped text starts with (L-ui-modernisation-495).
       if (entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)) {
         const gist = document.createElement("p");
         gist.className = "entry-gist muted text-sm";

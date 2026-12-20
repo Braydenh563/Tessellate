@@ -31,7 +31,7 @@ def test_lock_screen_is_a_dialog_that_takes_focus():
     assert 'aria-labelledby="lock-title"' in card
     js = app_js_text()
     assert "lockReturn ||= document.activeElement;" in js
-    assert "lockReturn = lockReturn?.focus()" in js
+    assert "lockReturn = (lockReturn === document.body ?" in js and ")?.focus(); // a fresh load" in js
 
 
 def test_ask_controls_wrap_on_a_phone():
@@ -159,7 +159,7 @@ def test_unlock_focuses_the_open_tab_and_the_more_button_names_its_sheet():
 def test_completing_a_reminder_gives_an_undo_toast():
     """L-general-659: the checkbox's complete says so with Undo, like snooze and delete."""
     js = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
-    assert "L-general-659" in js and 'toastAction(`${checkbox.checked ? "Completed" : "Reopened"}' in js
+    assert "L-general-659" in js and 'toastUndoOf(`${checkbox.checked ? "Completed" : "Reopened"}' in js
 
 
 def test_the_calendar_add_sheet_returns_focus_to_its_day_cell():

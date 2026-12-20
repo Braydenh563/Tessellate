@@ -1,4 +1,6 @@
-"""L-general-698, the audit: which dashboard surfaces render markdown. Exactly two do (the week digest card and the
+"""Source text: an audit of which files call `renderMarkdown`, which only the source can say.
+
+L-general-698, the audit: which dashboard surfaces render markdown. Exactly two do (the week digest card and the
 focus note, both through `renderMarkdown`); every other dashboard widget shows stripped plain text (notes via
 `stripFrontmatter` and `[[...]]` unwrapping, BL-22-9). A third caller must be added here on purpose."""
 

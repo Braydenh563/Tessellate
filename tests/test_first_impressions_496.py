@@ -1,4 +1,7 @@
-"""L-ui-modernisation-496: Settings opens on General, and the palette's empty list ranks places first and leaves
+"""Source text: the rules pinned are CSS declarations and call-site strings a browser-free test cannot render; each was
+measured in the running app when it landed.
+
+L-ui-modernisation-496: Settings opens on General, and the palette's empty list ranks places first and leaves
 out the tab you are on."""
 
 from pathlib import Path
@@ -43,7 +46,8 @@ def test_a_narrow_dock_never_clips_its_title_and_a_pointer_phone_reserves_no_emp
 
 def test_a_gist_that_is_the_notes_own_opening_is_not_drawn_twice():
     js = (Path(__file__).resolve().parents[1] / "frontend/js/entry-card.js").read_text()
-    assert "function gistRepeatsOpening(gist, content)" in js
+    tabs = (Path(__file__).resolve().parents[1] / "frontend/js/navigation-tabs.js").read_text()
+    assert "function gistRepeatsOpening(gist, content)" in tabs
     assert "entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)" in js
 
 
