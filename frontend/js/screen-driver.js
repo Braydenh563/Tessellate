@@ -40,15 +40,17 @@
     if (!run || run.ended) return;
     run.ended = why;
     run.wake?.();
+    run.cut?.();
   }
 
+  //: Asked of the page each time, never remembered: the lock can come at any moment of a step.
+  const locked = () => !$("lock-overlay")?.classList.contains("hidden");
+
   //: The person's own input, never the page's: a reveal opens menus with synthetic clicks.
+  //: Escape is not swallowed (L-chat-1012): it ends the walk and goes on to close the top layer too, so one press
+  //: takes down a modal the walk opened as well as the frame.
   function theirs(event) {
     if (!run || !event.isTrusted) return;
-    if (event.type === "keydown" && event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-    }
     end("stopped");
   }
   const WATCHED = ["pointerdown", "keydown", "wheel", "touchstart"];
@@ -59,6 +61,7 @@
   });
 
   async function land(step) {
+    if (locked()) return false;
     if (step.tab) {
       if (!document.querySelector(`[data-tab="${CSS.escape(step.tab)}"]`)) return false;
       await switchTab(step.tab);
@@ -76,19 +79,23 @@
       end("stopped");
       await run.done;
     }
-    const mine = (run = { ended: "", wake: null });
+    const mine = (run = { ended: "", wake: null, cut: null });
     let finished;
     mine.done = new Promise((resolve) => (finished = resolve));
     const outcomes = steps.map(() => "stopped");
     const from = location.hash;
     const ui = build();
+    //: A step already running when the app locks is let go of, not waited for (L-chat-1012): the walk ends at once.
+    const onLock = () => end("locked");
+    document.addEventListener("app-locked", onLock);
     WATCHED.forEach((type) => window.addEventListener(type, theirs, { capture: true, passive: type !== "keydown" }));
     try {
       for (const [at, step] of steps.entries()) {
         //: A locked app shows nothing: the walk ends there.
-        if (mine.ended || !$("lock-overlay")?.classList.contains("hidden")) break;
+        if (mine.ended || locked()) break;
         ui.text.textContent = `Atlas is showing you ${step.name}`;
-        const landed = await Promise.race([land(step).catch(() => false), new Promise((resolve) => setTimeout(() => resolve(false), HANG_MS))]);
+        const landed = await Promise.race([land(step).catch(() => false), new Promise((resolve) => setTimeout(() => resolve(false), HANG_MS)), new Promise((resolve) => (mine.cut = () => resolve(false)))]);
+        mine.cut = null;
         if (mine.ended) break;
         outcomes[at] = landed ? "shown" : "missing";
         report(walk, step, outcomes[at]);
@@ -98,6 +105,7 @@
       //: Steps never reached end as stopped, each its own row.
       steps.forEach((step, at) => outcomes[at] === "stopped" && report(walk, step, "stopped"));
       WATCHED.forEach((type) => window.removeEventListener(type, theirs, { capture: true }));
+      document.removeEventListener("app-locked", onLock);
       ui.frame.remove();
       ui.bar.remove();
       run = null;
@@ -107,7 +115,7 @@
     if (missing.length) toast(`${missing.join(", ")} is not on screen here.`, "info");
     //: Undo takes the person back to where the walk found them.
     const last = steps.filter((_, at) => outcomes[at] === "shown").pop();
-    //: One audit row a step, as it ends (`keepalive`: a page closed mid-walk still reports what was shown); hoisted, so the loop above calls it.
+    //: One audit row a step, as it ends; `keepalive` lets a closed page still report.
     function report(id, step, outcome) {
       if (id) api("/screen-acts/steps", { method: "POST", keepalive: true, body: JSON.stringify({ walk: id, steps: [{ name: step.name, outcome }] }) }).catch(() => {});
     }

@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4482, tests 30671, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4482, tests 30672, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9926)
+## Frontend functions (9927)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8932,17 +8932,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `screenContext` | frontend/js/screen-context.js:7 |
 
-### frontend/js/screen-driver.js (7)
+### frontend/js/screen-driver.js (8)
 
 | Name | File:line |
 |---|---|
 | `build` | frontend/js/screen-driver.js:23 |
-| `driveScreen` | frontend/js/screen-driver.js:70 |
+| `driveScreen` | frontend/js/screen-driver.js:73 |
 | `end` | frontend/js/screen-driver.js:39 |
-| `land` | frontend/js/screen-driver.js:61 |
-| `pause` | frontend/js/screen-driver.js:56 |
+| `land` | frontend/js/screen-driver.js:63 |
+| `locked` | frontend/js/screen-driver.js:47 |
+| `pause` | frontend/js/screen-driver.js:58 |
 | `sound` | frontend/js/screen-driver.js:21 |
-| `theirs` | frontend/js/screen-driver.js:46 |
+| `theirs` | frontend/js/screen-driver.js:52 |
 
 ### frontend/js/screensaver.js (7)
 
@@ -37656,7 +37657,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30671)
+## Tests (30672)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41173,7 +41174,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_schema_ddl_homes.py | 2 |
 | tests/test_schema_stamp_k35.py | 3 |
 | tests/test_scratchpad_size.py | 1 |
-| tests/test_screen_driver.py | 7 |
+| tests/test_screen_driver.py | 8 |
 | tests/test_screen_places.py | 9 |
 | tests/test_screensaver_264.py | 5 |
 | tests/test_script_counts_1031.py | 3 |
