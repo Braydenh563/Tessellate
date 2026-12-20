@@ -394,7 +394,7 @@ function referenceCountChip(entry, options = {}) {
       entry.title || noteNamePlain(entry.content, 80)
     ));
   });
-  refChip.title = "Everything this note is joined to. Open Connections";
+  refChip.title = "Open Connections";
   return refChip;
 }
 
@@ -430,7 +430,7 @@ function reminderCountChip(entry, options = {}) {
     event.stopPropagation();
     toggleNoteReminders(entry);
   });
-  alarm.title = "What this note made you promise to do. Press to see them";
+  alarm.title = "What this note promised";
   return alarm;
 }
 
@@ -462,7 +462,8 @@ function noteTopicChip(entry) {
   //: Why it is there: the topic is the cluster of notes this one is linked into,
   //: named by the words most of them share (INBOX 1620).
   const why = (topic.terms || []).length ? ` Named from the words ${topic.terms.join(", ")}, shared by the notes linked to this one.` : "";
-  mark.title = `In the topic ${topic.name}, ${nounCount(topic.size, "note")}.${why} To rename it, use the graph. A topic follows note links: remove the links to take this note out`;
+  mark.title = `Topic ${topic.name}, ${nounCount(topic.size, "note")}`;
+  mark.setAttribute("aria-description", `${why.trim()} To rename it, use the graph. A topic follows note links: remove the links to take this note out.`.trim());
   return mark;
 }
 

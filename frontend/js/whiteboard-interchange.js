@@ -1185,7 +1185,7 @@
   //: one line in the box instead of a broken picture.
   function wbPaintDiagram(node, d) {
     const source = d.data?.mermaid || "";
-    node.setAttribute("aria-label", `Mermaid ${wbMermaidKind(source) || ""} diagram`.replace("  ", " "));
+    node.setAttribute("aria-label", wbItemSpokenName("object", d));
     //: 1621 D3, the snapshot rule: a linked diagram redraws from its Library row and rewrites `data.mermaid`
     //: as an ordinary silent save when they differ; a row that is gone draws the snapshot and says so.
     if (d.data?.diagram_id && !node._wbRow) {
@@ -1487,5 +1487,5 @@
     return { plan, build, pictures, choices: CHOICES, savedChoice, saveChoice, boardChoice, SIZES, pagePx };
   })();
   Object.assign(kit, { wbDrawioCells, wbMermaidLayout });
-  Object.assign(window, { wbBoardToMermaid, wbBoardSvgMetadata, wbExportRows, wbImportMermaid, wbImportMermaidSequence, wbCardTitleForExport, wbMermaidFrameOf, wbExportMermaid, wbExportDrawio, wbExportOutline, wbOpenImportDialog, wbDiagramFillColour, wbDiagramFillShare, wbDiagramDataUrl, wbBuildDiagram, wbPaintDiagram, wbEditDiagram, wbPdf });
+  Object.assign(window, { wbMermaidKind, wbBoardToMermaid, wbBoardSvgMetadata, wbExportRows, wbImportMermaid, wbImportMermaidSequence, wbCardTitleForExport, wbMermaidFrameOf, wbExportMermaid, wbExportDrawio, wbExportOutline, wbOpenImportDialog, wbDiagramFillColour, wbDiagramFillShare, wbDiagramDataUrl, wbBuildDiagram, wbPaintDiagram, wbEditDiagram, wbPdf });
 })();

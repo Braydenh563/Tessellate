@@ -55,6 +55,58 @@
     return /"type"\s*:\s*"link-/.test(sketch.data || "");
   }
 
+  //: A connector's parsed data; null when damaged (it is still a connector).
+  function wbLinkData(sketch) {
+    try {
+      return JSON.parse(sketch.data);
+    } catch {
+      return null;
+    }
+  }
+
+  //: A diagram's own title (L-whiteboard-139): `accTitle:`, front matter, or the `title` line of a
+  //: kind that has one. A flowchart, state, class or sequence diagram has no such line: there
+  //: `title --> b` is a node.
+  function wbMermaidTitle(source) {
+    let lines = String(source || "").split("\n").map((l) => l.trim());
+    let front = "";
+    if (lines[0] === "---") {
+      const end = lines.indexOf("---", 1);
+      if (end > 0) {
+        front = (lines.slice(1, end).map((l) => /^title:\s*(.+)$/.exec(l)).find(Boolean) || [])[1] || "";
+        lines = lines.slice(end + 1);
+      }
+    }
+    lines = lines.filter((l) => l && !l.startsWith("%%"));
+    const acc = lines.map((l) => /^accTitle\s*:\s*(.+)$/.exec(l)).find(Boolean);
+    const named = wbMermaidKind(lines.join("\n")) ? null
+      : lines.map((l) => /^title\s+(.+)$/.exec(l)).find(Boolean) || /^\w+\s+title\s+(.+)$/.exec(lines[0] || "");
+    return ((acc && acc[1]) || front || (named && named[1]) || "").replace(/^["']|["']$/g, "").trim().slice(0, 60);
+  }
+
+  //: One end of a connector in words (L-whiteboard-139): the joined thing's own text, or its
+  //: kind when it has none. "" for a free end, or one whose item is gone.
+  function wbLinkEndWords(kind, id) {
+    const item = id == null ? null : wbLinkItem(kind || "node", id);
+    if (!item) return "";
+    if (kind === "sketch" && wbIsLinkSketch(item)) return "Connector";
+    const said = wbItemSpokenName(kind || "node", item);
+    const at = said.indexOf(": ");
+    return (at < 0 ? said : said.slice(at + 2)).slice(0, 40);
+  }
+
+  //: A picture in words: the words the `<img>` itself carries (`wbBuildObjectImage`).
+  function wbPictureWords(data) {
+    const alt = String(data?.alt || data?.name || data?.title || "").trim().slice(0, 60);
+    return alt ? `Picture: ${alt}` : "Picture";
+  }
+
+  function wbDiagramWords(source) {
+    const title = wbMermaidTitle(source);
+    const what = `Mermaid ${wbMermaidKind(source) || ""} diagram`.replace("  ", " ");
+    return title ? `${what}: ${title}` : what;
+  }
+
   //: The links that go with a copy: every link between two copied things (the
   //: owner, 2026-10-26: copying several things lost the links between them),
   //: and a selected link with one free end whose attached end is copied. A
@@ -653,5 +705,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

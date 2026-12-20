@@ -180,13 +180,14 @@
 
   function wbItemSpokenName(kind, item) {
     if (kind === "sketch" && wbIsLinkSketch(item)) {
-      let label = "";
-      try {
-        label = String(JSON.parse(item.data)?.label || "").slice(0, 60);
-      } catch {
-        /* a damaged connector is still a connector */
-      }
-      return label ? `Connector: ${label}` : "Connector";
+      const data = wbLinkData(item);
+      const label = String(data?.label || "").slice(0, 60);
+      const from = data ? wbLinkEndWords(data.sourceKind, data.sourceId) : "";
+      const to = data ? wbLinkEndWords(data.targetKind, data.targetId) : "";
+      let what = "Connector";
+      if (from) what += ` from ${from}`;
+      if (to) what += ` to ${to}`;
+      return label ? `${what}: ${label}` : what;
     }
     if (kind === "sketch") {
       const parsed = wbSketchParsedData(item);
@@ -198,8 +199,8 @@
       const title = entry ? noteNamePlain(entry.content, 60) : "";
       return title ? `Note card: ${title}` : "Note card";
     }
-    if (item.kind === "image") return "Picture";
-    if (item.kind === "diagram") return "Mermaid diagram";
+    if (item.kind === "image") return wbPictureWords(item.data);
+    if (item.kind === "diagram") return wbDiagramWords(item.data?.mermaid || "");
     if (item.kind === "frame") return `Frame: ${wbFrameTitle(item)}`;
     const isTopic = WB_MAP_KINDS.has(item.kind);
     const raw = isTopic ? wbMapLabel(item) : item.data?.content;

@@ -197,6 +197,16 @@ def _still_recent(question: str) -> bool:
     return not subject_terms(question) or is_recency_ask(question)
 
 
+def _newest_answers(question: str) -> bool:
+    """Whether the newest notes are an answer to `question` at all: a recency ask, a time with no subject,
+    or a who / where / how-much with none (said as a guess). "harder", "again", "what can't you do?"
+    ask for no notes by age: they are the unsure line's (L-chat-740, `composer.py` "newest notes")."""
+    from tessellate.ai.note_recency import is_recency_ask
+
+    flat = " ".join(question.lower().split())
+    return is_recency_ask(question) or rec.without_windows(question) != question or bool(_UNNAMED_ASK.match(flat)) or bool(subject_terms(question))
+
+
 _UNNAMED_ASK = lazy_compile(r"^(?:who|where|how (?:much|many)|what (?:should|do you think|would you))\b")
 
 

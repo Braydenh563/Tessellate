@@ -97,6 +97,8 @@ CSS_FILES = [
     CSS_DIR / "key-grid-lazy.css",
     #: The staged chip's upload bar (chat-attach.js `attachmentChip` loads it).
     CSS_DIR / "chip-bar-lazy.css",
+    #: The "Locked picture" tile for a sealed picture on a readable note (locked-picture.js, L-general-790).
+    CSS_DIR / "locked-picture-lazy.css",
     #: The sidebar's group headings (chat-order.js, L-world-class-180).
     CSS_DIR / "chat-order-lazy.css",
     #: The sidebar's folders (chat-folders.js, L-chat-300).

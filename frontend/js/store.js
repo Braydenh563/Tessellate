@@ -15,6 +15,19 @@
 // reader can wait for the first one (`appState.when`) or follow every one
 // (`appState.subscribe`) instead of polling or refetching.
 
+//: `vaultOpen` (declared in app.js's notes) is an accessor, so every place that sets it,
+//: Settings, private spaces and the lock screen included, also tells `vaultstate`
+//: listeners (locked-picture.js, L-general-790).
+let vaultOpenValue = null;
+Object.defineProperty(globalThis, "vaultOpen", {
+  get: () => vaultOpenValue,
+  set(value) {
+    if (value === vaultOpenValue) return;
+    vaultOpenValue = value;
+    document.dispatchEvent(new Event("vaultstate"));
+  },
+});
+
 const appState = (() => {
   const values = new Map();
   const listeners = new Map();

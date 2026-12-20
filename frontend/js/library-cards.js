@@ -281,7 +281,8 @@ libraryCard.thumb = (card, item) => {
     thumb.src = mediaSrc(item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
     thumb.alt = "";
     thumb.loading = "lazy";
-    thumb.addEventListener("error", () => thumb.remove());
+    //: A sealed picture gets the "Locked picture" tile in its place, not a card with nothing (media.js).
+    thumb.addEventListener("error", async () => (await keptAsLockedPicture(thumb)) || thumb.remove());
     card.appendChild(thumb);
   } else if (item.kind === "file" && (item.mime || "").startsWith("image/")) {
     const thumb = document.createElement("img");

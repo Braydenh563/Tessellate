@@ -25,10 +25,10 @@ from tessellate.core.database import (
     EntryLink,
     EntryRevision,
 )
-from tessellate.core import events
+from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry.manager_text import flag_private_media
+from tessellate.entry import private_board, private_files
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -119,7 +119,7 @@ def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
                 continue
             fresh = {
                 name: swap(state[name])
-                for name in ("content", "reason")
+                for name in ("content", "reason", "data", "sealed")  # a board's items and its own settings (L-whiteboard-166)
                 if isinstance(state.get(name), str) and crypto.is_encrypted(state[name])
             }
             if fresh:
@@ -154,6 +154,38 @@ def _rekey_link_columns(session: Session, swap) -> None:  # noqa: ANN001
             )
 
 
+def _rekey_sealed_columns(session: Session, swap) -> None:  # noqa: ANN001
+    """Every `SealedText` column of every table (a private board's settings,
+    objects and sketches, a private document's text, a file's caption): the
+    rotation moved the notes' text only, so these stopped opening under the
+    new key (L-whiteboard-169). Raw SQL, as the typed column reads plaintext;
+    the session's pending writes go first, so none lands under the old key."""
+    from tessellate.core import crypto
+    from tessellate.core.database_base import Base, SealedText
+
+    session.flush()
+    conn = session.connection()
+    for table in Base.metadata.sorted_tables:
+        keys = [c.name for c in table.primary_key.columns]
+        if len(keys) != 1:
+            continue
+        for column in table.columns:
+            if not isinstance(column.type, SealedText):
+                continue
+            rows = conn.execute(
+                text(f'SELECT "{keys[0]}", "{column.name}" FROM "{table.name}" WHERE "{column.name}" LIKE :p'),  # noqa: S608 (names from the models)
+                {"p": crypto.PREFIX + "%"},
+            ).all()
+            for row_id, stored in rows:
+                fresh = swap(stored)
+                if fresh != stored:
+                    conn.execute(
+                        text(f'UPDATE "{table.name}" SET "{column.name}" = :v WHERE "{keys[0]}" = :i'),  # noqa: S608
+                        {"v": fresh, "i": row_id},
+                    )
+    session.expire_all()
+
+
 def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> None:
     """Move what a private note keeps outside its own row onto a new key.
 
@@ -181,6 +213,7 @@ def rekey_private_extras(session: Session, old_key: bytes, new_key: bytes) -> No
             revision.content = swap(revision.content)
     _rekey_audit_payloads(session, swap)
     _rekey_link_columns(session, swap)
+    _rekey_sealed_columns(session, swap)
 
 
 #: What a stored answer says once a note it quoted has been made private
@@ -352,12 +385,23 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         # on this path; `scrub_private_leftovers` finishes the job after commit.
         session.connection().exec_driver_sql("PRAGMA secure_delete=ON")
         if not crypto.is_encrypted(entry.content):
+            plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.
             _redact_answers_quoting(session, entry.id, entry.content)
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
-            flag_private_media(session, entry.content)
             entry.content = crypto.encrypt(key, entry.content)
+        else:
+            try:
+                plain = crypto.decrypt(key, entry.content)
+            except crypto.DecryptionError:
+                # Sealed under another key: it still goes private, as before; its
+                # pictures cannot be named from text this key does not open.
+                plain = None
+        # Its pictures are sealed whether the text was plain or already ciphertext
+        # (a space that seals its notes): L-general-794.
+        if plain is not None:
+            private_files.embed_media(session, plain)
         entry.is_private = True
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone
@@ -389,12 +433,18 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         entry.entities_extracted_at = None
         _encrypt_history(session, entry, key)
         _seal_link_reasons(session, entry, key)
+        private_files.seal(session, entry)  # L-general-643: its files' bytes and text with it
+        if entry.is_board:  # L-whiteboard-163: and a board's objects, sketches and log
+            private_board.seal_board_items(session, entry, key)
     else:
         if crypto.is_encrypted(entry.content):
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
         record_dates(session, entry)  # readable again, so it can be read again
         _unseal_link_reasons(session, entry)
+        private_files.unseal(session, entry)
+        if entry.is_board:
+            private_board.unseal_board_items(session, entry, key)
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).
     search_index = importlib.import_module("tessellate.search.index")
@@ -465,3 +515,30 @@ def scrub_private_leftovers(session: Session) -> None:
 # text. It's the cheapest way to build a real web of notes: no AI, no dialog,
 # no leaving the keyboard, and it's what makes the graph fill itself instead
 # of waiting for someone to link things by hand.
+
+
+# --- Private boards' settings, sealed at an unlock (L-whiteboard-164) ----------
+
+
+def _seal_board_settings(token: str) -> None:
+    from tessellate.core import deps, vault
+
+    try:
+        with vault.acting_for(token), deps.get_db().session() as session:
+            if private_board.seal_plain_settings(session):
+                session.commit()
+    except Exception:  # noqa: BLE001  # the vault locked part way: the next unlock tries again
+        logging.getLogger(__name__).warning("sealing private board settings stopped part way", exc_info=True)
+
+
+def seal_board_settings_after_grant(token: str) -> None:
+    """A session was granted the key: seal any private board's settings an older
+    version left plain, on a thread as that session so the unlock is not held."""
+    from tessellate.core import deps, jobs
+
+    if deps._db is None:  # a key granted with no notebook open (a script)
+        return
+    jobs.thread("seal-private-board-settings", lambda: _seal_board_settings(token))
+
+
+vault.granted_hooks.append(seal_board_settings_after_grant)

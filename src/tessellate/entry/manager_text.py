@@ -6,9 +6,7 @@ Moved whole out of `entry/manager.py` (audit K24, BK11), unchanged. A layer belo
 from __future__ import annotations
 
 import re
-from sqlalchemy import update
-from sqlalchemy.orm import Session
-from tessellate.core.database import Entry, MediaUpload
+from tessellate.core.database import Entry
 from tessellate.core.lookahead import Ahead
 
 #: A `/media/<filename>` in text. Here, not in `core/media_gc.py` (which
@@ -347,16 +345,6 @@ def content_for_entry(entry: Entry, text: str) -> str | None:
     if key is None:
         return None
     return crypto.encrypt(key, text) if entry.is_private else crypto.decrypt(key, text)
-
-
-def flag_private_media(session: Session, text: str) -> None:
-    """Mark the uploads a private note's readable text embeds (SEC-A2), so a
-    locked session can tell them from plain orphans (`MediaUpload.in_private_note`)."""
-    names = set(MEDIA_NAME_RE.findall(text or ""))
-    if names:
-        session.execute(
-            update(MediaUpload).where(MediaUpload.filename.in_(names)).values(in_private_note=True)
-        )
 
 
 WIKI_LINK = re.compile(r"\[\[([^\[\]]{1,120})\]\]")

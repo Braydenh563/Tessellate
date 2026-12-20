@@ -8,6 +8,7 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 from __future__ import annotations
 
 import json
+import math
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -31,12 +32,63 @@ router = APIRouter()
 PREVIEW_POINTS = 40
 
 
+def _preview_bin(points: list[tuple[float, float]], cells: int) -> list[int]:
+    """The row nearest the centre of each occupied cell, for a grid of about `cells` cells
+    shaped like the points' span. Ascending indices."""
+    min_x = min(x for x, _ in points)
+    min_y = min(y for _, y in points)
+    span_x = max(x for x, _ in points) - min_x
+    span_y = max(y for _, y in points) - min_y
+    if span_x and span_y:
+        cols = max(1, min(cells, round(math.sqrt(cells * span_x / span_y))))
+    else:
+        cols = cells if span_x else 1
+    rows = max(1, cells // cols)
+    nearest: dict[tuple[int, int], tuple[float, int]] = {}
+    for i, (x, y) in enumerate(points):
+        fx = (x - min_x) / span_x * cols if span_x else 0.0
+        fy = (y - min_y) / span_y * rows if span_y else 0.0
+        cell = (min(cols - 1, int(fx)), min(rows - 1, int(fy)))
+        off = (fx - cell[0] - 0.5) ** 2 + (fy - cell[1] - 0.5) ** 2
+        if cell not in nearest or off < nearest[cell][0]:
+            nearest[cell] = (off, i)
+    return sorted(i for _, i in nearest.values())
+
+
+def _preview_sample(points: list[tuple[float, float]]) -> list[int]:
+    """Which rows a thumbnail keeps, as ascending indices: one per cell of a coarse grid.
+
+    **By place, not by count** (L-whiteboard-146). Every Nth row of a 300-item grid, 20
+    columns by 15 rows, was 40 blocks on four diagonal strands (20 distinct x, 14 distinct y),
+    which is the stride's picture and not the board's. A grid of at most `PREVIEW_POINTS`
+    cells is laid over the board's span, shaped like it, and each occupied cell keeps the
+    row nearest its centre (`_preview_bin`): a grid stays a grid and an outlier keeps its
+    cell. A board that fills few cells (two far clusters) is binned finer while it still
+    fits the cap, so the budget is spent on what is there. Under the cap every row is kept.
+    """
+    if len(points) <= PREVIEW_POINTS:
+        return list(range(len(points)))
+    distinct = len(set(points))
+    best: list[int] = []
+    cells = PREVIEW_POINTS
+    while cells <= PREVIEW_POINTS * 4096:
+        kept = _preview_bin(points, cells)
+        if len(kept) > PREVIEW_POINTS:
+            break
+        best = kept
+        #: Full, or every distinct place already has its row: a finer grid adds nothing.
+        if len(kept) >= min(PREVIEW_POINTS, distinct):
+            break
+        cells = cells * 5 // 4
+    return best
+
+
 def _preview_points(rows: list[tuple[float, float]]) -> list[list[float]]:
     """Normalise raw board coordinates into 0..1 for a thumbnail.
 
-    Evenly sampled rather than truncated: `rows[:40]` of a 300-card board is
+    Sampled rather than truncated: `rows[:40]` of a 300-card board is
     whatever 40 cards were inserted first, which is not the board's shape.
-    A stride keeps the sample spread across the whole board.
+    `_preview_sample` keeps the sample spread across the whole board.
 
     A board whose content is a single point, or a perfectly straight row of
     cards, has zero extent on at least one axis, hence the guard, which
@@ -44,8 +96,7 @@ def _preview_points(rows: list[tuple[float, float]]) -> list[list[float]]:
     """
     if not rows:
         return []
-    stride = max(1, len(rows) // PREVIEW_POINTS)
-    sampled = rows[::stride][:PREVIEW_POINTS]
+    sampled = [rows[i] for i in _preview_sample(rows)]
     xs = [x for x, _ in sampled]
     ys = [y for _, y in sampled]
     min_x, max_x = min(xs), max(xs)
@@ -403,7 +454,7 @@ def _preview_items(
     """The same normalisation as `_preview_points`, carrying what each item
     *is*, what it says, what colour it is and **how big it is**.
 
-    Sampling happens before normalising and both use one stride, so the
+    Sampling happens before normalising and both use one sample, so the
     labels can never end up attached to the wrong positions, which is the
     obvious way to break this while every number still looks plausible.
 
@@ -424,8 +475,7 @@ def _preview_items(
     """
     if not rows:
         return []
-    stride = max(1, len(rows) // PREVIEW_POINTS)
-    sampled = rows[::stride][:PREVIEW_POINTS]
+    sampled = [rows[i] for i in _preview_sample([(row[0], row[1]) for row in rows])]
     points = _preview_points([(x, y) for x, y, _, _, _, _, _, _ in sampled])
     xs = [x for x, _, _, _, _, _, _, _ in sampled]
     ys = [y for _, y, _, _, _, _, _, _ in sampled]
@@ -724,10 +774,9 @@ def _board_preview(
 
     # Sample here rather than inside `_preview_items` so the edges can be
     # drawn against the *same* survivors: passing an already-sampled list
-    # back through it is a no-op (its own stride is 1 for anything at or
-    # under PREVIEW_POINTS), so nothing about the items changes.
-    stride = max(1, len(rows) // PREVIEW_POINTS)
-    kept = list(range(len(rows)))[::stride][:PREVIEW_POINTS]
+    # back through it is a no-op (anything at or under PREVIEW_POINTS is
+    # kept whole), so nothing about the items changes.
+    kept = _preview_sample([(row[0], row[1]) for row in rows])
     items = _preview_items([rows[i] for i in kept])
     return items, _preview_edges(parent_of, owners, kept, items), _preview_aspect(rows, kept)
 

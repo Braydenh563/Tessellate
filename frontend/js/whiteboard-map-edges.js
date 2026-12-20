@@ -488,6 +488,7 @@
     let group = zoomGroup.querySelector(".wb-map-edges");
     if (!wbIsMap()) {
       group?.remove();
+      wbRenderMapEdgePluses([], null); //: Takes the map's `+` layer down too: its buttons stayed tabbable on a board (L-whiteboard-135).
       return;
     }
     if (!group) {

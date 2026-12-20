@@ -28,6 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from tessellate.ai import learning, taxonomy
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
 from tessellate.core import deps
@@ -35,6 +36,7 @@ from tessellate.core.deps import get_session
 from tessellate.entry import manager, moving
 from tessellate.entry import manager_categories
 from tessellate.entry import manager_text
+from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 
 router = APIRouter(prefix="/categories", tags=["categories"])
@@ -164,8 +166,22 @@ def create_category(body: CreateBody, session: Session = Depends(get_session)) -
 def move_notes(body: MoveBody, session: Session = Depends(get_session)) -> dict:
     """Move chosen notes into a category, made if it does not exist yet."""
     entries = categories_repo.live_notes(session, body.entry_ids)
+    seen = audit_repo.newest_correction_id(session)
     previous = _move(session, entries, body.category.strip(), body.user_filed, body.filing_state)
-    return {"category": body.category.strip(), "moved": len(previous), "previous": previous}
+    return {"category": body.category.strip(), "moved": len(previous), "previous": previous, "learned": _learned(session, seen)}
+
+
+def _learned(session: Session, seen: int) -> list[dict]:
+    """What this move taught the filer (L-general-611): each correction made by it, from a named
+    category, with the note's first topic. `id` is what Undo deletes (`DELETE /learned/corrections/{id}`)."""
+    out = []
+    for row in learning.corrections(session, kind="refile"):
+        if row.id <= seen or not row.to_value or row.from_value in (None, "", "Uncategorised"):
+            continue
+        topics = list(taxonomy.strong_topics(row.excerpt)) if row.excerpt else []
+        if topics:
+            out.append({"id": row.id, "topic": topics[0], "category": row.to_value})
+    return out
 
 
 @router.post("/{category_id}/merge")

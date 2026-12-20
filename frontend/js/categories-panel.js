@@ -900,10 +900,15 @@
       const result = await apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: ids, category }) });
       const previous = result.previous;
       if (previous.length) {
+        //: What the filer learned from a move out of a named category (L-general-611); Undo
+        //: takes the lesson back with the move.
+        const learned = result.learned || [];
+        const taught = learned.length ? ` Learned: ${learned[0].topic} goes to ${learned[0].category}.` : "";
         offerCategoryUndo(
-          `Moved ${nounCount(previous.length, "note")} to "${category}".`,
+          `Moved ${nounCount(previous.length, "note")} to "${category}".${taught}`,
           async () => {
             await restoreCategoryMoves(previous);
+            for (const row of learned) await apiJson(`/learned/corrections/${row.id}`, { method: "DELETE" });
             if (made) await dropEmptyCategory(category);
           },
           () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: previous.map((p) => p.id), category }) })

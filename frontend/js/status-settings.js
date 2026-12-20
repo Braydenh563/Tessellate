@@ -59,7 +59,7 @@ function renderSettings() {
   }
   //: K13: with no model, the line says what answers instead (ai/composer.py).
   if (aiIsOff()) {
-    ollamaLine.title = "Until a model is connected, Atlas answers with its built-in composer: from your notes, no AI.";
+    ollamaLine.title = "Built-in composer, no AI";
   } else ollamaLine.title = "";
   renderBackendPicker(status);
   //: The one-time question before search by meaning is downloaded

@@ -2781,7 +2781,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    it. */
 #nm-buddy .nm-atlas .nm-eyes { translate: none !important; }
 
-#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }
+#nm-buddy:is(.nmb-attend, .nmb-watch, .nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }
 
 #nm-buddy.nmb-act-look .nm-atlas .atl-iris { translate: none; }
 
@@ -4005,7 +4005,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy:is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off) .nm-atlas,
 #nm-buddy[data-pose="sit"]:not(.nmb-cap-off) .nm-atlas[data-atlas-mood="sleepy"] { --atl-nightcap: 1; }
 
-#nm-buddy:is(.nmb-sleep, .nmb-act-lie) .nm-atlas {
+/* L-general-593: the nap and the lying pose shut the eyes as sleep does (the nap fell outside this rule, so Atlas
+   slept with its eyes open), and the gaze is zero. The open eye is hidden, not lidded: a lid value here rests the
+   upper lid half down when it wakes (test_atlas_lids_1301), as the yawn's rule avoids. */
+#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas {
+  --atl-px: 0px; --atl-py: 0px;
   --atl-open: 0; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 1; --atl-cheek: 0.14;
   --atl-m-smile: 0; --atl-m-grin: 0; --atl-m-big: 0; --atl-m-laugh: 0; --atl-m-o: 0; --atl-m-hmm: 0;
   --atl-m-wavy: 0; --atl-m-frown: 0; --atl-m-smug: 0; --atl-m-cat: 0; --atl-m-set: 0; --atl-m-tinyo: 0; --atl-m-rest: 1;

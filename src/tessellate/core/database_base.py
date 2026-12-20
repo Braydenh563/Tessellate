@@ -167,6 +167,13 @@ class SealMe(str):
     space hook (`_seal_private_writes`) puts on a write to a sealed row."""
 
 
+class SealOrHide(SealMe):
+    """A `SealMe` that, with no key at the flush (the vault locked between
+    the write and the commit), is stored as the column's `locked` words
+    rather than refused: a typed question (L-general-637), whose loss is a
+    placeholder, not a failed turn."""
+
+
 class SealedWriteRefused(RuntimeError):
     """A sealed row was written while no key is loaded: refused rather than
     stored in the clear."""
@@ -193,6 +200,8 @@ class SealedText(TypeDecorator):
         from tessellate.core import crypto
 
         key = LinkReason.key_source()
+        if key is None and isinstance(value, SealOrHide):
+            return self.locked
         if key is None:
             raise SealedWriteRefused("a private row cannot be written while the vault is locked")
         return crypto.encrypt(key, str(value))
@@ -245,3 +254,26 @@ class PackedText(TypeDecorator):
         if isinstance(value, (bytes, bytearray, memoryview)) and bytes(value[:4]) == self._MAGIC:
             return zlib.decompress(bytes(value[4:])).decode("utf-8")
         return value
+
+
+def note_private(session, entry_id: int | None, seen: dict | None = None) -> bool:  # noqa: ANN001
+    """Whether note `entry_id` is private (L-general-643: its files are sealed
+    with it): this flush's own copy, else the table, which no space or bin
+    filter hides. `Entry` is found among the mapped classes: it is defined in
+    `database`, which imports this module, so it is not imported back.
+    `seen` (a flush's own dict) remembers each answer, so N rows of one board ask the table once."""
+    from sqlalchemy import inspect, select
+
+    if seen is not None and entry_id in seen:
+        return seen[entry_id]
+
+    Entry = next(m.class_ for m in Base.registry.mappers if m.class_.__name__ == "Entry")  # noqa: N806
+
+    loaded = session.identity_map.get(inspect(Entry).identity_key_from_primary_key((entry_id,)))
+    if loaded is not None or entry_id is None:
+        return bool(loaded is not None and loaded.is_private)
+    table = Entry.__table__.c
+    private = bool(session.connection().execute(select(table.is_private).where(table.id == entry_id)).scalar())
+    if seen is not None:
+        seen[entry_id] = private
+    return private

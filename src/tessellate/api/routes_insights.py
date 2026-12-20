@@ -167,16 +167,16 @@ def _greeting_voice(config) -> greeting_voice.Voice:  # noqa: ANN001
     return greeting_voice.voice_of(librarian.resolve_persona_prompt(asked, config), asked or str(config.get_preference("active_persona", "Atlas")))
 
 
-def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[str, str, str, bool]:  # noqa: ANN001
-    """(phrase, mark, source, names_you): the composer's, in the persona's voice (INBOX 876, L-chat-291);
+def _composed_greeting(session, config, block: str, rotate: int = 0) -> tuple[str, str, str, bool, bool]:  # noqa: ANN001
+    """(phrase, mark, source, names_you, persona): the composer's, in the persona's voice (INBOX 876, L-chat-291);
     `rotate` is the Regenerate step."""
     try:
         now = user_now(config)
         voice = _greeting_voice(config)
         phrase, mark = greeting_voice.compose(now, greeting_compose.gather(session, now), voice, rotate)
-        return phrase, mark, "composed", voice.names_you
+        return phrase, mark, "composed", voice.names_you, "atlas" not in voice.names
     except Exception:  # noqa: BLE001  # the banner never fails over a count
-        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False
+        return random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"]), ".", "fallback", False, False
 
 
 def _personal(config) -> bool:  # noqa: ANN001
@@ -197,13 +197,13 @@ def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), s
         #: Off: a plain hello, from no note and no model.
         phrase = random.choice(GREETING_FALLBACKS.get(block) or GREETING_FALLBACKS["morning"])
         return {"greeting": phrase, "punctuation": ".", "append_name": address.dashboard_append(address.name_of(config), ".", user_now(config).date(), block), "source": "plain"}
-    phrase, mark, source, names_you = _composed_greeting(session, config, block, rotate)
+    phrase, mark, source, names_you, persona = _composed_greeting(session, config, block, rotate)
     fallback = {
         "greeting": phrase,
         "punctuation": mark,
         #: Composed phrases are name-free; the server decides which take the
         #: name (`ai/address.py`: the first of the day, about one in three, never a question).
-        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block) or (names_you and mark != "?"),
+        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block, phrase, persona) or (names_you and mark != "?"),
         "source": source,
     }
 
