@@ -489,6 +489,7 @@ main { max-width: none; margin: 0; }
           b.classList.toggle("active", setup[key] === value);
           b.addEventListener("click", () => {
             setup[key] = value;
+            paintSheet();
             for (const other of group.children) {
               other.setAttribute("aria-pressed", String(other === b));
               other.classList.toggle("active", other === b);
@@ -499,6 +500,26 @@ main { max-width: none; margin: 0; }
         row.append(name, group);
         return row;
       };
+      //: The live preview: a miniature sheet in the chosen size, orientation and margin, with the head
+      //: and foot lines when they will print, and the style's face.
+      const sheet = document.createElement("div");
+      sheet.className = "doc-print-sheet";
+      sheet.setAttribute("aria-hidden", "true");
+      sheet.innerHTML = '<div class="doc-print-sheet-head"></div><div class="doc-print-sheet-text"><b></b><i></i><i></i><i></i><i class="short"></i></div><div class="doc-print-sheet-foot"></div>';
+      function paintSheet() {
+        const wide = setup.orientation === "landscape";
+        const [w, h] = setup.size === "Letter" ? [216, 279] : [210, 297];
+        const ratio = wide ? h / w : w / h;
+        const widthRem = wide ? 11 : 8;
+        sheet.style.width = `${widthRem}rem`;
+        sheet.style.aspectRatio = String(ratio);
+        //: Padding as a share of the sheet's own width (a % padding would be read against the dialog's).
+        sheet.style.padding = `${(widthRem * parseFloat(DOC_PRINT_MARGINS[setup.margin]) / (wide ? h : w)).toFixed(3)}rem`;
+        sheet.dataset.style = setup.style;
+        const marks = setup.numbers && docPrintMarginBoxes();
+        sheet.querySelector(".doc-print-sheet-head").textContent = marks ? (currentDoc?.title || "Title") : "";
+        sheet.querySelector(".doc-print-sheet-foot").textContent = marks ? "1 / 1" : "";
+      }
       const numbers = document.createElement("label");
       numbers.className = "setting-check doc-print-numbers";
       const box = document.createElement("input");
@@ -507,7 +528,7 @@ main { max-width: none; margin: 0; }
       const can = docPrintMarginBoxes();
       box.checked = setup.numbers && can;
       box.disabled = !can;
-      box.addEventListener("change", () => { setup.numbers = box.checked; });
+      box.addEventListener("change", () => { setup.numbers = box.checked; paintSheet(); });
       const words = document.createElement("span");
       words.textContent = "Page numbers and the title";
       const small = document.createElement("small");
@@ -536,8 +557,11 @@ main { max-width: none; margin: 0; }
         seg("Page size", "size", [["A4", "A4"], ["Letter", "Letter"]]),
         seg("Orientation", "orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]]),
         seg("Margins", "margin", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]]),
+        seg("Style", "style", [["plain", "Plain"], ["report", "Report"], ["academic", "Academic"]]),
         numbers,
       );
+      body.prepend(sheet);
+      paintSheet();
       card.append(dialogHead("Print or save as PDF", () => close(false)), body, foot);
       overlay.appendChild(card);
       wireBackdropClose(overlay, () => close(false));
