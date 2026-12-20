@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat and CI: a model-up hello is the app's own line, a catch-up greeting still gets the recap, "my newest board" names the board made last, a Welcome hello takes your name, a saved frame drops empty pickup and walk keys, a board's new root topic is found inside its own board, and a 32k model gets the whole toolbox again (L-chat-1644, 1645, 1385, L-general-1762, 1765)
 - Filing: a topic only a stray word says is no reason to file ("dinner" no longer files a birthday note in Cooking), and "running shoes", "trainers" and "birthday card" are read as what they are, so the owner-shaped run files 19 of 19 right (L-general-1761).
 - Settings: a switch with its "?" (Re-rank search results) keeps the "?" on the label's line at 390; the head no longer wraps and the words give way (spacing sweep orphan)
 - Documents: the Export submenu's Markdown row downloads in one click again (8cdf536c had routed it through the print dialog; the dialog still offers Markdown)

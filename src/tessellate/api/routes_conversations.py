@@ -383,9 +383,7 @@ def _hydrate_acts(messages: list[dict]) -> None:
 def _frame_fields(turn: TurnBody) -> dict:
     """What the next turn leans on, kept only when the answer had any (O4)."""
     frame = turn.frame.model_dump() if turn.frame else {}
-    for key in ("refs", "pickup", "walk"):
-        if not frame.get(key):
-            frame.pop(key, None)  # kept only when the answer used a typed source, offered a pickup or walked (L-chat-700)
+    frame = {k: v for k, v in frame.items() if v or k not in ("refs", "pickup", "walk")}  # these keys are kept only when the answer used a typed source, offered a pickup or walked
     kept = {k: v for k, v in (("frame", frame if any(frame.values()) else None), ("objects", turn.objects)) if v}
     return kept | ({"held": turn.held} if turn.held is not None else {})
 
