@@ -39,7 +39,7 @@
  "documents-code-format.js::docFormatMarkupText": 79,
  "documents-richpaste.js::docHtmlToMarkdown": 61,
  "documents-tablemenu.js::docTableGripsPlugin": 71,
- "entry-card.js::entryItem": 231,
+ "entry-card.js::entryItem": 205,
  "graph-canvas-frame.js::gcCollectNodes": 73,
  "graph-canvas-frame.js::gcDraw": 63,
  "graph-canvas-frame.js::gcDrawEdges": 94,
