@@ -3642,7 +3642,7 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
 #: Script-built dialogs that open on the confirm alert's `confirm-head`
 #: (a question and its answers, which DESIGN.md exempts): may only fall. A
 #: dialog that is not a question takes `dialogHead` (selection.js; INBOX 548).
-CONFIRM_HEAD_DIALOGS = {"app.js": 1}
+CONFIRM_HEAD_DIALOGS = {"dialogs.js": 1}
 
 
 def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
@@ -6763,7 +6763,7 @@ PANEL_FIXED_HTML = {
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
-    "app.js": "confirm and prompt dialogs: small, centred, answered at once",
+    "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",

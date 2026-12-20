@@ -67,5 +67,5 @@ def test_every_rename_prompt_asks_for_a_required_name():
             if renames and "required: true" not in line:
                 missing.append(f"{path.name}: {line[:70]}")
     assert missing == []
-    app = (js / "app.js").read_text()
+    app = (js / "dialogs.js").read_text()
     assert 'input.setCustomValidity("Type a name first")' in app and "required = false" in app

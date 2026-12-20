@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30669, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30669, plan headings 673, app scripts 43, boot scripts 58, script files 647.
 
 ## Frontend functions (9926)
 
@@ -32,7 +32,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `surfaceBuild` | frontend/js/settings-body.js:270 |
 | `surfaceFind` | frontend/js/settings-body.js:304 |
 
-### frontend/js/app.js (42)
+### frontend/js/app.js (38)
 
 | Name | File:line |
 |---|---|
@@ -45,21 +45,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1064 |
 | `chipWords` | frontend/js/app.js:1059 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `confirmDialog` | frontend/js/app.js:1143 |
-| `confirmVerb` | frontend/js/app.js:1131 |
-| `ensureModule` | frontend/js/app.js:1636 |
+| `ensureModule` | frontend/js/app.js:1398 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:740 |
 | `initAuth` | frontend/js/app.js:753 |
-| `installStandIns` | frontend/js/app.js:1822 |
-| `lazyAssetStamp` | frontend/js/app.js:1593 |
-| `lazyScript` | frontend/js/app.js:1611 |
+| `installStandIns` | frontend/js/app.js:1584 |
+| `lazyAssetStamp` | frontend/js/app.js:1355 |
+| `lazyScript` | frontend/js/app.js:1373 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:712 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1668 |
-| `promptDialog` | frontend/js/app.js:1248 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1430 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:948 |
@@ -71,13 +68,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settleLockPrompt` | frontend/js/app.js:574 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:590 |
-| `smallButton` | frontend/js/app.js:1359 |
+| `smallButton` | frontend/js/app.js:1121 |
 | `spinnerEl` | frontend/js/app.js:1087 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:802 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1574 |
-| `wireBackdropClose` | frontend/js/app.js:1346 |
+| `whenScriptsLoaded` | frontend/js/app.js:1336 |
 
 ### frontend/js/prefs.js (9)
 
@@ -101,6 +97,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openReminders` | frontend/js/store.js:102 |
 | `publishNotes` | frontend/js/store.js:81 |
 | `setEditingNote` | frontend/js/store.js:90 |
+
+### frontend/js/dialogs.js (4)
+
+| Name | File:line |
+|---|---|
+| `confirmDialog` | frontend/js/dialogs.js:29 |
+| `confirmVerb` | frontend/js/dialogs.js:17 |
+| `promptDialog` | frontend/js/dialogs.js:134 |
+| `wireBackdropClose` | frontend/js/dialogs.js:232 |
 
 ### frontend/js/lazy-entries.js (15)
 

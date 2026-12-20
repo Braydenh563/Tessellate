@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boot scripts: the confirm and prompt dialogs and the shared backdrop close moved from app.js into dialogs.js, loaded after store.js (app.js was 14,299 bytes gzipped against a cap of 14,300; now 12,670, and the cap comes down to 12,950).
 - Toasts: a toast steps aside for the whole of an open menu, not only its focused first row, so a note's Undo toast no longer sits on the menu's last row, Move to bin (E2E notes bin flow red on a4a74986).
 - E2E: the reminders bin flow opens More options before it fills the reminder's own text field, which has been inside that fold since L-ui-modernisation-603.
 - Low power: the page's battery report goes through the signed-in request path, not a beacon (a beacon carries no session, so every page load logged two 401s and the E2E smoke went red on a4a74986).
