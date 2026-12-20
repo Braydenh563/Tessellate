@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Boards on touch: a one-finger drag pans and a held finger (450ms) then drag draws the selection box; a mouse or pen drag on empty canvas already boxed, and Space, middle, wheel and trackpad pan. Measured at 17ms frame p95 for wheel and drag pan (L-whiteboard-134).
 - Boards: a note card has its own note button, and Open the note in its menu and the command search, opens the note in Notes; the toast's Show on board returns to the board with the card selected (`scratchpad/ui-sweeps/wbcardsource.js`, L-whiteboard-127).
 - Boards: a lone selected card or text box draws its resize and turn grips on a top layer (`.wb-handle-frame`), so a later overlapping item no longer covers them (measured: 5 of 8 size grips were covered, now 9 of 9 topmost; `scratchpad/ui-sweeps/wbhandlelayer.js`, L-whiteboard-121).
 - Whiteboard: the Notes sidebar cards show the kind and date under the gist and a thumbnail when the note has a picture (L-whiteboard-126).

@@ -210,6 +210,32 @@
       wbInitPointerState.wbMarqueeFrame = 0;
       wbInitPointerState.wbMarqueeAt = null;
     }
+    //: The long-press timer lives on `wbInitPointerState` (no new globals).
+    function wbDisarmLongPress() {
+      const lp = wbInitPointerState.wbLongPress;
+      if (!lp) return;
+      clearTimeout(lp.timer);
+      if (lp.block) window.removeEventListener("touchmove", lp.block, true);
+      wbInitPointerState.wbLongPress = null;
+    }
+    function wbArmLongPress(e) {
+      wbDisarmLongPress();
+      const lp = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: 0, block: null };
+      lp.timer = setTimeout(() => {
+        if (wbInitPointerState.wbLongPress !== lp || wbInitPointerState.wbMarqueeStart) return;
+        const [x, y] = getLogicalMouse({ clientX: lp.x, clientY: lp.y });
+        wbInitPointerState.wbMarqueeStart = { x, y, shiftKey: false, pointerId: lp.id, pending: true, place: null, move: false, touch: true };
+        lp.block = (ev) => { ev.stopImmediatePropagation(); ev.preventDefault(); };
+        window.addEventListener("touchmove", lp.block, { capture: true, passive: false });
+        navigator.vibrate?.(8);
+      }, 450);
+      wbInitPointerState.wbLongPress = lp;
+    }
+    window.addEventListener("pointermove", (ev) => {
+      const lp = wbInitPointerState.wbLongPress;
+      if (lp && !lp.block && ev.pointerId === lp.id && Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 8) wbDisarmLongPress();
+    }, true);
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, () => wbDisarmLongPress(), true);
     wbInstances.on("pointerdown", (e) => {
       //: A new press is a new gesture: a one-shot left by a drag released off
       //: the board (no click ever reached the canvas to spend it) must not
@@ -229,7 +255,14 @@
       if ((window.currentTool !== "select" && !place) || !wbIsEmptyCanvasTarget(e.target)) return;
       //: A finger on bare canvas with Select pans (`wbZoomFilter`), so it is
       //: not also the start of an area select.
-      if (!place && e.pointerType === "touch") return;
+      if (!place && e.pointerType === "touch") {
+        //: **Long-press, then drag, draws the marquee on touch** (the owner's
+        //: call on LEDGER 134: one finger pans, a held finger selects). The
+        //: press waits 450ms without travelling 8px; then the zoom's own
+        //: touchmove is swallowed so the same finger draws instead of panning.
+        wbArmLongPress(e);
+        return;
+      }
       // Primary button only. A right-click opens the context menu and a middle
       // click pans; neither ends with the pointerup this drag is waiting for,
       // so both used to start a rectangle that nothing would ever remove.
