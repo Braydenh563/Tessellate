@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Agent: search_whiteboard finds a text box by meaning when no word or related word matches (board_meaning.py, cached vectors, needs the embedding model; generate_diagram already extends a board by anchor cards) (L-whiteboard-149).
 - Boards: AI board acts in the menu's With the chat section: Summarise this frame and Explain this link draft a question in the chat for the person to send, Stickies to a mind map builds a themed map from the selected stickies (L-whiteboard-154).
 - Boards: closed L-whiteboard-181 (alt text field, dropped file name kept; b216d514) and L-whiteboard-182 (library tiles named from content, axe 19 to 0; 76f8f1f0), both built earlier with their rows left open; tests/test_wb_picture_alt.py 6 pass.
 - Hub 8 final pass: the whiteboard grip frame follows its item from the box writes (wbItemTransform, height fits, cull classes, crop frame) instead of a MutationObserver, so the wake-sources seed drops that line (L-whiteboard-121); help names the screensaver setting as the UI does; lint stand-ins and caps fixed after the merge.
