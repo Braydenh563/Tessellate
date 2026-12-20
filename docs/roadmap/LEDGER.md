@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 153 | 0 | 0 | 55 | 153 |
+| chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
-| general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 352 | 2 | 9 | 231 | 354 |
+| general | 0 | 87 | 2 | 4 | 50 | 89 |
+| all | 0 | 356 | 2 | 10 | 231 | 358 |
 
 ## Dispatch
 
@@ -236,6 +236,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1106** `chat` open, M: Greeting rewrite, slice 1 of L-chat-670: build the fact picker (overdue, due today, unfinished thread, milestone) and the persona voice sheet, then retire the pet-name pleasantries. From chatA-1220. Evidence: ai/greeting_voice.py; direction in L-chat-954 (plain clock hello plus one named true fact, per-persona voice sheet)
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
+- [ ] **L-chat-1109** `chat` open, S: A formal hello (good morning, good afternoon) no longer keeps the welcome: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_composer_remark_1749.py::test_a_formal_hello_keeps_the_welcome[good morning|Good afternoon]
+- [ ] **L-chat-1110** `chat` open, S: A miss answers with a bare nothing in the notes: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_chat_measures_l219.py::test_no_miss_is_a_bare_nothing_in_the_notes
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
@@ -432,6 +434,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1008** `general` open, S: Tooling still open from the W34 list: CODEMAP indexes persona-prompt from inside an HTML comment (scripts/codemap.py:34 ID_ATTRIBUTE has no comment strip); radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: docs/CODEMAP.md:14730 vs frontend/index.html:3524; complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
 - [ ] **L-general-1010** `general` open, M: Seal or delete derived_facts, tensions and whiteboard node comments when their note turns private. From worker w-g2b2 on L-general-638, 2026-12-20. Evidence: tests/test_private_reminder_l638.py DISPOSITION: derived_facts.text/original_text/payload (user edits and tombstones live there), tensions.reason, whiteboard_nodes.comments stay in the clear after set_private. Needs a call: seal in place (readers decrypt) or delete the rows that the user did not edit.
+- [ ] **L-general-1104** `general` open, M: Move the suite to httpx2 and fastembed 0.10 in its own PR. From L-chat-709, worker chatB2 2026-12-20. Evidence: fastapi/testclient.py:1 StarletteDeprecationWarning: httpx with starlette.testclient is deprecated
+- [ ] **L-general-1105** `general` open, S: The dictation no-report test cannot find its function: red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_no_report_on_expected.py::test_dictation_without_the_add_on_says_where_to_get_it_not_report_this, ValueError in _function
 
 ## Owner calls
 
@@ -439,6 +443,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
 - [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
+- [ ] **L-chat-1111** `chat` owner-call, S: L-chat-715 wording call: the date in 'as you told me on' is the day the insight was confirmed, and the eval requires the clause. From L-chat-715, worker chatB2 2026-12-20. Evidence: composer_body.py:774 _confirmed_lead; tests/_composer_eval.py:211 requires ', as you told me on '
 
 ## Needs hardware
 
