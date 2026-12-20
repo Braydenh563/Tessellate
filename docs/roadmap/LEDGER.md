@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 215 | 0 | 3 | 55 | 215 |
-| whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
+| whiteboard | 0 | 26 | 0 | 0 | 6 | 26 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 177 | 0 | 5 | 49 | 177 |
-| all | 0 | 592 | 0 | 14 | 230 | 592 |
+| all | 0 | 591 | 0 | 14 | 230 | 591 |
 
 ## Dispatch
 
@@ -324,7 +324,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-152** `whiteboard` open, M: Let a connector end sit at any point along an edge. From BACKLOG audit 2026-12-19, BL--103-reported-li-4, area whiteboard, impact 1. Evidence: whiteboard-connectors.js:236 wbNearestAnchor snaps to 8 anchors
 - [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
-- [ ] **L-whiteboard-155** `whiteboard` open, M: Template zone sub-writing edit keeps its text and undoes correctly. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-32, area whiteboard, impact 3. Evidence: no fix found
 - [ ] **L-whiteboard-200** `whiteboard` open, S: [med] Opening a board with a mouse click selects whatever object lands under the pointer. From Fable audit general UI 2026-12-20, V-06, med bug. Evidence: Library, Boards & maps, click the card title 'Harbor launch board' at 437,240 (1440x900): the board opens with its banner text selected, 8 .wb-resize-handle and 1 .wb-rotate-handle drawn; elementFromPoint(437,240) is .wb-text-content. Opening the same board with Enter selects nothing. openWhiteboardBoard is frontend/js/whiteboard.js:1327. Verified: run. Fix: ignore the pointerup or click that opened the board (arm selection on the next pointerdown). Covers part of the gap in L-general-880.
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open.
 - [ ] **L-whiteboard-181** `whiteboard` open, S: [low] A picture on a board has no alt text field, and a dropped file's name is not kept, so an unnamed picture is still announced as Picture. From L-whiteboard-139 remainder, 2026-12-20. Evidence: src/tessellate/api/wb_model.py:503 WhiteboardObjectData keeps name (the Layers name) and no alt; frontend/js/whiteboard-items.js:1038 reads data.alt, which nothing writes; a dropped file's name is not kept. p139.js: a picture with no Layers name is announced Picture
