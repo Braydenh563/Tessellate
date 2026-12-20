@@ -31,6 +31,7 @@ function libraryLightboxItems(images) {
     //: this file's own card fold already does. See `lightboxReadingsFor`.
     ...lightboxReadingsFor(i),
     addedAt: i.created_at || "",
+    busy: MediaBusy.keyOf(i),
   }));
 }
 

@@ -95,14 +95,14 @@
     title.className = "lightbox-title";
     const position = document.createElement("span");
     position.className = "dock-chip lightbox-position";
-    topIdentity.append(title, position);
+    topIdentity.append(title, position, (lb.busyHost = MediaBusy.host({ name: "", id: "" })));
     lb.topActions = document.createElement("div");
     lb.topActions.className = "dock-actions lightbox-top-actions";
     topbar.append(topIdentity, lb.topActions);
     topbar.addEventListener("click", (e) => e.stopPropagation());
     lb.syncTitle = (item) => {
       title.textContent = item?.filename || "Untitled file";
-      title.title = item?.filename || "";
+      title.title = item?.filename || ""; MediaBusy.sync(lb.busyHost, item?.busy);
       position.textContent = lb.items.length > 1 ? `${lb.index + 1} of ${lb.items.length}` : "";
     };
 
