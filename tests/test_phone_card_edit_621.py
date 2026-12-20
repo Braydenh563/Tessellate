@@ -14,10 +14,10 @@ TEXT = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "ent
 
 
 def test_edit_is_offered_only_where_the_cards_button_is_not_drawn():
-    assert "const edit = cardEdit && !cardEdit.offsetParent && {" in TEXT
+    assert "return cardEdit && !cardEdit.offsetParent ? {" in TEXT
     assert """menu.closest("li")?.querySelector('.entry-actions > button[title="Edit this note"]')""" in TEXT
 
 
 def test_edit_leads_the_manage_group_and_opens_the_editor():
-    assert '"ph:sliders-horizontal Manage", [...(edit ? [edit] : []), ...[select, ...manage].filter(Boolean)]' in TEXT
+    assert '"ph:sliders-horizontal Manage", [cardlessEdit(menu, entry), select, ...manage].filter(Boolean)' in TEXT
     assert 'label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id)' in TEXT

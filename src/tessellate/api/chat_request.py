@@ -839,8 +839,7 @@ class _StreamRequest:
     web_down: str = ""
     #: The bare answer the brevity words asked for ("count", "line", "plain"), read off before the question reaches here.
     bare: str = ""
-    #: The screen-aware next step ("Shall we carry on with ..."), sent as its own `tip` event so it is never
-    #: part of the answer's saved, copied or spoken text (audit 1028 E52).
+    #: The screen-aware next step ("Shall we carry on with ..."), its own `tip` event, never part of the answer's text (audit 1028 E52).
     tip: str = ""
     tip_note: int = 0  # the open note the tip offers to pick up; chips and a `pickup` frame make it doable (`chat_service_walk`)
     #: A bare yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the

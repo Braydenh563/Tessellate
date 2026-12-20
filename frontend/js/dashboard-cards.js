@@ -1,24 +1,25 @@
 // dashboard-cards.js: dashboard stats and note widgets, out of dashboard.js (L-world-class-914 size cap).
 // Classic script, loaded right after dashboard.js, so top-level order is unchanged.
 
+//: Kept on `refreshAiGreeting` (this and `firstNote`), not as new shared global names.
 //: The line under the greeting that names the notebook's one true fact (L-chat-954), from the greeting's
 //: cache; hidden while there is nothing true to say.
-function paintDashFact() {
+refreshAiGreeting.paintFact = function () {
   const el = $("dash-fact");
   if (!el) return;
   el.textContent = prefs.json("greetingCache", null)?.fact || "";
   el.hidden = !el.textContent;
-}
+};
 
 //: The empty notebook's line is the action: it opens a new note with the capture field focused (L-chat-957).
-function dashFirstNoteBit(bit) {
+refreshAiGreeting.firstNote = function (bit) {
   const go = document.createElement("button");
   go.type = "button";
   go.className = "ghost small";
   go.textContent = bit.textContent;
   go.addEventListener("click", () => startNewNote());
   bit.replaceChildren(go);
-}
+};
 
 async function renderStatsWidget(body) {
   const stats = await fetchDashStats();

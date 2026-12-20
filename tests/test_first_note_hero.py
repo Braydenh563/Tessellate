@@ -10,8 +10,8 @@ CARDS = (JS_DIR / "dashboard-cards.js").read_text(encoding="utf-8")
 
 def test_an_empty_notebook_says_write_your_first_note_as_a_button_that_starts_a_note():
     assert 'if (n === 0 && !space) bits.push(["first", "Write your first note."]);' in DASH
-    body = CARDS[CARDS.index("function dashFirstNoteBit(bit)"):]
-    body = body[: body.index("\n}\n")]
+    body = CARDS[CARDS.index("refreshAiGreeting.firstNote = function (bit)"):]
+    body = body[: body.index("\n};\n")]
     assert 'addEventListener("click", () => startNewNote())' in body and 'type = "button"' in body
 
 

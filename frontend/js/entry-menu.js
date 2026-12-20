@@ -22,6 +22,13 @@
     },
   ];
 
+  //: **Edit, where the card's own Edit button is not drawn** (L-general-621): a phone's card keeps only ⋯, so editing
+  //: took opening the note first and nothing said so. It leads Manage, so the top stays under nine rows (decision 64).
+  function cardlessEdit(menu, entry) {
+    const cardEdit = menu.closest("li")?.querySelector('.entry-actions > button[title="Edit this note"]');
+    return cardEdit && !cardEdit.offsetParent ? { label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id) } : null;
+  }
+
   function fillEntryMenu(menu, entry) {
     // The note's own actions; the assembly at the end picks them into
     // decision 64's four groups by label.
@@ -415,11 +422,7 @@
     if (move) menu.appendChild(buildMenuItemButton(move));
     menu.appendChild(buildMenuGroupButton("ph:link Connect", [connections, headings, ...connect].filter(Boolean)));
     menu.appendChild(buildMenuGroupButton("ph:plus Add", addItems));
-    //: **Edit, where the card's own Edit button is not drawn** (L-general-621): a phone's card keeps only ⋯, so editing
-    //: took opening the note first and nothing said so. It leads Manage, so the top stays under nine rows (decision 64).
-    const cardEdit = menu.closest("li")?.querySelector('.entry-actions > button[title="Edit this note"]');
-    const edit = cardEdit && !cardEdit.offsetParent && { label: "ph:pencil-simple Edit", title: "Edit this note", run: () => openNoteEditor(entry.id) };
-    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [...(edit ? [edit] : []), ...[select, ...manage].filter(Boolean)]));
+    menu.appendChild(buildMenuGroupButton("ph:sliders-horizontal Manage", [cardlessEdit(menu, entry), select, ...manage].filter(Boolean)));
     menu.appendChild(rule());
     menu.appendChild(buildMenuGroupButton("ph:export Share and export", [...share, ...shareLinks]));
     menu.appendChild(rule());
