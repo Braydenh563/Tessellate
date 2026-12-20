@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 82 | 2 | 4 | 51 | 84 |
-| all | 0 | 359 | 2 | 8 | 233 | 361 |
+| general | 0 | 81 | 2 | 4 | 51 | 83 |
+| all | 0 | 358 | 2 | 8 | 233 | 360 |
 
 ## Dispatch
 
@@ -404,7 +404,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-708** `general` open, M: Add a one-tap record-a-thought tile that transcribes and files. From BACKLOG audit 2026-12-19, BL-95-8, area notes, impact 3. Evidence: no tile found
 - [ ] **L-general-710** `general` open, M: Merge bullets typed during a recording with the transcript. From BACKLOG audit 2026-12-19, BL-102-3, area notes, impact 3. Evidence: entry/meetings.py has no merge
 - [ ] **L-general-713** `general` open, S: Type a note straight into the Library create picker. From BACKLOG audit 2026-12-19, BL-105-3, area notes, impact 2. Evidence: no text field in the picker
-- [ ] **L-general-717** `general` open, M: Window the notes list for 5000 or more notes. From BACKLOG audit 2026-12-19, BL-111-1, area performance, impact 3. Evidence: notes-list.js:1937 paginate; renderIncrementally chunks only
 - [ ] **L-general-722** `general` open, M: Move the 13 remaining thread modules onto core/jobs.py; add schema-version refusal and workspace scoping. From BACKLOG audit 2026-12-19, BL-116-4, area performance, impact 3. Evidence: B1 B3 B8 built (core/events.py, core/backup_bundle.py); B2 B6 B7 not found built
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
 - [ ] **L-general-736** `general` open, S: Reading and Captioning chip with ring on Library tiles and lightbox. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-34, area performance, impact 2. Evidence: no chip found

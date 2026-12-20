@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes list: closed L-general-717 with numbers, no code change (windowRows already holds it): 5,800 notes give 185 list children and 41 built rows, page nodes 5,395 at 3,300 notes and 5,404 at 5,800; a 10-step scroll at 4x is 23 to 30 long tasks, JS 0.4 s of 4.9 s.
 - Notes list: closed L-general-672 with numbers, no code change (already delegated and windowed): at 5,800 notes and 4x CPU a row is 34 nodes and 0.2 listeners, 10 wheel steps add 8 listeners (audit: 213), nodes stay 5,425 whatever the note count; the audit's 7 listeners a row were `addEventListener(click, null)` calls that register nothing.
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
