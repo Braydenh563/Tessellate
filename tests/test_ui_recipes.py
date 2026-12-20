@@ -7535,7 +7535,7 @@ def test_an_offer_with_a_dismiss_is_the_split_chip() -> None:
 
 # --- A row of chips that scrolls sideways (INBOX 1578) ------------------------
 
-_SCROLL_ROW_MEMBERS = (".finder-filters", ".library-filters", ".wb-map-templates-row", ".launch-row")
+_SCROLL_ROW_MEMBERS = (".library-filters", ".wb-map-templates-row", ".launch-row")
 
 
 def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
@@ -7553,7 +7553,8 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
         for classes in re.findall(r'(?:class="|className = ")([^"]*\bscroll-row\b(?!-)[^"]*)"', path.read_text(encoding="utf-8")):
             seen += 1
             assert "edge-fade" in classes.split(), (path.name, classes)
-    assert seen >= 5, seen
+    # L-chat-724: Find anything's kind row no longer scrolls (one row, a More menu), so it left the recipe
+    assert seen >= 4, seen
     # no rule for a member of the recipe hides its bar
     for css in CSS:
         for sel, body in _rules(css.read_text(encoding="utf-8")):

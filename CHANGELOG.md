@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Find anything: the kind tabs are one row that never wraps; kinds with matches come first with counts, the rest sit in a More menu, and Sort stays at the end (L-chat-724).
 - Capture: attaching is one paperclip button labelled Attach files, and the note editor's picker takes the same file types as the capture bar and Chat (L-chat-728, closes L-chat-726).
 - Recordings: the tab shows placeholder rows the moment it opens instead of waiting for the list (L-chat-723).
 - Library: the All tab sits on the same solid panel as the other eight tabs (L-chat-722).

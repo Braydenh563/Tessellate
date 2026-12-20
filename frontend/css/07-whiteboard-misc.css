@@ -11877,36 +11877,28 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
 }
 /* The chips are `.library-chip`s (the app's own interactive filter chip), so
    they arrive at `--control-h` with the right ground and the right `.active`
-   treatment. Only the size changes here: a row of eight has to fit beside
-   the sort control without wrapping onto a line of its own, which is what
-   the report was about, so they lose a step of horizontal padding rather
-   than a step of height. A row that still does not fit scrolls sideways,
-   the same answer `.library-filters` itself gives on a phone. */
+   treatment. Only the size changes here: they lose a step of horizontal
+   padding rather than a step of height. A row that does not hold them all
+   puts the rest in a More menu (search-filters.js). */
 .finder-filters .library-chip {
   padding-inline: var(--space-3);
   flex: none;
 }
-/* One row, at every width. The constraint here is the *card*, not the window:
-   at 1440 the dialog is 704px wide and eight chips plus the sort control
-   wrapped onto a second row anyway, which is what the report was about. So
-   the row scrolls sideways rather than wrapping, the same answer
-   `.library-filters` gives itself on a phone, and the card is a little wider
-   so the common case does not need to scroll at all. */
-/* **Room for the ring.** Reported: "the seach badges get cut off at the top
-   and bottom and all bounce when hovered over". `overflow-x: auto` makes the
-   *other* axis clip too, so the active chip's 1px edge and every focus ring
-   were sliced off top and bottom, and a chip gaining or losing that edge
-   under the pointer changed the row's scroll height, which is the bounce. The
-   padding gives the rings somewhere to be, and the negative margin gives it
-   back so the row still starts on the card's own inset. */
+/* **One row, at every width, that never wraps and never scrolls** (L-chat-724, the owner: the kind tabs wrapping over
+   three rows were "messy and unprofessional"). search-filters.js shows as many kind chips as the row holds and puts
+   the rest in a More menu, so nothing here overflows. **Room for the ring**: the padding gives every focus ring and
+   the active chip's edge somewhere to be, and the negative margin gives it back so the row still starts on the
+   card's own inset. */
 .finder-filters {
   flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-block: var(--space-1);
-  margin-block: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
   /* A settled height, so nothing the pointer does can resize the row. */
   align-items: center;
   min-height: var(--control-h);
+}
+.finder-filters > .menu-wrap {
+  flex: none;
 }
 .finder-sort {
   display: flex;
