@@ -17,7 +17,7 @@ def test_bubble_is_placed_before_it_is_clamped():
     assert "nameMarkSayPlace(bubble);" in JS
     assert JS.index("nameMarkSayPlace(bubble);") < JS.index("const shift = Math.max(0, box.right")
     for side in ("below", "left", "right"):
-        assert f'["below", "left", "right"]' in JS
+        assert '["below", "left", "right"]' in JS
         assert f'.nm-say[data-side="{side}"]' in CSS
 
 
