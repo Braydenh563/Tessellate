@@ -47,8 +47,12 @@
     const W = s.dims.w;
     const H = s.dims.h;
     let dMinX = Infinity, dMaxX = -Infinity, dMinY = Infinity, dMaxY = -Infinity;
-    for (const node of s.nodes) {
-      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
+    //: **A tree-kind layout's dots are where they are going** (`_toX`; L-graph-94): `x` is the old place until
+    //: the glide ends, so a fit run first measured the previous layout and zoomed the new one to 1.23.
+    const at = (node) => (s.tree && node._toX !== undefined ? { x: node._toX, y: node._toY, r: node.r } : node);
+    for (const dot of s.nodes) {
+      const node = at(dot);
+      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(dot, s)) continue;
       const r = node.r || 6;
       dMinX = Math.min(dMinX, node.x - r);
       dMaxX = Math.max(dMaxX, node.x + r);
@@ -73,7 +77,7 @@
     const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
     if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
     const insets = gcFitInsets(s);
-    const shown = s.nodes.filter((n) => Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
+    const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && GC.gcVisibleAtTime(n, s)).map(at);
     const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over), box, W, H, insets, over, shown, (n) => n.r || 6);
     if (!graphMinimapFinite(x, y, k)) return;
     //: Within a pixel and a percent is already balanced: no motion for nothing.

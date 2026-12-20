@@ -588,6 +588,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: In the part of the map the overlays and open panels leave (INBOX 792,
   //: `gcFitInsets`), as the force layout's fit is.
   const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
+  if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
   const ins = own ? gcFitInsets(gcTab, true) : null;
   const offX = ins ? ins.left : 0;
