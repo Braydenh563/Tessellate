@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 200 | 0 | 5 | 55 | 200 |
+| chat | 0 | 198 | 0 | 5 | 55 | 198 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 574 | 0 | 24 | 230 | 574 |
+| all | 0 | 572 | 0 | 24 | 230 | 572 |
 
 ## Dispatch
 
@@ -92,8 +92,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-679** `chat` open, M: INBOX 1920 (h.1): The owner, ~14:45Z: "the composer needs soooo much more capability and still cant comply to the majority of my questions or requests. it needs to be . From INBOX 1920 (h.1), owner 2026-12-16. Evidence: The owner, ~14:45Z: "the composer needs soooo much more capability and still cant comply to the majority of my questions or requests. it needs to be exact and capable which it barely is rn". Recommendation (taken): measure it. Build a graded ask corpus (every ask the owner has sent in 1906, 1908, 1917 and 1920, every suggestion chip and starter the app offers, and a few hundred everyday asks across lists, sorts, counts, superlatives, dates, tasks, follow-ons, corrections, quizzes and edits), each with its expected answer shape over a fixed notebook like the owner's; report the share answered exactly, and work the misses by family (router, resolver, answer writer) until most of them pass, the number in HANDOVER after every merge. No ask in the corpus may answer from an unrelated word match.
 - [ ] **L-chat-680** `chat` open, M: INBOX 1920 (i): The owner, ~14:28Z, after 1921 (m): "same with chats as well too". An image pasted or dropped into Chat or Ask is the conversation's own by default: . From INBOX 1920 (i), owner 2026-12-16. Evidence: The owner, ~14:28Z, after 1921 (m): "same with chats as well too". An image pasted or dropped into Chat or Ask is the conversation's own by default: read for that reply only when the person asks about it, no OCR, caption or image library entry kept; a right-click "Add to the image library" (and "Read the text", "Caption it") does that later. The same Settings switch as 1921 (m) covers documents, boards and Chat.
 - [ ] **L-chat-681** `chat` open, M: INBOX 1920 (j): The owner, 2026-12-16 ~14:35Z, a second Chat transcript (Analyst persona, composer), five misses for the (h) pass:. From INBOX 1920 (j), owner 2026-12-16. Evidence: The owner, 2026-12-16 ~14:35Z, a second Chat transcript (Analyst persona, composer), five misses for the (h) pass:
-- [ ] **L-chat-686** `chat` open, M: INBOX 1920 (j.5): "Make flashcards from your notes" (the app's own suggested wording) answered "The notebook holds no note about “your notes”". "your notes", "my . From INBOX 1920 (j.5), owner 2026-12-16. Evidence: "Make flashcards from your notes" (the app's own suggested wording) answered "The notebook holds no note about “your notes”". "your notes", "my notes", "a mix" and "everything" mean the whole notebook, as the quiz already reads it; every suggestion chip the app offers is a test case that must answer.
-- [ ] **L-chat-687** `chat` open, M: INBOX 1920 (k): The owner, ~14:40Z, Ask with Model off (five screenshots: "Make flashcards from your notes", "quiz", "quiz me on a mix of my notes", then answering . From INBOX 1920 (k), owner 2026-12-16. Evidence: The owner, ~14:40Z, Ask with Model off (five screenshots: "Make flashcards from your notes", "quiz", "quiz me on a mix of my notes", then answering "gym" twice):
 - [ ] **L-chat-690** `chat` open, M: INBOX 1920 (k.3): Matching records reads "nothing searched" while the quiz is built from three named notes; the column lists the quiz's source notes (with 1906's . From INBOX 1920 (k.3), owner 2026-12-16. Evidence: Matching records reads "nothing searched" while the quiz is built from three named notes; the column lists the quiz's source notes (with 1906's "always show the column").
 - [ ] **L-chat-691** `chat` open, M: INBOX 1920 (k.4): Each quiz start says "Saved to your Library as “Quiz: your notes”" and it shows up in "list all my documents" (75 words). Offer the save at the end . From INBOX 1920 (k.4), owner 2026-12-16. Evidence: Each quiz start says "Saved to your Library as “Quiz: your notes”" and it shows up in "list all my documents" (75 words). Offer the save at the end ("Save this quiz") instead of saving every start; a quiz is not listed as a document.
 - [ ] **L-chat-692** `chat` open, M: INBOX 1920 (k.5): Ask and Chat answer the same ask the same way (flashcards missed in both). From INBOX 1920 (k.5), owner 2026-12-16. Evidence: Ask and Chat answer the same ask the same way (flashcards missed in both).

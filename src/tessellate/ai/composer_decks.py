@@ -91,6 +91,14 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
 
 
 def _flashcards(ctx: Ctx, topic: str) -> Reply:
+    #: "make flashcards from your notes" is a mix of the notes with enough in them, as a quiz on "a mix of my notes" is (L-chat-686).
+    if MIX.match(_FILLER.sub(" ", topic or "").strip(" ,")):
+        mixed = askable(ctx)
+        if not mixed:
+            return _nothing_askable(ctx, "make flashcards from")
+        if len(mixed) >= 2 and (pooled := _category_flashcards(ctx, "your notes", mixed)):
+            return pooled
+        topic = composer_frame.note_title(mixed[0])
     if _bare(ctx, topic):
         return _which_source(ctx, "make flashcards from", "Make flashcards from")
     group = category_notes(topic, ctx)
