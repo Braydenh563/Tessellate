@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Filing: a note a model filed that you rewrite whole (under 40 percent of its old words left) drops under the review line and offers the notebook's pick first, instead of keeping its old number; it is never moved by itself (L-general-1002).
 - Filing: a note saved after others over a notebook you filed by hand now reads "book the X" and "250 a night" as booking and a price, and an everyday word ("felt") no longer holds back a clear lead; the app's 30-note run goes from 24 to 26 right (L-general-1001).
 - Filing: measured that one shared word alone must still file (a two-point floor loses 3 of 60 held-out notes, 1 of 30 everyday notes and 2 learning-eval notes) and that confidence does not separate right from wrong filings (L-general-873).
 - Filing: a dated line with a clock time ("Dentist Thursday 3pm") is read as an event and filed in the notebook's Calendar, Events, Appointments, Schedule or Diary when it has one; the kind stays derived from the note's shape, not stored (L-general-874).

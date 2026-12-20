@@ -122,26 +122,40 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
 #: What a words filing is worth once an edit took its words away: under the review
 #: line (`manager.REVIEW_CONFIDENCE`), so the card's chip and the queue offer the move.
 EDITED_AWAY_CONFIDENCE = 40
+#: A note a model or a match by meaning filed (L-general-1002) is read again only when the edit is a
+#: rewrite: fewer than this share of its old words are left. A small edit keeps the model's number.
+REWRITE_SHARE = 0.4
+MODEL_FILED = (manager.AUTO_FILED, manager.STAND_IN)
 
 
-def _reread_filing(session: Session, entry, text: str) -> None:  # noqa: ANN001
+def _kept_share(lexical_filing, before: str, after: str) -> float:  # noqa: ANN001
+    """The share of the old text's words the new text still holds (1.0 when the old had none to lose)."""
+    old = set(lexical_filing.tokens(before))
+    return len(old & set(lexical_filing.tokens(after))) / len(old) if old else 1.0
+
+
+def _reread_filing(session: Session, entry, text: str, before: str = "") -> None:  # noqa: ANN001
     """L-general-616: read an edited note's words again where the words filed it.
 
     The same category takes its new number. Another category is never a silent
     move (the note may be open in the editor): the number drops under the review
-    line and the status offers the words' pick first. A filing by the person, a
-    model or the folder of an import is left alone, as is a private note."""
+    line and the status offers the words' pick first. A model's filing is read the same way only
+    after a rewrite (`REWRITE_SHARE`), and then only to drop its number, never to renumber it. A
+    filing by the person or the folder of an import is left alone, as is a private note."""
     from tessellate.ai import lexical_filing
     from tessellate.entry import app_import
 
-    if entry.user_filed or entry.is_private or (getattr(entry, "filing_state", "") or "") != manager.WORDS_FILED:
+    state = getattr(entry, "filing_state", "") or ""
+    if entry.user_filed or entry.is_private or state not in (manager.WORDS_FILED, *MODEL_FILED):
+        return
+    if state in MODEL_FILED and _kept_share(lexical_filing, before, text) >= REWRITE_SHARE:
         return
     if entry.ai_confidence == app_import.SOURCE_CONFIDENCE and app_import.source_why(entry.source_path, "x"):
         return
     try:
         call = lexical_filing.filing_call(session, text, exclude_entry_id=entry.id)
         if call.category == manager.category_name_for(session, entry):
-            entry.ai_confidence = call.confidence
+            entry.ai_confidence = call.confidence if state == manager.WORDS_FILED else entry.ai_confidence
         elif call.category or call.choices:
             entry.ai_confidence = min(entry.ai_confidence or 0, EDITED_AWAY_CONFIDENCE)
         session.commit()
@@ -157,6 +171,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
     the old name. Raises `private_space.NeedsKey` for a private note's text
     when the key is not loaded."""
     content_changed, new_content = _content_change(entry, body)
+    before = entry.content or ""
     tags_changed = body.tags is not None and body.tags != manager.entry_tags(entry)
     #: The note's [[name]] before the edit (a private note is never a target).
     old_name = manager_wiki.wiki_opening(entry.content) if content_changed and not entry.is_private else ""
@@ -175,5 +190,5 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
     if content_changed:
         _after_content_edit(session, entry, body.content)
         if body.category is None:
-            _reread_filing(session, entry, body.content or "")
+            _reread_filing(session, entry, body.content or "", before)
     return _wiki_rename(session, entry, old_name)
