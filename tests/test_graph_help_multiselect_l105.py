@@ -9,15 +9,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-GUIDE = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")
 
 
 def test_the_map_help_names_the_three_ways_to_select_several_notes():
     panel = re.search(r'<div id="graph-help-panel".*?</div>', HTML, re.S).group(0)
     line = re.sub(r"\s+", " ", panel)
-    assert "<li><strong>Select several notes</strong>: Shift-click each, or Shift-drag a box round them (on touch, hold empty space, then drag); a bar then acts on them all.</li>" in line
+    assert "<li><strong>Select several</strong>: Shift-click, or Shift-drag a box (touch: hold, then drag).</li>" in line
 
 
-def test_the_guide_names_them_too():
-    text = re.sub(r'"\s*\n\s*"', "", GUIDE)
-    assert "Shift and click a note adds it to a selection, Shift and drag on empty map boxes notes (on touch, hold empty map, then drag), " in text
+def test_the_guide_names_them_too_in_a_topic_of_their_own():
+    """The controls topic sat five characters under the reply budget, so the gestures have their own topic."""
+    from tessellate.ai.help_topics_more_front import FRONT_TOPICS
+
+    topic = next(t for t in FRONT_TOPICS if t["id"] == "graph-select")
+    for words in ("Shift-click each one", "Shift-drag on empty map to draw a box", "on touch hold empty map, then drag", "Pin, Unpin, Tag"):
+        assert words in topic["body"]

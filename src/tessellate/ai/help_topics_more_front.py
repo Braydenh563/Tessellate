@@ -29,6 +29,22 @@ FRONT_TOPICS: list[dict] = [
         "badge": {"label": "Graph", "tab": "graph"},
     },
     {
+        #: L-graph-105: the three gestures were in no help; the controls topic had no room for them.
+        "id": "graph-select",
+        "keywords": (
+            "select several notes on the graph", "select multiple notes on the graph", "multi-select on the graph",
+            "shift-click a note on the graph", "box notes on the graph", "selection bar on the graph", "select notes on the map",
+        ),
+        "body": (
+            "On the Graph, select several notes three ways: Shift-click each one (again lets it go), "
+            "Shift-drag on empty map to draw a box round them, or on touch hold empty map, then drag. "
+            "In Treemap and Tessellation a category's name bar selects all its notes. A bar then "
+            "appears over the map and acts on them all: Pin, Unpin, Tag, Link together, Link to one, "
+            "Unlink (each can be undone) and Mind map. Esc on the map, or the bar's X, clears the selection."
+        ),
+        "badge": {"label": "Graph", "tab": "graph"},
+    },
+    {
         "id": "companion",
         "keywords": (
             "companion", "corner companion", "buddy", "mascot", "sidekick",

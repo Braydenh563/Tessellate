@@ -1,0 +1,35 @@
+"""L-graph-104 (deep audit graph 2026-12-19, G-08): after Focus from a note's
+panel the keyboard landed on <body> (`closeGraphPopup()` was passed no
+`returnFocus`, and the click had already left the panel), and Escape did not
+leave Focus mode: "Show all" was the only way out. Focus hands the keyboard to
+the map, and the map's Escape unwinds one thing at a time: a trace, then a
+selection, then Focus mode, then the map itself."""
+
+import re
+from pathlib import Path
+
+JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
+POPUP = (JS / "graph-popup-more.js").read_text(encoding="utf-8")
+RENDER = (JS / "graph-render.js").read_text(encoding="utf-8")
+HTML = (JS.parent / "index.html").read_text(encoding="utf-8")
+
+
+def test_focus_from_the_panel_hands_the_keyboard_to_the_map():
+    start = POPUP.index('key: "focus",')
+    run = POPUP[start : POPUP.index("},\n    });", start)]
+    assert "if (!(await closeGraphPopup(true))) return;" in run
+    close = POPUP[POPUP.index("async function closeGraphPopup(") :]
+    assert 'if (held) $("graph-box")?.focus({ preventScroll: true });' in close[: close.index("\n}\n")]
+
+
+def test_escape_on_the_map_leaves_focus_mode_before_it_leaves_the_map():
+    start = RENDER.index('if (event.key === "Escape") {\n      if (traceEscape())')
+    body = RENDER[start : RENDER.index("\n  });", start)]
+    order = [body.index("traceEscape()"), body.index("gcClearSelection(gcTab)"), body.index("graphFocusModeId"), body.index("box.blur()")]
+    assert order == sorted(order)
+    assert re.search(r"if \(graphFocusModeId\) \{\s*event\.preventDefault\(\);\s*graphExitFocus\(\);", body)
+
+
+def test_the_help_says_so():
+    panel = re.sub(r"\s+", " ", re.search(r'<div id="graph-help-panel".*?</div>', HTML, re.S).group(0))
+    assert "the chip beside the count names it. Show all or Esc leaves.</li>" in panel
