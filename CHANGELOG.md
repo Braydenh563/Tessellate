@@ -48,6 +48,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+
+- Reminders: ticking one off shows a toast with Undo, as snooze and a repeating tick already did (L-general-659).
+
+- Command palette result count (L-general-662): already built (`#palette-count`, `app-palette.js`); measured "27 results" after typing "note", closed.
+
+- Reminders API: `PUT` with `done: true` rolls a repeating reminder to its next time, as `/complete` does (L-general-664).
+
+- Lock screen: the password rule reads "Use at least 8 characters" in both the setup note and the error (L-ui-modernisation-494).
+
+- Lock form: one `/auth/unlock` request at a time; a second press while one is out is dropped (L-general-656).
+- Settings, Check this computer: a warning row carries a repair button (Start SearXNG, Open Models, Re-index) (L-general-700)
+- Settings, Check this computer: a Web search row says whether SearXNG answers (loopback only, nothing calls out) (L-general-699)
+- Divider drags: Escape ends the drag and no longer also closes the dialog under it (L-ui-modernisation-502)
+- Perf and guards: a Settings change no longer reads `getAnimations()` on every toast, the notes list remembers its skeleton height in an idle moment, and picking a whiteboard tool with no board on screen no longer throws (L-general-649, 652, L-ui-modernisation-501)
+- Ask: the Matching records column always shows and says "No matching records." when nothing matched (L-ui-modernisation-474)
+- Goals: the empty state has New goal and New list buttons (L-ui-modernisation-475)
+- Editor: the `[[` link menu says "No notes yet" or "No match" instead of closing on nothing (L-ui-modernisation-476)
+- No-model banners: the Connect split stays its own width at the end of the row beside the close, and the copy says no model is needed and what connecting one adds (L-ui-modernisation-472, 473)
 - Search (L-general-797): a first page ranks the notebook once, not twice, and writes snippets and explanations only for the rows it returns (the search share of a request, CPU p50, 17.4 to 12.1 ms on the 500-note fixture; the "30 of 152" count is unchanged).
 - Boards gallery: a large board's thumbnail keeps the board's shape. The sampler keeps one item per cell of a coarse grid laid over the board instead of every Nth item, so a 300-item grid (20 by 15) draws as 36 blocks in 9 columns and 4 rows (before: 40 blocks on diagonal strands, 20 distinct x and 14 distinct y), and an outlier keeps its place (L-whiteboard-146).
 - Whiteboard: an SVG chosen, dropped or pasted as a picture is refused in words that fit it ("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram."), with nothing sent; the upload route has the SVG case for every other caller (before: a 415 and "Only images, PDFs and MP4 or WebM video can be dropped in here"; L-whiteboard-143).

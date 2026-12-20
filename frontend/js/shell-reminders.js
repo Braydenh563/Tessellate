@@ -1197,7 +1197,7 @@ function reminderItem(reminder, label) {
       reminder.entry_id && loadReminders.act("outcome", reminder);
       return;
     }
-    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked });
+    await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "");
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {
       atlasOn("done");
@@ -1547,14 +1547,14 @@ function refreshReminderDefaults() {
 //: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
 //: and edit join delete, snooze and clear on the app's one stack. A PUT's
 //: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after) {
+async function reminderPutUndoably(id, label, before, after, message = "") {
   const put = (body) => async () => {
     await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
     loadReminders();
   };
   await put(after)();
   //: `restore`: the time it goes back to may be past (an overdue one edited).
-  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
+  const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return message ? offerUndo(label, message, undo, redo) : pushUndo(label, undo, redo); //: `message` adds a toast with Undo (L-general-659)
 }
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the

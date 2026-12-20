@@ -352,7 +352,13 @@
     try { grip?.setPointerCapture(event.pointerId); } catch { /* a synthetic press has no live pointer */ }
     document.body.classList.add("resizing-sidebar");
     const step = (e) => (e.buttons === 0 || (grip && !grip.isConnected) ? end() : move(e));
-    const esc = (e) => e.key === "Escape" && end();
+    //: Escape ends the drag and goes no further: it also closed the ER builder underneath (L-ui-modernisation-502).
+    const esc = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      e.preventDefault();
+      end();
+    };
     const ENDS = ["pointerup", "pointercancel", "blur"];
     const end = () => {
       trackSeparatorValue.drag.end = null;

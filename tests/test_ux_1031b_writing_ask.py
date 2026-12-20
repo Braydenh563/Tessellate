@@ -23,7 +23,7 @@ def _js(name: str) -> str:
 def test_the_no_model_banner_and_help_name_only_the_modes_that_need_a_model():
     banner = frontend_text("status.js")
     assert "nothing can be drafted" not in banner
-    assert "Carry on and Translate are off; the rest writes by rule." in banner
+    assert "the rest writes by rule. Connect one for Carry on and Translate." in banner
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     body = " ".join(html[html.index('id="draft-help-body"'):].split("</div>", 1)[0].split())
     assert "Drafting and Refine need a model" not in body
