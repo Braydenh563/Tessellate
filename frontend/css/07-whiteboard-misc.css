@@ -1238,6 +1238,7 @@ textarea.drag-over {
   }
   #reminder-groups .entry-meta > .entry-date {
     grid-area: when;
+    padding-inline-end: 2rem;
     white-space: normal;
   }
   /* The repeat chip is a painted box on the time's line; the row centres it. */
@@ -1247,7 +1248,6 @@ textarea.drag-over {
   }
   #reminder-groups .entry-meta > .entry-actions {
     grid-area: acts;
-    justify-self: start;
     margin: 0;
   }
 }
@@ -1257,24 +1257,13 @@ textarea.drag-over {
    touch (03-dashboard-widgets.css), so with a mouse at 390 the third grid row
    held 44px of nothing under the time: the card was 106px with the kebab
    alone in it. Without touch the kebab (the way into all of them) takes the
-   time's line, at its end; touch keeps its full row. */
+   time's own cell, at its end (the third grid row is left empty); touch keeps its full row. */
 @media (hover: hover) and (max-width: 599.98px) {
-  #reminder-groups .entry-list li > .entry-meta {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "tick text text"
-      "tick when acts";
-  }
-  #reminder-groups .entry-list li > .entry-meta:has(> .chip) {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "tick text text text"
-      "tick rep when acts";
-  }
   #reminder-groups .entry-meta > .entry-actions {
+    grid-area: when;
     justify-self: end;
   }
-  #reminder-groups .entry-meta > .entry-actions > :not(.menu-wrap) {
+  #reminder-groups .entry-actions > :not(.menu-wrap) {
     display: none;
   }
 }
@@ -4641,7 +4630,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   }
   #wb-map-templates-dismiss {
     order: 1;
-    flex: none;
+    flex: 1 0 auto;
   }
   .wb-map-first-hint {
     order: 2;
@@ -13743,7 +13732,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .wb-sidebar .wb-side-section .wb-library-list,
   .wb-sidebar .wb-layers-tree,
   .wb-sidebar .wb-outline-tree {
-    flex: none;
+    flex: 1 0 auto;
     overflow-y: visible;
   }
 }
@@ -13873,10 +13862,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      with the actions, not with the search, and the search takes the row
      under it, so the title has the width the actions leave (measured on
      Notes: 148px for "All notes") and ellipsises past that. The line of its
-     own cost every dock a row: Notes 166px, Reminders two rows for one ⋯. */
-  .dock:has(.dock-find) .dock-identity,
-  .dock:not(:has(.dock-find)) .dock-identity {
-    flex: 1 1 0;
+     own cost every dock a row: Notes 166px, Reminders two rows for one ⋯.
+     Basis `auto`, not 0, so the title's own width is what it keeps
+     (L-ui-modernisation-482: "Your reminders" was cut to 86px of 117). */
+  .dock .dock-identity {
+    flex: 1 1 auto;
     min-width: 0;
   }
   .dock .dock-identity > :is(h1, h2, h3, .dock-chip) {
@@ -13889,17 +13879,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      beside "Timeline" ran 68px into the Options menu at 390). */
   .dock .dock-identity > .dock-chip {
     flex: 0 1000 auto;
-  }
-  /* **A dock with no find zone never clips its own title** (UX-06,
-     L-ui-modernisation-482). `flex: 1 1 0` above shares the row with the
-     actions, the decision of item 12, and holds while the title fits. Measured
-     at 390: "Your reminders" was cut to 86px of its 117 (the help button
-     beside it takes 44), because the identity was given 143px of 173.
-     Basis `auto` and no shrink make the title's own width the floor, so the
-     controls wrap under it only when the row cannot hold both. */
-  .dock:not(:has(.dock-find), .doc-dock) > .dock-identity {
-    flex: 1 0 auto;
-    max-width: 100%;
   }
   /* The actions share the title's row now (item 12, below): the Chat title
      that was left 34px for 148px of text when they first did is two lines,

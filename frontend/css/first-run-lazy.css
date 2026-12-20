@@ -193,3 +193,19 @@
     padding-inline: var(--space-2);
   }
 }
+
+/* One height for every step (L-ui-modernisation-483): a floor above the tallest measured step (474 px at 1440, 541 at 390), and the
+   footer pinned to the bottom so Next stays where the pointer left it. This file loads with the tour (`openOnboarding`). */
+#onboarding-card {
+  min-block-size: 30rem;
+  display: flex;
+  flex-direction: column;
+}
+#onboarding-card > .onboarding-footer {
+  margin-top: auto;
+}
+@media (max-width: 599.98px) {
+  #onboarding-card {
+    min-block-size: 35rem;
+  }
+}

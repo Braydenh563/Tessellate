@@ -21,7 +21,7 @@ def test_the_empty_palette_ranks_places_first_and_drops_the_current_tab():
 
 def test_the_onboarding_card_has_one_height_floor_and_a_pinned_footer():
     """L-ui-modernisation-483: measured 480 px at 1440 and 560 px at 390 on every step, Next at the same y."""
-    css = (JS.parent / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    css = (JS.parent / "css" / "first-run-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#onboarding-card {") :].split("}", 1)[0]
     assert "min-block-size: 30rem;" in rule and "flex-direction: column;" in rule
     assert "#onboarding-card > .onboarding-footer {\n  margin-top: auto;" in css
@@ -39,9 +39,8 @@ def test_the_timeline_vocabulary_is_one_set_of_words():
 
 def test_a_narrow_dock_never_clips_its_title_and_a_pointer_phone_reserves_no_empty_row():
     css = (Path(__file__).resolve().parents[1] / "frontend/css/07-whiteboard-misc.css").read_text()
-    assert ".dock:not(:has(.dock-find), .doc-dock) > .dock-identity {\n    flex: 1 0 auto;" in css
-    assert "@media (hover: hover) and (max-width: 599.98px) {\n  #reminder-groups .entry-list li > .entry-meta {" in css
-    assert '"tick when acts"' in css
+    assert ".dock .dock-identity {\n    flex: 1 1 auto;\n    min-width: 0;" in css
+    assert "@media (hover: hover) and (max-width: 599.98px) {\n  #reminder-groups .entry-meta > .entry-actions {\n    grid-area: when;" in css
 
 
 def test_a_gist_that_is_the_notes_own_opening_is_not_drawn_twice():
