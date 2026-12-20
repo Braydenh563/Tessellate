@@ -526,6 +526,15 @@ def confirm(session, body: dict, today: date) -> dict:  # noqa: ANN001
     insight = _from_payload(body)
     if not insight.note_ids or not insight.rule:
         raise ValueError("That insight names no notes, so there is nothing to confirm.")
+    #: A note that is gone (never was, or in the bin) cannot back a fact: the fact's row and its audit row
+    #: point at the note, so a dead id used to fail the foreign key as a 500 with the session half written.
+    from sqlalchemy import select
+
+    from tessellate.core.database import Entry
+
+    alive = set(session.scalars(select(Entry.id).where(Entry.id.in_(insight.note_ids), Entry.is_deleted.is_(False))))
+    if not set(insight.note_ids) <= alive:
+        raise ValueError("One of the notes behind that insight is gone, so it cannot be confirmed. Refresh and look again.")
     the_key = key(insight)
     #: A second Confirm on a pattern already confirmed is that fact, not a
     #: copy of it (two identical rows in What it learned, the review of B9).

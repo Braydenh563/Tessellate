@@ -123,23 +123,25 @@ def test_a_binned_note_has_no_tasks(client):
 
 def test_ticking_saves_the_note_with_a_revision(client):
     shed = _note(client, NOTE)
-    done = client.post(f"/note-tasks/{shed['id']}/tick", json={"line": 6, "text": "Ring the yard", "done": True})
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
+    done = client.post(f"/note-tasks/{eid}/tick", json={"line": 6, "text": "Ring the yard", "done": True})
     assert done.status_code == 200, done.text
     assert done.json()["counts"] == {"open": 1, "done": 3, "someday": 1}
     #: The Undo's two bodies: the note before and after.
     assert done.json()["before"] == NOTE and "  - [x] Ring the yard" in done.json()["content"]
     saved = client.get(f"/entries/{shed['id']}").json()
     assert "  - [x] Ring the yard" in saved["content"]
-    gone = client.post(f"/note-tasks/{shed['id']}/tick", json={"line": 6, "text": "No such line", "done": True})
+    gone = client.post(f"/note-tasks/{eid}/tick", json={"line": 6, "text": "No such line", "done": True})
     assert gone.status_code == 409
 
 
 def test_adding_and_parking_through_the_route(client):
     shed = _note(client, NOTE)
-    added = client.post(f"/note-tasks/{shed['id']}/add", json={"text": "Pay the deposit", "under_line": 4, "under_text": "Order timber"})
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
+    added = client.post(f"/note-tasks/{eid}/add", json={"text": "Pay the deposit", "under_line": 4, "under_text": "Order timber"})
     assert added.status_code == 200, added.text
     assert [c["text"] for c in added.json()["tasks"][0]["children"]][-1] == "Pay the deposit"
-    parked = client.post(f"/note-tasks/{shed['id']}/someday", json={"line": 4, "text": "Order timber", "someday": True})
+    parked = client.post(f"/note-tasks/{eid}/someday", json={"line": 4, "text": "Order timber", "someday": True})
     assert parked.json()["tasks"][0]["someday"] is True
 
 
@@ -147,22 +149,24 @@ def test_a_private_note_keeps_its_tasks_to_itself(client, session):
     from tessellate.core.database import Entry
 
     shed = _note(client, NOTE)
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
     session.get(Entry, shed["id"]).is_private = True
     session.commit()
     listed = client.get("/note-tasks").json()
     assert listed["projects"] == []
-    refused = client.post(f"/note-tasks/{shed['id']}/tick", json={"line": 6, "text": "Ring the yard", "done": True})
+    refused = client.post(f"/note-tasks/{eid}/tick", json={"line": 6, "text": "Ring the yard", "done": True})
     assert refused.status_code == 404
 
 
 def test_a_reminder_with_the_tasks_words_is_its_due_time_and_ticks_with_it(client):
     shed = _note(client, NOTE)
+    eid = shed["id"]  # a plain hole, so tests/test_routes_named.py reads the path
     due = (utcnow() + timedelta(days=2)).isoformat()
     made = client.post("/reminders", json={"text": "order timber", "due_at": due, "entry_id": shed["id"]})
     assert made.status_code in (200, 201), made.text
     timber = client.get("/note-tasks").json()["projects"][0]["tasks"][0]
     assert timber["reminder_id"] == made.json()["id"] and timber["due_at"]
-    client.post(f"/note-tasks/{shed['id']}/tick", json={"line": 4, "text": "Order timber", "done": True})
+    client.post(f"/note-tasks/{eid}/tick", json={"line": 4, "text": "Order timber", "done": True})
     reminders = client.get("/reminders?include_done=true").json()
     assert next(r for r in reminders if r["id"] == made.json()["id"])["done"] is True
 
@@ -175,3 +179,12 @@ def test_completing_the_reminder_ticks_the_task(client):
     assert completed.status_code == 200
     saved = client.get(f"/entries/{shed['id']}").json()
     assert "  - [x] Ring the yard" in saved["content"]
+
+
+def test_the_list_reads_at_most_its_limit_of_notes(client):
+    """The list is bounded (tests/test_list_limits.py): `limit` notes, newest edit first, and `more` says some were left."""
+    _note(client, NOTE)
+    _note(client, "# Second\n\n- [ ] Water the plants")
+    capped = client.get("/note-tasks?limit=1").json()
+    assert [p["title"] for p in capped["projects"]] == ["Second"] and capped["more"] is True
+    assert client.get("/note-tasks").json()["more"] is False

@@ -106,12 +106,12 @@ def _own_reply(req: _StreamRequest, kind: str, last: dict, recent: list[str], se
 def _social_reply(req: _StreamRequest, prepared: dict) -> str:
     """The app's own reply to small talk (INBOX 741), never echoing the last
     three replies (the owner: "can it have more varied responses??")."""
-    recent, seed = _reply_seed(req)
+    kind = composer_smalltalk.social_kind(req.question, prepared["intent"])
+    recent, seed = _reply_seed(req, hourly=kind in ("greeting", "morning"))
     last = (req.history or [{}])[-1] if req.history else {}
     #: A next step names only a subject whose notes were found: the turn
     #: before named notes (its `objects`), never "nothing matched" (INBOX 1459).
     asked = str(last.get("question") or "") if last.get("objects") else ""
-    kind = composer_smalltalk.social_kind(req.question, prepared["intent"])
     if kind in ("greeting", "morning") and (hello := _hello_reply(req, seed, recent)):
         return hello
     if composer_social.missed(req.question, kind, last):

@@ -368,9 +368,15 @@
     restore: { icon: "ph:clock-counter-clockwise", label: "Restored" },
   };
 
+  //: A code file is counted in lines, prose in words (L-documents-297).
+  function docHistoryUnit() {
+    return docFileType().previewable ? "word" : "line";
+  }
+
   function docHistoryDelta(words) {
     if (!words) return "no change in length";
-    return words > 0 ? `+${nounCount(words, "word")}` : nounCount(words, "word");
+    const unit = docHistoryUnit();
+    return words > 0 ? `+${nounCount(words, unit)}` : nounCount(words, unit);
   }
 
   async function openDocHistory() {
@@ -471,7 +477,7 @@
     const text = document.createElement("div");
     text.className = "doc-ai-history-text";
     const line = document.createElement("p");
-    line.textContent = `${shape.label} · ${docHistoryDelta(entry.word_delta)}`;
+    line.textContent = `${shape.label} · ${docHistoryDelta(docHistoryUnit() === "line" ? entry.line_delta : entry.word_delta)}`;
     //: A named version leads with its name, the way Google Docs lists them.
     if (entry.name) {
       const name = document.createElement("strong");
@@ -481,7 +487,7 @@
     }
     const meta = document.createElement("p");
     meta.className = "muted text-sm";
-    meta.textContent = `${whenText(entry.created_at)} · ${nounCount(entry.words, "word")}`;
+    meta.textContent = `${whenText(entry.created_at)} · ${nounCount(docHistoryUnit() === "line" ? entry.lines : entry.words, docHistoryUnit())}`;
     //: The opening of the version itself. A row saying only "You, 20 May,
     //: +140 words" makes you open every entry to find the one you want, which
     //: is the work this list is supposed to save.

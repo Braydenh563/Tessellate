@@ -741,9 +741,9 @@ class WhiteboardObjectData(BaseModel):
     #: **A boundary round this topic's branch** (MINDMAP_PLAN.md decision 19), its words; content like `note`.
     boundary: str | None = Field(default=None, pattern="^(rounded|dashed|cloud)$")
     boundary_label: str | None = Field(default=None, max_length=80)
-    #: Boundary fill (a palette name) and a topic's sticky note (L-mindmap-46).
+    #: Boundary fill (a palette name) and a topic's sticky note (L-mindmap-46), named apart from a sticky note's own `sticky` flag.
     boundary_fill: str | None = Field(default=None, pattern="^(red|amber|green|teal|blue|violet|pink)$")
-    sticky: str | None = Field(default=None, max_length=200)
+    topic_sticky: str | None = Field(default=None, max_length=200)
     #: **A frame's binding to a note property** (L-whiteboard-12, `FrameBinds`).
     binds: FrameBinds | None = None
     #: **A boundary round a lasso'd set** (MINDMAP_PLAN 12.2 item 1): the ids of

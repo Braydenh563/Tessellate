@@ -781,7 +781,10 @@ function initGraphToastClearance() {
   let lift = 0;
   watchGraphPopupSize(row, () => apply(lift), () => { lift = row.closest(".tab-page.hidden") ? 0 : read(); });
   onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
-  write();
+  //: **No read at wiring** (L-general-1107: the lazy graph bundle's top-level call read the legend row's rect as the page
+  //: showed, 127ms of forced style at 4x inside the press). A shown row is measured by the observer's read pass above, which
+  //: reports as soon as the row has a box; a hidden one only has its lift cleared here.
+  if (row.closest(".tab-page.hidden")) apply(0);
 }
 
 // Wired at parse time as well as from the first render: the token has to be

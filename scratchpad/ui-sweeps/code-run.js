@@ -346,20 +346,14 @@ const times = {};
     ok("js selection: an indented line runs dedented, on its own line", sel && J(sel.rows.map((r) => [r.text, r.line])) === J([["b", "Line 5"]]), J(sel && sel.rows));
   }
   if (!pyReady && want("nopy")) {
-    //: DOCUMENTS_PLAN 25 row 2: Run disabled, one line, the Packages link.
+    //: L-documents-294: Run disabled, and one install prompt on screen: the card notice's.
     await open("nopy.py", "py", "print('hi')\n");
     const state = await page.evaluate(() => ({
       disabled: document.getElementById("doc-code-run").disabled,
       shown: !document.getElementById("doc-code-run").classList.contains("hidden"),
-      why: document.getElementById("doc-code-run-why").classList.contains("hidden") ? null : document.getElementById("doc-code-run-why").textContent.trim(),
+      prompts: [...document.querySelectorAll("#tab-documents button, #tab-documents a")].filter((b) => b.getBoundingClientRect().width > 0 && /install/i.test(b.textContent)).length,
     }));
-    ok("no python: Run shows, disabled, with one line", state.shown && state.disabled && state.why === "Install Python in Settings, Packages", J(state));
-    await page.click("#doc-code-run-why");
-    await page.waitForTimeout(2500);
-    const reached = await page.evaluate(() => !!document.getElementById("extra-row-pyodide") && document.activeElement?.closest("#extra-row-pyodide") !== null);
-    ok("no python: the line opens Settings, Packages, at Python", reached);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(500);
+    ok("no python: Run shows, disabled, with one install prompt", state.shown && state.disabled && state.prompts === 1, J(state));
   }
   if (!pyReady) console.log("SKIP  python runs: the Pyodide extra is not installed in this data dir");
 

@@ -491,7 +491,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
             by_label[item.label] = by_label.get(item.label, 0) + item.value
         listed = _listed([f"{label.lower() if i else label} {_money(symbol, v)}" for i, (label, v) in enumerate(by_label.items())])
         return f"You spent {_money(symbol, total)}{on}{when}, going by {next(iter(by_note))}: {listed}.", total
-    listed = _listed([f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}" for name, v in by_note.items()])
+    listed = composer_lists.listed_most(by_note, lambda name, v: f"{name[:1].upper()}{name[1:]} {_money(symbol, v)}")
     return f"Your notes record {_money(symbol, total)} spent{on}{when}: {listed}.", total
 
 
@@ -867,8 +867,8 @@ def _measures_line(items: list[Item], unit: str, tail: str) -> str:
         #: One figure is said once ("14 km cycled, going by Bike commute"), several are listed after it.
         listed = f": {_listed([_figure(i.value, i.symbol) for i in items])}" if len(items) > 1 else ""
         return f"Your notes record {total}{tail}, going by {next(iter(by_note))}{listed}."
-    ranked = sorted(by_note.items(), key=lambda kv: -kv[1])
-    return f"Your notes record {total}{tail}: {_listed([f'{name} {_figure(v, unit)}' for name, v in ranked])}."
+    ranked = dict(sorted(by_note.items(), key=lambda kv: -kv[1]))
+    return f"Your notes record {total}{tail}: {composer_lists.listed_most(ranked, lambda name, v: f'{name} {_figure(v, unit)}')}."
 
 
 def _which_measure(items: list[Item], noun: str) -> str:
@@ -1191,7 +1191,7 @@ def _side(items: list[Item], win: _Win, unit: str) -> str:
     for item in items:
         name = _note_name(item.view)
         by_note[name] = by_note.get(name, 0) + item.value
-    return f"{_say(unit, sum(by_note.values()))} {win.said} ({_listed([f'{name} {_say(unit, v)}' for name, v in by_note.items()])})"
+    return f"{_say(unit, sum(by_note.values()))} {win.said} ({composer_lists.listed_most(by_note, lambda name, v: f'{name} {_say(unit, v)}')})"
 
 
 def _in_one_currency(*sets: list[Item]) -> tuple[list[list[Item]], list[Item]]:

@@ -67,7 +67,7 @@ class _LazyNoteFacts:
     @property
     def label(self) -> str:
         if self._label is None:
-            self._label = manager_text.plain_label(self._content, 40) or "Untitled note"
+            self._label = manager_text.display_title(self._content, 40)
         return self._label
 
 

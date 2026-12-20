@@ -538,7 +538,8 @@ const KEEP_RECENT_TURNS = 2;
 async function compressChatContext() {
   const covered = chatConv.turns.length - KEEP_RECENT_TURNS;
   if (covered < 2) {
-    toast("There isn't enough conversation to compress yet.");
+    // A reply to the person's own click, so muted notifications do not hide it (L-chat-706).
+    toast(`Compress needs ${KEEP_RECENT_TURNS + 2} exchanges or more. This chat has ${chatConv.turns.length}.`, false, { exempt: true });
     return;
   }
   const button = $("chat-compress");
@@ -550,7 +551,10 @@ async function compressChatContext() {
     });
     showCompressReview(result, covered);
   } catch (error) {
-    toast(error?.message || voiceLine("failed", "summarise this conversation"));
+    const said = error?.message || voiceLine("failed", "summarise this conversation");
+    // The model being off is not a fault to report: say so and lead to the model picker.
+    if (error?.status === 503) toastAction(said, "Open Settings, Models", () => openSettingsModal("models"));
+    else toast(said);
   } finally {
     setBusy(button, false);
   }

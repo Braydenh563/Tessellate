@@ -235,6 +235,8 @@ function docCmKeymap(CM) {
     //: Ctrl+K on selected text makes a link; with none it declines, and the
     //: app's palette answers.
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `Mod-Alt-${n}`, run: () => docProseChord(() => { applyMarkdown(`h${n}`); }) })),
+    //: L-documents-251: Ctrl+Alt+F is Replace's (below), so the footnote takes Word's endnote chord.
+    { key: "Mod-Alt-e", run: () => docProseChord(() => { applyMarkdown("footnote"); }) },
     { key: "Mod-k", run: () => docCmKeymap.link(docSurface()) },
     //: Google Docs' list chords; the base key is read, so Shift's `*` is 8.
     { key: "Mod-Shift-8", run: () => docProseChord(() => { applyMarkdown("ul"); }) },
@@ -454,14 +456,21 @@ function docCmExtensions(CM) {
     //: Named (WCAG 4.1.2, INBOX 433: axe, aria-input-field-name): the
     //: editable had a role of textbox and no name at all.
     //: And described (W26): Tab indents here, so the way out is said where a screen reader finds it.
-    CM.view.EditorView.contentAttributes.of({ "aria-label": "Document text", "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
+    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
   ];
 }
 
 //: The browser's checker is the fallback, not the default: it is on exactly
 //: while this app has no dictionary of its own to check against.
+//: The editor's name rides with it: a code file says it is code and which language (L-documents-288).
+function docCmEditorName() {
+  const type = docFileType();
+  return type.previewable ? "Document text" : `Code editor, ${type.label}`;
+}
+
 function docCmSpellcheck(CM) {
   return CM.view.EditorView.contentAttributes.of({
+    "aria-label": docCmEditorName(),
     //: A code file never takes the browser's squiggles (`docCodeSpellFindings`).
     spellcheck: docWordlistReady() || !docFileType().previewable ? "false" : "true",
   });
@@ -474,7 +483,7 @@ function docCmSpellcheck(CM) {
 function docCmApplySpellcheck() {
   const CM = window.CM6;
   if (!docCmView || !CM || !docCmParts.spell) return;
-  if (!docCmChanged("spell", String(docWordlistReady() || !docFileType().previewable))) return;
+  if (!docCmChanged("spell", `${docWordlistReady() || !docFileType().previewable}|${docCmEditorName()}`)) return;
   docCmView.dispatch({ effects: docCmParts.spell.reconfigure(docCmSpellcheck(CM)) });
 }
 

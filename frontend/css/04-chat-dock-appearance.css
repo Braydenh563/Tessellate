@@ -41,9 +41,6 @@
   width: auto;
   flex: 1;
   max-width: 15rem;
-}
-
-.graph-trace button {
   flex: 0 1 auto;
 }
 

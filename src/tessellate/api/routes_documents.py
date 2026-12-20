@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 
 from tessellate.api import document_files, paging
@@ -56,8 +57,18 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/documents", tags=["documents"])
 
 # A generous cap: this is long-form writing, but an unbounded column is how a
-# runaway paste takes the database with it.
-MAX_CONTENT = 500_000
+# runaway paste takes the database with it. A code file has its own, larger one
+# (`filetypes.max_chars`, L-documents-291); the fields below take the larger of
+# the two as a ceiling and `_within_limit` applies the one the type names.
+MAX_CONTENT = filetypes.MAX_PROSE_CHARS
+MAX_CODE_CONTENT = filetypes.MAX_CODE_CHARS
+
+
+def _within_limit(file_type: str | None, content: str | None) -> None:
+    """Refuse a text over its type's cap, in the one 422 shape every too-long field has (so the message names the right limit)."""
+    limit = filetypes.max_chars(file_type)
+    if content is not None and len(content) > limit:
+        raise RequestValidationError([{"type": "string_too_long", "loc": ("body", "content"), "msg": "", "input": "", "ctx": {"max_length": limit}}])
 
 #: The AI-edit changelog (DocumentAiEdit) is a per-document log, not a
 #: process-lifetime ring buffer like taskhistory.py's: it has to survive a
@@ -72,7 +83,7 @@ SELECTION_EXCERPT_CHARS = 160
 
 class DocumentBody(BaseModel):
     title: str = Field(default="Untitled", min_length=1, max_length=200)
-    content: str = Field(default="", max_length=MAX_CONTENT)
+    content: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: A bare extension ("md", "py"), a dotted one or a filename. An unknown
     #: type is refused, 422 naming the valid ones: it used to become markdown
     #: unseen, so `exe` and `../../etc` were stored as `md` (audit 1031 DC8).
@@ -88,7 +99,7 @@ class DocumentBody(BaseModel):
 
 class DocumentPatch(BaseModel):
     title: bounds.name_of(200) | None = None
-    content: str | None = Field(default=None, max_length=MAX_CONTENT)
+    content: str | None = Field(default=None, max_length=MAX_CODE_CONTENT)
     #: None means "leave it alone", the same convention as the two fields
     #: above, so an autosave sending only `content` cannot reset a
     #: document's type back to markdown.
@@ -135,7 +146,7 @@ class AiEditBody(BaseModel):
     # When set: "edit"/"remove" rewrite or strip from just this passage;
     # "write" inserts new text directly after it. Empty means "the whole
     # document" for edit/remove, or "at the end" for write.
-    selection: str = Field(default="", max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
     #: "edit" (default, unchanged): rewrite the target to the instruction.
     #: "write": generate a new passage and insert it, the target is
     #: context, not something to overwrite. "remove": delete what the
@@ -554,6 +565,7 @@ def create_document(
     body: DocumentBody, session: Session = Depends(get_session)
 ) -> dict:
     parent_id = _parent_or_refuse(session, None, body.parent_id)
+    _within_limit(body.file_type, body.content)
     document = document_repo.create(
         session,
         title=body.title.strip() or "Untitled",
@@ -576,7 +588,7 @@ MAX_IMPORT_BYTES = 50 * 1024 * 1024
 
 class ContentItem(BaseModel):
     id: int
-    content: str = Field(max_length=MAX_CONTENT)
+    content: str = Field(max_length=MAX_CODE_CONTENT)
     #: The `content_hash` of the text this item was worked out from (audit
     #: 1028 D11): an undo of a replace wrote the old text back over any edit
     #: made since. One stale item refuses the batch, which lands whole.
@@ -627,6 +639,8 @@ def write_contents(body: ContentBatch, session: Session = Depends(get_session)) 
         raise HTTPException(status_code=422, detail="A document is listed twice.")
     documents = {doc.id: doc for doc in (DOCUMENTS.writable(session, doc_id) for doc_id in ids)}
     _refuse_unwritable(body.documents, documents)
+    for item in body.documents:
+        _within_limit(documents[item.id].file_type, item.content)
     updated = []
     for item in body.documents:
         document = documents[item.id]
@@ -721,12 +735,9 @@ def import_document(
     #: showing `# Hi`. An *import* wants the opposite: this is a document from
     #: now on, and a document of tags is not one anybody can edit.
     if suffix in docview.HTML_SUFFIXES and viewed.text.strip():
-        viewed = docview.ViewedFile(
-            text=docview.html_to_markdown(viewed.text),
-            kind="markdown",
-            source="converted",
-            truncated=viewed.truncated,
-        )
+        #: The page is source to the viewer (the code limit) but prose once converted: kept to the prose view.
+        converted, cut = docview._clip(docview.html_to_markdown(viewed.text))  # noqa: SLF001
+        viewed = docview.ViewedFile(text=converted, kind="markdown", source="converted", truncated=viewed.truncated or cut)
 
     if not viewed.text.strip():
         # The extractor's own message says *why*, a scan with no text layer
@@ -761,7 +772,7 @@ def import_document(
     return {
         **_full(document, session),
         "truncated": viewed.truncated,
-        "kept_chars": docview.MAX_VIEW_CHARS,
+        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
     }
 
 
@@ -781,6 +792,7 @@ def update_document(
 
 def _save_document(document_id: int, body: DocumentPatch, session: Session) -> dict:
     document = unshelved(DOCUMENTS.writable(session, document_id), unarchive=body.unarchive)
+    _within_limit(body.file_type or document.file_type, body.content)
     if body.threads is not None and docthreads.too_large(body.threads):
         raise HTTPException(
             status_code=422,
@@ -1222,7 +1234,7 @@ def _ai_rewrite(target: str, instruction: str, selection: str) -> dict:
 class AiCheckBody(BaseModel):
     """What to check: the selection when there is one, else the document."""
 
-    selection: str = Field(default="", max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
 
 
 @router.post("/{document_id}/ai-check")
@@ -1346,6 +1358,9 @@ class DocumentRevisionOut(BaseModel):
     words: int
     #: Signed, against the version that replaced it: +120 words, -8 words.
     word_delta: int
+    #: The same two for a code file, which is counted in lines (L-documents-297).
+    lines: int = 0
+    line_delta: int = 0
     preview: str
 
 
@@ -1371,8 +1386,10 @@ def document_revisions(
     #: after* it: for the newest revision that is the document as it stands
     #: now, which is why this walks with `newer` seeded from the document.
     newer_words = cjk.prose_word_count(document.content)
+    newer_lines = len((document.content or "").splitlines())
     for row in rows:
         words = cjk.prose_word_count(row.content)
+        lines = len((row.content or "").splitlines())
         out.append(
             DocumentRevisionOut(
                 id=row.id,
@@ -1382,10 +1399,13 @@ def document_revisions(
                 name=row.name or None,
                 words=words,
                 word_delta=newer_words - words,
+                lines=lines,
+                line_delta=newer_lines - lines,
                 preview=_preview(row.content or ""),
             )
         )
         newer_words = words
+        newer_lines = lines
     return out
 
 
@@ -1487,9 +1507,9 @@ class DocumentAiEditLogBody(BaseModel):
 
     verb: Literal["edit", "write", "remove"] = "edit"
     instruction: str = Field(default="", max_length=500)
-    selection: str = Field(default="", max_length=MAX_CONTENT)
-    before_content: str = Field(max_length=MAX_CONTENT)
-    after_content: str = Field(max_length=MAX_CONTENT)
+    selection: str = Field(default="", max_length=MAX_CODE_CONTENT)
+    before_content: str = Field(max_length=MAX_CODE_CONTENT)
+    after_content: str = Field(max_length=MAX_CODE_CONTENT)
 
 
 class DocumentAiEditOut(BaseModel):

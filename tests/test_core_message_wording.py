@@ -103,6 +103,7 @@ SOURCES: tuple[Source, ...] = (
     ),
     Source("repo/tags.py", raises=("ValueError",), functions=("rename",)),
     Source("entry/tidy.py", raises=("ValueError", "LookupError"), functions=("set_auto", "undo")),
+    Source("entry/task_lines.py", raises=("ValueError",), functions=("add",)),
     Source("ai/tools/categories.py", raises=("ToolError",)),
     Source(
         "ai/tools/tool_turn.py",
@@ -338,6 +339,8 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_recordings.py", "_sentence(exc, TRANSCRIBE_FAILED)"): "routes_recordings._sentence: RunFailed, voice.SpeechError or a sealed-file sentence, else TRANSCRIBE_FAILED",
     ("routes_recordings.py", "voice.INSTALL_HINT"): "ai/voice.py INSTALL_HINT",
     ("routes_recordings.py", "exc.sentence"): "TrimError.sentence from core/recording_trim.py: NEEDS_ADDON and its literal sentences (L632)",
+    ("svg_upload.py", "NOT_CLEANABLE"): "a constant in svg_upload.py (an SVG the sanitiser refuses), checked below",
+    ("routes_note_tasks.py", "str(exc)"): "ValueError from entry/task_lines.py add and NeedsKey from entry/editing.py, both checked in SOURCES",
     ("routes_entries_history.py", "str(exc)"): "NeedsKey from entry/editing.py stored_form, one fixed sentence (moved from routes_entries, L-world-class-632)",
     ("routes_recordings.py", "diarize.INSTALL_HINT"): "ai/diarize.py INSTALL_HINT",
     ("routes_studio.py", "natural_voice.INSTALL_HINT"): "ai/natural_voice.py INSTALL_HINT",
@@ -451,7 +454,7 @@ def test_no_route_literal_tells_the_person_to_run_a_command():
     assert not bad, f"a route detail carries developer vocabulary: {bad}"
 
 
-@pytest.mark.parametrize("module, name", [("routes_webclip.py", "WEB_OFF"), ("routes_webclip.py", "IMAGE_WEB_OFF"), ("routes_bookmarks.py", "WEB_OFF"), ("routes_bookmarks.py", "MOVED"), ("routes_webclip.py", "NOT_A_PAGE"), ("routes_mentions.py", "LINK_UNSAFE_WHY"), ("routes_bench.py", "OFF"), ("routes_bench.py", "BUSY"), ("routes_bench.py", "NO_MODELS"), ("routes_bench.py", "NOT_RUNNING"), ("routes_private_spaces.py", "LOCKED_DETAIL"), ("routes_hello.py", "NOT_UNLOCKED"), ("routes_hello.py", "NO_LOCALHOST"), ("routes_sync.py", "NO_DEVICE")])
+@pytest.mark.parametrize("module, name", [("routes_webclip.py", "WEB_OFF"), ("routes_webclip.py", "IMAGE_WEB_OFF"), ("routes_bookmarks.py", "WEB_OFF"), ("routes_bookmarks.py", "MOVED"), ("routes_webclip.py", "NOT_A_PAGE"), ("routes_mentions.py", "LINK_UNSAFE_WHY"), ("routes_bench.py", "OFF"), ("routes_bench.py", "BUSY"), ("routes_bench.py", "NO_MODELS"), ("routes_bench.py", "NOT_RUNNING"), ("routes_private_spaces.py", "LOCKED_DETAIL"), ("routes_hello.py", "NOT_UNLOCKED"), ("routes_hello.py", "NO_LOCALHOST"), ("routes_sync.py", "NO_DEVICE"), ("svg_upload.py", "NOT_CLEANABLE")])
 def test_a_route_constant_reads_as_a_sentence(module, name):
     tree = ast.parse((API / module).read_text(encoding="utf-8"))
     texts = []

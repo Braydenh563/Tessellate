@@ -9,9 +9,9 @@ JS = ROOT / "frontend" / "js"
 
 
 def test_fields_are_stored():
-    assert {"boundary_fill", "sticky"} <= set(MAP_CONTENT_FIELDS)
-    d = WhiteboardObjectData(boundary_fill="blue", sticky="check the budget")
-    assert d.boundary_fill == "blue" and d.sticky == "check the budget"
+    assert {"boundary_fill", "topic_sticky"} <= set(MAP_CONTENT_FIELDS)
+    d = WhiteboardObjectData(boundary_fill="blue", topic_sticky="check the budget")
+    assert d.boundary_fill == "blue" and d.topic_sticky == "check the budget"
 
 
 def test_fill_pattern_and_sticky_length_rejected():
@@ -20,7 +20,7 @@ def test_fill_pattern_and_sticky_length_rejected():
     with pytest.raises(Exception):
         WhiteboardObjectData(boundary_fill="chartreuse")
     with pytest.raises(Exception):
-        WhiteboardObjectData(sticky="x" * 201)
+        WhiteboardObjectData(topic_sticky="x" * 201)
 
 
 def test_menu_palette_and_lazy_rows():

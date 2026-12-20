@@ -829,8 +829,6 @@ textarea.drag-over {
 .command-palette-foot > #command-palette-status {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.command-palette-foot > #command-palette-status {
   flex: 1 1 0;
 }
 .command-palette-foot > :is(#command-palette-stop, #command-palette-menu) {
@@ -2857,9 +2855,6 @@ dialog[data-panel-moved]::backdrop {
 }
 .dash-widget-row-main {
   min-width: 0;
-}
-
-.dash-widget-row-main {
   flex: 1 1 10rem;
 }
 .dash-widget-row-title {
@@ -5040,8 +5035,6 @@ rect.board-minimap-card,
 .chat-model-button {
   display: block;
   text-align: left;
-}
-.chat-model-button {
   border: 0;
   background: none;
   box-shadow: none;
@@ -8548,9 +8541,6 @@ input[type="file"] {
 .nav-history-menu,
 .wb-board-menu {
   padding: var(--space-2);
-}
-
-.wb-board-menu {
   gap: var(--space-2);
 }
 
@@ -9119,6 +9109,11 @@ input[type="file"] {
      like a broken map, and a phone has no other place that says so. */
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
+  }
+  /* Reminders: List is the view already showing, and with it the row cut
+     the heading to 74px of its 117 at 360. */
+  #reminder-view-toggle > [data-view="list"] {
+    display: none;
   }
   /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
      conversation" on a screen where the conversation is the only thing there.
@@ -9768,6 +9763,11 @@ header#top-bar {
   .dock-identity h2 {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* Reminders' empty list names the control on screen: below 1100 the form
+     is a sheet behind New reminder (09-editor.css hides the other wording). */
+  .reminder-form-word {
+    display: none;
   }
 }
 
@@ -11908,9 +11908,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   margin: 0;
   padding: 0 var(--card-pad-x) var(--space-2);
   min-height: 1.2em;
-}
-
-.finder-summary {
   margin-bottom: var(--space-2);
 }
 .finder-results {
@@ -15296,9 +15293,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .dash-reminder-text,
 .dash-reminder-when {
   display: block;
-}
-
-.dash-reminder-when {
   font-size: var(--text-sm);
 }
 /* The Goals widget: each goal a full-width button (title, "X of Y done", the bar). */

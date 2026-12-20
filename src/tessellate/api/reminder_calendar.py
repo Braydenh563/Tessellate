@@ -1,0 +1,38 @@
+"""Reminders at the end of the calendar: refused in words, not a 500.
+
+A due time on the calendar's last day, west of UTC, is in year 10000 once it
+is UTC, and so is the next time of a repeat due in the last days. Neither can
+be stored; both used to surface as an OverflowError from the database layer.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from tessellate.repo import reminders as reminder_repo
+
+
+def reject_if_off_the_calendar(due_at: datetime | None) -> None:
+    """Refuse a due time whose UTC instant is past year 9999, before the store fails on it."""
+    if due_at is None or due_at.tzinfo is None:
+        return
+    try:
+        due_at.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise HTTPException(
+            status_code=422, detail="That date is past the end of the calendar. Pick an earlier one."
+        ) from exc
+
+
+def complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> None:
+    """`reminder_repo.complete`, with a next time in year 10000 refused and the reminder left as it was."""
+    try:
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    except (ValueError, OverflowError) as exc:
+        session.rollback()
+        raise HTTPException(
+            status_code=422, detail="The next time is past the end of the calendar. Pick an earlier one."
+        ) from exc

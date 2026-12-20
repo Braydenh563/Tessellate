@@ -173,6 +173,20 @@
 #doc-preview {
   line-height: 1.6;
 }
+
+/* A paragraph saved as `<p align="left">` (documents-md-actions.js): drawn, printed and exported as written. */
+#doc-preview p[align="left"] {
+  text-align: left;
+}
+#doc-preview p[align="center"] {
+  text-align: center;
+}
+#doc-preview p[align="right"] {
+  text-align: right;
+}
+#doc-preview p[align="justify"] {
+  text-align: justify;
+}
 /* Settings, Line spacing: 0.9 and 1.15 of the 1.6 (1.72 in serif). */
 :root[data-read-leading="tight"] #doc-preview {
   line-height: 1.44;
@@ -1705,7 +1719,8 @@ sheet-host[hidden] {
    put the caret in it: a second filled "add" 200px under the form's own Add,
    two primaries for one action on one screen (INBOX 437 (4)). */
 @media (min-width: 1100px) {
-  #reminders-new {
+  #reminders-new,
+  .reminders-new-word {
     display: none;
   }
 }

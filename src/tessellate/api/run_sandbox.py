@@ -376,9 +376,19 @@ def beat_run_job(job_id: str) -> dict:
 
 
 @jobs_router.delete("/documents/run-jobs/{job_id}")
-def end_run_job(job_id: str) -> dict:
-    """The run ended in the tab: its row goes."""
+def end_run_job(job_id: str, outcome: str = "") -> dict:
+    """The run ended in the tab: its row goes.
+
+    `outcome` says how it ended when it did not simply finish: `timeout` is the
+    tab's 10 second limit, `stopped` the Stop button, so Activity's record says
+    so instead of "completed" (L-documents-293).
+    """
     from tessellate.core import activity
 
-    activity.finish(_run_job(job_id))
+    job = _run_job(job_id)
+    if job.run is not None and outcome == "timeout":
+        job.run.cancel("Stopped after 10 seconds: the run was still going.")
+    elif job.run is not None and outcome == "stopped":
+        job.run.cancel("Stopped.")
+    activity.finish(job)
     return {"status": "ok"}

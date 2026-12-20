@@ -131,5 +131,20 @@
     const stars = rig.tossEls?.stars || [...rig.box.querySelectorAll(".atl-layer .nmp-stars > .atl-juggle")];
     rig.fades = stars.map((star, k) => star.animate?.([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1500, delay: -k * 500, iterations: Infinity, easing: NMB_CURVE.inOut })).filter(Boolean);
   }
+  //: **A loop that starts while the rest holds is held at once** (L-world-class-1034): a mood taken at rest draws loops of its own
+  //: (the sparkles' twinkle, the sad drop's fall) and nothing held them, so they ran at frame rate for the mood's length (81 paints
+  //: and 23 layouts a second, atlasmoodfx.js). The browser says when one starts (`animationstart`), so the rest polls nothing
+  //: (`test_lag_spell_rests_438` pins that `rest.sync` asks for animations only when an act changes).
+  function atlasRestHold(event) {
+    const r = globalThis.atlasTailCalm?.rest;
+    const name = event.animationName || "";
+    if (!r?.held || /^atl-ds-/.test(name) || !event.target?.closest?.("#nm-buddy, #desk-pet")) return;
+    for (const a of event.target.getAnimations()) {
+      if (a.animationName !== name || a.playState !== "running" || a.effect?.getComputedTiming().iterations !== Infinity || r.held.includes(a)) continue;
+      a.pause();
+      r.held.push(a);
+    }
+  }
+  if (typeof document.addEventListener === "function") document.addEventListener("animationstart", atlasRestHold, true);
   atlasRigFrame.toss = { state: atlasTossState, draw: atlasTossDraw, fade: atlasStarsFade };
 })();

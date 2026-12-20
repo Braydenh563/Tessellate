@@ -49,7 +49,7 @@ def _yields(buttons: list[dict], toast: list[int]) -> bool:
             .filter((b) => !(selector.includes(":not(.panel-grip") && b.grip))
             .map((b) => ({ checkVisibility: () => true, getBoundingClientRect: () => rect(b.rect) })),
         };
-        const target = { closest: () => area, getBoundingClientRect: () => rect([20, 20, 30, 30]) };
+        const target = { closest: (sel) => (sel.includes(".action-menu") ? null : area), getBoundingClientRect: () => rect([20, 20, 30, 30]) };
         %s
         toastYield(target);
         console.log(JSON.stringify(classes.has("is-yielding")));
