@@ -7,6 +7,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
 - Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)
 - Privacy: a pair fact on another note no longer keeps a private note's words, and set_private has its event decorator back (L-general-1105; comments sealing decided, L-whiteboard-204)
+- Tests: two stale source-text checks follow the code they read (the OCR workspace notice is kept only for an install pressed there since L-general-883; the Default accent harness stubs the per-tab accent read added by L-ui-modernisation-508).
+- Boot scripts: the confirm and prompt dialogs and the shared backdrop close moved from app.js into dialogs.js, loaded after store.js (app.js was 14,299 bytes gzipped against a cap of 14,300; now 12,670, and the cap comes down to 12,950).
+- Toasts: a toast steps aside for the whole of an open menu, not only its focused first row, so a note's Undo toast no longer sits on the menu's last row, Move to bin (E2E notes bin flow red on a4a74986).
+- E2E: the reminders bin flow opens More options before it fills the reminder's own text field, which has been inside that fold since L-ui-modernisation-603.
+- Low power: the page's battery report goes through the signed-in request path, not a beacon (a beacon carries no session, so every page load logged two 401s and the E2E smoke went red on a4a74986).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).
