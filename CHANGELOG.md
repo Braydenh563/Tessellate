@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: Subway links keep off stations and line names: a link steps into the channels between the grid's rows and columns and runs along them, each name sits in a band over its block that routes keep out of, and up to 1,200 links keep to the gutters between blocks (40 and 500 notes: 0 links over a station or a name). It reads well at 40 notes and crowded at 500, so Subway sits under the layout picker's More (L-graph-1510).
 - Graph: a Subway layout (categories as coloured lines, notes as stations on a grid, links routed straight or at 45 degrees with rounded corners, stations that join three or more other lines ringed; design brief in the graph plan) (L-graph-116; route avoidance is L-graph-1510).
 - Graph: a Timeline layout (notes left to right by when they were made, links as arcs above the line, a month or year axis chosen from the span; notes made close together stack in up to 16 rows, undated ones sit at the newest end) (L-graph-115).
 - Graph: a Matrix layout (notes down and across by category, best-linked first, a filled square per link; hover names both notes, click opens the link as an edge click does); past 300 notes it groups by category and says so on its face (L-graph-114).

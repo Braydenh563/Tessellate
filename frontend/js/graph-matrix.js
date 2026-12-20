@@ -329,6 +329,7 @@
     return "each square is a link between the note on its row and the note on its column; notes are filed by category, best-linked first.";
   }
 
+  //: The layouts' one shared registry, made here because lazy-entries.js loads this layout first.
   window.gcLayouts = window.gcLayouts || {};
   window.gcLayouts.matrix = {
     layout: (nodes, width, height, info) => hooks(layoutMatrix(nodes, width, height, info)),
