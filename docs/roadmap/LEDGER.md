@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 217 | 0 | 0 | 55 | 217 |
-| whiteboard | 0 | 18 | 0 | 0 | 6 | 18 |
+| whiteboard | 0 | 17 | 0 | 0 | 6 | 17 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
 | ui-modernisation | 0 | 47 | 0 | 0 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 553 | 0 | 2 | 230 | 553 |
+| all | 0 | 552 | 0 | 2 | 230 | 552 |
 
 ## Dispatch
 
@@ -319,7 +319,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-145** `whiteboard` open, M: [low] First open of a board downloads about 788 KB gzip of script (whiteboard bundle 446 KB, library bundle 290 KB, ink 53 KB) and 3.2 MB raw sits in 100 whiteboard files. A cold open of a 700-item board took 4.9 s at load 4. From deep audit board 2026-12-19, W-11, low perf. Evidence: p40.js response headers (`content-length` with gzip): 445,869 + 290,048 + 52,590 bytes. `cat frontend/js/whiteboard*.js boards-gallery.js map-preview.js | wc -c` is 3,231,680 (965,646 gzip). Verified: A smaller first open (split the map layer and the format panel behind their first use).. Fix (the class): Lazy-load the format panel, the library sidebar, the export module on first use.
 - [ ] **L-whiteboard-149** `whiteboard` open, M: Index board text semantically and let generate_diagram extend a board. From BACKLOG audit 2026-12-19, BL-29e-9, area whiteboard, impact 2. Evidence: ai/tools/whiteboard.py:331 no embedding index over text boxes
 - [ ] **L-whiteboard-150** `whiteboard` open, S: Import Mermaid timelines onto boards as frames. From BACKLOG audit 2026-12-19, BL-96-14, area whiteboard, impact 1. Evidence: sequence import built at whiteboard-interchange.js:697; no timeline
-- [ ] **L-whiteboard-151** `whiteboard` open, M: Exchange mind maps with Mermaid mindmap and copy a frame as Mermaid. From BACKLOG audit 2026-12-19, BL-96-17, area whiteboard, impact 2. Evidence: whiteboard-export.js:1293 whole board only
 - [ ] **L-whiteboard-152** `whiteboard` open, M: Let a connector end sit at any point along an edge. From BACKLOG audit 2026-12-19, BL--103-reported-li-4, area whiteboard, impact 1. Evidence: whiteboard-connectors.js:236 wbNearestAnchor snaps to 8 anchors
 - [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
