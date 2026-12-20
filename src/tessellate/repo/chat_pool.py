@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Any
 
-from sqlalchemy import func, or_, select, text, update
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
@@ -209,16 +209,6 @@ def ask_log(session: Session, actions: tuple[str, ...], surface: str, limit: int
             .order_by(AuditLog.id.desc())
             .limit(limit)
         )
-    )
-
-
-def count_reads(session: Session, ids: list[int]) -> None:
-    """Count one read on each note without moving its edit time (the caller commits)."""
-    session.execute(
-        update(Entry)
-        .where(Entry.id.in_(ids))
-        .values(access_count=Entry.access_count + 1, updated_at=Entry.updated_at)
-        .execution_options(synchronize_session=False)
     )
 
 
