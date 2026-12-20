@@ -100,5 +100,28 @@
     return ensureModule("replyKit").then(() => openCitationPeek.openAddress(address));
   }
 
-  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
+  //: The snippet a row shows: block markers stripped, and the row's own title taken off the front, once or twice, so the
+  //: title is not read again under itself ("Launch risks Launch risks 1. The store..."; the card gist rule, L-chat-959).
+  function snippet(hit) {
+    let text = String(hit.snippet || "").slice(0, 200)
+      .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+      .replace(/(^|\s)#{1,6}\s+/g, "$1")
+      .replace(/(^|\s)>\s+/g, "$1")
+      .trim();
+    const title = String(hit.title || "").trim();
+    const lower = title.toLowerCase();
+    while (lower && text.toLowerCase().startsWith(lower)) text = text.slice(title.length).replace(/^[\s:\u00b7\u2013\u2014-]+/, "");
+    return text === title ? "" : text;
+  }
+
+  //: Where a hit lives, said only when it tells the reader something: "In Default space" on every row of a list that
+  //: all comes from one space (or from a notebook with one space) says nothing. entry-card.js does the same for its
+  //: space chip (L-chat-959). `same`: every row of the list is from one space.
+  function where(hit, same) {
+    const spaces = typeof spacesCache !== "undefined" ? spacesCache : [];
+    const named = hit.where === "In your default space" || spaces.some((space) => hit.where === `In ${space.name}`);
+    return named && (same || spaces.length === 1) ? "" : hit.where;
+  }
+
+  finderState.kinds = { snippet, where, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
 })();
