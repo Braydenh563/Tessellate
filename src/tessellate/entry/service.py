@@ -474,6 +474,10 @@ def _filing_similar(session: Session, entry) -> dict | None:  # noqa: ANN001
     return {"id": other.id, "preview": connection_label(other, 60)}
 
 
+#: The line of a choice that only fills the row: used lately, nothing in the note points to it.
+RECENT_WHY = "A category you used recently, not matched to this note."
+
+
 def _choices_filled(session: Session, content: str, entry_id: int, category: str, choices: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """The filing call's choices, then recent categories by the words, up to three, never the current one."""
     explained = [(name, reason) for name, reason in choices if name != category]
@@ -481,7 +485,7 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
         taken = {name for name, _ in explained} | {category}
         for name, reason in lexical_filing.suggest_categories_explained(session, content, exclude_entry_id=entry_id, limit=4):
             if name not in taken:
-                explained.append((name, reason or "A category you used recently, not matched to this note."))
+                explained.append((name, reason or RECENT_WHY))
                 taken.add(name)
     return explained
 
@@ -534,6 +538,19 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
     suggestions = [name for name, _ in explained]
     reasons = {name: reason for name, reason in explained if reason}
     return suggestions, reasons, proposal, held, why
+
+
+def by_hand_offer(session: Session, entry) -> tuple[str, str]:  # noqa: ANN001
+    """`(detail, change)` of Tidy's row for a note nothing filed, read from the note's own
+    status so the two never disagree: Tidy said "No clear match" where the card offered
+    Work, Hobbies and People (L-general-618). Only choices the note's words point to count;
+    which of them is right is the person's to say, so the row is never ticked."""
+    names, reasons, _proposal, _held, why = _offered_categories(session, entry, manager.category_name_for(session, entry))
+    names = [name for name in names if reasons.get(name) and reasons[name] != RECENT_WHY]
+    if not names:
+        return "No clear match in your other notes", "File it by hand"
+    offered = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+    return why or reasons[names[0]], f"File it by hand: {offered}"
 
 
 def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
