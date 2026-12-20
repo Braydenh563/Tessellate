@@ -43,7 +43,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.ai import composer_frame, note_recency, plain_words, spelling
+from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_overview
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
@@ -217,7 +217,7 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         or re.search(r"\b(?:compare|versus|vs\.?)\b.*\b(?:this|last|previous)\s+(?:week|month|year)\b", text)
         or re.search(r"^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas)\b", text)
         or stats_is_subject(text)
-        or _topics_asked(text)
+        or stats_overview.asks(text)
         #: The ask the composer itself offers ("which was my busiest month") names no note (L-chat-337).
         or re.search(r"\b(?:busiest|most active)\s+(?:month|week|year)\b|\bwhich\s+(?:month|week|year)\b.*\b(?:most|busiest)\b", text)
         or re.search(r"\b(?:pinned|archived|checklists?|reminders?|unticked|unchecked|tasks?)\b", text)
@@ -464,16 +464,8 @@ def _top_categories(session: Session) -> StatAnswer:
     )
 
 
-def _topics_asked(text: str) -> bool:
-    from tessellate.ai import stats_overview  # reads this module's counts, so it is imported when asked
-
-    return stats_overview.asks(text)
-
-
 def _topics(session: Session) -> StatAnswer:
-    from tessellate.ai import stats_overview
-
-    return stats_overview.answer(session)
+    return stats_overview.answer(_top_categories(session), _top_tags(session))
 
 
 def _untagged(session: Session) -> StatAnswer:
@@ -1449,7 +1441,7 @@ _FIRST_RULES = (
     (lambda t: _asks(t, r"\bhow many words\b", r"\b(?:shortest|smallest)\b", r"\bnotes?\b"), _shortest_notes),
     (lambda t: _asks(t, _TAG_WORDS, _MOST), _top_tags),
     (lambda t: _asks(t, _CATEGORY_WORDS, _MOST), _top_categories),
-    (lambda t: _topics_asked(t), _topics),
+    (stats_overview.asks, _topics),
     (lambda t: _asks(t, r"untagged|no tags|without (?:a )?tags?|missing tags?"), _untagged),
     (lambda t: _asks(t, r"untitled|title-?less|(?:no|without|missing|lack\w*) (?:a )?titles?"), _untitled),
     (lambda t: _asks(t, r"\b(?:empty|blank|title-?only)\b", r"\bnotes?\b") and not re.search(r"\b(?:categor|folder|space|tag)", t), _empty),

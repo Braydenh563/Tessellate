@@ -64,16 +64,27 @@ def _piece(text: str) -> dict | None:
     if found := _ORDER.match(text):
         return {"order": "shuffle" if found["shuffle"] else "note"}
     if found := _NO.match(text):
-        said = _kind(found["k"])
-        #: "no true or false" leaves what the notes make as it is; "no fill the gap" leaves the short answers.
-        return {} if said and "fake" in said else {"only": "short" if said["only"] == "gap" else "gap"} if said else None
+        return _without(found)
     if found := _ONLY.match(text):
-        said = _kind(found["k"] or found["t"] or "")
-        if said:
-            return said
-        topic = (found["t"] or found["k"] or "").strip()
-        return {"topic": topic} if topic and len(topic.split()) <= 4 and not _SPLIT.search(topic) else None
+        return _only(found)
     return _kind(text)
+
+
+def _without(found: re.Match) -> dict | None:
+    """"no true or false" leaves what the notes make as it is; "no fill the gap" leaves the short answers."""
+    said = _kind(found["k"])
+    if not said:
+        return None
+    return {} if "fake" in said else {"only": "short" if said["only"] == "gap" else "gap"}
+
+
+def _only(found: re.Match) -> dict | None:
+    """"only short answers" is a kind; "only golf" a topic of at most four words."""
+    said = _kind(found["k"] or found["t"] or "")
+    if said:
+        return said
+    topic = (found["t"] or found["k"] or "").strip()
+    return {"topic": topic} if topic and len(topic.split()) <= 4 and not _SPLIT.search(topic) else None
 
 
 def parse(text: str) -> dict | None:

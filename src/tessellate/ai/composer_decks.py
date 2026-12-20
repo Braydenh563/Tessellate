@@ -276,6 +276,15 @@ def _quiz_note(ctx: Ctx, topic: str) -> tuple[tuple[str, list[dict]] | None, Rep
     return None, _nothing_named(ctx, topic, "Quiz me on")
 
 
+def _length_open(count: int | None, rounds: int, whole: list[study.Card]) -> bool:
+    """Whether a first round with no count said has notes enough to fill the longest quiz."""
+    return count is None and rounds == 1 and len(whole) >= MAX_QUIZ
+
+
+def _all_cards(name: str, notes: list[dict]) -> list[study.Card]:
+    return study.cards(str(notes[0].get("content") or ""), facts=True) if len(notes) == 1 else _pooled_deck(name, notes)
+
+
 def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
     found, reply = _quiz_note(ctx, topic)
     if found is None:
@@ -286,7 +295,7 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
     settings = _settings(ctx)
     whole = _set_cards(name, notes, MAX_QUIZ, rounds, settings)
     #: Notes that could fill the longest quiz leave the length a real choice, so it is asked once, never guessed (L-chat-701).
-    if count is None and rounds == 1 and len(whole) >= MAX_QUIZ:
+    if _length_open(count, rounds, whole):
         return _ask_count(name, len(whole))
     deck = _set_cards(name, notes, total, rounds, settings)
     where = _where(name, notes)
@@ -305,8 +314,7 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
     if count and len(deck) < total:
         own = name if name.startswith("your ") else f"your {name}"
         opener = f"{own[0].upper()}{own[1:]} hold {len(deck)} good questions, not {total}; here they are.\n\n{opener}"
-    if said := composer_study_settings.lead(study.cards(str(notes[0].get("content") or ""), facts=True) if len(notes) == 1 else _pooled_deck(name, notes), settings):
-        opener = f"{said}\n\n{opener}"
+    opener = "\n".join(_led([opener], _all_cards(name, notes), settings))
     #: Nothing is written at the start: the finish offers "Save this quiz" (L-chat-691).
     return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS, cites=_sources(notes))
 

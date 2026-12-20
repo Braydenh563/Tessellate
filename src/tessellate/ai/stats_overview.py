@@ -9,9 +9,7 @@ from __future__ import annotations
 
 import re
 
-from sqlalchemy.orm import Session
 
-from tessellate.ai import notebook_stats as ns
 from tessellate.ai.stat_answer import StatAnswer
 
 #: "most common topics", "top themes", "biggest subjects": the notebook's own topics, named without
@@ -25,9 +23,9 @@ def asks(text: str) -> bool:
     return bool(_RANKED.search(text) and _TOPICS.search(text) and not _NAMES_NOTES.search(text))
 
 
-def answer(session: Session) -> StatAnswer:
-    """Categories first (the notebook's filing), then its tags, each with its note count."""
-    cats, tags = ns._top_categories(session), ns._top_tags(session)
+def answer(cats: StatAnswer, tags: StatAnswer) -> StatAnswer:
+    """Categories first (the notebook's filing), then its tags, each with its note count. The caller hands
+    both counts in, so this module never imports the one that asks it (the lazy import cycle ratchet)."""
     facts = [{**f, "group": "category", "source": f"category:{f['label']}"} for f in cats.facts]
     facts += [{**f, "group": "tag", "source": f"tag:{f['label']}"} for f in tags.facts]
     if not facts:

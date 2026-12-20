@@ -73,7 +73,20 @@ def answer(ctx: Ctx) -> Reply | None:
     got = composer_cards.answer(ctx, _flashcards)
     if isinstance(got, tuple):
         return Reply(got[0], asks=got[1])
-    return got or _answer(ctx)
+    return got or _followed(ctx) or _answer(ctx)
+
+
+def _followed(ctx: Ctx) -> Reply | None:
+    """A number said to the count question, or a setting said after a quiz or deck (L-chat-701, 702)."""
+    question = _length_ask(ctx)[0]
+    if saving(question, ctx.last_answer):
+        return None
+    if (counted := count_reply(ctx)) is not None:
+        return counted
+    again = composer_study_settings.redo(ctx.history, ctx.asked or question)
+    if again is None:
+        return None
+    return _flashcards(ctx, again[1]) if again[0] == "flash" else _start_quiz(ctx, again[1], again[2])
 
 
 def count_reply_said(question: str) -> bool:
@@ -87,10 +100,6 @@ def _answer(ctx: Ctx) -> Reply | None:
     question, brief, detail = _length_ask(ctx)
     if saving(question, ctx.last_answer):
         return _save_quiz(ctx)
-    if (counted := count_reply(ctx)) is not None:
-        return counted
-    if (again := composer_study_settings.redo(ctx.history, ctx.asked or question)) is not None:
-        return _flashcards(ctx, again[1]) if again[0] == "flash" else _start_quiz(ctx, again[1], again[2])
     found = None if _retrying(ctx, question) else match(question)
     if found:
         kind, topic, count = found

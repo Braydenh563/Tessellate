@@ -341,7 +341,7 @@ def compose(
     owned = _KNOWN.set(words := _note_words(notes))
     minded = typo_context.CTX.set(typo_context.of_notes(notes, names, previous, history=dialogue.history if dialogue else ()))
     current = _ASKS_NOW.set(asks_now(question))
-    reading_meaning = composer_meaning.READER.set(composer_meaning.Reader(question, embed) if embed is not None else None)
+    reading_meaning = composer_meaning.READER.set(composer_meaning.reader(question, embed))
     phrases = QUOTED.set(tuple(_plain_quotes(q) for q in composer_long.quoted(question)))
     try:
         answer = lambda pool: _answer_turn(question, pool, today=today, recent=recent, embed=embed, said=said, previous=previous, voice=voice, now=now, salt=salt,  # noqa: E731

@@ -520,6 +520,14 @@ def _unmet_source(plan: Plan | None, question: str, views: list[NoteView]) -> li
     return [found.group(0).lower()] if found else []
 
 
+def _word_led(chosen: list, views: list[NoteView]) -> bool:
+    """Whether the answer leads with a note the words found. One the search found by meaning does not: a word
+    of the question that no note holds is what meaning bridged, not a gap (L-chat-719)."""
+    if not chosen:
+        return False
+    return not (composer_meaning.READER.get() and chosen[0].note_id in composer_meaning.leading(views))
+
+
 def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views: list[NoteView], unsure: list[dict], voice: str,
                 *, chosen: list, said: str, plan: Plan | None = None) -> dict | None:
     """The notes meet the question only on an everyday word (`stray_match`):
@@ -532,10 +540,7 @@ def stray_reply(out: _Answer, question: str, shape: str, terms: list[str], views
     #: Said missing whether or not a note was chosen: the stricter select finds none for "the meeting with my boss".
     if person := _unknown_person(question, views) or _reserving(question, terms, views):
         return _nothing(shape, unsure, voice, person, out)
-    if not chosen:
-        return None
-    #: The answer leads with a note the search found by meaning: a word of the question that no note holds is what meaning bridged, not a gap (L-chat-719).
-    if composer_meaning.READER.get() and chosen[0].note_id in composer_meaning.leading(views):
+    if not _word_led(chosen, views):
         return None
     if (everyday := everyday_only(out, question, shape, terms, views, chosen)) is not None:
         return _nothing(shape, unsure, voice, [_as_typed(w, question) for w in _named(everyday)], out)

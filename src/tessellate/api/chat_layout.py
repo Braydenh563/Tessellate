@@ -200,12 +200,17 @@ def layout_events(session: Session, prepared: dict, answer_text: str, *, named: 
 _BULLET = re.compile(r"^- \[[^\]]*\]\(#/notes/(\d+)\)[^\n]*$")
 
 
-def lead(layout: dict | None, said: str, computed: str = "") -> str | None:
-    """The one-line lead of an answer that lists notes in words and again as the cards (L-chat-641): the
-    words once the cards draw, or None when the words are anything but that lead and a bullet a card each."""
+def _lead_of(layout: dict | None, said: str, computed: str) -> str | None:
+    """`lead`, and for count cards the computed sentence's lead line (L-chat-717)."""
     if layout and layout.get("kind") == "bars":
         #: Only the computed sentence comes down: a model's own words keep what it said beside the cards.
         return (layout.get("lead") or None) if computed and said.strip() == computed.strip() else None
+    return lead(layout, said)
+
+
+def lead(layout: dict | None, said: str) -> str | None:
+    """The one-line lead of an answer that lists notes in words and again as the cards (L-chat-641): the
+    words once the cards draw, or None when the words are anything but that lead and a bullet a card each."""
     if not layout or layout.get("kind") != "cards":
         return None
     head, _, rest = (said or "").strip().partition("\n")
@@ -239,6 +244,6 @@ def settle(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     words come down to their lead line (L-chat-641), before grounding reads them, as the greeting trim does."""
     drawn = prepared["layout_events"] = layout_events(req.session, prepared, t.answer_text, named=req.body.open_note_id not in req.body.note_ids)  # an open note is asked about, not named
     drawn = drawn or sent(prepared)
-    if short := lead(drawn[0]["layout"] if drawn else None, t.answer_text, str((prepared.get("stats") or {}).get("text") or "")):
+    if short := _lead_of(drawn[0]["layout"] if drawn else None, t.answer_text, str((prepared.get("stats") or {}).get("text") or "")):
         t.answer_text, t.exact_grounding = short, []  # the rows' marks were offsets into the list
         yield _event({"type": "answer_final", "text": short})

@@ -59,6 +59,11 @@ def _unit(vector) -> list[float] | None:  # noqa: ANN001
 READER: contextvars.ContextVar[Reader | None] = contextvars.ContextVar("composer_meaning_reader", default=None)
 
 
+def reader(question: str, embed) -> Reader | None:  # noqa: ANN001
+    """The turn's reader, or None with no embedder (match by meaning off)."""
+    return Reader(question, embed) if embed is not None else None
+
+
 def _found_by_meaning(view) -> bool:  # noqa: ANN001
     info = view.note.get("match_info") or {}
     return info.get("type") in ("semantic", "hybrid") and isinstance(info.get("score"), (int, float))
