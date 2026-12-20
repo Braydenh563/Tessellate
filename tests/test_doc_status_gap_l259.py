@@ -18,6 +18,7 @@ def test_the_status_line_margin_applies_to_every_pointer():
 
 
 def test_an_empty_status_line_takes_no_flex_gap():
-    text = CSS.read_text(encoding="utf-8")
+    # The rule joined the shared visually-hidden recipe (no new literal height).
+    text = (CSS.parent / "00-tokens-shell.css").read_text(encoding="utf-8")
     block = text[text.index(".doc-status:empty {") :].split("}")[0]
     assert "position: absolute" in block

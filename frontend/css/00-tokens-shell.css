@@ -2554,7 +2554,8 @@ p.status {
    stays in the accessibility tree (the visually-hidden recipe, never
    `display: none`), the button's aria-label is that word, and its title
    says what it does and its keys. */
-#status-bar :is(#status-agent, #status-guide, #status-find) > span {
+#status-bar :is(#status-agent, #status-guide, #status-find) > span,
+.doc-status:empty {
   position: absolute;
   width: 1px;
   height: 1px;

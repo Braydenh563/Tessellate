@@ -335,5 +335,5 @@
     return true;
   }
   Object.assign(K, { NMB_VISIT_SETTLE_MS, NM_IDLE_MIN, nameMarkBuddySeed, nameMarkIdleQuiet, nameMarkLine, nameMarkLive, nameMarkMotionStill, nameMarkReact, nameMarkSay });
-  Object.assign(window, { PROFILE_LOOK_PARTS, nameMarkBuddyMade, nameMarkIdleAct, nameMarkIdleQuiet, nameMarkIdleWake, nameMarkLine, nameMarkLive, nameMarkReact, nameMarkSay, nameMarkSayCovered });
+  Object.assign(window, { PROFILE_LOOK_PARTS, nameMarkBuddyMade, nameMarkIdleAct, nameMarkIdleQuiet, nameMarkIdleWake, nameMarkLine, nameMarkLive, nameMarkReact, nameMarkSay });
 })();

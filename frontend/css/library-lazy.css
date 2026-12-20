@@ -4386,12 +4386,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .doc-status {
   margin: 0;
 }
-.doc-status:empty {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
 
 @media (hover: hover) {
 .doc-list-item:hover .doc-list-menu:where(:not(:is(.doc-list-item, .bookmark-row):is(:hover, :focus-within) :is(.doc-list-icon, .bookmark-mark))),

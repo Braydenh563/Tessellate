@@ -9120,6 +9120,11 @@ input[type="file"] {
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
   }
+  /* Reminders: List is the view already showing, and with it the row cut
+     the heading to 74px of its 117 at 360. */
+  #reminder-view-toggle > [data-view="list"] {
+    display: none;
+  }
   /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
      conversation" on a screen where the conversation is the only thing there.
      It costs 40px of a 330px row, and that is exactly what one height costs
@@ -9768,6 +9773,11 @@ header#top-bar {
   .dock-identity h2 {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* Reminders' empty list names the control on screen: below 1100 the form
+     is a sheet behind New reminder (09-editor.css hides the other wording). */
+  .reminder-form-word {
+    display: none;
   }
 }
 
