@@ -13,7 +13,7 @@ import itertools
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer, composer_lists, composer_small, composer_versus, filed_name, resurface
+from tessellate.ai import composer, composer_lists, composer_small, composer_versus, filed_name, note_rank, resurface
 from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 
 #: Notes read for one computed answer: the list's count and the mentions are
@@ -138,7 +138,7 @@ def _holding_words(session: Session, words: list[str]) -> list[Entry]:
     return list(session.scalars(query.order_by(Entry.created_at.desc()).limit(composer_small.WHERE_POOL)))
 
 
-def pool(session: Session, question: str, entries: list) -> list:
+def pool(session: Session, question: str, entries: list, info: dict | None = None) -> list:
     """The notes the answer for `question` reads: the faded ones for "show me
     something old", the ones holding the words of a "where did I write", else
     the computed answer's (`_computed`)."""
@@ -147,10 +147,10 @@ def pool(session: Session, question: str, entries: list) -> list:
     if words := composer_small.where_asked(question):
         held = _holding_words(session, words)
         return held + [e for e in entries if e.id not in {h.id for h in held}] if held else entries
-    return _computed(session, question, entries)
+    return _computed(session, question, entries, info)
 
 
-def _computed(session: Session, question: str, entries: list) -> list:
+def _computed(session: Session, question: str, entries: list, info: dict | None = None) -> list:
     """The notes the computed answer for `question` reads, or `entries` when
     it is not one or its pool is empty (the search's own notes then answer)."""
     which = composer_lists.computed_kind(question)
@@ -173,7 +173,10 @@ def _computed(session: Session, question: str, entries: list) -> list:
     else:
         return entries
     if which == "mentions" and not found:
-        return []  # nothing says it: the search's five near misses would be quoted as if they did
+        #: Nothing says it: the search's near misses would be quoted as if they did. A note it found by meaning
+        #: at its floor is no near miss: the column keeps it (L-chat-719).
+        held = note_rank.near_best(entries, info)
+        return [e for e in entries if e.id in held]
     return _joined(found, entries, which, question)
 
 
@@ -201,3 +204,4 @@ def sums_money(text: str) -> bool:
     from tessellate.ai import composer_money  # on use: the money reader is only loaded when asked
 
     return composer_money.asks(text)
+

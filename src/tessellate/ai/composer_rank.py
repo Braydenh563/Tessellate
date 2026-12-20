@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_frame
+from tessellate.ai import composer_frame, note_rank
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 
@@ -46,6 +46,16 @@ def worded(sentences: list, views: dict) -> list:
     return [s for s in sentences if not composer_frame.own_title(str(views[s.note_id].note.get("content") or ""))]
 
 
+def tiers(sentences: list, views: dict, terms: list[str]) -> dict[int, int]:
+    """`{note id: tier}` for the notes of `sentences`. A title that matches leads only within the search's
+    meaning floor (L-chat-719): one a meaning match scores well above is of the body tier, as in `note_rank.lead`."""
+    ids = list(dict.fromkeys(s.note_id for s in sentences))
+    found = {i: tier(views[i].note, " ".join(terms)) for i in ids}
+    beaten = note_rank.beaten_by_meaning([note_rank.meaning_of(views[i].note) for i in ids])
+    return {i: 3 if b and found[i] < 3 else found[i] for i, b in zip(ids, beaten, strict=True)}
+
+
 def by_tier(sentences: list, views: dict, terms: list[str]) -> list:
     """`sentences` (each of a note in `views`) in the one order of their notes, stable within a tier."""
-    return sorted(sentences, key=lambda s: tier(views[s.note_id].note, " ".join(terms)))
+    held = tiers(sentences, views, terms)
+    return sorted(sentences, key=lambda s: held[s.note_id])

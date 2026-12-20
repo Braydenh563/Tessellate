@@ -189,7 +189,7 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
     else:
         entries = _with_neighbours(session, question, _widened(session, question, hit.entries, scope=hit.category), scope=hit.category)
         entries = _with_holders(session, question, _with_records(session, question, _with_each_side(session, question, entries, locale), locale), locale)
-        found.entries = list_pool.pool(session, question, entries)
+        found.entries = list_pool.pool(session, question, entries, hit.match_info)
     found.mode = hit.mode
     found.connected_ids = hit.connected_ids
     found.match_info = hit.match_info
@@ -357,7 +357,7 @@ def _retrieve_ranked(session: Session, question: str, found: "_Found", attached:
     #: One ranker for every shape (audit 1029 C19): the note the subject
     #: names, then the one that defines it, then the rest as retrieved.
     if as_of is None and found.mode != "recent":
-        found.entries = note_rank.lead(found.entries, question)
+        found.entries = note_rank.lead(found.entries, question, found.match_info)
     stray = composed and composer_links.strays(question, found.entries, found.connected_ids)
     found.entries = [e for e in found.entries if e.id not in stray] if stray else found.entries
     #: A chat opened inside an open private space reads its sealed notes too (INBOX 1727).
