@@ -111,5 +111,22 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
+        {
+            "id": "notebook-count-cards",
+            "keywords": (
+                "most common categories", "most common topics", "top tags", "biggest categories",
+                "share bar", "category cards", "tag cards", "notes by category", "what do i write about most",
+            ),
+            "body": (
+                "Ask or Chat \"most common categories\", \"top tags\" or \"most common topics\" and "
+                "the answer is one line, then a card for each name: how many notes it holds, its share "
+                "of your notebook as a bar, and the day of its newest note. \"Most common topics\" "
+                "lists categories first, then tags. Press a card to show the notes under that category "
+                "or tag in Notes. The Matching records beside the answer are the newest notes of the "
+                "top name. The counts are the same with no AI model, and the same as the Top tags "
+                "card on the Dashboard."
+            ),
+            "badge": {"label": "Chat", "tab": "chat"},
+        },
     ]
 )

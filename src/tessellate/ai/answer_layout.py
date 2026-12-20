@@ -9,8 +9,10 @@ One block is a dict with a `kind` and a `title`::
     {"kind": "cards",    "title": str, "items": [{"id", "title", "meta"?, "snippet"?}]}
     {"kind": "timeline", "title": str, "items": [{"at": ISO date, "label", "id"?}]}
     {"kind": "record",   "title": str, "fields": [{"label", "value"}], "id"?}
+    {"kind": "bars",     "title": str, "lead"?: str, "items": [{"label", "count", "share": 0..1, "meta"?, "group"?, "category"? | "tag"?}]}
 
-A row or item with an integer `id` is a note the layout opens. `align` is "end" for a column of
+A row or item with an integer `id` is a note the layout opens; a bars item with a `category` or a `tag`
+opens that one (its share is the fraction of the notebook's notes, so the bar is the count drawn). `align` is "end" for a column of
 numbers (the renderer aligns it and sets tabular figures). Every block has a plain-text form
 (`plain`): the answer's words stand without it, and a model reads the block as that text.
 
@@ -20,7 +22,7 @@ rebuilds it from its primitives with caps, so nothing else a client sends rides 
 
 from __future__ import annotations
 
-KINDS = ("tiles", "table", "cards", "timeline", "record")
+KINDS = ("tiles", "table", "cards", "timeline", "record", "bars")
 
 #: Caps on what one block holds: a page of cards, a screen of rows, a short label.
 MAX_ITEMS = 50
@@ -52,6 +54,10 @@ def timeline(title: str, items: list[dict]) -> dict:
 
 def record(title: str, fields: list[dict], note_id: int | None = None) -> dict:
     return {"kind": "record", "title": title, "fields": fields, **({"id": note_id} if note_id is not None else {})}
+
+
+def bars(title: str, items: list[dict], lead: str = "") -> dict:
+    return {"kind": "bars", "title": title, "items": items, **({"lead": lead} if lead else {})}
 
 
 def _cell(value: object) -> str | int | float:
@@ -101,7 +107,17 @@ def _record(layout: dict) -> dict:
     return {"fields": fields, **_id(layout)}
 
 
-_CLEAN = {"tiles": _tiles, "table": _table, "cards": _cards, "timeline": _timeline, "record": _record}
+def _bars(layout: dict) -> dict:
+    items = []
+    for i in _dicts(layout.get("items")):
+        count, share = i.get("count"), i.get("share")
+        if not i.get("label") or not isinstance(count, int) or isinstance(count, bool) or not isinstance(share, (int, float)):
+            continue
+        items.append({**_text(i, "label", "meta", "group", "category", "tag", size=_LABEL), "count": count, "share": round(min(max(float(share), 0.0), 1.0), 4)})
+    return {"items": items, **_text(layout, "lead")}
+
+
+_CLEAN = {"tiles": _tiles, "table": _table, "cards": _cards, "timeline": _timeline, "record": _record, "bars": _bars}
 
 
 def clean(layout: object) -> dict | None:
@@ -127,6 +143,7 @@ _LINES = {
     "cards": lambda b: ["- " + i["title"] + (f" ({i['meta']})" if i.get("meta") else "") for i in b.get("items", [])],
     "timeline": lambda b: [f"{i['at']}: {i['label']}" for i in b.get("items", [])],
     "record": lambda b: [f"{f['label']}: {f['value']}" for f in b.get("fields", [])],
+    "bars": lambda b: [f"{i['label']}: {i['count']}" + (f" ({i['meta']})" if i.get("meta") else "") for i in b.get("items", [])],
 }
 
 

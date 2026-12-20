@@ -1023,6 +1023,29 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   gap: var(--space-2);
 }
 
+.reply-layout-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reply-layout-lead {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.reply-layout-group {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The share bar sits between the figures and the newest day, on the card's own text column. */
+.reply-bars-card .reply-meter {
+  margin-block: var(--space-1);
+}
+
 .reply-layout-timeline {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

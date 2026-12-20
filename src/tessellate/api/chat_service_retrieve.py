@@ -27,7 +27,7 @@ from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
 from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
-from tessellate.api import chat_turn
+from tessellate.api import chat_bars, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -201,6 +201,14 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
         _whole_pool(session, question, found)
 
 
+def _top_name_notes(session: Session, found: _Found) -> None:
+    """A count of notes by category or tag shows the notes under its top name beside it (L-chat-717)."""
+    stats = found.stats
+    top = chat_bars.top_notes(session, {"kind": stats.kind, "text": stats.text, "facts": stats.facts})
+    found.entries = top
+    found.match_info = {e.id: {"why": "Under the top name in the answer"} for e in top}
+
+
 def _retrieve_for(session: Session, question: str, found: _Found, attached: list, attached_notes_only: bool, as_of, locale: str | None, composed: bool = False, held: bool = False, widen: int = 0) -> None:  # noqa: ANN001
     # `attached_notes_only`: the caller has already chosen the exact, closed set
     # of notes this turn should see; retrieval on top would only add notes
@@ -211,6 +219,7 @@ def _retrieve_for(session: Session, question: str, found: _Found, attached: list
         # Nothing to retrieve: the answer is a count, and five notes about
         # whatever the question sounded like would only be noise beside it.
         found.mode = "stats"
+        _top_name_notes(session, found)
     elif intent.needs_retrieval(found.detected) and not (attached_notes_only and (attached or held)):
         _cs()._search_notes(session, question, found, attached, as_of, locale, composed, widen)
     elif attached_notes_only and attached and as_of is None and not composer_digest_sentences.about_this(question):

@@ -87,6 +87,7 @@ TOPIC_LEADS: dict[str, str] = {
     "chat-attach-cards": "Check which notes and files went with a message, and open them from it.",
     "chat-model-picker": "Pick which model answers in Chat, Ask or Writing, right beside the box.",
     "chat-list": "Get back to an earlier chat by searching what was said in it.",
+    "notebook-count-cards": "See your categories and tags as cards with a share bar, and open the notes under one.",
     "queued-messages": "Keep typing while Atlas answers, and your next messages wait their turn.",
     "wrap-lines": "Make wide tables and code fit the window instead of scrolling sideways.",
     "slash-commands": "Type a short command for an exact answer from your notes, with no AI.",

@@ -6,7 +6,7 @@
 // above it stand without it; whoever wrote them, the block is the same (CHAT_PLAN decision 75).
 (() => {
   const Kit = window.ReplyKit;
-  const ICONS = { tiles: "ph:chart-bar", table: "ph:table", cards: "ph:note", timeline: "ph:clock-counter-clockwise", record: "ph:note" };
+  const ICONS = { tiles: "ph:chart-bar", table: "ph:table", cards: "ph:note", timeline: "ph:clock-counter-clockwise", record: "ph:note", bars: "ph:chart-bar-horizontal" };
 
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -111,6 +111,42 @@
     return list;
   }
 
+  //: Counts of notes by category or tag (`chat_bars.py`): a card per name, the document embed's card with the
+  //: Ask meter (`.reply-meter`, scaled from the left) for its share of the notebook, the whole card the one
+  //: button that shows the notes under that name. A group heading steps in where the names change kind.
+  const pct = (share) => `${Math.round(share * 100)}%`;
+  const openName = (item) => () => (item.category ? showCategoryNotes(item.category, { clearSearch: true }) : filterNotesByTag(item.tag));
+  function barsBody(layout) {
+    const wrap = el("div", "reply-layout-bars");
+    if (layout.lead) wrap.appendChild(el("p", "reply-layout-lead", layout.lead));
+    let grid = null;
+    let group = null;
+    for (const item of layout.items) {
+      if (!grid || item.group !== group) {
+        group = item.group;
+        if (group) wrap.appendChild(el("h4", "reply-layout-group muted", group));
+        grid = wrap.appendChild(el("div", "reply-layout-cards"));
+      }
+      const card = el("button", "embed-card reply-note-card reply-bars-card");
+      card.type = "button";
+      card.title = item.category ? `Show the notes in ${item.label}` : `Show notes tagged “${item.label}”`;
+      const tile = el("span", "embed-card-tile");
+      tile.setAttribute("aria-hidden", "true");
+      tile.appendChild(el("i", `ph ${item.category ? "ph-folder-simple" : "ph-tag"}`));
+      const text = el("span", "embed-card-text");
+      text.appendChild(el("span", "embed-card-title", item.label));
+      text.appendChild(el("span", "embed-card-meta reply-bars-figure", `${item.count} ${item.count === 1 ? "note" : "notes"} · ${pct(item.share)}`));
+      text.appendChild(Kit.replyMeter(item.share, `${item.label}: ${item.count} of the notebook's notes, ${pct(item.share)}`));
+      if (item.meta) text.appendChild(el("span", "embed-card-meta", item.meta));
+      const go = el("i", "ph ph-arrow-square-out embed-card-go");
+      go.setAttribute("aria-hidden", "true");
+      card.append(tile, text, go);
+      card.addEventListener("click", openName(item));
+      grid.appendChild(card);
+    }
+    return wrap;
+  }
+
   function recordBody(layout) {
     const list = el("dl", "reply-layout-record");
     for (const field of layout.fields) list.append(el("dt", "muted", field.label), el("dd", typeof field.value === "number" ? "is-num" : "", figure(field.value)));
@@ -122,7 +158,7 @@
     return Number.isNaN(day.getTime()) ? String(iso) : day.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   }
 
-  const BODIES = { tiles: tilesBody, table: tableBody, cards: cardsBody, timeline: timelineBody, record: recordBody };
+  const BODIES = { tiles: tilesBody, table: tableBody, cards: cardsBody, timeline: timelineBody, record: recordBody, bars: barsBody };
 
   function replyLayoutPanel(event) {
     const layout = event.layout || {};
@@ -138,6 +174,7 @@
       head.appendChild(open);
     }
     panel.appendChild(build(layout));
+    if (layout.kind === "bars") Kit.replyFillMeters(panel);
     return panel;
   }
 
