@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 61 | 0 | 0 | 25 | 61 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
-| world-class | 0 | 10 | 0 | 0 | 72 | 10 |
+| world-class | 0 | 9 | 0 | 0 | 72 | 9 |
 | general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 601 | 0 | 4 | 230 | 601 |
+| all | 0 | 600 | 0 | 4 | 230 | 600 |
 
 ## Dispatch
 
@@ -484,7 +484,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-world-class-1030** `world-class` open, M: Cut the remaining 4x boot long tasks: phone-shell timer 130 ms, app.js fetch.then 93 ms, atlasWarmLook 66 ms. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-4, area performance, impact 2. Evidence: Median per-run longest 179 ms at 4x; three attempts done; owner-browser trace also left; L-world-class-354
 - [ ] **L-world-class-1033** `world-class` open, M: Fix the large view's arms starting 130 degrees from rest at 300 ms (viewerpose sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-1, area companions, impact 1. Evidence: Measured 3 of 3 runs, arms 159 and -158 against rest 28 and -50; cause not found; not in LEDGER; L-world-class-413
 - [ ] **L-world-class-1034** `world-class` open, M: Cut Atlas mood effects to under 1.5 paints and 2 layouts a second (atlasmoodfx sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-2, area companions, impact 2. Evidence: Measured 81 paints a second and 23 layouts a second; relates to L-world-class-390
-- [ ] **L-world-class-1035** `world-class` open, S: Fix the lie walk out-step measuring 12.3 against the limit of 12 (companionacts sweep). From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-3, area companions, impact 1. Evidence: Measured on the real walk; limit not loosened; not in LEDGER
 - [ ] **L-world-class-1036** `world-class` open, S: Seed the gaze target so the companiongaze left-side case stops flaking under load. From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-4, area tests-ci, impact 1. Evidence: Passes some runs, fails others; not in LEDGER
 - [ ] **L-world-class-1037** `world-class` open, M: Triage the 11 companion sweeps and five throwfates cases not examined in the 2026-11-21 pass. From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-5, area tests-ci, impact 1. Evidence: Names: viewerclash, companionsleeptab, locomotion, perchwords, perchall and others; BACKLOG-only
 - [ ] **L-world-class-1038** `world-class` open, M: Fix the board sweeps still failing: mapmorezoom (42 px off), toolgrid (448.72 px), connlabel (no button). From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-1.a, area whiteboard, impact 1. Evidence: Failed both runs 2026-11-22; BACKLOG-only; L-world-class-413

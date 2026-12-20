@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companion: the lie act's walk steps (L-world-class-1035) measure 1.4 in and 1.1 out in companionacts (limit 12), PASS for the face companion; the 12.3 reading does not reproduce. Atlas's rest layouts there (5 to 49 a second) are the mood-effect cost of L-world-class-1034.
 - Companion: peekdown needs no extra ledge weight (L-chat-918): the act is allowed only in the hang pose, which exists only under a top bar, panel underside or window top, so its share on the floor (stand, sit) is 0 by `poses: ["hang"]` and on a ledge about 1.5 of 19.5 weight (7.7% before mood factors); the app has no clock to trip a corner look.
 - Companion: a tea cup tipped by a throw on a cold page no longer reproduces as missing (L-chat-917): on a reload the atlas-lazy sheet was present at 1511 ms and the cup first drawn at 1670 ms, and the tipped rule gave rotate 80deg on every one of 161 samples after the cup existed.
 - Companion: the 2026-10-12 report that a double-click leaves it floating no longer reproduces (L-general-739): perched on the bottom bar, a drag-size then a handle double-click then a face double-click and Escape left x,y at 720,774 and pose stand throughout (scaled about the perch point).
