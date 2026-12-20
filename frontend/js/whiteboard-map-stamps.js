@@ -362,6 +362,93 @@
   }
 
 
+  // --- AI board actions (L-whiteboard-154) ----------------------------------
+  //
+  //: Three acts on what is selected. Two are a question put to the chat as a
+  //: draft the person reads and sends (the way Translate does), so the text
+  //: leaves the board only when they press Enter: summarise a frame, explain a
+  //: link. The third, stickies to a mind map, is the affinity sort's groups
+  //: written as an outline and built by `/whiteboard/maps/from-text`, so it
+  //: needs no model of its own.
+  const WB_AI_CHARS = 6000;
+
+  function wbAiItemText(kind, item) {
+    if (kind === "object") return String(item.data?.content || "").trim();
+    if (kind === "node") return (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === item.entry_id)?.content?.trim().slice(0, 300) || "";
+    const parsed = wbSketchParsedData(item);
+    return typeof parsed?.label === "string" ? parsed.label.trim() : "";
+  }
+
+  function wbAiFrame() {
+    if (wbMultiSelection.size || wbSelectedItem?.kind !== "object") return null;
+    const item = wbFindItem("object", wbSelectedItem.id);
+    return item?.kind === "frame" ? item : null;
+  }
+
+  async function wbAiDraft(words) {
+    if (!$("chat-input")) return toast("The chat isn't available right now.", "info");
+    await switchTab("chat");
+    setTimeout(() => {
+      const box = $("chat-input");
+      box.value = words;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      box.focus();
+    }, 80);
+  }
+
+  function wbAiSummariseFrame() {
+    const frame = wbAiFrame();
+    if (!frame) return toast("Select one frame first.", "info");
+    const lines = wbFrameContents(frame, { withLocked: true }).map((key) => {
+      const [kind, id] = key.split(":");
+      return wbAiItemText(kind, wbFindItem(kind, Number(id)) || {});
+    }).filter(Boolean);
+    if (!lines.length) return toast("Nothing with words on it is inside this frame.", "info");
+    const title = String(frame.data?.content || "").trim() || "this frame";
+    const body = lines.map((l) => `- ${l.replace(/\s+/g, " ")}`).join("\n").slice(0, WB_AI_CHARS);
+    return wbAiDraft(`Summarise what is in the frame "${title}" on my board in a few lines:\n\n${body}`);
+  }
+
+  function wbAiLinkTarget() {
+    if (wbMultiSelection.size || !wbSelectedItem) return "";
+    return wbItemLink(wbSelectedItem.kind, wbFindItem(wbSelectedItem.kind, wbSelectedItem.id) || {});
+  }
+
+  function wbAiExplainLink() {
+    const link = wbAiLinkTarget();
+    if (!link) return toast("Select one item with a link first.", "info");
+    if (/^https?:\/\//i.test(link)) return askAboutPage(link, "");
+    const entry = routeEntry(link);
+    if (!entry) return toast("That link is to a page of this board, so there is nothing to explain.", "info");
+    const words = String(entry.content || "").trim().slice(0, WB_AI_CHARS);
+    return wbAiDraft(`Explain this note and why a board would link to it:\n\n${words}`);
+  }
+
+  //: The outline `/maps/from-text` reads: the board's name, a heading per theme, a bullet per sticky.
+  function wbAiOutline(name, groups) {
+    const out = [`# ${name}`];
+    for (const g of groups) out.push("", `## ${g.name}`, ...g.items.map((i) => `- ${String(i.text).replace(/\s+/g, " ")}`));
+    return out.join("\n");
+  }
+
+  async function wbAiStickiesToMap() {
+    const boardId = window.currentBoardId;
+    const stickies = wbAffinityStickies();
+    if (!boardId || stickies.length < 2) return toast("Select two or more stickies with words on them first.");
+    wbAnnounce("Making a mind map from the stickies.");
+    try {
+      const got = await apiJson(`/whiteboard/boards/${boardId}/affinity`, { method: "POST", body: JSON.stringify({ ids: stickies.map((s) => s.id).slice(0, 60) }) });
+      const title = document.getElementById("wb-board-select")?.selectedOptions?.[0]?.dataset.title || "Board";
+      const name = `${title} ideas`.slice(0, 100);
+      const map = await apiJson("/whiteboard/maps/from-text", { method: "POST", body: JSON.stringify({ name, text: wbAiOutline(name, got.groups) }) });
+      await openWhiteboardBoard(map.id);
+      toast(voiceLine("done", `Made \u201c${map.title}\u201d`));
+    } catch (err) {
+      toast(err.message || voiceLine("failed", "make a mind map from those stickies"), true);
+    }
+  }
+
+
   // --- A boundary round a lasso'd set ---------------------------------------
   //
   //: MINDMAP_PLAN 12.2 item 1 (decision 19 extended): `boundary_set` on the
@@ -411,6 +498,11 @@
     stickerSwap: wbStickerSwap,
     affinitySort: wbAffinityRun,
     affinityTargets: wbAffinityStickies,
+    aiSummariseFrame: wbAiSummariseFrame,
+    aiExplainLink: wbAiExplainLink,
+    aiLinkTarget: wbAiLinkTarget,
+    aiFrame: wbAiFrame,
+    aiStickiesToMap: wbAiStickiesToMap,
     paintStamps: wbStampPaint,
     stampMenu: wbStampMenu,
     clearStamps: wbStampClear,
