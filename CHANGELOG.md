@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
+- Graph: a committed sweep (scratchpad/ui-sweeps/graphfitlayouts.js) measures each layout's fitted drawing at 1280x800 and 2560x1440 for centring within 2% and 90% fill; it replaces graphfitmargins.js and found two misses, now rows L-graph-1500 and L-graph-1501 (L-graph-95).
 - Graph: a treemap name that would cross its group border is set on the dot's other side or cut, so none sits across a neighbour (6 of 14 crossed, worst 141 px, to 0 at 1440x900) (L-graph-99).
 - Graph: the treemap and Tessellation band now sits nearer the middle of the canvas (margins 259/69 px to 197/130 at 1280x800, short of full centring only where the minimap corner is), and a force fit no longer re-balances a tree layout after a switch (L-graph-130).
 - Graph: a note with saved links attached (its References) wears a small dark spot on the map, and the map help says so; the payload gains `has_refs` only when true (L-graph-127).
