@@ -345,7 +345,7 @@ def _quiz_said(events: list[dict]) -> bool:
     #: A deck is cards, whatever its opener says ("12 cards across 4 notes" held none of the words below).
     if "**Q:**" in said and "**A:**" in said:
         return True
-    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "tag or note", "category or a note", "category or note", "quiz yet", "to study from", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes "))
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "tag or note", "category or a note", "category or note", "quiz yet", "to study from", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes ", "How many questions on "))
 
 
 def _quiz_turn(early: list | None, charted: list | None) -> bool:

@@ -1113,7 +1113,7 @@ MID_TOPICS.extend(
             "id": "mind-map-study",
             "keywords": (
                 "study the map", "study mode", "revise", "revision", "recall",
-                "flashcards", "quiz me on my map", "test myself", "memorise",
+                "flashcards", "how many questions", "harder", "10 more", "quiz me on my map", "test myself", "memorise",
                 "build up branch by branch", "reveal a map step by step", "present a map from the centre",
             ),
             "body": (
@@ -1126,7 +1126,8 @@ MID_TOPICS.extend(
                 "for that map on this device, and the next run is spaced: what you missed first, then what is due "
                 "again (a day, 3, a week, 2, a month), then new ones; the palette's Study the map in map order "
                 "asks in the map's order. The end says how many you recalled. Esc stops. "
-                "Build up branch by branch shows the centre, then each branch a level at a time; Previous takes the last part away, End shows the whole map to take it apart; the map is not changed."
+                "Build up branch by branch shows the centre, then each branch a level at a time; Previous takes the last part away, End shows the whole map to take it apart; the map is not changed. "
+                "In Chat, a quiz over many notes asks how many questions first (tap a count or type one), and make a plan asks which days. After a quiz or a deck, the chips and the same words typed (harder, easier, 10 more, only golf, no true or false, shuffle) rebuild it with that change."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

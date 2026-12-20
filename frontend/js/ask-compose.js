@@ -859,7 +859,7 @@
     const strip = $("ask-followups");
     if (!strip) return;
     //: A composed answer's own next questions and its "ask" offer are one list: `[]` once hid the offer (2026-12-13).
-    given = given?.length ? [...new Set([...given, ...(askOfferAsks || [])])].slice(0, 4) : askOfferAsks || given;
+    given = given?.length ? [...new Set([...given, ...(askOfferAsks || [])])].slice(0, 6) : askOfferAsks || given;
     askOfferAsks = null;
     strip.replaceChildren();
     strip.classList.add("hidden");

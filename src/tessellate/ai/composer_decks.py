@@ -11,7 +11,7 @@ import re
 from itertools import zip_longest
 
 from tessellate.ai import composer_compose as compose
-from tessellate.ai import composer_frame, study
+from tessellate.ai import composer_frame, study, composer_study_settings
 from tessellate.ai.composer_study_base import (
     _FILLER,
     _THIS,
@@ -69,8 +69,26 @@ def _pooled_deck(topic: str, group: list[dict]) -> list[study.Card]:
     return out[:24]
 
 
+def _tuned(deck: list[study.Card], name: str, settings: composer_study_settings.Settings, *, mixed: bool = False) -> list[study.Card]:
+    """A deck as the settings ask for it: the kind kept, then the order and length (L-chat-702); with none said, the default deck."""
+    deck = composer_study_settings.apply(deck, settings)
+    limit = settings.count or 24
+    if settings.order == "note":
+        return deck[:limit]
+    if settings.more or settings.order or settings.count or settings.level or settings.only:
+        return study.ordered(deck, composer_study_settings.key(name, settings), limit=limit)
+    return deck if mixed else study.ordered(deck, name, limit=24)
+
+
+def _led(lines: list[str], whole: list[study.Card], settings: composer_study_settings.Settings) -> list[str]:
+    """`lines` with the line for a setting the notes could not meet first."""
+    said = composer_study_settings.lead(whole, settings)
+    return [said, "", *lines] if said else lines
+
+
 def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | None:
-    deck = _pooled_deck(topic, group)
+    settings = _settings(ctx)
+    deck = _tuned(_pooled_deck(topic, group), topic, settings, mixed=True)
     if len(deck) < 2:
         return None
     name = str(group[0].get("category") or topic)
@@ -85,8 +103,8 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict]) -> Reply | Non
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
     lines += [f"From: {sources}.", "", label]
-    return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
-                 asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
+    return Reply("\n".join(_led(lines, _pooled_deck(topic, group), settings)), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
+                 asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}", *composer_study_settings.row(settings)],
                  study=_kept("deck", f"{name} notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
 
 
@@ -126,7 +144,9 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict) -> Reply:
     deck = [c for c in study.cards(str(note.get("content") or ""), facts=True) if c.kind != "pair"] or study.cards(str(note.get("content") or ""), facts=True)
     if not deck:
         return too_thin(ctx, _link(note), [note], "make flashcards from", "Make flashcards from")
-    deck = study.ordered(deck, composer_frame.note_title(note), limit=24)
+    settings = _settings(ctx)
+    whole = deck
+    deck = _tuned(deck, composer_frame.note_title(note), settings)
     label = "Save these as a note"
     shown = deck[:CARDS_SHOWN]
     lines = [pick(ctx.seed, "flashhead", (
@@ -137,8 +157,8 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict) -> Reply:
     for card in shown:
         lines += [f"**Q:** {card.q}", f"**A:** {card.a}", ""]
     lines += ["Save them as a note and I can quiz you from them any time.", "", label]
-    return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
-                 asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
+    return Reply("\n".join(_led(lines, whole, settings)), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
+                 asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}", *composer_study_settings.row(settings)],
                  study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck), cites=_sources([note]))
 
 
@@ -202,11 +222,18 @@ def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
     return (composer_frame.note_title(notes[0]), notes) if notes else None
 
 
-def _set_cards(name: str, notes: list[dict], total: int, rounds: int) -> list[study.Card]:
+def _settings(ctx: Ctx) -> composer_study_settings.Settings:
+    """What the dialogue has said about the run's kind, difficulty and order (L-chat-702)."""
+    return composer_study_settings.of(ctx.history, ctx.asked or ctx.question)
+
+
+def _set_cards(name: str, notes: list[dict], total: int, rounds: int, settings: composer_study_settings.Settings | None = None) -> list[study.Card]:
+    settings = settings or composer_study_settings.Settings()
     key = name if rounds <= 1 else f"{name}#{rounds}"
-    if len(notes) > 1:
-        return study.ordered(_pooled_deck(name, notes), key, limit=total)
-    return study.ordered(study.cards(str(notes[0].get("content") or ""), facts=True), key, limit=total)
+    key = composer_study_settings.key(key, settings)
+    cards = _pooled_deck(name, notes) if len(notes) > 1 else study.cards(str(notes[0].get("content") or ""), facts=True)
+    cards = composer_study_settings.apply(cards, settings)
+    return cards[:total] if settings.order == "note" else study.ordered(cards, key, limit=total)
 
 
 def _where(name: str, notes: list[dict]) -> str:
@@ -224,9 +251,10 @@ def _deck(topic: str, ctx: Ctx, total: int, rounds: int = 1, retry: list[int] | 
     found = _quiz_set(ctx, topic)
     if not found:
         return None, []
+    settings = _settings(ctx)
     if not retry:
-        return found[1][0], _set_cards(topic, found[1], total, rounds)
-    whole = _set_cards(topic, found[1], MAX_QUIZ, rounds)
+        return found[1][0], _set_cards(topic, found[1], total, rounds, settings)
+    whole = _set_cards(topic, found[1], MAX_QUIZ, rounds, settings)
     return found[1][0], [whole[i - 1] for i in retry if 0 < i <= len(whole)]
 
 
@@ -255,7 +283,12 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
     name, notes = found
     total = max(1, min(MAX_QUIZ, count or QUIZ_LENGTH))
     rounds = 1 + sum(1 for t in ctx.history if f"**Quiz on {name}**" in str(t.get("answer") or "") and "question 1 of" in str(t.get("answer") or ""))
-    deck = _set_cards(name, notes, total, rounds)
+    settings = _settings(ctx)
+    whole = _set_cards(name, notes, MAX_QUIZ, rounds, settings)
+    #: Notes that could fill the longest quiz leave the length a real choice, so it is asked once, never guessed (L-chat-701).
+    if count is None and rounds == 1 and len(whole) >= MAX_QUIZ:
+        return _ask_count(name, len(whole))
+    deck = _set_cards(name, notes, total, rounds, settings)
     where = _where(name, notes)
     if len(deck) < 2:
         return too_thin(ctx, where, notes, "quiz you on", "Quiz me on")
@@ -272,8 +305,30 @@ def _start_quiz(ctx: Ctx, topic: str, count: int | None) -> Reply:
     if count and len(deck) < total:
         own = name if name.startswith("your ") else f"your {name}"
         opener = f"{own[0].upper()}{own[1:]} hold {len(deck)} good questions, not {total}; here they are.\n\n{opener}"
+    if said := composer_study_settings.lead(study.cards(str(notes[0].get("content") or ""), facts=True) if len(notes) == 1 else _pooled_deck(name, notes), settings):
+        opener = f"{said}\n\n{opener}"
     #: Nothing is written at the start: the finish offers "Save this quiz" (L-chat-691).
     return Reply(f"{opener}\n\n{_header(name, 1, len(deck), 0, 0, rounds)}\n\n{deck[0].q}\n\n{tip}", asks=QUIZ_CHIPS, cites=_sources(notes))
+
+
+_COUNT_ASK = lazy_compile(r"How many questions on \*\*(?P<name>.+?)\*\*\?")
+_COUNT_SAID = lazy_compile(r"^(?:make it |do |let'?s do |just |about )?(?:(?P<n>\d{1,2})(?:\s+questions?)?|(?P<all>all(?: of (?:them|it))?|everything|the lot|as many as (?:you can|there are)))\W*$", re.I)
+
+
+def _ask_count(name: str, held: int) -> Reply:
+    """The one question a quiz over many notes needs answered: how long (L-chat-701). The chips say the whole ask, so a tap is a typed ask."""
+    sizes = [n for n in (QUIZ_LENGTH, 10) if n < held] + [held]
+    return Reply(f"How many questions on **{name}**? Your notes hold {held}. Pick a number or type one.",
+                 asks=[f"Quiz me on {name} with {n} questions" for n in sizes])
+
+
+def count_reply(ctx: Ctx) -> Reply | None:
+    """A typed number after the count question: the quiz, that long."""
+    asked = _COUNT_ASK.search(ctx.last_answer or "")
+    said = _COUNT_SAID.match(" ".join((ctx.asked or ctx.question or "").split()))
+    if not asked or not said:
+        return None
+    return _start_quiz(ctx, asked["name"], int(said["n"]) if said["n"] else MAX_QUIZ)
 
 
 def _sources(notes: list[dict]) -> list[dict]:
@@ -400,7 +455,7 @@ def _finish(ctx: Ctx, topic: str, run: tuple, score: int, answered: int, *, lead
     if answered:
         #: What a yes does next, said where the score is (L-chat-301).
         lines += ["", f"Say yes to retry the {len(missed)} you missed." if missed else f"Say yes for another round on “{topic}”."]
-    return Reply("\n".join(lines), asks=[*again, *keep, f"Quiz me on {topic}", f"Make flashcards from {topic}"],
+    return Reply("\n".join(lines), asks=[*again, *keep, f"Quiz me on {topic}", f"Make flashcards from {topic}", *composer_study_settings.row(_settings(ctx))],
                  study={"kind": "quiz", "name": topic, "score": score, "answered": answered} if answered and not run[1] else None)
 
 
@@ -435,7 +490,7 @@ def _missed(ctx: Ctx, topic: str, rounds: int, history: list[dict]) -> list[int]
 def _places(ctx: Ctx, topic: str, rounds: int, cards: list[study.Card]) -> list[int]:
     """Where `cards` sit in the round's whole deck, which a retry header names."""
     found = _quiz_set(ctx, topic)
-    place = {c.q: i + 1 for i, c in enumerate(_set_cards(topic, found[1], MAX_QUIZ, rounds) if found else [])}
+    place = {c.q: i + 1 for i, c in enumerate(_set_cards(topic, found[1], MAX_QUIZ, rounds, _settings(ctx)) if found else [])}
     return sorted({place[c.q] for c in cards if c.q in place})
 
 
