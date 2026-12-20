@@ -1916,9 +1916,22 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    "no gap between the note content and tags textbox"). On the field, not
    `#graph-popup-content + ...`: the text box is wrapped in a
    `.note-surface`, so that sibling rule matched nothing. The new-note box has the same pair (the owner 2026-11-09). */
-#graph-popup-tags,
+.graph-popup-tags-row,
 #graph-new-tags {
   margin-top: var(--space-3);
+}
+
+/* The label and its field on one line, so naming the field costs no height
+   (L-graph-108). */
+.graph-popup-tags-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.graph-popup-tags-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .graph-popup .row {

@@ -4803,8 +4803,12 @@ Link to another note with [[its first few words]]."></textarea>
  the graph"). Any image attachment previews here. -->
           <div id="graph-popup-media" class="graph-popup-media hidden"></div>
           <textarea id="graph-popup-content" data-autocorrect class="autogrow" rows="4" aria-label="Note content"></textarea>
-          <input id="graph-popup-tags" type="text" placeholder="Tags, comma separated"
-            aria-label="Tags">
+          <!-- A visible name: once the box held text nothing said it was the tags
+ (L-graph-108). -->
+          <div class="graph-popup-tags-row">
+            <label for="graph-popup-tags" class="graph-popup-props-label">Tags</label>
+            <input id="graph-popup-tags" type="text" placeholder="Comma separated">
+          </div>
           </div>
           <!-- The status line only: "couldn't load this note" has to be able to
  speak before anything has been changed. Save itself is in the head. -->
