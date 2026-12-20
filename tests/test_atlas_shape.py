@@ -1453,7 +1453,8 @@ def test_an_act_is_eased_into_as_well_as_out_of():
     # nothing in every probed run yet paid the hand-over's reads, so it changes
     # straight; every other act is still eased in.)
     assert 'if (act === "land" && nmb.afterLand) {' in AVATARS
-    assert "const change = joined ? () => (leave(), into()) : into;\n    if (lidsOnly) change();\n    else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
+    # (L-world-class-1039: peekdown into peekback is one keyframe run, so it too changes straight.)
+    assert "const change = joined ? () => (leave(), into()) : into;\n" in AVATARS and "if (lidsOnly || (was === \"peekdown\" && act === \"peekback\")) change();\n    else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
     assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in AVATARS
     ms = int(re.search(r"NMB_CURVE = \{\s*blend: (\d+),", AVATARS).group(1))
     assert 250 <= ms <= 500
@@ -1478,7 +1479,8 @@ def test_each_prop_has_a_small_motion_of_its_own_about_its_grip():
     assert "figure.atlasPropLoops = atlasPropLoops(figure);" in ATLAS
     assert "atlasPropLoops.frame(box, live, tail.tick);" in ATLAS
     # Under the system's reduced motion the bell's ring holds still too.
-    assert "#nm-buddy .nmp-bell { animation: none !important; }" in CSS
+    # (Merged with the stars' sky into one `:is(.nmp-bell, .nmp-skyline)` hold.)
+    assert '#nm-buddy :is(.nmp-bell, .nmp-skyline),' in CSS and "animation: none !important; }" in CSS.split("#nm-buddy :is(.nmp-bell, .nmp-skyline),", 1)[1][:400]
 
 
 def test_the_living_tail_varies_each_behaviour_and_is_never_held_still():

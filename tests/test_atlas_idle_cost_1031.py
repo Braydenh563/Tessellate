@@ -130,7 +130,8 @@ def test_a_figure_whose_mode_will_hold_its_loops_is_never_timed_idle() -> None:
 
 def test_the_shed_holds_like_still_and_a_walk_never_sheds() -> None:
     holds = LIFE[LIFE.index("atlasTailCalm.rest.holds = () => {") :][:1700]
-    assert 'r.mode === "still" || !!r.shed ||' in holds
+    # The Low power setting (L-general-997) sits between the two: still, a power-off animation setting and the shed all hold.
+    assert 'r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed ||' in holds
     # Only an idle look sheds: a walk's slow frames engage lite and no more.
     assert "else if (idle) {" in _fn(LIFE, "atlasFrameBudget")
 
