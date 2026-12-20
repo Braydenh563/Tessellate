@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companions: after the idle lock, a further 3 minutes (Settings, Account: home, still or off, device-local) shows the companion at home on the lock screen (walks, rests, plays its idle acts; any key, tap or move wakes the lock screen with the password field focused); still or reduced motion draws it at rest with no animation (`screensaver.js`, L-documents-264).
 - Companions: Atlas standing up after a nap no longer keeps its eyes shut under the sleepy mood (the open eye reads 1 within 1 s, was 0 for 8 s); `tests/test_companion_act_parity_802.py` checks the in-app and desk act tables, sleepy-mood boosts and sleep timers against the catalogue, with five written exceptions (L-general-806, L-general-802)
 - Tests: the inverse-zoom readers list names the mind map's 44 px touch areas (L-whiteboard-138), which take the value from their row or chevron and stay out of the zoom sheet, and the frame test follows L-whiteboard-144's kept canvas size.
 - Filing: the first note of an empty notebook no longer says "No words in this note match your notebook yet" (there is nothing to match yet); its save line says no AI model is running again, as before L-general-606 (E2E first-run on 24e7af37).

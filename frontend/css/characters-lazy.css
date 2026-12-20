@@ -4589,8 +4589,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* No companion while the app is locked (the owner: "the avatar shows even
    when the app is on the lock screen. it should only show when the app is
-   unlocked"). */
-#nm-buddy[data-cover="lock"] {
+   unlocked"). Except in the screensaver's home (screensaver.js), which the owner asked for: the lock card is not
+   up under it, and any input takes it back out. */
+#nm-buddy[data-cover="lock"]:not(.screensaver-figure > *) {
   display: none;
 }
 

@@ -1,4 +1,6 @@
-"""L-general-802: the in-app act table (frontend/js/avatars-acts.js) and the desk's (overlay behaviour.py and its
+"""Source text: the act tables are data in two languages, so the join is read from the source, not run.
+
+L-general-802: the in-app act table (frontend/js/avatars-acts.js) and the desk's (overlay behaviour.py and its
 prop and extras tables) are two tables joined only by `companion-catalogue.json`. This reads all three: every in-app act
 has a catalogue row; each row's desk names exist; run lengths agree with the row's range; the sleepy mood boosts acts the
 catalogue boosts; the sleep timers are stated. Differences that are intended sit in the allowlists below, each with its reason.
