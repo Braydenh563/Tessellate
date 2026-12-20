@@ -384,12 +384,12 @@ def _in_notes(session: Session):  # noqa: ANN202
 
 def _reply_seed(req: _StreamRequest) -> tuple[list[str], str]:
     """The last replies in this conversation, oldest first, and its seed: the
-    chat's salt, the day and the Ask again count, so a new chat on a new day
+    chat's salt, the day, the hour and the Ask again count (L-chat-774), so a new chat on a new day or hour
     opens differently and a replayed one says the same."""
     history = req.history or []
     recent = [str(turn.get("answer") or "") for turn in history[-phrasing.RECENT :]]
     salt = composer.Dialogue.from_history(history).salt
-    return recent, f"{salt}:{clock.today().isoformat()}:{req.body.attempt}"
+    return recent, f"{salt}:{clock.today().isoformat()}T{clock.wall().hour}:{req.body.attempt}"
 
 
 def _sees(req: _StreamRequest, kind: str | None, seed: str) -> str:
