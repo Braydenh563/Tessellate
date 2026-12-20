@@ -25,6 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+- Desktop shell: the Opening your notebook page uses the system's colours and font, dark included (L-general-627)
 - First run: the lock card and the welcome card name the same things that use the internet (model downloads, web search, the update check) (L-general-629)
 - Skills: the pinning skill is renamed 'Pin the chats I return to' so it no longer reads as a second 'Tidy my chats' (L-chat-816)
 - Chat: a write card for a question that asked for no change says 'Atlas suggests this; you did not ask for it.' (L-chat-818)

@@ -1,0 +1,13 @@
+/* The page the desktop shell opens first (origin-bridge.html). The saved theme is
+   on the other origin, so this follows the system's: system colours and font, no
+   app stylesheet to load before the redirect (L-general-627). */
+:root { color-scheme: light dark; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font: 1rem system-ui, sans-serif;
+  background: Canvas;
+  color: CanvasText;
+}
