@@ -227,6 +227,7 @@ _INFERRED = (
     ("todo", re.compile(_ASKING + r".*\b(?:open|unchecked|outstanding)\s+(?:to-?dos?|check ?boxes|tick ?boxes)\b", re.I)),
     ("random", re.compile(_ASKING + r".*\b(?:a|one) (?:random|rando?m) notes?\b", re.I)),
     ("random", _VAGUE_PICK),
+    *slash_extra.INFERRED,
 )
 
 

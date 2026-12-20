@@ -150,3 +150,19 @@ RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "time": lambda session, arg, now: "",  # every /time is a sentence, bare too: never run
     **{name: _guide(name) for name in GUIDE},
 }
+
+
+_ASK = r"^(?:which|what|whats|show|list|give|any|do|are|find)\b"
+_MINE = r"\b(?:in|from|across|of) (?:my|the) notes?\b"
+#: The same commands in ordinary words (L-chat-855: "one registry, two entrances").
+#: Each names the notebook, so "what questions should I ask the dentist" and
+#: "which notes link to golf" stay questions for the composer.
+INFERRED = (
+    ("questions", re.compile(_ASK + r".*\bquestions?\b.*" + _MINE + r"|" + _ASK + r".*\bnotes?\b.*\b(?:have|has|with|contain|ask)\b.*\bquestions?\b"
+                             r"|^what (?:open|unanswered) questions (?:do i have|have i (?:got|left|asked))\W*$", re.I)),
+    ("onthisday", re.compile(r"^(?:(?:what|which|show|list|anything)\b.*\b)?(?:on )?this day(?: in (?:past|previous|earlier|other) years)?\W*$"
+                             r"|^(?:what|which|show)\b.*\b(?:writing|wrote|write|notes?)\b.*\ba year ago today\W*$", re.I)),
+    ("pinned", re.compile(_ASK + r".*\bnotes?\b.*\b(?:starred|favou?rited|bookmarked)\W*$", re.I)),
+    ("help", re.compile(r"^(?:what|which|show|list)\b(?:(?! do(?:es)?\b).)*\b(?:slash )?commands\b(?: are there| can i (?:use|type)| do you (?:have|know))?\W*$", re.I)),
+    ("orphans", re.compile(_ASK + r".*\bnotes?\b.*\b(?:(?:have|has|with) no links?|without (?:any )?links?|not linked|unlinked|nothing links to)\b", re.I)),
+)

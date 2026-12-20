@@ -57252,6 +57252,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-855** `chat` open, S: Natural language to command parity gaps. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-12, area composer, impact 2. Evidence: slash.infer exists; remainder not verified Built: this commit; tests/test_slash_parity_855.py (21 cases); chips for an ambiguous phrase and multi-tool answers are the new row
 - [x] **L-chat-857** `chat` open, S: Bare-command guides. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-15, area composer, impact 2. Evidence: not found Built: this commit; tests/test_slash_bare_857.py (10 cases); the stepped panel is the new row
 - [x] **L-chat-853** `chat` open, S: Typo repair chips for unknown slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-10, area composer, impact 2. Evidence: only slash.py:140 Try suggestions text Built: this commit; tests/test_slash_repair_853.py (14 cases)
 - [x] **L-chat-851** `chat` open, M: Missing slash commands: edited, list, with, time, open, starred, thisweek, onthisday, questions, new. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-7, area composer, impact 3. Evidence: 19 commands in ai/slash.py slash_more.py slash_table.py; these not found Built: this commit; tests/test_slash_851.py (16 cases); /list several kinds at once is L-chat-1109

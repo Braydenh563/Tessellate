@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15083, test files 4475, tests 30675, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15083, test files 4476, tests 30678, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -25990,7 +25990,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Command` | src/tessellate/ai/slash.py:39 |
 | `_count` | src/tessellate/ai/slash.py:57 |
 | `_help` | src/tessellate/ai/slash.py:140 |
-| `_inferred` | src/tessellate/ai/slash.py:233 |
+| `_inferred` | src/tessellate/ai/slash.py:234 |
 | `_made` | src/tessellate/ai/slash.py:100 |
 | `_recent` | src/tessellate/ai/slash.py:47 |
 | `_today` | src/tessellate/ai/slash.py:154 |
@@ -25998,13 +25998,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_when_said` | src/tessellate/ai/slash.py:93 |
 | `_window` | src/tessellate/ai/slash.py:82 |
 | `_yesterday` | src/tessellate/ai/slash.py:158 |
-| `answer` | src/tessellate/ai/slash.py:257 |
-| `catalogue` | src/tessellate/ai/slash.py:299 |
-| `chips` | src/tessellate/ai/slash.py:275 |
-| `infer` | src/tessellate/ai/slash.py:245 |
+| `answer` | src/tessellate/ai/slash.py:258 |
+| `catalogue` | src/tessellate/ai/slash.py:300 |
+| `chips` | src/tessellate/ai/slash.py:276 |
+| `infer` | src/tessellate/ai/slash.py:246 |
 | `parse` | src/tessellate/ai/slash.py:190 |
 | `spoken` | src/tessellate/ai/slash.py:180 |
-| `timeline` | src/tessellate/ai/slash.py:284 |
+| `timeline` | src/tessellate/ai/slash.py:285 |
 
 ### src/tessellate/ai/slash_extra.py (7)
 
@@ -37684,7 +37684,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30675)
+## Tests (30678)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41394,6 +41394,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_slash_charts_1333.py | 3 |
 | tests/test_slash_falls_through.py | 1 |
 | tests/test_slash_menu_not_in_code_l270.py | 1 |
+| tests/test_slash_parity_855.py | 3 |
 | tests/test_slash_repair_853.py | 7 |
 | tests/test_slash_timeline_1333.py | 14 |
 | tests/test_slot_reference_1570.py | 2 |
