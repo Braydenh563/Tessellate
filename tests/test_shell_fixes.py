@@ -174,3 +174,9 @@ def test_the_notes_only_export_caveat_names_goals_and_lists():
     for button in ("export-json", "export-csv"):
         tag = html[html.index(f'id="{button}"') : html.index(f'id="{button}"') + 260]
         assert "goals, lists" in tag
+
+
+def test_a_reload_does_not_reopen_settings():
+    """L-general-663: a reload starts the view over; a pasted #/settings still opens."""
+    js = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
+    assert 'entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload"' in js
