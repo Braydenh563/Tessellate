@@ -88,7 +88,7 @@
       e.stopPropagation();
       let [x, y] = getLogicalMouse(e);
       const tool = window.currentTool;
-      if (tool !== "draw" && tool !== "highlighter" && tool !== "line" && tool !== "arrow") {
+      if (!["draw", "highlighter", "line", "arrow"].includes(tool)) {
         [x, y] = wbDrawOutSnap(wbPen.data[0][0], wbPen.data[0][1], x, y, e);
       }
       

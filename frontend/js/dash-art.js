@@ -603,8 +603,8 @@
           const x = dot.baseX + Math.cos(t + dot.phase) * dot.amp;
           const y = dot.baseY + Math.sin(t * 1.3 + dot.phase) * dot.amp;
           const from = u < 1 ? dot.from : null;
-          dot.x = from && from.x !== null ? from.x + (x - from.x) * e : x;
-          dot.y = from && from.y !== null ? from.y + (y - from.y) * e : y;
+          dot.x = from?.x != null ? from.x + (x - from.x) * e : x;
+          dot.y = from?.y != null ? from.y + (y - from.y) * e : y;
           dot.vis = from ? from.vis + (1 - from.vis) * e : 1;
           dot.drawSize = from ? from.size + (dot.size - from.size) * e : dot.size;
         }
