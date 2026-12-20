@@ -128,7 +128,7 @@ def built(kind: str, names: tuple[str, ...], who: str = "") -> tuple[str, ...]:
 
 
 #: Welcomes put together the same way: `S`/`s` a phrase of the time of day.
-GREETING_FRAMES = ("{I}, {a}. {S}", "{S}, {a}", "{I}, {s}", "{S}. {I}, {a}")
+GREETING_FRAMES = ("{I}, {a}. {S}", "{S}, {a}", "{I}. {S}", "{S}. {I}, {a}")
 #: A welcome is shorter than an answer line (the banner's headline): words, characters.
 GREETING_MAX = (9, 56)
 

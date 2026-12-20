@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Banner: a persona's welcome no longer reads "Hush, post-lunch, Brayden."; an interjection and a time phrase are two short sentences ("Hush. Post-lunch, Brayden."), so the name is never behind a second comma, pinned for every persona and time of day (L-general-582)
 - Lock screen: typing anywhere on it lands in the password field was already built (status.js `lockFieldWants`); a browser test now pins it, keys pressed with the backdrop focused and none lost (L-general-572)
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
 - Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)

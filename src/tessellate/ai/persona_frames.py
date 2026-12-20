@@ -26,9 +26,9 @@ TIMES: dict[str, str] = {
 
 #: One greeting shape per time phrase, in order: a voice's twelve lines for a slot.
 SLOT_SHAPES = (
-    "{T}, {a0}", "{i0}, {t}", "{T}. {M0} is open", "{i1}, {a1}. {T}",
-    "{T}, {a2}", "{i2}, {t}", "{T}. {M1} awaits", "{i3}, {a0}. {T}",
-    "{T}, {a1}", "{i1}, {t}", "{T}. {M2} is ready", "{i0}, {a2}. {T}",
+    "{T}, {a0}", "{i0}. {T}", "{T}. {M0} is open", "{i1}, {a1}. {T}",
+    "{T}, {a2}", "{i2}. {T}", "{T}. {M1} awaits", "{i3}, {a0}. {T}",
+    "{T}, {a1}", "{i1}. {T}", "{T}. {M2} is ready", "{i0}, {a2}. {T}",
 )
 
 #: Welcomes for any hour, beside a voice's own hand-written ones.
