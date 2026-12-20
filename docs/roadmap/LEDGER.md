@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 163 | 0 | 0 | 55 | 163 |
+| chat | 0 | 162 | 0 | 0 | 55 | 162 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 356 | 2 | 8 | 233 | 358 |
+| all | 0 | 355 | 2 | 8 | 233 | 357 |
 
 ## Dispatch
 
@@ -175,7 +175,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-827** `chat` open, M: Add the missing agent tools: delete_reminder, export_notes and the event tools. From BACKLOG audit 2026-12-19, BL-14-1, area chat-ai, impact 2. Evidence: grep src/tessellate/ai/tools finds no delete_reminder, export_notes, add_event or list_events tool (delete_reminder exists only as an act in ai/commands.py:1357)
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
-- [ ] **L-chat-831** `chat` open, M: Run again on a finished skill run over a different note scope. From BACKLOG audit 2026-12-19, BL-21-9, area chat-ai, impact 2. Evidence: Only step re-run in answer-kit.js:313; no Run again on a skill run header (grep skills.js empty)
 - [ ] **L-chat-838** `chat` open, M: Recall past chats by meaning, also outside agent mode. From BACKLOG audit 2026-12-19, BL-79b-8, area chat-ai, impact 2. Evidence: chats.py:132 is keyword search in agent mode only
 - [ ] **L-chat-840** `chat` open, M: Rerank the top results with the utility model. From BACKLOG audit 2026-12-19, BL-95-4, area search, impact 3. Evidence: search/engine.py only comments
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py

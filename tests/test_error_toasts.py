@@ -60,11 +60,9 @@ EXPECTED = {
         '"Name the new category first."',
         '"Tick the notes to move first."',
     ],
-    'chat-turn.js': [
-        # Moved with `askSkillInputs` from skills.js (the boot gzip cap); the same toast.
-        '`“${skill.name}” needs ${item.label || item.name}.`',
-    ],
     'chat-turn-after.js': [
+        # `askSkillInputs` moved here from chat-turn.js (its line cap, L-chat-831); the same toast.
+        '`“${skill.name}” needs ${item.label || item.name}.`',
         '"The model returned nothing that time. Try again."',
     ],
     'web-panel.js': [

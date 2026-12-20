@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 815, backend modules 15072, test files 4481, tests 30673, plan headings 674, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 815, backend modules 15072, test files 4482, tests 30677, plan headings 675, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9927)
 
@@ -3084,10 +3084,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `placeChatTime` | frontend/js/chat-time.js:60 |
 | `stampChatTimes` | frontend/js/chat-time.js:84 |
 
-### frontend/js/chat-turn-after.js (3)
+### frontend/js/chat-turn-after.js (4)
 
 | Name | File:line |
 |---|---|
+| `askSkillInputs` | frontend/js/chat-turn-after.js:514 |
 | `chatAddressFor` | frontend/js/chat-turn-after.js:23 |
 | `followupsInHand` | frontend/js/chat-turn-after.js:30 |
 | `stoppedNextSteps` | frontend/js/chat-turn-after.js:8 |
@@ -3102,39 +3103,38 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderMemoryProposal` | frontend/js/chat-turn-agent.js:637 |
 | `skillResultBox` | frontend/js/chat-turn-agent.js:20 |
 
-### frontend/js/chat-turn.js (29)
+### frontend/js/chat-turn.js (28)
 
 | Name | File:line |
 |---|---|
-| `addBubble` | frontend/js/chat-turn.js:1096 |
-| `appendRunResumeControls` | frontend/js/chat-turn.js:990 |
-| `askSkillInputs` | frontend/js/chat-turn.js:1642 |
-| `assistantMessageActions` | frontend/js/chat-turn.js:1309 |
-| `chatAttachmentStrip` | frontend/js/chat-turn.js:854 |
-| `chatCapableModels` | frontend/js/chat-turn.js:1197 |
+| `addBubble` | frontend/js/chat-turn.js:1113 |
+| `appendRunResumeControls` | frontend/js/chat-turn.js:991 |
+| `assistantMessageActions` | frontend/js/chat-turn.js:1326 |
+| `chatAttachmentStrip` | frontend/js/chat-turn.js:855 |
+| `chatCapableModels` | frontend/js/chat-turn.js:1214 |
 | `chatSendTurn` | frontend/js/chat-turn.js:22 |
 | `chatTurnPayload` | frontend/js/chat-turn.js:56 |
-| `commitStagedImages` | frontend/js/chat-turn.js:754 |
-| `continueRunControls` | frontend/js/chat-turn.js:1504 |
-| `deleteChatTurn` | frontend/js/chat-turn.js:1446 |
-| `forkFromBubble` | frontend/js/chat-turn.js:1549 |
-| `manualPauseControls` | frontend/js/chat-turn.js:1580 |
-| `markAnswerNotRight` | frontend/js/chat-turn.js:1249 |
-| `markFollowup` | frontend/js/chat-turn.js:1606 |
-| `mountChatTimer` | frontend/js/chat-turn.js:808 |
-| `offerFollowups` | frontend/js/chat-turn.js:686 |
-| `offerReminder` | frontend/js/chat-turn.js:625 |
-| `paintChatTimer` | frontend/js/chat-turn.js:795 |
-| `regenerateAsItems` | frontend/js/chat-turn.js:1279 |
-| `regenerateWithItems` | frontend/js/chat-turn.js:1294 |
-| `removeChatBubble` | frontend/js/chat-turn.js:1630 |
-| `renderRecordsDetails` | frontend/js/chat-turn.js:1401 |
-| `revalidateSelection` | frontend/js/chat-turn.js:569 |
-| `saveFollowups` | frontend/js/chat-turn.js:780 |
-| `selectionContextBlock` | frontend/js/chat-turn.js:727 |
-| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:838 |
-| `startChatTimer` | frontend/js/chat-turn.js:821 |
-| `stopChatTimer` | frontend/js/chat-turn.js:829 |
+| `commitStagedImages` | frontend/js/chat-turn.js:755 |
+| `continueRunControls` | frontend/js/chat-turn.js:1521 |
+| `deleteChatTurn` | frontend/js/chat-turn.js:1463 |
+| `forkFromBubble` | frontend/js/chat-turn.js:1569 |
+| `manualPauseControls` | frontend/js/chat-turn.js:1600 |
+| `markAnswerNotRight` | frontend/js/chat-turn.js:1266 |
+| `markFollowup` | frontend/js/chat-turn.js:1626 |
+| `mountChatTimer` | frontend/js/chat-turn.js:809 |
+| `offerFollowups` | frontend/js/chat-turn.js:687 |
+| `offerReminder` | frontend/js/chat-turn.js:626 |
+| `paintChatTimer` | frontend/js/chat-turn.js:796 |
+| `regenerateAsItems` | frontend/js/chat-turn.js:1296 |
+| `regenerateWithItems` | frontend/js/chat-turn.js:1311 |
+| `removeChatBubble` | frontend/js/chat-turn.js:1650 |
+| `renderRecordsDetails` | frontend/js/chat-turn.js:1418 |
+| `revalidateSelection` | frontend/js/chat-turn.js:570 |
+| `saveFollowups` | frontend/js/chat-turn.js:781 |
+| `selectionContextBlock` | frontend/js/chat-turn.js:728 |
+| `settlePendingAgentQuestion` | frontend/js/chat-turn.js:839 |
+| `startChatTimer` | frontend/js/chat-turn.js:822 |
+| `stopChatTimer` | frontend/js/chat-turn.js:830 |
 
 ### frontend/js/chat-undo.js (11)
 
@@ -37662,7 +37662,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30673)
+## Tests (30677)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41366,6 +41366,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_skill_gating_lchat184.py | 7 |
 | tests/test_skill_normalise_paths.py | 6 |
 | tests/test_skill_origin_outside.py | 6 |
+| tests/test_skill_run_again_lchat831.py | 4 |
 | tests/test_skill_run_undo.py | 5 |
 | tests/test_skill_runner_paths.py | 3 |
 | tests/test_skill_safety_snapshot.py | 4 |
@@ -42150,7 +42151,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (674)
+## Plan headings (675)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -42549,12 +42550,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Model suggestion in the welcome, 2026-12-20 (L-chat-834) | docs/roadmap/CHAT_PLAN.md:1890 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:448 |
+| Needs hardware | docs/roadmap/LEDGER.md:447 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:440 |
+| Owner calls | docs/roadmap/LEDGER.md:439 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42737,11 +42738,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:679 |
+| Plan session briefs | docs/roadmap/LEDGER.md:678 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
 | Rules for the whole plan | docs/roadmap/UI_MODERNISATION_PLAN.md:50 |
+| Run again on a finished skill run, 2026-12-20 (L-chat-831) | docs/roadmap/CHAT_PLAN.md:1894 |
 | Section 8's two cheap additions: **built 2026-10-05**, see | docs/roadmap/TIMELINE_PLAN.md:135 |
 | Settings information architecture (INBOX 444) | docs/roadmap/UI_MODERNISATION_PLAN.md:795 |
 | Sources | docs/roadmap/MINDMAP_PLAN.md:200 |
@@ -42795,25 +42797,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:695 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:779 |
-| documents | docs/roadmap/LEDGER.md:258 |
-| documents | docs/roadmap/LEDGER.md:719 |
-| general | docs/roadmap/LEDGER.md:350 |
+| chat | docs/roadmap/LEDGER.md:694 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:778 |
+| documents | docs/roadmap/LEDGER.md:257 |
+| documents | docs/roadmap/LEDGER.md:718 |
+| general | docs/roadmap/LEDGER.md:349 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:683 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:791 |
+| graph | docs/roadmap/LEDGER.md:682 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:790 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:304 |
-| mindmap | docs/roadmap/LEDGER.md:731 |
-| timeline | docs/roadmap/LEDGER.md:337 |
-| timeline | docs/roadmap/LEDGER.md:755 |
-| ui-modernisation | docs/roadmap/LEDGER.md:309 |
-| ui-modernisation | docs/roadmap/LEDGER.md:743 |
-| whiteboard | docs/roadmap/LEDGER.md:250 |
-| whiteboard | docs/roadmap/LEDGER.md:707 |
-| world-class | docs/roadmap/LEDGER.md:341 |
-| world-class | docs/roadmap/LEDGER.md:767 |
+| mindmap | docs/roadmap/LEDGER.md:303 |
+| mindmap | docs/roadmap/LEDGER.md:730 |
+| timeline | docs/roadmap/LEDGER.md:336 |
+| timeline | docs/roadmap/LEDGER.md:754 |
+| ui-modernisation | docs/roadmap/LEDGER.md:308 |
+| ui-modernisation | docs/roadmap/LEDGER.md:742 |
+| whiteboard | docs/roadmap/LEDGER.md:249 |
+| whiteboard | docs/roadmap/LEDGER.md:706 |
+| world-class | docs/roadmap/LEDGER.md:340 |
+| world-class | docs/roadmap/LEDGER.md:766 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

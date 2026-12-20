@@ -1890,3 +1890,7 @@ Brief. Decisions (do not re-decide): (1) the agent drives through the app's own 
 ## Model suggestion in the welcome, 2026-12-20 (L-chat-834)
 
 Design. The model bench measures installed models on the owner's own filed notes, so a first run has no report; the welcome's setup step therefore reads the last finished report (`GET /models/bench/suggestion`, `bench.suggestion`): its recommended model, if installed and not already the chat model, with one line of scores. It offers only: "Use this one" posts `/models/chat-model`, "Not now" drops the line, nothing downloads. A first run with no report has no suggestion; bench-on-sample-notes is a new ledger row.
+
+## Run again on a finished skill run, 2026-12-20 (L-chat-831)
+
+Design. A finished skill run (not stopped, paused or out of rounds) ends with the run-continue row's "Run again" (`appendRunResumeControls`), the same recipe as Resume. It reopens `askSkillInputs`, the dialog the first run used, filled with that run's `skillInputs` (the scope is the skill's own inputs); Cancel leaves the offer standing, OK calls `startSkill` with the new values. A skill with no inputs runs as it was. The turn is saved with its run state whenever a skill ran, so reopening the chat keeps the control.
