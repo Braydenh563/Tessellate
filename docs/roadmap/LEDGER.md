@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
-| chat | 0 | 215 | 0 | 0 | 55 | 215 |
+| chat | 0 | 214 | 0 | 0 | 55 | 214 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 604 | 0 | 2 | 230 | 604 |
+| all | 0 | 603 | 0 | 2 | 230 | 603 |
 
 ## Dispatch
 
@@ -232,7 +232,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-831** `chat` open, M: Run again on a finished skill run over a different note scope. From BACKLOG audit 2026-12-19, BL-21-9, area chat-ai, impact 2. Evidence: Only step re-run in answer-kit.js:313; no Run again on a skill run header (grep skills.js empty)
-- [ ] **L-chat-832** `chat` open, M: Silent event-triggered snapshot before a bulk skill run, kept for a short window. From BACKLOG audit 2026-12-19, BL-21-10, area import-export-backup, impact 2. Evidence: Whole-run Undo built (undoSkillRun note-history.js:349); the snapshot half is not found
 - [ ] **L-chat-834** `chat` open, M: Suggest a default model from the model bench on first run. From BACKLOG audit 2026-12-19, BL-27-6, area chat-ai, impact 2. Evidence: model-bench.js and ai/bench.py built; onboarding.js has no suggestion
 - [ ] **L-chat-838** `chat` open, M: Recall past chats by meaning, also outside agent mode. From BACKLOG audit 2026-12-19, BL-79b-8, area chat-ai, impact 2. Evidence: chats.py:132 is keyword search in agent mode only
 - [ ] **L-chat-839** `chat` open, M: Offer tool-free mode after two tool-path failures. From BACKLOG audit 2026-12-19, BL-95-2, area harness, impact 3. Evidence: ollama_client.py:827 _tools_path_is_broken; no offer event

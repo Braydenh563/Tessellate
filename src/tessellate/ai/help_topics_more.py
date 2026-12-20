@@ -123,7 +123,7 @@ MORE_TOPICS: list[dict] = [
             "desktop app, Also copy each backup to sends a second copy to a folder "
             "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
-            "up now, before an update or a restore), its size and whether it "
+            "up now, before an update, a restore or a skill run that can write, the last kept a day), its size and whether it "
             "was checked. App cache, at the bottom: Clear app cache "
             "reloads the app with fresh files and never touches your notes."
         ),
