@@ -2467,28 +2467,7 @@ label.setting-check,
   max-width: 24rem;
 }
 
-.onboarding-dots {
-  display: flex;
-  justify-content: center;
-  gap: 0.4rem;
-  margin: 1rem 0;
-}
-
-.onboarding-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--border);
-  transition: background var(--ui-base) var(--ease-out);
-}
-
-.onboarding-dot.active {
-  background: var(--accent);
-}
-
-/* The "pull a model" / "add example notes" offers on the setup slide, 
-   centred and wrapping, to match the slide text above it rather than the
-   left-aligned .row default. */
+/* The name field and the recovery key button on the welcome, centred and wrapping to match the text above them. */
 .onboarding-actions {
   justify-content: center;
   flex-wrap: wrap;
@@ -2500,35 +2479,9 @@ label.setting-check,
   display: none;
 }
 
-/* On phones the last slide's "Skip the tour" is "Skip" and the footer's gaps tighten, so Skip, Back and Start the tour
-   share one row (L-ui-modernisation-278: 302px of buttons in a 278px footer at 360, 248px in 238px at 320). The aria-label
-   keeps the full name. */
-@media (max-width: 599.98px) {
-  .onboarding-skip-tail {
-    display: none;
-  }
-
-  .onboarding-footer,
-  .onboarding-footer > .row {
-    gap: var(--space-1);
-  }
-}
-
-/* The preferences card: a label and its select per row; a row wraps, the select under its label, where it does not fit beside it. */
-.onboarding-prefs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: 100%;
-  text-align: left;
-}
-
-.onboarding-pref {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-4);
+.onboarding-name {
+  flex: 1 1 10rem;
+  min-width: 0;
 }
 
 /* --- help guide accordion ------------------------------------------------------ */

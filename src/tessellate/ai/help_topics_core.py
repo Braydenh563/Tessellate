@@ -223,9 +223,9 @@ HELP_TOPICS: list[dict] = [
             "quiet topics",
         ),
         "body": (
-            "The Dashboard is the at-a-glance home: a greeting with a line "
-            "composed from your notes (what you wrote today or last, worded a "
-            "little differently each visit and every few minutes), what is due and a pattern your notes show (a subject you "
+            "The Dashboard is the at-a-glance home: a plain hello in your persona's voice, "
+            "one true line when there is one (an overdue reminder, what is due today, a checklist left open, a milestone), a line "
+            "composed from your notes (what you wrote today or last, worded a little differently each visit and every few minutes), what is due and a pattern your notes show (a subject you "
             "keep writing about, a busy week; Tidy lists them), a search box, the Quick access tiles "
             "and widgets. Widgets include reminders, recent notes, stats, your streak, "
             "Most opened this month and Filings to check. The Digest widget is your day "

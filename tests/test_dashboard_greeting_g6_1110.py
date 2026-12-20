@@ -8,18 +8,19 @@ from datetime import date, datetime, timedelta
 import pytest
 
 from tessellate.ai import composer_voice, greeting_compose as g
+from tessellate.ai import greeting_voice as gv
 from tessellate.api import chat_extra
 from tessellate.entry import manager
 
 NOW = datetime(2026, 10, 26, 8, 30)
-WELCOMING = ("Welcome back", "Hello again", "A fresh page")
+WELCOMING = ("Welcome back", "Hello again", "The page is fresh today")
 
 
 def _headlines(facts: g.NotebookFacts) -> set[str]:
     out = set()
     for day in range(1, 29):
         for hour in range(24):
-            out.add(g.compose(datetime(2026, 10, day, hour, 5), facts)[0])
+            out.add(gv.compose(datetime(2026, 10, day, hour, 5), facts, gv.Voice(names=("atlas",)))[0])
     return out
 
 
@@ -30,8 +31,8 @@ def test_an_empty_notebook_is_never_welcomed_back():
 
 def test_a_fresh_page_is_said_only_when_nothing_is_written_today():
     seen = _headlines(g.NotebookFacts(total=20, today=2, days_since_last=0))
-    assert "A fresh page" not in seen and not seen & {"Welcome back", "Hello again"}
-    assert "A fresh page" in _headlines(g.NotebookFacts(total=20, today=0, days_since_last=2))
+    assert "The page is fresh today" not in seen and not seen & {"Welcome back", "Hello again"}
+    assert "The page is fresh today" in _headlines(g.NotebookFacts(total=20, today=0, days_since_last=2))
 
 
 def test_the_dashboard_welcome_for_an_empty_notebook_does_not_greet_again(session):

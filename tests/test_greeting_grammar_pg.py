@@ -59,17 +59,6 @@ def test_every_persona_greeting_calls_you_one_way_at_most(voice):
                     assert add or not (name and append), out
 
 
-@pytest.mark.parametrize("voice", [n for n in pv.NAMES if pv._record(n).get("a")])
-def test_every_address_word_a_persona_builds_is_seen(voice):
-    """A line filled with the persona's address (`greeting_hand.SLOT_TEMPLATES`) is known to call you something."""
-    words = list(tables._addresses(voice))
-    said = re.compile(rf", (?:{'|'.join(map(re.escape, words))})\b(?![-'])")
-    built = [line for line in tables.SLOTS[voice]["morning"] if said.search(line)]
-    assert built
-    for line in built:
-        assert address.addressed(line), line
-
-
 @pytest.mark.parametrize(("phrase", "append", "expect"), [
     ("Nice to see you, traveller", True, "Nice to see you, Brayden."),
     ("Nice to see you, traveller", False, "Nice to see you, traveller."),

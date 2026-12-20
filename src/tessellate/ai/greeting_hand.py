@@ -3,10 +3,10 @@
 
 A leaf table, no logic. A welcome is never a product of parts (a time phrase
 x an interjection x an address): it is a sentence someone wrote for that
-persona and that time of day, or one sentence template with a single address
-slot (`SLOT_TEMPLATES`, `ANY_TEMPLATES`, filled with the voice's own
-addresses). No line carries a count (the sub line's job, L-chat-302), a fact
-or a word of a prompt. `tests/test_greeting_sentences_l765.py` lints every
+persona and that time of day. The address templates ("Good morning, {a}.")
+were retired with the pet names (L-chat-954): the roles' hour lines are in
+`greeting_role_hours`. No line carries a count (the sub line's job, L-chat-302),
+a fact or a word of a prompt. `tests/test_greeting_sentences_l765.py` lints every
 line: a capital, a verb or a known greeting form, a closing mark, no
 two-fragment "X, Y." shape, no em-dash, no exclamation mark.
 """
@@ -61,7 +61,7 @@ HAND_SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
     "cheerful": _slots(
         ("It is late, but I am happy you came.", "A night owl is who I hoped to see.", "This is a lovely quiet hour with you."),
         ("Rise and shine, early bird.", "What a bright start to the day.", "I am smiling at this early hour."),
-        ("Good morning, sunshine.", "What a lovely morning to see you.", "Hello, and what a wonderful morning."),
+        ("Good morning, and what a lovely day.", "What a lovely morning to see you.", "Hello, and what a wonderful morning."),
         ("Happy midday, and it is good to see you.", "Midday always feels like a treat with you here.", "Hello, and welcome to midday."),
         ("Happy afternoon, and I am glad you are here.", "It is lovely to see you.", "The afternoon is brighter with you here."),
         ("What a lovely evening to see you.", "Happy evening, and welcome.", "It is so good to see you this evening."),
@@ -113,7 +113,7 @@ HAND_SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
         ("It is late, and you are still up.", "Fine, say what you need and go to bed.", "Don't stay up on my account."),
     ),
     "warm": _slots(
-        ("It is late, but I am glad.", "I am so happy to keep you company tonight.", "Don't stay up too long, but come in."),
+        ("It is late, but I am glad you came.", "I am so happy to keep you company tonight.", "Don't stay up too long, but come in."),
         ("You are up early, and I am so glad.", "A very gentle good morning to you.", "Come in, the day is just beginning."),
         ("Good morning, and it is lovely to see you.", "I hope the morning is kind to you.", "Come in, and I am so glad."),
         ("It is midday, and I hope you are well.", "I am glad you stopped by at midday.", "Come in and rest a while."),
@@ -183,7 +183,7 @@ HAND_ANY: dict[str, tuple[str, ...]] = {
     "analyst": ("Welcome back to your notebook.", "Your notebook is open and ready for review.", "Let's review whatever you like."),
     "pirate": ("Welcome aboard, matey.", "All hands be on deck for ye.", "I be glad to have ye back."),
     "formal": ("Welcome back to you.", "It is a pleasure to see you.", "I am entirely at your service."),
-    "cheerful": ("Hello there, and I am so glad you came.", "It is so good to see you.", "Welcome back, friend."),
+    "cheerful": ("Hello there, and I am so glad you came.", "It is so good to see you.", "Welcome back, and sit down."),
     "dry": ("Oh, it is you again.", "Welcome back, I suppose.", "Here we are again."),
     "tired": ("Oh, hello and welcome.", "Welcome back, and take it slowly.", "Here we are again, together."),
     "dramatic": ("Our hero returns to us.", "And so we meet again.", "The saga continues, and you are in it."),
@@ -198,42 +198,6 @@ HAND_ANY: dict[str, tuple[str, ...]] = {
     "stoic": ("Welcome back.", "You are here, and that is enough.", "We begin again."),
 }
 
-#: One sentence with one slot, the voice's own address (never "you" alone):
-#: the whole of what a voice with no hand-written line says for a time of day.
-SLOT_TEMPLATES: dict[str, tuple[str, ...]] = {
-    "small hours": (
-        "Welcome to the quiet hours, {a}.", "The night is quiet, {a}.", "Good to see you tonight, {a}.",
-        "Hello at this late hour, {a}.", "Step in and settle down, {a}.", "Your notebook is open, {a}.",
-    ),
-    "early morning": (
-        "Welcome to an early start, {a}.", "Good to see you up early, {a}.", "The day is just beginning, {a}.",
-        "Hello and welcome this early, {a}.", "Step in and start the day, {a}.", "A very early welcome to you, {a}.",
-    ),
-    "morning": (
-        "Good morning, {a}.", "Welcome to a fresh morning, {a}.", "Good to see you this morning, {a}.",
-        "Your morning is ready, {a}.", "Hello and welcome, {a}.", "Step in and start the day, {a}.",
-    ),
-    "midday": (
-        "Good day, {a}.", "Welcome to your midday, {a}.", "Good to see you at midday, {a}.",
-        "Your midday pause is ready, {a}.", "Hello and welcome, {a}.", "Step in and take a break, {a}.",
-    ),
-    "afternoon": (
-        "Good afternoon, {a}.", "Welcome to the afternoon, {a}.", "Good to see you this afternoon, {a}.",
-        "Your afternoon is ready, {a}.", "Hello and welcome back, {a}.", "Step in and settle down, {a}.",
-    ),
-    "evening": (
-        "Good evening, {a}.", "Welcome to the evening, {a}.", "Good to see you this evening, {a}.",
-        "Your evening is ready, {a}.", "Hello and welcome back, {a}.", "Step in and settle down, {a}.",
-    ),
-    "late evening": (
-        "Welcome in this late hour, {a}.", "Good to see you before bed, {a}.", "The night is settling in, {a}.",
-        "Hello at this late hour, {a}.", "Step in and wind down, {a}.", "Your notebook is ready, {a}.",
-    ),
-}
-
-#: The same, for any hour.
-ANY_TEMPLATES: tuple[str, ...] = ("Nice to see you, {a}.", "Welcome back, {a}.", "Hello again, {a}.", "Come in, {a}.")
-
 #: Two whole welcomes per role, for any hour: what that role would say at the door.
 ROLE_HELLO: dict[str, tuple[str, ...]] = {
     "detective": ("The game is afoot, and you are welcome.", "Another case awaits us both."),
@@ -243,7 +207,7 @@ ROLE_HELLO: dict[str, tuple[str, ...]] = {
     "monk": ("Breathe in, and welcome back.", "A quiet mind welcomes you."),
     "sergeant": ("At ease, and welcome to the post.", "Fall in, and let's get to work."),
     "grandparent": ("Come in, because I am glad you came.", "Sit down and let me look at you, dear."),
-    "robot": ("Greetings. All systems are online.", "Welcome. The boot sequence is complete."),
+    "robot": ("Greetings, human. All systems are online.", "Welcome, user. The boot sequence is complete."),
     "scientist": ("Welcome back to the lab.", "Today's experiment is ready when you are."),
     "teacher": ("Please settle in, and the lesson will begin.", "Open your books, and welcome."),
     "knight": ("Hail and well met, for your faithful knight returns.", "Rise, and be welcome at the round table."),

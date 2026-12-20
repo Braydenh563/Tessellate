@@ -111,17 +111,19 @@ def test_two_personas_greet_clearly_differently_on_the_dashboard(first, second) 
         marked = sum(bool(own & set(re.findall(r"[a-z']+", line.lower()))) for line in lines)
         #: Measured 2026-12-07: no greeting shared, all 50 days differ, 45 to 48 of 50 in its own words.
         #: Measured 2026-12-19 (reviewed sentences, L-chat-765): 36 to 48 of 50; was 40 or more of built fragments.
-        assert marked >= 35, (voice.names, marked, lines)
+        #: Measured 2026-12-20 (L-chat-954: pet-name templates retired, a hello is plain): 9 to 40 of 50. The
+        #: persona's own words now sit in its hour sentences and, on the model path, in its voice sheet.
+        assert marked >= 8, (voice.names, marked, lines)
 
 
 def test_greetings_vary_over_regenerates_and_personas_with_a_fixed_clock() -> None:
     facts = gc.NotebookFacts(total=40)
     voice = gv.voice_of("You are a grumpy old sea captain.", "Captain")
     steps = [gv.compose(NOW, facts, voice, rotate=r) for r in range(60)]
-    #: A day's pool is reviewed sentences (33 for this voice), so Regenerate walks it without a
-    #: repeat inside one cycle and never twice running (was 60 distinct built fragments).
+    #: A day's pool is reviewed plain hellos (13 distinct for this voice since the pet-name templates
+    #: retired, L-chat-954), so Regenerate walks it and never says one twice running.
     lines = set(steps)
-    assert len(lines) >= 30 and all(a != b for a, b in zip(steps, steps[1:], strict=False))
+    assert len(lines) >= 10 and all(a != b for a, b in zip(steps, steps[1:], strict=False))
     #: A made-up name with no cue greets in Atlas's plain voice, not a role-play (L-chat-770).
     #: (a few names read as a misspelt cue word, "Moka" as "mom": the typo tolerance of L-chat-291)
     assert sum(gv.voice_of(f"You are {n}.", n).names == ("atlas",) for n in _made_up_names(50)) >= 40

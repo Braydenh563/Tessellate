@@ -65,6 +65,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Calendar events, step 2 (L-timeline-22): `POST` and `PATCH /reminders` take `kind`, `end_at`, `place` and `people`; people come back as names with an entity id where a page exists, and a past event is stored done.
 - Calendar events, step 3 (L-timeline-22, L-timeline-23): chat tools `add_event` and `list_events` (start, end, place, people) share the API's writer.
 - Calendar events, step 1 (L-timeline-22): reminders gain `kind`, `end_at`, `place` and `people` (migration a3e5c7d9b1f4); every existing row stays a reminder.
+- The Atlas greeting is a whole sentence for every time of day instead of a short phrase (L-chat-929).
+- Each role voice greets with its own sentence for every time of day (L-chat-930).
+- The greeting is a plain hello plus one true line about your notebook, such as an overdue reminder, in your persona's voice (L-chat-954, L-chat-1106, L-chat-955).
+- The Chat welcome names one assistant, and an empty notebook's dashboard line is a Write your first note button (L-chat-957).
+- The welcome is a single card with your name and where your notes live, and the tour is offered afterwards instead of started (L-chat-956).
+- Opening a board with a mouse click leaves nothing selected; only the hover grips are prepared (L-whiteboard-200).
+- A template zone's sub-writing keeps its text and undoes and redoes correctly (L-whiteboard-155).
+- A board places an SVG cleaned by default, as a PNG when it cannot be cleaned, or as the trusted original shown only as a picture (L-whiteboard-202).
+- When the app locks the screen walk stops at once, and one Escape closes both the walk and the panel it opened (L-chat-1012).
+- Find anything no longer covers its results with a suggestion list, closes on one Escape, and its rows no longer repeat the title or the space (L-chat-958, L-chat-959).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).

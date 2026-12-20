@@ -90,7 +90,7 @@ def test_a_misspelt_opening_name_is_repaired(ai_client, fake_ollama, monkeypatch
 
     monkeypatch.setattr(routes_insights, "NAME_USE_CHANCE", 1.0)
     ai_client.put("/preferences", json={"display_name": "Brayden"})
-    fake_ollama.librarian_reply = "Braiden, ready to write?"
+    fake_ollama.librarian_reply = "Braiden, ready to write."
     body = ai_client.get("/insights/greeting?block=morning").json()
     assert body["greeting"] == "Brayden, ready to write"
     assert body["append_name"] is False

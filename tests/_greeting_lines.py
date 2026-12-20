@@ -18,7 +18,6 @@ def all_lines() -> list[tuple[str, str, str]]:
         out |= {("atlas", slot, f"{p}.") for p in phrases}
     for phrases in gc.WEEKDAY_PHRASES.values():
         out |= {("atlas", "weekday", f"{p}.") for p in phrases}
-    out |= {("atlas", "empty", f"{p}{m}") for p, m in gc._context_phrases(gc.NotebookFacts(), "morning")}
     return sorted(out)
 
 

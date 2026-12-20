@@ -363,7 +363,7 @@ function renderChatEmptyState() {
   //: turn this off", and Atlas is the one that can.
   //: Said shorter (INBOX 464 (16)): the default label named Atlas twice in
   //: one line and took two lines at 390.
-  empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "Ask Atlas what it can change"));
+  empty.appendChild(atlasSuggestion("What can Atlas change in my notebook?", "What can you change?"));
   //: **The starters belong in the empty state, not in a strip above the
   //: composer.** Measured at 1440px: the welcome was a 326px column of centred
   //: text in a 1062px pane with four suggestion chips jammed against the

@@ -507,6 +507,7 @@ function finderRender() {
       finderState.corrected ? `, showing results for “${finderState.corrected}”` : ""
     }${finderState.notices.length ? `. ${finderState.notices.join(" ")}` : ""}`;
   }
+  const sameSpace = rows.length > 1 && new Set(rows.map((hit) => hit.space || "default")).size === 1;
   const icons = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k.icon]));
   const names = Object.fromEntries(FINDER_KINDS.map((k) => [k.key, k]));
   //: **Grouped by kind, once there is more than one kind on screen.**
@@ -641,6 +642,8 @@ function finderRender() {
     more.addEventListener("click", () => finderSearch(true));
     results.after(more);
   }
+  //: The suggestion list gives way once rows are drawn (search-suggest.js `data-suggest-pane`, L-chat-958).
+  window.fillSearchSuggest?.();
 }
 
 //: Up and down move a highlight rather than focus, so the input keeps the

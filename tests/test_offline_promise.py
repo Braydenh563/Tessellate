@@ -203,4 +203,4 @@ def test_the_lock_card_and_the_welcome_card_agree_on_what_goes_online():
     welcome = frontend_text("js/onboarding.js")
     assert "nothing goes online unless you turn it on later" not in lock
     assert "Only model downloads, web search and the update check use the internet." in lock
-    assert "downloads models once" in welcome and "web search and the update check" in welcome
+    assert "Web search and the update check can reach the internet, and both stay off until you turn them on" in welcome

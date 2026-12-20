@@ -49,7 +49,7 @@ def test_every_builtin_persona_has_its_own_voice():
 def test_every_table_voice_has_every_slot_and_its_own_lines():
     for name, slots in tables.SLOTS.items():
         assert set(slots) == {slot for _end, slot in gc.SLOTS}, name
-        assert all(len(lines) >= 3 for lines in slots.values()), name
+        assert all(lines for lines in slots.values()), name
     assert set(tables.BUILTIN_VOICE.values()) <= set(tables.SLOTS) | {"atlas"}
 
 

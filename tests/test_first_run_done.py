@@ -20,10 +20,14 @@ def _fn(text: str, name: str) -> str:
     return text[start : text.index("\n  }\n", start)]
 
 
-def test_the_welcome_last_press_opens_the_tour():
-    body = _fn(frontend_text("js/onboarding.js"), "onboardingNext")
-    assert "closeOnboarding(tourOn)" in body
-    assert 'if (tourOn) openTour("basics")' in body
+def test_the_welcome_last_press_offers_the_tour_and_does_not_start_it():
+    # L-chat-956 (intent moved: the welcome used to open the tour itself; the owner's audit wants it offered).
+    text = frontend_text("js/onboarding.js")
+    body = _fn(text, "onboardingNext")
+    assert "closeOnboarding()" in body and "offerTour()" in body
+    offer = _fn(text, "offerTour")
+    assert 'toastAction("There is a guided tour of Tessellate if you want it.", "Take the tour", () => openTour("basics"))' in offer
+    assert 'openTour("basics")' not in body
 
 
 def test_closing_the_welcome_is_remembered():
