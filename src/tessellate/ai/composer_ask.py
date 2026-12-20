@@ -211,6 +211,12 @@ def _newest_answers(question: str) -> bool:
 _UNNAMED_ASK = lazy_compile(r"^(?:who|where|how (?:much|many)|what (?:should|do you think|would you))\b")
 
 
+def names_nothing(question: str) -> bool:
+    """A who, where or how-much with no subject ("who do I know"): its words ask, none names a thing
+    to find, so a related word of "know" ("live": "Past Lives") is no reason to read a note (L-general-682)."""
+    return bool(_UNNAMED_ASK.match(" ".join(question.lower().split()))) and not subject_terms(question)
+
+
 def _guessing_recent(question: str) -> bool:
     """A fallback to the newest notes for a who, where or how-much that names
     nothing to look for: the answer says it is a fallback (audit 1030 Z34)."""
