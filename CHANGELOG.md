@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: "my top 3 most used documents" ranks the kind by last edit and says no usage record is kept; "the last board I edited" answers the last whiteboard and names a newer mind map beside it (L-chat-673, L-chat-674)
 - Documents: one word count for a document, the editor's dock count (markdown marks left out), in the list, the card and the read tool (L-chat-672)
 - Chat: "Summarise my newest notes" no longer carries the writer's last word past the "how busy with assignments" clause (L-chat-671)
 - Chat: the fact check ties a span to the row its clause names and a count to the label it names, not any date gap or any count of the noun (L-chat-865, L-chat-866)
