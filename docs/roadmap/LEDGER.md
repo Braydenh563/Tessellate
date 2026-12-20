@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
-| world-class | 0 | 10 | 0 | 1 | 72 | 10 |
+| world-class | 0 | 12 | 0 | 1 | 72 | 12 |
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 554 | 0 | 24 | 231 | 554 |
+| all | 0 | 556 | 0 | 24 | 231 | 556 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -423,6 +423,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-1037** `world-class` open, M: Triage the 11 companion sweeps and five throwfates cases not examined in the 2026-11-21 pass. From BACKLOG audit 2026-12-19, BL-sweeps-triaged-a-5, area tests-ci, impact 1. Evidence: Names: viewerclash, companionsleeptab, locomotion, perchwords, perchall and others; BACKLOG-only
 - [ ] **L-world-class-1038** `world-class` open, M: Fix the board sweeps still failing: mapmorezoom (42 px off), toolgrid (448.72 px), connlabel (no button). From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-1.a, area whiteboard, impact 1. Evidence: Failed both runs 2026-11-22; BACKLOG-only; L-world-class-413
 - [ ] **L-world-class-1039** `world-class` open, S: Fix the companion sweeps atlasaura, companioneyes (pupil edge, 2 of 16 samples) and the peekdown exit. From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-3.a, area companions, impact 1. Evidence: Failed two measured runs 2026-11-22; companioneyes worst 0.13; BACKLOG-only
+- [ ] **L-world-class-1041** `world-class` open, M: Boot CSS sits one byte under its budget, so any boot-sheet polish must first win bytes back. From polish worker 2026-12-20. Evidence: tests/test_boot_budget.py measures 150799 of 150800 gzip bytes after 28431187; that fix had to delete a dead margin-left in 03-dashboard-widgets.css to land one rule. Recommendation: move tab-only rules (reminders, whiteboard misc in 07) to a lazy sheet or prune dead declarations to win about 1 kB back; do not raise the cap.
+- [ ] **L-world-class-1042** `world-class` open, S: Reminders heading still clips at 320 wide (82 of 117px). From polish worker 2026-12-20. Evidence: Measured after 4221b7bb: #tab-reminders .dock-identity h2 is 82px wide with scrollWidth 117 at a 320 viewport (117 of 117 at 360, 390 and 599). Recommendation: let the dock's actions fold to icons below 360, or wrap the heading row.
 
 ## general
 - [ ] **L-general-553** `general` open, S: Dashboard and Notes tab press forced layout (65 to 102ms in the owner's log) not reproduced at 1280x752; needs the owner's trace stack. From owner lag log 2026-12-13, item 2. Evidence: scratchpad probe tabclick.js at 1280x752 and 1000x752, 4x: #tab-btn-dashboard and #tab-btn-notes onclick forced 0ms (graph tab fixed in 1b3ddee72)
