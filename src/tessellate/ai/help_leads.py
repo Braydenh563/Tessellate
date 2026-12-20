@@ -305,6 +305,7 @@ TOPIC_LEADS: dict[str, str] = {
     # Settings and support
     "profile": "Tell Atlas your name and a little about you for more personal answers.",
     "general-settings": "Set the calendar, seasons, bin and chat history to the way you work.",
+    "briefing": "Have a chat of what is due and what changed written for you on a schedule.",
     "desktop-companion": "Let the companion live on your desktop while the app is minimised.",
     "desktop-companion-moods": "When the desktop companion looks sad, waves, or looks confused.",
     "updates": "Check for a newer version and install it when you choose.",

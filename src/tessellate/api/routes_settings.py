@@ -334,6 +334,9 @@ class PreferencesBody(BaseModel):
     #: a Python weekday, 0 Monday to 6 Sunday).
     week_start: Literal["auto", "monday", "saturday", "sunday"] | None = None
     week_start_locale: int | None = Field(default=None, ge=0, le=6)
+    #: The scheduled briefing written into Chat (`ai/briefing.py`): how often, and at what time of day.
+    briefing_frequency: Literal["off", "daily", "weekdays", "weekly"] | None = None
+    briefing_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
     #: Whether `before:` in a search counts its own day (Q25); off by default.
     before_includes_day: bool | None = None
     #: The order a numeric date such as 3/4 is read in; "auto" follows the browser's region.
@@ -823,6 +826,8 @@ def _prefs_notebook(config) -> dict:
         "writing_style": config.get_preference("writing_style", "notes"),
         "week_start": config.get_preference("week_start", "auto"),
         "week_start_locale": config.get_preference("week_start_locale", 0),
+        "briefing_frequency": config.get_preference("briefing_frequency", "off"),
+        "briefing_time": config.get_preference("briefing_time", "08:00"),
         "before_includes_day": config.get_preference("before_includes_day", False),
         "date_order": config.get_preference("date_order", "auto"),
         "time_format": config.get_preference("time_format", "auto"),
@@ -1172,7 +1177,7 @@ SETTINGS_FILE_VERSION = 1
 #: not a choice a person would carry to another one: the detected time zone, a
 #: folder path on this disk, and the one-time "seen it" flags.
 _NOT_EXPORTED = frozenset(
-    {"timezone", "week_start_locale", "season_locale", "export_save_dir", "backup_copy_dir", "console_view_intro_seen", "tray_hide_explained"}
+    {"timezone", "week_start_locale", "briefing_last_slot", "season_locale", "export_save_dir", "backup_copy_dir", "console_view_intro_seen", "tray_hide_explained"}
 )
 
 

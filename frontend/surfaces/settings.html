@@ -3083,8 +3083,10 @@
                   shortcut. The key opens a one-line box on the Tessellate that is
                   already running; Enter saves the note and the box closes. On a
                   phone, Share to Tessellate does the same.
-                  In the Windows app the Capture hotkey (Ctrl+Alt+N) does this
-                  without a shortcut: it raises the window on a new note. If
+                  In the Windows app, and on Linux under X11, the Capture hotkey
+                  (Ctrl+Alt+N) does this without a shortcut: it raises the window on a new note.
+                  Wayland and macOS have none yet, so the line under the row says
+                  so; use the system shortcut above there. If
                   another program holds the keys, the line under it says so;
                   type another combination, such as Ctrl+Alt+J.
                 </p>
@@ -3296,6 +3298,33 @@
                    was the one unit too long for the row, and it wrapped onto a
                    line of its own under the input. -->
               <p class="muted text-sm">0 keeps every chat. Pinned chats are never deleted, however old they are.</p>
+              <h3>Briefing</h3>
+              <div class="row align-center" id="briefing-row">
+                <label for="pref-briefing-frequency" class="muted">Write a briefing</label>
+                <select id="pref-briefing-frequency" title="How often a briefing is written">
+                  <option value="off">Never (default)</option>
+                  <option value="daily">Every day</option>
+                  <option value="weekdays">On weekdays</option>
+                  <option value="weekly">Every Monday</option>
+                </select>
+                <label for="pref-briefing-time" class="muted">at</label>
+                <input id="pref-briefing-time" type="time" aria-label="Briefing time">
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="briefing-help" aria-controls="briefing-help" aria-expanded="false"
+                  title="About the briefing" aria-label="About the briefing">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="briefing-help" role="dialog" aria-label="About the briefing">
+                <p>
+                  A briefing is a chat titled with the day: what is due today, what is
+                  overdue and which notes changed since the last one. It is written once
+                  when its time comes while Tessellate is open. If the app was closed
+                  at that time, one briefing is written when it next opens, not one per
+                  missed day. Switching it on never writes a briefing for a time that
+                  has already passed today.
+                </p>
+              </div>
             </details>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"

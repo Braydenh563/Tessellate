@@ -650,6 +650,9 @@ def _reset_the_librarian():
     autonomous.stop()
     autonomous._working.clear()
     autonomous.reset_state()
+    from tessellate.ai import briefing
+
+    briefing.stop()
 
 
 @pytest.fixture(autouse=True)
