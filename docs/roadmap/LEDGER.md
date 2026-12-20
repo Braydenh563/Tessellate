@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 165 | 0 | 12 | 50 | 165 |
-| all | 0 | 551 | 0 | 24 | 231 | 551 |
+| general | 0 | 164 | 1 | 12 | 50 | 165 |
+| all | 0 | 550 | 1 | 24 | 231 | 551 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -576,7 +576,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-741** `general` open, S: Mermaid frame sandbox as defence in depth. From BACKLOG audit 2026-12-19, BL-placed-from-the--5, area security-privacy, impact 1. Evidence: not found
 - [ ] **L-general-743** `general` open, M: More companion biological actions. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-11, area companions, impact 1. Evidence: poses done (CHANGELOG 4192); open-ended
 - [ ] **L-general-744** `general` open, S: Theme paragraph relative time. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-13, area notes, impact 1. Evidence: not verified
-- [ ] **L-general-746** `general` open, S: E2E flake on held answers. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed
+- [ ] **L-general-746** `general` partly, S: E2E flake on held answers: reproduced 2 of 16 and 3 of 24 (`--repeat-each`, 3 workers, notebook project); the form's row is rebuilt by a list redraw landing in the first ~100 ms after Edit (the element handle is detached, or focus sits on body and `restoreFocusTo` then gives it to the CodeMirror body), so the typed tag goes nowhere. Next: find which redraw (the capture's filing finishing) and carry the edit row through it; a rAF guard in the body focus alone did not clear it. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed
 - [ ] **L-general-747** `general` open, L: Contact record: details, free fields and interaction log, private-notes rules. From BACKLOG audit 2026-12-19, BL-contact-book-own-1, area notes, impact 3. Evidence: no contacts feature or LEDGER row
 - [ ] **L-general-748** `general` open, M: At-mention menu for contacts in notes, documents and chat. From BACKLOG audit 2026-12-19, BL-contact-book-own-3, area notes, impact 3. Evidence: no contacts feature
 - [ ] **L-general-749** `general` open, M: Scheduled briefing setting: time and frequency, written once when due. From BACKLOG audit 2026-12-19, BL-morning-briefing-2, area shell-settings, impact 2. Evidence: not found
