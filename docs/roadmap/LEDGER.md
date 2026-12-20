@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 192 | 0 | 5 | 55 | 192 |
+| chat | 0 | 190 | 0 | 5 | 55 | 190 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 66 | 0 | 2 | 3 | 66 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 554 | 0 | 24 | 231 | 554 |
+| all | 0 | 552 | 0 | 24 | 231 | 552 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -232,8 +232,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-860** `chat` open, M: Activity panel per-run actions and kebab. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-23, area harness, impact 3. Evidence: no activity_runs table or per-run menu
 - [ ] **L-chat-861** `chat` open, S: Composer probe fixes: didn not write any notes yesterday, appointment synonyms. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-24, area composer, impact 2. Evidence: /oldest exists; the other two not found
 - [ ] **L-chat-862** `chat` open, S: Atlas voice: speaks as Atlas versus as assistant, confirm intent. From BACKLOG audit 2026-12-19, BL-owner-s-list-202-6, area composer, impact 1. Evidence: tests/test_composer_social.py:116 suggests partly reversed
-- [ ] **L-chat-865** `chat` open, S: fact_check.keeps: tie a span to the row it names, not any date gap. From BACKLOG audit 2026-12-19, BL-placed-from-revi-1, area chat-ai, impact 3. Evidence: ai/fact_check.py; not verified fixed
-- [ ] **L-chat-866** `chat` open, S: fact_check.keeps: tie a count to its label, not pooled per noun. From BACKLOG audit 2026-12-19, BL-placed-from-revi-2, area chat-ai, impact 3. Evidence: not verified fixed
 - [ ] **L-chat-867** `chat` open, S: fact_check.keeps: widen the noun look-ahead to the clause. From BACKLOG audit 2026-12-19, BL-placed-from-revi-3, area chat-ai, impact 2. Evidence: not verified fixed
 - [ ] **L-chat-868** `chat` open, S: Space name in AI and composer context. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-12, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
