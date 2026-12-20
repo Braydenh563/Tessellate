@@ -9,7 +9,7 @@ import sys
 import logging
 
 
-from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
+from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
 from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_vary, realise
 from tessellate.ai import (
     validate,
@@ -219,6 +219,13 @@ def _with_next_step(text: str, size: str, req: _StreamRequest, cited: list[str] 
     return text, [f"Open {realise.in_quotes(name)}", *([f"What is left in {realise.in_quotes(name)}?"] if listed else [])]
 
 
+def _with_left_out(text: str, prepared: dict, missed: bool) -> str:
+    """A scan that stopped at its cap says so, whatever the answer is (L-chat-1103)."""
+    if prepared.get("scan_left_out") and not missed:
+        return f"{text}\n\n{composer_money.left_out_line(str(prepared.get('search_mode')))}"
+    return text
+
+
 def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
     """**A composed answer** (INBOX 688): the notes' own sentences, chosen
     by the question's shape and laid out as an answer, every clause a
@@ -244,6 +251,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _with_older(text, _older_dates(req, current, result, older), result)
     text = _changed_line(req, text, current, result)
     text = _with_words_only(text, prepared, result, req.session)
+    text = _with_left_out(text, prepared, missed)
     text = chat_items.with_empty_boards(text, prepared["notes"], req.question)
     text = _with_lapsed(text, current, result, req)
     text = _in_persona(req, result, text, missed=missed)

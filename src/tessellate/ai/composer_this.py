@@ -33,6 +33,15 @@ _KINDS: tuple[tuple[str, re.Pattern], ...] = (
 
 
 NOTHING_ATTACHED = "Which note do you mean? Open it, or attach it to your message, and ask again."
+WHICH_ONE = "Which one do you mean? There is nothing earlier here for \"the other one\" to follow. Name the note, or open it, and ask again."
+
+#: "The other one" said cold: no answer before it, no note open or attached (L-chat-1103).
+_COLD_OTHER = re.compile(r"^(?:and |what about |how about |so )?the other(?: one| note| thing)?(?: then| please)?\W*$", re.I)
+
+
+def asks_the_other(question: str) -> bool:
+    """Whether the whole question is "the other one" and nothing else."""
+    return bool(_COLD_OTHER.match((question or "").strip()))
 
 
 def kind(question: str) -> str:

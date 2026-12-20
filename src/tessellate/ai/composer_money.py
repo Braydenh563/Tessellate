@@ -17,6 +17,7 @@ import re
 from datetime import date, timedelta
 from typing import NamedTuple
 
+from tessellate.ai.composer_money_scan import SCAN_HITS, SCAN_PAGE, Scanned, left_out_line, recorded_notes  # noqa: F401
 from tessellate.ai import composer, composer_frame, composer_lists, recognise
 from tessellate.core.lazyre import lazy_compile
 
@@ -572,13 +573,13 @@ def _say_rates(out, rates: list[tuple[str, Item]], lead: str) -> bool:  # noqa: 
     return True
 
 
-def _spent_nothing(out, every: list, rates: list, on: str, when: str) -> bool:  # noqa: ANN001
+def _spent_nothing(out, every: list, rates: list, on: str, when: str, others: bool = False) -> bool:  # noqa: ANN001
     """No amount spent: only prices (nothing paid yet), a regular amount, or nothing."""
     if every:
         return _only_priced(out, every) and (not rates or _say_rates(out, rates, "Your notes also give a regular amount:"))
     if rates:
         return _say_rates(out, rates, "Your notes give a regular amount:")
-    out.lines.append(f"I found no amounts spent{on}{when} in your notes.")
+    out.lines.append(f"I found no amounts spent{on}{when} in your notes." if not others else f"Your notes hold amounts, but I could not tell which were spent{on}{when}.")
     return True
 
 
@@ -593,6 +594,11 @@ def _spent_by_sign(out, items: list, views: list, ask: tuple, on: str, when: str
         _refunds_and_due(out, views, win, subject, "money", sign, total)
 
 
+def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN001
+    """Whether the notebook records amounts a named subject did not match."""
+    return bool(all(named) and _items(views, win, []))
+
+
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
@@ -601,7 +607,8 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     on = f" on {said}" if said else ""
     when = f" {win.said}" if win else ""
     if not items:
-        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when)
+        #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
+        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
     if len({i.symbol for i in items}) == 1 and _one_of_several(items, views, win, subject):
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
@@ -1332,29 +1339,6 @@ def sums_a_measure(question: str) -> bool:
     ("how many km is the walk") read a single sentence."""
     q = " ".join(composer_lists._q(question).split())  # noqa: SLF001
     return _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
-
-
-#: The notes the money path reads: a page at a time, newest first, so a
-#: notebook past one page is scanned whole, and at most this many hits are
-#: read (the composer's cost, not the notebook's size, is the bound).
-SCAN_PAGE = 400
-SCAN_HITS = 400
-
-
-def recorded_notes(list_page, holds=None) -> list:  # noqa: ANN001
-    """The newest notes `holds` is true of (by default, that record an amount or a measure). `list_page` is
-    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS` hits, never at the first page
-    (second eye F1: a notebook past 400 notes answered "no amounts"). `chat_pool` scans through it too."""
-    holds = holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text))
-    found: list = []
-    offset = 0
-    while len(found) < SCAN_HITS:
-        page = list_page(limit=SCAN_PAGE, offset=offset)
-        found += [e for e in page if holds(e.content or "")]
-        if len(page) < SCAN_PAGE:
-            break
-        offset += SCAN_PAGE
-    return found[:SCAN_HITS]
 
 
 def records_amounts(text: str) -> bool:
