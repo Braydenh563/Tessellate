@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 162 | 0 | 0 | 55 | 162 |
+| chat | 0 | 160 | 0 | 0 | 55 | 160 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 361 | 2 | 9 | 231 | 363 |
+| all | 0 | 359 | 2 | 9 | 231 | 361 |
 
 ## Dispatch
 
@@ -186,10 +186,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-848** `chat` open, S: Harper suggestion UI in plain text boxes. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-7, area composer, impact 2. Evidence: past tense and polish built; plain-box suggestions not found; L-documents-268 is a different panel
-- [ ] **L-chat-854** `chat` open, M: Slash argument helper chips and live preview. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-11, area composer, impact 2. Evidence: chatSlashRows frontend/js/editor.js:274 popup built; chips not found
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
-- [ ] **L-chat-859** `chat` open, S: Chat bottom edge cut off. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-20, area chat-ai, impact 2. Evidence: not verified fixed
-- [ ] **L-chat-860** `chat` open, M: Activity panel per-run actions and kebab. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-23, area harness, impact 3. Evidence: no activity_runs table or per-run menu
 - [ ] **L-chat-862** `chat` open, S: Atlas voice: speaks as Atlas versus as assistant, confirm intent. From BACKLOG audit 2026-12-19, BL-owner-s-list-202-6, area composer, impact 1. Evidence: tests/test_composer_social.py:116 suggests partly reversed
 - [ ] **L-chat-868** `chat` open, S: Space name in AI and composer context. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-12, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
@@ -245,6 +242,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1110** `chat` open, M: Bare-command guides as a stepped panel that fills the command line. From L-chat-857 remainder, w-composer3 2026-12-20. Evidence: L-chat-857 built the guide sentence and example chips; the owner's 2026-10-12 words also ask for a stepped panel (which type, which period, which word) that fills the command line as it goes, with back and cancel, and a type picker of checkboxes for /list (with L-chat-1109)
 - [ ] **L-chat-1111** `chat` open, M: Inferred commands: say which was picked, offer the others, and chain several tools in one answer. From L-chat-855 remainder, w-composer3 2026-12-20. Evidence: L-chat-855 gave every command a sentence (tests/test_slash_parity_855.py); the owner's 2026-10-12 words also ask that a phrase that could mean several commands offers them as chips and says which it picked, and that a question needing several tools runs them in order, each result in its own panel, tied together in the prose
 - [ ] **L-chat-1112** `chat` open, L: Creation commands: the ones with no act yet, the in and tagged suffixes, and the created card. From L-chat-856 remainder, w-composer3 2026-12-20. Evidence: L-chat-856 built twelve making commands as sentence commands (tests/test_slash_make_856.py). Not built, each needing an act or parser that does not exist with no model (probed 2026-12-20): /journal and /daily (open today's journal: no such act), /idea, /template, /clip <url>, /dictate, /sheet, /event, /skill (make_skill is not reached by 'make a skill called'), /folder; the suffixes 'in <category>' and 'tagged <tag>' on a new note (read as part of the title); a blank document with no model; 'create a board' with no name (searched as a question); the made object as a clickable card and /undo
+- [ ] **L-chat-1113** `chat` open, M: Activity runs kept on the server (activity_runs table). From L-chat-860 remainder. Evidence: frontend/js/agent-activity.js:agentRuns is in memory only; a reload loses every run
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.

@@ -116,6 +116,7 @@
             name: event.skill || "Run",
             icon: event.kind === "plan" ? "ph:compass" : "ph:lightning",
             steps: event.steps || [],
+            stop: () => t.controller?.abort(),
           });
           openPanelForRun(t.activityRun);
           status.textContent =
@@ -199,6 +200,7 @@
               kind: "agent",
               name: agentRunTitle(question),
               icon: "ph:strategy",
+              stop: () => t.controller?.abort(),
             });
             openPanelForRun(t.activityRun);
           }

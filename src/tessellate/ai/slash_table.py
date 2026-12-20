@@ -71,7 +71,7 @@ def topic() -> dict:
         "body": (
             "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
             f"{listed} Typing / opens a menu with a row for each command; one that takes words "
-            "fills the box and waits for them. Asking in plain words "
+            "fills the box, waits for them and shows chips for its values. Asking in plain words "
             "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
             "a bar each; /recent, /today and /made draw a small timeline, or where your notes run on an empty day. "
             "\"list my diagrams\" or \"a random board\" "

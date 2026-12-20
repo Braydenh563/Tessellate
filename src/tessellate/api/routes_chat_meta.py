@@ -130,6 +130,14 @@ def list_commands() -> dict:
     return {"commands": slash.catalogue()}
 
 
+@router.get("/commands/args")
+def command_arguments(session: Session = Depends(get_session)) -> dict:
+    """What each command takes after its name, as chips (`ai/slash_args.py`)."""
+    from tessellate.ai import slash_args
+
+    return {"args": slash_args.arguments(session)}
+
+
 @router.get("/modes")
 def list_modes() -> dict:
     """The response presets, and which one is currently the default (§11).

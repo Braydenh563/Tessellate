@@ -938,7 +938,9 @@
         them. Under it, what finished in the last half hour says how it ended,
         how long it took and when, with its lines. Stop the model, in the menu,
         ends any answer and lets the model leave memory. Drag the head to move the panel; it stays on screen and remembers where you left it, and a double-click on the head puts it back. Agent runs lists each
-        run this session with its steps; the log is in the menu. History
+        run this session; every run opens to what it is, who started it, how it ended and how long it took, and its
+        own menu stops it while it runs, copies its details, opens the log or removes it. Filter them by running, finished or
+        failed, and Clear failed sits beside Clear finished. History
         lists every run since the app started, with what started it and why. The three tabs
         show how many each holds, and each part is a card.
       </p>
@@ -983,7 +985,18 @@
       <section class="pop-card">
         <div class="pop-card-head"><i class="ph ph-strategy pop-glyph" aria-hidden="true"></i><h3 class="pop-card-title">This session</h3></div>
         <div class="pop-card-body">
+          <!-- The filter and Clear failed (L-chat-860); the ⋯ on each run is activity-runs.js's. -->
+          <div class="agent-runs-bar">
+            <select id="agent-runs-filter" aria-label="Show runs">
+              <option value="all">All runs</option>
+              <option value="running">Running</option>
+              <option value="finished">Finished</option>
+              <option value="failed">Failed</option>
+            </select>
+            <button id="agent-runs-clear-failed" type="button" class="ghost small hidden" title="Remove every failed run from the list">Clear failed</button>
+          </div>
           <div id="agent-monitor-runs" class="monitor-runs"></div>
+          <p id="agent-runs-none" class="muted empty-line hidden"></p>
           <p id="agent-monitor-empty" class="muted empty-line">Nothing has run yet this session.</p>
           <div id="agent-monitor-logs" class="monitor-logs hidden"></div>
         </div>
