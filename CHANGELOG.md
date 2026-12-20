@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- A reminder on a note that turns private no longer leaves its words in the search index or the audit log, and a test lists what sealing does to every table that points at a note; derived facts, tensions and board comments are a new row (L-general-638, L-general-1010).
 - Companion sweeps triaged: viewerclash and companionsleeptab pass; the perch, locomotion and throwfates failures are one measured row (L-world-class-1037, L-ui-modernisation-645).
 - The chat dock's persona and length pill is a pill like its neighbours (it drew radius-md); verify1011 and laptopfold now pass, anchorsmotion's six failures are a new row (L-ui-modernisation-537).
 - The OCR workspace with no reader says so once (its empty state, with Install), draws Read and the result actions disabled until there is text; the phone's reader name stays an accessible label on the dot (L-general-883).

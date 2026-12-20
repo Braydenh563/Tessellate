@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9852, frontend ids 2975, CSS sections 557, backend routes 802, backend modules 14880, test files 4370, tests 30312, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9852, frontend ids 2975, CSS sections 557, backend routes 802, backend modules 14882, test files 4371, tests 30315, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
 ## Frontend functions (9852)
 
@@ -17435,7 +17435,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14880)
+## Backend modules (14882)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -35071,7 +35071,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `set_link_two_way` | src/tessellate/entry/manager_links.py:478 |
 | `set_link_type` | src/tessellate/entry/manager_links.py:503 |
 
-### src/tessellate/entry/manager_private.py (22)
+### src/tessellate/entry/manager_private.py (23)
 
 | Name | File:line |
 |---|---|
@@ -35083,20 +35083,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_redact_answers_quoting` | src/tessellate/entry/manager_private.py:300 |
 | `_redact_conversation` | src/tessellate/entry/manager_private.py:338 |
 | `_redact_turn` | src/tessellate/entry/manager_private.py:321 |
+| `_reindex_reminders` | src/tessellate/entry/manager_private.py:369 |
 | `_rekey_audit_payloads` | src/tessellate/entry/manager_private.py:107 |
 | `_rekey_link_columns` | src/tessellate/entry/manager_private.py:131 |
 | `_rekey_sealed_columns` | src/tessellate/entry/manager_private.py:157 |
-| `_seal_board_settings` | src/tessellate/entry/manager_private.py:523 |
+| `_seal_board_settings` | src/tessellate/entry/manager_private.py:543 |
 | `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
 | `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
 | `_word_runs` | src/tessellate/entry/manager_private.py:232 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:468 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:488 |
 | `rekey_private_extras` | src/tessellate/entry/manager_private.py:189 |
 | `scrub_excerpts` | src/tessellate/entry/manager_private.py:263 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:485 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:505 |
 | `scrub_tool_details` | src/tessellate/entry/manager_private.py:281 |
-| `seal_board_settings_after_grant` | src/tessellate/entry/manager_private.py:534 |
-| `set_private` | src/tessellate/entry/manager_private.py:370 |
+| `seal_board_settings_after_grant` | src/tessellate/entry/manager_private.py:554 |
+| `set_private` | src/tessellate/entry/manager_private.py:389 |
 
 ### src/tessellate/entry/manager_purge.py (20)
 
@@ -36745,16 +36746,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `own_snippet` | src/tessellate/search/hit_facts.py:181 |
 | `type_word` | src/tessellate/search/hit_facts.py:40 |
 
-### src/tessellate/search/index.py (35)
+### src/tessellate/search/index.py (36)
 
 | Name | File:line |
 |---|---|
-| `_ask_turn_row` | src/tessellate/search/index.py:849 |
+| `_ask_turn_row` | src/tessellate/search/index.py:859 |
 | `_board_words` | src/tessellate/search/index.py:538 |
 | `_boards_touched_by_objects` | src/tessellate/search/index.py:289 |
 | `_bookmark_row` | src/tessellate/search/index.py:789 |
 | `_changed` | src/tessellate/search/index.py:209 |
-| `_conversation_row` | src/tessellate/search/index.py:818 |
+| `_conversation_row` | src/tessellate/search/index.py:828 |
 | `_entry_kind` | src/tessellate/search/index.py:522 |
 | `_entry_row` | src/tessellate/search/index.py:593 |
 | `_file_words` | src/tessellate/search/index.py:568 |
@@ -36762,10 +36763,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_flush_work` | src/tessellate/search/index.py:214 |
 | `_index_on_flush` | src/tessellate/search/index.py:238 |
 | `_notes_touched_by_files` | src/tessellate/search/index.py:330 |
+| `_on_private_note` | src/tessellate/search/index.py:803 |
 | `_only_bookkeeping` | src/tessellate/search/index.py:202 |
-| `_recording_row` | src/tessellate/search/index.py:862 |
+| `_recording_row` | src/tessellate/search/index.py:872 |
 | `_register_all` | src/tessellate/search/index.py:644 |
-| `_reminder_row` | src/tessellate/search/index.py:803 |
+| `_reminder_row` | src/tessellate/search/index.py:813 |
 | `_rowid` | src/tessellate/search/index.py:160 |
 | `_scan_entries` | src/tessellate/search/index.py:630 |
 | `_tagstext` | src/tessellate/search/index.py:514 |
@@ -36777,9 +36779,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `last_rebuild` | src/tessellate/search/index.py:454 |
 | `rebuild` | src/tessellate/search/index.py:458 |
 | `reconcile_boards` | src/tessellate/search/index.py:356 |
-| `reconcile_note_files` | src/tessellate/search/index.py:917 |
-| `reconcile_private_files` | src/tessellate/search/index.py:942 |
-| `reconcile_sources` | src/tessellate/search/index.py:892 |
+| `reconcile_note_files` | src/tessellate/search/index.py:927 |
+| `reconcile_private_files` | src/tessellate/search/index.py:952 |
+| `reconcile_sources` | src/tessellate/search/index.py:902 |
 | `source_for` | src/tessellate/search/index.py:111 |
 | `sources` | src/tessellate/search/index.py:128 |
 | `sources_for_kind` | src/tessellate/search/index.py:132 |
@@ -37199,7 +37201,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30312)
+## Tests (30315)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40386,6 +40388,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_note_media_784.py | 23 |
 | tests/test_private_note_no_ai_offer.py | 2 |
 | tests/test_private_notes.py | 24 |
+| tests/test_private_reminder_l638.py | 3 |
 | tests/test_private_scrub.py | 3 |
 | tests/test_private_space_files.py | 15 |
 | tests/test_private_space_log_448.py | 1 |
@@ -42227,13 +42230,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:405 |
 | mindmap | docs/roadmap/LEDGER.md:912 |
-| timeline | docs/roadmap/LEDGER.md:462 |
+| timeline | docs/roadmap/LEDGER.md:463 |
 | timeline | docs/roadmap/LEDGER.md:936 |
 | ui-modernisation | docs/roadmap/LEDGER.md:412 |
 | ui-modernisation | docs/roadmap/LEDGER.md:924 |
 | whiteboard | docs/roadmap/LEDGER.md:308 |
 | whiteboard | docs/roadmap/LEDGER.md:888 |
-| world-class | docs/roadmap/LEDGER.md:466 |
+| world-class | docs/roadmap/LEDGER.md:467 |
 | world-class | docs/roadmap/LEDGER.md:948 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
