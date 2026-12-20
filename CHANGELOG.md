@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: the Create picker has a field at its top that saves a note on Enter, with the quick note's toast and Undo (before: no way to type a note there, a trip to the Notes tab; driven in the app: saved, closed, Ctrl+Z removed it) (L-general-713).
 - Library: a card holds no listeners and no menu until used (the grid delegates click, change and keydown; the ⋯ is a stub until pressed): a note card 8 listeners to 0 and 16 nodes to 15, 10 scroll steps +825 listeners to +3 and 115 prebuilt menus to 0 at 4x; windowing left out, the server caps a kind at 200 and cards keep content-visibility (L-general-673).
 - Notes list: closed L-general-717 with numbers, no code change (windowRows already holds it): 5,800 notes give 185 list children and 41 built rows, page nodes 5,395 at 3,300 notes and 5,404 at 5,800; a 10-step scroll at 4x is 23 to 30 long tasks, JS 0.4 s of 4.9 s.
 - Notes list: closed L-general-672 with numbers, no code change (already delegated and windowed): at 5,800 notes and 4x CPU a row is 34 nodes and 0.2 listeners, 10 wheel steps add 8 listeners (audit: 213), nodes stay 5,425 whatever the note count; the audit's 7 listeners a row were `addEventListener(click, null)` calls that register nothing.
