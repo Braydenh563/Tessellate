@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Filing: a topic only a stray word says is no reason to file ("dinner" no longer files a birthday note in Cooking), and "running shoes", "trainers" and "birthday card" are read as what they are, so the owner-shaped run files 19 of 19 right (L-general-1761).
 - Settings: a switch with its "?" (Re-rank search results) keeps the "?" on the label's line at 390; the head no longer wraps and the words give way (spacing sweep orphan)
 - Documents: the Export submenu's Markdown row downloads in one click again (8cdf536c had routed it through the print dialog; the dialog still offers Markdown)
 - Sweeps: canvasconventions follows the shipped keys (Ctrl+1 is 100%, Ctrl+0 fits) and focuses the canvas before Tab on a topic, as a press does (sweeps-c red on e4bb8c71)

@@ -22,6 +22,17 @@ CEILING = {1: 65, 2: 75, 3: 85}
 DISTINCT_SHARE = 0.6
 
 
+#: A topic is a reason only where the note is about it: at least this share of the leading topic's weight.
+SUBJECT_SHARE = 0.5
+
+
+def subject_topics(topics: dict, note_topics: dict) -> dict:
+    """`topics` less the stray ones: "dinner" in "Mum's birthday dinner" is a word of Cooking, not Cooking's
+    note (its subject is Relationships, which Cooking lacks), so it is no reason to file there."""
+    lead = max(note_topics.values(), default=0.0)
+    return {topic: phrases for topic, phrases in topics.items() if note_topics.get(topic, 0.0) >= SUBJECT_SHARE * lead}
+
+
 def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, sums: dict, totals: dict | None = None, proper: frozenset = frozenset()) -> int:  # noqa: PLR0913
     """Independent reasons the note belongs in `name` (see the module text). A shared name of the
     note's (`proper`: "Raj") is a reason only beside another: alone it says who, not what (L-general-873).

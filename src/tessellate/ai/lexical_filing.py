@@ -634,7 +634,7 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         },
         notes=count, named=named, lexicon=list(taught),
     )
-    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums, read.totals, proper=read.proper)
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, filing_evidence.subject_topics(candidate.topics, read.note_topics), named, bool(taught), read.sums, read.totals, proper=read.proper)
     return candidate
 
 
