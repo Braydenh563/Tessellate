@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 153 | 0 | 0 | 55 | 153 |
+| chat | 0 | 154 | 0 | 0 | 55 | 154 |
 | whiteboard | 0 | 3 | 0 | 0 | 6 | 3 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 343 | 2 | 8 | 233 | 345 |
+| general | 0 | 84 | 2 | 4 | 51 | 86 |
+| all | 0 | 345 | 2 | 8 | 233 | 347 |
 
 ## Dispatch
 
@@ -236,6 +236,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1105** `chat` open, M: Composer battery, slice 1 of L-chat-678: run the deep-audit composer agent over the 46-note notebook, one LEDGER row with a test per miss, fallback says what I can answer. From chatA-1220. Evidence: L-chat-678 asks for a battery over a 46-note notebook; no battery script exists beyond showcase_725 (25 asks)
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
+- [ ] **L-chat-1440** `chat` open, S: First run: the first-steps card offers a model connection and ticks the name live. From L-chat-956 build, chatD 2026-12-20. Evidence: 55c69ca1 took Download a starter model and Connect a model off the welcome (frontend/js/onboarding.js); Bring notes in, the sample notebook and the tour are on the first-steps menu (frontend/js/first-run.js:192-198), a model is not; after the name is saved on the welcome the card ticks '1. Your name' only after a reload
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
@@ -423,6 +424,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1103** `general` open, M: Companion direction, rest of L-general-876: after a save the in-app figure says where the note was filed with Move; both figures pause timers when the tab is hidden or the person is typing; the desktop figure says the top remark on a click (with L-chat-804). From L-general-876 leftover, worker g2b2 2026-12-20. Evidence: In-app click now asks /insights/remarks (companion-remark.js nameMarkBuddyAsk); the desk overlay and the after-save line are not built
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
 - [ ] **L-general-1104** `general` open, S: Tooling left from L-general-1008: radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-1008 remainder, worker g2bleft 2026-12-20. Evidence: complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
+- [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
 
 ## Owner calls
 
