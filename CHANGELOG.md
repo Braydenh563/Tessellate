@@ -26,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
 
+- Chat quiz: a gap is cut from inside one sentence, never a label before it; a range (4-5 days) is one gap; naming the sentence's subject is close and every miss shows the sentence whole (L-chat-685, 688, 689).
+
 - Chat: "what do you do??" is the capability question and gets the tour, not a social line or a note; a persona flourish stays off a miss (L-chat-683, 684).
 
 - Chat: a guard test that "Show my open tasks" lists the unticked checklist items by note on the composer path (L-chat-682).

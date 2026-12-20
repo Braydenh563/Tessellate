@@ -200,7 +200,9 @@ def title_of(content: str, *, size: int = 80) -> str:
 
 def _prose(para: str) -> str:
     """The prose lines of a paragraph, or "" when it is a list or a table."""
-    lines = [_FOOTNOTE.sub("", ln.strip()) for ln in para.splitlines() if ln.strip() and not _FOOTNOTE_LINE.match(ln) and not _MARKER_ONLY.match(ln)]
+    #: A label line ("Schedule:") leads the lines under it and is no sentence: never joined into one (L-chat-685, 688).
+    lines = [_FOOTNOTE.sub("", ln.strip()) for ln in para.splitlines()
+             if ln.strip() and not _FOOTNOTE_LINE.match(ln) and not _MARKER_ONLY.match(ln) and not _LABEL_ONLY.match(clean(ln).strip(" -*+"))]
     if not lines or all(_BULLET.match(ln) or _CHECK.match(ln) or ln.startswith("|") for ln in lines):
         return ""
     return " ".join(ln for ln in lines if not (_BULLET.match(ln) or _CHECK.match(ln) or ln.startswith(("|", ">", "```"))))
@@ -399,7 +401,7 @@ _MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 #: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
 _FACT_VALUE = re.compile(
     rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
-    r"|\b\d[\d,.]*\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*\b", re.I)
+    r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\s?[-–]\s?\d[\d,]*)?\b", re.I)
 _FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
 #: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.
 _FACT_BELOW = 2
@@ -663,6 +665,8 @@ def grade(reply: str, card: Card) -> str:
         return "right" if clean(reply).lower() == card.a.lower() else "wrong"
     if card.kind in ("term", "gap") or len(want) <= 2:
         share = len(set(want) & said) / len(want)
+        if share < 0.5 and card.kind == "gap" and set(content_stems(card.q.split(":", 1)[-1])) & said:
+            return "close"  # it names the sentence's subject ("gym" for "Go to the gym ____ a week"), L-chat-689
         return "right" if share >= 1 else "close" if share >= 0.5 else "wrong"
     key = sorted(want, key=lambda s: -len(s))[:6]
     share = len(set(key) & said) / len(key)
@@ -682,3 +686,10 @@ def hint(card: Card) -> str:
     if len(words) <= 3:
         return f"it starts with “{card.a[0]}” and is {len(words)} word{'s' if len(words) != 1 else ''} long."
     return "it begins “" + " ".join(words[:3]) + " ...”."
+
+
+def whole(card: Card) -> str:
+    """A gap card's sentence with its answer put back ("Go to the gym 4-5 days a week."), "" for any other card."""
+    if card.kind != "gap" or "____" not in card.q:
+        return ""
+    return card.q.split(":", 1)[-1].strip().replace("____", card.a, 1)

@@ -320,7 +320,10 @@ QUIZ_CHIPS = ["Hint", "Skip", "Stop the quiz"]
 def _grade(ctx: Ctx, reply: str, card: study.Card) -> tuple[str, str]:
     """The verdict on an answer (or a skip) and the composed line saying it."""
     verdict = "skip" if _SKIP.match(reply) else study.grade(reply, card)
-    return verdict, compose.frame(f"quiz_{verdict}", ctx.mood, **({"a": card.a} if verdict != "right" else {}))
+    said = compose.frame(f"quiz_{verdict}", ctx.mood, **({"a": card.a} if verdict != "right" else {}))
+    #: A gap answer is shown in its sentence, whole (L-chat-689).
+    sentence = study.whole(card) if verdict in ("close", "wrong", "skip") else ""
+    return verdict, f"{said} In full: {sentence}" if sentence else said
 
 
 def _continue_quiz(ctx: Ctx) -> Reply | None:
