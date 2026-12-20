@@ -32,3 +32,10 @@ def test_the_timeline_vocabulary_is_one_set_of_words():
     assert '"Boards & maps"' in js and 'board: "Board"' in js
     assert 'placeholder="Find anything here"' in html
     assert ".timeline-table th:nth-child(4)" in css
+
+
+def test_a_narrow_dock_never_clips_its_title_and_a_pointer_phone_reserves_no_empty_row():
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/07-whiteboard-misc.css").read_text()
+    assert ".dock:not(:has(.dock-find), .doc-dock) > .dock-identity {\n    flex: 1 0 auto;" in css
+    assert "@media (hover: hover) and (max-width: 599.98px) {\n  #reminder-groups .entry-list li > .entry-meta {" in css
+    assert '"tick when acts"' in css

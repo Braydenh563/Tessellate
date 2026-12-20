@@ -1252,6 +1252,33 @@ textarea.drag-over {
   }
 }
 
+/* **A pointer-driven phone does not reserve a row for hidden buttons** (UX-06,
+   L-ui-modernisation-482). The snoozes and Edit are drawn only on hover or
+   touch (03-dashboard-widgets.css), so with a mouse at 390 the third grid row
+   held 44px of nothing under the time: the card was 106px with the kebab
+   alone in it. Without touch the kebab (the way into all of them) takes the
+   time's line, at its end; touch keeps its full row. */
+@media (hover: hover) and (max-width: 599.98px) {
+  #reminder-groups .entry-list li > .entry-meta {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tick text text"
+      "tick when acts";
+  }
+  #reminder-groups .entry-list li > .entry-meta:has(> .chip) {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tick text text text"
+      "tick rep when acts";
+  }
+  #reminder-groups .entry-meta > .entry-actions {
+    justify-self: end;
+  }
+  #reminder-groups .entry-meta > .entry-actions > :not(.menu-wrap) {
+    display: none;
+  }
+}
+
 /* --- A note card's text leads; its metadata steps back (INBOX 505) ---
    The owner: "the metadata clashes with the note contents visually a bit
    too much. I also feel like the text and note contents can go a bit more
@@ -13862,6 +13889,17 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
      beside "Timeline" ran 68px into the Options menu at 390). */
   .dock .dock-identity > .dock-chip {
     flex: 0 1000 auto;
+  }
+  /* **A dock with no find zone never clips its own title** (UX-06,
+     L-ui-modernisation-482). `flex: 1 1 0` above shares the row with the
+     actions, the decision of item 12, and holds while the title fits. Measured
+     at 390: "Your reminders" was cut to 86px of its 117 (the help button
+     beside it takes 44), because the identity was given 143px of 173.
+     Basis `auto` and no shrink make the title's own width the floor, so the
+     controls wrap under it only when the row cannot hold both. */
+  .dock:not(:has(.dock-find), .doc-dock) > .dock-identity {
+    flex: 1 0 auto;
+    max-width: 100%;
   }
   /* The actions share the title's row now (item 12, below): the Chat title
      that was left 34px for 148px of text when they first did is two lines,
