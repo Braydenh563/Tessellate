@@ -8,16 +8,16 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 15 | 0 | 0 | 7 | 15 |
-| chat | 0 | 113 | 0 | 2 | 57 | 113 |
+| graph | 0 | 17 | 0 | 0 | 7 | 17 |
+| chat | 0 | 114 | 0 | 2 | 57 | 114 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
-| documents | 0 | 19 | 0 | 1 | 3 | 19 |
+| documents | 0 | 22 | 0 | 1 | 3 | 22 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 81 | 4 | 5 | 52 | 85 |
-| all | 0 | 266 | 5 | 10 | 236 | 271 |
+| general | 0 | 89 | 4 | 5 | 52 | 93 |
+| all | 0 | 280 | 5 | 10 | 236 | 285 |
 
 ## Dispatch
 
@@ -67,6 +67,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
 - [ ] **L-graph-129** `graph` open, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms.
 - [ ] **L-graph-130** `graph` open, M: Tessellation: rare camera overshoot after a layout switch, and the minimap band leaves the cells off-centre. From L-graph-94 follow-up. Evidence: 1280x800, 40 notes, force to Tessellation: 1 run in 14 still ends at k 0.83 (cells under the toolbar), cause not found: not fitCheck set before frameTree (dropped now), not the force worker's fits, not a second transition on the svg. Also the treemap and tessellation band leaves the minimap's width empty on the left (270 left vs 80 right at 1280x800) instead of centring in the canvas less the corner.
+- [ ] **L-graph-132** `graph` open, S: Graph: after the hover details are closed (x or Esc), hovering the same node again must not reopen them until the pointer has been on another node. From owner 2026-12-20.
+- [ ] **L-graph-133** `graph` open, M: Graph: automatic category colours collide (Communication, Fitness, Sketches, Social Connections the same red); give evenly spaced, theme-safe distinct hues in order. From owner 2026-12-20. Evidence: owner screenshot: 15 categories on about 4 hues
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
@@ -182,6 +184,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1646** `chat` owner-call, S: Default speaking voice: L-chat-862 names Atlas, L-chat-769 and 790 say otherwise; owner call. From CI triage on 4abe49b1, hub 10, 2026-12-20. Evidence: test_capability speaker change 607a7487 on agent/ci-1220
 - [ ] **L-chat-1647** `chat` open, S: A bulk export act: export my notes tagged X as a zip, with or without a model (decision 75). From act parity recheck of export_notes, 2026-12-20 (L-general-1765). Evidence: export_notes zips many notes (by tag, category, or all); the only export act, note_export, saves one note, so no act says it in words (test_act_parity_l288)
 - [ ] **L-chat-1648** `chat` open, S: Four leftover composer failures, found while checking hello and slot routing. From agent chatci-1220, 2026-12-20. Evidence: fail at b833bff4 alone: tests/test_composer_cfix_1031.py::test_c42_chat_and_ask_offer_the_same_next_asks (3 cases), tests/test_composer_class_1031.py::test_notes_listed_oldest_first_start_at_the_oldest[sort my notes by date]
+- [ ] **L-chat-1649** `chat` open, M: Chat: 'show me smth cool' answers 'Can you say a little more?' with a list that says nothing; add a show-me-something act (an unexpected link, a forgotten note, on this day), and the chip 'Open the note about Test table note' doubles 'note'. From owner 2026-12-20. Evidence: composer_suggest.py:333, 344, 366
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
@@ -210,6 +213,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1104** `documents` open, S: Whole-document columns leftovers: the properties select without front matter, a stale doc-body-cols class on a non-markdown preview, HTML and Word export, a real print check. From docsA2-1220. Evidence: worker report on 700e16be: doc-body-cols is cleared only when a markdown document renders; the select shows only with a front matter block; HTML download and Word export ignore columns:; print columns not rendered
 - [ ] **L-documents-1105** `documents` open, S: Driven checks left from L-documents-251 and 260: References and the citation picker in the app, the signature block in Read, printed mirror and first page, a Live player for a video link. From docsA2-1220. Evidence: worker reports on c16408cd and 6da3b5d4: Live shows a video link as text; References and the Citation by key picker were node-tested only; signature block line breaks unchecked in Read; mirror and first-page print CSS read back, not printed
 - [ ] **L-documents-1106** `documents` open, S: Document Ask mode: remember the mode per document across reloads, and one real-model check of an answer. From docsA2-1220. Evidence: worker report on 4b678212: mode is session memory only; with no model the Ask input is disabled, send path driven by calling runDocAiEdit
+- [ ] **L-documents-1342** `documents` open, M: Documents: with line numbers off the caret cannot go more than two empty lines from text; the live view collapses blank runs. Keep every typed empty line. From owner 2026-12-20. Evidence: CHANGELOG 'one gap however many blank lines were typed'
+- [ ] **L-documents-1343** `documents` open, S: Documents: the snippets sidebar cannot be resized; give it the drag handle other side panels use. From owner 2026-12-20.
+- [ ] **L-documents-1344** `documents` open, S: #doc-prose-count is cut to 50 of 89px at 360. From polish2 measured 2026-12-20.
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers.
@@ -328,6 +334,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1571** `general` open, M: Stop writing a note's whole body into audit_log payloads twice over: store a revision id or a hash, not the text, where entry_revisions already holds it. From L-general-763 measurement 2026-12-20. Evidence: audit_log is 45.6% of a 27 MB scratch notebook; payloads 8.5 MB hold note bodies in created.after (2.8 MB), edited before/after (3.8 MB), revised.before (1.9 MB) that entries and entry_revisions already hold; core/events.py compact keeps the newest 5 events per entity whole; ARCHITECTURE.md standing decisions
 - [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
 - [ ] **L-general-1441** `general` open, S: test_forced_layout_1667 fails on the integration branch: avatars.js release handler pin. From chatD 2026-12-20, on hub head 579646a3. Evidence: tests/test_forced_layout_1667.py: two tests fail on 579646a3 looking for 'const release = (event) => {' in frontend/js/avatars.js, which is not there
+- [ ] **L-general-1767** `general` open, S: Toasts: a dimmed yielding toast cannot be brought back; reveal it on hover or a key. From owner 2026-12-20. Evidence: 01-forms-settings.css:3059, status.js:1021 toastYield
+- [ ] **L-general-1768** `general` open, M: Manage categories multi-select: a highlight glitch as each row is selected; Uncategorised closes the panel instead of toggling; no Select all or Deselect all. From owner 2026-12-20.
+- [ ] **L-general-1769** `general` open, S: Rows view at 768: hovering hides '+ Tag' under the action strip. From polish2 measured 2026-12-20. Evidence: 07-whiteboard-misc.css ~12592
+- [ ] **L-general-1770** `general` open, S: Tasks dock at 360: 'New project' wraps; .dock-actions has a 101px margin-left. From polish2 measured 2026-12-20.
+- [ ] **L-general-1771** `general` open, S: Note page at 360: a task's checkbox sits below its text. From polish2 measured 2026-12-20. Evidence: 01-forms-settings.css ~1407 scoped to #entry-list
+- [ ] **L-general-1772** `general` open, S: Library at 360: a 41px gap between #library-filters and #library-grid. From polish2 measured 2026-12-20.
+- [ ] **L-general-1773** `general` open, S: UI sweeps: companioninteract read eyes[0]=0 at dx -120 after 160ms once; sample after the gaze settles, not on a timer. From CI 1b7f22e7. Evidence: companioninteract.js 40-52; passed 3 of 3 locally
+- [ ] **L-general-1774** `general` open, S: Settings, trusted networks: a row's Stop trusting and Forget sit against the name; align the actions right on the row (name and address left), Forget in the danger ghost style, both on the button recipe. From owner 2026-12-20.
 
 ## Owner calls
 
