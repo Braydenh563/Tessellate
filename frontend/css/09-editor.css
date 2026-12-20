@@ -1712,7 +1712,8 @@ sheet-host[hidden] {
    put the caret in it: a second filled "add" 200px under the form's own Add,
    two primaries for one action on one screen (INBOX 437 (4)). */
 @media (min-width: 1100px) {
-  #reminders-new {
+  #reminders-new,
+  .reminders-new-word {
     display: none;
   }
 }

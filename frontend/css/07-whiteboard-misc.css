@@ -9214,10 +9214,8 @@ input[type="file"] {
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
   }
-  /* The Reminders view segment keeps only its calendar half on a phone. The
-     List half is the view already showing and does nothing when pressed, and
-     with it the row needed 332px of the 288 a 360 window has, so the heading
-     read "Your re..." (74px of its 117). */
+  /* Reminders: List is the view already showing, and with it the row cut
+     the heading to 74px of its 117 at 360. */
   #reminder-view-toggle > [data-view="list"] {
     display: none;
   }
@@ -9869,6 +9867,11 @@ header#top-bar {
   .dock-identity h2 {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* Reminders' empty list names the control on screen: below 1100 the form
+     is a sheet behind New reminder (09-editor.css hides the other wording). */
+  .reminder-form-word {
+    display: none;
   }
 }
 
