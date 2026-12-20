@@ -453,16 +453,18 @@ function libraryWarmDocEngine() {
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
     //: One idle slot per step (L-documents-239): the four steps ran as one 222ms slice at 4x, and a press after the Library tab queued behind it.
     const idle = (run) => new Promise((go) => (window.requestIdleCallback || setTimeout)(() => go(run())));
-    Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(() =>
-      setTimeout(async () => {
+    //: `settled` resolves when the last step has run, so a sweep that counts listeners can tell this one-time warm (about 600 listeners) from growth (leaks.js).
+    libraryWarmDocEngine.settled = Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(
+      () => new Promise((done) => setTimeout(async () => {
         await idle(() => ensureModule("library"));
-        if (!(await idle(() => window.warmDocumentEngine()))) return;
+        if (!(await idle(() => window.warmDocumentEngine()))) return done();
         if (await idle(() => window.loadCodeMirror())) {
           await idle(() => ensureDocEditor());
           await idle(() => loadDocTypeTable());
         }
-      }, 1000)
-    );
+        done();
+      }, 1000))
+    ).catch(() => {});
 }
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {
   if ($("tab-library")?.classList.contains("hidden") === false) (window.requestIdleCallback || setTimeout)(libraryWarmDocEngine);

@@ -71,12 +71,16 @@ const NODE_BUDGET = 400;
     return { listeners: by.JSEventListeners, nodes: by.Nodes };
   };
 
+  //: The first Library visit starts a paced, one-time warm of the document editor (library-contents-more.js
+  //: `libraryWarmDocEngine`), which on a slow runner lands after round one and read as 86 listeners a round.
+  //: Round one waits for it, as the boot waits for `SURFACES.warmed`; the counting is unchanged.
   const rounds = [];
   for (let r = 0; r < ROUNDS; r++) {
     for (const tab of TABS) {
       await page.evaluate((name) => { try { switchTab(name); } catch (e) {} }, tab);
       await page.waitForTimeout(450);
     }
+    if (r === 0) await page.evaluate(() => (typeof libraryWarmDocEngine === 'function' && libraryWarmDocEngine.settled) || null);
     rounds.push(await sample());
   }
 
