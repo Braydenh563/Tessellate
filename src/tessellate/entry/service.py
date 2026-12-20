@@ -481,7 +481,7 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
         taken = {name for name, _ in explained} | {category}
         for name, reason in lexical_filing.suggest_categories_explained(session, content, exclude_entry_id=entry_id, limit=4):
             if name not in taken:
-                explained.append((name, reason))
+                explained.append((name, reason or "A category you used recently, not matched to this note."))
                 taken.add(name)
     return explained
 

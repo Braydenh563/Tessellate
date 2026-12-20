@@ -122,3 +122,96 @@ def test_a_shape_proposal_says_what_the_note_reads_as(session) -> None:
     why = lexical_filing.decide(session, GARDEN).proposal.why
     assert why.startswith("It reads like a garden job (") and "none of your categories" in why
     assert "Nothing you have fits" not in why
+
+
+# --- 611: one odd move does not re-teach a topic ---------------------------------------
+
+GOLF = "Tee time Saturday, hit balls at the driving range, golf"
+HOBBY_NOTES = (
+    "Golf lesson with the pro, swing tempo", "Golf club fitting for new irons", "Watercolour painting of the harbour at dusk",
+    "Chess opening practice, the Sicilian", "Knitting a scarf, two skeins left", "Pottery class, glaze the bowls", "Birdwatching at the marsh, a heron",
+    "Guitar scales and a new chord chart", "Sourdough starter feeding schedule", "Model railway track plan for the loft",
+    "Jigsaw of the lighthouse, a thousand pieces", "Calligraphy practice with the new nib", "Kite flying on the hill with the kids",
+    "Photography walk in the old town", "Golf swing video review, hips and shoulders", "Crochet blanket squares, blue and grey",
+)
+
+
+def _golf_notebook(session):
+    rows = [(text, "Hobbies") for text in HOBBY_NOTES]
+    rows += [("Pay the car insurance and the council tax", "Money"), ("Savings account interest and the mortgage", "Money"),
+             ("Budget for the month, rent and bills", "Money")]
+    _seed(session, rows)
+    for entry in session.query(Entry).all():
+        entry.filing_state = manager.AUTO_FILED
+    session.commit()
+
+
+def _move_golf(session, text):
+    note = manager.create_entry(session, text, category_name="Hobbies")
+    note.filing_state = manager.AUTO_FILED
+    session.commit()
+    manager.update_entry(session, note, category_name="Money")
+    lexical_filing._lexicon_seen.clear()
+
+
+def _ranking(session) -> list[str]:
+    return [c.name for c in lexical_filing.decide(session, GOLF).ranked]
+
+
+def test_one_odd_move_does_not_outweigh_sixteen_examples(session) -> None:
+    _golf_notebook(session)
+    _move_golf(session, "Golf club subscription")
+    assert _ranking(session)[0] == "Hobbies"
+
+
+def test_two_agreeing_moves_teach_the_topic_more_than_one(session) -> None:
+    _golf_notebook(session)
+    _move_golf(session, "Golf club subscription")
+    one = {c.name: c.score for c in lexical_filing.decide(session, GOLF).ranked}["Money"]
+    _move_golf(session, "Golf membership fee")
+    two = {c.name: c.score for c in lexical_filing.decide(session, GOLF).ranked}["Money"]
+    assert two > one
+
+
+def test_a_move_reports_what_it_taught_and_the_undo_takes_it_back(client, session) -> None:
+    note = client.post("/entries", json={"content": "Golf club subscription", "category": "Hobbies"}).json()
+    session.get(Entry, note["id"]).filing_state = manager.AUTO_FILED
+    session.commit()
+    moved = client.post("/categories/move", json={"entry_ids": [note["id"]], "category": "Money"}).json()
+    assert moved["learned"] and moved["learned"][0]["category"] == "Money"
+    undone = client.delete(f"/learned/corrections/{moved['learned'][0]['id']}").json()
+    assert undone["removed"] == moved["learned"][0]["id"]
+    again = client.post("/categories/move", json={"entry_ids": [note["id"]], "category": "Hobbies"}).json()
+    assert again["learned"] == []  # the note is hand-filed now: nothing more to teach
+
+
+# --- 606: notes in other languages ----------------------------------------------------
+
+TRAVEL_JA = "京都旅行の計画、清水寺と伏見稲荷を訪れる"
+TRAVEL_JA_2 = "東京旅行の予約、浅草寺を訪れる計画"
+
+
+def test_cjk_text_is_read_as_bigrams_and_accents_stay_in_their_words() -> None:
+    assert lexical_filing.tokens("京都旅行") == ["京都", "都旅", "旅行"]
+    assert lexical_filing.tokens("a 犬") == ["犬"]
+    assert lexical_filing.tokens("cebolla pequeña") == ["cebolla", "pequeña"]
+
+
+def test_a_japanese_note_files_with_the_japanese_notes_beside_it(session) -> None:
+    _seed(session, [(TRAVEL_JA, "Travel"), (TRAVEL_JA_2, "Travel"), ("Pasta with garlic and lemon for dinner", "Recipes"),
+                    ("Banana bread, bake 50 minutes", "Recipes")], by_hand=True)
+    call = lexical_filing.filing_call(session, "大阪旅行の計画、大阪城を訪れる")
+    assert [name for name, _ in call.choices][:1] == ["Travel"] or call.category == "Travel"
+
+
+def test_a_note_with_no_matching_words_says_so_and_recents_are_labelled(session) -> None:
+    from tessellate.entry import service
+
+    _seed(session, [("Pasta with garlic and lemon for dinner", "Recipes"), ("Banana bread, bake 50 minutes", "Recipes"),
+                    ("Squats and deadlifts at the gym", "Fitness"), ("Run 5km on the treadmill", "Fitness")], by_hand=True)
+    call = lexical_filing.filing_call(session, "Receta de tortilla de patatas con cebolla")
+    assert call.category is None and call.why.startswith("No words in this note match your notebook yet")
+    note = manager.create_entry(session, "Receta de tortilla de patatas con cebolla")
+    session.commit()
+    names, reasons, *_ = service._offered_categories(session, note, "Uncategorised")[:2]
+    assert names and all(reasons[n].startswith("A category you used recently") for n in names)
