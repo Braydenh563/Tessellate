@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 148 | 0 | 0 | 57 | 148 |
+| chat | 0 | 150 | 0 | 0 | 57 | 150 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 347 | 2 | 9 | 233 | 349 |
+| all | 0 | 349 | 2 | 9 | 233 | 351 |
 
 ## Dispatch
 
@@ -232,6 +232,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1380** `chat` open, M: First run: regional settings from the browser locale and a one-slide welcome. From comp worker L-chat-956 2020-12-20. Evidence: Left from L-chat-956 after the smallest change: preferences slide still asks five regional settings (take them from the browser locale and keep them in Settings); slides still four, not one; the name is still asked on the checklist, not the welcome.
 - [ ] **L-chat-1381** `chat` open, S: Companion eyes miss a pointer just outside the near range (782 follow-up). From worker comp, row 782 follow-up. Evidence: random 30 pointer positions 1440x900 with Follow on: 0 wrong at 60..400 px settled 3 s; pointer 60..320 px either side, read after 1.1 s: 2 of 30 wrong (dx +170 stale -2.75, dx -166 read 0), both just past the 160 px near range; a trailing re-aim after the throttle (avatars-notice.js wait) did not change them, so the cause is not the dropped last sample; eyes.js probes kept out of git
 - [ ] **L-chat-1383** `chat` open, M: Guide answers open with the topic's first sentence whatever was asked: lead with the sentence that answers the question, for every topic. From chatCD worker 2026-12-20, L-chat-806 follow-up. Evidence: L-chat-806 fixed the five audited questions and the act source labels only
+- [ ] **L-chat-1390** `chat` open, S: Day asks with possessive today's, jot down, and named-day predicate. From reads worker 2026-12-20. Evidence: today's/jot down not read as a day ask; 'am I on shift on christmas day' needs a predicate word; 'what is due this week' and 'last 7 days' recall tests fail on base (pre-existing)
+- [ ] **L-chat-1391** `chat` open, M: Title reads before search (L-chat-742 left). From reads worker 2026-12-20. Evidence: Partly seen: 'find the note where I mention X' needs open_acts._is_a_topic to treat where/with/that-mentions as a topic; 'first line of About me' returns Golf lesson; 'summarise <document>' gives notes overview; 'last thing I wrote' lists five
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
