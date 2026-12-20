@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 164 | 0 | 0 | 55 | 164 |
+| chat | 0 | 163 | 0 | 0 | 55 | 163 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -236,7 +236,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1101** `chat` open, S: Quiz near misses count half. From L-chat-689. Evidence: Marking counts a near miss as a whole point; the brief asks for half. The quiz header carries an integer score, so half points need the header and the score line changed together.
 - [ ] **L-chat-1102** `chat` open, S: Greeting addresses: name-gate a {name} prompt (names_you not gated by address.reads_with_name). From split from L-chat-931. Evidence: names_you is not gated by address.reads_with_name; role address parts are now neutral (test_role_address_neutral_931)
 - [ ] **L-chat-980** `chat` open, L: [high] L-chat-936 next slices: compare, what and none-answer questions still miss on the 200-question set (24 wrong), and the typed readers do not yet replace composer_slots. From fable-composer2 2026-12-20, tests/_ask_set.py. Evidence: 176 of 200 right (model off). Misses: 'is netflix more than spotify', 'cheapest subscription', 'faster run' (compare 12/15); questions with no note behind them quote the nearest note; 'where does my group meet', 'where is my internship' go to app help; what-leads ('what does mum want', 'what did karen ask'), 'what should I do before the inspection' gives the week agenda; follow-ups 'how much will it cost', 'for how long'; ai/ask_claim.py and ai/ask_slot.py read only yes/no, where did I, who, how much, the rest still falls to composer_slots regex readers
-- [ ] **L-chat-981** `chat` open, S: [med] Gold route floor test fails on the hub base: 'how much did I spend on groceries?' is under its floor. From fable-composer2 2026-12-20. Evidence: fails at e4db3c44 too: tests/test_neighbours_1018.py::test_the_gold_answers_through_the_route_keep_their_floors, case (15, 54, 90) 'how much did I spend on groceries?'
 - [ ] **L-chat-982** `chat` open, S: [med] 'when is it' with one note attached is not answered from that note; 'summarise this' with a note open mid-conversation is unmeasured. From fable-composer2 2026-12-20. Evidence: 'when is it' with the Boiler note attached after a plumber answer does not lead with the Boiler note's date; 'summarise this' typed with a note open and a history is rewritten to 'summarise note N' and relies on the spoken-act path (ai/frame_refs.note_act), unmeasured
 - [ ] **L-chat-992** `chat` open, M: Companion freeze residuals from L-general-1005: landing blend getAnimations, a dirty-at-pointerup restyle, and the unreproduced tab-switch RO freeze. From comp8 1005 residuals, 2026-12-20. Evidence: tab switch while poofing at 4x: 12 reads, 17.5ms, no layout (owner: RO callback 3964ms forced layout 3864ms at 2586x1530 dpi 192, not reproduced; need the owner's content); landing act's nameMarkBuddyBlend getAnimations 92ms at 4x after the throw landing (avatars-act.js, 1 of 2 landings); pointer-up finds the style already dirty (49-90ms for any first read at 4x) so every release read is a forced restyle of the 747-element rig; prefs.js afterFrames 112ms / RO 71ms after maximise are not companion code
 - [ ] **L-chat-1012** `chat` open, S: Screen driver: stop a running step when the app locks, and let Escape also close what the walk opened. From L-chat-990 security review, 2026-12-20. Evidence: screen-driver.js checks the lock only between steps: a step running when the app locks finishes its opener behind the lock; Escape is swallowed on the first press so a modal a walk opened stays up after Stop
