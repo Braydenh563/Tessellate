@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 61 | 0 | 2 | 25 | 61 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 178 | 0 | 11 | 49 | 178 |
-| all | 0 | 599 | 0 | 23 | 230 | 599 |
+| general | 0 | 177 | 0 | 11 | 49 | 177 |
+| all | 0 | 598 | 0 | 23 | 230 | 598 |
 
 ## Dispatch
 
@@ -669,7 +669,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-884** `general` open, S: When a typo-corrected query supplies the hits, the page total is still counted for the original query (before 797 too); reproduce, then count the query that gave the hits. From Fable 797 worker 2026-12-20, unverified aside. Evidence: src/tessellate/search/engine.py search_with_reach
 - [ ] **L-general-960** `general` open, S: Seal a chat run's stored title and label in job_run_log when a vault exists (the hub's recommendation on 637: keep the words on screen, out of the log lines, sealed at rest). From review of L-general-637, 2026-12-20. Evidence: src/tessellate/core/jobrun_log.py:26 writes job_run_log.title and .label from chat_said._run_title (the question's words, INBOX 805) in the clear; the log lines now give the length (jobruns.Run.log_title)
 - [ ] **L-general-961** `general` open, M: Receipts and bills are still filed by their items (golf shop, electricity bill): only the Finance chip is added. From L-general-598 build, 2026-12-20. Evidence: tests/fixtures/filing/notes.json: 'Garage invoice ... total 286.40' is labelled Car; weighing a receipt's shape over its items dropped suggested top-1 0.800 to 0.792
-- [ ] **L-general-971** `general` open, S: The locked picture tile decides its words or lock-only form once, so a resized slot keeps the first form. From L-general-790 review, tile2. Evidence: frontend/js/locked-picture.js judge(): compact is decided once at swap time (tile.offsetWidth, parent clientWidth < 160); a window resized afterwards keeps the old form
 
 ## Owner calls
 

@@ -9175,3 +9175,9 @@ def test_every_picture_failure_handler_asks_before_it_says_deleted() -> None:
     ):
         assert anchor in (js / name).read_text(encoding="utf-8"), name
 
+
+def test_the_tile_re_reads_its_slot_with_the_shared_size_observer() -> None:
+    """L-general-971: the compact form follows the slot as it resizes, through `observeSize` (prefs.js, the
+    one shared observer), and the job stops when the tile goes back to its picture."""
+    lazy = (ROOT / "frontend" / "js" / "locked-picture.js").read_text(encoding="utf-8")
+    assert "observeSize(" in lazy and "observeSize.stop(" in lazy and "new ResizeObserver" not in lazy
