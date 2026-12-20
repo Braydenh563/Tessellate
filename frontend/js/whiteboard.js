@@ -1388,7 +1388,7 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: its real size only exists once it is in the document).
   if (wbIsMap()) {
     renderWhiteboardNow();
-    await wbMapTidyIfStacked();
+    await wbMapTidyFresh({ onlyStacked: true });
   }
   wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
   await listed.wait;

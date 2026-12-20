@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9845, frontend ids 2963, CSS sections 557, backend routes 802, backend modules 14840, test files 4341, tests 30214, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9843, frontend ids 2963, CSS sections 557, backend routes 802, backend modules 14840, test files 4341, tests 30214, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
-## Frontend functions (9845)
+## Frontend functions (9843)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -12168,7 +12168,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRecordedDepth` | frontend/js/whiteboard-map-theme.js:18 |
 | `wbSyncMapFocusChrome` | frontend/js/whiteboard-map-theme.js:497 |
 
-### frontend/js/whiteboard-map-tidy.js (18)
+### frontend/js/whiteboard-map-tidy.js (16)
 
 | Name | File:line |
 |---|---|
@@ -12176,11 +12176,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:250 |
 | `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:477 |
 | `wbMapRestoreRows` | frontend/js/whiteboard-map-tidy.js:18 |
-| `wbMapStacked` | frontend/js/whiteboard-map-tidy.js:750 |
 | `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:408 |
-| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:768 |
-| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:733 |
-| `wbMapTidyIfStacked` | frontend/js/whiteboard-map-tidy.js:761 |
+| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:757 |
+| `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:735 |
 | `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:394 |
 | `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:176 |
 | `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:185 |

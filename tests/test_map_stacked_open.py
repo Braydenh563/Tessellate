@@ -9,13 +9,13 @@ from tests._app_js import frontend_text
 
 def test_opening_a_map_tidies_it_once_when_its_topics_are_stacked():
     tidy = frontend_text("whiteboard-map-tidy.js")
-    assert 'if (wbIsMap() && wbMapLayout() !== "free" && wbMapStacked()) await wbMapTidyFresh();' in tidy
+    assert "async function wbMapTidyFresh({ onlyStacked = false } = {})" in tidy and "if (!stacked) return;" in tidy
     board = frontend_text("whiteboard.js")
-    at = board.index("await wbMapTidyIfStacked();")
+    at = board.index("await wbMapTidyFresh({ onlyStacked: true });")
     assert "renderWhiteboardNow();" in board[at - 80 : at], "measured after the render: a topic's size only exists once drawn"
-    assert board.index("await wbMapTidyIfStacked();") < board.index("wbRestoreOrFrameBoard(boardId ?? null")
+    assert board.index("await wbMapTidyFresh({ onlyStacked: true });") < board.index("wbRestoreOrFrameBoard(boardId ?? null")
 
 
 def test_a_free_map_is_never_moved_on_open():
     tidy = frontend_text("whiteboard-map-tidy.js")
-    assert 'wbMapLayout() !== "free"' in tidy and 'wbMapLayout() === "free") return;' in tidy
+    assert 'if (!wbIsMap() || wbMapLayout() === "free") return;' in tidy
