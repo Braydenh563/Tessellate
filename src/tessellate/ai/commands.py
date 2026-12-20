@@ -81,7 +81,7 @@ def __getattr__(name: str) -> str:
 #: others are this module's own, for what no registry tool does.
 RUNNABLE = frozenset(
     {"set_reminder", "tag_note", "edit_note", "create_note", "delete_note", "restore_note", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "move_notes",
-     "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "bin_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "set_display_name",
+     "pin_note", "archive_note", "link_notes", "unlink_notes", "start_meeting", "delete_reminder", "complete_reminder", "restore_reminder", "snooze_reminder", "set_display_name",
      "delete_document", "restore_document", "create_document", "edit_document", "edit_chats", "edit_goals", "delete_skill", "save_skill", "add_whiteboard_card", "delete_board_item", "restore_board_item", "map_from_note", "create_mindmap", "set_theme", "save_user_preference", "drop_preference",
      "add_board_shape", "place_library_item", "add_whiteboard_link", "move_board_item", "edit_board_item", "add_map_node", "link_map_nodes", "generate_diagram", "check_learned", "drop_board_link", "drop_map_node", "undo_learned_check", "rename_board", "copy_board", "export_note", "set_setting", "open_study", "restore_link_reasons", "save_template", "drop_template", "rename_topic", "set_topic_edits", "rename_reminder", "rename_document"}
 )
@@ -1353,26 +1353,12 @@ def _start_meeting(session: Session, args: dict) -> dict:
     }
 
 
-def _bin_reminder(session: Session, args: dict) -> dict:
-    from tessellate.api.routes_reminders import delete_reminder
-    from tessellate.core.database import Reminder
-
-    held = session.get(Reminder, int(args["reminder_id"]))
-    named = f"“{_clip(held.text, 60)}”" if held is not None and held.text else "that reminder"
-    delete_reminder(int(args["reminder_id"]), session)
-    return {
-        "binned": int(args["reminder_id"]),
-        "label": f"Cancelled reminder {named}",
-        "undo": {"tool": "restore_reminder", "arguments": {"reminder_id": int(args["reminder_id"])}},
-    }
-
-
 def _step_undo(name: str, args: dict, result: dict):  # noqa: ANN202
     """The step that reverses one that ran: the tool's own, or the one this
     module knows for a reminder, a completed task and a link."""
     step_undo = result.get("undo")
     if name == "set_reminder" and result.get("id") is not None and not result.get("existing"):
-        step_undo = {"tool": "bin_reminder", "arguments": {"reminder_id": result["id"]}}
+        step_undo = {"tool": "delete_reminder", "arguments": {"reminder_id": result["id"]}}
     if name == "complete_reminder":
         step_undo = task_acts.undo_step(name, args)
     if name == "save_user_preference" and (result.get("proposal") or {}).get("id") is not None:
@@ -1395,8 +1381,6 @@ def _run_one(session: Session, name: str, args: dict, tools) -> dict:  # noqa: A
     """One step's result: the composer's own steps first, then the tool table."""
     if name == "start_meeting":
         return _start_meeting(session, args)
-    if name == "bin_reminder":
-        return _bin_reminder(session, args)
     if name in task_acts.OWN_STEPS:
         return task_acts.run_step(session, name, args)
     if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS | topic_acts.OWN_STEPS:

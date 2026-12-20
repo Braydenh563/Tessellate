@@ -14,7 +14,7 @@ _BODIES = {"content", "prompt", "nodes", "history", "steps", "x", "y", "width", 
 
 #: Tools whose target is an optional argument (the schema requires none).
 _OPTIONAL_TARGETS = {
-    "archive_note": ["note_id"], "pin_note": ["note_id"], "export_note": ["note_id"],
+    "archive_note": ["note_id"], "pin_note": ["note_id"], "export_note": ["note_id"], "export_notes": ["tag", "category", "topic"],
     "tag_note": ["note_id", "add"], "duplicate_board": ["board"], "rename_board": ["board", "title"],
     "audit_link_reasons": ["limit"], "edit_chats": ["chat", "title"], "edit_goals": ["goal", "item"],
     "create_note": ["category"], "set_reminder": ["text", "when"], "link_notes": ["note_id", "other_note_id"],

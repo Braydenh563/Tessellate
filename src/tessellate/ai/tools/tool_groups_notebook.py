@@ -6,11 +6,11 @@ the prompt budget nothing until a cue below names them.
 
 from __future__ import annotations
 
-WRITE = {"rename_board", "duplicate_board", "export_note", "set_setting", "edit_tasks"}
+WRITE = {"rename_board", "duplicate_board", "export_note", "export_notes", "set_setting", "edit_tasks"}
 #: They change something already there, so they ask first.
 CHANGE = frozenset({"rename_board", "set_setting", "edit_tasks"})
 #: They add something new, so they run with an Undo.
-ADD = frozenset({"duplicate_board", "export_note"})
+ADD = frozenset({"duplicate_board", "export_note", "export_notes"})
 
 GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
     #: The records engine (L-chat-634): rows the app counts, drawn as the answer's layout.
@@ -29,8 +29,8 @@ GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
         ("rename the", "rename board", "duplicate", "copy the board", "copy of the board", "clone", "rename the map", "board called"),
     ),
     (
-        ("export_note", "search_notes"),
-        ("export", "download", "as markdown", "save as a file"),
+        ("export_note", "export_notes", "search_notes"),
+        ("export", "download", "as markdown", "save as a file", "as a zip", "back up"),
     ),
     #: The agent takes the person there (L-chat-990): a place in Tools and features, ringed on screen.
     (

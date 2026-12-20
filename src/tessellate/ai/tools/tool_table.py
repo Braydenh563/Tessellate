@@ -17,6 +17,7 @@ from tessellate.ai.tools.board_edit import _add_board_shape, _delete_board_item,
 from tessellate.ai.tools.categories import _create_category, _delete_category, _merge_categories, _rename_category
 from tessellate.ai.tools.documents import _create_document, _delete_document, EDIT_DOCUMENT_SPEC, _get_document, _list_documents
 from tessellate.ai.tools.archiving import ARCHIVE_SPEC
+from tessellate.ai.tools.reminder_bin import DELETE_REMINDER_SPEC
 from tessellate.ai.tools.looking_back import LOOKBACK_SPECS
 from tessellate.ai.tools.action_specs import ACTION_SPECS
 from tessellate.ai.tools.everything_specs import EVERYTHING_SPECS
@@ -1140,6 +1141,7 @@ TOOLS: dict[str, ToolSpec] = {
             _pin_note,
         ),
         ARCHIVE_SPEC,
+        DELETE_REMINDER_SPEC,
         *LOOKBACK_SPECS,
         *EVERYTHING_SPECS,
         *RECORDS_SPECS,

@@ -755,6 +755,10 @@ def _deleted_document(result: dict, args: dict) -> Said:
     return f"Moved the document “{result.get('title') or 'Untitled'}” to the bin.", "", _chips(("Open Documents", DOCUMENTS))
 
 
+def _reminder_binned(result: dict, args: dict) -> Said:
+    return re.sub(r"^ph:[\w-]+ ", "", str(result.get("label") or "Cancelled the reminder")).strip() + ".", "It is in the bin, so Undo brings it back.", _chips(("Open Reminders", REMINDERS))
+
+
 def _mindmap_made(result: dict, args: dict) -> Said:
     at = board_at(result.get("board_id"))
     if args.get("kind") == "board":
@@ -918,7 +922,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "export_notes": _did, "delete_reminder": _reminder_binned, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),
