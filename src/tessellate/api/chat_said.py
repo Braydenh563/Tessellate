@@ -750,7 +750,8 @@ def _row_source(by_id: dict, row: dict) -> str:
 def _open_note_answer(req: _StreamRequest, follow, current: list, today):  # noqa: ANN001, ANN202
     """The open note's own answer to "what's left", "when is it due", "who is
     involved" (`ai/composer_open.py`): short, and different for every note."""
-    opened = req.body.open_note_id
+    #: One note attached by hand is what "it" means, as an open one is (L-chat-982).
+    opened = req.body.open_note_id or (req.body.note_ids[0] if len(req.body.note_ids or []) == 1 else None)
     #: The notes that record the open one's items ride beside it (F15): the
     #: open note is the one bound, whatever else the context holds.
     bound = set(req.body.note_ids or [])

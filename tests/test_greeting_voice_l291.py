@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from tessellate.ai import address
 from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_voice as gv
 from tessellate.ai import greeting_voice_tables as tables
@@ -152,7 +153,9 @@ def test_route_name_placeholder_forces_the_name(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Named", "prompt": "Greet {name} warmly."}], "dashboard_persona": "Named", "display_name": "Sam"})
     for rotate in range(6):
         body = ai_client.get(f"/insights/greeting?block=morning&rotate={rotate}").json()
-        assert body["append_name"] is (body["punctuation"] != "?"), body
+        #: Asked for by `{name}`: taken wherever the sentence reads with it, never on a question (L-chat-1102).
+        assert body["append_name"] is (body["punctuation"] != "?") or not address.name_fits(body["greeting"]), body
+        assert not (body["append_name"] and body["punctuation"] == "?"), body
 
 
 def test_route_with_personas_off_uses_atlas(ai_client, no_model):

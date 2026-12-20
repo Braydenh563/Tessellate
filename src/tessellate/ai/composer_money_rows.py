@@ -328,6 +328,8 @@ def say(ask: Ask, rows: list, today: date) -> str:
     if not kept:
         what = realise.join_items(ask.cats) if ask.cats else "money"
         when = f" in {_month(ask.first, today)}" if ask.first else ""
+        if ask.cats and rows:
+            return f"Your notes hold amounts, but I could not tell which were {what}{when}."
         return f"I found no amounts for {what}{when}."
     sign = next((r.currency for r in kept if r.currency), "")
     if ask.table and ask.op in ("list", "total") or ask.by_month and ask.op == "list":

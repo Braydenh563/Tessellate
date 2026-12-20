@@ -217,6 +217,14 @@ def reads_with_name(phrase: str) -> bool:
     return len(phrase.split()) <= 6 and not _CLAUSE.search(rest.removeprefix("to see you").strip())
 
 
+def name_fits(phrase: str) -> bool:
+    """Whether a composed sentence can take the person's name: a short greeting that
+    reads with ", Name", or a line that already calls them something (one address
+    replaces another). A `{name}` prompt asks for the name, never for a bolted-on one
+    (L-chat-1102)."""
+    return reads_with_name(phrase) or addressed(phrase)
+
+
 def dashboard_append(name: str, mark: str, today: date, slot: str, phrase: str = "", persona: bool = False) -> bool:
     """Whether a composed greeting takes the name: always for the first of the
     day, then about one in three, never on a question (it reads as a challenge:

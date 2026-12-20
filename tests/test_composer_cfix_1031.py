@@ -679,7 +679,8 @@ def test_a_total_spend_ask_says_the_priced_and_the_regular_amounts(notebook, que
 
 def test_a_spend_ask_with_no_rate_and_no_amount_says_so(notebook):
     said, _ = notebook("what do I spend on the dentist")
-    assert "found no amounts" in said, said
+    #: The notebook holds other amounts, so the line says it could not tell which were on the dentist (L-chat-1103, the W34 wording).
+    assert "could not tell which were spent on the dentist" in said, said
 
 
 # C28. A quote is the note's own words; a day is said once.

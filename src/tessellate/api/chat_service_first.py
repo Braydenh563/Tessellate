@@ -284,6 +284,8 @@ def _this_note_said(req: _StreamRequest) -> str | None:
     from tessellate.ai import composer_this
 
     ids = req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req)
+    if not ids and not req.history and composer_this.asks_the_other(req.question or ""):
+        return composer_this.WHICH_ONE
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
     if not ids:

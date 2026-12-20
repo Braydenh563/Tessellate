@@ -113,9 +113,16 @@ def test_can_you_search_the_web_says_so_and_never_searches(client, web, on, surf
 
 def test_what_can_you_do_is_the_overview(client):
     out = _ask(client, "what can you do?", notes_only=True, use_tools=False)
-    #: INBOX 1705: it speaks as Atlas, not as Atlas's assistant.
+    #: Decided 2026-12-20 (L-chat-862): it speaks as Atlas, not as Atlas's assistant (the owner, 2026-11-10, "the Atlas voice stays (B10)"; decision 76, 2026-12-12).
     assert "Atlas" in out["text"].split("\n")[0] and "assistant" not in out["text"].split("\n")[0].lower()
     assert "**Work things out:**" in out["text"]
+
+
+@pytest.mark.parametrize("question", ["who are you?", "what are you?", "what is your name?"])
+def test_the_identity_lines_speak_as_atlas_never_as_its_assistant(client, question):
+    """L-chat-862: one voice across the identity asks, with and without a model's name in them."""
+    out = _ask(client, question, notes_only=True, use_tools=False)
+    assert "Atlas" in out["text"] and "assistant" not in out["text"].lower().split("\n")[0], (question, out["text"])
 
 
 def test_a_model_question_says_what_a_model_adds(client):
