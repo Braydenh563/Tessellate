@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- On a phone, a note card's menu offers Edit under Manage (L-general-621).
 - Dashboard list rows and the pattern link are full-size targets, 44px on a phone (L-general-632).
 - Background art wakes the page once for each frame it draws, not on every screen refresh (L-general-633).
 - A note that waits now offers its categories on the toast too, one tap each, from the same list as the Capture tab (L-general-614).
