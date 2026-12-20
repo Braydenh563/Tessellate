@@ -9134,7 +9134,9 @@ def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
     assert "Locked picture, unlock to see it" in lazy_js and "ensureVaultOpen" in lazy_js
     assert ".style" not in lazy_js
     #: A confirmed answer only: a ranged GET once per address, 423 or the 409 text, never the bare failure.
-    assert 'Range: "bytes=0-0"' in lazy_js and "response.status === 423" in lazy_js and '"Unlock first."' in lazy_js
+    #: Through `api()` (tests/test_no_bare_fetch.py), quiet, owning its 401: the refusal's status and detail decide.
+    assert 'Range: "bytes=0-0"' in lazy_js and "err.status === 423" in lazy_js and '"Unlock first."' in lazy_js
+    assert "silent: true, ownsAuthErrors: true" in lazy_js
     assert "probes.has(src)" in lazy_js
     #: Before the state is known the picture waits; a restore puts back what media.js hid.
     assert "stateKnown()" in lazy_js and 'classList.remove("hidden")' in lazy_js
@@ -9149,7 +9151,7 @@ def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
     assert "lockedPictureLightbox" in (js / "lightbox-doc.js").read_text(encoding="utf-8")
     app = (js / "app.js").read_text(encoding="utf-8")
     store = (js / "store.js").read_text(encoding="utf-8")
-    assert 'Object.defineProperty(window, "vaultOpen"' in store and 'new Event("vaultstate")' in store
+    assert 'Object.defineProperty(globalThis, "vaultOpen"' in store and 'new Event("vaultstate")' in store
     assert "\nlet vaultOpen =" not in app
     #: Not in boot CSS (the cap is not raised for it); the lazy sheet carries every rule.
     for name in ("00-tokens-shell", "01-forms-settings", "05-sidebars-themes", "07-whiteboard-misc"):

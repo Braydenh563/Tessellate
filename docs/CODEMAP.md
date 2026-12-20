@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9836, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14810, test files 4329, tests 30154, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9836, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14811, test files 4329, tests 30154, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9836)
 
@@ -16669,7 +16669,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/backups/summary` | GET | `backup_summary` | src/tessellate/api/routes_backups.py:113 |
 | `/backups/{name:path}` | DELETE | `delete_backup` | src/tessellate/api/routes_backups.py:252 |
 | `/begin` | POST | `begin` | src/tessellate/api/routes_hello.py:216 |
-| `/bin/{kind}/{item_id}/restore` | POST | `restore_from_bin` | src/tessellate/api/routes_library.py:988 |
+| `/bin/{kind}/{item_id}/restore` | POST | `restore_from_bin` | src/tessellate/api/routes_library.py:986 |
 | `/board-library` | GET | `list_library` | src/tessellate/api/routes_board_library.py:538 |
 | `/board-library` | POST | `create_library_item` | src/tessellate/api/routes_board_library.py:597 |
 | `/board-library/export` | GET | `export_library` | src/tessellate/api/routes_board_library.py:758 |
@@ -16937,7 +16937,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/lan-watch` | GET | `lan_watch` | src/tessellate/api/routes_auth_lan.py:354 |
 | `/last` | GET | `last` | src/tessellate/api/routes_learned_audit.py:36 |
 | `/latest` | GET | `latest` | src/tessellate/api/routes_night.py:84 |
-| `/library` | GET | `library` | src/tessellate/api/routes_library.py:932 |
+| `/library` | GET | `library` | src/tessellate/api/routes_library.py:930 |
 | `/link-offers` | POST | `document_link_offers` | src/tessellate/api/routes_documents.py:417 |
 | `/link-reasons/run` | POST | `tidy_link_reasons_run` | src/tessellate/api/routes_tidy.py:89 |
 | `/link-suggestions` | GET | `link_suggestions` | src/tessellate/api/routes_entries_relations.py:95 |
@@ -17400,7 +17400,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14810)
+## Backend modules (14811)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29899,15 +29899,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_note_item` | src/tessellate/api/routes_library.py:574 |
 | `_notes` | src/tessellate/api/routes_library.py:627 |
 | `_other_binned` | src/tessellate/api/routes_library.py:427 |
-| `_overview` | src/tessellate/api/routes_library.py:890 |
+| `_overview` | src/tessellate/api/routes_library.py:888 |
 | `_reading_title` | src/tessellate/api/routes_library.py:422 |
 | `_shelved` | src/tessellate/api/routes_library.py:527 |
 | `_shelved_chats` | src/tessellate/api/routes_library.py:477 |
 | `_shelved_note` | src/tessellate/api/routes_library.py:506 |
-| `_tags` | src/tessellate/api/routes_library.py:852 |
-| `_totals` | src/tessellate/api/routes_library.py:919 |
-| `library` | src/tessellate/api/routes_library.py:933 |
-| `restore_from_bin` | src/tessellate/api/routes_library.py:989 |
+| `_tags` | src/tessellate/api/routes_library.py:850 |
+| `_totals` | src/tessellate/api/routes_library.py:917 |
+| `library` | src/tessellate/api/routes_library.py:931 |
+| `restore_from_bin` | src/tessellate/api/routes_library.py:987 |
 
 ### src/tessellate/api/routes_library_meta.py (5)
 
@@ -33888,19 +33888,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `encode` | src/tessellate/core/qrsvg.py:232 |
 | `svg` | src/tessellate/core/qrsvg.py:319 |
 
-### src/tessellate/core/question_seal.py (9)
+### src/tessellate/core/question_seal.py (10)
 
 | Name | File:line |
 |---|---|
 | `_vault_exists` | src/tessellate/core/question_seal.py:28 |
 | `hiding` | src/tessellate/core/question_seal.py:51 |
-| `matches` | src/tessellate/core/question_seal.py:82 |
+| `hiding_among` | src/tessellate/core/question_seal.py:60 |
+| `matches` | src/tessellate/core/question_seal.py:88 |
 | `of` | src/tessellate/core/question_seal.py:46 |
-| `run_log_title` | src/tessellate/core/question_seal.py:65 |
+| `run_log_title` | src/tessellate/core/question_seal.py:71 |
 | `seal` | src/tessellate/core/question_seal.py:35 |
-| `seal_legacy` | src/tessellate/core/question_seal.py:105 |
-| `sealed` | src/tessellate/core/question_seal.py:75 |
-| `shown` | src/tessellate/core/question_seal.py:60 |
+| `seal_legacy` | src/tessellate/core/question_seal.py:111 |
+| `sealed` | src/tessellate/core/question_seal.py:81 |
+| `shown` | src/tessellate/core/question_seal.py:66 |
 
 ### src/tessellate/core/quit_hook.py (2)
 

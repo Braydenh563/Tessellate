@@ -57,6 +57,12 @@ def hiding(session: Session) -> bool:
     return LinkReason.key_source() is None and _vault_exists(session)
 
 
+def hiding_among(session: Session, rows) -> bool:  # noqa: ANN001  # audit rows with `action`
+    """`hiding`, asked only when `rows` hold a question: a list with none needs no vault lookup
+    (the Library's activity, `tests/test_perf_2000.py`'s statement budget)."""
+    return any(row.action in QUESTION_ACTIONS for row in rows) and hiding(session)
+
+
 def shown(action: str, detail, hidden_now: bool):  # noqa: ANN001, ANN201
     """An audit row's `detail` as a reader may show it (`hidden_now` from `hiding`)."""
     return QUESTION_HIDDEN if hidden_now and action in QUESTION_ACTIONS and detail else detail
