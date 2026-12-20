@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Page view (the ⋯ menu and the palette) sets the text column to the print dialog's paper less its margins and draws a line where each page ends, kept per document, prose only; the lines are a CSS gradient, so typing wakes nothing (measured: Letter, 20 mm margins, text 175.9 mm, page 239.4 mm = 904.8 px, line on pixel row 333 for 333.2 expected; typing long tasks 3 before, 2 after) (L-documents-315).
 - Documents: every Download as and Print row opens the one print dialog with its format chosen (PDF, Word, HTML, Markdown, plain text), and the style, page size and margins reach Word and HTML too; plain text is a new server export (L-documents-316; measured: .md 85 B, .html 7,730 B, .docx 9,999 B on Letter with 20 mm margins and Georgia, .txt 75 B).
 - Documents: `arr.` in a JavaScript file offers the members of what the name holds (an array, string or promise literal) and drops the other kinds, so an array no longer lists catch and finally (L-documents-295).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).

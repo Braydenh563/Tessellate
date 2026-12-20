@@ -192,12 +192,12 @@
   //: The open document to a .docx: the markdown rendered by the app's own
   //: renderer, then walked into docx's paragraphs, so a heading, a list or a
   //: table means in Word what it means on screen.
-  //: The print dialog's page for the file (L-documents-316): its size and margins in twips (a millimetre is 56.69 of them),
+  //: The print dialog's page for the file (L-documents-316): its size and margins in twips (a millimetre is 56.693 of them),
   //: the same two tables the sheet and the print rule read. A portrait size is given and the orientation turns it.
   function docWordPage(D, setup) {
     if (!setup) return {};
-    const [width, height] = setup.size === "Letter" ? [12240, 15840] : [11906, 16838];
-    const edge = Math.round(parseFloat(docPrintSetupRead.margins[setup.margin]) * 56.69);
+    const [width, height] = docPrintSetupRead.paper[setup.size].map((mm) => Math.round(mm * 56.693));
+    const edge = Math.round(parseFloat(docPrintSetupRead.margins[setup.margin]) * 56.693);
     return { page: { size: { width, height, orientation: setup.orientation === "landscape" ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT }, margin: { top: edge, right: edge, bottom: edge, left: edge } } };
   }
 

@@ -510,7 +510,7 @@ main { max-width: none; margin: 0; }
       sheet.innerHTML = '<div class="doc-print-page-head"></div><div class="doc-print-page-text"><b></b><i></i><i></i><i></i><i class="short"></i></div><div class="doc-print-page-foot"></div>';
       function paintSheet() {
         const wide = setup.orientation === "landscape";
-        const [w, h] = setup.size === "Letter" ? [216, 279] : [210, 297];
+        const [w, h] = docPrintSetupRead.paper[setup.size];
         const ratio = wide ? h / w : w / h;
         const widthRem = wide ? 11 : 8;
         sheet.style.width = `${widthRem}rem`;
@@ -585,6 +585,7 @@ main { max-width: none; margin: 0; }
         //: The format is the entry point's choice for this one export, not a setting that sticks.
         const { format: _format, ...saved } = setup;
         prefs.set(DOC_PRINT_KEY, JSON.stringify(saved));
+        window.docViewSize?.applyPage?.();
       } catch {
         /* this print still uses it */
       }

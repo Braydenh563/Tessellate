@@ -147,6 +147,8 @@
   //: switch says it cannot, rather than printing nothing silently.
   const DOC_PRINT_KEY = "docPrintSetup";
   const DOC_PRINT_MARGINS = { narrow: "12mm", normal: "20mm", wide: "28mm" };
+  //: The sheets in millimetres, the one table the dialog's preview, the Word page and the editor's Page view read (L-documents-315).
+  const DOC_PRINT_PAPER = { A4: [210, 297], Letter: [215.9, 279.4] };
 
   //: Export styles (L-documents-246): plain is the page as it reads on screen; report puts a rule under
   //: headings; academic sets the body in a serif with open leading and justified lines.
@@ -180,6 +182,7 @@
 
   //: The dialog's preview reads the margins through the reader, so they are one exported name, not two.
   docPrintSetupRead.margins = DOC_PRINT_MARGINS;
+  docPrintSetupRead.paper = DOC_PRINT_PAPER;
 
   function docPrintMarginBoxes() {
     return typeof window.CSSMarginRule === "function";
