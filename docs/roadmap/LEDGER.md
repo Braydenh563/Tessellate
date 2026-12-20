@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 56 | 0 | 1 | 25 | 56 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 176 | 0 | 2 | 49 | 176 |
-| all | 0 | 594 | 0 | 3 | 230 | 594 |
+| general | 0 | 175 | 0 | 2 | 49 | 175 |
+| all | 0 | 593 | 0 | 3 | 230 | 593 |
 
 ## Dispatch
 
@@ -591,7 +591,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-682** `general` open, M: Offline general thesaurus for find by meaning. From BACKLOG audit 2026-12-19, BL-11-2, area search, impact 2. Evidence: ai/related_terms.py:28 says a general thesaurus is BACKLOG; L-general-180 not open
 - [ ] **L-general-684** `general` open, M: Web search query expansion: rule-based variants fused by URL. From BACKLOG audit 2026-12-19, BL-13-1, area search, impact 2. Evidence: search/websearch.py:364 search_web takes one query; no variant code
 - [ ] **L-general-685** `general` open, S: Hold the desk Mind's rare acts to within 4 hours of the table in the seeded twelve hours. From BACKLOG audit 2026-12-19, BL-15-9, area companions, impact 1. Evidence: tests/test_companion_weights_1108.py has no per-act count check (grep facepalm empty)
-- [ ] **L-general-686** `general` open, S: Add the missing dashboard quick-access buttons. From BACKLOG audit 2026-12-19, BL-16-2, area dashboard, impact 1. Evidence: Audit done per entry; no list of which are missing found, check against the dashboard
 - [ ] **L-general-689** `general` open, M: Announce dynamic regions to screen readers through the live region beyond the graph. From BACKLOG audit 2026-12-19, BL-19-4, area accessibility, impact 3. Evidence: announce and #live-region exist; entry says most of the app announces nothing; a real screen reader check is still owner-side
 - [ ] **L-general-694** `general` open, L: Sixty-four named tests and sweeps to confirm still open, each its own small check. From BACKLOG audit 2026-12-19, BL-22-16, area tests-ci, impact 2. Evidence: Sampled twelve against LEDGER.md and INBOX.md, none present; entry says confirm which are still open first (split when triaged)
 - [ ] **L-general-695** `general` open, L: Multi-category notes: entry_categories join table and janitor rule for two matching centroids. From BACKLOG audit 2026-12-19, BL-23-1, area filing, impact 3. Evidence: grep core/database for entry_categories empty
