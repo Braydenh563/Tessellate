@@ -123,7 +123,9 @@ function noteChatPosition(element, atEnd) {
 function keepAtBottom(element) {
   if (!element) return;
   followBottom(element);
-  if (element.dataset.stuck !== "0") element.scrollTop = element.scrollHeight;
+  if (element.dataset.stuck === "0") return;
+  element.dataset.appScrollAt = String(performance.now()); // stamps the pin: onScrollEdge (shell-reminders.js) skips a scroll the app just made on a region seen scrolled (L-general-670)
+  element.scrollTop = element.scrollHeight;
 }
 
 //: **The "still writing" pill, for when the writing is off-screen.**

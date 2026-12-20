@@ -30,7 +30,7 @@ from tessellate.core.database import (
 from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import private_board, private_files
+from tessellate.entry import private_board, private_files, private_tags
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -121,7 +121,7 @@ def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
                 continue
             fresh = {
                 name: swap(state[name])
-                for name in ("content", "reason", "data", "sealed")  # a board's items and its own settings (L-whiteboard-166)
+                for name in ("content", "tags", "reason", "data", "sealed")  # tags: L-general-779; a board's items and its own settings (L-whiteboard-166)
                 if isinstance(state.get(name), str) and crypto.is_encrypted(state[name])
             }
             if fresh:
@@ -471,6 +471,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         if plain is not None:
             private_files.embed_media(session, plain)
         entry.is_private = True
+        private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone
         # (`search/chunks.py`), but a vector of the text is what encryption
@@ -509,6 +510,7 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         if crypto.is_encrypted(entry.content):
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
+        private_tags.unseal(session, entry)  # L-general-779
         record_dates(session, entry)  # readable again, so it can be read again
         _unseal_link_reasons(session, entry)
         private_files.unseal(session, entry)

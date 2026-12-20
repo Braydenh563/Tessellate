@@ -1032,14 +1032,15 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   files on disk follow after the commit from a marker written before it
   (`core/sealed_rekey.py`, L-general-850), so a rotation cut off is finished
   at the next unlock.
-  **Decision, 2026-10-04: a private note's tags stay in the clear**, in
-  `entries.tags` and in `entry_revisions.tags` (a copy of the same list). The
-  note list, the filter chips and the tag cloud show a private note's tags by
-  design, so hiding them in the database would hide nothing a reader of the
-  app cannot already see and would break tag filtering; what the privacy
-  promises cover is the *text*, the embedding and the dates. Anyone who wants a
-  tag kept out should not put it on a private note. `tests/test_private_link_reason.py`
-  pins this.
+  **Decision, 2026-12-20 (L-general-779, replacing 2026-10-04): a private
+  note's tags are sealed with its text.** `entries.tags`, `suggested_tags`,
+  `discarded_tags` and `entry_revisions.tags` are `SealedText` columns (read as
+  `[]` while locked), the audit payloads seal their `tags` list as they seal
+  `content` (`events.tags_in` reads either form), and the search index,
+  vocabulary and backups follow because they copy the column. A tag is found
+  in SQL only on ordinary notes; a private one is read in Python while the key
+  is loaded. `entry/private_tags.py` seals on make-private and at unlock for
+  what an older version left plain; `tests/test_private_note_tags_779.py`.
 - **derived_facts**: what the app worked out about a note rather than what
   anybody wrote (`ai/facts.py`, WORLD_CLASS_PLAN 15 I1 and I9): a claim the
   note makes or a question it leaves open, with the span it came from, the
