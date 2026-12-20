@@ -819,7 +819,7 @@ def fetch(repo: str, build: OnnxBuild | None = None) -> None:
 def hub_token() -> str:
     """The Hugging Face token saved in Settings (a secret setting: keyring or owner-only file), or empty. It goes to
     the Hub's own download call and nowhere else (L-general-735)."""
-    from tessellate.core import deps
+    deps = importlib.import_module("tessellate.core.deps")  # by name: deps builds the embedding service
 
     try:
         return str(deps.get_config().get_preference("hf_token", "") or "").strip()

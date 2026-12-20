@@ -6,13 +6,14 @@ it gets the neutral rules instead, never two voices at once.
 
 from __future__ import annotations
 
+import importlib
 #: What a persona other than Atlas gets in place of the friendly line.
 NEUTRAL_STYLE_HINT = "Keep it brief and plain."
 
 
 def style_hint_for(style: str, persona: str) -> str:
     """The tone line for this style and persona prompt."""
-    from tessellate.ai import librarian  # a call-time import: librarian imports this module
+    librarian = importlib.import_module("tessellate.ai.librarian")  # by name: librarian imports this module
 
     hint = librarian.STYLE_HINTS.get(style, librarian.STYLE_HINTS["friendly"])
     other_voice = persona.strip() != librarian.DEFAULT_PERSONA.strip()

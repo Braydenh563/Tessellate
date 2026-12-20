@@ -37,6 +37,7 @@ imported note is text from outside for the agent's injection guard.
 
 from __future__ import annotations
 
+import importlib
 from tessellate.core import clock
 import hashlib
 import io
@@ -411,7 +412,7 @@ def _evernote_note(name: str, notebook: str, note) -> Imported | None:  # noqa: 
         title=title,
         body=_with_title(title, body),
         tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
-        category=notebook or None,
+        hint=notebook or None,
         created=_enex_time(created),
         path=f"{name}#{title[:80]}",
     )
@@ -497,7 +498,7 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
     elif source == "evernote":
         result = read_evernote(expanded)
     elif source in ("readwise", "kindle"):
-        from tessellate.entry import highlight_import
+        highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
 
         result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
     else:

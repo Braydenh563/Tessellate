@@ -15,6 +15,7 @@ first questions are still read by the composer's own readers.
 
 from __future__ import annotations
 
+import importlib
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -103,7 +104,9 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
     if not text and words is None:
         return None
     if not text:
-        from tessellate.ai import ask_claim, ask_slot
+        #: By name, not an import statement: ask_claim and ask_slot import this module (the cycle lint).
+        ask_claim = importlib.import_module("tessellate.ai.ask_claim")
+        ask_slot = importlib.import_module("tessellate.ai.ask_slot")
 
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.

@@ -827,14 +827,12 @@
    glyphs only: the word stays the button's text (read aloud, and its `title`,
    set by ensurePaneTabs) with the size taken from the text, not the glyph. */
 @media (max-width: 599.98px) {
-  /* One 44px row that scrolls sideways with every tab's word beside its glyph
-     (L-ui-modernisation-602: eight bare icons, no label and no tooltip on
-     touch). Never icon-only above about four tabs. */
+  /* Every tab's word beside its glyph, in rows that wrap (L-ui-modernisation-602:
+     eight bare icons, no label and no tooltip on touch). Wrapped, not a sideways
+     scroll: nothing in Settings scrolls sideways (INBOX 622). */
   #settings-modal .settings-section > .pane-tabs {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--space-1);
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   #settings-modal .settings-section > .pane-tabs > button {
     flex: none;

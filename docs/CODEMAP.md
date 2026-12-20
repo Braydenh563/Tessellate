@@ -9494,48 +9494,48 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `allSettingRows` | frontend/js/settings-rows.js:339 |
-| `applyLookSettings` | frontend/js/settings-rows.js:506 |
-| `applySettingsFile` | frontend/js/settings-rows.js:521 |
-| `browserOnlySettings` | frontend/js/settings-rows.js:475 |
-| `exportSettingsFile` | frontend/js/settings-rows.js:491 |
-| `fireSettingEvents` | frontend/js/settings-rows.js:400 |
-| `importSettingsFile` | frontend/js/settings-rows.js:536 |
-| `lookBase` | frontend/js/settings-rows.js:209 |
-| `paintPaired` | frontend/js/settings-rows.js:584 |
-| `paintSectionReset` | frontend/js/settings-rows.js:381 |
-| `paintSettingRow` | frontend/js/settings-rows.js:328 |
-| `paintSettingRows` | frontend/js/settings-rows.js:372 |
-| `paintSync` | frontend/js/settings-rows.js:593 |
-| `renderLinkIgnoredRow` | frontend/js/settings-rows.js:352 |
-| `resetSettingRow` | frontend/js/settings-rows.js:407 |
-| `resetSettingSection` | frontend/js/settings-rows.js:429 |
-| `sameSettingValue` | frontend/js/settings-rows.js:203 |
-| `scheduleSettingRowsPaint` | frontend/js/settings-rows.js:437 |
-| `settingDefaultShown` | frontend/js/settings-rows.js:214 |
-| `settingDefaults` | frontend/js/settings-rows.js:162 |
-| `settingIsModified` | frontend/js/settings-rows.js:220 |
-| `settingMarkHost` | frontend/js/settings-rows.js:264 |
-| `settingNameLine` | frontend/js/settings-rows.js:280 |
-| `settingNow` | frontend/js/settings-rows.js:185 |
-| `settingRadio` | frontend/js/settings-rows.js:175 |
-| `settingResetButton` | frontend/js/settings-rows.js:292 |
-| `settingRowEl` | frontend/js/settings-rows.js:237 |
-| `settingRowName` | frontend/js/settings-rows.js:244 |
-| `settingRowShown` | frontend/js/settings-rows.js:254 |
-| `settingRowsIn` | frontend/js/settings-rows.js:343 |
-| `settingRowsWatch` | frontend/js/settings-rows.js:448 |
-| `settingScopeChip` | frontend/js/settings-rows.js:319 |
-| `settingSegButton` | frontend/js/settings-rows.js:179 |
-| `settingShows` | frontend/js/settings-rows.js:195 |
-| `settingsFileSnapshot` | frontend/js/settings-rows.js:486 |
-| `settingsImportWords` | frontend/js/settings-rows.js:528 |
-| `syncLine` | frontend/js/settings-rows.js:573 |
-| `syncNow` | frontend/js/settings-rows.js:606 |
-| `syncPair` | frontend/js/settings-rows.js:612 |
-| `syncReset` | frontend/js/settings-rows.js:632 |
-| `syncUnpair` | frontend/js/settings-rows.js:626 |
-| `wireSettingsFile` | frontend/js/settings-rows.js:560 |
+| `allSettingRows` | frontend/js/settings-rows.js:340 |
+| `applyLookSettings` | frontend/js/settings-rows.js:507 |
+| `applySettingsFile` | frontend/js/settings-rows.js:522 |
+| `browserOnlySettings` | frontend/js/settings-rows.js:476 |
+| `exportSettingsFile` | frontend/js/settings-rows.js:492 |
+| `fireSettingEvents` | frontend/js/settings-rows.js:401 |
+| `importSettingsFile` | frontend/js/settings-rows.js:537 |
+| `lookBase` | frontend/js/settings-rows.js:210 |
+| `paintPaired` | frontend/js/settings-rows.js:585 |
+| `paintSectionReset` | frontend/js/settings-rows.js:382 |
+| `paintSettingRow` | frontend/js/settings-rows.js:329 |
+| `paintSettingRows` | frontend/js/settings-rows.js:373 |
+| `paintSync` | frontend/js/settings-rows.js:594 |
+| `renderLinkIgnoredRow` | frontend/js/settings-rows.js:353 |
+| `resetSettingRow` | frontend/js/settings-rows.js:408 |
+| `resetSettingSection` | frontend/js/settings-rows.js:430 |
+| `sameSettingValue` | frontend/js/settings-rows.js:204 |
+| `scheduleSettingRowsPaint` | frontend/js/settings-rows.js:438 |
+| `settingDefaultShown` | frontend/js/settings-rows.js:215 |
+| `settingDefaults` | frontend/js/settings-rows.js:163 |
+| `settingIsModified` | frontend/js/settings-rows.js:221 |
+| `settingMarkHost` | frontend/js/settings-rows.js:265 |
+| `settingNameLine` | frontend/js/settings-rows.js:281 |
+| `settingNow` | frontend/js/settings-rows.js:186 |
+| `settingRadio` | frontend/js/settings-rows.js:176 |
+| `settingResetButton` | frontend/js/settings-rows.js:293 |
+| `settingRowEl` | frontend/js/settings-rows.js:238 |
+| `settingRowName` | frontend/js/settings-rows.js:245 |
+| `settingRowShown` | frontend/js/settings-rows.js:255 |
+| `settingRowsIn` | frontend/js/settings-rows.js:344 |
+| `settingRowsWatch` | frontend/js/settings-rows.js:449 |
+| `settingScopeChip` | frontend/js/settings-rows.js:320 |
+| `settingSegButton` | frontend/js/settings-rows.js:180 |
+| `settingShows` | frontend/js/settings-rows.js:196 |
+| `settingsFileSnapshot` | frontend/js/settings-rows.js:487 |
+| `settingsImportWords` | frontend/js/settings-rows.js:529 |
+| `syncLine` | frontend/js/settings-rows.js:574 |
+| `syncNow` | frontend/js/settings-rows.js:607 |
+| `syncPair` | frontend/js/settings-rows.js:613 |
+| `syncReset` | frontend/js/settings-rows.js:633 |
+| `syncUnpair` | frontend/js/settings-rows.js:627 |
+| `wireSettingsFile` | frontend/js/settings-rows.js:561 |
 
 ### frontend/js/settings-sections.js (8)
 
@@ -16602,7 +16602,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 640 |
 | frontend/css/agent-runs-lazy.css | 223 |
 | frontend/css/answer-foot-lazy.css | 299 |
-| frontend/css/appearance-panel-lazy.css | 403 |
+| frontend/css/appearance-panel-lazy.css | 401 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
 | frontend/css/atlas-lazy.css | 1468 |
@@ -16665,7 +16665,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 39 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 851 |
+| frontend/css/settings-controls-lazy.css | 849 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
@@ -18067,29 +18067,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Ask` | src/tessellate/ai/ask_focus.py:55 |
-| `_a_year` | src/tessellate/ai/ask_focus.py:157 |
-| `_about` | src/tessellate/ai/ask_focus.py:166 |
-| `_cited` | src/tessellate/ai/ask_focus.py:137 |
-| `_figure` | src/tessellate/ai/ask_focus.py:161 |
-| `_figures` | src/tessellate/ai/ask_focus.py:248 |
-| `_framed` | src/tessellate/ai/ask_focus.py:79 |
-| `_named` | src/tessellate/ai/ask_focus.py:153 |
-| `_ordered` | src/tessellate/ai/ask_focus.py:171 |
-| `_per` | src/tessellate/ai/ask_focus.py:215 |
-| `_period` | src/tessellate/ai/ask_focus.py:146 |
-| `_place` | src/tessellate/ai/ask_focus.py:180 |
-| `_rate` | src/tessellate/ai/ask_focus.py:204 |
-| `_sentences` | src/tessellate/ai/ask_focus.py:133 |
-| `_spans` | src/tessellate/ai/ask_focus.py:142 |
-| `_thing` | src/tessellate/ai/ask_focus.py:258 |
-| `_verb` | src/tessellate/ai/ask_focus.py:234 |
-| `_where` | src/tessellate/ai/ask_focus.py:193 |
-| `_which` | src/tessellate/ai/ask_focus.py:263 |
-| `answer` | src/tessellate/ai/ask_focus.py:127 |
-| `events` | src/tessellate/ai/ask_focus.py:95 |
-| `read` | src/tessellate/ai/ask_focus.py:64 |
-| `said` | src/tessellate/ai/ask_focus.py:83 |
+| `Ask` | src/tessellate/ai/ask_focus.py:56 |
+| `_a_year` | src/tessellate/ai/ask_focus.py:160 |
+| `_about` | src/tessellate/ai/ask_focus.py:169 |
+| `_cited` | src/tessellate/ai/ask_focus.py:140 |
+| `_figure` | src/tessellate/ai/ask_focus.py:164 |
+| `_figures` | src/tessellate/ai/ask_focus.py:251 |
+| `_framed` | src/tessellate/ai/ask_focus.py:80 |
+| `_named` | src/tessellate/ai/ask_focus.py:156 |
+| `_ordered` | src/tessellate/ai/ask_focus.py:174 |
+| `_per` | src/tessellate/ai/ask_focus.py:218 |
+| `_period` | src/tessellate/ai/ask_focus.py:149 |
+| `_place` | src/tessellate/ai/ask_focus.py:183 |
+| `_rate` | src/tessellate/ai/ask_focus.py:207 |
+| `_sentences` | src/tessellate/ai/ask_focus.py:136 |
+| `_spans` | src/tessellate/ai/ask_focus.py:145 |
+| `_thing` | src/tessellate/ai/ask_focus.py:261 |
+| `_verb` | src/tessellate/ai/ask_focus.py:237 |
+| `_where` | src/tessellate/ai/ask_focus.py:196 |
+| `_which` | src/tessellate/ai/ask_focus.py:266 |
+| `answer` | src/tessellate/ai/ask_focus.py:130 |
+| `events` | src/tessellate/ai/ask_focus.py:96 |
+| `read` | src/tessellate/ai/ask_focus.py:65 |
+| `said` | src/tessellate/ai/ask_focus.py:84 |
 
 ### src/tessellate/ai/ask_slot.py (10)
 
@@ -26459,7 +26459,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `style_hint_for` | src/tessellate/ai/tone.py:13 |
+| `style_hint_for` | src/tessellate/ai/tone.py:14 |
 
 ### src/tessellate/ai/tool_fallback.py (1)
 
@@ -34761,45 +34761,45 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Imported` | src/tessellate/entry/app_import.py:73 |
-| `ReadResult` | src/tessellate/entry/app_import.py:92 |
-| `TooBig` | src/tessellate/entry/app_import.py:100 |
-| `_absolute_day` | src/tessellate/entry/app_import.py:516 |
-| `_already_here` | src/tessellate/entry/app_import.py:566 |
-| `_attach` | src/tessellate/entry/app_import.py:307 |
-| `_attach_referenced` | src/tessellate/entry/app_import.py:329 |
-| `_bytes` | src/tessellate/entry/app_import.py:116 |
-| `_enex_time` | src/tessellate/entry/app_import.py:352 |
-| `_enml` | src/tessellate/entry/app_import.py:362 |
-| `_evernote_note` | src/tessellate/entry/app_import.py:401 |
-| `_html_body` | src/tessellate/entry/app_import.py:198 |
-| `_make` | src/tessellate/entry/app_import.py:628 |
-| `_max_file` | src/tessellate/entry/app_import.py:481 |
-| `_notion_links` | src/tessellate/entry/app_import.py:215 |
-| `_notion_name` | src/tessellate/entry/app_import.py:207 |
-| `_read_expanded` | src/tessellate/entry/app_import.py:487 |
-| `_resources` | src/tessellate/entry/app_import.py:378 |
-| `_sealed_space` | src/tessellate/entry/app_import.py:592 |
-| `_targets` | src/tessellate/entry/app_import.py:318 |
-| `_text` | src/tessellate/entry/app_import.py:170 |
-| `_title_from_body` | src/tessellate/entry/app_import.py:179 |
-| `_with_title` | src/tessellate/entry/app_import.py:187 |
-| `expand` | src/tessellate/entry/app_import.py:123 |
-| `folder_hint` | src/tessellate/entry/app_import.py:598 |
-| `kept_under` | src/tessellate/entry/app_import.py:616 |
-| `name_tags` | src/tessellate/entry/app_import.py:585 |
-| `people_and_places` | src/tessellate/entry/app_import.py:546 |
-| `preview` | src/tessellate/entry/app_import.py:667 |
-| `read` | src/tessellate/entry/app_import.py:469 |
-| `read_apple` | src/tessellate/entry/app_import.py:449 |
-| `read_evernote` | src/tessellate/entry/app_import.py:423 |
-| `read_notion` | src/tessellate/entry/app_import.py:229 |
-| `read_obsidian` | src/tessellate/entry/app_import.py:267 |
-| `size_of` | src/tessellate/entry/app_import.py:107 |
-| `source_key` | src/tessellate/entry/app_import.py:561 |
-| `source_why` | src/tessellate/entry/app_import.py:622 |
-| `write` | src/tessellate/entry/app_import.py:690 |
-| `written_on` | src/tessellate/entry/app_import.py:534 |
+| `Imported` | src/tessellate/entry/app_import.py:74 |
+| `ReadResult` | src/tessellate/entry/app_import.py:93 |
+| `TooBig` | src/tessellate/entry/app_import.py:101 |
+| `_absolute_day` | src/tessellate/entry/app_import.py:517 |
+| `_already_here` | src/tessellate/entry/app_import.py:567 |
+| `_attach` | src/tessellate/entry/app_import.py:308 |
+| `_attach_referenced` | src/tessellate/entry/app_import.py:330 |
+| `_bytes` | src/tessellate/entry/app_import.py:117 |
+| `_enex_time` | src/tessellate/entry/app_import.py:353 |
+| `_enml` | src/tessellate/entry/app_import.py:363 |
+| `_evernote_note` | src/tessellate/entry/app_import.py:402 |
+| `_html_body` | src/tessellate/entry/app_import.py:199 |
+| `_make` | src/tessellate/entry/app_import.py:629 |
+| `_max_file` | src/tessellate/entry/app_import.py:482 |
+| `_notion_links` | src/tessellate/entry/app_import.py:216 |
+| `_notion_name` | src/tessellate/entry/app_import.py:208 |
+| `_read_expanded` | src/tessellate/entry/app_import.py:488 |
+| `_resources` | src/tessellate/entry/app_import.py:379 |
+| `_sealed_space` | src/tessellate/entry/app_import.py:593 |
+| `_targets` | src/tessellate/entry/app_import.py:319 |
+| `_text` | src/tessellate/entry/app_import.py:171 |
+| `_title_from_body` | src/tessellate/entry/app_import.py:180 |
+| `_with_title` | src/tessellate/entry/app_import.py:188 |
+| `expand` | src/tessellate/entry/app_import.py:124 |
+| `folder_hint` | src/tessellate/entry/app_import.py:599 |
+| `kept_under` | src/tessellate/entry/app_import.py:617 |
+| `name_tags` | src/tessellate/entry/app_import.py:586 |
+| `people_and_places` | src/tessellate/entry/app_import.py:547 |
+| `preview` | src/tessellate/entry/app_import.py:668 |
+| `read` | src/tessellate/entry/app_import.py:470 |
+| `read_apple` | src/tessellate/entry/app_import.py:450 |
+| `read_evernote` | src/tessellate/entry/app_import.py:424 |
+| `read_notion` | src/tessellate/entry/app_import.py:230 |
+| `read_obsidian` | src/tessellate/entry/app_import.py:268 |
+| `size_of` | src/tessellate/entry/app_import.py:108 |
+| `source_key` | src/tessellate/entry/app_import.py:562 |
+| `source_why` | src/tessellate/entry/app_import.py:623 |
+| `write` | src/tessellate/entry/app_import.py:691 |
+| `written_on` | src/tessellate/entry/app_import.py:535 |
 
 ### src/tessellate/entry/assist.py (9)
 
@@ -42205,7 +42205,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:579 |
 | Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:555 |
 | Direction, 2026-10-10 (Fable orchestrating): the thesis, the policies, the tracks | docs/ROADMAP.md:26 |
-| Dispatch | docs/roadmap/LEDGER.md:29 |
+| Dispatch | docs/roadmap/LEDGER.md:22 |
 | Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:433 |
 | Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:545 |
 | Found by an agent while measuring something else (2026-09-08, graph) | docs/roadmap/CHAT_PLAN.md:580 |
@@ -42236,12 +42236,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:532 |
+| Needs hardware | docs/roadmap/LEDGER.md:525 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:526 |
+| Owner calls | docs/roadmap/LEDGER.md:519 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42424,7 +42424,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:763 |
+| Plan session briefs | docs/roadmap/LEDGER.md:756 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42480,26 +42480,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:91 |
-| chat | docs/roadmap/LEDGER.md:779 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:863 |
-| documents | docs/roadmap/LEDGER.md:295 |
-| documents | docs/roadmap/LEDGER.md:803 |
-| general | docs/roadmap/LEDGER.md:415 |
-| graph | docs/roadmap/LEDGER.md:61 |
-| graph | docs/roadmap/LEDGER.md:767 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:875 |
+| chat | docs/roadmap/LEDGER.md:84 |
+| chat | docs/roadmap/LEDGER.md:772 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:856 |
+| documents | docs/roadmap/LEDGER.md:288 |
+| documents | docs/roadmap/LEDGER.md:796 |
+| general | docs/roadmap/LEDGER.md:408 |
+| graph | docs/roadmap/LEDGER.md:54 |
+| graph | docs/roadmap/LEDGER.md:760 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:868 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:348 |
-| mindmap | docs/roadmap/LEDGER.md:815 |
-| timeline | docs/roadmap/LEDGER.md:399 |
-| timeline | docs/roadmap/LEDGER.md:839 |
-| ui-modernisation | docs/roadmap/LEDGER.md:355 |
-| ui-modernisation | docs/roadmap/LEDGER.md:827 |
-| whiteboard | docs/roadmap/LEDGER.md:266 |
-| whiteboard | docs/roadmap/LEDGER.md:791 |
-| world-class | docs/roadmap/LEDGER.md:403 |
-| world-class | docs/roadmap/LEDGER.md:851 |
+| mindmap | docs/roadmap/LEDGER.md:341 |
+| mindmap | docs/roadmap/LEDGER.md:808 |
+| timeline | docs/roadmap/LEDGER.md:392 |
+| timeline | docs/roadmap/LEDGER.md:832 |
+| ui-modernisation | docs/roadmap/LEDGER.md:348 |
+| ui-modernisation | docs/roadmap/LEDGER.md:820 |
+| whiteboard | docs/roadmap/LEDGER.md:259 |
+| whiteboard | docs/roadmap/LEDGER.md:784 |
+| world-class | docs/roadmap/LEDGER.md:396 |
+| world-class | docs/roadmap/LEDGER.md:844 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

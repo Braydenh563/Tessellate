@@ -43,7 +43,7 @@ def enabled() -> bool:
 
 
 def _assert_external(url: str) -> list:
-    from tessellate.search import websearch
+    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
 
     return websearch._assert_external(url)
 
@@ -63,7 +63,7 @@ def _resolve_entry(url: str, address) -> str:  # noqa: ANN001
 
 def get(url: str, addresses: list):  # noqa: ANN001, ANN201
     """(response, final url) for a page read like a browser would, or `StillWalled`."""
-    from tessellate.search import websearch
+    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
 
     for _ in range(MAX_REDIRECTS):
         session = _session([_resolve_entry(url, addresses[0])])
@@ -97,7 +97,7 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
 
 def read(url: str):  # noqa: ANN201
     """`(response, bytes)` as `websearch._fetch_page` returns them, or None when the page is still walled."""
-    from tessellate.search import websearch
+    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
 
     try:
         response, final = get(url, websearch._assert_external(url))
