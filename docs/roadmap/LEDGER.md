@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 147 | 0 | 0 | 55 | 147 |
+| chat | 0 | 148 | 0 | 0 | 55 | 148 |
 | whiteboard | 0 | 3 | 0 | 0 | 6 | 3 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 84 | 2 | 4 | 51 | 86 |
-| all | 0 | 338 | 2 | 8 | 233 | 340 |
+| all | 0 | 339 | 2 | 8 | 233 | 341 |
 
 ## Dispatch
 
@@ -230,6 +230,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1443** `chat` open, S: Persona small talk for thanks and bye still pairs a role sign-off with the thanks (Coach: 'Glad to help, superstar. Huddle up.'). From chatD 2026-12-20, L-chat-952 build 3321db54. Evidence: src/tessellate/ai/persona_smalltalk.py FRAMES unchanged; 952 fixed the bookend lines only
 - [ ] **L-chat-1444** `chat` open, S: Re-check the worked-out numbers handed to the model (L-chat-953) on a real local model. From chatD 2026-12-20, L-chat-953 build 307b391d. Evidence: fake transport only; scratchpad/llama-dev.sh serve, pytest -m evals; wording and the 90 percent cap trigger unmeasured
 - [ ] **L-chat-1445** `chat` open, S: Composer answer leftovers: 'when is my mid sem exam' leads with another exam's line; '(today)' written-day note on 'when did I start golf' for a note that says March; singular 'Tutorial Thursday 2pm' is still a dated item. From chatD 2026-12-20, L-chat-939 to 951 builds (agent/chatD-cap). Evidence: found, not fixed; composer_habits.py reads only the plural habit
+- [ ] **L-chat-1446** `chat` open, S: Complexity ratchet red: four functions grew past 15 in the chatD composer builds. From chatD 2026-12-20, gate after merging agent/chatD-cap and agent/chatD-acts. Evidence: tests/test_complexity.py::test_no_new_function_over_15_and_none_grows fails on claude/w-chatD-1220: src/tessellate/ai/commands.py::_plan_one (L-chat-945 to 948), ai/persona_answer.py::dressed (952), ai/question_noise.py::social_kind (949 or 951), api/chat_service_first.py::_act_events; split each by state or step, never widen the seed
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
