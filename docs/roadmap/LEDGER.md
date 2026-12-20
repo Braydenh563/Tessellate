@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 217 | 0 | 0 | 55 | 217 |
-| whiteboard | 0 | 21 | 0 | 0 | 6 | 21 |
+| whiteboard | 0 | 20 | 0 | 0 | 6 | 20 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
 | ui-modernisation | 0 | 47 | 0 | 0 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 556 | 0 | 2 | 230 | 556 |
+| all | 0 | 555 | 0 | 2 | 230 | 555 |
 
 ## Dispatch
 
@@ -312,7 +312,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-124** `whiteboard` open, M: INBOX 1922 (e): The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom. From INBOX 1922 (e), owner 2026-12-16. Evidence: The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom.
 - [ ] **L-whiteboard-125** `whiteboard` open, M: INBOX 1922 (f): Item drag handles show on hover, focus and selection only, always on touch. From INBOX 1922 (f), owner 2026-12-16. Evidence: Item drag handles show on hover, focus and selection only, always on touch.
 - [ ] **L-whiteboard-126** `whiteboard` open, M: INBOX 1922 (g): The Notes sidebar cards use the library note card recipe (title, gist, kind and date, a thumbnail when the note has one), not a title and a grey line. From INBOX 1922 (g), owner 2026-12-16. Evidence: The Notes sidebar cards use the library note card recipe (title, gist, kind and date, a thumbnail when the note has one), not a title and a grey line.
-- [ ] **L-whiteboard-127** `whiteboard` open, M: INBOX 1922 (h): A note, document or other item placed on a board or map is marked as one (its kind's icon and a link look) and opens its source on click or Enter, . From INBOX 1922 (h), owner 2026-12-16. Evidence: A note, document or other item placed on a board or map is marked as one (its kind's icon and a link look) and opens its source on click or Enter, with a "Show on board" way back.
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor").
 - [ ] **L-whiteboard-129** `whiteboard` open, M: INBOX 1922 (j): The owner, ~14:25Z (with 1921 (m)): pasted or dropped images on a board or map are the board's own by default (no OCR, caption, AI read or image . From INBOX 1922 (j), owner 2026-12-16. Evidence: The owner, ~14:25Z (with 1921 (m)): pasted or dropped images on a board or map are the board's own by default (no OCR, caption, AI read or image library entry), with a right-click "Add to the image library" for later; images on a board get the same select, resize and align handling as in documents.
 - [ ] **L-whiteboard-130** `whiteboard` open, M: INBOX 1922 (k): The owner, 2026-12-16 ~15:00Z, the diagram builder (screenshots: the footer at a narrow width, the Picture, List and Source switch wrapping to two . From INBOX 1922 (k), owner 2026-12-16. Evidence: The owner, 2026-12-16 ~15:00Z, the diagram builder (screenshots: the footer at a narrow width, the Picture, List and Source switch wrapping to two rows, "Picture: the drawing gets the room" wrapping, "Open an existing diagram" wrapping in its button; the ER kind at full width with "Pick a block in the list to edit it. The picture of this ER diagram is not clickable." alone on a row under the Add bar): "ui needs to be a lot more responsive and needs to be polished. on the diagram builder it is hard to move around the panel. also I changed to an erd and I double clciked in the empty space on the top left of the right panel and it got stuck with my mouse cursor on the panel slide adjust, the blue line on the gap between the panels, stuck like that, I cant click any buttons on the left panel. also that text on the top below the top controls row with the add button has an entire row to itself and takes up a lot of space" Recommendation (taken):
