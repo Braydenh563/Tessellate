@@ -549,6 +549,7 @@
     figure.removeAttribute("aria-busy");
     //: The builder's own picture selects blocks; only a document's picture follows a block's link.
     if (!figure.closest(".dgm-picture, .dgm-template-figure")) mermaidShow.links(figure, svg, source);
+    mermaidShow.menu?.(figure, source);
   }
 
   //: L-documents-78: the picture is an <img> under the strict level, so a `click` link cannot live in it. A layer of buttons over
@@ -666,7 +667,6 @@
     return mermaidFill(figure, code.textContent, (result) => {
       if (result.svg) {
         block.remove();
-        if (figure.closest(".step-answer, .answer")) mermaidFill.asDiagram(figure, code.textContent);
         return;
       }
       figure.remove();
@@ -679,30 +679,6 @@
     const blocks = [...container.querySelectorAll('.code-block code[data-lang="mermaid"]')].map((c) => c.closest(".code-block"));
     return Promise.all(blocks.map(mermaidDrawBlock));
   }
-
-  //: A reply's diagram (Chat, Ask) can become one of its own (1546 D6): "Open as a diagram" makes a Mermaid
-  //: diagram document of the fence and opens it in Blocks. Properties of `mermaidFill`, not globals.
-  mermaidFill.asDiagram = (figure, source) => {
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "linklike md-mermaid-as";
-    open.textContent = "Open as a diagram";
-    open.title = "Make a diagram document of this and edit it as blocks";
-    open.addEventListener("click", async () => {
-      open.disabled = true;
-      try {
-        const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: mermaidAltFor(source).replace(/:.*/, ""), content: source, file_type: "mmd" }) });
-        switchTab("documents");
-        await openDocument(doc.id);
-        offerCreateUndo(doc);
-      } catch (error) {
-        toast(error.message || voiceLine("failed", "make the diagram"), true);
-      } finally {
-        open.disabled = false;
-      }
-    });
-    figure.after(open);
-  };
 
   //: `![[a diagram]]` in a note or a document (1546 D6): the diagram document's source is fetched and
   //: drawn as a fence is (`mermaidDrawIn`); a line under it opens the document. A diagram that will not
@@ -770,7 +746,7 @@
       into[i].setAttribute("src", `data:image/svg+xml;charset=utf-8,${encodeURIComponent(img.mermaidSvg)}`);
     });
     //: The layer of link buttons is for this page only; a saved file keeps the picture.
-    clone.querySelectorAll(".md-mermaid-hit").forEach((layer) => layer.remove());
+    clone.querySelectorAll(".md-mermaid-hit, .md-mermaid-tools").forEach((layer) => layer.remove());
   }
 
   // --- the theme moved ----------------------------------------------------------

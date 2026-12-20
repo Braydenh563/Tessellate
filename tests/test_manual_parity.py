@@ -483,17 +483,17 @@ def test_the_diagram_dialog_the_reply_action_and_the_exports_are_in_the_guide_in
         assert words in body, words
     assert "diagram-elsewhere" in TOPIC_META and "diagram-elsewhere" in dict(HELP_GROUPS)["Documents and code"]
     embed = (FRONTEND / "js" / "diagram-embed.js").read_text(encoding="utf-8")
-    draw = (FRONTEND / "js" / "mermaid-draw.js").read_text(encoding="utf-8")
-    mermaid = (FRONTEND / "js" / "documents-mermaid.js").read_text(encoding="utf-8")
     #: The stated intent moved: the exports are rows of the Save as and Copy as submenus, made in diagram-kindbar.js.
     kindbar = (FRONTEND / "js" / "diagram-kindbar.js").read_text(encoding="utf-8")
     for label in ("Save as", "Copy as", "ph:file-png PNG", "ph:code Mermaid", "ph:image Picture"):
         assert label in kindbar, label
-    assert '"Edit as blocks"' in mermaid and '"Open as a diagram"' in draw
+    #: The stated intent moved (L-documents-308): both are rows of the figure menu (mermaid-figure-menu.js).
+    figure_menu = (FRONTEND / "js" / "mermaid-figure-menu.js").read_text(encoding="utf-8")
+    assert "Edit as blocks" in figure_menu and "Open as a diagram" in figure_menu
     #: R9c (1621 D4, D7): Save to Library on a fence and in the menu, the swap offer, and the chat card.
     for words in ("Save to Library", "replace the fence with a link", "link a board's diagram", "Attach a Library diagram to Chat"):
         assert words in body, words
-    assert 'smallButton("ph:books", "Save to Library"' in mermaid and "Save to Library" in embed
+    assert "Save to Library" in figure_menu and "Save to Library" in embed
     for label in ('"Done"', '"Cancel"', '"Source"', '"List"'):
         assert label in embed, label
 

@@ -68,13 +68,14 @@ def test_a_fence_that_changed_is_not_replaced():
 
 
 def test_the_live_figure_has_edit_as_blocks_and_replaces_only_its_range():
-    assert 'smallButton("ph:squares-four", "Edit as blocks"' in MERMAID
+    #: The stated intent moved (L-documents-308): Edit as blocks is the figure menu's row; the widget only supplies what Live can do.
+    assert "figure.mermaidHost = {" in MERMAID and "ph:squares-four Edit as blocks" in (JS / "mermaid-figure-menu.js").read_text(encoding="utf-8")
     live = MERMAID[MERMAID.index("//: Edit as blocks (1546 D6)") : MERMAID.index("class DocMermaidReason")]
     assert "openDiagramBuilder({" in live and "diagramModel.fence(docStr(view.state.doc), this.source, near)" in live
     #: A Done with no change touches nothing; the figure's own press (the caret) is not the button's.
-    assert "if (!changed) return;" in live and 'addEventListener("mousedown", (event) => event.stopPropagation())' in live
-    #: The tool is outside the figure, which a redraw empties.
-    assert "wrap.append(figure, edit, keep)" in live
+    assert "if (!changed) return;" in live and 'addEventListener("mousedown", (event) => event.stopPropagation())' in (JS / "mermaid-figure-menu.js").read_text(encoding="utf-8")
+    #: The menu is the figure's child, which a redraw empties; mermaidShow makes it again with the new picture.
+    assert "wrap.append(figure)" in live and "mermaidShow.menu?.(figure, source)" in DRAW
 
 
 def test_the_builder_opens_in_a_dialog_with_the_dialog_head_and_hands_back_the_source():
@@ -107,9 +108,12 @@ def test_the_board_object_opens_the_builder_and_the_textarea_dialog_is_gone():
 
 
 def test_a_reply_offers_open_as_a_diagram_only_in_chat_and_ask():
-    assert 'figure.closest(".step-answer, .answer")' in DRAW and "mermaidFill.asDiagram(figure, code.textContent)" in DRAW
-    made = DRAW[DRAW.index("mermaidFill.asDiagram =") : DRAW.index("mermaidFill.embed =")]
-    assert '"Open as a diagram"' in made and 'file_type: "mmd"' in made and "offerCreateUndo(doc)" in made
+    #: The stated intent moved (L-documents-308): the line under a reply is the figure menu's row, made by mermaid-figure-menu.js.
+    menu = (JS / "mermaid-figure-menu.js").read_text(encoding="utf-8")
+    assert 'figure.closest(".step-answer, .answer")' in menu and "asDiagram(source)" in menu
+    made = menu[menu.index("async function asDiagram(") : menu.index("async function openCopy(")]
+    assert 'ph:squares-four Open as a diagram' in menu and 'file_type: "mmd"' in made and "offerCreateUndo(doc)" in made
+    assert "md-mermaid-as" not in DRAW
 
 
 def test_a_diagram_document_embedded_with_wiki_brackets_draws_through_mermaid_draw_in():

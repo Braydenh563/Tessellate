@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: every drawn diagram, in a chat answer, Read view and Live, has one Diagram actions menu (Copy as image, Copy source, Save as SVG, Save as PNG, open in the diagram editor, Save to Library) in place of Live's two corner buttons and the line under a reply; hidden in print and saved HTML (L-documents-308)
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
 - Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)
 - Privacy: a pair fact on another note no longer keeps a private note's words, and set_private has its event decorator back (L-general-1105; comments sealing decided, L-whiteboard-204)

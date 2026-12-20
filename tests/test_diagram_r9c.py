@@ -72,10 +72,12 @@ def test_save_to_library_makes_a_diagram_row_and_only_offers_the_swap():
     assert 'makeMenuItem("ph:books Save to Library"' in EMBED
 
 
-def test_a_fence_offers_save_to_library_beside_edit_as_blocks():
+def test_a_fence_offers_save_to_library_in_the_figure_menu():
+    #: The stated intent moved (L-documents-308): the two corner buttons are one menu; Live keeps the fence swap in its host.
     live = MERMAID[MERMAID.index("//: Edit as blocks (1546 D6)") : MERMAID.index("class DocMermaidReason")]
-    assert 'smallButton("ph:books", "Save to Library"' in live
-    assert "wrap.append(figure, edit, keep)" in live
+    assert "save: async () =>" in live and "diagramModel.embed.save(this.source, { fence:" in live
+    assert "ph:books Save to Library" in (JS / "mermaid-figure-menu.js").read_text(encoding="utf-8")
+    assert "wrap.append(figure)" in live
     assert "offer: { fence: [view, this.source, near] }" in live
     # The swap itself is in the lazy file: the whole fence, found again by its text, becomes the link.
     assert "`![[${row.title}]]`" in EMBED and "...swapRange(text, at)" in EMBED and "That diagram is no longer in the document" in EMBED

@@ -5,7 +5,7 @@
 // Three things live here and nothing else: `open` mounts the builder (diagram-builder.js, loaded on
 // demand) in a dialog with the dialog head, so `panelMovable` moves and sizes it, and hands the final
 // source to `onDone`; `out` is the builder's export menu (SVG, PNG, Copy as Mermaid, Copy as SVG).
-// A diagram embedded with `![[name]]` and a reply's "Open as a diagram" are in mermaid-draw.js.
+// A diagram embedded with `![[name]]` is in mermaid-draw.js; every figure's menu is mermaid-figure-menu.js.
 (() => {
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
 

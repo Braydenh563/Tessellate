@@ -14,9 +14,10 @@ const W = Number(process.argv[2] || 390);
     await openDocument(doc.id);
     setDocView("live", { persist: false });
   }, src);
-  await page.waitForSelector(".md-mermaid-edit", { timeout: 20000 });
+  await page.waitForSelector(".md-mermaid-tools .kebab-opener", { timeout: 20000 });
   await page.waitForTimeout(1500);
-  await page.tap(".md-mermaid-edit");
+  await page.tap(".md-mermaid-tools .kebab-opener");
+  await page.tap(".menu-item:has-text('Edit as blocks')");
   await page.waitForSelector(".dgm-dialog .dgm-block", { state: "attached" }); // the list is a sheet on a phone (dgm-listless)
   await page.waitForSelector(".dgm-dialog .dgm-picture img");
   await page.waitForTimeout(1200);

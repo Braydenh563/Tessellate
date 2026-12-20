@@ -110,31 +110,29 @@
   }
 }
 
-/* The Live figure's tool (documents-mermaid.js): Edit as blocks sits on the picture's corner, seen on
-   hover and focus, and always on a screen with no hover. */
-.cm-md-mermaid-wrap {
-  position: relative;
-}
-
-.md-mermaid-edit {
+/* The figure's one menu (mermaid-figure-menu.js): a ... on the picture's corner, seen on hover, focus and
+   while open, and always on a screen with no hover. It is not part of the picture: print drops it. */
+.md-mermaid > .md-mermaid-tools {
   position: absolute;
   inset-block-start: var(--space-2);
   inset-inline-end: var(--space-2);
   opacity: 0;
 }
 
-/* Save to Library sits one control to the left of Edit as blocks. */
-.md-mermaid-edit + .md-mermaid-edit {
-  inset-inline-end: calc(var(--space-2) * 2 + var(--control-h));
-}
-
-.cm-md-mermaid-wrap:is(:hover, :focus-within) .md-mermaid-edit {
+.md-mermaid:is(:hover, :focus-within) > .md-mermaid-tools,
+.md-mermaid > .md-mermaid-tools:has([aria-expanded="true"]) {
   opacity: 1;
 }
 
 @media (hover: none) {
-  .md-mermaid-edit {
+  .md-mermaid > .md-mermaid-tools {
     opacity: 1;
+  }
+}
+
+@media print {
+  .md-mermaid-tools {
+    display: none;
   }
 }
 
@@ -143,17 +141,15 @@
   cursor: pointer;
 }
 
-/* A diagram embedded with ![[name]] and a reply's Open as a diagram: a line under the picture. */
-.diagram-embed-open,
-.md-mermaid-as {
+/* A diagram embedded with ![[name]]: a line under the picture. */
+.diagram-embed-open {
   display: block;
   margin: 0 0 var(--space-4);
   font-size: var(--text-sm);
 }
 
 @media (pointer: coarse) {
-  .diagram-embed-open,
-  .md-mermaid-as {
+  .diagram-embed-open {
     min-block-size: var(--control-h-lg);
   }
 }
