@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9998, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15149, test files 4538, tests 30916, plan headings 675, app scripts 43, boot scripts 58, script files 650.
+Counts: frontend functions 9995, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15149, test files 4537, tests 30913, plan headings 675, app scripts 43, boot scripts 58, script files 650.
 
-## Frontend functions (9998)
+## Frontend functions (9995)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6070,15 +6070,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openEntityPage` | frontend/js/entity-page.js:72 |
 | `toastEntityMerge` | frontend/js/entity-page.js:44 |
 
-### frontend/js/entry-card.js (23)
+### frontend/js/entry-card.js (20)
 
 | Name | File:line |
 |---|---|
-| `appendAddTagChips` | frontend/js/entry-card.js:379 |
-| `appendSuggestedTags` | frontend/js/entry-card.js:344 |
-| `appendTagChips` | frontend/js/entry-card.js:301 |
 | `chip` | frontend/js/entry-card.js:30 |
-| `entryItem` | frontend/js/entry-card.js:423 |
+| `entryItem` | frontend/js/entry-card.js:300 |
 | `entryMentionedDatesChip` | frontend/js/entry-card.js:260 |
 | `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
 | `favouriteButton` | frontend/js/entry-card.js:1381 |
@@ -37911,7 +37908,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30916)
+## Tests (30913)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38733,7 +38730,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companionreact_stage_927.py | 1 |
 | tests/test_compare_digest_nonascii.py | 6 |
 | tests/test_complexity.py | 5 |
-| tests/test_complexity_js.py | 3 |
 | tests/test_complexity_ratchet.py | 1 |
 | tests/test_composed_draft_chatplan59.py | 2 |
 | tests/test_composer_1028.py | 25 |

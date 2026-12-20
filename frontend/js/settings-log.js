@@ -12,6 +12,10 @@
   let logWidenToken = 0;
   let logOpening = false; // the next list draw is the screen opening (`renderLogs`), not a filter or a new record
   let logWidening = false; // older rows of the window are still to come
+  //: What the list shows once its window is whole: the records in row order, with the look they were drawn for. A new
+  //: record then adds one row and drops the one that leaves the window, not a rebuild (L-general-1626: 149 ms a record
+  //: at 4x with 200 rows, nearly all of it relayout of rows that had not changed).
+  let logDrawn = null;
 
 
   // The ring buffer discards its oldest record silently once it is full, which
@@ -216,6 +220,51 @@
     renderCopyLogsLabel();
   }
 
+  //: The "Show N earlier records" row at the top of a list that has more than its window.
+  function logEarlierRow(list, visibleCount, cap) {
+    const more = Math.min(LOG_WINDOW, visibleCount - cap);
+    const li = document.createElement("li");
+    li.className = "log-earlier";
+    li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
+      list.dataset.window = cap + more;
+      logFollowPinned = false;
+      const top = list.scrollHeight;
+      renderLogList();
+      list.scrollTop += list.scrollHeight - top;
+    }));
+    return li;
+  }
+
+  //: The window moved on by whole rows: the old head left, new records came at the end. Then only those rows change and
+  //: the rest keep their layout. False (nothing touched) for anything else: a filter, the look, the window size, a list
+  //: something else wrote to; the caller then rebuilds as it always did.
+  function patchLogList(list, windowRows, visibleCount, cap, sig) {
+    const prev = logDrawn;
+    const earlier = visibleCount > cap;
+    if (!prev || prev.sig !== sig || prev.cap !== cap || prev.earlier !== earlier || !windowRows.length) return false;
+    const cut = prev.records.indexOf(windowRows[0]);
+    const kept = prev.records.length - cut;
+    if (cut < 0 || kept > windowRows.length || list.children.length !== prev.records.length + (earlier ? 1 : 0)) return false;
+    for (let i = 0; i < kept; i++) if (prev.records[cut + i] !== windowRows[i]) return false;
+    let row = earlier ? list.firstElementChild.nextElementSibling : list.firstElementChild;
+    for (let i = 0; i < cut; i++, row = row.nextElementSibling) {
+      if (row !== logNodeCache.get(prev.records[i])?.row?.node) return false;
+    }
+    if (earlier) list.firstElementChild.replaceWith(logEarlierRow(list, visibleCount, cap));
+    for (let i = 0, node = earlier ? list.firstElementChild.nextElementSibling : list.firstElementChild; i < cut; i++) {
+      const next = node.nextElementSibling;
+      node.remove();
+      node = next;
+    }
+    if (kept < windowRows.length) {
+      const fragment = document.createDocumentFragment();
+      for (const record of windowRows.slice(kept)) fragment.appendChild(cachedLogNode(record, "row", sig, logRow));
+      list.appendChild(fragment);
+    }
+    logDrawn = { records: windowRows, sig, cap, earlier };
+    return true;
+  }
+
   function renderLogList() {
     const list = $("log-list");
     const shouldStick = $("log-follow").checked && logFollowPinned;
@@ -230,20 +279,15 @@
     logOpening = false;
     //: A redraw while the window is still filling (the stream's first record) keeps the rows drawn so far, not the whole window.
     const drawn = logWidening ? list.querySelectorAll(":scope > li:not(.log-earlier)").length : 0;
-    list.replaceChildren();
-    if (visible.length > cap) {
-      const more = Math.min(LOG_WINDOW, visible.length - cap);
-      const li = document.createElement("li");
-      li.className = "log-earlier";
-      li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
-        list.dataset.window = cap + more;
-        logFollowPinned = false;
-        const top = list.scrollHeight;
-        renderLogList();
-        list.scrollTop += list.scrollHeight - top;
-      }));
-      list.appendChild(li);
+    const sig = logRowSignature();
+    if (!opening && !logWidening && patchLogList(list, windowRows, visible.length, cap, sig)) {
+      renderLogSharedUI(visible.length);
+      if (shouldStick) scrollLogToBottom();
+      return;
     }
+    logDrawn = null;
+    list.replaceChildren();
+    if (visible.length > cap) list.appendChild(logEarlierRow(list, visible.length, cap));
     // **Deliberately not `renderIncrementally`, unlike every other list here.**
     // Two reasons, and the second is the disqualifying one. This list is already
     // bounded, `MAX_LOG_ROWS` (1000) is a real cap, not an unbounded notebook , 
@@ -255,25 +299,27 @@
     // this incremental would mean inverting the window, which is a different
     // mechanism built to fix a cost that is already capped. (What `widenLogList` does is that inversion, on the
     // first draw only: the newest rows first, the older ones above in idle chunks.)
-    const sig = logRowSignature();
     const token = ++logWidenToken;
     const partial = opening && !list.dataset.window ? LOG_FIRST_ROWS : logWidening ? drawn : windowRows.length;
     const first = Math.min(Math.max(partial, LOG_FIRST_ROWS), windowRows.length);
     logWidening = first < windowRows.length;
     for (const record of windowRows.slice(windowRows.length - first)) list.appendChild(cachedLogNode(record, "row", sig, logRow));
+    const whole = { records: windowRows, sig, cap, earlier: visible.length > cap };
+    if (!logWidening) logDrawn = whole;
 
     renderLogSharedUI(visible.length);
     if (shouldStick) scrollLogToBottom();
-    if (first < windowRows.length) widenLogList(list, windowRows.slice(0, windowRows.length - first), sig, token, shouldStick);
+    if (first < windowRows.length) widenLogList(list, windowRows.slice(0, windowRows.length - first), sig, token, shouldStick, whole);
   }
 
   //: Older rows go in above, a chunk per idle slice; the one layout read per chunk is of that chunk only (the rest is laid out),
   //: and it keeps the reader's place. A newer draw (`logWidenToken`) ends this one, having drawn the whole window itself.
-  function widenLogList(list, older, sig, token, pinned) {
+  function widenLogList(list, older, sig, token, pinned, whole) {
     const step = () => {
       if (token !== logWidenToken) return;
       if (!older.length) {
         logWidening = false;
+        logDrawn = whole;
         return;
       }
       const chunk = older.splice(Math.max(0, older.length - LOG_CHUNK_ROWS));
@@ -286,7 +332,10 @@
       list.insertBefore(fragment, anchor);
       if (pinned) list.scrollTop = top + list.scrollHeight - before;
       if (older.length) schedule();
-      else logWidening = false;
+      else {
+        logWidening = false;
+        logDrawn = whole;
+      }
     };
     const schedule = () => (window.requestIdleCallback ? requestIdleCallback(step, { timeout: 400 }) : setTimeout(step, 50));
     schedule();
