@@ -26,13 +26,10 @@ from tessellate.ai.composer_read import NoteView
 from tessellate.core import clock
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
-
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
-#: The chat routes reach the turn frame through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_turn_frame import _frame_days, turn_frame
-
-__all__ = ["_frame_days", "turn_frame"]
+__all__ = ["_frame_days", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
 
 
 # --- what to ask next -----------------------------------------------------------
