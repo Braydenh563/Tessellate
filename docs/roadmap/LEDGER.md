@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 215 | 0 | 3 | 55 | 215 |
-| whiteboard | 0 | 21 | 0 | 0 | 6 | 21 |
+| whiteboard | 0 | 20 | 0 | 0 | 6 | 20 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 177 | 0 | 5 | 49 | 177 |
-| all | 0 | 586 | 0 | 14 | 230 | 586 |
+| all | 0 | 585 | 0 | 14 | 230 | 585 |
 
 ## Dispatch
 
@@ -316,7 +316,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-150** `whiteboard` open, S: Import Mermaid timelines onto boards as frames. From BACKLOG audit 2026-12-19, BL-96-14, area whiteboard, impact 1. Evidence: sequence import built at whiteboard-interchange.js:697; no timeline
 - [ ] **L-whiteboard-151** `whiteboard` open, M: Exchange mind maps with Mermaid mindmap and copy a frame as Mermaid. From BACKLOG audit 2026-12-19, BL-96-17, area whiteboard, impact 2. Evidence: whiteboard-export.js:1293 whole board only
 - [ ] **L-whiteboard-152** `whiteboard` open, M: Let a connector end sit at any point along an edge. From BACKLOG audit 2026-12-19, BL--103-reported-li-4, area whiteboard, impact 1. Evidence: whiteboard-connectors.js:236 wbNearestAnchor snaps to 8 anchors
-- [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 - [ ] **L-whiteboard-155** `whiteboard` open, M: Template zone sub-writing edit keeps its text and undoes correctly. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-32, area whiteboard, impact 3. Evidence: no fix found
 - [ ] **L-whiteboard-200** `whiteboard` open, S: [med] Opening a board with a mouse click selects whatever object lands under the pointer. From Fable audit general UI 2026-12-20, V-06, med bug. Evidence: Library, Boards & maps, click the card title 'Harbor launch board' at 437,240 (1440x900): the board opens with its banner text selected, 8 .wb-resize-handle and 1 .wb-rotate-handle drawn; elementFromPoint(437,240) is .wb-text-content. Opening the same board with Enter selects nothing. openWhiteboardBoard is frontend/js/whiteboard.js:1327. Verified: run. Fix: ignore the pointerup or click that opened the board (arm selection on the next pointerdown). Covers part of the gap in L-general-880.

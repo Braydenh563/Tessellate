@@ -11,8 +11,25 @@
     // ancestor of both layers, so it sees every pointerdown either way, 
     // and, with the card/object drags above now filtered out while a brush
     // tool is active, nothing else claims the gesture first.
+    //: **Palm rejection by pointerType** (L-whiteboard-153): while a pen is in use (seen in the last 4 s, or in range
+    //: over the board) a finger or palm landing on the board draws nothing, and a touch with a contact wider than
+    //: 30px is a palm whatever else is true. A finger alone, with no pen about, still draws.
+    const penSeen = { at: 0 };
+    const WB_PALM_MS = 4000;
+    const WB_PALM_PX = 30;
+    function wbIsPalm(e) {
+      if (e.pointerType !== "touch") return false;
+      if (Math.max(e.width || 0, e.height || 0) > WB_PALM_PX) return true;
+      return performance.now() - penSeen.at < WB_PALM_MS;
+    }
     wbInstances.on("pointerdown", (e) => {
+      if (e.pointerType === "pen") penSeen.at = performance.now();
       if (!WB_BRUSH_TOOLS.has(window.currentTool)) return;
+      if (wbIsPalm(e)) {
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
       e.stopPropagation();
       wbPen.drawing = true;
       const [x, y] = getLogicalMouse(e);
@@ -71,6 +88,7 @@
       return wbFmtState.inkMore.outline(wbPen.data, tool, width, ink.pointer, last);
     }
     wbInstances.on("pointermove", (e) => {
+      if (e.pointerType === "pen") penSeen.at = performance.now();
       if (!wbPen.drawing || !WB_BRUSH_TOOLS.has(window.currentTool)) return;
       e.stopPropagation();
       let [x, y] = getLogicalMouse(e);

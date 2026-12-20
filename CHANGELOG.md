@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Boards: a palm or finger touch no longer draws while a pen is in use (4 s) or when its contact is wider than 30px; a lone finger still draws (L-whiteboard-153).
 - Diagrams: the builder's foot is one line per control at 720, 1024 and 1440: the views are icons under 720px, the note hides before it wraps, and Open an existing diagram reads Open... (L-whiteboard-133).
 - Diagrams: the 'Pick a block in the list' line sits in the picture's corner and its aria-description instead of a row under the Add bar (L-whiteboard-132).
 - Boards: an item's drag grip shows on hover, focus and selection only (always on touch); at rest it read opacity 1, now 0 (L-whiteboard-125).
