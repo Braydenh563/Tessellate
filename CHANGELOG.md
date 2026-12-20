@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed without a code change: bar, hero and heatmap already read one count (L-general-470; measured 8, 8, 8 on 8 notes); the AI digest leaves private notes out by design (L-ui-modernisation-491).
 - Category colours: the rail, the map and the constellation share one automatic palette (`categoryAutoDot`), so Travel is one colour everywhere (L-ui-modernisation-487).
 - Short screens: under 650 px tall (600 px wide and up) the status bar hides until the pointer meets the bottom edge and the sub-tab strips thin out; Settings, Appearance, Status bar, Hide until needed does the same at any size (L-ui-modernisation-640; 1093x614 shows 5 whole note cards).
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.

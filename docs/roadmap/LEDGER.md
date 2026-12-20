@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 60 | 0 | 0 | 25 | 60 |
+| ui-modernisation | 0 | 59 | 0 | 0 | 25 | 59 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 604 | 0 | 2 | 230 | 604 |
+| all | 0 | 603 | 0 | 2 | 230 | 603 |
 
 ## Dispatch
 
@@ -433,7 +433,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-488** `ui-modernisation` open, M: [low] Size ramps drift. From deep audit ux 2026-12-19, UX-12, low consistency. Evidence: button heights: graph 29 px x7 (off ramp); Notes buttons at 12, 12.8, 13.6, 14.72 px; Settings Packages head 14.72 vs 16 px on every other pane; 1440 Verified: run. Fix (the class): button size tokens (sm, md, lg) and one pane-head rule
 - [ ] **L-ui-modernisation-489** `ui-modernisation` open, S: [low] Steps widget tiles align two ways. From deep audit ux 2026-12-19, UX-13, low polish. Evidence: `.start-step` buttons centred (icon offset 132 and 77 px) vs the form tile at 9 px; 05-sidebars-themes.css:3792 sets no justify-content Verified: run + code. Fix (the class): `justify-content: flex-start` on `.start-step`
 - [ ] **L-ui-modernisation-490** `ui-modernisation` open, S: [low] DESIGN.md recipe index repeats titles. From deep audit ux 2026-12-19, UX-14, low docs. Evidence: 299 rows, 3 titles twice Verified: code. Fix (the class): dedupe; a lint for unique recipe titles
-- [ ] **L-ui-modernisation-491** `ui-modernisation` open, S: [med] One dashboard, two note counts. From deep audit ux 2026-12-19, UX-15, med consistency. Evidence: hero, Digest, This week say 42; heatmap and status bar say 46 (4 private); 1440 Verified: run. Fix (the class): one count source with a single private-notes rule
 - [ ] **L-ui-modernisation-492** `ui-modernisation` open, M: [med] No-model state said three ways, plus two more indicators. From deep audit ux 2026-12-19, UX-16, med consistency. Evidence: Chat "No model connected...", Ask "Ollama is not answering at http://127.0.0.1:11434...", Settings "Nothing answered at ..."; plus "Model: off" and the AI switch; Connect mid-banner (ends x 1107 of 1392) Verified: run. Fix (the class): one no-model banner recipe and copy; 1906 a open, re-verified
 - [ ] **L-ui-modernisation-493** `ui-modernisation` open, S: [low] Timeline vocabulary and widths. From deep audit ux 2026-12-19, UX-17, low copy. Evidence: boards labelled "Map" (timeline.js:274), filter "Boards and maps" vs tabs "Boards & maps", placeholder "Find notes" over five kinds, Kind column "Docum..." while Title has slack; 1440 Verified: run + code. Fix (the class): shared kind labels; placeholder "Find anything here"; Kind column min-content
 - [ ] **L-ui-modernisation-494** `ui-modernisation` open, S: [low] Password rule two ways. From deep audit ux 2026-12-19, UX-18, low copy. Evidence: #lock-setup-note "At least eight characters" vs #lock-error "Use at least 8 characters." Verified: run. Fix (the class): one string
