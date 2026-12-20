@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 164 | 0 | 0 | 55 | 164 |
+| chat | 0 | 162 | 0 | 0 | 55 | 162 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 23 | 0 | 4 | 25 | 23 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 72 | 7 |
-| general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| general | 0 | 84 | 2 | 4 | 50 | 86 |
+| all | 0 | 360 | 2 | 9 | 231 | 362 |
 
 ## Dispatch
 
@@ -203,8 +203,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-871** `chat` open, S: Store each briefing as a chat or note. From BACKLOG audit 2026-12-19, BL-morning-briefing-3, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-872** `chat` open, M: Extract times, people, location and description from free text. From BACKLOG audit 2026-12-19, BL-reminders-detail-2, area composer, impact 3. Evidence: not found
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
-- [ ] **L-chat-915** `chat` open, M: Give non-Atlas in-app companions the presence spells (tea, stars, knit) with their own props. From BACKLOG audit 2026-12-19, BL-device-and-owner-46, area companions, impact 1. Evidence: frontend/js/avatars-acts.js:279 NMB_SPELLS weights decide for Atlas acts only; props are .nmp-* on the Atlas figure; not in LEDGER; L152b
-- [ ] **L-chat-916** `chat` open, M: Add dangle, kick, hang with one hand and meditate perch frames for companions made from the person's figure. From BACKLOG audit 2026-12-19, BL-device-and-owner-47, area companions, impact 1. Evidence: src/tessellate/core/overlay engine_deskacts.py and sprites.EXTRA_FRAMES fall back to sit and hang; capture.CAPTURED omits them; L185b
 - [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
 - [ ] **L-chat-1100** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
 - [ ] **L-chat-962** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
@@ -415,7 +413,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
 - [ ] **L-general-736** `general` open, S: Reading and Captioning chip with ring on Library tiles and lightbox. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-34, area performance, impact 2. Evidence: no chip found
 - [ ] **L-general-737** `general` open, M: UI stalls while OCR and captioning start. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-36, area performance, impact 2. Evidence: uploads parsed in child process (CHANGELOG 1846); startup stall not verified
-- [ ] **L-general-743** `general` open, M: More companion biological actions. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-11, area companions, impact 1. Evidence: poses done (CHANGELOG 4192); open-ended
 - [ ] **L-general-744** `general` open, S: Theme paragraph relative time. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-13, area notes, impact 1. Evidence: not verified
 - [ ] **L-general-746** `general` partly, S: E2E flake on held answers: reproduced 2 of 16 and 3 of 24 (`--repeat-each`, 3 workers, notebook project); the form's row is rebuilt by a list redraw landing in the first ~100 ms after Edit (the element handle is detached, or focus sits on body and `restoreFocusTo` then gives it to the CodeMirror body), so the typed tag goes nowhere. Next: find which redraw (the capture's filing finishing) and carry the edit row through it; a rAF guard in the body focus alone did not clear it. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed
 - [ ] **L-general-747** `general` open, L: Contact record: details, free fields and interaction log, private-notes rules. From BACKLOG audit 2026-12-19, BL-contact-book-own-1, area notes, impact 3. Evidence: no contacts feature or LEDGER row
