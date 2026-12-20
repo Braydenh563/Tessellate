@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Filing: a wrong automatic filing no longer teaches the next one: an unconfirmed copy of the note being filed does not vote (its category scored 1.81 without it and 2.78 with it, no more than 1.81 now), and a hand-filed note counts 2.8 against a filer-placed one's 1 (L-general-597).
 - Filing: the new category a model proposed is kept with the note (`entries.filing_proposal`, revision f6d9b2c4a8e1), so the chip survives a restart; filing the note anywhere clears it (follow-up to L-general-600).
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
