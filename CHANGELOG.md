@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Boards gallery: a large board's thumbnail keeps the board's shape. The sampler keeps one item per cell of a coarse grid laid over the board instead of every Nth item, so a 300-item grid (20 by 15) draws as 36 blocks in 9 columns and 4 rows (before: 40 blocks on diagonal strands, 20 distinct x and 14 distinct y), and an outlier keeps its place (L-whiteboard-146).
 - Whiteboard: an SVG chosen, dropped or pasted as a picture is refused in words that fit it ("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram."), with nothing sent; the upload route has the SVG case for every other caller (before: a 415 and "Only images, PDFs and MP4 or WebM video can be dropped in here"; L-whiteboard-143).
 - Whiteboard: pasting more than 500 items says "Paste up to 500 items at a time. Select fewer and try again." as a notice and sends nothing (before: a 422 and the server's raw "The items can hold at most 500 items." as an error; L-whiteboard-142).
 - Presenting a board: Previous and Next stay on one spot between pages (the page picker keeps the width of the widest page's caption; Next was at x 674, 778, 686, 760 across four frames at 1440 before, 778 on all four now, and 274.5 on all four at 390), and when the focused arrow goes dead on the first or last page focus moves to the other arrow instead of the page body (L-whiteboard-141).

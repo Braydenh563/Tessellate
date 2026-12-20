@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9827, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14715, test files 4318, tests 30042, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9827, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14716, test files 4319, tests 30047, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9827)
 
@@ -16690,8 +16690,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/boards/{board_id}/nodes/{node_id}/suggest` | POST | `suggest_branches` | src/tessellate/api/routes_map_suggest.py:199 |
 | `/boards/{board_id}/nodes/{node_id}/summary` | POST | `summarise_branch` | src/tessellate/api/routes_map_suggest.py:439 |
 | `/boards/{board_id}/suggest-title` | POST | `suggest_board_title` | src/tessellate/api/wb_boards.py:581 |
-| `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:884 |
-| `/boards/{board_id}/thumbnail/state` | GET | `thumbnail_state` | src/tessellate/api/wb_preview.py:873 |
+| `/boards/{board_id}/thumbnail` | PUT | `put_thumbnail` | src/tessellate/api/wb_preview.py:927 |
+| `/boards/{board_id}/thumbnail/state` | GET | `thumbnail_state` | src/tessellate/api/wb_preview.py:916 |
 | `/boards/{board_id}/tree` | GET | `board_tree` | src/tessellate/api/wb_map.py:31 |
 | `/budgets` | GET | `budgets` | src/tessellate/api/routes_bench.py:126 |
 | `/bulk` | POST | `bulk` | src/tessellate/api/routes_library_meta.py:42 |
@@ -16954,7 +16954,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1383 |
 | `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1150 |
 | `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1133 |
-| `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:919 |
+| `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:962 |
 | `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1531 |
 | `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1506 |
 | `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1475 |
@@ -17385,7 +17385,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14715)
+## Backend modules (14716)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31212,38 +31212,39 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `rewrite` | src/tessellate/api/wb_narrate.py:128 |
 | `summary` | src/tessellate/api/wb_narrate.py:118 |
 
-### src/tessellate/api/wb_preview.py (28)
+### src/tessellate/api/wb_preview.py (29)
 
 | Name | File:line |
 |---|---|
-| `_PathEnd` | src/tessellate/api/wb_preview.py:349 |
-| `_board_palette` | src/tessellate/api/wb_preview.py:144 |
-| `_board_preview` | src/tessellate/api/wb_preview.py:665 |
-| `_branch_children` | src/tessellate/api/wb_preview.py:149 |
-| `_card_label` | src/tessellate/api/wb_preview.py:457 |
-| `_card_preview_rows` | src/tessellate/api/wb_preview.py:470 |
-| `_current_thumb_fp` | src/tessellate/api/wb_preview.py:865 |
-| `_link_preview` | src/tessellate/api/wb_preview.py:489 |
-| `_map_branch_colors` | src/tessellate/api/wb_preview.py:192 |
-| `_object_data` | src/tessellate/api/wb_preview.py:572 |
-| `_object_preview_rows` | src/tessellate/api/wb_preview.py:581 |
-| `_path_bbox` | src/tessellate/api/wb_preview.py:287 |
-| `_preview_aspect` | src/tessellate/api/wb_preview.py:630 |
-| `_preview_edges` | src/tessellate/api/wb_preview.py:647 |
-| `_preview_fields` | src/tessellate/api/wb_preview.py:781 |
-| `_preview_fingerprint` | src/tessellate/api/wb_preview.py:754 |
-| `_preview_items` | src/tessellate/api/wb_preview.py:400 |
-| `_preview_points` | src/tessellate/api/wb_preview.py:34 |
-| `_preview_size` | src/tessellate/api/wb_preview.py:248 |
-| `_rainbow_pick` | src/tessellate/api/wb_preview.py:185 |
-| `_sketch_preview` | src/tessellate/api/wb_preview.py:360 |
-| `_sketch_preview_rows` | src/tessellate/api/wb_preview.py:533 |
-| `_thumb_board` | src/tessellate/api/wb_preview.py:853 |
-| `_thumb_fp` | src/tessellate/api/wb_preview.py:827 |
-| `_thumb_writable` | src/tessellate/api/wb_preview.py:858 |
-| `get_thumbnail` | src/tessellate/api/wb_preview.py:920 |
-| `put_thumbnail` | src/tessellate/api/wb_preview.py:885 |
-| `thumbnail_state` | src/tessellate/api/wb_preview.py:874 |
+| `_PathEnd` | src/tessellate/api/wb_preview.py:394 |
+| `_board_palette` | src/tessellate/api/wb_preview.py:189 |
+| `_board_preview` | src/tessellate/api/wb_preview.py:709 |
+| `_branch_children` | src/tessellate/api/wb_preview.py:194 |
+| `_card_label` | src/tessellate/api/wb_preview.py:501 |
+| `_card_preview_rows` | src/tessellate/api/wb_preview.py:514 |
+| `_current_thumb_fp` | src/tessellate/api/wb_preview.py:908 |
+| `_link_preview` | src/tessellate/api/wb_preview.py:533 |
+| `_map_branch_colors` | src/tessellate/api/wb_preview.py:237 |
+| `_object_data` | src/tessellate/api/wb_preview.py:616 |
+| `_object_preview_rows` | src/tessellate/api/wb_preview.py:625 |
+| `_path_bbox` | src/tessellate/api/wb_preview.py:332 |
+| `_preview_aspect` | src/tessellate/api/wb_preview.py:674 |
+| `_preview_edges` | src/tessellate/api/wb_preview.py:691 |
+| `_preview_fields` | src/tessellate/api/wb_preview.py:824 |
+| `_preview_fingerprint` | src/tessellate/api/wb_preview.py:797 |
+| `_preview_items` | src/tessellate/api/wb_preview.py:445 |
+| `_preview_points` | src/tessellate/api/wb_preview.py:80 |
+| `_preview_sample` | src/tessellate/api/wb_preview.py:35 |
+| `_preview_size` | src/tessellate/api/wb_preview.py:293 |
+| `_rainbow_pick` | src/tessellate/api/wb_preview.py:230 |
+| `_sketch_preview` | src/tessellate/api/wb_preview.py:405 |
+| `_sketch_preview_rows` | src/tessellate/api/wb_preview.py:577 |
+| `_thumb_board` | src/tessellate/api/wb_preview.py:896 |
+| `_thumb_fp` | src/tessellate/api/wb_preview.py:870 |
+| `_thumb_writable` | src/tessellate/api/wb_preview.py:901 |
+| `get_thumbnail` | src/tessellate/api/wb_preview.py:963 |
+| `put_thumbnail` | src/tessellate/api/wb_preview.py:928 |
+| `thumbnail_state` | src/tessellate/api/wb_preview.py:917 |
 
 ### src/tessellate/api/wb_tree.py (15)
 
@@ -36909,7 +36910,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30042)
+## Tests (30047)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41081,6 +41082,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_present_picker_open.py | 2 |
 | tests/test_wb_present_steady_141.py | 4 |
 | tests/test_wb_present_view_only.py | 5 |
+| tests/test_wb_preview_bins_146.py | 5 |
 | tests/test_wb_prune_selection.py | 4 |
 | tests/test_wb_rail_kind.py | 1 |
 | tests/test_wb_rail_pill_413.py | 2 |
@@ -41629,12 +41631,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:651 |
+| Needs hardware | docs/roadmap/LEDGER.md:650 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:622 |
+| Owner calls | docs/roadmap/LEDGER.md:621 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -41817,7 +41819,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:883 |
+| Plan session briefs | docs/roadmap/LEDGER.md:882 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -41874,25 +41876,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:899 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:983 |
-| documents | docs/roadmap/LEDGER.md:311 |
-| documents | docs/roadmap/LEDGER.md:923 |
-| general | docs/roadmap/LEDGER.md:451 |
+| chat | docs/roadmap/LEDGER.md:898 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:982 |
+| documents | docs/roadmap/LEDGER.md:310 |
+| documents | docs/roadmap/LEDGER.md:922 |
+| general | docs/roadmap/LEDGER.md:450 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:887 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:995 |
+| graph | docs/roadmap/LEDGER.md:886 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:994 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:379 |
-| mindmap | docs/roadmap/LEDGER.md:935 |
-| timeline | docs/roadmap/LEDGER.md:434 |
-| timeline | docs/roadmap/LEDGER.md:959 |
-| ui-modernisation | docs/roadmap/LEDGER.md:384 |
-| ui-modernisation | docs/roadmap/LEDGER.md:947 |
+| mindmap | docs/roadmap/LEDGER.md:378 |
+| mindmap | docs/roadmap/LEDGER.md:934 |
+| timeline | docs/roadmap/LEDGER.md:433 |
+| timeline | docs/roadmap/LEDGER.md:958 |
+| ui-modernisation | docs/roadmap/LEDGER.md:383 |
+| ui-modernisation | docs/roadmap/LEDGER.md:946 |
 | whiteboard | docs/roadmap/LEDGER.md:281 |
-| whiteboard | docs/roadmap/LEDGER.md:911 |
-| world-class | docs/roadmap/LEDGER.md:438 |
-| world-class | docs/roadmap/LEDGER.md:971 |
+| whiteboard | docs/roadmap/LEDGER.md:910 |
+| world-class | docs/roadmap/LEDGER.md:437 |
+| world-class | docs/roadmap/LEDGER.md:970 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
