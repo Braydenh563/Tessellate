@@ -356,8 +356,10 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
             _redact_answers_quoting(session, entry.id, entry.content)
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
-            private_files.embed_media(session, entry.content)
             entry.content = crypto.encrypt(key, entry.content)
+        # Its pictures are sealed whether the text was plain or already ciphertext
+        # (a space that seals its notes): L-general-794.
+        private_files.embed_media(session, crypto.decrypt(key, entry.content))
         entry.is_private = True
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone
