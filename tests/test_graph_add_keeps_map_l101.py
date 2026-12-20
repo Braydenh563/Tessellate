@@ -3,7 +3,6 @@
 (perf 1031 GR5) only began at 200 notes. A person's map of 40 notes is as much theirs as one of
 2,000, so the hold starts at a map big enough to have a shape. The rule is run in node.
 """
-import json
 import re
 
 from tests.test_graph_label_clarity import CANVAS, _function, _run
