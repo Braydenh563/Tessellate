@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 40 | 0 | 1 | 3 | 40 |
+| documents | 0 | 41 | 0 | 1 | 3 | 41 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 358 | 2 | 9 | 231 | 360 |
+| all | 0 | 359 | 2 | 9 | 231 | 361 |
 
 ## Dispatch
 
@@ -299,6 +299,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-316** `documents` open, M: Export formats (Markdown, PDF, Word, HTML, plain text) chosen from the one print dialog, with the same style choice. From L-documents-246.
 - [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 - [ ] **L-documents-319** `documents` open, M: Full screen as an app-wide toggle: F11 outside the editor, a top-bar button, the command palette and the View menu, state kept apart from the focus view. From L-documents-258.
+- [ ] **L-documents-1103** `documents` open, M: Cold first Documents open: decide whether an idle warm of the library bundle and library-lazy.css is allowed, since L-general-154 forbids it and L-documents-302 needs it. From frontend/js/lazy-entries.js:517. Evidence: docscold47 at 1440, 5 runs: wall median 676 ms, thread CPU 332 (script 194, style 151, layout 39); L-general-154 bans idle warm of the library bundle
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
