@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
+| ui-modernisation | 0 | 61 | 0 | 0 | 25 | 61 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 605 | 0 | 4 | 230 | 605 |
+| all | 0 | 604 | 0 | 4 | 230 | 604 |
 
 ## Dispatch
 
@@ -474,7 +474,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-612** `ui-modernisation` open, S: [low] The Reminders tab and Notifications share the bell icon; every other reminder control uses the alarm. From Fable audit general UI 2026-12-20, V-04, low consistency. Evidence: frontend/index.html:159 #tab-btn-reminders is ph-bell, the same glyph as #notif-btn; at 768 the tab bar is icon only, so two bells sit about 110 px apart. Dashboard Remind me, the Reminders widget and note rows use ph-alarm. Verified: run, dark 768. Fix: ph-alarm on the tab and the phone More row; a lint that one glyph names one destination in the top bar.
 - [ ] **L-ui-modernisation-620** `ui-modernisation` open, L: Move the remaining long title tooltips behind data-help-for: Settings rows and selects (pref-*, export-*, theme-*, logs-*), Timeline rows' 'meant' dates, Packages Install buttons, status-back page names, menu-row titles in kebab items. From L-ui-modernisation-600 follow-up. Evidence: tests/title_length_baseline.json lists 643 title literals over 40 characters in 112 files (index.html and surfaces 413); 390x844 touch sweep: Settings panes 4 to 27 each, Timeline 7, Chat 4, Notes 4 still over
 - [ ] **L-ui-modernisation-640** `ui-modernisation` open, M: Short screens: slimmer sub-tabs, auto-hiding status bar, and an auto-hide setting. From L-ui-modernisation-504, owner 2026-12-20 ~09:25Z. Evidence: Owner chose slimmer sub-tabs at short heights, the status bar hidden under 650 px tall and shown on hover, and a Settings option to auto-hide the status bar at any size, like the Windows taskbar; target four whole note cards at 1093x614
-- [ ] **L-ui-modernisation-641** `ui-modernisation` open, S: Companion gaze follows the pointer at half the update rate. From L-ui-modernisation-506, owner 2026-12-20 ~09:45Z. Evidence: Owner chose slower gaze: eyes follow at about half the update rate; measure frames before and after
 
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so

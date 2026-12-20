@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companion: its gaze and shy check follow the pointer five times a second, not ten (owner's slower-gaze choice, L-ui-modernisation-641); style writes on Atlas over 4 s of circling 187 to 96.
 - Search: the limit flag is read by `_reads_by_limit` at each return, not held in a local CodeQL read as possibly unset (alerts 2655, 2656 on engine.py).
 - Filing: a checklist is counted by reading each line with string methods, not a leading-space regex, so a pasted run of tabs is read in linear time (CodeQL polynomial regex on filing_first.py:71).
 - Tests: the inverse-zoom readers list names the mind map's 44 px touch areas (L-whiteboard-138), which take the value from their row or chevron and stay out of the zoom sheet, and the frame test follows L-whiteboard-144's kept canvas size.
