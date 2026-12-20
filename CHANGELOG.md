@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Reminders: a due time or a repeat that would land past the calendar's last year (31 December 9999 west of UTC, or a monthly repeat rolling into year 10000) is refused in plain words and left as it was, instead of a server error
 - Library: restoring a selection's tags with an item that has no id, or a non-numeric one, answers 422 instead of a server error; Undo of a bulk edit is unchanged
 - Insights: confirming a pattern whose notes are gone now answers 422 in plain words, instead of a server error and a half-written fact
 - Security: a secret, tool tag or OAuth client id made of non-ASCII text is now refused like any wrong one instead of failing with a server error on the origin hand-off, the chat tool run and the MCP sign-in; the comparisons are on bytes

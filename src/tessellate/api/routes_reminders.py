@@ -106,6 +106,18 @@ class ReminderUpdate(BaseModel):
         return not_blank(text, "reminder")
 
 
+_OFF_THE_CALENDAR = "That date is past the end of the calendar. Pick an earlier one."
+
+
+def _reject_if_off_the_calendar(due_at: datetime) -> None:
+    """A due time whose UTC instant is past year 9999 (the last day, west of
+    UTC) cannot be stored: refused here in words, before the store fails on it."""
+    try:
+        _naive_utc(due_at)
+    except OverflowError as exc:
+        raise HTTPException(status_code=422, detail=_OFF_THE_CALENDAR) from exc
+
+
 def _reject_if_in_the_past(due_at: datetime) -> None:
     """A reminder due before now will never usefully fire, it's either an
     accidental past date (a slipped year, an AM/PM mix-up in the picker) or
@@ -554,6 +566,7 @@ def list_reminders(
 
 @router.post("", status_code=201)
 def create_reminder(body: ReminderCreate, session: Session = Depends(get_session)) -> dict:
+    _reject_if_off_the_calendar(body.due_at)
     if not body.restore:
         _reject_if_in_the_past(body.due_at)
     if body.entry_id is not None and body.document_id is not None:
@@ -740,6 +753,8 @@ def update_reminder(
         reminder.text = body.text
     #: Its own time handed back (the edit form's minute) changes nothing, so a
     #: rule's chosen day (`repeat_day`) and its seconds stay.
+    if body.due_at is not None:
+        _reject_if_off_the_calendar(body.due_at)
     if body.due_at is not None and (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
         if not body.restore:
             _reject_if_in_the_past(body.due_at)
@@ -777,6 +792,16 @@ def _same_instant(text: str, stored: datetime) -> bool:
     return utc(sent) == utc(stored)
 
 
+def _complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> None:
+    """`reminder_repo.complete`, with a repeat due in the calendar's last days
+    (its next time is in year 10000) refused in words and left as it was."""
+    try:
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    except (ValueError, OverflowError) as exc:
+        session.rollback()
+        raise HTTPException(status_code=422, detail=_OFF_THE_CALENDAR.replace("That date", "The next time")) from exc
+
+
 @router.post("/{reminder_id}/complete")
 def complete_reminder(
     reminder_id: int,
@@ -800,7 +825,7 @@ def complete_reminder(
             "reminder": _to_out(session, reminder),
         })
     was = reminder.due_at.isoformat()
-    reminder_repo.complete(session, reminder, tz_offset_minutes)
+    _complete_or_refuse(session, reminder, tz_offset_minutes)
     session.commit()
     return {**_to_out(session, reminder), "was_due_at": was}
 
@@ -838,7 +863,7 @@ def act_from_notification(
         raise HTTPException(status_code=401, detail="That notification can no longer do this.")
     reminder = _writable(session, reminder_id)
     if body.action == "done":
-        reminder_repo.complete(session, reminder, body.tz_offset_minutes)
+        _complete_or_refuse(session, reminder, body.tz_offset_minutes)
     else:
         reminder_repo.snooze(session, reminder, NOTIFICATION_SNOOZE)
     session.commit()
