@@ -7,7 +7,7 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
@@ -60,7 +60,14 @@ def _window_filter(session: Session, args: dict):  # noqa: ANN202
 
 def _document_filters(session: Session, args: dict, term: str) -> list:
     """One list of filters, applied to both the page and the count, so the total can never describe a different set than the rows."""
-    filters = [_text_filter(session, term)] if term else []
+    #: A saved quiz or flashcard deck is the Library's own kind, not a document (L-chat-691).
+    import tessellate.ai.tools.everything as everything
+    from tessellate.core.database import Document
+
+    asked_for_decks = everything.kind_of(str(args.get("kind") or "").strip()) == "deck"
+    filters = [] if asked_for_decks else [or_(Document.properties.is_(None), Document.properties.notlike('%"study"%'))]
+    if term:
+        filters.append(_text_filter(session, term))
     if args.get("since") or args.get("until") or str(args.get("kind") or "").strip():
         filters.append(_window_filter(session, args))
     return filters
