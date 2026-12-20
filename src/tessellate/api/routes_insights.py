@@ -83,10 +83,10 @@ def stats(session: Session = Depends(get_session)) -> dict:
 # Time-of-day greeting phrases used when the local model isn't available.
 # Deliberately name-free: the frontend appends the user's preferred name.
 GREETING_FALLBACKS = {
-    "morning": ["Good morning", "Morning", "Rise and shine", "A fresh start"],
-    "afternoon": ["Good afternoon", "Afternoon", "Hope today's going well"],
-    "evening": ["Good evening", "Evening", "Winding down"],
-    "night": ["Still up", "Working late", "Burning the midnight oil"],
+    "morning": ["Good morning", "Welcome to a fresh morning", "It is time to start the day"],
+    "afternoon": ["Good afternoon", "I hope today is going well", "It is time for an afternoon check-in"],
+    "evening": ["Good evening", "The day is winding down", "It is time for an evening check-in"],
+    "night": ["You are up late", "It is a quiet hour for writing", "The night is yours"],
 }
 
 # Keep the greeting from settling into one rut: each generation is nudged

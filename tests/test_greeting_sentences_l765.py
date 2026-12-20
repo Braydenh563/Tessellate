@@ -13,6 +13,7 @@ import re
 
 import pytest
 
+from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_hand as gh
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_build, persona_smalltalk
@@ -70,6 +71,9 @@ def sentence_problems(line: str) -> list[str]:
 def _every_line() -> list[tuple[str, str]]:
     out = [(f"{name} {slot}", line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
     out += [(f"{name} any", line) for name, lines in tables.ANY.items() for line in lines]
+    #: Atlas speaks from `greeting_compose` (L-chat-929): its phrases are stored without the final mark.
+    out += [(f"atlas {slot}", f"{phrase}.") for slot, phrases in gc.PHRASES.items() for phrase in phrases]
+    out += [(f"atlas weekday {day}", f"{phrase}.") for day, phrases in gc.WEEKDAY_PHRASES.items() for phrase in phrases]
     return out
 
 
@@ -141,7 +145,8 @@ def _tail(line: str) -> str:
 
 
 def _lines_with_slot() -> list[tuple[str, str, str]]:
-    return [(name, slot, line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
+    own = [(name, slot, line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
+    return own + [("atlas", slot, f"{phrase}.") for slot, phrases in gc.PHRASES.items() for phrase in phrases]
 
 
 def test_no_greeting_speaks_to_a_group_or_an_odd_address():
@@ -220,3 +225,10 @@ def test_the_dead_slot_machinery_is_gone():
 
     assert "time" not in inspect.signature(pv.fill).parameters
     assert "t" not in pv._SLOT.pattern and "T" not in pv._SLOT.pattern
+
+
+def test_atlas_pool_is_whole_sentences_with_several_lines_per_slot():
+    for slot, phrases in gc.PHRASES.items():
+        assert len(phrases) >= 7, slot
+        assert all(not sentence_problems(f"{p}.") for p in phrases), slot
+    assert {f"{p}." for p in gc.PHRASES["morning"]} <= {line for _label, line in _every_line()}

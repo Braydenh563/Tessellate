@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30667, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30668, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -23393,14 +23393,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `NotebookFacts` | src/tessellate/ai/greeting_compose.py:67 |
-| `_context_phrases` | src/tessellate/ai/greeting_compose.py:93 |
-| `_naive` | src/tessellate/ai/greeting_compose.py:138 |
-| `_recent_category` | src/tessellate/ai/greeting_compose.py:155 |
-| `_streak` | src/tessellate/ai/greeting_compose.py:145 |
-| `compose` | src/tessellate/ai/greeting_compose.py:123 |
-| `gather` | src/tessellate/ai/greeting_compose.py:175 |
-| `slot_for` | src/tessellate/ai/greeting_compose.py:86 |
+| `NotebookFacts` | src/tessellate/ai/greeting_compose.py:72 |
+| `_context_phrases` | src/tessellate/ai/greeting_compose.py:98 |
+| `_naive` | src/tessellate/ai/greeting_compose.py:143 |
+| `_recent_category` | src/tessellate/ai/greeting_compose.py:160 |
+| `_streak` | src/tessellate/ai/greeting_compose.py:150 |
+| `compose` | src/tessellate/ai/greeting_compose.py:128 |
+| `gather` | src/tessellate/ai/greeting_compose.py:180 |
+| `slot_for` | src/tessellate/ai/greeting_compose.py:91 |
 
 ### src/tessellate/ai/greeting_hand.py (1)
 
@@ -37656,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30667)
+## Tests (30668)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39782,7 +39782,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_greeting_compose.py | 5 |
 | tests/test_greeting_grammar_pg.py | 13 |
 | tests/test_greeting_name.py | 9 |
-| tests/test_greeting_sentences_l765.py | 15 |
+| tests/test_greeting_sentences_l765.py | 16 |
 | tests/test_greeting_voice_l291.py | 14 |
 | tests/test_grounding.py | 28 |
 | tests/test_grounding_1323.py | 4 |

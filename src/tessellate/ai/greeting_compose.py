@@ -28,29 +28,34 @@ SLOTS = (
     (24, "late evening"),
 )
 
+#: Whole sentences, said by Atlas with no model (L-chat-929, the owner's audit
+#: 2026-12-19: "Still up" and "Before the rush" were phrases, not welcomes).
+#: Each is true for its whole slot and states no fact about the notebook.
 PHRASES: dict[str, tuple[str, ...]] = {
-    "small hours": ("Still up", "Working late", "Burning the midnight oil", "The quiet hours",
-                    "A late one tonight", "Up past midnight", "Night owl hours", "While the world sleeps"),
-    "early morning": ("Early start", "Up with the sun", "First light", "Before the rush",
-                      "A fresh start", "An early one", "Good early morning", "The day is all yours"),
-    "morning": ("Good morning", "Morning", "Rise and shine", "A fresh page",
-                "Welcome back", "Ready for the day", "Hello again", "Bright and early"),
-    "midday": ("Good afternoon", "Lunchtime already", "Halfway through the day", "A midday pause",
-               "Hello there", "Midday check-in", "Taking a break"),
-    "afternoon": ("Good afternoon", "Afternoon", "Hope today's going well", "Afternoon check-in",
-                  "Still going strong", "The afternoon stretch", "Welcome back", "Good to see you"),
-    "evening": ("Good evening", "Evening", "Winding down", "End of the day",
-                "Evening check-in", "The day's nearly done", "Settling in for the evening", "Nice to see you"),
-    "late evening": ("Getting late", "Late evening", "Before bed", "One more thought before bed",
-                     "Nearly time to rest", "A quiet evening", "Last thoughts of the day"),
+    "small hours": ("You are up late", "It is a quiet hour for writing", "The night is calm and the notebook is open",
+                    "You are working past midnight", "This is a peaceful hour to think", "The world is asleep and your notes are awake",
+                    "The night is yours", "Late hours suit some thoughts"),
+    "early morning": ("You are up early", "The day is just starting", "It is an early start today",
+                      "The morning is calm and quiet", "The day is all yours", "You have a fresh day ahead",
+                      "Welcome to a calm start", "The sun is only just up"),
+    "morning": ("Good morning", "Welcome to a fresh morning", "The morning is ready for you", "It is time to start the day",
+                "Welcome back", "Hello again", "The page is fresh today", "I hope your morning is going well"),
+    "midday": ("Good afternoon", "It is lunchtime already", "The day is half done", "This is a good moment for a pause",
+               "Hello there", "It is a fine time for a midday check-in", "Take a break when you are ready"),
+    "afternoon": ("Good afternoon", "I hope today is going well", "It is time for an afternoon check-in", "You are still going strong",
+                  "The afternoon stretch is here", "Welcome back", "It is good to see you", "Hello again"),
+    "evening": ("Good evening", "The day is winding down", "It is the end of the day", "It is time for an evening check-in",
+                "The day is nearly done", "It is a good time to settle in", "It is nice to see you", "Welcome back"),
+    "late evening": ("It is getting late", "It is a quiet evening", "It is almost time for bed", "You may have one more thought before bed",
+                     "It is nearly time to rest", "These are the last thoughts of the day", "The evening is calm and the notebook is open"),
 }
 
 #: By weekday (Monday 0), and only in the slots where they read true.
 WEEKDAY_PHRASES: dict[int, tuple[str, ...]] = {
-    0: ("New week", "A fresh week ahead", "Monday again"),
-    4: ("Nearly the weekend", "Friday at last", "Happy Friday"),
-    5: ("Happy Saturday", "A slow Saturday", "Weekend thinking"),
-    6: ("Happy Sunday", "A quiet Sunday", "Sunday thoughts"),
+    0: ("A new week begins", "There is a fresh week ahead", "It is Monday again"),
+    4: ("The weekend is nearly here", "It is Friday at last", "Happy Friday"),
+    5: ("Happy Saturday", "It is a slow Saturday", "The weekend is for thinking"),
+    6: ("Happy Sunday", "It is a quiet Sunday", "Sunday is a good day for thoughts"),
 }
 _WEEKDAY_SLOTS = {
     0: {"early morning", "morning", "midday"},
@@ -74,10 +79,10 @@ class NotebookFacts:
 
 
 #: A phrase that says something about the notebook is only said when it is
-#: true: "A fresh page" over a line that counts two notes today, or "Welcome
+#: true: "The page is fresh today" over a line that counts two notes today, or "Welcome
 #: back" to a notebook with nothing in it, contradicted itself (G6).
 _NEEDS = {
-    "A fresh page": lambda f: f.today == 0,
+    "The page is fresh today": lambda f: f.today == 0,
     "Welcome back": lambda f: f.total > 0 and (f.days_since_last or 0) >= 1,
     "Hello again": lambda f: f.total > 0 and (f.days_since_last or 0) >= 1,
 }
