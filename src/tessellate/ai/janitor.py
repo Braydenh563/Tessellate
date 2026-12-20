@@ -622,6 +622,12 @@ def _knn_vote(scored: list[tuple[float, str]]) -> NeighbourMatch | None:
     return NeighbourMatch(name=name, confidence=max(1, min(filing_certainty.CAP, confidence)))
 
 
+def _say_deferred(on_late) -> None:  # noqa: ANN001
+    """Tell a caller that can ask again (`filing_background._LateFiling`) the model was not asked."""
+    if on_late is not None and hasattr(on_late, "deferred"):
+        on_late.deferred()
+
+
 def _ask_llm(
     session: Session,
     content: str,
@@ -683,7 +689,9 @@ def _ask_llm(
         )
         return category, confidence, "llm"
     except ModelStalled:
-        #: Not asked at all: nothing is coming, so this is "no model" for it.
+        #: Not asked at all: nothing is coming, so this is "no model" for it, but
+        #: the caller is told so it can ask again when the model frees up (L-general-871).
+        _say_deferred(on_late)
         return UNCATEGORISED, 0, "none"
     except TimeoutError:
         # Logged where the deadline passed. "timeout" only when an answer is

@@ -300,6 +300,8 @@ def _hand_on_late(session: Session, entry: Entry, late, category: str, confidenc
         return
     entry.filing_state = manager.STAND_IN
     session.commit()
+    if getattr(late, "is_deferred", False):
+        filing_background.filing_retry.queue()
 
 
 def start_background(made: Created) -> None:

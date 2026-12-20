@@ -1,0 +1,161 @@
+"""What a note says before any vote: its opening words and its kind (L-general-872, 874).
+
+The words filer weighs every shared word, so a note that opens "Idea: ..." or "Decided to ..."
+is outvoted by the nouns after it, and a checklist, a phone line, a spending line or a
+journal line is filed by whichever stray word it shares. Two reads come first, both from the
+notebook's own categories and notes, no model:
+
+* **the opening**: the first word, or a short "Label:" lead, is a category's name (or its
+  singular), or the word at least two of that category's notes open with ("Decided" in Decisions);
+* **the kind**, read from the note's shape (checklist, contact, spending line, journal line,
+  quotation), filed in the category the notebook keeps for that kind, by name, never a new one.
+
+`lexical_filing.decide` calls `read_first` and only files by the vote when it finds nothing.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.ai import plain_words
+from tessellate.core.database import Category, Entry
+
+#: A category is chosen by its opening word only when its notes open with it this often.
+MIN_OPENERS = 2
+#: The most a "Label:" lead may be.
+LEAD_WORDS = 3
+LEAD_CONFIDENCE = 85
+KIND_CONFIDENCE = 75
+
+_WORD = re.compile(r"[a-z]+")
+_LEAD = re.compile(r"^\W*([A-Za-z][A-Za-z' -]{0,40}?)\s*:\s")
+_CHECK = re.compile(r"^\s*[-*]?\s*\[[ xX]?\]", re.M)
+_PHONE = re.compile(r"(?<!\d)\+?\d[\d ()-]{7,}\d(?!\d)")
+_MONEY_PAIR = re.compile(r"\b[A-Za-z]{3,}\s+\$?\d+(?:\.\d{2})?\b")
+_FEELING = (
+    r"(?:i\s+)?(?:felt|feel|feeling|am\s+feeling|was\s+feeling|tired|anxious|exhausted|stressed|"
+    r"grateful|proud|happy|sad|bored|worried|flat)\b"
+)
+_JOURNAL = re.compile(rf"^\W*(?:today\s+)?{_FEELING}", re.I)
+_QUOTE = re.compile(r'^\s*["“].{3,}["”]\.?\s*$', re.S)
+
+#: The category names a notebook keeps each kind in, best first. A kind with none of them
+#: in the notebook is left to the vote.
+HOMES = {
+    "checklist": ("tasks", "to do", "todo", "to-do", "lists", "personal", "home"),
+    "contact": ("people", "contacts", "friends", "family"),
+    "spending": ("money", "finance", "finances", "budget", "expenses", "spending"),
+    "journal": ("personal", "journal", "diary", "life", "feelings"),
+    "quote": ("quotes", "quotations", "sayings"),
+}
+
+
+@dataclass
+class First:
+    """A category a note's opening or kind names, and the line that says why."""
+
+    name: str
+    why: str
+    confidence: int
+
+
+def kind_of(content: str) -> str | None:
+    """The note's kind from its shape, or None."""
+    text = content.strip()
+    if len(_CHECK.findall(text)) >= 2:
+        return "checklist"
+    if _QUOTE.match(text):
+        return "quote"
+    if _JOURNAL.match(text):
+        return "journal"
+    if len(text.split()) <= 8 and _PHONE.search(text):
+        return "contact"
+    if len(_MONEY_PAIR.findall(text)) >= 3:
+        return "spending"
+    return None
+
+
+def _fold(word: str) -> str:
+    word = word.lower()
+    return word[:-1] if len(word) > 3 and word.endswith("s") else word
+
+
+def _lead_words(content: str) -> list[str]:
+    """The "Label:" lead's words, else the first word."""
+    found = _LEAD.match(content)
+    lead = found.group(1) if found and len(found.group(1).split()) <= LEAD_WORDS else ""
+    return _WORD.findall((lead or content[:40]).lower())[: LEAD_WORDS if lead else 1]
+
+
+def _named_by(words: list[str], names: dict[int, str]) -> str | None:
+    """The category whose name is the lead (as a whole, or its singular)."""
+    folded = {_fold(w) for w in words}
+    for name in names.values():
+        own = [_fold(w) for w in _WORD.findall(name.lower())]
+        if own and (own == [_fold(" ".join(words))] or (len(own) == 1 and own[0] in folded)):
+            return name
+    return None
+
+
+def _opened_by(session: Session, word: str, names: dict[int, str], exclude: int | None) -> str | None:
+    """The category at least `MIN_OPENERS` of whose notes open with `word`, when no other has more."""
+    rows = session.execute(
+        select(Entry.id, Entry.category_id, Entry.content).where(Entry.category_id.in_(list(names)), Entry.is_deleted.is_(False))
+    ).all()
+    opened: Counter[int] = Counter()
+    for entry_id, category_id, text in rows:
+        first = _WORD.findall((text or "")[:40].lower())[:1]
+        if entry_id != exclude and first == [word]:
+            opened[category_id] += 1
+    if not opened:
+        return None
+    (best, count), *rest = opened.most_common(2)
+    return names[best] if count >= MIN_OPENERS and not (rest and rest[0][1] >= count) else None
+
+
+def _opens_a_topic(word: str) -> bool:
+    """A word a category's notes open with only counts when it is not a plain or everyday one ("The", "Monday")."""
+    return len(word) >= 4 and word not in plain_words.PLAIN and word not in plain_words.EVERYDAY
+
+
+def _home(kind: str, names: dict[int, str]) -> str | None:
+    kept = {name.lower(): name for name in names.values()}
+    return next((kept[h] for h in HOMES[kind] if h in kept), None)
+
+
+def read_first(session: Session, content: str, exclude_entry_id: int | None = None) -> First | None:
+    """The category the note's opening or kind names, or None to vote."""
+    names = {i: n for i, n in session.execute(select(Category.id, Category.name)).all() if n != "Uncategorised"}
+    words = _lead_words(content.strip())
+    if not words or not names:
+        return None
+    name = _named_by(words, names) or (_opened_by(session, words[0], names, exclude_entry_id) if _opens_a_topic(words[0]) else None)
+    if name:
+        return First(name, f"It opens with {words[0].capitalize()}, as your {name} notes do.", LEAD_CONFIDENCE)
+    kind = kind_of(content)
+    home = _home(kind, names) if kind else None
+    if kind and home:
+        return First(home, f"It reads as a {kind} note, which you keep in {home}.", KIND_CONFIDENCE)
+    return None
+
+
+def file_first(decision, first: First, held_for: str | None):  # noqa: ANN001, ANN201
+    """The vote's `decision` with `first`'s category filed first, or held when `held_for` names a
+    sensitive topic (decision 6)."""
+    from tessellate.ai import filing_evidence
+    from tessellate.ai.filing_decision import Candidate
+
+    chosen = next((c for c in decision.ranked if c.name == first.name), None) or Candidate(
+        name=first.name, score=1.0, words=[], topics={}, notes=0, named=True, evidence=filing_evidence.STRONG
+    )
+    chosen.said = first.why
+    decision.ranked = [chosen, *(c for c in decision.ranked if c is not chosen)]
+    decision.filed, decision.confidence, decision.held, decision.unsure = chosen, first.confidence, False, False
+    if held_for:
+        decision.filed, decision.held, decision.sensitive = None, True, held_for
+    return decision

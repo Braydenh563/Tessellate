@@ -20,6 +20,8 @@ class Candidate:
     #: Note topics the person's own corrections send here (decision 7).
     lexicon: list[str] = field(default_factory=list)
     evidence: int = 0  # `filing_evidence`: what the confidence may claim
+    #: The line a note's opening or kind gives (`filing_first`), in place of the words' reason.
+    said: str = ""
 
     @property
     def why(self) -> str:
@@ -94,6 +96,8 @@ def _phrases_line(candidate: Candidate, phrases: list[str], topics: list[str], j
 def _why_line(candidate: Candidate) -> str:
     """"It mentions “squat” and “deadlift” (Fitness), like the 9 notes in
     Gym." The words shared, the notes it joins, the measure that decided."""
+    if candidate.said:
+        return candidate.said
     joins = f"the {candidate.notes} note{'s' if candidate.notes != 1 else ''} in {candidate.name}"
     if candidate.lexicon:
         return _lexicon_line(candidate)

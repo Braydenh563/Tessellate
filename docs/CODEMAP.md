@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9836, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14789, test files 4326, tests 30143, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9836, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14810, test files 4329, tests 30154, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9836)
 
@@ -17400,7 +17400,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14789)
+## Backend modules (14810)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22932,12 +22932,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Candidate` | src/tessellate/ai/filing_decision.py:11 |
-| `Decision` | src/tessellate/ai/filing_decision.py:48 |
-| `Proposal` | src/tessellate/ai/filing_decision.py:30 |
-| `_lexicon_line` | src/tessellate/ai/filing_decision.py:76 |
-| `_phrases_line` | src/tessellate/ai/filing_decision.py:84 |
-| `_quote_list` | src/tessellate/ai/filing_decision.py:69 |
-| `_why_line` | src/tessellate/ai/filing_decision.py:94 |
+| `Decision` | src/tessellate/ai/filing_decision.py:50 |
+| `Proposal` | src/tessellate/ai/filing_decision.py:32 |
+| `_lexicon_line` | src/tessellate/ai/filing_decision.py:78 |
+| `_phrases_line` | src/tessellate/ai/filing_decision.py:86 |
+| `_quote_list` | src/tessellate/ai/filing_decision.py:71 |
+| `_why_line` | src/tessellate/ai/filing_decision.py:96 |
 
 ### src/tessellate/ai/filing_evidence.py (2)
 
@@ -22945,6 +22945,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `confidence` | src/tessellate/ai/filing_evidence.py:37 |
 | `evidence` | src/tessellate/ai/filing_evidence.py:25 |
+
+### src/tessellate/ai/filing_first.py (10)
+
+| Name | File:line |
+|---|---|
+| `First` | src/tessellate/ai/filing_first.py:59 |
+| `_fold` | src/tessellate/ai/filing_first.py:83 |
+| `_home` | src/tessellate/ai/filing_first.py:126 |
+| `_lead_words` | src/tessellate/ai/filing_first.py:88 |
+| `_named_by` | src/tessellate/ai/filing_first.py:95 |
+| `_opened_by` | src/tessellate/ai/filing_first.py:105 |
+| `_opens_a_topic` | src/tessellate/ai/filing_first.py:121 |
+| `file_first` | src/tessellate/ai/filing_first.py:147 |
+| `kind_of` | src/tessellate/ai/filing_first.py:67 |
+| `read_first` | src/tessellate/ai/filing_first.py:131 |
+
+### src/tessellate/ai/filing_noise.py (2)
+
+| Name | File:line |
+|---|---|
+| `fold` | src/tessellate/ai/filing_noise.py:29 |
+| `is_noise` | src/tessellate/ai/filing_noise.py:25 |
 
 ### src/tessellate/ai/filters.py (19)
 
@@ -23473,45 +23495,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `needs_retrieval` | src/tessellate/ai/intent.py:403 |
 | `request_core` | src/tessellate/ai/intent.py:187 |
 
-### src/tessellate/ai/janitor.py (35)
+### src/tessellate/ai/janitor.py (36)
 
 | Name | File:line |
 |---|---|
 | `CentroidMatch` | src/tessellate/ai/janitor.py:104 |
-| `ModelStalled` | src/tessellate/ai/janitor.py:874 |
+| `ModelStalled` | src/tessellate/ai/janitor.py:882 |
 | `NeighbourMatch` | src/tessellate/ai/janitor.py:110 |
 | `_Labelled` | src/tessellate/ai/janitor.py:435 |
-| `_apply_late` | src/tessellate/ai/janitor.py:943 |
-| `_ask_llm` | src/tessellate/ai/janitor.py:625 |
+| `_apply_late` | src/tessellate/ai/janitor.py:951 |
+| `_ask_llm` | src/tessellate/ai/janitor.py:631 |
 | `_best_centroid_match` | src/tessellate/ai/janitor.py:495 |
-| `_chat_within_deadline` | src/tessellate/ai/janitor.py:956 |
-| `_confidence_of` | src/tessellate/ai/janitor.py:825 |
-| `_count_late` | src/tessellate/ai/janitor.py:756 |
-| `_extract_json` | src/tessellate/ai/janitor.py:1036 |
-| `_give_up_stale_late` | src/tessellate/ai/janitor.py:786 |
+| `_chat_within_deadline` | src/tessellate/ai/janitor.py:964 |
+| `_confidence_of` | src/tessellate/ai/janitor.py:833 |
+| `_count_late` | src/tessellate/ai/janitor.py:764 |
+| `_extract_json` | src/tessellate/ai/janitor.py:1044 |
+| `_give_up_stale_late` | src/tessellate/ai/janitor.py:794 |
 | `_knn_match` | src/tessellate/ai/janitor.py:541 |
 | `_knn_scored` | src/tessellate/ai/janitor.py:570 |
 | `_knn_vote` | src/tessellate/ai/janitor.py:604 |
 | `_labelled_vectors` | src/tessellate/ai/janitor.py:445 |
-| `_late_answer` | src/tessellate/ai/janitor.py:829 |
-| `_row` | src/tessellate/ai/janitor.py:794 |
+| `_late_answer` | src/tessellate/ai/janitor.py:837 |
+| `_row` | src/tessellate/ai/janitor.py:802 |
+| `_say_deferred` | src/tessellate/ai/janitor.py:625 |
 | `_semantic_category` | src/tessellate/ai/janitor.py:355 |
-| `_stall_set` | src/tessellate/ai/janitor.py:909 |
-| `_stalled` | src/tessellate/ai/janitor.py:902 |
-| `_take_model_slot` | src/tessellate/ai/janitor.py:921 |
-| `_takes_mode` | src/tessellate/ai/janitor.py:935 |
+| `_stall_set` | src/tessellate/ai/janitor.py:917 |
+| `_stalled` | src/tessellate/ai/janitor.py:910 |
+| `_take_model_slot` | src/tessellate/ai/janitor.py:929 |
+| `_takes_mode` | src/tessellate/ai/janitor.py:943 |
 | `_too_short_to_trust` | src/tessellate/ai/janitor.py:416 |
-| `_uncount_late` | src/tessellate/ai/janitor.py:770 |
+| `_uncount_late` | src/tessellate/ai/janitor.py:778 |
 | `_unless_held` | src/tessellate/ai/janitor.py:140 |
-| `activity_rows` | src/tessellate/ai/janitor.py:737 |
+| `activity_rows` | src/tessellate/ai/janitor.py:745 |
 | `categorise` | src/tessellate/ai/janitor.py:157 |
-| `filed_by_label` | src/tessellate/ai/janitor.py:799 |
-| `filing_deadline` | src/tessellate/ai/janitor.py:814 |
+| `filed_by_label` | src/tessellate/ai/janitor.py:807 |
+| `filing_deadline` | src/tessellate/ai/janitor.py:822 |
 | `is_ai_method` | src/tessellate/ai/janitor.py:126 |
-| `late_count` | src/tessellate/ai/janitor.py:751 |
+| `late_count` | src/tessellate/ai/janitor.py:759 |
 | `review_words_filed` | src/tessellate/ai/janitor.py:286 |
 | `settled_state` | src/tessellate/ai/janitor.py:130 |
-| `warm_filing_model` | src/tessellate/ai/janitor.py:841 |
+| `warm_filing_model` | src/tessellate/ai/janitor.py:849 |
 
 ### src/tessellate/ai/job_line.py (2)
 
@@ -23608,73 +23631,74 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `signal_weights` | src/tessellate/ai/learning.py:521 |
 | `unsealed_rows` | src/tessellate/ai/learning.py:194 |
 
-### src/tessellate/ai/lexical_filing.py (63)
+### src/tessellate/ai/lexical_filing.py (64)
 
 | Name | File:line |
 |---|---|
-| `FilingCall` | src/tessellate/ai/lexical_filing.py:822 |
-| `LexicalMatch` | src/tessellate/ai/lexical_filing.py:153 |
-| `_Corpus` | src/tessellate/ai/lexical_filing.py:1114 |
-| `_Doc` | src/tessellate/ai/lexical_filing.py:1082 |
-| `_NoteRead` | src/tessellate/ai/lexical_filing.py:572 |
-| `_and_list` | src/tessellate/ai/lexical_filing.py:877 |
-| `_auto_file_sensitive` | src/tessellate/ai/lexical_filing.py:556 |
-| `_by_shape` | src/tessellate/ai/lexical_filing.py:978 |
-| `_candidate_for` | src/tessellate/ai/lexical_filing.py:677 |
-| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:1027 |
-| `_category_sums` | src/tessellate/ai/lexical_filing.py:604 |
-| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1340 |
-| `_corpus_view` | src/tessellate/ai/lexical_filing.py:622 |
-| `_cosine` | src/tessellate/ai/lexical_filing.py:462 |
-| `_file_if_clear` | src/tessellate/ai/lexical_filing.py:712 |
-| `_fileable` | src/tessellate/ai/lexical_filing.py:299 |
-| `_holds_topic` | src/tessellate/ai/lexical_filing.py:988 |
-| `_make_doc` | src/tessellate/ai/lexical_filing.py:1258 |
-| `_name_said` | src/tessellate/ai/lexical_filing.py:477 |
-| `_name_votes` | src/tessellate/ai/lexical_filing.py:309 |
-| `_name_words` | src/tessellate/ai/lexical_filing.py:472 |
-| `_note_read` | src/tessellate/ai/lexical_filing.py:742 |
-| `_preference` | src/tessellate/ai/lexical_filing.py:546 |
-| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:962 |
-| `_read_as` | src/tessellate/ai/lexical_filing.py:491 |
-| `_read_stale` | src/tessellate/ai/lexical_filing.py:1323 |
-| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1293 |
-| `_scope` | src/tessellate/ai/lexical_filing.py:1369 |
-| `_scope_key` | src/tessellate/ai/lexical_filing.py:1381 |
-| `_shape_said` | src/tessellate/ai/lexical_filing.py:792 |
-| `_stray_weights` | src/tessellate/ai/lexical_filing.py:273 |
-| `_tag_words` | src/tessellate/ai/lexical_filing.py:1254 |
-| `_tags` | src/tessellate/ai/lexical_filing.py:162 |
-| `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:590 |
-| `_tally` | src/tessellate/ai/lexical_filing.py:342 |
-| `_taught_share` | src/tessellate/ai/lexical_filing.py:639 |
-| `_taught_topics` | src/tessellate/ai/lexical_filing.py:658 |
-| `_taught_weight` | src/tessellate/ai/lexical_filing.py:650 |
-| `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:316 |
-| `_topic_shares` | src/tessellate/ai/lexical_filing.py:263 |
-| `_twin_ids` | src/tessellate/ai/lexical_filing.py:327 |
-| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:799 |
-| `_waits_why` | src/tessellate/ai/lexical_filing.py:866 |
-| `_with_proposal` | src/tessellate/ai/lexical_filing.py:1001 |
-| `_with_shape` | src/tessellate/ai/lexical_filing.py:805 |
-| `_word_counts` | src/tessellate/ai/lexical_filing.py:735 |
-| `ask_when_unsure` | src/tessellate/ai/lexical_filing.py:560 |
-| `candidates_line` | src/tessellate/ai/lexical_filing.py:881 |
-| `category_profiles` | src/tessellate/ai/lexical_filing.py:889 |
-| `category_support` | src/tessellate/ai/lexical_filing.py:184 |
-| `clean` | src/tessellate/ai/lexical_filing.py:135 |
-| `decide` | src/tessellate/ai/lexical_filing.py:755 |
-| `filing_call` | src/tessellate/ai/lexical_filing.py:846 |
-| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1387 |
-| `holds_sensitive` | src/tessellate/ai/lexical_filing.py:501 |
-| `is_unsure` | src/tessellate/ai/lexical_filing.py:565 |
-| `lexical_category` | src/tessellate/ai/lexical_filing.py:170 |
-| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:925 |
-| `sensitive_subject` | src/tessellate/ai/lexical_filing.py:531 |
-| `suggest_categories` | src/tessellate/ai/lexical_filing.py:216 |
-| `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:226 |
+| `FilingCall` | src/tessellate/ai/lexical_filing.py:824 |
+| `LexicalMatch` | src/tessellate/ai/lexical_filing.py:148 |
+| `_Corpus` | src/tessellate/ai/lexical_filing.py:1116 |
+| `_Doc` | src/tessellate/ai/lexical_filing.py:1084 |
+| `_NoteRead` | src/tessellate/ai/lexical_filing.py:567 |
+| `_and_list` | src/tessellate/ai/lexical_filing.py:879 |
+| `_auto_file_sensitive` | src/tessellate/ai/lexical_filing.py:551 |
+| `_by_shape` | src/tessellate/ai/lexical_filing.py:980 |
+| `_candidate_for` | src/tessellate/ai/lexical_filing.py:672 |
+| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:1029 |
+| `_category_sums` | src/tessellate/ai/lexical_filing.py:599 |
+| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1342 |
+| `_corpus_view` | src/tessellate/ai/lexical_filing.py:617 |
+| `_cosine` | src/tessellate/ai/lexical_filing.py:457 |
+| `_decide_by_vote` | src/tessellate/ai/lexical_filing.py:759 |
+| `_file_if_clear` | src/tessellate/ai/lexical_filing.py:707 |
+| `_fileable` | src/tessellate/ai/lexical_filing.py:294 |
+| `_holds_topic` | src/tessellate/ai/lexical_filing.py:990 |
+| `_make_doc` | src/tessellate/ai/lexical_filing.py:1260 |
+| `_name_said` | src/tessellate/ai/lexical_filing.py:472 |
+| `_name_votes` | src/tessellate/ai/lexical_filing.py:304 |
+| `_name_words` | src/tessellate/ai/lexical_filing.py:467 |
+| `_note_read` | src/tessellate/ai/lexical_filing.py:737 |
+| `_preference` | src/tessellate/ai/lexical_filing.py:541 |
+| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:964 |
+| `_read_as` | src/tessellate/ai/lexical_filing.py:486 |
+| `_read_stale` | src/tessellate/ai/lexical_filing.py:1325 |
+| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1295 |
+| `_scope` | src/tessellate/ai/lexical_filing.py:1371 |
+| `_scope_key` | src/tessellate/ai/lexical_filing.py:1383 |
+| `_shape_said` | src/tessellate/ai/lexical_filing.py:794 |
+| `_stray_weights` | src/tessellate/ai/lexical_filing.py:268 |
+| `_tag_words` | src/tessellate/ai/lexical_filing.py:1256 |
+| `_tags` | src/tessellate/ai/lexical_filing.py:157 |
+| `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:585 |
+| `_tally` | src/tessellate/ai/lexical_filing.py:337 |
+| `_taught_share` | src/tessellate/ai/lexical_filing.py:634 |
+| `_taught_topics` | src/tessellate/ai/lexical_filing.py:653 |
+| `_taught_weight` | src/tessellate/ai/lexical_filing.py:645 |
+| `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:311 |
+| `_topic_shares` | src/tessellate/ai/lexical_filing.py:258 |
+| `_twin_ids` | src/tessellate/ai/lexical_filing.py:322 |
+| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:801 |
+| `_waits_why` | src/tessellate/ai/lexical_filing.py:868 |
+| `_with_proposal` | src/tessellate/ai/lexical_filing.py:1003 |
+| `_with_shape` | src/tessellate/ai/lexical_filing.py:807 |
+| `_word_counts` | src/tessellate/ai/lexical_filing.py:730 |
+| `ask_when_unsure` | src/tessellate/ai/lexical_filing.py:555 |
+| `candidates_line` | src/tessellate/ai/lexical_filing.py:883 |
+| `category_profiles` | src/tessellate/ai/lexical_filing.py:891 |
+| `category_support` | src/tessellate/ai/lexical_filing.py:179 |
+| `clean` | src/tessellate/ai/lexical_filing.py:130 |
+| `decide` | src/tessellate/ai/lexical_filing.py:750 |
+| `filing_call` | src/tessellate/ai/lexical_filing.py:848 |
+| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1389 |
+| `holds_sensitive` | src/tessellate/ai/lexical_filing.py:496 |
+| `is_unsure` | src/tessellate/ai/lexical_filing.py:560 |
+| `lexical_category` | src/tessellate/ai/lexical_filing.py:165 |
+| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:927 |
+| `sensitive_subject` | src/tessellate/ai/lexical_filing.py:526 |
+| `suggest_categories` | src/tessellate/ai/lexical_filing.py:211 |
+| `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:221 |
 | `tokens` | src/tessellate/ai/lexical_filing.py:97 |
-| `topic_overlap` | src/tessellate/ai/lexical_filing.py:915 |
+| `topic_overlap` | src/tessellate/ai/lexical_filing.py:917 |
 
 ### src/tessellate/ai/librarian.py (41)
 
@@ -34531,7 +34555,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `create` | src/tessellate/entry/capture.py:241 |
 | `note_total` | src/tessellate/entry/capture.py:219 |
 | `process_committed_media` | src/tessellate/entry/capture.py:54 |
-| `start_background` | src/tessellate/entry/capture.py:305 |
+| `start_background` | src/tessellate/entry/capture.py:307 |
 
 ### src/tessellate/entry/cleantext.py (7)
 
@@ -34654,26 +34678,43 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `snapshot` | src/tessellate/entry/export_folder.py:323 |
 | `write` | src/tessellate/entry/export_folder.py:941 |
 
-### src/tessellate/entry/filing_background.py (16)
+### src/tessellate/entry/filing_background.py (13)
 
 | Name | File:line |
 |---|---|
-| `_LateFiling` | src/tessellate/entry/filing_background.py:73 |
-| `_already_delivered` | src/tessellate/entry/filing_background.py:493 |
-| `_embed_and_tidy` | src/tessellate/entry/filing_background.py:226 |
-| `_embed_entry_in_background` | src/tessellate/entry/filing_background.py:401 |
-| `_file_entry_in_background` | src/tessellate/entry/filing_background.py:261 |
-| `_file_entry_now` | src/tessellate/entry/filing_background.py:44 |
-| `_filing_label_now` | src/tessellate/entry/filing_background.py:446 |
-| `_mark_filing_failed` | src/tessellate/entry/filing_background.py:249 |
-| `_queue_embedding` | src/tessellate/entry/filing_background.py:429 |
-| `_queue_filing` | src/tessellate/entry/filing_background.py:457 |
-| `_queue_filing_many` | src/tessellate/entry/filing_background.py:470 |
-| `_remember_delivery` | src/tessellate/entry/filing_background.py:510 |
-| `_settle_filed_entry` | src/tessellate/entry/filing_background.py:194 |
-| `near_duplicate` | src/tessellate/entry/filing_background.py:27 |
-| `retry_stand_ins` | src/tessellate/entry/filing_background.py:367 |
-| `stand_ins_waiting` | src/tessellate/entry/filing_background.py:359 |
+| `_already_delivered` | src/tessellate/entry/filing_background.py:331 |
+| `_embed_and_tidy` | src/tessellate/entry/filing_background.py:106 |
+| `_embed_entry_in_background` | src/tessellate/entry/filing_background.py:240 |
+| `_file_entry_in_background` | src/tessellate/entry/filing_background.py:141 |
+| `_file_entry_now` | src/tessellate/entry/filing_background.py:45 |
+| `_filing_label_now` | src/tessellate/entry/filing_background.py:284 |
+| `_mark_filing_failed` | src/tessellate/entry/filing_background.py:129 |
+| `_queue_embedding` | src/tessellate/entry/filing_background.py:267 |
+| `_queue_filing` | src/tessellate/entry/filing_background.py:295 |
+| `_queue_filing_many` | src/tessellate/entry/filing_background.py:308 |
+| `_remember_delivery` | src/tessellate/entry/filing_background.py:348 |
+| `_settle_filed_entry` | src/tessellate/entry/filing_background.py:74 |
+| `near_duplicate` | src/tessellate/entry/filing_background.py:28 |
+
+### src/tessellate/entry/filing_late.py (1)
+
+| Name | File:line |
+|---|---|
+| `LateFiling` | src/tessellate/entry/filing_late.py:19 |
+
+### src/tessellate/entry/filing_retry.py (9)
+
+| Name | File:line |
+|---|---|
+| `_age` | src/tessellate/entry/filing_retry.py:58 |
+| `_ask` | src/tessellate/entry/filing_retry.py:72 |
+| `_expired` | src/tessellate/entry/filing_retry.py:120 |
+| `_retry_one` | src/tessellate/entry/filing_retry.py:85 |
+| `_settle_to_words` | src/tessellate/entry/filing_retry.py:65 |
+| `_waiting` | src/tessellate/entry/filing_retry.py:52 |
+| `queue` | src/tessellate/entry/filing_retry.py:40 |
+| `retry_stand_ins` | src/tessellate/entry/filing_retry.py:104 |
+| `stand_ins_waiting` | src/tessellate/entry/filing_retry.py:45 |
 
 ### src/tessellate/entry/filing_sweep.py (1)
 
@@ -37033,7 +37074,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30143)
+## Tests (30154)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38801,13 +38842,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_files_picker_1687.py | 4 |
 | tests/test_files_row_summary.py | 11 |
 | tests/test_filetypes.py | 14 |
+| tests/test_filing30.py | 2 |
 | tests/test_filing_accuracy.py | 5 |
 | tests/test_filing_ai_is_cool.py | 1 |
+| tests/test_filing_burst.py | 5 |
 | tests/test_filing_certainty.py | 18 |
 | tests/test_filing_certainty_evals.py | 1 |
 | tests/test_filing_common_word.py | 3 |
 | tests/test_filing_decision.py | 10 |
 | tests/test_filing_evidence_wired.py | 6 |
+| tests/test_filing_first.py | 4 |
 | tests/test_filing_held_out_c.py | 2 |
 | tests/test_filing_kinds.py | 6 |
 | tests/test_filing_learning_eval.py | 2 |
@@ -41761,12 +41805,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:696 |
+| Needs hardware | docs/roadmap/LEDGER.md:694 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:669 |
+| Owner calls | docs/roadmap/LEDGER.md:667 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -41949,7 +41993,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:927 |
+| Plan session briefs | docs/roadmap/LEDGER.md:925 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42006,25 +42050,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:943 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1027 |
+| chat | docs/roadmap/LEDGER.md:941 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1025 |
 | documents | docs/roadmap/LEDGER.md:338 |
-| documents | docs/roadmap/LEDGER.md:967 |
+| documents | docs/roadmap/LEDGER.md:965 |
 | general | docs/roadmap/LEDGER.md:492 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:931 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1039 |
+| graph | docs/roadmap/LEDGER.md:929 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1037 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:406 |
-| mindmap | docs/roadmap/LEDGER.md:979 |
+| mindmap | docs/roadmap/LEDGER.md:977 |
 | timeline | docs/roadmap/LEDGER.md:475 |
-| timeline | docs/roadmap/LEDGER.md:1003 |
+| timeline | docs/roadmap/LEDGER.md:1001 |
 | ui-modernisation | docs/roadmap/LEDGER.md:412 |
-| ui-modernisation | docs/roadmap/LEDGER.md:991 |
+| ui-modernisation | docs/roadmap/LEDGER.md:989 |
 | whiteboard | docs/roadmap/LEDGER.md:304 |
-| whiteboard | docs/roadmap/LEDGER.md:955 |
+| whiteboard | docs/roadmap/LEDGER.md:953 |
 | world-class | docs/roadmap/LEDGER.md:479 |
-| world-class | docs/roadmap/LEDGER.md:1015 |
+| world-class | docs/roadmap/LEDGER.md:1013 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
