@@ -117,6 +117,9 @@ onDomReady(() => onSurface("library", () => {
           } else if (targetId === "library-view-contents") {
             renderContents();
           } else if (targetId === "library-view-recordings") {
+            //: The list's shape is on screen with the bar (L-chat-723): the request and the lazy module come after it,
+            //: and `renderRecordings` swaps the skeleton for the rows or the empty card.
+            showSkeletons($("recordings-list"), 3, "li");
             ensureModule("meetings").then(() => renderRecordings());
           }
         }
