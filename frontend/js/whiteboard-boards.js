@@ -301,6 +301,10 @@
     const text = `${opt.dataset.kind} · ${opt.dataset.title} (${wbBoardCountWords(wbIsMap(),
     (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length)})`;
     if (opt.textContent !== text) opt.textContent = text;
+    //: The view's own heading says which board it is (L-whiteboard-140).
+    const head = document.getElementById("wb-canvas-heading");
+    const name = `${opt.dataset.kind}: ${opt.dataset.title}`;
+    if (head && head.textContent !== name) head.textContent = name;
   }
 
   //: **The name is edited where it is read** (Brief 77, WHITEBOARD_PLAN

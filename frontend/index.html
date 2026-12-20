@@ -6844,6 +6844,9 @@ Link to another note with [[its first few words]]."></textarea>
     <!-- Built when a board first opens, or the first lookup of one of its ids (`surfaceBuild`,
          settings-body.js; audit 1031 row 21): 1,740 elements no boot and no boards list draws. -->
     <template data-surface="board">
+      <!-- The view's heading (L-whiteboard-140): the sidebar and Format panel heads are h3, and had
+           only the page's h1 above them. Named after the open board by `wbSyncBoardCount`. -->
+      <h2 id="wb-canvas-heading" class="visually-hidden">Board</h2>
       <!-- **The gestures, on screen, while you still need them.** Reported:
            "concept maps are unlearnable". The map *creates* well, it opens
            with a root selected and a toast naming Tab and Enter, but a toast
@@ -8335,7 +8338,7 @@ Link to another note with [[its first few words]]."></textarea>
             <input id="wb-lib-search" type="search" class="search-field-input" placeholder="Search shapes and icons" aria-label="Search the library" aria-controls="wb-lib-list" autocomplete="off" spellcheck="false">
           </div>
           <span id="wb-lib-status" class="visually-hidden" role="status" aria-live="polite"></span>
-          <div id="wb-lib-list" class="wb-lib-list" role="listbox" aria-label="Library" aria-describedby="wb-lib-keys"></div>
+          <div id="wb-lib-list" class="wb-lib-list" role="group" aria-label="Library" aria-describedby="wb-lib-keys"></div>
           <p id="wb-lib-keys" class="muted wb-lib-keys">Click or Enter places it, drag to put it anywhere, Shift+Enter joins it to the selection.</p>
           <input type="file" id="wb-lib-import" accept=".json,.xml,application/json,text/xml" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Choose a library file" title="Choose a library file">
         </section>
