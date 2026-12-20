@@ -82,7 +82,11 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
-    background: linear-gradient(135deg, transparent 62%, var(--muted) 62%, var(--muted) 70%, transparent 70%, transparent 82%, var(--muted) 82%, var(--muted) 90%, transparent 90%);
+    /* Two hairlines in the corner, drawn in an 11px image set 5px in from
+       both edges: across the whole square they were 4.5px bands, and the
+       card's corner radius cut the outer one (measured on Settings). The
+       square itself stays the full target. */
+    background: linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 59%, transparent 59%, transparent 73%, var(--muted) 73%, var(--muted) 82%, transparent 82%) no-repeat right 5px bottom 5px / 11px 11px;
     opacity: 0.55;
     cursor: nwse-resize;
     touch-action: none;
