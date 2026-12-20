@@ -228,3 +228,15 @@ def test_the_timeline_takes_a_window_and_keeps_the_rest(slots):
     assert slots["range"]["range"] == {"start": "2026-10-05", "end": "2026-10-11"}
     assert slots["range"]["title"] == "harbor"
     assert slots["day"]["range"] == {"start": "2026-10-13", "end": "2026-10-13"}
+
+
+def test_the_reminders_box_shows_what_it_read_as_editable_chips():
+    """L-ui-modernisation-621: day, time, repeat and priority as controls under
+    the box; a hand-set value wins over the words and is what the save sends."""
+    src = _js_scope.unwrapped((JS / "quickadd.js").read_text(encoding="utf-8"))
+    for key in ('"date"', '"time"', '"recurring"', '"priority"'):
+        assert f"make({key}" in src
+    assert 'priority: slots.priority || "normal"' in src
+    assert "state.edits = {};" in src
+    css = (ROOT / "frontend" / "css" / "quickadd-lazy.css").read_text(encoding="utf-8")
+    assert ".qa-edit-chip" in css

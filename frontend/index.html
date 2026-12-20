@@ -126,7 +126,7 @@
     <div class="space-switcher">
       <button id="space-switcher-btn" class="ghost small space-switcher-btn" type="button"
         aria-haspopup="menu" aria-expanded="false" aria-controls="space-menu"
-        title="Switch space">
+        title="Switch space" aria-label="Space: All spaces">
         <i id="space-current-icon" class="ph ph-circles-four" aria-hidden="true"></i>
         <span id="space-current-name" class="space-switcher-name">All spaces</span>
         <i class="ph ph-caret-down space-switcher-caret" aria-hidden="true"></i>
@@ -1512,7 +1512,7 @@
          Streak and Writing pace widgets. -->
     <div class="dock dash-dock" data-dock-name="dashboard" role="toolbar" aria-label="Dashboard">
       <div class="dock-group dock-find">
-        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search everything" class="ghost dash-find" aria-haspopup="dialog">
+        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search everything" aria-label="Search everything" class="ghost dash-find" aria-haspopup="dialog">
           <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <span class="dash-find-text">Search<span class="dash-find-scope"> your notes, documents, files and the app</span></span>
           <span class="dash-find-keys" aria-hidden="true"></span>
@@ -6107,6 +6107,11 @@ Link to another note with [[its first few words]]."></textarea>
         <button id="reminder-magic-add" class="ghost icon-only" type="button" title="Add from this sentence" aria-label="Add from this sentence"><i class="ph ph-sparkle" aria-hidden="true"></i></button>
       </div>
       <p id="reminder-magic-status" class="status" role="status"></p>
+      <!-- One field per job (L-ui-modernisation-603): the sentence box above is the entry (it reads
+           date, time, priority and repeat); the pickers, the steppers and their own text field are
+           this fold's, closed until opened or until something fills them (`revealReminderMore`). -->
+      <details class="reminder-more" id="reminder-more">
+      <summary class="fold-summary">More options</summary>
       <div class="reminder-form">
         <input id="reminder-text" data-autocorrect type="text" maxlength="500"
           placeholder="Add a reminder" aria-label="Reminder text">
@@ -6202,6 +6207,7 @@ Link to another note with [[its first few words]]."></textarea>
           <span class="muted" id="reminder-due-readout" role="status"></span>
         </div>
       </div>
+      </details>
       <p class="muted reminder-hint">Notifications fire while a tab or the desktop app is open, or hit Remind on any note.</p>
     </section>
 
@@ -6265,12 +6271,14 @@ Link to another note with [[its first few words]]."></textarea>
            6): a refused permission is close to permanent, and every due
            reminder after it fell back to a toast without a word as to why.
            Shown by `syncNotifBlocked` (status.js) only while it is `denied`;
-           the same line sits in Settings, Notifications. -->
-      <div class="row help-head notif-blocked hidden">
-        <span class="muted">Notifications are blocked.</span>
-        <button type="button" class="icon-only ghost small graph-help-toggle"
+           the same line sits in Settings, Notifications. A state that stops the
+           feature working is a `.notice` with its action (L-ui-modernisation-604). -->
+      <div class="notice notice-warn notif-blocked hidden" role="status">
+        <i class="ph ph-bell-slash" aria-hidden="true"></i>
+        <span>Notifications are blocked.</span>
+        <button type="button" class="ghost small"
           data-help-for="reminders-notif-help" aria-controls="reminders-notif-help" aria-expanded="false"
-          title="How to allow notifications" aria-label="How to allow notifications"><i class="ph ph-question" aria-hidden="true"></i></button>
+          title="How to allow notifications">How to allow</button>
       </div>
       <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications">
         <p>A due reminder still chimes and shows here; only the system notification is off. To allow it:</p>
@@ -6319,9 +6327,9 @@ Link to another note with [[its first few words]]."></textarea>
  filter row: it was a *filter over notes*, not a separate kind of
  thing, and it sat here as a tab only because the filter row did not
  exist yet when it was added. -->
-      <button role="tab" aria-selected="true" data-target="library-view-documents" class="active">All</button>
-      <button role="tab" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
-      <button role="tab" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
+      <button role="tab" aria-controls="library-view-documents" id="library-subtab-all" aria-selected="true" data-target="library-view-documents" class="active">All</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-docs" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-whiteboard" id="library-subtab-boards" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
       <!-- **Two sub-tabs, not one.** Asked for directly: "I want the images
  and files to be in a separate section. I want files to have their
  own subtab separate from the images." Both open the same section
@@ -6329,14 +6337,14 @@ Link to another note with [[its first few words]]."></textarea>
  a second copy of it, because everything else about a stored file
  (the search, the lightbox, usage chips, rename, delete) is
  identical whichever kind it is. -->
-      <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
-      <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-media" id="library-subtab-images" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-media" id="library-subtab-files" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
       <!-- Recordings (WORLD_CLASS_PLAN 28.5 row 6): a recording is an object,
            not an attachment (decision 2), so it has a shelf of its own. -->
-      <button role="tab" aria-selected="false" data-target="library-view-recordings">Recordings</button>
-      <button role="tab" aria-selected="false" data-target="library-view-skills">Skills</button>
-      <button role="tab" aria-selected="false" data-target="library-view-links">Bookmarks</button>
-      <button role="tab" aria-selected="false" data-target="library-view-contents">Contents</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-recordings" id="library-subtab-recordings" aria-selected="false" data-target="library-view-recordings">Recordings</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-skills" id="library-subtab-skills" aria-selected="false" data-target="library-view-skills">Skills</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-links" id="library-subtab-links" aria-selected="false" data-target="library-view-links">Bookmarks</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-contents" id="library-subtab-contents" aria-selected="false" data-target="library-view-contents">Contents</button>
     </div>
 
     <div id="library-view-documents" class="library-view-section">
