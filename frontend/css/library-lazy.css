@@ -14566,19 +14566,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
-/* On a phone the lane is 44px of a 334px editor (L-documents-167): it shows
-   only once a breakpoint is set (the first cell is the width spacer) or the run panel is open, and a debug session
-   (its bar is in the panel) keeps it. Desktop keeps it always. */
-@media (pointer: coarse) and (max-width: 599.98px) {
-  .cm-editor:not(:has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)) .cm-gutters .cm-debug-gutter {
-    /* Collapsed, not display: none: the editor's own base rule sets the
-       gutter's display with !important. */
-    flex: 0 0 0;
-    width: 0;
-    min-width: 0;
-    overflow: hidden;
-  }
-}
+/* On a phone the lane keeps its 44px from the first paint (L-documents-286):
+   it used to collapse until a breakpoint or the run panel appeared, so the
+   first Run moved the code from x=85 to x=129 and cut its width by 44px. */
 
 /* A row's "Line N" link at the target floor, as every other control. */
 .cm-run-line {

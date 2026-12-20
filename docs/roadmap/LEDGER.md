@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 45 | 0 | 1 | 3 | 45 |
+| documents | 0 | 44 | 0 | 1 | 3 | 44 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -273,7 +273,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-281** `documents` open, M: [medium] No indentation detection, setting or status-bar indicator. Enter inside `{` in a 4-space JS file inserts 2 spaces; in a 2-space Python file it inserts 4. The editor makes the mix the indent-mix lint then reports. From deep audit code 2026-12-19, K-04, medium missing. Evidence: Indent unit fixed by type (documents-code.js:1494 `indentUnit`); `tabSize` 4 versus `documents-cm-theme.js:597` `tabSize "2"`. Verified: Detect the file's indent, show it, allow change.. Fix (the class): Detect on open, store per document, show in the status bar.
 - [ ] **L-documents-283** `documents` open, M: [low] JS runs have no input: `prompt` is not defined and the stdin box is hidden for JS. Python `input()` not verified. From deep audit code 2026-12-19, K-06, low missing. Evidence: Run `prompt('x')`: ReferenceError. Verified: Input available or stated.. Fix (the class): Provide `prompt` backed by the stdin box.
 - [ ] **L-documents-285** `documents` open, M: [low] Ctrl+K opens the palette 415 ms late in code files because of the chord wait. From deep audit code 2026-12-19, K-08, low ux. Evidence: `DOC_IDE_CHORD_WAIT_MS` 400 ms, documents-ide.js ~416; measured 415 ms. Verified: Palette opens at once or chords use another prefix.. Fix (the class): Open on key and let the chord continue.
-- [ ] **L-documents-286** `documents` open, M: [low] On phone the empty breakpoint gutter grows from 0 to 44 px after the first Run, so code shifts from x=85 to x=129 and its width drops from 288 to about 244 px. From deep audit code 2026-12-19, K-09, low ui. Evidence: Measured at 390 px, touch. Verified: No layout shift on Run.. Fix (the class): Reserve the gutter width from the start.
 - [ ] **L-documents-287** `documents` open, M: [low] On phone the code dock order is sidebar toggle, "...", Run, Back, title: Run before Back and title; the title is 95 px wide at x=258 to 353. From deep audit code 2026-12-19, K-10, low ui. Evidence: Measured at 390 px (dock-identity order 1). Verified: Back first, title readable.. Fix (the class): Reorder dock items for code on phone.
 - [ ] **L-documents-288** `documents` open, M: [low] The editor's accessible name is "Document text" for code files. From deep audit code 2026-12-19, K-11, low a11y. Evidence: role=textbox, aria-multiline true. Verified: Name says it is code and the language.. Fix (the class): Set aria-label from the type.
 - [ ] **L-documents-289** `documents` open, M: [low] The hint "Ctrl+S saves now, Ctrl+J ..." shows on touch phones. From deep audit code 2026-12-19, K-12, low copy. Evidence: Seen at 390 px. Verified: Hide key hints on touch.. Fix (the class): Gate on pointer type.
