@@ -155,10 +155,17 @@ def _related_of(session: Session, found: re.Match) -> str | None:
     return _related(session, found.group("a") or found.group("a2"), found.group("b") or found.group("b2"))
 
 
+def _blank_titled(text: str) -> bool:
+    """A document named with no text is a blank one, made by the act (`board_acts.BLANK_DOC`, L-chat-947): no model needed."""
+    from tessellate.ai import board_acts
+
+    return board_acts.BLANK_DOC.match(text) is not None
+
+
 #: (pattern, reader, only when no model runs), in the order they are tried.
 _READERS = (
     (_CONTRADICTION, lambda session, _found: _contradictions(session), True),
-    (_DOCUMENT, lambda _session, _found: _DOCUMENT_LINE, True),
+    (_DOCUMENT, lambda _session, found: None if _blank_titled(found.string) else _DOCUMENT_LINE, True),
     (_BIN, lambda session, _found: _bin(session), False),
     (_HISTORY, _history_of, False),
     (_RELATED, _related_of, False),

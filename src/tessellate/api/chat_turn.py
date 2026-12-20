@@ -242,6 +242,14 @@ def _meaning_loading() -> bool:
         return False
 
 
+def _cut_at_cap(said: str, stats: dict | None, mode: str | None) -> str | None:
+    """The reply cut back to its last full sentence when the cap stopped it mid-sentence, else None (L-chat-953)."""
+    from tessellate.ai import model_facts, presets
+
+    cap = presets.resolve(mode).max_output_tokens
+    return model_facts.whole(said) if stats and int(stats.get("output_tokens") or 0) >= 0.9 * cap else None
+
+
 def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
     return librarian.build_messages(
         f"{_in_full(req)}\n\n{req.image_context}" if req.image_context else _in_full(req),
@@ -304,6 +312,8 @@ def _model_stream_events(req: _StreamRequest, prepared: dict, messages: list) ->
                 streamed_any = True
                 said.append(piece["content_delta"])
                 yield {"type": "answer", "delta": piece["content_delta"]}
+        if (cut := _cut_at_cap("".join(said), stats, req.mode)) is not None:
+            yield {"type": "answer_final", "text": cut}
         if chat_degrade.falls_back("".join(said), prepared, req.question or "", messages):
             yield from chat_degrade.fallback_events(prepared, stats, composition_tokens, streamed_any, "".join(said))
         elif stats is not None:

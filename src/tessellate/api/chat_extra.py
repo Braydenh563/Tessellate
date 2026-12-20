@@ -328,7 +328,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):
-        return None  # the open act's own (ai/open_acts.py): a button per thing, not the composer's note links
+        return open_events(session, asked or question) if parsed.get("soft") else None  # the open act's own (ai/open_acts.py): a button per thing, not the composer's note links
     if _summary_goes_elsewhere(session, question):
         return None
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
@@ -362,6 +362,10 @@ def _to_open(session: Session, typed: str) -> tuple[dict | None, list[dict]]:
     from tessellate.ai import open_acts
 
     parsed = open_acts.read(typed)
+    if parsed is None and (parsed := open_acts.read(typed, soft=True)):
+        #: "open my resume": a document or board titled so wins; else the notes' reader goes on (L-chat-947).
+        found = [i for i in open_acts.plan(session, parsed).get("open") or [] if i["kind"] != "note"]
+        return ({**parsed, "soft": True}, found) if found else (None, [])
     return parsed, ((open_acts.plan(session, parsed).get("open") or []) if parsed else [])
 
 

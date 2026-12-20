@@ -230,14 +230,19 @@ BODY = "You wrote that the bread takes fifty minutes [1].\n\nThe oven runs hot, 
 @pytest.mark.parametrize(("name", "prompt", "_want"), PERSONAS[:12])
 def test_the_facts_between_the_lines_stay_byte_for_byte(name, prompt, _want):
     voice = gv.voice_of(prompt, name)
-    for turn in range(4):
+    #: An opening comes one turn in three (L-chat-952), so the turns that open are 0, 3, 6 and 9.
+    for turn in (0, 3, 6, 9):
         out = persona_answer.dressed(BODY, voice, "chat", turn=turn)
         first, *body, last = out.split("\n\n")
-        assert "\n\n".join(body) == BODY, out
         #: Each line is the voice's own: a hand line or one built from its parts.
         opens = {*pv.lines("open", voice.names), *pb.built("open", voice.names, voice.who)}
         closes = {*pv.lines("close", voice.names), *pb.built("close", voice.names, voice.who)}
-        assert first in opens and last in closes, out
+        assert first in opens, out
+        if last in closes:
+            assert "\n\n".join(body) == BODY, out
+        else:
+            #: A closing that said the opening's clause again is left off (L-chat-952).
+            assert "\n\n".join([*body, last]) == BODY, out
 
 
 def test_twelve_turns_in_a_row_never_repeat_an_opening_or_a_closing():
@@ -247,9 +252,10 @@ def test_twelve_turns_in_a_row_never_repeat_an_opening_or_a_closing():
         said: list[str] = []
         for turn in range(12):
             said.append(persona_answer.dressed(BODY, voice, "chat about bread", turn=turn, said=said[-3:]))
-        openings = [s.split("\n\n")[0] for s in said]
-        closings = [s.split("\n\n")[-1] for s in said]
-        assert len(set(openings)) == 12 and len(set(closings)) == 12, (names, openings, closings)
+        #: One turn in three opens (L-chat-952); each of those, and each closing said, is new.
+        openings = [s.split("\n\n")[0] for i, s in enumerate(said) if i % 3 == 0]
+        closings = [s.split("\n\n")[-1] for s in said if s.split("\n\n")[-1] != BODY.split("\n\n")[-1]]
+        assert len(set(openings)) == len(openings) == 4 and len(set(closings)) == len(closings) >= 10, (names, openings, closings)
 
 
 def test_a_mood_colours_the_role_and_a_blend_opens_and_closes_in_each():

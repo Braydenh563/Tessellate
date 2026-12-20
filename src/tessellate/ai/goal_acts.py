@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import difflib
 import re
+from datetime import date
 
 from tessellate.core.lazyre import lazy_compile
 
@@ -84,6 +85,26 @@ def _steps(text: str) -> list[str]:
     return [p.strip(" .“”\"") for p in parts if p.strip(" .“”\"")][:20]
 
 
+_BY = lazy_compile(r"^(?P<name>.+?)\s+(?:by|before|until|due(?: on| by)?)\s+(?P<when>[^,]+)$", re.I)
+
+
+def _split_target(name: str) -> tuple[str, str]:
+    """("save 5000", "june") for "save 5000 by june": the day words wait for the plan, which knows today."""
+    found = _BY.match(name)
+    return (found.group("name").strip(), found.group("when").strip()) if found else (name, "")
+
+
+def _target_day(words: str, today) -> str:  # noqa: ANN001
+    """The ISO day "june", "15 March" or "christmas" names after `today` (a bare month ends on its last day); "" when none reads."""
+    from datetime import datetime, time
+
+    from tessellate.ai import when
+
+    said = f"the end of {words}" if re.fullmatch(r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: \d{4})?", words.strip(), re.I) else words
+    day = when.resolve(said, datetime.combine(today, time(9)))
+    return day.date().isoformat() if day else ""
+
+
 def read(text: str) -> dict | None:
     """The goal act `text` is, or None."""
     said = " ".join((text or "").split())
@@ -92,7 +113,8 @@ def read(text: str) -> dict | None:
     if setting := _read_set(said):
         return setting
     if found := _MAKE.match(said):
-        return {"intent": "make_goal", "name": found.group("name").strip()[:120], "steps": _steps(found.group("steps") or "")}
+        name, by = _split_target(found.group("name").strip()[:120])
+        return {"intent": "make_goal", "name": name[:1].upper() + name[1:], "steps": _steps(found.group("steps") or ""), **({"by": by} if by else {})}
     if found := _ADD.match(said):
         return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
     if found := _TICK.match(said):
@@ -138,9 +160,14 @@ def _card(c: dict, label: str, arguments: dict) -> dict:
 
 
 def _plan_make(parsed: dict, c: dict) -> dict:
-    steps = parsed["steps"]
-    label = f"Make the goal “{parsed['name']}”" + (f" with {len(steps)} step{'' if len(steps) == 1 else 's'}: {', '.join(steps)}" if steps else "")
-    return _card(c, label, {"action": "make_goal", "goal": parsed["name"], "items": steps})
+    steps, by = parsed["steps"], _target_day(parsed.get("by", ""), c["today"]()) if parsed.get("by") else ""
+    #: A "by ..." that reads as no day stays in the title, as said.
+    name = parsed["name"] if by or not parsed.get("by") else f"{parsed['name']} by {parsed['by']}"
+    label = f"Make the goal “{name}”" + (f" with {len(steps)} step{'' if len(steps) == 1 else 's'}: {', '.join(steps)}" if steps else "")
+    if by:
+        day = date.fromisoformat(by)
+        label += f", target {day.day} {day:%B %Y}"
+    return _card(c, label, {"action": "make_goal", "goal": name, "items": steps, **({"target_date": by} if by else {})})
 
 
 def _plan_finish(goal, parsed: dict, c: dict) -> dict:  # noqa: ANN001

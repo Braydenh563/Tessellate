@@ -73,3 +73,24 @@ def plan(session, parsed: dict, c: dict) -> dict:  # noqa: ANN001
     if content == body:
         return {"line": f"The document “{title}” already says “{new[:50]}”."}
     return _card(c, f"Replace “{old[:40]}” with “{new[:40]}” in the document “{title}” ({count} place{'' if count == 1 else 's'})", document, content)
+
+
+_SECTION = lazy_compile(r"^(?:an?\s+)?(?:new\s+)?(?:section|heading|chapter)\s+(?:about|on|for|called|named)\s+(?P<t>.+)$", re.I)
+
+
+def append_to_document(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN001
+    """"add a section about skills to my resume": the document titled exactly so gets the text, before any note is searched.
+    None when no document has that title, so a note answers by its own."""
+    from tessellate.core.database import Document
+
+    name = re.sub(r"^(?:my|the)\s+", "", (parsed.get("about") or "").strip(), flags=re.I).casefold()
+    if not name:
+        return None
+    rows = [d for d in session.execute(select(Document).where(Document.is_private.is_(False), Document.deleted_at.is_(None))).scalars() if d.title.casefold() == name]
+    if len(rows) != 1:
+        return None
+    text = (parsed.get("content") or "").strip()
+    if section := _SECTION.match(text):
+        topic = section.group("t").strip().rstrip(".")
+        text = f"## {topic[:1].upper()}{topic[1:]}"
+    return plan(session, {"intent": "doc_append", "name": rows[0].title, "text": text}, c) if text else None

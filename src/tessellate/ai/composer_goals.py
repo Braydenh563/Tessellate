@@ -25,7 +25,9 @@ _LIST = re.compile(
 _ONE = re.compile(
     rf"^{_LEAD}(?:what(?:['’]?s| is) left (?:on|for|in|to do (?:on|for))|what(?:['’]?s| is) next (?:on|for)|"
     r"how far (?:am i|along am i|have i got|have i gotten) (?:with|on)|what are the (?:open )?steps (?:for|on|in)|(?:any )?progress (?:on|for|with))"
-    r"\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
+    r"\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$"
+    #: "how is my golf goal going": steps done and the target day (L-chat-947).
+    rf"|^{_LEAD}how(?:['’]?s| is| are)\s+(?:my |the )?(?P<name2>.+?)\s+goal\s+(?:going|doing|coming along|looking|getting on|progressing)\W*$", re.I)
 _NOTES = re.compile(
     rf"^{_LEAD}(?:what|which)\s+notes\s+(?:are|do i have|have i got)\s+(?:on|for|in|linked to|attached to)\s+(?:my |the )?(?P<name>.+?)(?:\s+goal)?\W*$", re.I)
 #: "what are my repeating lists", "show my weekly lists" (L-chat-303).
@@ -128,7 +130,7 @@ def answer(ctx: Ctx) -> Reply | None:
     if (listed := _list_ask(ctx, text)) is not None:
         return listed
     found = _ONE.match(text)
-    if found and (goal := _named(ctx, found.group("name"))):
+    if found and (goal := _named(ctx, found.group("name") or found.group("name2"))):
         return _one(goal, ctx.now.date())
     if (found := _NOTES.match(text)) and (goal := _named(ctx, found.group("name"))):
         return _notes_on(goal)

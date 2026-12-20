@@ -354,7 +354,7 @@ def capability_short() -> str:
 #: so it is answered "done in the app", never searched (audit 1029 C45).
 _APP_VERB = lazy_compile(
     r"^(?:(?:and|then|please|can you|could you|would you|just)\s+)*"
-    r"(?P<verb>restore|split|merge|duplicate|clone|combine)\s+(?:the|my|a|an|this|that|these|those|all|both|every|\w+)\b",
+    r"(?P<verb>restore|split|merge|duplicate|clone|combine|lock(?=\s+(?:the |my )?(?:app|notebook|tessellate|screen)\b))\s+(?:the|my|a|an|this|that|these|those|all|both|every|\w+)\b",
     re.IGNORECASE,
 )
 
@@ -374,6 +374,8 @@ def app_verb_line(verb: str) -> str:
     """Where an app verb is done, in one line."""
     if verb == "clear":
         return composer_calendar.CLEAR_LINE
+    if verb == "lock":
+        return "I cannot lock the app from here. Press the lock button at the top of the page, or choose Lock Tessellate in the command palette."
     where = {
         "restore": "open the Bin, or the Archive, and use Restore on the note",
         "split": "open the note and use Split in its menu",

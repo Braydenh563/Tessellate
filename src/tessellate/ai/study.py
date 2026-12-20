@@ -306,6 +306,16 @@ def _answer_text(body: str) -> str:
     return body[0].upper() + body[1:] if body else body
 
 
+def _describes(term: str, body: str, floor: int = 5) -> bool:
+    """Whether `body` can describe `term`: `floor` words or more, not saying the term itself. A label and
+    its value ("Lecturer is Dr Helen Marsh", "Room: B12") is a fact, never a card (L-chat-950)."""
+    words = clean(body).split()
+    #: "allowed, one page ..." and "B12 in the east wing" open with a state or a value, not a kind of thing.
+    if len(words) < floor or words[0].endswith(",") or any(c.isdigit() for c in words[0]):
+        return False
+    return not re.search(rf"\b{re.escape(term)}\b", body, re.I)
+
+
 def _definition(sentence: str) -> tuple[str, str, str] | None:
     """(term, verb, body) when a sentence defines something; the term is the
     bold one if the sentence has one up front, else the words before the verb."""
@@ -321,10 +331,11 @@ def _definition(sentence: str) -> tuple[str, str, str] | None:
         return None
     verb = found.group("verb")
     body = found.group("body")
-    if not _names_a_kind(body, verb):
+    #: "the median is the middle value" says what it is in three words; a bare "is" needs five.
+    said = verb.split(" ", 1)[1] + " " + body if verb in ("is the", "is a", "is an") else body
+    if not _names_a_kind(body, verb) or not _describes(term, said, 3 if verb != "is" else 5):
         return None
-    if verb in ("is the", "is a", "is an"):
-        body = verb.split(" ", 1)[1] + " " + body
+    body = said
     return term, ("are" if verb == "are" else "is"), body
 
 
@@ -336,7 +347,7 @@ def _define_cards(sentence: str, where: str) -> list[Card]:
     answer = _answer_text(body)
     frame = _define_frame(term, verb)
     cards = [Card(frame, answer, "define", where)]
-    if len(content_stems(body)) >= 3 and len(body.split()) <= 24:
+    if len(content_stems(body)) >= 3 and 5 <= len(body.split()) <= 24 and len(term.split()) <= 4 and _describes(term, body):
         cards.append(Card(_pick(term, _TERM_Q).format(b=body.rstrip(".")), term, "term", where))
     return cards
 
@@ -381,7 +392,7 @@ def _colon_cards(sec: Section, where: str) -> list[Card]:
             continue
         term, body = _trim_term(colon.group("term")), colon.group("body")
         stressed = line.lstrip().startswith(("-", "*", "+")) or "**" in line
-        if _term_ok(term) and (stressed or body[0].islower()) and not re.match(r"^\d", body) and _names_a_kind(body):
+        if _term_ok(term) and (stressed or body[0].islower()) and not re.match(r"^\d", body) and _names_a_kind(body) and _describes(term, body):
             out.append(Card(_define_frame(term, "is"), _answer_text(body), "define", where))
     return out
 

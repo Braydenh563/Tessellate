@@ -54,19 +54,29 @@ def _pick(order: list[str], turn: int, said: str) -> str:
     return order[turn % len(order)]
 
 
-def dressed(text: str, voice: Voice, seed: str, *, lead: bool = True, turn: int = 0, said: Iterable[str] = ()) -> str:
+def _repeats(opening: str, closing: str) -> bool:
+    """Whether two lines say the same clause ("I cross-referenced it" opening and closing one reply)."""
+    clauses = lambda line: {c.strip(" ,.!").lower() for c in line.replace(".", ",").split(",") if len(c.split()) >= 2}  # noqa: E731
+    return bool(clauses(opening) & clauses(closing))
+
+
+def dressed(text: str, voice: Voice, seed: str, *, lead: bool = True, turn: int = 0, said: Iterable[str] = (), signoff: bool = True, step: str = "") -> str:
     """`text` with the voice's opening line above it and its closing line under
     it; `lead=False` leaves the first paragraph first (a digest's count or who
     card reads it). A last paragraph that asks ("Want the steps?") stays last.
     `seed` (the chat) fixes the order the voice's lines come in and `turn`
-    steps along it, skipping a line already in `said` (the recent answers)."""
+    steps along it, skipping a line already in `said` (the recent answers).
+    The opening comes one turn in three and the closing only when `signoff`
+    (the person said thanks or bye); never the same clause twice. `step` is
+    the persona's job line (`persona_next`), set after the answer."""
     names = tuple(n for n in voice.names if n in OPEN)
     if not names or not text.strip():
         return text
     key, recent = f"{seed}|{'+'.join(names)}|{voice.who}|{voice.mark}", "\n".join(said)
-    opening = _pick(_order("open", names, voice.who, f"{key}|open"), turn, recent)
-    closing = _pick(_order("close", names, voice.who, f"{key}|close"), turn, recent)
+    opening = _pick(_order("open", names, voice.who, f"{key}|open"), turn, recent) if lead and turn % 3 == 0 else ""
+    closing = _pick(_order("close", names, voice.who, f"{key}|close"), turn, recent) if signoff else ""
+    if opening and closing and _repeats(opening, closing):
+        closing = ""
     parts = [p for p in text.strip().split("\n\n") if p.strip()]
     asks = [parts.pop()] if len(parts) > 1 and parts[-1].rstrip().endswith("?") else []
-    head = [opening] if lead else []
-    return "\n\n".join([*head, *parts, closing, *asks])
+    return "\n\n".join([*([opening] if opening else []), *parts, *([step] if step else []), *([closing] if closing else []), *asks])
