@@ -216,3 +216,17 @@ def test_two_running_model_requests_are_two_rows_each_with_a_stop(client):
         first.finish()
         second.finish()
     assert len({row["id"] for row in rows}) == 2 and all(row["stoppable"] for row in rows)
+
+
+def test_a_pool_job_and_its_run_are_one_row(client, monkeypatch):
+    from tessellate.api import routes_tasks
+
+    monkeypatch.setattr(
+        routes_tasks, "collect", lambda: [{"kind": "job-warm-filing", "name": "x", "label": "Warming up the filing model"}]
+    )
+    run = jobruns.begin("warm-filing")
+    try:
+        body = client.get("/activity").json()
+    finally:
+        run.finish()
+    assert [r["kind"].removeprefix("job-") for r in body["jobs"]].count("warm-filing") == 1

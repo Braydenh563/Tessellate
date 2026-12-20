@@ -1012,9 +1012,10 @@ def activity_rows() -> list[dict]:
     tracked = activity.snapshot()
     #: A job that registered with `activity` itself (an import, with Stop)
     #: is that row, not a second one from its run record.
-    covered = {row["kind"] for row in rows + tracked} | set(passes.PASS_KINDS) | _RUN_KINDS_IN_COLLECT
+    #: A pool job's row says `job-<kind>`, its run says `<kind>`: one job, one row (L-chat-810).
+    covered = {row["kind"].removeprefix("job-") for row in rows + tracked} | set(passes.PASS_KINDS) | _RUN_KINDS_IN_COLLECT
     for live in jobruns.live():
-        if live["kind"] in covered:
+        if live["kind"].removeprefix("job-") in covered:
             continue
         rows.append({
             #: One row per run: two model requests at once are two rows (audit 1206 #21).
