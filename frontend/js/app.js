@@ -418,12 +418,8 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
   if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
-  const error = new Error(errMsg);
-  error.status = response.status;
   if (response.status < 500) toast.refused.add(errMsg);
-  error.detail = detail.detail;
-  error.body = detail;
-  throw error;
+  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -1834,8 +1830,7 @@ function installStandIns(table) {
           const real = window[name];
           //: The module failed to load (offline, or the file is gone). Calling
           //: the stand-in again here would recurse forever, so this is where it stops.
-          if (typeof real !== "function" || real === standIn) return lazyLoadFailed();
-          return real(...args);
+          return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
     }
