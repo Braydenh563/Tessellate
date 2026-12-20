@@ -17,6 +17,7 @@ from tests._app_js import app_js_text
 
 
 def test_the_move_home_checks_the_sibling_is_still_there() -> None:
+    """Source text: the throw needs a sibling moved while the popover is open, which only a browser can drive."""
     js = app_js_text()
     start = js.index("function wireHelpPopover")
     body = js[start : js.index("\nfunction ", start + 10)]
