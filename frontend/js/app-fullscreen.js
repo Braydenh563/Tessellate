@@ -7,15 +7,15 @@ function appFsState() {
 }
 
 //: The server's answer about the desktop window (`GET /desktop/fullscreen`, asked once at boot).
-function appFsSet(state) {
+appFsState.set = function (state) {
   Object.assign(appFsState(), { asked: true, available: !!state?.available, full: !!state?.fullscreen });
-  appFullscreenSync();
-}
+  appFsState.sync();
+};
 
-function appFullscreenSync() {
+appFsState.sync = function () {
   const state = appFsState();
   const full = state.available ? state.full : !!document.fullscreenElement;
-    setFullscreenSurface("window", full);
+  setFullscreenSurface("window", full);
   const button = $("fullscreen-btn");
   if (!button) return;
   button.classList.toggle("hidden", !document.fullscreenEnabled && !state.available);
@@ -24,7 +24,7 @@ function appFullscreenSync() {
   button.setAttribute("aria-label", full ? "Leave full screen" : "Full screen");
   const icon = button.querySelector("i");
   if (icon) icon.className = full ? "ph ph-arrows-in" : "ph ph-arrows-out";
-}
+};
 
 //: Asks the desktop window; says whether there is one. The editor's button asks it too.
 async function appDesktopFsToggle() {
@@ -37,25 +37,8 @@ async function appDesktopFsToggle() {
   }
 }
 
-async function appToggleFullscreen() {
-  const state = appFsState();
-  try {
-    if (state.available) {
-      if (!(await appDesktopFsToggle())) throw new Error("no window");
-    } else if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else {
-      await document.documentElement.requestFullscreen();
-    }
-  } catch {
-    toast("Full screen is not available in this window.", "info");
-  }
-  appFullscreenSync();
-  window.docFocusKit?.syncFullscreen();
-}
-
-$("fullscreen-btn")?.addEventListener("click", appToggleFullscreen);
-document.addEventListener("fullscreenchange", appFullscreenSync);
+$("fullscreen-btn")?.addEventListener("click", () => appToggleFullscreen());
+document.addEventListener("fullscreenchange", appFsState.sync);
 //: F11 where the editor does not own it (Focus mode on a document).
 document.addEventListener("keydown", (event) => {
   if (event.key !== "F11" || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
@@ -63,4 +46,4 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   appToggleFullscreen();
 });
-appFullscreenSync();
+appFsState.sync();

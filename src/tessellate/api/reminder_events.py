@@ -8,7 +8,7 @@ fields and says them back, and gives a timeline row its people with their entity
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import HTTPException
@@ -84,3 +84,11 @@ def apply_update(reminder, sent: dict, *, start: datetime) -> None:  # noqa: ANN
     check(kind, start, end)
     reminder.kind = kind
     reminder.end_at = end if kind == "event" else None
+
+
+def is_its_own_time(new: datetime, current: datetime) -> bool:
+    """The time a reminder already has, as the edit form hands it back: its
+    datetime field is cut to the minute, so "unchanged" is the same minute.
+    An overdue reminder saved with its own past time is not a new past date
+    (INBOX 1468: it was refused, so no overdue reminder could be edited)."""
+    return abs(naive_utc(new) - naive_utc(current)) < timedelta(minutes=1)

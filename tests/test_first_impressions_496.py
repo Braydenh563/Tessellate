@@ -45,8 +45,7 @@ def test_a_narrow_dock_never_clips_its_title_and_a_pointer_phone_reserves_no_emp
 
 def test_a_gist_that_is_the_notes_own_opening_is_not_drawn_twice():
     js = (Path(__file__).resolve().parents[1] / "frontend/js/entry-card.js").read_text()
-    tabs = (Path(__file__).resolve().parents[1] / "frontend/js/navigation-tabs.js").read_text()
-    assert "function gistRepeatsOpening(gist, content)" in tabs
+    assert "function gistRepeatsOpening(gist, content)" in (Path(__file__).resolve().parents[1] / "frontend/js/note-cards-late.js").read_text()
     assert "entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)" in js
 
 

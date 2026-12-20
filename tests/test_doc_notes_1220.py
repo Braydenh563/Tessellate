@@ -216,7 +216,7 @@ def test_the_commands_and_rows_exist():
 
 def test_the_print_dialog_has_the_three_controls_and_saves_them_with_numbers():
     export = (ROOT / "frontend" / "js" / "documents-export.js").read_text(encoding="utf-8")
-    assert "docPrintExtraControls(" in export
+    assert "docPrintSetupRead.extraControls(" in export
     src = PRINT.read_text(encoding="utf-8")
     for field in ("firstPage:", "mirror:", "format:"):
         assert field in src

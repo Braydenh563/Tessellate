@@ -25,10 +25,11 @@ def test_f11_is_the_editors_while_a_document_is_on_screen() -> None:
 
 def test_the_bar_button_and_the_palette_row_call_the_one_toggle() -> None:
     assert 'id="fullscreen-btn"' in HTML and 'aria-pressed="false"' in HTML
-    assert '$("fullscreen-btn")?.addEventListener("click", appToggleFullscreen)' in WIRING
+    assert '$("fullscreen-btn")?.addEventListener("click", () => appToggleFullscreen())' in WIRING
     assert "act: () => appToggleFullscreen()" in FEATURES
 
 
 def test_the_editors_focus_view_gives_back_only_what_it_took() -> None:
-    toggle = WIRING[WIRING.index("async function appToggleFullscreen()"):]
-    assert "docFocusOwnsFullscreen" not in toggle[: toggle.index("\n}\n")], "a full screen taken from the bar is not the editor's to release"
+    kit = (ROOT / "frontend/js/gesture-kit.js").read_text(encoding="utf-8")
+    toggle = kit[kit.index("async function appToggleFullscreen()"):]
+    assert "docFocusOwnsFullscreen" not in toggle[: toggle.index("\n  }\n")], "a full screen taken from the bar is not the editor's to release"

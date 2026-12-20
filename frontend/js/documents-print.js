@@ -288,7 +288,9 @@
   }
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintStyleCss, docPrintMarginBoxes, docApplyPrintSetup, docPrintExtraControls });
+  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup });
+  docPrintSetupRead.styleCss = docPrintStyleCss;
+  docPrintSetupRead.extraControls = docPrintExtraControls;
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

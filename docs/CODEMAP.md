@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10003, frontend ids 3037, CSS sections 557, backend routes 819, backend modules 15152, test files 4539, tests 30934, plan headings 675, app scripts 44, boot scripts 59, script files 651.
+Counts: frontend functions 10000, frontend ids 3037, CSS sections 557, backend routes 819, backend modules 15151, test files 4539, tests 30934, plan headings 675, app scripts 44, boot scripts 59, script files 651.
 
-## Frontend functions (10003)
+## Frontend functions (10000)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -481,45 +481,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wheelScrollsHorizontally` | frontend/js/chat-progress.js:190 |
 | `wireHorizontalWheelScrolling` | frontend/js/chat-progress.js:223 |
 
-### frontend/js/chat-agent.js (36)
+### frontend/js/chat-agent.js (35)
 
 | Name | File:line |
 |---|---|
 | `assistantAvatar` | frontend/js/chat-agent.js:370 |
-| `cardTextPreview` | frontend/js/chat-agent.js:607 |
-| `changeDiff` | frontend/js/chat-agent.js:414 |
+| `cardTextPreview` | frontend/js/chat-agent.js:590 |
 | `chatHeadIsAtlas` | frontend/js/chat-agent.js:344 |
 | `chatHeadKey` | frontend/js/chat-agent.js:349 |
 | `chatPositions` | frontend/js/chat-agent.js:99 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:859 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:842 |
 | `dropChatBubble` | frontend/js/chat-agent.js:297 |
 | `followBottom` | frontend/js/chat-agent.js:39 |
 | `followReleased` | frontend/js/chat-agent.js:27 |
-| `isImageCardUrl` | frontend/js/chat-agent.js:599 |
+| `isImageCardUrl` | frontend/js/chat-agent.js:582 |
 | `keepAtBottom` | frontend/js/chat-agent.js:123 |
 | `nestedTakesWheelUp` | frontend/js/chat-agent.js:33 |
 | `noteChatPosition` | frontend/js/chat-agent.js:104 |
 | `notebookCard` | frontend/js/chat-agent.js:230 |
 | `paintAssistantAvatar` | frontend/js/chat-agent.js:390 |
 | `paintAssistantHeads` | frontend/js/chat-agent.js:406 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:935 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:918 |
 | `paintUserMarks` | frontend/js/chat-agent.js:268 |
-| `paneWordCount` | frontend/js/chat-agent.js:875 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:898 |
-| `putDraftBack` | frontend/js/chat-agent.js:924 |
-| `renderDraftSources` | frontend/js/chat-agent.js:778 |
-| `renderDraftTarget` | frontend/js/chat-agent.js:846 |
-| `renderDraftVersions` | frontend/js/chat-agent.js:810 |
+| `paneWordCount` | frontend/js/chat-agent.js:858 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:881 |
+| `putDraftBack` | frontend/js/chat-agent.js:907 |
+| `renderDraftSources` | frontend/js/chat-agent.js:761 |
+| `renderDraftTarget` | frontend/js/chat-agent.js:829 |
+| `renderDraftVersions` | frontend/js/chat-agent.js:793 |
 | `repaintAssistantAvatars` | frontend/js/chat-agent.js:397 |
-| `restoreDraftLocally` | frontend/js/chat-agent.js:747 |
-| `saveDraftLocally` | frontend/js/chat-agent.js:725 |
-| `setDraftStatus` | frontend/js/chat-agent.js:867 |
-| `showWaiting` | frontend/js/chat-agent.js:619 |
-| `sourceHost` | frontend/js/chat-agent.js:693 |
+| `restoreDraftLocally` | frontend/js/chat-agent.js:730 |
+| `saveDraftLocally` | frontend/js/chat-agent.js:708 |
+| `setDraftStatus` | frontend/js/chat-agent.js:850 |
+| `showWaiting` | frontend/js/chat-agent.js:602 |
+| `sourceHost` | frontend/js/chat-agent.js:676 |
 | `syncChatJumpLatest` | frontend/js/chat-agent.js:147 |
 | `thinkingFold` | frontend/js/chat-agent.js:303 |
 | `thinkingPaint` | frontend/js/chat-agent.js:317 |
-| `updateDraftCount` | frontend/js/chat-agent.js:881 |
+| `updateDraftCount` | frontend/js/chat-agent.js:864 |
 | `userMarkSeed` | frontend/js/chat-agent.js:257 |
 
 ### frontend/js/chat-attach.js (48)
@@ -789,18 +788,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1478 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
-### frontend/js/navigation-tabs.js (13)
+### frontend/js/navigation-tabs.js (12)
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:448 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:456 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:438 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:446 |
 | `focusArrivingPage` | frontend/js/navigation-tabs.js:7 |
-| `gistRepeatsOpening` | frontend/js/navigation-tabs.js:337 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:409 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:428 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:487 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:355 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:399 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:418 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:477 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:345 |
 | `switchTab` | frontend/js/navigation-tabs.js:14 |
 | `tabPlaceholder` | frontend/js/navigation-tabs.js:281 |
 | `tabSkeletonBar` | frontend/js/navigation-tabs.js:262 |
@@ -887,98 +885,96 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:278 |
 | `startMicLevelMeter` | frontend/js/media.js:193 |
 
-### frontend/js/status.js (88)
+### frontend/js/status.js (86)
 
 | Name | File:line |
 |---|---|
-| `agentActivityNotice` | frontend/js/status.js:726 |
-| `agentActivityQuiet` | frontend/js/status.js:718 |
+| `agentActivityNotice` | frontend/js/status.js:717 |
+| `agentActivityQuiet` | frontend/js/status.js:709 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1589 |
-| `armReminderTimer` | frontend/js/status.js:506 |
-| `askNotificationPermission` | frontend/js/status.js:366 |
-| `boardHistoryActive` | frontend/js/status.js:1554 |
-| `checkDueReminders` | frontend/js/status.js:572 |
-| `closeNotifications` | frontend/js/status.js:338 |
-| `dismissToast` | frontend/js/status.js:952 |
-| `dismissedNotificationIds` | frontend/js/status.js:204 |
-| `forcedReadIds` | frontend/js/status.js:159 |
-| `forcedUnreadIds` | frontend/js/status.js:128 |
-| `infoOff` | frontend/js/status.js:891 |
-| `insightSend` | frontend/js/status.js:1464 |
-| `insightVerdictItems` | frontend/js/status.js:1459 |
-| `insightVerdicts` | frontend/js/status.js:1470 |
-| `integrityWords` | frontend/js/status.js:1396 |
-| `isNotificationUnread` | frontend/js/status.js:183 |
-| `jobsRunning` | frontend/js/status.js:1828 |
-| `keepToastAction` | frontend/js/status.js:307 |
-| `lockFieldWants` | frontend/js/status.js:1008 |
-| `noteDamagedNotebook` | frontend/js/status.js:1400 |
-| `notificationsMuted` | frontend/js/status.js:703 |
-| `notificationsReadAt` | frontend/js/status.js:115 |
-| `notify` | frontend/js/status.js:447 |
-| `offerUndo` | frontend/js/status.js:1496 |
-| `openLanPanel` | frontend/js/status.js:654 |
-| `openReminderList` | frontend/js/status.js:553 |
-| `paintReminderList` | frontend/js/status.js:541 |
-| `paintTitle` | frontend/js/status.js:480 |
-| `paintUndoDoor` | frontend/js/status.js:1691 |
-| `performRedo` | frontend/js/status.js:1610 |
-| `performRedoNow` | frontend/js/status.js:1641 |
-| `performUndo` | frontend/js/status.js:1604 |
-| `performUndoNow` | frontend/js/status.js:1616 |
-| `plainHttpError` | frontend/js/status.js:1134 |
-| `playReminderChime` | frontend/js/status.js:409 |
-| `pollReminders` | frontend/js/status.js:535 |
-| `primeReminderAudio` | frontend/js/status.js:382 |
-| `pushEntryPutUndo` | frontend/js/status.js:1529 |
-| `pushUndo` | frontend/js/status.js:1429 |
+| `appStackIsNewer` | frontend/js/status.js:1557 |
+| `armReminderTimer` | frontend/js/status.js:497 |
+| `askNotificationPermission` | frontend/js/status.js:357 |
+| `boardHistoryActive` | frontend/js/status.js:1522 |
+| `checkDueReminders` | frontend/js/status.js:563 |
+| `closeNotifications` | frontend/js/status.js:329 |
+| `dismissToast` | frontend/js/status.js:943 |
+| `dismissedNotificationIds` | frontend/js/status.js:195 |
+| `forcedReadIds` | frontend/js/status.js:150 |
+| `forcedUnreadIds` | frontend/js/status.js:119 |
+| `infoOff` | frontend/js/status.js:882 |
+| `insightSend` | frontend/js/status.js:1455 |
+| `insightVerdictItems` | frontend/js/status.js:1450 |
+| `integrityWords` | frontend/js/status.js:1387 |
+| `isNotificationUnread` | frontend/js/status.js:174 |
+| `jobsRunning` | frontend/js/status.js:1796 |
+| `keepToastAction` | frontend/js/status.js:298 |
+| `lockFieldWants` | frontend/js/status.js:999 |
+| `noteDamagedNotebook` | frontend/js/status.js:1391 |
+| `notificationsMuted` | frontend/js/status.js:694 |
+| `notificationsReadAt` | frontend/js/status.js:106 |
+| `notify` | frontend/js/status.js:438 |
+| `offerUndo` | frontend/js/status.js:1464 |
+| `openLanPanel` | frontend/js/status.js:645 |
+| `openReminderList` | frontend/js/status.js:544 |
+| `paintReminderList` | frontend/js/status.js:532 |
+| `paintTitle` | frontend/js/status.js:471 |
+| `paintUndoDoor` | frontend/js/status.js:1659 |
+| `performRedo` | frontend/js/status.js:1578 |
+| `performRedoNow` | frontend/js/status.js:1609 |
+| `performUndo` | frontend/js/status.js:1572 |
+| `performUndoNow` | frontend/js/status.js:1584 |
+| `plainHttpError` | frontend/js/status.js:1125 |
+| `playReminderChime` | frontend/js/status.js:400 |
+| `pollReminders` | frontend/js/status.js:526 |
+| `primeReminderAudio` | frontend/js/status.js:373 |
+| `pushEntryPutUndo` | frontend/js/status.js:1497 |
+| `pushUndo` | frontend/js/status.js:1420 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
-| `reminderNoticeKey` | frontend/js/status.js:200 |
-| `renderAgentActivityMode` | frontend/js/status.js:783 |
-| `renderNotifMuteToggle` | frontend/js/status.js:239 |
-| `renderNotificationBadge` | frontend/js/status.js:219 |
-| `renderUndoBar` | frontend/js/status.js:1673 |
-| `renderWebSearchToggle` | frontend/js/status.js:1860 |
-| `reopenAnswerPanel` | frontend/js/status.js:761 |
-| `resetStatusCadence` | frontend/js/status.js:1780 |
-| `sayChatModelChosen` | frontend/js/status.js:1748 |
-| `scheduleUndoBar` | frontend/js/status.js:1665 |
-| `setForcedReadIds` | frontend/js/status.js:168 |
-| `setForcedUnreadIds` | frontend/js/status.js:137 |
-| `setTitleCount` | frontend/js/status.js:487 |
-| `setTitleView` | frontend/js/status.js:492 |
-| `settingsOpen` | frontend/js/status.js:1796 |
-| `settleUndoFromToast` | frontend/js/status.js:1517 |
-| `startReminderWatch` | frontend/js/status.js:665 |
+| `reminderNoticeKey` | frontend/js/status.js:191 |
+| `renderAgentActivityMode` | frontend/js/status.js:774 |
+| `renderNotifMuteToggle` | frontend/js/status.js:230 |
+| `renderNotificationBadge` | frontend/js/status.js:210 |
+| `renderUndoBar` | frontend/js/status.js:1641 |
+| `renderWebSearchToggle` | frontend/js/status.js:1828 |
+| `reopenAnswerPanel` | frontend/js/status.js:752 |
+| `resetStatusCadence` | frontend/js/status.js:1748 |
+| `sayChatModelChosen` | frontend/js/status.js:1716 |
+| `scheduleUndoBar` | frontend/js/status.js:1633 |
+| `setForcedReadIds` | frontend/js/status.js:159 |
+| `setForcedUnreadIds` | frontend/js/status.js:128 |
+| `setTitleCount` | frontend/js/status.js:478 |
+| `setTitleView` | frontend/js/status.js:483 |
+| `settingsOpen` | frontend/js/status.js:1764 |
+| `settleUndoFromToast` | frontend/js/status.js:1485 |
+| `startReminderWatch` | frontend/js/status.js:656 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1571 |
-| `syncNotifBlocked` | frontend/js/status.js:356 |
-| `taskEndingWords` | frontend/js/status.js:107 |
-| `toast` | frontend/js/status.js:1223 |
-| `toastAction` | frontend/js/status.js:1372 |
-| `toastActionButton` | frontend/js/status.js:1352 |
-| `toastActions` | frontend/js/status.js:1343 |
-| `toastAtTop` | frontend/js/status.js:807 |
-| `toastClear` | frontend/js/status.js:1067 |
-| `toastCloseButton` | frontend/js/status.js:973 |
-| `toastHold` | frontend/js/status.js:962 |
-| `toastHost` | frontend/js/status.js:1101 |
-| `toastLayout` | frontend/js/status.js:821 |
-| `toastLift` | frontend/js/status.js:1084 |
-| `toastLive` | frontend/js/status.js:811 |
-| `toastMark` | frontend/js/status.js:897 |
-| `toastMerge` | frontend/js/status.js:864 |
-| `toastName` | frontend/js/status.js:1200 |
-| `toastProgress` | frontend/js/status.js:1307 |
-| `toastReduced` | frontend/js/status.js:909 |
-| `toastStack` | frontend/js/status.js:913 |
-| `toastYield` | frontend/js/status.js:1030 |
-| `toggleNotificationMute` | frontend/js/status.js:255 |
-| `unreadNotifications` | frontend/js/status.js:213 |
-| `voiceLine` | frontend/js/status.js:1206 |
-| `whenText` | frontend/js/status.js:1194 |
+| `surfaceHistory` | frontend/js/status.js:1539 |
+| `syncNotifBlocked` | frontend/js/status.js:347 |
+| `toast` | frontend/js/status.js:1214 |
+| `toastAction` | frontend/js/status.js:1363 |
+| `toastActionButton` | frontend/js/status.js:1343 |
+| `toastActions` | frontend/js/status.js:1334 |
+| `toastAtTop` | frontend/js/status.js:798 |
+| `toastClear` | frontend/js/status.js:1058 |
+| `toastCloseButton` | frontend/js/status.js:964 |
+| `toastHold` | frontend/js/status.js:953 |
+| `toastHost` | frontend/js/status.js:1092 |
+| `toastLayout` | frontend/js/status.js:812 |
+| `toastLift` | frontend/js/status.js:1075 |
+| `toastLive` | frontend/js/status.js:802 |
+| `toastMark` | frontend/js/status.js:888 |
+| `toastMerge` | frontend/js/status.js:855 |
+| `toastName` | frontend/js/status.js:1191 |
+| `toastProgress` | frontend/js/status.js:1298 |
+| `toastReduced` | frontend/js/status.js:900 |
+| `toastStack` | frontend/js/status.js:904 |
+| `toastYield` | frontend/js/status.js:1021 |
+| `toggleNotificationMute` | frontend/js/status.js:246 |
+| `unreadNotifications` | frontend/js/status.js:204 |
+| `voiceLine` | frontend/js/status.js:1197 |
+| `whenText` | frontend/js/status.js:1185 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -1061,50 +1057,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initDockFolding` | frontend/js/phone-dock-folding.js:348 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:76 |
 
-### frontend/js/phone-shell.js (40)
+### frontend/js/phone-shell.js (39)
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:966 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1077 |
-| `dockChatTools` | frontend/js/phone-shell.js:1135 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:833 |
-| `dockTabBar` | frontend/js/phone-shell.js:672 |
-| `drawAboutEmblem` | frontend/js/phone-shell.js:215 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:958 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1069 |
+| `dockChatTools` | frontend/js/phone-shell.js:1127 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:825 |
+| `dockTabBar` | frontend/js/phone-shell.js:664 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1679 |
-| `focusTabPage` | frontend/js/phone-shell.js:392 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:703 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:561 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1594 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:596 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1035 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1199 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:747 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:869 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1705 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:903 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:999 |
-| `openSheet` | frontend/js/phone-shell.js:1259 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1547 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1512 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1056 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1671 |
+| `focusTabPage` | frontend/js/phone-shell.js:384 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:695 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:553 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1586 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:588 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1027 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1191 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:739 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:861 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1697 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:895 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:991 |
+| `openSheet` | frontend/js/phone-shell.js:1251 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1539 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1504 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1048 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
-| `renderBrandLogo` | frontend/js/phone-shell.js:220 |
+| `renderBrandLogo` | frontend/js/phone-shell.js:212 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
-| `renderEmblemWhenShown` | frontend/js/phone-shell.js:257 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1211 |
+| `renderEmblemWhenShown` | frontend/js/phone-shell.js:249 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1203 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1556 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1521 |
-| `tabFromTop` | frontend/js/phone-shell.js:493 |
-| `tabPageScroller` | frontend/js/phone-shell.js:408 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1548 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1513 |
+| `tabFromTop` | frontend/js/phone-shell.js:485 |
+| `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:815 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:807 |
 
 ### frontend/js/wiring.js (33)
 
@@ -1144,15 +1139,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleWebSearch` | frontend/js/wiring.js:1220 |
 | `watchFullscreenSurface` | frontend/js/wiring.js:1016 |
 
-### frontend/js/app-fullscreen.js (5)
+### frontend/js/app-fullscreen.js (2)
 
 | Name | File:line |
 |---|---|
 | `appDesktopFsToggle` | frontend/js/app-fullscreen.js:30 |
-| `appFsSet` | frontend/js/app-fullscreen.js:10 |
 | `appFsState` | frontend/js/app-fullscreen.js:4 |
-| `appFullscreenSync` | frontend/js/app-fullscreen.js:15 |
-| `appToggleFullscreen` | frontend/js/app-fullscreen.js:40 |
 
 ### frontend/js/onboarding-gate.js (1)
 
@@ -2964,10 +2956,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `swatchPicker` | frontend/js/categories-panel.js:944 |
 | `wireManageCategoryKeys` | frontend/js/categories-panel.js:361 |
 
-### frontend/js/chat-agent-late.js (4)
+### frontend/js/chat-agent-late.js (5)
 
 | Name | File:line |
 |---|---|
+| `changeDiff` | frontend/js/chat-agent-late.js:124 |
 | `changeRow` | frontend/js/chat-agent-late.js:8 |
 | `draftTranslateKind` | frontend/js/chat-agent-late.js:108 |
 | `rememberDraftVersion` | frontend/js/chat-agent-late.js:95 |
@@ -6205,10 +6198,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderGetStarted` | frontend/js/first-run.js:410 |
 | `writeNoteHint` | frontend/js/first-run.js:17 |
 
-### frontend/js/gesture-kit.js (11)
+### frontend/js/gesture-kit.js (12)
 
 | Name | File:line |
 |---|---|
+| `appToggleFullscreen` | frontend/js/gesture-kit.js:582 |
 | `chatTurnTranscript` | frontend/js/gesture-kit.js:20 |
 | `clearNotifications` | frontend/js/gesture-kit.js:557 |
 | `commitExtractPreview` | frontend/js/gesture-kit.js:310 |
@@ -8095,13 +8089,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `usageFeatureName` | frontend/js/navigation-late.js:5 |
 
-### frontend/js/note-cards-late.js (4)
+### frontend/js/note-cards-late.js (5)
 
 | Name | File:line |
 |---|---|
 | `answerTags` | frontend/js/note-cards-late.js:88 |
 | `binNoteWithUndo` | frontend/js/note-cards-late.js:10 |
 | `deducedStrength` | frontend/js/note-cards-late.js:80 |
+| `gistRepeatsOpening` | frontend/js/note-cards-late.js:93 |
 | `noteIsMeeting` | frontend/js/note-cards-late.js:73 |
 
 ### frontend/js/note-edit-panels.js (12)
@@ -9173,18 +9168,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aboutFacts` | frontend/js/settings-controls-about.js:220 |
-| `aboutMotionText` | frontend/js/settings-controls-about.js:236 |
-| `applyEmbeddingBackend` | frontend/js/settings-controls-about.js:57 |
-| `clearEmbeddingBackendLatch` | frontend/js/settings-controls-about.js:104 |
-| `looksLikeEmbeddingModel` | frontend/js/settings-controls-about.js:114 |
-| `refreshAboutDesktop` | frontend/js/settings-controls-about.js:272 |
-| `refreshAboutPane` | frontend/js/settings-controls-about.js:245 |
-| `refreshCompanionRow` | frontend/js/settings-controls-about.js:297 |
-| `refreshExportsPane` | frontend/js/settings-controls-about.js:314 |
-| `renderSkillFolderLine` | frontend/js/settings-controls-about.js:195 |
-| `renderSkillSettings` | frontend/js/settings-controls-about.js:177 |
-| `skillRow` | frontend/js/settings-controls-about.js:121 |
+| `aboutFacts` | frontend/js/settings-controls-about.js:229 |
+| `aboutMotionText` | frontend/js/settings-controls-about.js:245 |
+| `applyEmbeddingBackend` | frontend/js/settings-controls-about.js:66 |
+| `clearEmbeddingBackendLatch` | frontend/js/settings-controls-about.js:113 |
+| `looksLikeEmbeddingModel` | frontend/js/settings-controls-about.js:123 |
+| `refreshAboutDesktop` | frontend/js/settings-controls-about.js:281 |
+| `refreshAboutPane` | frontend/js/settings-controls-about.js:254 |
+| `refreshCompanionRow` | frontend/js/settings-controls-about.js:306 |
+| `refreshExportsPane` | frontend/js/settings-controls-about.js:323 |
+| `renderSkillFolderLine` | frontend/js/settings-controls-about.js:204 |
+| `renderSkillSettings` | frontend/js/settings-controls-about.js:186 |
+| `skillRow` | frontend/js/settings-controls-about.js:130 |
 
 ### frontend/js/settings-controls-appearance.js (9)
 
@@ -10010,11 +10005,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `embeddingToastDue` | frontend/js/status-embedding.js:22 |
 | `nudgeEmbeddingProblem` | frontend/js/status-embedding.js:32 |
 
-### frontend/js/status-late.js (2)
+### frontend/js/status-late.js (3)
 
 | Name | File:line |
 |---|---|
 | `insightLine` | frontend/js/status-late.js:6 |
+| `insightVerdicts` | frontend/js/status-late.js:45 |
 | `settleNotification` | frontend/js/status-late.js:30 |
 
 ### frontend/js/status-panels.js (6)
@@ -10049,14 +10045,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `startReindex` | frontend/js/status-settings.js:308 |
 | `wireReindexButton` | frontend/js/status-settings.js:314 |
 
-### frontend/js/status-tasks.js (4)
+### frontend/js/status-tasks.js (5)
 
 | Name | File:line |
 |---|---|
-| `noticeTaskTransitions` | frontend/js/status-tasks.js:43 |
-| `settleStartedNotification` | frontend/js/status-tasks.js:158 |
-| `taskEndingIsAppsOwn` | frontend/js/status-tasks.js:151 |
-| `taskEndingIsUpkeep` | frontend/js/status-tasks.js:143 |
+| `noticeTaskTransitions` | frontend/js/status-tasks.js:52 |
+| `settleStartedNotification` | frontend/js/status-tasks.js:167 |
+| `taskEndingIsAppsOwn` | frontend/js/status-tasks.js:160 |
+| `taskEndingIsUpkeep` | frontend/js/status-tasks.js:152 |
+| `taskEndingWords` | frontend/js/status-tasks.js:7 |
 
 ### frontend/js/studio.js (4)
 
@@ -17705,16 +17702,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{key}/apply` | POST | `tidy_apply` | src/tessellate/api/routes_tidy.py:123 |
 | `/{key}/dismiss` | POST | `tidy_dismiss` | src/tessellate/api/routes_tidy.py:109 |
 | `/{key}/undismiss` | POST | `tidy_undismiss` | src/tessellate/api/routes_tidy.py:117 |
-| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:878 |
-| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:766 |
+| `/{reminder_id}` | DELETE | `delete_reminder` | src/tessellate/api/routes_reminders.py:863 |
+| `/{reminder_id}` | PUT | `update_reminder` | src/tessellate/api/routes_reminders.py:751 |
 | `/{reminder_id}/brief` | GET | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:19 |
 | `/{reminder_id}/calendar-links` | GET | `calendar_links` | src/tessellate/api/routes_reminders.py:438 |
-| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:806 |
+| `/{reminder_id}/complete` | POST | `complete_reminder` | src/tessellate/api/routes_reminders.py:791 |
 | `/{reminder_id}/export.ics` | GET | `export_one_ics` | src/tessellate/api/routes_reminders.py:431 |
-| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:855 |
-| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:838 |
-| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:894 |
-| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:887 |
+| `/{reminder_id}/notification-act` | POST | `act_from_notification` | src/tessellate/api/routes_reminders.py:840 |
+| `/{reminder_id}/notification-token` | POST | `notification_token` | src/tessellate/api/routes_reminders.py:823 |
+| `/{reminder_id}/purge` | DELETE | `purge_reminder` | src/tessellate/api/routes_reminders.py:879 |
+| `/{reminder_id}/restore` | POST | `restore_reminder` | src/tessellate/api/routes_reminders.py:872 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
 | `/{session_id}/stop` | POST | `stop` | src/tessellate/api/routes_captions.py:152 |
 | `/{turn_id}` | DELETE | `delete_ask_turn` | src/tessellate/api/routes_ask_history.py:166 |
@@ -17723,7 +17720,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15152)
+## Backend modules (15151)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28976,7 +28973,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `DetailEdit` | src/tessellate/api/reminder_detail_schemas.py:22 |
 | `DetailIn` | src/tessellate/api/reminder_detail_schemas.py:13 |
 
-### src/tessellate/api/reminder_events.py (9)
+### src/tessellate/api/reminder_events.py (10)
 
 | Name | File:line |
 |---|---|
@@ -28986,6 +28983,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `feed_fields` | src/tessellate/api/reminder_events.py:62 |
 | `fields` | src/tessellate/api/reminder_events.py:57 |
 | `has_ended` | src/tessellate/api/reminder_events.py:52 |
+| `is_its_own_time` | src/tessellate/api/reminder_events.py:89 |
 | `naive_utc` | src/tessellate/api/reminder_events.py:31 |
 | `refuse` | src/tessellate/api/reminder_events.py:35 |
 | `stored` | src/tessellate/api/reminder_events.py:47 |
@@ -30948,17 +30946,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `reminder_brief` | src/tessellate/api/routes_reminder_brief.py:20 |
 
-### src/tessellate/api/routes_reminders.py (45)
+### src/tessellate/api/routes_reminders.py (43)
 
 | Name | File:line |
 |---|---|
 | `MagicAddBody` | src/tessellate/api/routes_reminders.py:81 |
-| `NotificationAct` | src/tessellate/api/routes_reminders.py:848 |
+| `NotificationAct` | src/tessellate/api/routes_reminders.py:833 |
 | `ReminderCreate` | src/tessellate/api/routes_reminders.py:57 |
 | `ReminderUpdate` | src/tessellate/api/routes_reminders.py:92 |
 | `SuggestBody` | src/tessellate/api/routes_reminders.py:618 |
 | `WhenBody` | src/tessellate/api/routes_reminders.py:594 |
-| `_apply_done` | src/tessellate/api/routes_reminders.py:745 |
+| `_apply_done` | src/tessellate/api/routes_reminders.py:730 |
 | `_event_details` | src/tessellate/api/routes_reminders.py:364 |
 | `_existing` | src/tessellate/api/routes_reminders.py:237 |
 | `_ics_event` | src/tessellate/api/routes_reminders.py:376 |
@@ -30966,37 +30964,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_ics_response` | src/tessellate/api/routes_reminders.py:409 |
 | `_ics_text` | src/tessellate/api/routes_reminders.py:330 |
 | `_ics_time` | src/tessellate/api/routes_reminders.py:359 |
-| `_is_its_own_time` | src/tessellate/api/routes_reminders.py:737 |
-| `_move_start` | src/tessellate/api/routes_reminders.py:754 |
-| `_naive_utc` | src/tessellate/api/routes_reminders.py:730 |
+| `_move_start` | src/tessellate/api/routes_reminders.py:739 |
 | `_notice` | src/tessellate/api/routes_reminders.py:156 |
 | `_outlook_time` | src/tessellate/api/routes_reminders.py:471 |
 | `_past_and_open` | src/tessellate/api/routes_reminders.py:485 |
 | `_reject_if_in_the_past` | src/tessellate/api/routes_reminders.py:111 |
 | `_repeat_words` | src/tessellate/api/routes_reminders.py:209 |
 | `_rule_words` | src/tessellate/api/routes_reminders.py:220 |
-| `_same_instant` | src/tessellate/api/routes_reminders.py:796 |
+| `_same_instant` | src/tessellate/api/routes_reminders.py:781 |
 | `_target` | src/tessellate/api/routes_reminders.py:126 |
 | `_to_out` | src/tessellate/api/routes_reminders.py:163 |
 | `_writable` | src/tessellate/api/routes_reminders.py:241 |
-| `act_from_notification` | src/tessellate/api/routes_reminders.py:856 |
+| `act_from_notification` | src/tessellate/api/routes_reminders.py:841 |
 | `calendar_links` | src/tessellate/api/routes_reminders.py:439 |
-| `complete_reminder` | src/tessellate/api/routes_reminders.py:807 |
+| `complete_reminder` | src/tessellate/api/routes_reminders.py:792 |
 | `create_reminder` | src/tessellate/api/routes_reminders.py:562 |
-| `delete_reminder` | src/tessellate/api/routes_reminders.py:879 |
+| `delete_reminder` | src/tessellate/api/routes_reminders.py:864 |
 | `export_ics` | src/tessellate/api/routes_reminders.py:424 |
 | `export_one_ics` | src/tessellate/api/routes_reminders.py:432 |
 | `import_ics` | src/tessellate/api/routes_reminders.py:495 |
 | `list_reminders` | src/tessellate/api/routes_reminders.py:525 |
 | `magic_add_reminder` | src/tessellate/api/routes_reminders.py:652 |
-| `notification_token` | src/tessellate/api/routes_reminders.py:839 |
-| `purge_reminder` | src/tessellate/api/routes_reminders.py:895 |
+| `notification_token` | src/tessellate/api/routes_reminders.py:824 |
+| `purge_reminder` | src/tessellate/api/routes_reminders.py:880 |
 | `read_when` | src/tessellate/api/routes_reminders.py:600 |
 | `reminder_counts` | src/tessellate/api/routes_reminders.py:265 |
 | `reminders_due` | src/tessellate/api/routes_reminders.py:307 |
-| `restore_reminder` | src/tessellate/api/routes_reminders.py:888 |
+| `restore_reminder` | src/tessellate/api/routes_reminders.py:873 |
 | `suggest_reminder` | src/tessellate/api/routes_reminders.py:624 |
-| `update_reminder` | src/tessellate/api/routes_reminders.py:767 |
+| `update_reminder` | src/tessellate/api/routes_reminders.py:752 |
 
 ### src/tessellate/api/routes_resurface.py (7)
 
