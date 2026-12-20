@@ -22,6 +22,7 @@ from tessellate.ai import clock_words, composer_done, composer_event_verdict, co
 from tessellate.ai import recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
+from tessellate.ai import composer_habits as habits
 from tessellate.ai import composer_due_lines as due_lines
 from tessellate.ai import composer_plan_tense as tense
 from tessellate.ai import note_rank, reminder_parser
@@ -498,29 +499,6 @@ def _range_words(start: date, end: date, said: str, today: date) -> str:
     return f"{_short(start)} to {_short(end)}"
 
 
-_WEEKDAYS = ("mon", "tues", "wednes", "thurs", "fri", "satur", "sun")
-
-
-def _habit_events(ctx: Ctx, day: date) -> list[Event]:
-    """The habits of the notes ("Gym on Monday, Wednesday and Friday at 7am", "every Tuesday") that fall on `day`,
-    for a question about that one day: a habit is no deadline in a week's list, but it is on its days (W8 B14)."""
-    name = re.compile(rf"\b{_WEEKDAYS[day.weekday()]}day|\bevery (?:other )?day\b|\bdaily\b", re.I)
-    out: list[Event] = []
-    for note in ctx.notes[:400]:
-        content = str(note.get("content") or "")
-        if not recognise_questions.dated_sentence(content):
-            continue
-        title = study.title_of(content)
-        for sentence in _dated_lines(content):
-            if recognise_questions.names_one_week(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
-                continue
-            text = _plain(sentence)
-            if name.search(sentence) and 3 <= len(text) <= 160:
-                #: A habit, never a dated note: no "Remind me about Gym plan on 18 December" chip (L-chat-473).
-                out.append(Event(day, text, "habit", note.get("id"), title))
-    return out
-
-
 def _ahead(said: str) -> bool:
     """Whether the window is one the reminders path says: a weekend "this week" is said as the next seven days
     (L-chat-484) and is still that path's window (tests/test_due_in_ask_1018.py)."""
@@ -531,10 +509,11 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
     start, end, said = win
     today = ctx.now.date()
     found, overdue, late = _events_now(ctx, start, end)
-    if start == end:
-        found = [*found, *(h for h in _habit_events(ctx, start) if h.text not in {e.text for e in found})]
+    found, usual = habits.split(habits.add(ctx, found, start, end))  #: a habit is not a dated item: it is listed under "Usually" (L-chat-942)
     span = _range_words(start, end, said, today)
     if not found and not overdue:
+        if usual:
+            return Reply(habits.only_usual(span, usual))
         # The reminders path answers an empty window: it names a waiting
         # reminder outside it, or the next day the notes give
         # (tests/test_due_in_ask_1018.py). A window it does not know (a
@@ -551,7 +530,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
         lines += _next_reminder(ctx, end, found)
-    return Reply("\n".join(lines), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])])
+    return Reply("\n".join([*lines, *habits.usual_lines(usual)]), asks=[*_item_chips(found, today), *(["Plan my week"] if (end - start).days >= 3 else [])])
 
 
 def _item_chips(found: list[Event], today: date) -> list[str]:
