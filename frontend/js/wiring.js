@@ -1461,6 +1461,7 @@ onSurface("reminders", () => {
   // The two visible fields drive the hidden value.
   $("reminder-date").addEventListener("input", () => { clearDueNudges(); syncDueFromParts(); });
   $("reminder-time").addEventListener("input", () => { clearDueNudges(); syncDueFromParts(); });
+  $("reminder-is-event").addEventListener("change", () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.event.toggle())); // reminder-edit.js
   //: Adding the reminder ends the nudging (delegated: #reminder-add has its own handler).
   $("reminder-add").parentElement.addEventListener("click", (event) => {
     if (event.target.closest("#reminder-add")) clearDueNudges();

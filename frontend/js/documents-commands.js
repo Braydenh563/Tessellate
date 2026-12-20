@@ -171,6 +171,8 @@
       run: () => docRunControl("doc-history", "Version history") },
     { id: "connections", icon: "ph:graph", label: "What this document is joined to", keys: "none",
       run: () => docRunControl("doc-connections", "Connections") },
+    { id: "page-view", icon: "ph:file-text", label: "Page view: the page as it prints", keys: "none", prose: true,
+      run: () => docRunControl("doc-page-view-menu", "Page view") },
     { id: "export-md", icon: "ph:download-simple", label: "Download as .md", keys: "none", prose: true,
       run: () => docRunControl("doc-export-md", "The markdown export") },
     { id: "export-html", icon: "ph:file-html", label: "Download as one .html file", keys: "none", prose: true,
@@ -179,7 +181,7 @@
       run: () => docRunControl("doc-export-slides", "The slide deck export") },
     { id: "export-docx", icon: "ph:file-doc", label: "Download as Word (.docx)", keys: "none", prose: true,
       run: () => docRunControl("doc-export-docx", "The Word export") },
-    { id: "export-pdf", icon: "ph:file-pdf", label: "Print or save as PDF", keys: "none",
+    { id: "export-pdf", icon: "ph:file-pdf", label: "Print or export", keys: "none",
       run: () => docRunControl("doc-export-pdf", "The PDF export") },
     //: `code: true` rows are offered by the palette only while a code
     //: document is open; the shortcut sheet lists them always, marked by
@@ -350,7 +352,6 @@
       return [];
     }
     if (tab !== "documents" || !currentDoc) return [];
-    const code = !docFileType().previewable;
     return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,

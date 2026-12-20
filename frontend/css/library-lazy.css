@@ -20274,3 +20274,10 @@ input[type="color"].wb-mixed {
   background: var(--modal-bg-opaque);
   border-radius: var(--radius-sm);
 }
+
+/* L-documents-315: Page view. The column is the print dialog's paper less its margins (`--doc-measure`, set by doc-view.js,
+   which also writes the page-end lines as a gradient sheet). */
+#tab-documents.doc-page-view .doc-editor .cm-editor:not(.doc-content-code),
+#tab-documents.doc-page-view #doc-preview:not(.doc-split-pane) {
+  max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter));
+}

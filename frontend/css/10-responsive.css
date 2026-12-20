@@ -436,6 +436,7 @@
    does not need a group boundary on its left. */
 @media (max-width: 599.98px) {
   #top-bar #theme-btn,
+  #top-bar #fullscreen-btn,
   #top-bar #settings-btn,
   #top-bar #lock-btn,
   #top-bar #quit-btn,

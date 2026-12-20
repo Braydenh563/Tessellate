@@ -69,14 +69,19 @@
   //: first press: no server extra to install, so no 501.
   async function exportDocumentDocx() {
     if (docCodeExportRefused("The Word export")) return;
-    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", exportDocumentDocx] });
-    return docWordExport();
+    return docExportVia("docx");
+  }
+
+  //: The dialog's Word choice: the writer is fetched here, on the first press, and the file is made with the dialog's page and style.
+  async function docWordVia(setup) {
+    if (!(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", () => docWordVia(setup)] });
+    return docWordExport(setup);
   }
 
   //: The same fetch, name and save as the zip and the Word file (audit FE-16:
   //: this was a second copy of `downloadDocumentExport`).
   function exportDocumentMarkdown() {
-    return downloadDocumentExport("export.md", "document.md");
+    return docExportVia("md");
   }
 
 
@@ -212,9 +217,8 @@
 
   //: The HTML and PDF exports live in documents-export.js, fetched on the first
   //: press of either (audit 1031 DC13).
-  async function exportDocumentHtml() {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentHtml] });
-    return docExportHtmlRun();
+  function exportDocumentHtml() {
+    return docExportVia("html");
   }
 
   //: The deck is the same export cut at its headings, so it is a property of the
@@ -225,9 +229,14 @@
   };
 
   async function exportDocumentPdf() {
-    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentPdf] });
-    await docExportPdfRun();
+    await docExportVia("pdf");
     document.dispatchEvent(new Event("doc-menu-done"));
+  }
+
+  //: The print and export dialog, with the format the row asked for chosen (L-documents-316); its code is fetched on the first press.
+  async function docExportVia(format) {
+    if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", () => docExportVia(format)] });
+    return docExportDialogRun(format);
   }
 
 
@@ -466,7 +475,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docWordVia, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

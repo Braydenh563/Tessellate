@@ -115,7 +115,7 @@ def test_a_code_file_has_a_print_row_and_prints_its_own_listing():
     hidden = re.search(r'for \(const id of \[([^\]]*)\]\) \$\(id\)\?\.classList\.toggle\("hidden", docIsCodeFile\(\)\)', DOCS_JS)
     assert hidden and "doc-export-pdf" not in hidden.group(1)
     export = unwrapped((FRONTEND / "js" / "documents-export.js").read_text(encoding="utf-8"))
-    assert "docCodeExportRefused" not in _function(export, "docExportPdfRun")
+    assert "docCodeExportRefused" not in _function(export, "docExportDialogRun")
     begin = _function(PRINT_JS, "docPrintBegin")
     assert "docIsCodeFile()" in begin and "docCodePrintFill()" in begin
     fill = _function(PRINT_JS, "docCodePrintFill")

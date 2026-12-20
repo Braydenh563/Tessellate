@@ -53,6 +53,46 @@
     const size = docFocusKit.textSizes.includes(view.size) ? view.size : (prefs.get("doc-text-size", null) || "medium");
     docFocusKit.setTypography(docFocusKit.textSizes.includes(size) ? size : "medium", now.spacing);
     applyDocMeasure(Number(view.measure) > 0 ? Number(view.measure) : 0);
+    docApplyPageView();
+  }
+
+  //: **Page view** (L-documents-315): the text column takes the print dialog's paper (size, orientation, margins: the same
+  //: `docPrintSetupRead`) and a line is drawn where each page ends. The lines are a CSS gradient on the text, so typing
+  //: recomputes nothing and no observer wakes; this only sets two lengths, once, when the view or the setup changes.
+  //: Kept per document with the zoom and the width. A code file has no pages.
+  const docPageSheet = new CSSStyleSheet();
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, docPageSheet];
+
+  function docApplyPageView() {
+    const tab = $("tab-documents");
+    if (!tab) return;
+    const on = Boolean(docViewMap()[docViewId]?.page) && !docIsCodeFile();
+    tab.classList.toggle("doc-page-view", on);
+    const row = $("doc-page-view-menu");
+    if (row) {
+      row.setAttribute("aria-pressed", String(on));
+      $("doc-page-view-label").textContent = on ? "Leave page view" : "Page view";
+    }
+    docPageSheet.replaceSync("");
+    if (!on) {
+      const kept = Number(docViewMap()[docViewId]?.measure);
+      if (kept > 0) applyDocMeasure(kept);
+      else tab.style.removeProperty("--doc-measure");
+      return;
+    }
+    const setup = docPrintSetupRead();
+    const [paperW, paperH] = docPrintSetupRead.paper[setup.size];
+    const [w, h] = setup.orientation === "landscape" ? [paperH, paperW] : [paperW, paperH];
+    const edge = parseFloat(docPrintSetupRead.margins[setup.margin]);
+    tab.style.setProperty("--doc-measure", `${(w - 2 * edge).toFixed(1)}mm`);
+    //: A constructed sheet, as the print rule is (the CSP refuses a style element), so the height is a length in the rule and not a new token.
+    const page = `${(h - 2 * edge).toFixed(1)}mm`;
+    docPageSheet.replaceSync(`#tab-documents.doc-page-view .doc-editor .cm-editor:not(.doc-content-code) .cm-content, #tab-documents.doc-page-view #doc-preview { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(${page} - 1px), var(--accent) calc(${page} - 1px), var(--accent) ${page}); }`);
+  }
+
+  function docTogglePageView() {
+    docViewSave({ page: docViewMap()[docViewId]?.page ? null : true });
+    docApplyPageView();
   }
 
   function docSetSize(size) {
@@ -99,7 +139,7 @@
     const edgeAt = (event) => {
       const el = event.target.closest?.(".cm-editor, #doc-preview");
       const box = el && pageBox();
-      if (!box || el !== box || docIsCodeFile() || $("tab-documents").classList.contains("doc-wide")) return null;
+      if (!box || el !== box || docIsCodeFile() || $("tab-documents").classList.contains("doc-wide") || $("tab-documents").classList.contains("doc-page-view")) return null;
       const r = box.getBoundingClientRect();
       if (!r.width) return null;
       return Math.abs(event.clientX - r.left) <= EDGE || Math.abs(event.clientX - r.right) <= EDGE ? r : null;
@@ -137,5 +177,6 @@
   }
 
   //: One name for the other files (the shared scope's names are capped): `docViewSize.set`, `.zoomStep`, `.release`.
-  window.docViewSize = { set: docSetSize, zoomStep: docZoomStep, release: docFocusReleaseFullscreen };
+  $("doc-page-view-menu")?.addEventListener("click", docTogglePageView);
+  window.docViewSize = { applyPage: docApplyPageView, set: docSetSize, zoomStep: docZoomStep, release: docFocusReleaseFullscreen };
 })();
