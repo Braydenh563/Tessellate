@@ -2221,7 +2221,7 @@ Link to another note with [[its first few words]]."></textarea>
         <!-- Ask: conversational answer and raw records side by side -->
         <section class="card" id="ask">
           <div class="row space-between">
-            <h2>Ask your notebook</h2>
+            <h2>Ask your notes</h2>
             <span class="row ask-header-actions">
               <!-- Who writes the answer (INBOX 688, 714): on, the model composes it; off, the app composes it from the notes' own sentences (`ai/composer.py`).
                    A pill-switch row (INBOX 714), this device's choice, kept in step by ask-compose.js (lazy). It sits in the ask input's control row (K34), neutral until the first model status lands. -->
@@ -2303,7 +2303,7 @@ Link to another note with [[its first few words]]."></textarea>
                  selection menu leaves it alone (`fieldSelection`, selection.js). -->
             <input id="question" data-autocorrect type="text" data-no-selection-popup
               placeholder="e.g. What jokes have I saved?"
-              aria-label="Ask your notebook a question">
+              aria-label="Ask your notes a question">
             <button type="button" id="ask-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
             <div class="ask-controls">
             <!-- **Use AI** (K34): the pill-switch recipe on a checkbox
@@ -2806,7 +2806,7 @@ Link to another note with [[its first few words]]."></textarea>
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-note-pencil" aria-hidden="true"></i></span>
             <p class="empty-title">Your notebook is empty</p>
             <p class="muted">Type a thought and Atlas files it for you.</p>
-            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Capture a note</button>
+            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
           </div>
           <div id="no-match-message" class="empty-state hidden">
             <span class="empty-icon" aria-hidden="true"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></span>
@@ -3325,7 +3325,7 @@ Link to another note with [[its first few words]]."></textarea>
                  scroll sideways inside one line. Enter still sends; Shift+Enter
                  is a newline, which an <input> could not offer at all. -->
             <textarea id="chat-input" data-holds-notebook data-autocorrect rows="1" class="autogrow chat-input"
-              aria-label="Message" placeholder="Ask your notebook anything"></textarea>
+              aria-label="Message" placeholder="Ask your notes anything"></textarea>
             <button type="button" id="chat-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
             <button id="mic-chat" class="ghost icon-only" title="Dictate your question (local Whisper)" aria-label="Dictate your question"><i class="ph ph-microphone" aria-hidden="true"></i></button>
             <button id="chat-send">Send</button>
@@ -3937,7 +3937,7 @@ Link to another note with [[its first few words]]."></textarea>
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-clock" aria-hidden="true"></i></span>
         <p class="empty-title">Nothing to plot yet</p>
         <p class="muted">Notes with a date, written or mentioned, will appear here.</p>
-        <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Capture a note</button>
+        <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
       </div>
       <!-- A filter that matched nothing is a different state from a notebook
  with nothing in it, and the one action that helps is the one that
@@ -4872,7 +4872,7 @@ Link to another note with [[its first few words]]."></textarea>
               Save a few notes and link some together (<i class="ph ph-link ph-lead" role="img" aria-label="link"></i> on any note): 
               they'll appear here as a constellation.
             </p>
-            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Capture a note</button>
+            <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
           </div>
           <div id="graph-empty-filtered" class="graph-empty-variant hidden">
             <p class="empty-title">Every note is hidden</p>
@@ -9189,7 +9189,7 @@ Link to another note with [[its first few words]]."></textarea>
         <span class="empty-icon" aria-hidden="true"><i class="ph ph-list-bullets ph-lead" aria-hidden="true"></i></span>
         <p class="empty-title">Nothing to outline yet</p>
         <p>Write a few notes or documents and they'll show up here, grouped and linked.</p>
-        <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Capture a note</button>
+        <button class="ghost small" type="button" data-empty-action="capture"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New note</button>
       </div>
     </section>
   </div>

@@ -18,7 +18,7 @@ from tests.test_manual_parity import UTILITIES
 LEAD_LINES = [
     ("what does Evidence show", "why-this-answer", "Under an answer in Ask"),
     ("how do I regenerate an answer", "chat-controls", "Each message's menu can copy it"),
-    ("what is Ask", "ask-chat", '"Ask your notebook" (Notes tab)'),
+    ("what is Ask", "ask-chat", '"Ask your notes" (Notes tab)'),
     ("what is agent mode", "ask-chat", "Agent mode (a toggle in Chat) needs a model"),
 ]
 

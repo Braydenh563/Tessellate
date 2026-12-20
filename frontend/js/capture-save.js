@@ -20,7 +20,7 @@ function offerJumpToNewNote(saved, status) {
   //: (blind test 2026-10-31, item 9). The same small button as "Go to it".
   status.append(" ", smallButton("ph:pencil-simple Write another", "Back to the box for the next note", focusCaptureBox));
   //: A notebook's first note: the first steps' third, asking, offered here (25c).
-  if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notebook; the answer comes from your notes", openAskFromDashboard));
+  if (allEntries.length === 1) status.append(" ", smallButton("ph:chat-circle Ask about it", "Ask your notes; the answer comes from your notes", openAskFromDashboard));
 }
 
 // A note's put-off filing runs after its POST returns, so the composer has

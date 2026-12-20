@@ -418,30 +418,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:578 |
+| `applyCompression` | frontend/js/chat.js:577 |
 | `atlasSuggestion` | frontend/js/chat.js:250 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
-| `chatEmptySettle` | frontend/js/chat.js:272 |
-| `chatModeLine` | frontend/js/chat.js:291 |
+| `chatEmptySettle` | frontend/js/chat.js:271 |
+| `chatModeLine` | frontend/js/chat.js:290 |
 | `chatOpenActTarget` | frontend/js/chat.js:201 |
-| `chatTranscriptText` | frontend/js/chat.js:509 |
-| `clearChatEmptyState` | frontend/js/chat.js:424 |
+| `chatTranscriptText` | frontend/js/chat.js:508 |
+| `clearChatEmptyState` | frontend/js/chat.js:423 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:538 |
-| `compressSizeText` | frontend/js/chat.js:559 |
+| `compressChatContext` | frontend/js/chat.js:537 |
+| `compressSizeText` | frontend/js/chat.js:558 |
 | `copyDone` | frontend/js/chat.js:147 |
 | `copyToClipboard` | frontend/js/chat.js:154 |
 | `copyViaTextarea` | frontend/js/chat.js:106 |
 | `flashCopied` | frontend/js/chat.js:127 |
-| `mountChatActionsMenu` | frontend/js/chat.js:453 |
+| `mountChatActionsMenu` | frontend/js/chat.js:452 |
 | `regenerateFromBubble` | frontend/js/chat.js:238 |
 | `regenerateLastAnswer` | frontend/js/chat.js:243 |
-| `renderChatEmptyState` | frontend/js/chat.js:304 |
-| `renderCompressionState` | frontend/js/chat.js:591 |
+| `renderChatEmptyState` | frontend/js/chat.js:303 |
+| `renderCompressionState` | frontend/js/chat.js:590 |
 | `replyOpenNow` | frontend/js/chat.js:192 |
-| `showCompressReview` | frontend/js/chat.js:566 |
-| `syncChatModeLine` | frontend/js/chat.js:296 |
+| `showCompressReview` | frontend/js/chat.js:565 |
+| `syncChatModeLine` | frontend/js/chat.js:295 |
 
 ### frontend/js/chat-model-panel.js (9)
 

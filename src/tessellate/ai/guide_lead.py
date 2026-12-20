@@ -150,7 +150,7 @@ _OPENINGS = (
     #: The four chat controls the audit found led by another topic's sentence (L-chat-560): each names the topic and its own line.
     (re.compile(r"\bwhat\b.{0,12}\bevidence\b", re.I), "why-this-answer", r"Under an answer"),
     (re.compile(r"\bregenerat\w*\b|\brun (?:an answer )?again\b", re.I), "chat-controls", r"Each message"),
-    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notebook"'),
+    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notes"'),
     (re.compile(r"\bwhat(?:'s| is)\b.{0,6}\bagent mode\b", re.I), "ask-chat", r"Agent mode"),
 )
 _OFF = re.compile(r"\b(?:turn|switch|shut|get rid of|disable|hide|stop)\b.{0,10}\boff\b|\b(?:turn off|switch off|disable|hide|get rid of)\b", re.I)

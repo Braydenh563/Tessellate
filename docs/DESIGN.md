@@ -1960,6 +1960,9 @@ uses them, and `tests/test_ux1005_copy.py` holds the first of them as a lint.
 | Where deleted things wait | **the bin** ("Move to bin", "Moved to the bin.", Settings' heading "Bin") | "recycle bin", "trash" (both stay as palette keywords, so typing them still finds it) |
 | A tree of topics round one idea, each topic a note | **mind map** | "concept map" (MINDMAP_PLAN 15 row 2 retired the second name; `tests/test_terms.py` holds it over `index.html`, the palette and create rows and the Guide) |
 | Notes, Ask: an answer quoted from your notes | **Ask** | "Ask AI" for a no-model surface |
+| Notes, Ask by its long name (its heading, the Dashboard tile, the palette row, the tour, the first steps, the Guide) | **Ask your notes** | "Ask your notebook" (L-ui-modernisation-610: one sub-tab under two names; the shorter fits the Dashboard tile at 390 and 768 wide, 103 and 119px in a 103 and 119px label, where the longer is 124 and 134px and was cut; `tests/test_terms.py`) |
+| Chat's reading mode, beside Agent mode | **Ask the Librarian** (the owner's name, INBOX 39; the button's accessible name always says it in full, the short label only drops the last two words) | a bare Ask as its name |
+| Starting a note in Capture (the Notes dock's one filled button, Ctrl+Shift+N, the Dashboard tile, an empty state's button) | **New note** | "Capture a note" (Capture is the sub-tab, a place; *Add a note* is the one-line bar on the Notes list, the owner's reference, INBOX 1479; `tests/test_terms.py`) |
 | The tool-calling assistant over any tab (the status bar's Agent button, Ctrl+Shift+A) | **Agent** | "Ask" |
 | The app's own help assistant | **Atlas** or **the Guide** | "the agent" |
 
