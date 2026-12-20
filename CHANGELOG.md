@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Privacy: a pair fact on another note no longer keeps a private note's words, and set_private has its event decorator back (L-general-1105; comments sealing decided, L-whiteboard-204)
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).
