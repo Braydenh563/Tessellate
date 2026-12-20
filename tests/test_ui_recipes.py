@@ -8607,7 +8607,7 @@ def test_a_note_s_provenance_is_one_chip_built_in_the_note_card() -> None:
     no second place builds a `source-path` chip, and nothing reads `source_url` to draw its own."""
     card = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-card.js").read_text(encoding="utf-8")
     assert card.count('"source-path"') == 1
-    assert "entry.source_kind && entry.source_label" in card
+    assert "!entry.source_kind || !entry.source_label" in card
     assert "Imported from ${entry.source_path}" not in card
     others = [
         p.name
