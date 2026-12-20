@@ -439,6 +439,9 @@ class EntryOut(BaseModel):
     # 'done' | 'pending' | 'failed', see Entry.filing_state. A note saved
     # with `defer_filing` comes back 'pending' and settles later.
     filing_state: str = "done"
+    #: L-general-615: filing could not decide and the person has not chosen, so the card
+    #: says it waits (not a note they left in Uncategorised themselves: that is `user_filed`).
+    needs_category: bool = False
     # Near-duplicate warning: only present on the create response.
     similar: SimilarOut | None = None
     # GRAPH_PLAN 518: on an edit that renamed the note while other notes

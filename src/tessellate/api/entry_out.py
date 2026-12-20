@@ -77,9 +77,9 @@ def to_out(
         #: KG4: what the note's `---` block says, and its type.
         properties=(props := note_properties.split(content)[0]),
         note_type=note_properties.note_type(props),
-        category=(
+        category=(shown_category := (
             manager.category_name_for(session, entry) if category_name is None else category_name
-        ),
+        )),
         also_in=also_in,
         groups=in_groups,
         tags=manager.shown_tags(entry),
@@ -123,8 +123,20 @@ def to_out(
         attachments=attachment_outs(resolved_attachments),
         filed_by=filed_by,
         filing_state=getattr(entry, "filing_state", "done") or "done",
+        needs_category=_needs_category(entry, shown_category),
         similar=similar,
     )
+
+
+def _needs_category(entry, category_name: str) -> bool:  # noqa: ANN001
+    """L-general-615: held in Uncategorised with nobody having decided (`filed_by` says `none`).
+    A person's own move there sets `user_filed`, so a note left on purpose never reads as waiting."""
+    state = getattr(entry, "filing_state", "done") or "done"
+    if state == "pending" or getattr(entry, "is_board", False) or entry.is_deleted:
+        return False
+    if category_name != manager.UNCATEGORISED:
+        return False
+    return entry_service.filed_by(entry, state) == "none"
 
 
 def date_outs(dates: list) -> list[EntryDateOut]:
