@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9992, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15133, test files 4529, tests 30888, plan headings 675, app scripts 43, boot scripts 58, script files 650.
+Counts: frontend functions 9992, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15135, test files 4529, tests 30888, plan headings 675, app scripts 43, boot scripts 58, script files 650.
 
 ## Frontend functions (9992)
 
@@ -17307,7 +17307,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/note-types` | POST | `create_note_type` | src/tessellate/api/routes_properties.py:146 |
 | `/note-types/{type_id}` | DELETE | `delete_note_type` | src/tessellate/api/routes_properties.py:196 |
 | `/note-types/{type_id}` | PATCH | `patch_note_type` | src/tessellate/api/routes_properties.py:174 |
-| `/notebook/erase` | POST | `erase_notebook` | src/tessellate/api/routes_erase.py:56 |
+| `/notebook/erase` | POST | `erase_notebook` | src/tessellate/api/routes_erase.py:48 |
 | `/oauth/authorize` | GET | `authorize` | src/tessellate/api/routes_mcp_oauth.py:115 |
 | `/oauth/authorize/wait` | GET | `authorize_wait` | src/tessellate/api/routes_mcp_oauth.py:131 |
 | `/oauth/register` | POST | `register` | src/tessellate/api/routes_mcp_oauth.py:88 |
@@ -17623,7 +17623,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}` | DELETE | `delete_entry` | src/tessellate/api/routes_entries.py:779 |
 | `/{entry_id}` | GET | `get_entry` | src/tessellate/api/routes_entries.py:583 |
 | `/{entry_id}` | PUT | `update_entry` | src/tessellate/api/routes_entries.py:742 |
-| `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:166 |
+| `/{entry_id}/add` | POST | `add` | src/tessellate/api/routes_note_tasks.py:153 |
 | `/{entry_id}/archive` | POST | `archive_entry` | src/tessellate/api/routes_entries.py:807 |
 | `/{entry_id}/backlinks` | GET | `entry_backlinks` | src/tessellate/api/routes_mentions.py:169 |
 | `/{entry_id}/bookmarks` | GET | `entry_bookmarks` | src/tessellate/api/routes_entries_relations.py:679 |
@@ -17653,11 +17653,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{entry_id}/remove-title` | POST | `remove_entry_title` | src/tessellate/api/routes_entries.py:1014 |
 | `/{entry_id}/restore` | POST | `restore_entry` | src/tessellate/api/routes_entries.py:800 |
 | `/{entry_id}/restore/{event_id}` | POST | `restore_event` | src/tessellate/api/routes_entries_history.py:213 |
-| `/{entry_id}/someday` | POST | `someday` | src/tessellate/api/routes_note_tasks.py:160 |
+| `/{entry_id}/someday` | POST | `someday` | src/tessellate/api/routes_note_tasks.py:147 |
 | `/{entry_id}/suggested-tags` | POST | `answer_suggested_tags` | src/tessellate/api/routes_entries.py:334 |
 | `/{entry_id}/then-and-now` | GET | `then_and_now` | src/tessellate/api/routes_entries_history.py:64 |
 | `/{entry_id}/then-and-now` | POST | `then_and_now_of_text` | src/tessellate/api/routes_entries_history.py:117 |
-| `/{entry_id}/tick` | POST | `tick` | src/tessellate/api/routes_note_tasks.py:147 |
+| `/{entry_id}/tick` | POST | `tick` | src/tessellate/api/routes_note_tasks.py:134 |
 | `/{entry_id}/unarchive` | POST | `unarchive_entry` | src/tessellate/api/routes_entries.py:818 |
 | `/{entry_id}/wiki-rename` | POST | `wiki_rename` | src/tessellate/api/routes_entries.py:765 |
 | `/{fact_id}` | DELETE | `delete_fact` | src/tessellate/api/routes_learned.py:466 |
@@ -17697,7 +17697,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15133)
+## Backend modules (15135)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24767,7 +24767,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_read` | src/tessellate/ai/ollama_pull.py:50 |
+| `_read` | src/tessellate/ai/ollama_pull.py:51 |
 | `stream` | src/tessellate/ai/ollama_pull.py:24 |
 
 ### src/tessellate/ai/open_acts.py (14)
@@ -29885,13 +29885,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `related_entries` | src/tessellate/api/routes_entries_relations.py:632 |
 | `reopen_tension` | src/tessellate/api/routes_entries_relations.py:469 |
 
-### src/tessellate/api/routes_erase.py (3)
+### src/tessellate/api/routes_erase.py (2)
 
 | Name | File:line |
 |---|---|
-| `EraseBody` | src/tessellate/api/routes_erase.py:44 |
-| `_clear_derived` | src/tessellate/api/routes_erase.py:49 |
-| `erase_notebook` | src/tessellate/api/routes_erase.py:57 |
+| `EraseBody` | src/tessellate/api/routes_erase.py:43 |
+| `erase_notebook` | src/tessellate/api/routes_erase.py:49 |
 
 ### src/tessellate/api/routes_files.py (61)
 
@@ -30702,20 +30701,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AddIn` | src/tessellate/api/routes_note_tasks.py:141 |
-| `SomedayIn` | src/tessellate/api/routes_note_tasks.py:137 |
-| `TickIn` | src/tessellate/api/routes_note_tasks.py:133 |
-| `_Line` | src/tessellate/api/routes_note_tasks.py:128 |
+| `AddIn` | src/tessellate/api/routes_note_tasks.py:128 |
+| `SomedayIn` | src/tessellate/api/routes_note_tasks.py:124 |
+| `TickIn` | src/tessellate/api/routes_note_tasks.py:120 |
+| `_Line` | src/tessellate/api/routes_note_tasks.py:115 |
 | `_due_by_words` | src/tessellate/api/routes_note_tasks.py:57 |
 | `_one` | src/tessellate/api/routes_note_tasks.py:65 |
 | `_project` | src/tessellate/api/routes_note_tasks.py:38 |
-| `_rewrite` | src/tessellate/api/routes_note_tasks.py:105 |
+| `_rewrite` | src/tessellate/api/routes_note_tasks.py:92 |
 | `_title` | src/tessellate/api/routes_note_tasks.py:32 |
-| `add` | src/tessellate/api/routes_note_tasks.py:167 |
+| `add` | src/tessellate/api/routes_note_tasks.py:154 |
 | `list_tasks` | src/tessellate/api/routes_note_tasks.py:76 |
-| `someday` | src/tessellate/api/routes_note_tasks.py:161 |
-| `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:173 |
-| `tick` | src/tessellate/api/routes_note_tasks.py:148 |
+| `someday` | src/tessellate/api/routes_note_tasks.py:148 |
+| `task_of_reminder` | src/tessellate/api/routes_note_tasks.py:160 |
+| `tick` | src/tessellate/api/routes_note_tasks.py:135 |
 
 ### src/tessellate/api/routes_origin_handoff.py (6)
 
@@ -33017,17 +33016,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Status` | src/tessellate/core/hotkey.py:31 |
-| `_listen` | src/tessellate/core/hotkey.py:96 |
-| `_split` | src/tessellate/core/hotkey.py:41 |
-| `_stop` | src/tessellate/core/hotkey.py:119 |
-| `_virtual_key` | src/tessellate/core/hotkey.py:61 |
-| `apply` | src/tessellate/core/hotkey.py:127 |
-| `normalise` | src/tessellate/core/hotkey.py:77 |
-| `parse` | src/tessellate/core/hotkey.py:69 |
-| `start` | src/tessellate/core/hotkey.py:156 |
-| `status` | src/tessellate/core/hotkey.py:92 |
-| `supported` | src/tessellate/core/hotkey.py:88 |
+| `Status` | src/tessellate/core/hotkey.py:33 |
+| `_listen` | src/tessellate/core/hotkey.py:98 |
+| `_split` | src/tessellate/core/hotkey.py:43 |
+| `_stop` | src/tessellate/core/hotkey.py:121 |
+| `_virtual_key` | src/tessellate/core/hotkey.py:63 |
+| `apply` | src/tessellate/core/hotkey.py:129 |
+| `normalise` | src/tessellate/core/hotkey.py:79 |
+| `parse` | src/tessellate/core/hotkey.py:71 |
+| `start` | src/tessellate/core/hotkey.py:159 |
+| `status` | src/tessellate/core/hotkey.py:94 |
+| `supported` | src/tessellate/core/hotkey.py:90 |
 
 ### src/tessellate/core/ics_import.py (13)
 
@@ -36923,7 +36922,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `run_exists` | src/tessellate/repo/night.py:13 |
 
-### src/tessellate/repo/notes.py (11)
+### src/tessellate/repo/notes.py (12)
 
 | Name | File:line |
 |---|---|
@@ -36938,6 +36937,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `newest_boards` | src/tessellate/repo/notes.py:96 |
 | `revision` | src/tessellate/repo/notes.py:24 |
 | `source_texts` | src/tessellate/repo/notes.py:57 |
+| `with_boxes` | src/tessellate/repo/notes.py:108 |
 
 ### src/tessellate/repo/page_reads.py (6)
 
@@ -37068,28 +37068,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `score_for_note` | src/tessellate/repo/resurface.py:14 |
 
-### src/tessellate/repo/spaces.py (18)
+### src/tessellate/repo/spaces.py (20)
 
 | Name | File:line |
 |---|---|
-| `_stored` | src/tessellate/repo/spaces.py:241 |
+| `_stored` | src/tessellate/repo/spaces.py:253 |
 | `add` | src/tessellate/repo/spaces.py:33 |
 | `all_spaces` | src/tessellate/repo/spaces.py:25 |
-| `counts` | src/tessellate/repo/spaces.py:45 |
+| `clear_tables` | src/tessellate/repo/spaces.py:50 |
+| `counts` | src/tessellate/repo/spaces.py:57 |
 | `delete` | src/tessellate/repo/spaces.py:40 |
-| `detach_references` | src/tessellate/repo/spaces.py:70 |
-| `file_kinds` | src/tessellate/repo/spaces.py:195 |
+| `detach_references` | src/tessellate/repo/spaces.py:82 |
+| `file_kinds` | src/tessellate/repo/spaces.py:207 |
 | `find` | src/tessellate/repo/spaces.py:29 |
-| `has_rows` | src/tessellate/repo/spaces.py:186 |
+| `has_rows` | src/tessellate/repo/spaces.py:198 |
 | `ids` | src/tessellate/repo/spaces.py:21 |
-| `move_back` | src/tessellate/repo/spaces.py:299 |
-| `move_contents` | src/tessellate/repo/spaces.py:247 |
-| `purge_ids` | src/tessellate/repo/spaces.py:104 |
-| `purge_rows` | src/tessellate/repo/spaces.py:146 |
-| `purge_side_tables` | src/tessellate/repo/spaces.py:109 |
-| `purge_sources` | src/tessellate/repo/spaces.py:211 |
-| `shown` | src/tessellate/repo/spaces.py:58 |
-| `space_rows` | src/tessellate/repo/spaces.py:100 |
+| `move_back` | src/tessellate/repo/spaces.py:311 |
+| `move_contents` | src/tessellate/repo/spaces.py:259 |
+| `others` | src/tessellate/repo/spaces.py:45 |
+| `purge_ids` | src/tessellate/repo/spaces.py:116 |
+| `purge_rows` | src/tessellate/repo/spaces.py:158 |
+| `purge_side_tables` | src/tessellate/repo/spaces.py:121 |
+| `purge_sources` | src/tessellate/repo/spaces.py:223 |
+| `shown` | src/tessellate/repo/spaces.py:70 |
+| `space_rows` | src/tessellate/repo/spaces.py:112 |
 
 ### src/tessellate/repo/spelling.py (2)
 
