@@ -529,10 +529,9 @@ async function apiJson(path, options = {}) {
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
 //: quietly start a new session; the next load does (the decision taken).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
-//: answer says; false only when it is known to be locked.
+//: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
 let lockedByHand = false;
-let vaultOpen = null;
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
