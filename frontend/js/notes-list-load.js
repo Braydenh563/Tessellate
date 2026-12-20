@@ -151,13 +151,26 @@ function scheduleEntriesProgress() {
   _entriesProgressTimer = setTimeout(paintEntriesProgress, gap, allEntries.length <= ENTRIES_PROGRESS_LIST_MAX ? true : "append");
 }
 
+//: **A big notebook lifts the opening curtain after its first page** (L-general-990, the owner's call on
+//: L-general-765): at 5,000 notes the splash used to wait for every page (five requests, about a second more);
+//: now it waits for the first and the dashboard is drawn again when the last lands. A notebook of up to
+//: 1,200 loads in two requests and keeps the one lift.
+const entriesEarly = { at: 1200, lifted: false, promise: Promise.resolve(), resolve() {} };
+//: What boot waits on: the whole load, or the first page of a big notebook, whichever settles first.
+function entriesFirstPage(whole) {
+  return Promise.race([whole, entriesEarly.promise]);
+}
+
 async function loadEntries() {
+  entriesEarly.resolve();
+  entriesEarly.promise = new Promise((resolve) => { entriesEarly.resolve = resolve; });
+  const mine = { promise: entriesEarly.promise, resolve: entriesEarly.resolve };
   //: Wrapped, because every path below this either paints the notebook or
   //: throws, and a throw used to leave the skeletons and then the empty state
   //: on screen: "Your notebook is empty" is a claim about the person's own
   //: notes that a failed GET is no basis for. See `surfaceFailed`.
   const held = heldNoteControl();
-  const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries);
+  const result = await loadSurface(document.getElementById("empty-message"), "your notes", _loadEntries).finally(() => mine.resolve());
   restoreNoteControl(held);
   return result;
 }
@@ -217,6 +230,10 @@ async function _loadEntries() {
     cursor = response.headers.get("X-Next-Cursor") || "";
     const reported = Number(response.headers.get("X-Total-Count"));
     total = !cursor ? offset : Number.isFinite(reported) ? reported : allEntries.length;
+    if (first && total > entriesEarly.at) {
+      entriesEarly.lifted = true;
+      entriesEarly.resolve();
+    }
 
     ensureMapChipsFor(page, generation);
     //: **Twenty-one pages used to mean twenty-one full re-renders.**
@@ -249,6 +266,11 @@ async function _loadEntries() {
     if (page.length === 0) break; // safety: never loop forever on a stale total
   }
   if (generation === _entriesLoadGeneration) entriesComplete = true;
+  //: The page that lifted early filled in under the curtain's lift: the dashboard, drawn from the first page, is drawn again from the whole.
+  if (entriesEarly.lifted && generation === _entriesLoadGeneration) {
+    entriesEarly.lifted = false;
+    if (document.body.dataset.tab === "dashboard") renderDashboard();
+  }
   notesListIdle().then(() => warmNoteFilterIndex(allEntries));
   nudgeUntaggedNotes();
   nudgeReviewQueue();

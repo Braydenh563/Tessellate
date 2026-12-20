@@ -4388,14 +4388,17 @@
                 <h3 class="inline-h3">Import from another app</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes.</p>
+              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes, or your highlights from Readwise or Kindle.</p>
               <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app">
                 <p>
                   Notion: Export, Markdown &amp; CSV, then choose the zip. Obsidian:
                   choose the vault folder. Evernote: export a
                   notebook as .enex and choose it. Apple Notes has no export of
                   its own: choose the folder or zip an exporter app wrote, one
-                  HTML, Markdown or text file per note.
+                  HTML, Markdown or text file per note. Readwise: choose the CSV
+                  from its export. Kindle: choose My Clippings.txt. Each
+                  highlight becomes a note, and a second import adds only the
+                  new ones and leaves any you edited.
                 </p>
                 <p>
                   Folders and notebooks become categories, tags and dates come
@@ -4424,6 +4427,12 @@
                 <input id="import-apple-file" type="file" webkitdirectory directory multiple class="hidden"
                   aria-label="Choose an Apple Notes export folder" title="Choose an Apple Notes export folder">
                 <button id="import-apple" class="ghost small" type="button"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> From Apple Notes</button>
+                <input id="import-readwise-file" type="file" accept=".csv" class="hidden"
+                  aria-label="Choose a Readwise CSV export" title="Choose a Readwise CSV export">
+                <button id="import-readwise" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Readwise</button>
+                <input id="import-kindle-file" type="file" accept=".txt" class="hidden"
+                  aria-label="Choose Kindle My Clippings.txt" title="Choose Kindle My Clippings.txt">
+                <button id="import-kindle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Kindle</button>
                 <input id="import-memorymap-file" type="file" accept=".zip" class="hidden"
                   aria-label="Choose a notebook folder export" title="Choose a notebook folder export">
                 <button id="import-memorymap" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a Tessellate folder</button>
@@ -4560,6 +4569,53 @@
                   says so when the app opens and here: restore the newest
                   backup below.
                 </p>
+              </div>
+            </details>
+            </div>
+
+            <!-- L-general-991 (the owner, 2026-12-20): delete everything, behind the password and a typed word.
+                 The server takes a copy first whatever this screen did (`POST /notebook/erase`). -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="erase-help" aria-controls="erase-help" aria-expanded="false"
+                  title="About deleting everything" aria-label="About deleting everything">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="erase-box" data-fold-key="data-erase-everything" data-this-computer>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Delete everything</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Empties the notebook: every note, document, board, reminder, file and chat, in every space.</p>
+              <div class="help-body hidden" id="erase-help" role="dialog" aria-label="About deleting everything">
+                <p>
+                  This removes everything you wrote or saved, the bin included,
+                  and the spaces you made. It keeps your password, your
+                  settings and your backups. A copy of the notebook is saved
+                  first and named when it is done; it is in the backups list
+                  as "Before deleting everything", and restoring it brings
+                  your notes back but not attached files, recordings or
+                  images; use Export for a copy with those. The toast after
+                  it has an Undo that does the same restore. A later daily backup of the empty notebook
+                  can push old copies out of the list, so take a full backup
+                  from Export if you want one that stays.
+                </p>
+              </div>
+              <div class="row">
+                <button id="erase-backup" class="ghost small" type="button">Back up now</button>
+                <span id="erase-backup-status" class="status" role="status"></span>
+              </div>
+              <div class="row">
+                <label for="erase-word" class="muted">Type DELETE</label>
+                <input id="erase-word" type="text" class="small-select" autocomplete="off" spellcheck="false" maxlength="40">
+              </div>
+              <div class="row">
+                <label for="erase-password" class="muted">Your password</label>
+                <input id="erase-password" type="password" autocomplete="current-password" maxlength="1024">
+              </div>
+              <div class="row">
+                <button id="erase-submit" class="ghost small danger" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete everything</button>
+                <span id="erase-status" class="status" role="alert"></span>
               </div>
             </details>
             </div>
@@ -4999,9 +5055,11 @@
                   on this computer, with no DNS or hosts file. Browsers
                   answer every <code>.localhost</code> name themselves, and
                   the app accepts only the one you set, and only from this
-                  computer. It is a new address, so you sign in once and
-                  per-browser settings start fresh. The window and tray use
-                  it from the next launch.
+                  computer. With none set it opens at
+                  <code>tessellate.localhost</code>, or at 127.0.0.1 where
+                  that name does not work. A new name is a new address, so
+                  you sign in once and per-browser settings start fresh. The
+                  window and tray use it from the next launch.
                 </p>
                 <p>
                   A domain is for a reverse proxy (Caddy, nginx, Traefik)

@@ -38,7 +38,7 @@ def _local(client):
 
 def test_window_host_is_localhost_and_bind_stays_loopback(monkeypatch):
     monkeypatch.delenv("TESSELLATE_LOCAL_NAME", raising=False)
-    assert launcher.window_host() == "localhost"
+    assert launcher.window_host() == "tessellate.localhost"  # the default name (L-general-996)
     assert launcher.HOST == "127.0.0.1"
     src = (ROOT / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
     assert not re.search(r'host\s*=\s*["\']0\.0\.0\.0', src)
@@ -166,7 +166,7 @@ def _loopback(monkeypatch, addrs, probe_ok=True):
 
 def test_window_host_is_localhost_when_it_is_loopback_and_answers(monkeypatch):
     _loopback(monkeypatch, ["127.0.0.1", "::1"])
-    assert launcher.window_host(8796) == "localhost"
+    assert launcher.window_host(8796) == "tessellate.localhost"
 
 
 def test_the_probe_dials_the_ipv4_loopback_not_the_name(monkeypatch):
@@ -176,8 +176,8 @@ def test_the_probe_dials_the_ipv4_loopback_not_the_name(monkeypatch):
     probe dials the IPv4 loopback address the name resolves to, as the
     browser's own fallback does, and still asks for `localhost`."""
     probed = _loopback(monkeypatch, ["::1", "127.0.0.1"])
-    assert launcher.window_host(8794) == "localhost"
-    assert probed == ["127.0.0.1", "localhost:8794"]
+    assert launcher.window_host(8794) == "tessellate.localhost"
+    assert probed == ["127.0.0.1", "tessellate.localhost:8794"]
 
 
 def test_fallback_without_probing_when_localhost_has_no_ipv4_loopback(monkeypatch):
@@ -207,7 +207,7 @@ def test_every_opener_uses_the_window_host(monkeypatch):
     monkeypatch.setattr(webbrowser, "open", lambda u, **k: opened.append(u))
     monkeypatch.setattr(launcher, "_existing_instance", lambda: ("live", type("R", (), {"port": 8799})()))
     assert launcher._capture() == 0
-    assert opened == ["http://localhost:8799/capture.html"]
+    assert opened == ["http://tessellate.localhost:8799/capture.html"]
 
 
 def test_an_empty_second_put_keeps_the_held_set(client, _clock):
@@ -233,3 +233,21 @@ def test_the_bridge_page_draws_in_the_systems_colours_and_font(client):
     assert '/css/00-tokens-shell.css' in page.text and 'class="boot-splash"' in page.text
     css = client.get("/css/00-tokens-shell.css")
     assert css.status_code == 200 and "prefers-color-scheme: dark" in css.text and "system-ui" in css.text
+
+
+def test_default_name_that_does_not_resolve_falls_back_to_localhost_then_the_ip(monkeypatch):
+    """L-general-996: tessellate.localhost is the default; where it does not resolve the
+    launch uses localhost, and where that fails too, 127.0.0.1."""
+    import socket
+
+    _loopback(monkeypatch, ["127.0.0.1"])
+
+    def only_plain_localhost(name, *a, **k):
+        if name != "localhost":
+            raise socket.gaierror("no such name")
+        return [(2, 1, 6, "", ("127.0.0.1", 0))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", only_plain_localhost)
+    assert launcher.window_host(8801) == "localhost"
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: (_ for _ in ()).throw(socket.gaierror("none")))
+    assert launcher.window_host(8802) == "127.0.0.1"

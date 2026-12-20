@@ -3,8 +3,8 @@ Google/Outlook buttons").
 
 The server only builds two addresses; the browser opens one on a click, so
 nothing leaves this computer until the person presses it. The rules are the
-.ics file's: the reminder's own words, a plain note's opening as the details,
-and a private note's words never. Every exported event also carries an alert,
+.ics file's: the reminder's own words; the address carries no details (a note's text stays in
+the app), and a private note's words never leave in a file. Every exported event also carries an alert,
 at the due time unless the reminder has its own lead.
 """
 
@@ -77,12 +77,16 @@ def test_outlook_link_is_prefilled(client):
     assert query["enddt"] == [(start + timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%SZ")]
 
 
-def test_a_plain_notes_opening_is_the_details(client):
+def test_a_link_carries_the_title_only_never_the_notes_text(client):
+    """L-general-993 (the owner, 2026-12-20): the note's text stays in the app; the .ics file, saved here, keeps its description."""
     note = client.post("/entries", json={"content": "Rex is due his booster in March"}).json()
     made = _add(client, "Vet", entry_id=note["id"])
     links = client.get(f"/reminders/{made['id']}/calendar-links").json()
-    assert parse_qs(urlsplit(links["google"]).query)["details"] == ["Rex is due his booster in March"]
-    assert parse_qs(urlsplit(links["outlook"]).query)["body"] == ["Rex is due his booster in March"]
+    assert parse_qs(urlsplit(links["google"]).query)["text"] == ["Vet"]
+    assert parse_qs(urlsplit(links["outlook"]).query)["subject"] == ["Vet"]
+    for url in links.values():
+        assert "booster" not in url and "details" not in url and "body" not in url
+    assert "DESCRIPTION:Rex is due his booster in March" in client.get(f"/reminders/{made['id']}/export.ics").text
 
 
 def test_a_private_notes_words_never_go_in_a_link(client, session):

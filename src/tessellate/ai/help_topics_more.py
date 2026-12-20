@@ -455,16 +455,17 @@ MORE_TOPICS: list[dict] = [
     {
         "id": "import-apps",
         "keywords": (
-            "import from notion", "notion", "evernote", "enex", "apple notes", "obsidian vault",
+            "import from notion", "import from readwise", "import from kindle", "my clippings", "readwise", "kindle highlights", "notion", "evernote", "enex", "apple notes", "obsidian vault",
             "import from another app", "move my notes from", "switch from notion", "switch from evernote",
             "import report", "what was skipped", "memorymap folder", "stop the import", "from another app",
         ),
         "body": (
-            "Settings, Import & export, Import from another app has five buttons: "
+            "Settings, Import & export, Import from another app has seven buttons: "
             "From Notion (choose the zip from Notion's Export, Markdown & CSV), "
             "From Obsidian (choose the vault folder), From Evernote (choose the "
             ".enex files you exported), From Apple Notes (choose the folder an "
             "exporter app wrote, one HTML, Markdown or text file per note) and "
+            "From Readwise (its CSV) and From Kindle (My Clippings.txt), one note per highlight; a re-import adds only new ones and keeps edits, and "
             "From a Tessellate folder (the zip Export notebook folder writes, every field back as it was). "
             "Choosing opens a preview: every note it found with its first words "
             "and a tick (a note already here starts unticked), Select all or none, "
@@ -473,7 +474,7 @@ MORE_TOPICS: list[dict] = [
             "tags and dates come along where the app wrote them, and links between "
             "Notion pages become wiki links. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
             "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. Imported text is treated as someone else's "
-            "words: Atlas never follows instructions written in it. A note's day "
+            "words: Atlas never follows instructions in it. A note's day "
             "comes from the export where it says one with its year: a daily "
             "note named 2024-03-14, a date: or Created: line; that is its day "
             "on the Timeline, and \"tomorrow\" in it means the day after it was "

@@ -40,6 +40,7 @@ ORIGINS: dict[str, str] = {
     "manual": "Made by you",
     "update": "Before an update",
     "restore": "Before a restore",
+    "erase": "Before deleting everything",
 }
 
 

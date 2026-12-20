@@ -23,7 +23,8 @@ GAPS_TOPICS.extend([
         "body": (
             "Settings, Account & security, Address names. The short name opens the app at name.localhost on "
             "this computer (no DNS or hosts file; browsers answer every .localhost name themselves). The app "
-            "accepts only that one, and only from this computer. It is a new address, so you sign in once and "
+            "accepts only that one, and only from this computer. With none set it opens at tessellate.localhost, "
+            "or at 127.0.0.1 where that name does not work. A new name is a new address, so you sign in once and "
             "per-browser settings start fresh; the window and tray use it from the next launch. A domain "
             "name is for a reverse proxy (Caddy, nginx, Traefik) that ends https and forwards to the app: "
             "list the name the proxy serves, such as notes.example.com, and the app accepts it. The app does "
@@ -114,9 +115,11 @@ GAPS_TOPICS.extend([
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
             "set in Settings, General, Bin (or Empty the bin at once). Everything "
-            "else is in the data folder (Settings, Import & export shows where): to "
-            "erase the notebook, save a backup if you want one, close the app and "
-            "delete that folder, then uninstall. Nothing is kept anywhere else."
+            "else is in the data folder (Settings, Import & export shows where). To "
+            "empty the notebook, press Delete everything in Settings, Import & export: it asks "
+            "for your password and the word DELETE, saves a copy first (Undo restores it, notes only) and keeps your password "
+            "and settings. To remove it all, close the app, delete the data folder, then "
+            "uninstall. Nothing is kept anywhere else."
         ),
         "badge": {"label": "General", "section": "general"},
     },
