@@ -379,7 +379,7 @@ def _ics_event(session: Session, reminder, stamp: str) -> list[str]:
         f"UID:reminder-{reminder.id}@memorymap.local",
         f"DTSTAMP:{stamp}",
         f"DTSTART:{_ics_time(reminder.due_at)}",
-        f"DTEND:{_ics_time(reminder.due_at + timedelta(minutes=15))}",
+        f"DTEND:{_ics_time(reminder.end_at if reminder.kind == 'event' and reminder.end_at else reminder.due_at + timedelta(minutes=15))}",
         f"SUMMARY:{_ics_text(reminder.text)}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]

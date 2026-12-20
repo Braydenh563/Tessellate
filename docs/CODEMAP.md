@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10003, frontend ids 3037, CSS sections 557, backend routes 819, backend modules 15152, test files 4537, tests 30923, plan headings 675, app scripts 44, boot scripts 59, script files 651.
+Counts: frontend functions 10003, frontend ids 3037, CSS sections 557, backend routes 819, backend modules 15152, test files 4538, tests 30929, plan headings 675, app scripts 44, boot scripts 59, script files 651.
 
 ## Frontend functions (10003)
 
@@ -37929,7 +37929,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30923)
+## Tests (30929)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41380,6 +41380,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminder_feedback_dog1.py | 3 |
 | tests/test_reminder_form_1028b.py | 3 |
 | tests/test_reminder_holiday_thing_1110.py | 2 |
+| tests/test_reminder_ics_event_l1526.py | 6 |
 | tests/test_reminder_magic_hard_2210.py | 6 |
 | tests/test_reminder_more_603.py | 2 |
 | tests/test_reminder_notif_blocked_604.py | 1 |

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Calendar: an event's .ics export writes its own end as DTEND (a plain reminder keeps the 15 minute stand-in), with its place as LOCATION (L-timeline-1526).
 - Decision (L-documents-1341): the Library bundle is not warmed in idle; a cold first Documents open is sped up on intent and by cutting its own cost (L-general-154 stands).
 - Documents: Page view (the ⋯ menu and the palette) sets the text column to the print dialog's paper less its margins and draws a line where each page ends, kept per document, prose only; the lines are a CSS gradient, so typing wakes nothing (measured: Letter, 20 mm margins, text 175.9 mm, page 239.4 mm = 904.8 px, line on pixel row 333 for 333.2 expected; typing long tasks 3 before, 2 after) (L-documents-315).
 - Documents: every Download as and Print row opens the one print dialog with its format chosen (PDF, Word, HTML, Markdown, plain text), and the style, page size and margins reach Word and HTML too; plain text is a new server export (L-documents-316; measured: .md 85 B, .html 7,730 B, .docx 9,999 B on Letter with 20 mm margins and Georgia, .txt 75 B).
