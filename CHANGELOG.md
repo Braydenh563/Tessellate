@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: the why trail reads the lane the answer was built from: a dated lane says it read notes and reminders dated that day, a newest-first fallback the model was told matched nothing says so (L-chat-789)
 - Chat: the friendly tone line belongs to Atlas alone; another persona gets its own prompt plus 'Keep it brief and plain', and the draft and facts briefs no longer say warm (L-chat-788)
 - Guide: a Related link needs a word the question shares with it (a persona question no longer lists People and things), and a source label never shows an underscore (L-chat-780)
 - Chat: with no model connected the chat model panel says so and offers Connect a model, and the chat pill's hover text no longer states a running model's name as fact (L-chat-778)

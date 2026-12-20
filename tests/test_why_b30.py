@@ -106,3 +106,13 @@ def test_chat_and_the_popup_agent_draw_the_same_fold_from_the_same_event():
     assert "function drawWhyTrail(parent, lines, before = null)" in lazy and "renderAskWhy(lines, holder)" in lazy
     for text in (chat, palette):
         assert "why-fold" not in text and "why-lines" not in text
+
+
+def test_the_trail_reads_the_lane_the_answer_was_built_from():
+    """L-chat-789: a dated lane says what it read; a newest-first fallback the model was told matched nothing says so."""
+    dated = _texts(why.lines(intent="notes", mode="dated", matched=3, used=0, when="this week", composed=True, marks={}))
+    assert dated[1] == "Read your notes and reminders dated this week: 3 found."
+    fell = _texts(why.lines(intent="notes", mode="recent", matched=11, used=0, composed=False, model="m", told_none=True, marks={}))
+    assert fell[1] == "No note matched the words; showed the newest 11."
+    plain = _texts(why.lines(intent="notes", mode="recent", matched=11, used=0, composed=False, model="m", marks={}))
+    assert plain[1] == "Searched your notes newest first: 11 notes matched."

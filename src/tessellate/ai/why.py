@@ -60,11 +60,21 @@ def _secs(value: float) -> float:
     return round(max(0.0, value), 2)
 
 
-def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool) -> bool:
-    """The "searched" line, when the question went to the notes. Whether it did."""
+def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False) -> bool:
+    """The "searched" line, when the question went to the notes. Whether it did.
+
+    The line reads the record the answer was built from (L-chat-789): a dated lane says what it read and
+    for when, and a newest-first fallback the model was told matched nothing says that, not "N matched"."""
     retrieval = intent in ("notes",) or matched > 0
     if not retrieval:
         return False
+    lane = str(mode or "").rsplit("+", 1)[-1]
+    if matched and not scoped and lane == "dated":
+        say("searched", f"Read your notes and reminders dated {when or 'the day asked about'}: {matched} found.")
+        return True
+    if matched and not scoped and told_none and lane.endswith("recent"):
+        say("searched", f"No note matched the words; showed the newest {matched}.")
+        return True
     how = SEARCHES.get(str(mode or "").rsplit("+", 1)[-1].rsplit("_recent", 1)[0], "")
     where = "Read only the notes you pointed it at" if scoped else "Searched your notes"
     #: The first question after a launch reads words while the search
@@ -124,6 +134,7 @@ def lines(
     loading: bool = False,
     read_by: str = "",
     web_failed: str = "",
+    told_none: bool = False,
     marks: dict[str, float],
 ) -> list[dict]:
     """`[{"at": seconds, "text": words}]`, oldest first. `marks` holds the
@@ -147,7 +158,7 @@ def lines(
         say("searched", read_by)
         retrieval = False
     else:
-        retrieval = _search_say(say, intent, mode, matched, scoped, loading)
+        retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
     kind = (shape or "").split(":", 1)[-1]
     _answer_say(say, composed, model, matched, context)
     if kind in SHAPES:
