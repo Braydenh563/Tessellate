@@ -32,14 +32,18 @@ def test_post_then_get_entry(client):
     assert single.json()["content"] == "Why did the scarecrow win an award?"
 
 
-def test_export_a_note_with_no_title_synthesises_one(client):
+def test_export_a_note_with_no_title_names_the_file_and_adds_no_heading(client):
+    # L-general-617: the intent moved from "synthesises a heading" to "name the file, never repeat the first line".
     # BACKLOG.md §95 item D.14: "Full export exists. There is no way to hand
     # one note to someone." Mirrors routes_documents.py's own export.md.
     created = client.post("/entries", json={"content": "Buy milk and eggs."}).json()
     response = client.get(f"/entries/{created['id']}/export.md")
     assert response.status_code == 200
-    assert response.text.startswith("# Buy milk and eggs.")
+    assert response.text == "Buy milk and eggs."
     assert 'filename="Buy-milk-and-eggs.md"' in response.headers["content-disposition"]
+    long = client.post("/entries", json={"content": "Played nine holes after work and the weather held up well the whole time\n\nScored 92."}).json()
+    text = client.get(f"/entries/{long['id']}/export.md").text
+    assert text.count("Played nine holes") == 1 and not text.startswith("#")
 
 
 def test_export_a_note_that_already_has_a_heading_does_not_double_it(client):

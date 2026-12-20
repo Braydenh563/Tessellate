@@ -693,12 +693,8 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     found = manager_text.extract_title(content)
     first, _, rest = content.strip().partition("\n")
     title = found or first.strip()[:60] or "Untitled note"
-    if found:
-        body = content
-    else:  # the first line becomes the heading and is not repeated under it
-        body = f"# {title}" + (f"\n\n{rest.strip()}" if rest.strip() else "")
-        if len(first.strip()) > 60:
-            body = f"# {title}\n\n{content.strip()}"
+    #: A derived title is a filename, not a heading: the note's own words already start with it (L-general-617).
+    body = content if found else content.strip()
     return Response(
         content=body,
         media_type="text/markdown; charset=utf-8",
