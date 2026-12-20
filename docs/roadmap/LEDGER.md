@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 102 | 2 | 4 | 51 | 104 |
-| all | 0 | 377 | 2 | 8 | 233 | 379 |
+| general | 0 | 101 | 2 | 4 | 51 | 103 |
+| all | 0 | 376 | 2 | 8 | 233 | 378 |
 
 ## Dispatch
 
@@ -448,7 +448,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1115** `general` open, M: Settings button handler forces layout: 78 to 233 ms, 33 to 104 ms forced at 4x. From w-perf-1220 measurements 2026-12-20. Evidence: settings.js #settings-btn onclick (bundle position 35377); also settings-body.js go idle prebuild 258 to 758 ms about 7 s into boot
 - [ ] **L-general-1116** `general` open, M: Chat typing: autoGrow forces two scrollHeight reads per keystroke. From w-perf-1220 measurements 2026-12-20. Evidence: settings-panes.js bundle autoGrow, 40 to 95 ms each at 4x, keydown events 160 to 264 ms over 11 keys; measured on the pre-merge base, re-measure after 63320a94
 - [ ] **L-general-1117** `general` open, M: Boot and note-open forced layouts found in passing. From w-perf-1220 measurements 2026-12-20. Evidence: phone-shell.js:494 tabFromTop body.focus 108 ms at boot; phone-shell.js:237 renderBrandLogo timer 113 ms; atlas.js:1544 charactersArrivedTask 46 to 210 ms; note-cards.js:385 fitNoteMetas 50 ms (220 el); navigation-tabs.js chat-arrival timer 39 ms; all at 4x
-- [ ] **L-general-1118** `general` open, M: Three tests red on the merged head 579646a3 plus this branch. From w-perf-1220 measurements 2026-12-20. Evidence: tests/test_atlas_idle_cost_1031.py::test_the_shed_holds_like_still_and_a_walk_never_sheds (holds return line changed); tests/test_entry_writers_whole_1525.py (tasks-view.js:202, :24); tests/test_nested_interactive.py::test_each_fold_help_sits_beside_its_fold_over_a_slot (55 wraps against 53); none touch files this branch changed
 
 ## Owner calls
 

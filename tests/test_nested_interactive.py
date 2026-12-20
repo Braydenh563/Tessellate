@@ -155,8 +155,8 @@ def test_each_fold_help_sits_beside_its_fold_over_a_slot():
         INDEX,
         re.S,
     )
-    # Twelve: Effects & accessibility gained the motion help (2026-10-05); Embedding models left the fold list when it moved into Search and index (INBOX 700); Import a document, Import from another app and Web clipper became folds (audit S68, 2026-11-02). Fifty-three: every group of a pane with three or more groups folds (the owner, 2026-12-13; test_ui_recipes.py), so each group's '?' is a fold's.
-    assert len(wraps) == 53, len(wraps)
+    # Twelve: Effects & accessibility gained the motion help (2026-10-05); Embedding models left the fold list when it moved into Search and index (INBOX 700); Import a document, Import from another app and Web clipper became folds (audit S68, 2026-11-02). Fifty-three: every group of a pane with three or more groups folds (the owner, 2026-12-13; test_ui_recipes.py), so each group's '?' is a fold's. Fifty-five: Erase everything and Low power are folds with their own help (erase-help, low-power-help, 2026-12-20).
+    assert len(wraps) == 55, len(wraps)
     for attrs, summary in wraps:
         assert "fold-help" in attrs and "data-help-for=" in attrs, attrs
         assert '<span class="fold-help-slot" aria-hidden="true"></span>' in summary

@@ -207,6 +207,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: an edit after the editor was emptied at a lock no longer throws "Position is out of range" from the spelling plugin; findings made for another text are dropped (L-documents-266)
 - Documents: Lua, Perl, PowerShell, Scala, GraphQL, Protocol Buffers, Vue, .env and Makefile files now import and open as code files, and .mts, .cts, .ipynb and .gql map to their types (L-documents-290)
 ## [0.8.0] - 2026-12-13
+- Tests: three checks that went stale on the merged head read the code as it is now (the rest hold's return line, the two Tasks writers, the Erase and Low power folds) (L-general-1118)
 - Settings: opening it no longer forces layout in the pane tabs, the fold help or the editor hint (L-general-1108)
 - Tabs: a tab switch no longer forces layout in the graph wiring or the page focus (L-general-1107)
 - Appearance Reset no longer freezes the click while it restyles the page. (L-general-564)

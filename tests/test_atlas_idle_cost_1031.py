@@ -130,7 +130,9 @@ def test_a_figure_whose_mode_will_hold_its_loops_is_never_timed_idle() -> None:
 
 def test_the_shed_holds_like_still_and_a_walk_never_sheds() -> None:
     holds = LIFE[LIFE.index("atlasTailCalm.rest.holds = () => {") :][:1700]
-    assert 'r.mode === "still" || !!r.shed ||' in holds
+    # One return, the shed beside "still" in it (the power setting's own hold sits between them since the low-power fold).
+    line = next(ln for ln in holds.splitlines() if ln.strip().startswith("return r.mode"))
+    assert line.strip().startswith('return r.mode === "still" ||') and " || !!r.shed || " in line
     # Only an idle look sheds: a walk's slow frames engage lite and no more.
     assert "else if (idle) {" in _fn(LIFE, "atlasFrameBudget")
 
