@@ -64,7 +64,10 @@ def test_retention_is_a_setting_and_prunes_immediately(client):
         client.post("/backups")
     assert len(client.get("/backups").json()) >= 4
 
-    trimmed = client.put("/backups/retention", json={"keep": 2})
+    asked = client.put("/backups/retention", json={"keep": 2}).json()
+    assert asked["removed"] == 0 and asked["would_remove"] >= 2  # nothing is deleted until it is confirmed (L-general-644)
+    assert len(client.get("/backups").json()) >= 4
+    trimmed = client.put("/backups/retention", json={"keep": 2, "confirm": True})
     assert trimmed.status_code == 200
     assert trimmed.json()["keep"] == 2
     assert trimmed.json()["removed"] >= 2
@@ -340,3 +343,14 @@ def test_an_abandoned_partial_copy_is_swept_up(app_state):
 
     assert not abandoned.exists()
     assert fresh.exists(), "a partial written seconds ago is not abandoned"
+
+
+def test_the_retention_field_asks_before_deleting_backups():
+    """Source text: the field's confirm step needs a browser to click; the server half is the test above (L-general-644)."""
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "frontend/js/settings-controls.js").read_text(encoding="utf-8")
+    start = text.index('wire("backup-retention")')
+    body = text[start : text.index("renderBackups();\n    } catch", start)]
+    assert "result.would_remove" in body and "confirmDialog(" in body and "confirm: true" in body
+    assert body.index("confirmDialog(") < body.index("confirm: true")

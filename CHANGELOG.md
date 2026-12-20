@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Backups: changing Backups to keep saves the number and deletes nothing until you confirm; the field asks "Delete N older backups now?" first, and `PUT /backups/retention` takes `confirm` and says `would_remove` otherwise (L-general-644).
 - Privacy: the undo bin keeps a private row's sealed columns sealed (`undo_bin.row_dict` encrypts them again with the open vault), so deleting a private note's file no longer leaves its OCR text and captions in clear for 14 days (L-general-785).
 - Privacy: while locked, `/tasks` shows a chat run's question as the placeholder, in the live list and the in-memory history, as the stored copy does (L-general-973).
 - Tests: marking a space private, and moving a note into one, leave none of a note's words in its earlier tool-call audit rows (`tests/test_space_seal_scrubs_tool_rows_l782.py`); both paths already go through `set_private`, so the row is closed as not reproducing (L-general-782).
