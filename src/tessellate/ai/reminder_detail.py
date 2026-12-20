@@ -13,10 +13,12 @@ import re
 
 IMPORTANCE = ("normal", "important", "critical")
 
-_FIELD = re.compile(r"(?:^|(?<=[;,.]))\s*(location|place|description|notes?)\s*:\s*([^;]+?)\s*(?=;|$)", re.I)
+#: The value is everything up to the next ";" and is stripped in code: a lazy value with a trailing `\s*`
+#: (the old shape) backtracked over a run of tabs once per start (CodeQL polynomial regex).
+_FIELD = re.compile(r"(?:^|(?<=[;,.]))\s*(location|place|description|notes?)\s*:([^;]*)", re.I)
 _IMPORTANT = re.compile(
-    r"[,;]?\s*\b(?:(?:mark(?:ed)?|make|set)(?: it| this)?(?: as| to)? |importance:? ?)(important|critical)\b"
-    r"|[,;]?\s*\b(important|critical) importance\b",
+    r"(?:[,;]\s*|(?<!\s)\s*)\b(?:(?:mark(?:ed)?|make|set)(?: it| this)?(?: as| to)? |importance:? ?)(important|critical)\b"
+    r"|(?:[,;]\s*|(?<!\s)\s*)\b(important|critical) importance\b",
     re.I,
 )
 _NAME = r"[A-Z][a-z]+(?:\s[A-Z][a-z]+)?"
@@ -25,7 +27,7 @@ _PEOPLE = re.compile(rf"\bwith ({_NAME}(?:(?:,\s*|\s+and\s+|,\s*and\s+){_NAME})*
 
 def as_list(value) -> list[str]:  # noqa: ANN001
     """People as a clean list from a list or a "Sam, Priya" string, at most 20 names of 80 characters, a repeat (any case) dropped."""
-    items = re.split(r"\s*,\s*|\s+and\s+", value) if isinstance(value, str) else (value or [])
+    items = re.split(r",|\band\b", value) if isinstance(value, str) else (value or [])
     seen: dict[str, str] = {}
     for item in items:
         name = " ".join(str(item).split())[:80]
@@ -66,6 +68,8 @@ def split(text: str) -> tuple[str, dict]:
     found: dict = {}
     for match in list(_FIELD.finditer(text)):
         key = "location" if match.group(1).lower() in ("location", "place") else "description"
+        if not match.group(2).strip():
+            continue
         found[key] = match.group(2).strip()[:2000 if key == "description" else 200]
     text = _FIELD.sub("", text)
     if said := _IMPORTANT.search(text):

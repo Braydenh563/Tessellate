@@ -29,7 +29,10 @@ from tessellate.core.lazyre import lazy_compile
 
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_turn_frame import FRAME_ITEMS, FRAME_NOTES, FRAME_TEXT, _CALENDAR_NAMES, _LINKED, _LIST_LINE, _MARKS, _NAME, _PLACE_CUE, _SPAN_EDGE, _SPAN_VERB, _THIRD_PERSON, _frame_days, _frame_ids, _frame_refs, _noun_span, _person, _place, _plain, turn_frame  # noqa: F401  # moved whole (L-chat-928)
+#: The chat routes reach the turn frame through this front door (tests/test_composer_boundary.py).
+from tessellate.ai.composer_turn_frame import _frame_days, turn_frame
+
+__all__ = ["_frame_days", "turn_frame"]
 
 
 # --- what to ask next -----------------------------------------------------------

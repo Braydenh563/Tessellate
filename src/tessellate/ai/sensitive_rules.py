@@ -13,7 +13,7 @@ from collections import Counter
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.lexical_hold import SENSITIVE_SHARE, _auto_file_sensitive, sensitive_subject  # noqa: F401  # SENSITIVE_SHARE re-exported
+from tessellate.ai.lexical_hold import _auto_file_sensitive, sensitive_subject
 
 #: The preference: `{topic: category}`, the topics the person lets file themselves, and where.
 PREF = "sensitive_filing"

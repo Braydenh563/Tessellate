@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code scanning: reminder field and importance patterns run in linear time on long runs of blanks; re-exports nobody read are gone and tests patch the module that holds the value (the money scan page and the "ask when unsure" line were patched on a copy)
 - Filing: a topic only a stray word says is no reason to file ("dinner" no longer files a birthday note in Cooking), and "running shoes", "trainers" and "birthday card" are read as what they are, so the owner-shaped run files 19 of 19 right (L-general-1761).
 - Settings: a switch with its "?" (Re-rank search results) keeps the "?" on the label's line at 390; the head no longer wraps and the words give way (spacing sweep orphan)
 - Documents: the Export submenu's Markdown row downloads in one click again (8cdf536c had routed it through the print dialog; the dialog still offers Markdown)

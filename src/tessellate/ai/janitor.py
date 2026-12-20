@@ -37,7 +37,7 @@ from tessellate.ai import model_category, fence, filing_certainty, learning, lex
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
-from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set, model_ran_past  # noqa: F401
+from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set  # noqa: F401
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
 # **No `TYPE_CHECKING: import numpy as np` here.** CodeQL flagged it as
@@ -141,7 +141,7 @@ def _unless_held(content: str, found: tuple[str, int, str] | None) -> tuple[str,
     """A filer's answer, or None when it is held for the person: a sensitive
     note (decision 6) is suggested by the words path below, never filed, until
     Settings lets it (`lexical_filing.holds_sensitive`, INBOX 770); and, with
-    "ask when unsure" on, so is a pick under `lexical_filing.UNSURE_LINE`."""
+    "ask when unsure" on, so is a pick under `lexical_hold.UNSURE_LINE`."""
     if found is None:
         return None
     if lexical_filing.is_unsure(found[1]):

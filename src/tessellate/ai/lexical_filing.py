@@ -48,17 +48,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import filing_evidence, filing_first, filing_noise, note_shape, plain_words
 from tessellate.ai.filing_decision import Candidate, Decision, Proposal
-from tessellate.ai.lexical_hold import (  # noqa: F401  # re-exported: callers and tests read these here
-    PREF_ASK_WHEN_UNSURE,
-    PREF_AUTO_FILE_SENSITIVE,
-    SENSITIVE_SHARE,
-    UNSURE_LINE,
-    _auto_file_sensitive,
-    _preference,
-    ask_when_unsure,
-    is_unsure,
-    sensitive_subject,
-)
+from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
 from tessellate.ai import sensitive_rules
 from tessellate.ai.sensitive_rules import holds_sensitive  # noqa: F401  # re-exported: callers and tests read it here
 from tessellate.core.database import Category, Entry

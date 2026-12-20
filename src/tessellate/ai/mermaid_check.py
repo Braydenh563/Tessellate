@@ -26,7 +26,8 @@ _DANGLING_END = re.compile(rf"{_ARROW}\s*(?:\|[^|]*\|)?\s*$")
 _DANGLING_START = re.compile(rf"^\s*{_ARROW}")
 _SEQ_BLOCKS = {"loop", "alt", "opt", "par", "critical", "break", "rect", "box"}
 _SEQ_MIDDLE = {"else", "and", "option"}
-_SEQ_ARROW = re.compile(r"(-->>|->>|--x|-x|--\)|-\)|-->|->)")
+#: A sequence message arrow; `--?>` reads both `-->` and `->`, longest first.
+_SEQ_ARROW = re.compile(r"(-->>|->>|--x|-x|--\)|-\)|--?>)")
 
 
 def fences(text: str) -> list[str]:

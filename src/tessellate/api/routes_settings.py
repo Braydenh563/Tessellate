@@ -603,7 +603,7 @@ class PreferencesBody(BaseModel):
     auto_file_sensitive: bool | None = None
     #: L-general-599: `{topic: category}`, the held topics the person lets file themselves.
     sensitive_filing: dict[str, str] | None = Field(default=None, max_length=60)
-    #: The owner, 2026-11-11: a filing under `lexical_filing.UNSURE_LINE` is
+    #: The owner, 2026-11-11: a filing under `lexical_hold.UNSURE_LINE` is
     #: not applied; the capture offers the top choices instead. Off by default.
     ask_when_unsure: bool | None = None
     #: INBOX 1695 (Q30): a new note is sealed from its first write; off by default.
