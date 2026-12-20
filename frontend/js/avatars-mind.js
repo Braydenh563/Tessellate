@@ -69,7 +69,7 @@
       //: A stance is Atlas's, in the look it was drawn for.
       const stance = NMB_STANCES[act];
       if (stance && (!nmb.atlasLook || nmb.atlasLook !== stance.look)) w = 0;
-      if (spec.atlas && !nmb.atlasLook) w = 0;
+      if (spec.atlas && !spec.plain && !nmb.atlasLook) w = 0;
       if (spec.generated && nmb.atlasLook) w = 0;
       if (!NMB_QUIET_ACTS.includes(act)) w *= { off: 0, fewer: nmb.visit ? 1 : 0.33, normal: 1 }[actions] ?? 0.33;
       w *= drive[act] ?? 1;

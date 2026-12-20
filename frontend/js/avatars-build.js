@@ -369,6 +369,9 @@
       nmb.caughtMid = nmb.flight ? performance.now() : 0;
       nmb.grabbed = true;
       face.setPointerCapture(event.pointerId);
+      //: The grabbing cursor of a press, from here and not from `:active` (characters-lazy.css): the browser's `:active` flip at a
+      //: pointerup restyled the whole rig under the release's first read. It is cleared after the release's reads (`release`).
+      face.style.cursor = "grabbing";
     });
     face.addEventListener("pointermove", (event) => {
       if (!drag) return;
@@ -421,6 +424,7 @@
     });
     const release = (event) => {
       nmb.grabbed = false;
+      queueMicrotask(() => { face.style.cursor = ""; });
       const held = drag;
       nmb.place.free(true);
       if (drag?.moved && nameMarkBuddyAfterWarm(() => drag === held && release(event))) return;
