@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 216 | 0 | 0 | 55 | 216 |
-| whiteboard | 0 | 19 | 0 | 0 | 6 | 19 |
+| whiteboard | 0 | 18 | 0 | 0 | 6 | 18 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 594 | 0 | 2 | 230 | 594 |
+| all | 0 | 593 | 0 | 2 | 230 | 593 |
 
 ## Dispatch
 
@@ -306,7 +306,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## whiteboard
 - [ ] **L-whiteboard-121** `whiteboard` open, M: INBOX 1922 (b): Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle . From INBOX 1922 (b), owner 2026-12-16. Evidence: Rotation and resize handles of the selected item draw above every other item (their own top layer), measured with `elementFromPoint` at each handle over an overlapping item.
-- [ ] **L-whiteboard-124** `whiteboard` open, M: INBOX 1922 (e): The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom. From INBOX 1922 (e), owner 2026-12-16. Evidence: The left tool strip ends with its last tool (or holds the panel), not an empty column to the bottom.
 - [ ] **L-whiteboard-126** `whiteboard` open, M: INBOX 1922 (g): The Notes sidebar cards use the library note card recipe (title, gist, kind and date, a thumbnail when the note has one), not a title and a grey line. From INBOX 1922 (g), owner 2026-12-16. Evidence: The Notes sidebar cards use the library note card recipe (title, gist, kind and date, a thumbnail when the note has one), not a title and a grey line.
 - [ ] **L-whiteboard-127** `whiteboard` open, M: INBOX 1922 (h): A note, document or other item placed on a board or map is marked as one (its kind's icon and a link look) and opens its source on click or Enter, . From INBOX 1922 (h), owner 2026-12-16. Evidence: A note, document or other item placed on a board or map is marked as one (its kind's icon and a link look) and opens its source on click or Enter, with a "Show on board" way back.
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor").

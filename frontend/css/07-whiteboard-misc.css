@@ -13078,6 +13078,13 @@ summary,
      overlap its foot there, which is the lesser fault. */
   min-height: min(14rem, 60%);
 }
+/* **A closed sidebar ends with its last tab** (L-whiteboard-124, INBOX 1922 (e)): with no panel open the rail held
+   its full-height box, a 4-tab strip 675px tall at 1440x900. Closed, it sizes to its tabs; open, the panel gives it
+   the height again. */
+.wb-sidebar:has(> .wb-sidebar-panel.hidden) {
+  bottom: auto;
+  min-height: 0;
+}
 /* **Beside a side dock, not over it** (INBOX 596: the dock "clashes with
    the side panel"). Docked at the side, the tools are a column at the left
    edge where the sidebar stands, and the sidebar was drawn over it
