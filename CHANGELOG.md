@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Whiteboard: a Mermaid timeline imports as one frame per period with a sticky per event, sections and title as text (L-whiteboard-150).
 - Boards: a palm or finger touch no longer draws while a pen is in use (4 s) or when its contact is wider than 30px; a lone finger still draws (L-whiteboard-153).
 - Diagrams: the builder's foot is one line per control at 720, 1024 and 1440: the views are icons under 720px, the note hides before it wraps, and Open an existing diagram reads Open... (L-whiteboard-133).
 - Diagrams: the 'Pick a block in the list' line sits in the picture's corner and its aria-description instead of a row under the Add bar (L-whiteboard-132).

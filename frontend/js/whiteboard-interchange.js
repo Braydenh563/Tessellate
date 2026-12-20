@@ -315,6 +315,7 @@
     if (/^stateDiagram(-v2)?\b/.test(first)) return "state";
     if (/^classDiagram(-v2)?\b/.test(first)) return "class";
     if (/^sequenceDiagram\b/.test(first)) return "sequence";
+    if (/^timeline\b/i.test(first)) return "timeline";
     return null;
   }
 
@@ -595,9 +596,10 @@
   async function wbImportMermaid(source, at = wbViewCentre(), parsed = null) {
     const kind = parsed ? "flowchart" : wbMermaidKind(source) || "flowchart";
     if (kind === "sequence") return wbImportMermaidSequence(source, at);
+    if (kind === "timeline") return window.wbImportMermaidTimeline(source, at);
     const graph = parsed || (kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
     if (!graph.nodes.length) {
-      toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram or sequenceDiagram", "info");
+      toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram, sequenceDiagram or timeline", "info");
       return 0;
     }
     const place = graph.positioned ? wbMermaidLayout.positioned(graph) : wbMermaidLayout(graph);
