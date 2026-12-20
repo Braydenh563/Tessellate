@@ -9118,3 +9118,17 @@ def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
     base = re.search(r"\n\.dgm-dialog\s*\{([^}]*)\}", lazy)
     assert base and not re.search(r"(?<![a-z-])(width|height):", base.group(1))
     assert "`.dialog-large`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
+    """L-general-790: a picture shared with a private note stays sealed; while the vault is locked
+    a readable note shows one tile with the way in, built from tokens, never an inline style."""
+
+    chip = (ROOT / "frontend" / "js" / "att-chip.js").read_text(encoding="utf-8")
+    assert "Locked picture, unlock to see it" in chip
+    assert 'vaultOpen !== false' in chip and "ensureVaultOpen" in chip
+    assert ".style" not in chip[chip.index("lockedPictureTile") :]
+    css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    rule = re.search(r"\n\.locked-picture\s*\{([^}]*)\}", css)
+    assert rule and "var(--radius-md)" in rule.group(1) and "var(--border)" in rule.group(1)
+    assert "`.locked-picture`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")

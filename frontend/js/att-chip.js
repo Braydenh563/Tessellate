@@ -182,5 +182,35 @@
   //: Matches as `[all, bang, alt, url]`.
   const ownFileLinks = (text) => [...String(text || "").matchAll(OWN_FILE_LINK)];
 
+  //: **A sealed picture on a readable note while the vault is locked** (L-general-790, owner
+  //: 2026-12-20): the server refuses its bytes (409 "Unlock first."), so the browser would draw
+  //: a broken frame. One capture-phase listener covers every surface (reader, cards, editor
+  //: preview, lightbox): an own `/media/` picture that fails with the vault known locked becomes
+  //: this tile, which is the way in, and the picture comes back after the unlock.
+  const LOCKED_PICTURE_LABEL = "ph:lock-key Locked picture, unlock to see it";
+  function lockedPictureTile(img) {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "locked-picture";
+    tile.dataset.src = img.getAttribute("src");
+    setLabel(tile, LOCKED_PICTURE_LABEL);
+    tile.addEventListener("click", async () => {
+      if (!(await ensureVaultOpen())) return;
+      img.src = tile.dataset.src;
+      tile.replaceWith(img);
+    });
+    return tile;
+  }
+  document.addEventListener(
+    "error",
+    (event) => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement) || typeof vaultOpen === "undefined" || vaultOpen !== false) return;
+      if (!(img.getAttribute("src") || "").startsWith("/media/") || !img.parentNode) return;
+      img.replaceWith(lockedPictureTile(img));
+    },
+    true
+  );
+
   Object.assign(window, { attachmentIconClass, attachmentExt, fileChip, formatFileSize, attachmentChip, isImageFile, ownFileLinks });
 })();

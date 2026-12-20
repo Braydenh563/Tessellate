@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 169 | 0 | 11 | 50 | 169 |
-| all | 0 | 556 | 0 | 23 | 231 | 556 |
+| general | 0 | 168 | 0 | 11 | 50 | 168 |
+| all | 0 | 555 | 0 | 23 | 231 | 555 |
 
 ## Dispatch
 
@@ -653,7 +653,6 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-765** `general` owner-call, M: Owner decides: lift the splash after the first page at 5,000 notes, or keep the one-lift curtain. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-9, area performance, impact 3. Evidence: Measured 4,081 ms first interaction; lever is about 1 s sooner but page fills in view; INBOX 577; L603
 - [ ] **L-whiteboard-162** `whiteboard` owner-call, S: Owner decides which shape the board's history and present bars take (card radius or pill) for wbrail. From BACKLOG audit 2026-12-19, BL-sweeps-still-fai-1.b, area design-system, impact 1. Evidence: wbrail: bars draw card radius and 8 px padding while the tool row and zoom are pills; a design call
 - [ ] **L-chat-926** `chat` owner-call, L: Owner decides whether the agent may drive the screen with a visible border and a cancel. From BACKLOG audit 2026-12-19, BL-placed-from-idea-19, area harness, impact 2. Evidence: Agent does not drive the UI; popup agent and activity monitor exist; an owner decision (LEDGER L-chat-830 is from the 2026-12-19 audit)
-- [ ] **L-general-790** `general` open, S: A picture shared by a readable note and a private note is now sealed, so the readable note shows a broken picture while the vault is locked (423); the alternative, a plain copy for the readable note, would leave the private note's picture in clear. Confirm the trade, or ask for a placeholder that says why. From L-general-784 follow-up, 2026-12-19. Evidence: tests/test_vault_attachments.py test_a_picture_a_readable_note_also_uses_is_sealed_until_unlock Owner decision 2026-12-20: keep the picture sealed and show a placeholder tile in the readable note while locked ('Locked picture, unlock to see it'), not a broken image.
 
 ## Needs hardware
 
