@@ -4,6 +4,12 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: match by meaning now counts when the assistant orders its sources, picks sentences and keeps the records it shows, so a note that matches only by meaning can lead the answer (measured with a proxy embedder, model off, 14 asks: first cited source is the top meaning match 5 to 13; no records while meaning matches exist 5 to 1) (L-chat-719).
+- Ask: counts of notes by category or tag show as a lead line and a share-bar card for each name that opens its notes, with the top name's newest notes beside it (L-chat-717).
+- Ask: "most common topics" counts your categories and tags by note count instead of searching your notes for the words (L-chat-716).
+- Chat: flashcards made from your notes run end to end with no model, covered by a test (L-chat-704).
+- Chat: a quiz or flashcard deck can be changed after it runs (harder, easier, 10 more, only one topic, shuffle), from chips or by typing (L-chat-702).
+- Chat: asking for a quiz over many notes, or for a plan with no days, gets one short question with chips instead of a guess or a refusal (L-chat-701).
 - Ask: documents sort by word count highest first, them stays the documents after a list, and surprise me picks a note or document instead of answering from nothing (L-chat-708).
 - Search and Chat: a document is no longer matched or quoted for a word inside a file path or identifier in its code, and Chat records rank below notes (L-chat-718).
 - Chat: Matching records no longer list a note that has none of the question's words and was not used in the answer (L-chat-698).
