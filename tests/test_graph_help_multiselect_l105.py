@@ -16,7 +16,7 @@ HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 def test_the_map_help_names_the_three_ways_to_select_several_notes():
     panel = re.search(r'<div id="graph-help-panel".*?</div>', HTML, re.S).group(0)
     line = re.sub(r"\s+", " ", panel)
-    assert "<li><strong>Select several</strong>: Shift-click, or Shift-drag a box (touch: hold, then drag).</li>" in line
+    assert "<li><strong>Select several</strong>: Shift-click, or Shift-drag a box (on touch, hold, then drag).</li>" in line
 
 
 def test_the_guide_names_them_too_in_a_topic_of_their_own():
