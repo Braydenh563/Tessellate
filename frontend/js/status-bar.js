@@ -652,7 +652,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: beside it) and says so, the popup agent cannot and says that.
   renderAiOfflineNotice(
     document.getElementById("ask-offline"),
-    "No model connected. Ask shows the matching records below.",
+    "No model needed: Ask answers from your notes. Connect one for AI answers.",
     { dismissible: true, detail: "Ask answers from your notes alone until one is connected." }
   );
   //: The Ask box is on the Notes tab: its switch is drawn right when Notes is shown (`revealTab` asks too).
@@ -662,7 +662,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: what a model adds rather than that nothing runs.
   renderAiOfflineNotice(
     document.getElementById("command-palette-offline"),
-    "No model connected. The agent runs acts and reads your notes.",
+    "No model needed: the agent runs acts and reads your notes. Connect one to draft.",
     { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions and drafting need a model." }
   );
   //: The Chat tab (INBOX 266 part 1, then 725): with no model a message is
@@ -670,7 +670,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: line says what a model would add rather than that nothing answers.
   renderAiOfflineNotice(
     document.getElementById("chat-offline"),
-    "No model connected. Chat answers from your notes. Plan and Agent need a model.",
+    "No model needed: Chat answers from your notes. Connect one for Plan and Agent.",
     { dismissible: true, detail: "Chat quotes your notes until one is connected. A model adds AI answers, Plan and Agent mode." }
   );
   //: And the writing desk, which is the third surface that is nothing but
@@ -678,7 +678,7 @@ function syncModelGatedControls(status = modelStatus) {
   //: thing that said so was a title on a button that could not be pressed.
   renderAiOfflineNotice(
     document.getElementById("draft-offline"),
-    "No model connected. Carry on and Translate are off; the rest writes by rule."
+    "No model needed: the rest writes by rule. Connect one for Carry on and Translate."
   );
   //: UX-12: any other AI-only widget names its own line.
   for (const line of document.querySelectorAll("[data-offline-line]")) renderAiOfflineNotice(line, line.dataset.offlineLine);

@@ -18,10 +18,11 @@ from tessellate.core import deps
 from tessellate.entry import manager
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "filing30.json").read_text(encoding="utf-8"))
-#: Measured on this fixture: 13 of 30 before `filing_first` and `filing_noise` (the audit had 14), 22 after.
-#: The 8 left: 3 sensitive notes held for the person (decision 6), 1 wrong (Work for a study meeting) and
-#: 4 with no word the notebook shares. The row's target is 24; a change ships only when this rises.
-FLOOR = 22
+#: Measured on this fixture: 13 of 30 before `filing_first` and `filing_noise` (the audit had 14), 22 after,
+#: 26 with an interview read as Career, uni as Education, a bill kind and a price a night read as a stay.
+#: The 4 left: 3 sensitive notes held for the person (decision 6: a birthday, a tax link, a hospital stay)
+#: and 1 wrong (Work for a study meeting). The row's target was 24; a change ships only when this rises.
+FLOOR = 26
 
 
 def _file_all(session) -> list[tuple[str, str, str, int, str]]:
@@ -58,3 +59,22 @@ def test_filing_with_no_model_scores_at_least_the_floor(app_state, session):
         print(mark, got, confidence, method, "|", want, "|", content[:50].replace("\n", " / "))
     print(f"\nFILING30: {right} of {len(rows)}")
     assert right >= FLOOR
+
+
+def test_a_note_left_unfiled_that_the_words_would_now_file_says_it_waits(app_state, session):
+    """L-general-875: a note that waited at its save is read again later, by
+    which time the notebook may file it. The line then said the category's
+    reason ("Saved in Uncategorised: it shares sleep with ... Health"), which
+    is no reason to wait. It says it is not sure, with that category first."""
+    from tessellate.entry import service
+
+    _file_all(session)
+    content = FIXTURE["notes"][0]["content"]
+    entry = manager.create_entry(session, content, category_name=None, tags=[])
+    session.commit()
+    would = lexical_filing.filing_call(session, content, exclude_entry_id=entry.id)
+    assert would.category == "Courses & Study"
+    status = service.filing_status(session, entry)
+    assert (status["filed_by"], status["category"]) == ("none", manager.UNCATEGORISED)
+    assert status["suggestions"][0] == "Courses & Study"
+    assert status["waits_why"] == lexical_filing.NOT_SURE_WHY == "Not sure where this goes, so it waits for you to choose."

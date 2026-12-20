@@ -23,6 +23,7 @@ and records endings only, see `core/taskhistory.py`.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import time
@@ -33,7 +34,7 @@ from pydantic import BaseModel, Field
 
 from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
-from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, taskhistory
+from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.entry import import_report
@@ -584,7 +585,8 @@ def list_tasks() -> dict:
     screen that you have to know to look at.
     """
     #: `now` so the panel counts elapsed time on the server's clock.
-    return {"tasks": collect(), "history": jobruns.merged_history(taskhistory.recent()), "now": time.time()}
+    seal = functools.partial(question_seal.hide_runs, deps.get_db())  # a locked session reads a chat run's question as the placeholder (L-general-973)
+    return {"tasks": seal(collect()), "history": seal(jobruns.merged_history(taskhistory.recent())), "now": time.time()}
 
 
 @router.get("/jobs/last-runs")

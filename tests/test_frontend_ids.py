@@ -19,7 +19,7 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 from tests._css_paths import css_text
-from tests._app_js import app_js_text, frontend_text
+from tests._app_js import all_js_text, app_js_text, frontend_text
 
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
@@ -441,3 +441,47 @@ def test_a_browser_download_says_so():
     browser_half = save[save.index("downloadBlob(blob, filename)") :]
     assert "toast(voiceLine(\"done\", `Downloaded ${filename}" in browser_half
 
+
+
+_ICON_BUTTON = re.compile(r"<(button|summary)\b([^>]*)>(.*?)</\1>", re.S)
+
+
+def test_every_icon_only_button_in_the_page_has_a_name():
+    """A screen reader says "button" and nothing else for an icon with no name
+    (L-ui-modernisation-608). `title` alone does not count: it is a hint, and
+    not every reader speaks it. Visible text, `aria-label` or `aria-labelledby`
+    names a control. A button with no glyph and no words is one a script fills
+    (the status bar, the model pills): its id must be one a script names, and
+    the a11yname sweep checks the name it ends up with."""
+    html = _markup()
+    scripts = all_js_text()
+    bad = []
+    for tag, attrs, inner in _ICON_BUTTON.findall(html):
+        if re.search(r"aria-label(?:ledby)?\s*=\s*\"[^\"]+\"", attrs):
+            continue
+        text = re.sub(r"<(\w+)\b[^>]*aria-hidden=\"true\"[^>]*>.*?</\1>", "", inner, flags=re.S)
+        text = re.sub(r"<[^>]+>", "", text).strip()
+        if text:
+            continue
+        ident = re.search(r"\bid=\"([^\"]+)\"", attrs)
+        name = ident.group(1) if ident else attrs.strip()[:70]
+        #: An empty `<span id>` a script writes into is words, not a glyph (the Timeline's month).
+        inner = re.sub(r"<span\b[^>]*\bid=\"([^\"]+)\"[^>]*></span>", lambda m: "" if m.group(1) in scripts else m.group(0), inner)
+        glyph = re.search(r"<(i|svg|img)\b", re.sub(r"<i\b[^>]*ph-caret[^>]*></i>", "", inner))
+        filled = ident and (ident.group(1) in scripts or "data-feature-pill" in attrs)
+        if glyph or not filled:
+            bad.append(name)
+    assert not bad, f"icon-only controls with no accessible name: {bad}"
+
+
+def test_the_phone_top_bar_names_what_its_icons_hide():
+    """L-ui-modernisation-608: on a phone (the 599.98 breakpoint; 420 is not
+    one of the app's breakpoints) the search doorway is its glyph
+    alone and the space button's name is hidden, so each says what it is."""
+    html = _markup()
+    assert re.search(r'id="dash-find"[^>]*aria-label="Search everything"', html)
+    assert re.search(r'id="space-switcher-btn"[^>]*aria-label="Space: All spaces"', html, re.S)
+    assert '`Space: ${current ? current.name : "All spaces"}`' in all_js_text()
+    css = css_text()
+    assert re.search(r"@media \(max-width: 599\.98px\)\s*\{\s*/\*[^*]*\*/\s*\.dash-find-text\s*\{\s*display: none", css)
+    assert 'Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at' in all_js_text()

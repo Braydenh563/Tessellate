@@ -119,6 +119,37 @@ def _wiki_rename(session: Session, entry, old_name: str) -> dict | None:  # noqa
     return {"old": spelt.group(1) if spelt else old_name, "new": new_name, "notes": len(holders)}
 
 
+#: What a words filing is worth once an edit took its words away: under the review
+#: line (`manager.REVIEW_CONFIDENCE`), so the card's chip and the queue offer the move.
+EDITED_AWAY_CONFIDENCE = 40
+
+
+def _reread_filing(session: Session, entry, text: str) -> None:  # noqa: ANN001
+    """L-general-616: read an edited note's words again where the words filed it.
+
+    The same category takes its new number. Another category is never a silent
+    move (the note may be open in the editor): the number drops under the review
+    line and the status offers the words' pick first. A filing by the person, a
+    model or the folder of an import is left alone, as is a private note."""
+    from tessellate.ai import lexical_filing
+    from tessellate.entry import app_import
+
+    if entry.user_filed or entry.is_private or (getattr(entry, "filing_state", "") or "") != manager.WORDS_FILED:
+        return
+    if entry.ai_confidence == app_import.SOURCE_CONFIDENCE and app_import.source_why(entry.source_path, "x"):
+        return
+    try:
+        call = lexical_filing.filing_call(session, text, exclude_entry_id=entry.id)
+        if call.category == manager.category_name_for(session, entry):
+            entry.ai_confidence = call.confidence
+        elif call.category or call.choices:
+            entry.ai_confidence = min(entry.ai_confidence or 0, EDITED_AWAY_CONFIDENCE)
+        session.commit()
+    except Exception:  # noqa: BLE001  # never fail the edit over its filing
+        logging.getLogger("tessellate.filing").warning("couldn't re-read the filing of entry %s", entry.id, exc_info=True)
+        session.rollback()
+
+
 def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
     """Write an edit: text, tags, category, pin, colour and draft, with a
     revision of what it replaces and the follow-up work an edited text needs.
@@ -143,4 +174,6 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
     _apply_flags(session, entry, body)
     if content_changed:
         _after_content_edit(session, entry, body.content)
+        if body.category is None:
+            _reread_filing(session, entry, body.content or "")
     return _wiki_rename(session, entry, old_name)

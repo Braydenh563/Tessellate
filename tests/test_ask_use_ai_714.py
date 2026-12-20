@@ -108,7 +108,7 @@ def test_the_switch_is_drawn_from_the_first_status_not_the_preload():
     # loads, and that was a 3 s timer after boot; the status poll now loads it.
     status = frontend_text("status.js")
     assert 'ensureModule("askCompose");' in status
-    assert status.index('"No model connected. Ask shows the matching records below."') < status.index(
+    assert status.index('"No model needed: Ask answers from your notes. Connect one for AI answers."') < status.index(
         'ensureModule("askCompose");'
     )
 

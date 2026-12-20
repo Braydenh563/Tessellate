@@ -1238,5 +1238,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { companionPathPlan, mountBuddyPresets, nameMarkBuddyMenu, openNameMarkViewer });
+  Object.assign(window, { companionPathPlan, mountBuddyPresets, nameMarkBuddyMenu, nameMarkBuddyVisit, openNameMarkViewer });
 })();
