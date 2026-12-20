@@ -9302,3 +9302,10 @@ def test_a_pane_tab_label_is_never_zero_sized() -> None:
         for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
             if ".pane-tabs" in sels and re.search(r"font-size:\s*0\s*[;}]", body + ";"):
                 raise AssertionError(f"{path.name}: {sels.strip()} hides the tab word with font-size: 0")
+
+
+def test_the_open_acts_are_a_bare_chip_row():
+    js = (ROOT / "frontend/js/reply-kit.js").read_text(encoding="utf-8")
+    body = js[js.index("function replyOpenPanel("):js.index("function replyStatsPanel(")]
+    assert "replyPanelShell" not in body and "reply-open-kind" not in body and "reply-open-row" not in body
+    assert '"ghost small reply-open-button"' in body and "data-item-anchor" in body

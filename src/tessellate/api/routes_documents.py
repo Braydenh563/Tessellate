@@ -237,7 +237,7 @@ def _summary(document: Document) -> dict:
         "id": document.id,
         "title": document.title,
         "updated_at": document.updated_at.isoformat(),
-        "words": cjk.word_count(document.content),
+        "words": cjk.prose_word_count(document.content),
         #: What describes a code file better than its words (1031 CE8: "19
         #: words just now" for a script); the card says lines and type.
         #: A last newline ends a line, it does not start one: the status bar counts this way, so the two agree.
@@ -1370,9 +1370,9 @@ def document_revisions(
     #: Newest first, and each row is compared with the version that *came
     #: after* it: for the newest revision that is the document as it stands
     #: now, which is why this walks with `newer` seeded from the document.
-    newer_words = cjk.word_count(document.content)
+    newer_words = cjk.prose_word_count(document.content)
     for row in rows:
-        words = cjk.word_count(row.content)
+        words = cjk.prose_word_count(row.content)
         out.append(
             DocumentRevisionOut(
                 id=row.id,

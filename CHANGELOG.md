@@ -106,6 +106,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Web clipper: a link with a user name or password is refused by saying so, not as a non-web address (L-general-622)
 - Import: a .txt, .md or .csv file imports without the documents add-on (L-general-613)
 - Filing: the corrections block fences a moved note's words as quoted data, like neighbours (L-general-610)
+- Chat quiz: "quiz me on my golf notes" pools every golf note and says when they hold fewer good questions than asked for (L-chat-696, 697).
+
+- Chat: "make flashcards from your notes" (the app's own wording) makes cards from the notes with enough in them instead of searching for "your notes" (L-chat-686, 687).
+
+- Chat quiz: a gap is cut from inside one sentence, never a label before it; a range (4-5 days) is one gap; naming the sentence's subject is close and every miss shows the sentence whole (L-chat-685, 688, 689).
+
+- Chat: "what do you do??" is the capability question and gets the tour, not a social line or a note; a persona flourish stays off a miss (L-chat-683, 684).
+
+- Chat: a guard test that "Show my open tasks" lists the unticked checklist items by note on the composer path (L-chat-682).
+
+- Chat: the "Open it" block is a bare row of ghost chips and is dropped for an item the answer already shows as a card.
+- Chat: "do I need to follow up on anything?" is the open-loops ask (due reminders, open tasks, goals), not a word match on a note about follow-up questions (L-chat-676)
+- Chat: a short correction after a list answer ("that's a map tho") redoes that question with the kind named, not a fresh word search (L-chat-675)
+- Chat: "my top 3 most used documents" ranks the kind by last edit and says no usage record is kept; "the last board I edited" answers the last whiteboard and names a newer mind map beside it (L-chat-673, L-chat-674)
+- Documents: one word count for a document, the editor's dock count (markdown marks left out), in the list, the card and the read tool (L-chat-672)
+- Chat: "Summarise my newest notes" no longer carries the writer's last word past the "how busy with assignments" clause (L-chat-671)
+- Chat: the fact check ties a span to the row its clause names and a count to the label it names, not any date gap or any count of the noun (L-chat-865, L-chat-866)
 - Search (L-general-797): a first page ranks the notebook once, not twice, and writes snippets and explanations only for the rows it returns (the search share of a request, CPU p50, 17.4 to 12.1 ms on the 500-note fixture; the "30 of 152" count is unchanged).
 - Boards gallery: a large board's thumbnail keeps the board's shape. The sampler keeps one item per cell of a coarse grid laid over the board instead of every Nth item, so a 300-item grid (20 by 15) draws as 36 blocks in 9 columns and 4 rows (before: 40 blocks on diagonal strands, 20 distinct x and 14 distinct y), and an outlier keeps its place (L-whiteboard-146).
 - Whiteboard: an SVG chosen, dropped or pasted as a picture is refused in words that fit it ("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram."), with nothing sent; the upload route has the SVG case for every other caller (before: a 415 and "Only images, PDFs and MP4 or WebM video can be dropped in here"; L-whiteboard-143).

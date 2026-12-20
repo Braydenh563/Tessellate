@@ -294,6 +294,8 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
         return None
     if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9))):
         return [{"type": "answer", "delta": asks}]
+    if (again := _kind_corrected(session, said, history, today)) is not None:
+        return again
     prev = from_history(history, today)
     held = _SAYING.set((voice, said))
     try:
@@ -304,6 +306,26 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     finally:
         _SAYING.reset(held)
     return None
+
+
+#: "that's a map tho", "no, I meant boards": a short correction naming a kind (L-chat-675).
+_KIND_FIXED = re.compile(r"^(?:no[, ]+|nope[, ]+|but |um[, ]+)?(?:that(?:'s| is| was)|thats|i meant|i mean|i said|they(?:'re| are)) (?:a |an |the |my )?(?P<kind>[a-z ]{3,22}?)(?: (?:tho|though|not [a-z ]+|instead))?$", re.I)
+
+
+def _kind_corrected(session: Session, said: str, history: list[dict], today: date) -> list[dict] | None:
+    """A short correction after a list or pick answer redoes that question with the kind the person named, never
+    a fresh search for the words (L-chat-675: "that's a map tho" found two unrelated notes)."""
+    from tessellate.ai import composer_kinds
+
+    m = _KIND_FIXED.match(said.strip())
+    kind = composer_kinds._kind_said(m.group("kind")) if m else None
+    before = str((history or [{}])[-1].get("question") or "") if history else ""
+    old = re.search(composer_kinds._KIND_WORDS, before, re.I) if before else None
+    if not kind or not old or composer_kinds._kind_said(old.group("kind")) == kind:
+        return None
+    fixed = before[:old.start("kind")] + m.group("kind") + before[old.end("kind"):]
+    found = composer_kinds.listed(session, fixed, datetime.combine(today, time(9)), finds=False)
+    return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
 
 
 def chart_ask(session: Session, question: str, history: list[dict], today: date) -> list[dict] | None:
