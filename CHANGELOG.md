@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
 - Imports: App imports that name no category are queued for background filing (one job per note, the vault folder joins the name vote, private spaces never); the per-kind filing table records 9 of 12 for imports, 0 before; a 200-note import queues in under 10 s of CPU (L-general-612).
+- Atlas asleep: the nap shuts its eyes like sleep and lying do, the lids drop and the gaze holds at zero (24 of 24 look, state and size combinations shut, 0 of 24 before; L-general-593).
 - Sync: a private board's layers and background arrive re-sealed under the receiving computer's key, not as the sender's ciphertext (they showed as defaults and a later save overwrote them); the export no longer flushes (L-whiteboard-167).
 - Private boards: the picture sweep reads a private board's sealed settings, so its background is never released back to plain (L-whiteboard-165).
 - Private pictures: the stale-seal scan keeps a cursor per database and starts again at a stale file it found; a note sealed under another key still goes private (review of L-general-794).
