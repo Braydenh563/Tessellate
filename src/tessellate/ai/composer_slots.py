@@ -1032,7 +1032,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
     if not near:
-        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give.")
+        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Want to try a different word?")
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
     line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001

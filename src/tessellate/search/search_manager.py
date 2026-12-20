@@ -1350,15 +1350,15 @@ def _early_answer(session: Session, query: str, asked, limit: int, mentioned=())
     return None
 
 
-def _candidates(session: Session, subject: str, embeddings: EmbeddingService, scope):  # noqa: ANN001
+def _candidates(session: Session, subject: str, embeddings: EmbeddingService, scope, related: bool = True):  # noqa: ANN001
     """Both searches for the subject rather than the sentence, inside the
-    named category when there is one."""
+    named category when there is one; `related` ORs in the subject's related words."""
     _min_sim, _z_margin = configured_thresholds()
     semantic = semantic_search(
         session, subject, embeddings, limit=FUSION_DEPTH,
         min_similarity=_min_sim, relative_z_margin=_z_margin,
     )
-    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=True)
+    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=related)
     if scope is not None:
         also = memberships.also_ids(session, scope.id)
         if semantic is not None:
@@ -1657,7 +1657,9 @@ def _search(
     subject = asked.subject or query
     #: "tell me about Note 7": scaffolding strips "note" and leaves the digit, which names nothing; the title is "Note 7" (L-general-469).
     subject = f"note {subject}" if re.fullmatch(r"\d{1,2}", subject.strip()) and re.search(r"\bnotes?\s+#?\d", query, re.I) else subject
-    semantic, keyword = _candidates(session, subject, embeddings, scope)
+    from tessellate.ai import composer_ask  # at the call: the composer reads the search, so a module import closes a cycle
+
+    semantic, keyword = _candidates(session, subject, embeddings, scope, related=not composer_ask.names_nothing(query))
     # Kept before the range narrows them, so a subject match outside the
     # stated window stays reachable as a fallback without a second search.
     any_time = (semantic, keyword)

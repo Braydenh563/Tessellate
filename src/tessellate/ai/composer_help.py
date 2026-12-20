@@ -373,6 +373,7 @@ _NO_UNDO = lazy_compile(r"\bno undo\b", re.I)
 #: The sentence about emptying the bin, and the ask that wants it: it answers
 #: "how do I empty the bin" and nothing about deleting one thing.
 _EMPTYING_LINE = lazy_compile(r"\bempty the bin\b", re.I)
+_BRACKETED = lazy_compile(r"\([^()]*\)")
 _EMPTYING = lazy_compile(r"\b(?:empt\w*|clear\w*|purge\w*|wipe\w*)\b", re.I)
 
 #: The ask is for the list itself, not a word that merely touches it: "what
@@ -400,10 +401,12 @@ def _subject_fit(line: str, ask: dict) -> float:
     #: delete, deleted and deleting are one doing here (`_help_one`).
     said = any(_help_one(d, w) for d in ask["doing"] for w in words)
     subject = {_stem(w) for w in words}
-    objects = {_stem(w) for w in (ask["direct"] or ask["wanted"]) if w not in ask["doing"]}
+    #: A count word ("all", "two") says how many, not what: "To remove it all" is not about the notes asked of.
+    objects = {_stem(w) for w in (ask["direct"] or ask["wanted"]) if w not in ask["doing"] and w not in _HELP_WEAK}
     bonus = 2.5 if said and objects & subject else 0.0
     listing = _EXCEPTION.search(line)
-    emptying = _EMPTYING_LINE.search(line) and not ask["emptying"]
+    #: A mention in brackets ("(or Empty the bin at once)") is an aside of a sentence about deleting, not a sentence about emptying.
+    emptying = _EMPTYING_LINE.search(_BRACKETED.sub("", line)) and not ask["emptying"]
     return bonus - (1.5 if listing and not ask["asked_exception"] else 0.0) - (3.0 if emptying else 0.0) + (3.0 if _NO_UNDO.search(line) and ask["listed"] else 0.0)
 
 

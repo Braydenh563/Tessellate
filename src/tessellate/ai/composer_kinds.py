@@ -459,7 +459,7 @@ def inventory(session: Session, typed: str, today: date) -> str | None:
 _TOP = r"(?:(?:(?:top|first) )?(?P<n>\d+|one|two|three|four|five|ten) )?"
 _RANKED = (
     re.compile(rf"^(?:(?:show|list|give|get) (?:me )?)?(?:my |the |all my )?{_TOP}(?:most (?:used|opened|edited|worked on)|(?:most )?(?:often|frequently) (?:used|opened|edited)) {_KIND_WORDS}$", re.I),
-    re.compile(rf"^(?:what (?:was|is) |which (?:was|is) |show me |give me )?(?:my |the )?(?P<last>last|latest|most recent(?:ly edited)?|newest) {_KIND_WORDS}(?: (?:that )?i (?:edited|opened|changed|worked on|updated|used))?$", re.I),
+    re.compile(rf"^(?:what (?:was|is) |which (?:was|is) |show me |give me )?(?:my |the )?(?P<last>last|latest|most recent(?:ly edited)?|newest) {_KIND_WORDS}(?P<edit> (?:that )?i (?:edited|opened|changed|worked on|updated|used))?$", re.I),
 )
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}
 
@@ -473,6 +473,10 @@ def ranked(session: Session, typed: str, today: date) -> str | None:
     if kind not in ("document", "board", "map", "diagram", "code"):
         return None
     last = "last" in m.re.groupindex and m.group("last")
+    #: "My newest board" is the one made last (the one-board answer by size or age), not the one edited last:
+    #: only "newest board I edited" ranks by edit.
+    if last and last.lower() in ("newest", "latest") and not m.group("edit"):
+        return None
     rows = sorted(rows_of(session, kind), key=lambda r: _edited_at(r) or _EPOCH, reverse=True)
     word = _WORD[kind]
     if not rows:

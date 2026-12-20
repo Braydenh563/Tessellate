@@ -358,7 +358,7 @@ def _retrieve_ranked(session: Session, question: str, found: "_Found", attached:
     #: names, then the one that defines it, then the rest as retrieved.
     if as_of is None and found.mode != "recent":
         found.entries = note_rank.lead(found.entries, question)
-    stray = composed and composer_links.strays(question, found.entries, found.connected_ids)
+    stray = composed and composer_links.strays(question, found.entries, found.connected_ids, lambda e: manager.category_name_for(session, e))
     found.entries = [e for e in found.entries if e.id not in stray] if stray else found.entries
     #: A chat opened inside an open private space reads its sealed notes too (INBOX 1727).
     if intent.needs_retrieval(found.detected) and found.stats is None:

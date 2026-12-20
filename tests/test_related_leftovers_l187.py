@@ -247,4 +247,7 @@ def test_the_chat_find_call_sites_ask_for_related_words():
     from tessellate.search import search_manager
 
     assert "limit=POOL_COUNT_LIMIT, related=True" in Path(chat_pool.__file__).read_text(encoding="utf-8")
-    assert "limit=FUSION_DEPTH, related=True" in Path(search_manager.__file__).read_text(encoding="utf-8")
+    #: The find asks for related words unless the question names nothing ("who do I know", `composer_ask.names_nothing`).
+    text = Path(search_manager.__file__).read_text(encoding="utf-8")
+    assert "limit=FUSION_DEPTH, related=related" in text and "scope, related: bool = True)" in text
+    assert "related=not composer_ask.names_nothing(query)" in text
