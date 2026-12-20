@@ -659,6 +659,28 @@ MID_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
     },
     {
+        "id": "code-indent",
+        "keywords": (
+            "indent",
+            "indentation",
+            "spaces or tabs",
+            "tabs or spaces",
+            "tab width",
+            "indent size",
+            "detect indentation",
+            "change indentation",
+        ),
+        #: Written from `docIndentUnit` and `docIndentRender` (documents-file-kind.js).
+        "body": (
+            "A code document's status bar names its indentation: Spaces: 4, Spaces: 2 or Tabs. Press it to choose "
+            "2, 4 or 8 spaces or a tab for this document, or Detect from the file (the default), which follows "
+            "what the file already uses and shows it in the row. The choice is kept for the document across "
+            "reloads and is what Enter, Tab, Shift+Tab, Format and the indent guides use from then on. It does "
+            "not rewrite the indentation already in the file."
+        ),
+        "badge": {"label": "Library", "tab": "library"},
+    },
+    {
         "id": "mind-maps",
         "keywords": (
             "mind map",

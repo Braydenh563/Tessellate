@@ -282,7 +282,7 @@ function docCodeLintSource(CM) {
     const ext = type.ext;
     const state = view.state;
     const text = docStr(state.doc);
-    const unit = type.indent || "  ";
+    const unit = docIndentUnit(type);
     let found = [];
     //: What a Run would stop on (sucrase, the TypeScript pass) and the tree called clean: its
     //: "(line:col)" is the underline (L310). Loaded with the run scripts on the first such check.

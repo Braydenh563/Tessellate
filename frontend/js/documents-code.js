@@ -555,7 +555,7 @@ function docCompletionExtras(CM, type) {
     type.ext === "xml" ? docXmlAutoClose(CM) : [],
     ["css", "html"].includes(type.ext) ? docColorSwatches(CM) : [],
     ["css", "html", "py"].includes(type.ext) ? docHoverDocs(CM) : [],
-    docIndentGuides(CM, type.indent || "  "),
+    docIndentGuides(CM, docIndentUnit(type)),
     DOC_SYMBOL_EXTS.has(type.ext) ? docStickyScroll(CM) : [],
     docNativeSnippets(CM, type.ext),
     //: Every code file has the panel (Problems, Console); Run says itself
@@ -1443,11 +1443,11 @@ function docIndentMixFixes(text, unit, tabWidth, ext = null) {
 // one unit in, `}` back at the opener's depth) happens for every code type,
 // and a typed `}` snaps back to its opener through `indentOnInput`.
 //
-// **Tab** is unchanged, on purpose: `indentDocSelection` already indents the
-// caret or the selected lines by the file type's own unit and Shift+Tab takes
-// it back, in code and prose alike, with Escape then Tab as the way out of
-// the editor (`docTabEscapes`). The unit below is that same `type.indent`, so
-// Enter, Tab and the formatter all indent by one amount.
+// **Tab** indents the caret or the selected lines (`indentDocSelection`) and
+// Shift+Tab takes it back, in code and prose alike, with Escape then Tab as
+// the way out of the editor (`docTabEscapes`). The unit below is `docIndentUnit`
+// (the chosen indent, else the file's own, else the type's), which Tab, the
+// formatter, the guides and the status bar read too: one amount for all.
 
 //: The types whose indentation this file answers, because the bundle has no
 //: grammar for them that could: every code type except the five with Lezer
@@ -1491,7 +1491,7 @@ function docCodeIndentAt(cx, pos) {
 function docCodeEditing(CM, type) {
   const ext = type.ext;
   const parts = [
-    CM.language.indentUnit.of(docDetectIndent(currentDoc?.content, type.indent || "  ")),
+    CM.language.indentUnit.of(docIndentUnit(type)),
     CM.autocomplete.closeBrackets(),
     CM.view.keymap.of([
       ...CM.autocomplete.closeBracketsKeymap,
@@ -1598,7 +1598,7 @@ async function docFormatCode(...args) {
 function docCodeFixNow(view, source, key, name, from) {
   const text = docStr(view.state.doc);
   const type = docFileType();
-  const unit = type.indent || "  ";
+  const unit = docIndentUnit(type);
   if (source === "py-colon") {
     const fix = docPythonColonFix(text, view.state.doc.lineAt(from).number);
     return fix && fix.name === name ? fix : null;

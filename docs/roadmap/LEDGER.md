@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 15 | 0 | 0 | 7 | 15 |
 | chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
-| documents | 0 | 23 | 0 | 1 | 3 | 23 |
+| documents | 0 | 22 | 0 | 1 | 3 | 22 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 23 | 0 | 3 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 332 | 3 | 9 | 233 | 335 |
+| all | 0 | 331 | 3 | 9 | 233 | 334 |
 
 ## Dispatch
 
@@ -252,7 +252,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-316** `documents` open, M: Export formats (Markdown, PDF, Word, HTML, plain text) chosen from the one print dialog, with the same style choice. From L-documents-246.
 - [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 - [ ] **L-documents-319** `documents` open, M: Full screen as an app-wide toggle: F11 outside the editor, a top-bar button, the command palette and the View menu, state kept apart from the focus view. From L-documents-258.
-- [ ] **L-documents-1103** `documents` open, S: Show the detected indent in the code status bar and let it be changed per document. From L-documents-281 split. Evidence: documents-code.js docDetectIndent detects; no status-bar indicator or per-document override yet
 - [ ] **L-documents-1104** `documents` open, S: Whole-document columns leftovers: the properties select without front matter, a stale doc-body-cols class on a non-markdown preview, HTML and Word export, a real print check. From docsA2-1220. Evidence: worker report on 700e16be: doc-body-cols is cleared only when a markdown document renders; the select shows only with a front matter block; HTML download and Word export ignore columns:; print columns not rendered
 - [ ] **L-documents-1105** `documents` open, S: Driven checks left from L-documents-251 and 260: References and the citation picker in the app, the signature block in Read, printed mirror and first page, a Live player for a video link. From docsA2-1220. Evidence: worker reports on c16408cd and 6da3b5d4: Live shows a video link as text; References and the Citation by key picker were node-tested only; signature block line breaks unchecked in Read; mirror and first-page print CSS read back, not printed
 - [ ] **L-documents-1106** `documents` open, S: Document Ask mode: remember the mode per document across reloads, and one real-model check of an answer. From docsA2-1220. Evidence: worker report on 4b678212: mode is session memory only; with no model the Ask input is disabled, send path driven by calling runDocAiEdit

@@ -403,7 +403,7 @@ def test_pairs_and_the_indent_service_are_mounted_for_code_only():
     assert "docCodeEditing(CM, type)" in tools
     assert "type.previewable" in tools and 'docView === "plain"' in tools
     editing = _function("docCodeEditing")
-    for piece in ("closeBrackets()", "closeBracketsKeymap", "indentUnit.of(type.indent",
+    for piece in ("closeBrackets()", "closeBracketsKeymap", "indentUnit.of(docIndentUnit(type))",
                   "indentService.of(docCodeIndentAt)"):
         assert piece in editing, piece
     #: Mounted nowhere else, so there is one place pairs are decided.

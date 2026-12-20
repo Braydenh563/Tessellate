@@ -161,6 +161,7 @@ TOPIC_LEADS: dict[str, str] = {
     "code-lint": "See likely mistakes in a code file underlined, with Ruff for Python as an extra.",
     "json-schema": "Check a JSON file against a schema in your Library and complete its keys.",
     "code-completions": "Save typing in code with suggestions and short words that expand into blocks.",
+    "code-indent": "Choose spaces or tabs, and how wide, for one code document.",
     "code-tabs": "Keep several documents open as tabs and switch between them.",
     "vim-keys": "Turn on Vim's modes and keys in code and documents.",
     "code-run": "Run a code document safely and see what it prints, away from the network.",

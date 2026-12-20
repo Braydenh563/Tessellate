@@ -106,7 +106,7 @@
     //: One undo step per Tab, not one per burst, see `docUndoBreak`.
     docUndoBreak();
     const type = docFileType();
-    const unit = type.indent || "  ";
+    const unit = docIndentUnit(type);
     const { start, end, text } = docSelectedLines(box);
     const multiline = text.includes("\n") || box.selectionEnd > box.selectionStart;
     //: Read before anything is replaced: an edit moves the surface's own

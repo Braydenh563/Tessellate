@@ -174,6 +174,7 @@
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
     docTypeSync(type);
+    docIndentRender();
     docSetPlaceholder(docPlaceholderFor(type));
 
     // A code file has no rendered form. Offering Live and Split for one is
@@ -616,5 +617,79 @@
     return best ? " ".repeat(Number(best[0])) : fallback;
   }
 
-  Object.assign(window, { docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
+  //: **The unit this document indents by, one answer for every reader** (L-documents-1103): Enter and the guides
+  //: (documents-code.js), Tab (`indentDocSelection`), Format and the checks' fixes read `docIndentUnit`, so what the status
+  //: bar says is what a keystroke inserts. Chosen per document (2, 4, 8 or a tab) and kept in `prefs` like the word goal
+  //: (`docIndent:<id>`, a writing aid and not notebook data), else read from the file once per open and type, so the
+  //: unit does not shift under the typing of a file that began empty. A choice changes what is typed from now on; it
+  //: never rewrites the indentation the file already has.
+  const DOC_INDENT_CHOICES = { 2: "  ", 4: "    ", 8: "        ", tab: "\t" };
+  const docIndentSeen = { key: "", unit: "" };
+
+  function docIndentChoice() {
+    const choice = currentDoc?.id ? prefs.get(`docIndent:${currentDoc.id}`, "") : "";
+    return choice in DOC_INDENT_CHOICES ? choice : "";
+  }
+
+  //: `text` given re-reads the file (the menu's "Detect from the file"); else the first answer for this open stands.
+  function docIndentDetected(type, text) {
+    const key = `${currentDoc?.id ?? ""}|${type.ext}`;
+    if (text === undefined && docIndentSeen.key === key) return docIndentSeen.unit;
+    docIndentSeen.key = key;
+    docIndentSeen.unit = docDetectIndent(text === undefined ? currentDoc?.content : text, type.indent || "  ");
+    return docIndentSeen.unit;
+  }
+
+  function docIndentUnit(type = docFileType()) {
+    return DOC_INDENT_CHOICES[docIndentChoice()] || docIndentDetected(type);
+  }
+
+  const docIndentWords = (unit) => (unit === "\t" ? "Tabs" : `Spaces: ${unit.length}`);
+
+  //: The bar's button and its menu, rebuilt only when what they say changes (this runs on every type sync and open).
+  function docIndentRender() {
+    const slot = $("doc-indent-slot");
+    if (!slot) return;
+    const type = docFileType();
+    const shown = Boolean(currentDoc?.id) && !type.previewable && !["txt", "csv"].includes(type.ext);
+    slot.classList.toggle("hidden", !shown);
+    if (!shown) return;
+    const choice = docIndentChoice();
+    const detected = docIndentDetected(type);
+    const words = docIndentWords(choice ? DOC_INDENT_CHOICES[choice] : detected);
+    const stamp = `${currentDoc.id}|${choice}|${detected}`;
+    if (slot.dataset.stamp === stamp) return;
+    slot.dataset.stamp = stamp;
+    const rows = [["2", "Spaces: 2"], ["4", "Spaces: 4"], ["8", "Spaces: 8"], ["tab", "Tabs"]].map(([key, label]) => ({
+      label, radio: true, current: choice === key, group: "unit", run: () => docIndentSet(key),
+    }));
+    rows.push({
+      label: `Detect from the file (${docIndentWords(detected)})`, radio: true, current: !choice, group: "auto",
+      title: "Follow what the file uses", run: () => docIndentSet(""),
+    });
+    const wrap = kebabMenu(rows, "Indentation");
+    const opener = wrap.querySelector(":scope > button");
+    opener.classList.remove("icon-only", "kebab-opener", "ghost", "small");
+    opener.classList.add("doc-statusbar-item", "doc-statusbar-button", "doc-type-button");
+    setLabel(opener, words);
+    opener.title = "Change the indentation";
+    opener.setAttribute("aria-label", `${words}, indentation`);
+    slot.replaceChildren(wrap);
+  }
+
+  //: A compartment reconfigure of the code tools (the pair every other type-driven change uses), so the caret, the
+  //: scroll and the undo history stay.
+  function docIndentSet(key) {
+    if (!currentDoc?.id) return;
+    if (key) prefs.set(`docIndent:${currentDoc.id}`, key);
+    else {
+      prefs.remove(`docIndent:${currentDoc.id}`);
+      docIndentDetected(docFileType(), docText());
+    }
+    docIndentRender();
+    const CM = window.CM6;
+    if (docCmView && CM && docCmParts.code) docCmView.dispatch({ effects: docCmParts.code.reconfigure(docCodeTools(CM)) });
+  }
+
+  Object.assign(window, { docIndentUnit, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
 })();

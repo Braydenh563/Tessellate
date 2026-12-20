@@ -555,7 +555,7 @@
       toast("The text changed while it was being checked. Format again.", "info");
       return false;
     }
-    const unit = type.indent || "  ";
+    const unit = docIndentUnit(type);
     const first = state.doc.lineAt(sel.from);
     //: A selection that ends at the very start of a line does not take that
     //: line with it, as in every editor's "indent the selected lines".
