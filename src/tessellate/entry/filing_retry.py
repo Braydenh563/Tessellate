@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import logging
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta, timezone
 
 from tessellate.ai import janitor, lexical_filing
 from tessellate.core import database_base, deps, jobs
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import manager, manager_text
+from tessellate.entry.filing_late import LateFiling
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -77,9 +78,7 @@ def _ask(session, entry, workspace_id: str) -> bool:  # noqa: ANN001
     )
     if method != "llm" or lexical_filing.holds_sensitive(content, category) or lexical_filing.is_unsure(confidence):
         return False
-    from tessellate.entry.filing_background import _LateFiling
-
-    _LateFiling(entry.id, workspace_id, content).apply(category, confidence, stand_in)
+    LateFiling(entry.id, workspace_id, content).apply(category, confidence, stand_in)
     return True
 
 

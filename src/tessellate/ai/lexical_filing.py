@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_evidence, note_shape, plain_words
+from tessellate.ai import filing_evidence, filing_first, filing_noise, note_shape, plain_words
 from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
@@ -102,13 +102,8 @@ def tokens(text: str) -> list[str]:
         out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
     for word in _WORD.findall((text or "").lower()):
         word = word.replace("'", "")
-        if len(word) < 2 or word in _STOP:
-            continue
-        if len(word) > 4 and word.endswith("ies"):
-            word = word[:-3] + "y"
-        elif len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-            word = word[:-1]
-        out.append(word)
+        if len(word) >= 2 and word not in _STOP and not filing_noise.is_noise(word):
+            out.append(filing_noise.fold(word))
     return out
 
 
@@ -753,8 +748,15 @@ def _note_read(session: Session, note: tuple, query_bag: dict, corpus_side: tupl
 
 
 def decide(session: Session, content: str, exclude_entry_id: int | None = None) -> Decision:
-    """Where the notebook's own words, and the pack's topics, put `content`.
-    Never a category the notebook lacks; a new one only as a `proposal`."""
+    """Where its opening or kind (`filing_first`), else the notebook's words and the pack's topics, put
+    `content`. Never a category the notebook lacks; a new one only as a `proposal`."""
+    decision = _decide_by_vote(session, content, exclude_entry_id)
+    first = filing_first.read_first(session, content, exclude_entry_id)
+    held_for = None if first is None or _auto_file_sensitive() else holds_sensitive(content, first.name)
+    return decision if first is None else filing_first.file_first(decision, first, held_for)
+
+
+def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None = None) -> Decision:
     from tessellate.ai import taxonomy
 
     #: The note's own words: a quotation, an image's address or an OCR

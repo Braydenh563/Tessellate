@@ -14,8 +14,7 @@ from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.ai import janitor
 from tessellate.core import deps
-from tessellate.core.database import Entry
-from tessellate.entry import filing_background, filing_retry, manager
+from tessellate.entry import filing_retry, manager
 
 BURST = ("milk and eggs from the shop", "more shopping: bread", "shopping list for friday")
 
