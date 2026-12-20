@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- A companion that finishes a move under a far, still mouse leaves the hit test again: the move's end re-marks the pointer (`data-nmb-far` false to true 4 s after a move, sweep; L-general-799).
 - Editing N objects on a private board looks the board up once per flush, one column, not a full entry per object (13 to 2 entries SELECTs for 12 objects; L-general-795).
 - Chat: a rename by sentence reads a kind word with one slip ("rename the gol Learn Spanish to ..."), never an everyday word or a name; the composer reaches `frame_refs` through `follow_items.ask` (composer boundary held at 63).
 - Board sealing helpers move to `entry/private_board.py`, so `manager_private` and `private_space` no longer import each other (import-cycle ratchet green); the act-access fixture names the three rename acts.

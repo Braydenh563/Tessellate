@@ -375,7 +375,12 @@
     nameMarkBuddyAloft(!overBars.includes(spot.kind) && !overBars.includes(fromKind));
     K.nameMarkBuddyState(buddy);
     const moving = nmb.anim;
-    moving?.finished.then(() => nmb.anim === moving && K.nameMarkBuddyState(buddy), () => {});
+    //: L-general-799: the move's end looks at the pointer again, so a mouse that stayed far and still while it
+    //: walked puts it back out of the hit test (`away` answers no until every animation has finished).
+    moving?.finished.then(() => {
+      if (nmb.anim === moving) K.nameMarkBuddyState(buddy);
+      K.nameMarkBuddyPointer?.mark();
+    }, () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
       //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
       //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).
