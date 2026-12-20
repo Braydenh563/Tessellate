@@ -119,7 +119,7 @@ def _rekey_audit_payloads(session: Session, swap) -> None:  # noqa: ANN001
                 continue
             fresh = {
                 name: swap(state[name])
-                for name in ("content", "reason")
+                for name in ("content", "reason", "data", "sealed")  # a board's items and its own settings (L-whiteboard-166)
                 if isinstance(state.get(name), str) and crypto.is_encrypted(state[name])
             }
             if fresh:

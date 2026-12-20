@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14713, test files 4306, tests 30004, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14714, test files 4307, tests 30007, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14713)
+## Backend modules (14714)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -34998,13 +34998,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `orphans` | src/tessellate/entry/paths.py:666 |
 | `pagerank` | src/tessellate/entry/paths.py:573 |
 
-### src/tessellate/entry/private_board.py (12)
+### src/tessellate/entry/private_board.py (13)
 
 | Name | File:line |
 |---|---|
 | `_board_items` | src/tessellate/entry/private_board.py:95 |
 | `_forget_thumb` | src/tessellate/entry/private_board.py:101 |
-| `_item_log` | src/tessellate/entry/private_board.py:137 |
+| `_item_log` | src/tessellate/entry/private_board.py:139 |
+| `_settings_log` | src/tessellate/entry/private_board.py:168 |
 | `parse_settings` | src/tessellate/entry/private_board.py:35 |
 | `put_settings_text` | src/tessellate/entry/private_board.py:55 |
 | `raw_settings` | src/tessellate/entry/private_board.py:60 |
@@ -35013,7 +35014,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `settings_of` | src/tessellate/entry/private_board.py:25 |
 | `settings_text` | src/tessellate/entry/private_board.py:44 |
 | `store_settings` | src/tessellate/entry/private_board.py:49 |
-| `unseal_board_items` | src/tessellate/entry/private_board.py:127 |
+| `unseal_board_items` | src/tessellate/entry/private_board.py:128 |
 
 ### src/tessellate/entry/private_files.py (30)
 
@@ -36900,7 +36901,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30004)
+## Tests (30007)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40039,6 +40040,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_press_no_forced_layout_519.py | 1 |
 | tests/test_privacy_receipt.py | 20 |
 | tests/test_private_answer_scrub.py | 3 |
+| tests/test_private_board_audit_166.py | 3 |
 | tests/test_private_board_data_163.py | 7 |
 | tests/test_private_board_media_789.py | 13 |
 | tests/test_private_board_media_sync_789.py | 2 |
