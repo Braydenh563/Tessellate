@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 217 | 0 | 0 | 55 | 217 |
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
-| documents | 0 | 60 | 0 | 1 | 3 | 60 |
+| documents | 0 | 61 | 0 | 1 | 3 | 61 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 47 | 0 | 0 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 558 | 0 | 3 | 230 | 558 |
+| all | 0 | 559 | 0 | 3 | 230 | 559 |
 
 ## Dispatch
 
@@ -336,7 +336,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
-- [ ] **L-documents-248** `documents` open, M: INBOX 1921 (i): Before building (judge rung): a feature matrix of the editor against everyday professional editors (the taken-for-granted features: smart quotes, . From INBOX 1921 (i), owner 2026-12-16. Evidence: Before building (judge rung): a feature matrix of the editor against everyday professional editors (the taken-for-granted features: smart quotes, find in selection, go to heading, word count goals, paste as plain, keep-with-next, footnotes, comments, track changes, table tools, headers and footers), each row marked built, broken or missing, then a `ux-auditor` and `blind-tester` pass on the result. Every feature placed by the `docs/DESIGN.md` recipes, keyboard reachable, in Help and the Guide (standing order 13).
 - [ ] **L-documents-249** `documents` open, M: INBOX 1921 (j): The blank editor after an idle lock is 1913. From INBOX 1921 (j), owner 2026-12-16. Evidence: The blank editor after an idle lock is 1913.
 - [ ] **L-documents-250** `documents` open, M: INBOX 1921 (k): The word counts disagree again (2445 in the list, 2,312 in the dock): 1920 (b). From INBOX 1921 (k), owner 2026-12-16. Evidence: The word counts disagree again (2445 in the list, 2,312 in the dock): 1920 (b).
 - [ ] **L-documents-251** `documents` open, M: INBOX 1921 (l): The owner, ~14:10Z: "also with the document editor, what about other stylng like footers headers footnotes, page numbers, citations references . From INBOX 1921 (l), owner 2026-12-16. Evidence: The owner, ~14:10Z: "also with the document editor, what about other stylng like footers headers footnotes, page numbers, citations references maybe?? signatures?? idk." Recommendation (taken): in the (i) matrix and built with the page view (f) and print (g): headers and footers (first page different, odd and even), page numbers with a format, footnotes and endnotes that renumber, citations from a references list (one style first, more later) with a bibliography block, and a signature block (typed name, drawn or image signature, date line). Each saved in the Markdown so the file stays readable elsewhere.
@@ -396,6 +395,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-313** `documents` open, M: Editor ... menu taller than the window: cap its height and scroll it. From worker documents 1220, L-documents-269 repro. Evidence: sweep: at 800x600 the editor ... menu (#doc-dock-menu, 12 items) has 3 items off-screen or under the status bar, at 390x800 7 of 21
 - [ ] **L-documents-315** `documents` open, M: Page view for print: paper size, margins and page breaks drawn in the editor (zoom, column width and sidebar sizing are built). From L-documents-245.
 - [ ] **L-documents-316** `documents` open, M: Export formats (Markdown, PDF, Word, HTML, plain text) chosen from the one print dialog, with the same style choice. From L-documents-246.
+- [ ] **L-documents-317** `documents` open, S: Dock command: Go to heading, a keyboard-reachable list of the document's headings. From L-documents-248.
+- [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
