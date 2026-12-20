@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 14 | 0 | 0 | 7 | 14 |
+| graph | 0 | 13 | 0 | 0 | 7 | 13 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 343 | 2 | 8 | 233 | 345 |
+| all | 0 | 342 | 2 | 8 | 233 | 344 |
 
 ## Dispatch
 
@@ -65,7 +65,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
 - [ ] **L-graph-129** `graph` open, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms.
-- [ ] **L-graph-130** `graph` open, M: Tessellation: rare camera overshoot after a layout switch, and the minimap band leaves the cells off-centre. From L-graph-94 follow-up. Evidence: 1280x800, 40 notes, force to Tessellation: 1 run in 14 still ends at k 0.83 (cells under the toolbar), cause not found: not fitCheck set before frameTree (dropped now), not the force worker's fits, not a second transition on the svg. Also the treemap and tessellation band leaves the minimap's width empty on the left (270 left vs 80 right at 1280x800) instead of centring in the canvas less the corner.
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.

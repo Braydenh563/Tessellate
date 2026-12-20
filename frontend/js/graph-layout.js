@@ -587,6 +587,7 @@ function arcFrame(nodes, links, width, height, vertical) {
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
   //: In the part of the map the overlays and open panels leave (INBOX 792,
   //: `gcFitInsets`), as the force layout's fit is.
+  const [fullW, fullH] = [width, height];
   const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
   if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
@@ -673,7 +674,9 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
         : 10 - scale * minY;
   //: Same rule as `fitGraphToView`: see the note beside its own check.
   if (!graphMinimapFinite(tx, ty, scale)) return;
-  const framed = d3.zoomIdentity.translate(tx + offX, ty + offY).scale(scale);
+  const at = { left: scale * minX + tx + offX, right: scale * maxX + tx + offX, top: scale * minY + ty + offY, bottom: scale * maxY + ty + offY };
+  const shift = GraphCanvasKit.gcWholeShift(whole && own && spanX * scale <= width - 20, at, ins, fullW);
+  const framed = d3.zoomIdentity.translate(tx + offX + shift, ty + offY).scale(scale);
   //: Instant is applied now, not as a zero-length transition: d3 runs that
   //: on its next timer frame, and the canvas paints one frame before it.
   //: As long as the notes' own glide (`GC_LAYOUT_MS`), so frame and notes
