@@ -9181,3 +9181,34 @@ def test_the_tile_re_reads_its_slot_with_the_shared_size_observer() -> None:
     one shared observer), and the job stops when the tile goes back to its picture."""
     lazy = (ROOT / "frontend" / "js" / "locked-picture.js").read_text(encoding="utf-8")
     assert "observeSize(" in lazy and "observeSize.stop(" in lazy and "new ResizeObserver" not in lazy
+
+
+def _hover_hide_rules_outside_a_hover_query() -> list[str]:
+    """Rules whose selector needs a positive :hover or :focus-within and that set opacity 0."""
+    bad: list[str] = []
+    for sheet in sorted((ROOT / "frontend" / "css").glob("*.css")):
+        css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
+        stack: list[str] = []  # the prelude of every open block
+        pos = 0
+        for m in re.finditer(r"[{}]", css):
+            if m.group() == "{":
+                stack.append(css[pos : m.start()].strip())
+            else:
+                prelude = stack.pop() if stack else ""
+                body = css[pos : m.start()]
+                if "{" not in body and not prelude.startswith("@"):
+                    sel = re.sub(r":not\((?:[^()]|\([^()]*\))*\)", "", prelude)
+                    sel = re.sub(r":where\((?:[^()]|\([^()]*\))*\)", "", sel)
+                    if re.search(r":hover|:focus-within", sel) and re.search(r"(?<![-\w])opacity:\s*0\s*(;|$)", body.strip()):
+                        if not any("hover: hover" in p or p.startswith("@starting-style") for p in stack):
+                            bad.append(f"{sheet.name}: {prelude[:90]!r}")
+            pos = m.end()
+    return bad
+
+
+def test_a_hover_hide_rule_sits_inside_a_hover_hover_query() -> None:
+    """L-ui-modernisation-601: a rule that hides on :hover outranks a `(hover: none)` rule that shows (on touch the
+    last tap leaves :hover on, so a control was invisible yet tappable). Wrapped in `(hover: hover)`, touch never
+    meets it and no rule has to out-rank it."""
+    assert _hover_hide_rules_outside_a_hover_query() == []
+

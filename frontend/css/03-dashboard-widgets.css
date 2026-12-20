@@ -3142,17 +3142,16 @@ button.answer-figure-open {
   }
 }
 
-#entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
-  opacity: 0;
-}
+/* Only a pointer hides the chip's menu until the chip is pointed at. On touch the
+   last tap leaves the row matching :hover, so a hide rule out-ranked the
+   `(hover: none)` show rule and left a 44x24 button invisible yet tappable. */
+@media (hover: hover) {
+  #entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
+    opacity: 0;
+  }
 
-#entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
-#entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  #entry-list .link-connection > .menu-wrap {
+  #entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
+  #entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
     opacity: 1;
   }
 }
