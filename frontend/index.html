@@ -4777,6 +4777,10 @@ Link to another note with [[its first few words]]."></textarea>
               <i class="ph ph-note pop-glyph" aria-hidden="true"></i><strong id="graph-popup-title" class="dialog-head-title">Note</strong>
               <span class="graph-popup-filed"><span id="graph-popup-category" class="chip tag hidden"></span><span id="graph-popup-confidence" class="graph-popup-confidence hidden"></span></span>
             </span>
+            <!-- Save stands in the head, shown once the note is edited: in the row
+ under the body it made the panel 16px taller on the first keystroke and
+ clipped the tags box (L-graph-107). -->
+            <button id="graph-popup-save" class="small hidden" type="button">Save</button>
             <button id="graph-popup-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
           <!-- The body is the one part that scrolls (INBOX 1630): the head above and
@@ -4802,13 +4806,9 @@ Link to another note with [[its first few words]]."></textarea>
           <input id="graph-popup-tags" type="text" placeholder="Tags, comma separated"
             aria-label="Tags">
           </div>
-          <!-- The button is hidden until the note is actually edited: a Save
- that is always there is a permanent call to action on a panel
- you mostly open to read. The status line stays in the row
- either way, because "couldn't load this note" has to be able to
- speak before anything has been changed. -->
+          <!-- The status line only: "couldn't load this note" has to be able to
+ speak before anything has been changed. Save itself is in the head. -->
           <div class="row graph-popup-saverow" id="graph-popup-saverow">
-            <button id="graph-popup-save" class="small hidden">Save</button>
             <span id="graph-popup-status" class="status" role="status"></span>
           </div>
           <!-- Everything you can do with this note, without leaving the map -->

@@ -1698,6 +1698,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .graph-popup-head > button.dialog-head-btn,
+.graph-popup-head > #graph-popup-save,
 .graph-popup-head>#graph-popup-close {
   flex: none;
   align-self: flex-start;
@@ -1722,9 +1723,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   line-height: 1.4;
 }
 
-/* The Save button is hidden until the note is edited, so most of the time
-   this row holds nothing visible at all: it must not reserve height it is
-   not using, or the panel keeps a gap the reader cannot account for. */
+/* The status line's row. It holds nothing most of the time, so it must not
+   reserve height it is not using, or the panel keeps a gap the reader cannot
+   account for. Save is in the head (L-graph-107). */
 .graph-popup-saverow {
   gap: var(--space-3);
   min-height: 0;
