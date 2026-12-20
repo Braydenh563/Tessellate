@@ -12,9 +12,9 @@ from __future__ import annotations
 from tests import _ask_set
 from tests._clock import pin_clock
 
-#: Measured 2026-12-20 on the base of the row: 140 of 200; 179 after L-chat-980's compare slice.
-FLOORS = {"when": 29, "where": 21, "amount": 28, "who": 21, "yesno": 25, "compare": 14, "what": 13, "follow": 28}
-TOTAL = 179
+#: Measured 2026-12-20 on the base of the row: 140 of 200; 179 after L-chat-980's compare slice, 186 after its none slice.
+FLOORS = {"when": 30, "where": 22, "amount": 29, "who": 23, "yesno": 25, "compare": 14, "what": 15, "follow": 28}
+TOTAL = 186
 
 
 def _missed(rows: list[dict], kind: str | None = None) -> str:

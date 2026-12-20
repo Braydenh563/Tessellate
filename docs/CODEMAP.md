@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4477, tests 30680, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15100, test files 4477, tests 30681, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -17597,7 +17597,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15095)
+## Backend modules (15100)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18187,28 +18187,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Ask` | src/tessellate/ai/ask_focus.py:56 |
-| `_a_year` | src/tessellate/ai/ask_focus.py:161 |
-| `_about` | src/tessellate/ai/ask_focus.py:170 |
-| `_cited` | src/tessellate/ai/ask_focus.py:141 |
-| `_figure` | src/tessellate/ai/ask_focus.py:165 |
-| `_figures` | src/tessellate/ai/ask_focus.py:252 |
+| `_a_year` | src/tessellate/ai/ask_focus.py:163 |
+| `_about` | src/tessellate/ai/ask_focus.py:172 |
+| `_cited` | src/tessellate/ai/ask_focus.py:143 |
+| `_figure` | src/tessellate/ai/ask_focus.py:167 |
+| `_figures` | src/tessellate/ai/ask_focus.py:254 |
 | `_framed` | src/tessellate/ai/ask_focus.py:80 |
-| `_named` | src/tessellate/ai/ask_focus.py:157 |
-| `_ordered` | src/tessellate/ai/ask_focus.py:175 |
-| `_per` | src/tessellate/ai/ask_focus.py:219 |
-| `_period` | src/tessellate/ai/ask_focus.py:150 |
-| `_place` | src/tessellate/ai/ask_focus.py:184 |
-| `_rate` | src/tessellate/ai/ask_focus.py:208 |
-| `_sentences` | src/tessellate/ai/ask_focus.py:137 |
-| `_spans` | src/tessellate/ai/ask_focus.py:146 |
-| `_thing` | src/tessellate/ai/ask_focus.py:262 |
-| `_verb` | src/tessellate/ai/ask_focus.py:238 |
-| `_where` | src/tessellate/ai/ask_focus.py:197 |
-| `_which` | src/tessellate/ai/ask_focus.py:267 |
-| `answer` | src/tessellate/ai/ask_focus.py:131 |
+| `_named` | src/tessellate/ai/ask_focus.py:159 |
+| `_ordered` | src/tessellate/ai/ask_focus.py:177 |
+| `_per` | src/tessellate/ai/ask_focus.py:221 |
+| `_period` | src/tessellate/ai/ask_focus.py:152 |
+| `_place` | src/tessellate/ai/ask_focus.py:186 |
+| `_rate` | src/tessellate/ai/ask_focus.py:210 |
+| `_sentences` | src/tessellate/ai/ask_focus.py:139 |
+| `_spans` | src/tessellate/ai/ask_focus.py:148 |
+| `_thing` | src/tessellate/ai/ask_focus.py:264 |
+| `_verb` | src/tessellate/ai/ask_focus.py:240 |
+| `_where` | src/tessellate/ai/ask_focus.py:199 |
+| `_which` | src/tessellate/ai/ask_focus.py:269 |
+| `answer` | src/tessellate/ai/ask_focus.py:133 |
 | `events` | src/tessellate/ai/ask_focus.py:96 |
 | `read` | src/tessellate/ai/ask_focus.py:65 |
 | `said` | src/tessellate/ai/ask_focus.py:84 |
+
+### src/tessellate/ai/ask_none.py (5)
+
+| Name | File:line |
+|---|---|
+| `_cased` | src/tessellate/ai/ask_none.py:87 |
+| `_reminders` | src/tessellate/ai/ask_none.py:70 |
+| `_thing` | src/tessellate/ai/ask_none.py:40 |
+| `_written` | src/tessellate/ai/ask_none.py:80 |
+| `said` | src/tessellate/ai/ask_none.py:50 |
 
 ### src/tessellate/ai/ask_slot.py (10)
 
@@ -37701,7 +37711,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30680)
+## Tests (30681)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37852,7 +37862,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_records_voice.py | 5 |
 | tests/test_ask_reload_restore_1212.py | 3 |
 | tests/test_ask_sees_tags_and_files.py | 5 |
-| tests/test_ask_set_980.py | 2 |
+| tests/test_ask_set_980.py | 3 |
 | tests/test_ask_set_l936.py | 2 |
 | tests/test_ask_slot_l936.py | 4 |
 | tests/test_ask_threads_l_chat_58.py | 3 |

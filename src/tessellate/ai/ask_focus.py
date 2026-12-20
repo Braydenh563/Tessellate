@@ -113,7 +113,9 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
         judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words) or ask_compare.said(session, question, now, words)
         if judged is None:
-            return None
+            #: Last: a question about a thing no note holds says so, never quoting the nearest note.
+            none = importlib.import_module("tessellate.ai.ask_none").said(session, question, words)
+            return [{"type": "answer", "delta": none}] if none else None
         text, frame = judged[0], {"note_ids": [judged[1]], "subject": judged[2], "refs": []}
     led, quote = _LINKED.search(text), _QUOTED.search(text)
     rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []

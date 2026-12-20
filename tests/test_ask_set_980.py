@@ -66,3 +66,31 @@ def test_a_comparison_is_judged_only_on_figures_of_one_kind(session):
     assert ask_compare.said(session, "is my rent more than the gym", _ask_set.NOW, words)[0].startswith("Yes, 320 against 18")
     assert ask_compare.said(session, "what is my cheapest phone plan", _ask_set.NOW, words) is None
     assert ask_compare.read("which is cheaper, the mazda or the corolla") is None
+
+
+NONE = [
+    "when: when is tom's birthday | !none",
+    "where: where is my umbrella | !none",
+    "amount: how much is my electricity bill | !none",
+    "who: who is my dentist's receptionist | !none",
+    "who: who is my landlord's plumber | !none",
+    "what: what is the gym door code | !none",
+    "what: when is the stat1070 final | !none",
+    "when: when is wei's birthday | !none",
+    "what: what is the wifi username | !none",
+    #: The same shapes with a note behind them are still answered.
+    "when: when is mum's birthday | 9 March",
+    "what: what is the bike lock code | 4821",
+    "where: where is the router | hallway cupboard",
+    "what: what is on my groceries list | milk",
+    #: A sum, a doing or a reminder is another reader's, never "your notes don't say".
+    "amount: what is 17 * 23 | 391",
+    "what: what is dad's flight number | QF128",
+    "what: what is the laptop serial number | C02XK1",
+]
+
+
+def test_a_question_no_note_answers_says_so_and_quotes_nothing(client, session, monkeypatch):
+    missed = _asked(client, session, monkeypatch, NONE)
+    assert not missed, "\n".join(missed)
+
