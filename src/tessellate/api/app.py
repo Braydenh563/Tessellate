@@ -1497,6 +1497,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         from tessellate.api import routes_models
 
         routes_models.prewarm_installed()
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            from tessellate.core import extras as _extras  # L-general-566: the first Settings open finds sizes known
+
+            bgpool.thread("extras-footprints", _extras.warm_footprints)
         _warm_routes(_app)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             from tessellate.api import routes_websearch

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Settings: the sizes and versions of installed extras are read once at launch on a thread, so the first `GET /extras` no longer walks every package's files inside the request (5,058 ms on the owner's machine; 18 ms here cold, so the fix is by design and the owner's number is the check) (L-general-566)
 - Dashboard, first run: Quick capture is as tall as its own content (157px to 108px at 1440), the steps card stays at the top of its row when folded (it dropped 31px), and the name field wraps under its title at 146px wide (was 50px) with the placeholder "Your first name" whole (L-general-589, 590, 591)
 - Banner: a persona's welcome no longer reads "Hush, post-lunch, Brayden."; an interjection and a time phrase are two short sentences ("Hush. Post-lunch, Brayden."), so the name is never behind a second comma, pinned for every persona and time of day (L-general-582)
 - Lock screen: typing anywhere on it lands in the password field was already built (status.js `lockFieldWants`); a browser test now pins it, keys pressed with the backdrop focused and none lost (L-general-572)
