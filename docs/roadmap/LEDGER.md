@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 53 | 0 | 1 | 25 | 53 |
+| ui-modernisation | 0 | 52 | 0 | 1 | 25 | 52 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 174 | 0 | 2 | 49 | 174 |
-| all | 0 | 589 | 0 | 3 | 230 | 589 |
+| all | 0 | 588 | 0 | 3 | 230 | 588 |
 
 ## Dispatch
 
@@ -433,7 +433,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-491** `ui-modernisation` open, S: [med] One dashboard, two note counts. From deep audit ux 2026-12-19, UX-15, med consistency. Evidence: hero, Digest, This week say 42; heatmap and status bar say 46 (4 private); 1440 Verified: run. Fix (the class): one count source with a single private-notes rule
 - [ ] **L-ui-modernisation-492** `ui-modernisation` open, M: [med] No-model state said three ways, plus two more indicators. From deep audit ux 2026-12-19, UX-16, med consistency. Evidence: Chat "No model connected...", Ask "Ollama is not answering at http://127.0.0.1:11434...", Settings "Nothing answered at ..."; plus "Model: off" and the AI switch; Connect mid-banner (ends x 1107 of 1392) Verified: run. Fix (the class): one no-model banner recipe and copy; 1906 a open, re-verified
 - [ ] **L-ui-modernisation-494** `ui-modernisation` open, S: [low] Password rule two ways. From deep audit ux 2026-12-19, UX-18, low copy. Evidence: #lock-setup-note "At least eight characters" vs #lock-error "Use at least 8 characters." Verified: run. Fix (the class): one string
-- [ ] **L-ui-modernisation-495** `ui-modernisation` open, S: [low] Note cards repeat their first line; heads differ. From deep audit ux 2026-12-19, UX-19, low polish. Evidence: gist duplicates the body on Notes 5, 3, 2, 1; Note 4 has no gist line; two search fields side by side on Notes (rail and dock); 1440 Verified: run. Fix (the class): gist only when it differs from the title line; one Notes search
 - [ ] **L-ui-modernisation-497** `ui-modernisation` open, S: [low] Small render slips. From deep audit ux 2026-12-19, UX-21, low polish. Evidence: Chat header "New chat" is a bordered card inside a bordered panel; diagram list "OK Yes" label a line lower than "End · No"; 1440 Verified: run. Fix (the class): border budget rule; one edge-row layout
 - [ ] **L-ui-modernisation-498** `ui-modernisation` open, S: [med] Timeline rows are `li role=button` holding 8 buttons. From deep audit ux 2026-12-19, UX-22, med a11y. Evidence: axe serious `list` x2 in both themes (`section[data-bucket] > .timeline-rows`); timeline.js:1547; nested interactive Verified: run (axe) + code. Fix (the class): keep `li` a listitem with one open button inside, or the Library roving recipe
 - [ ] **L-ui-modernisation-499** `ui-modernisation` open, M: [med] Card lists cost many Tab stops. From deep audit ux 2026-12-19, UX-23, med a11y. Evidence: consist.js: each note card about 12 stops (46 notes about 550), each Timeline row 9, no arrow-key roving; Library already roves (`LIBRARY_CARD_STOPS`, library-cards.js:333) Verified: run. Fix (the class): reuse the Library roving recipe on Notes and Timeline

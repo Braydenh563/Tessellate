@@ -39,3 +39,9 @@ def test_a_narrow_dock_never_clips_its_title_and_a_pointer_phone_reserves_no_emp
     assert ".dock:not(:has(.dock-find), .doc-dock) > .dock-identity {\n    flex: 1 0 auto;" in css
     assert "@media (hover: hover) and (max-width: 599.98px) {\n  #reminder-groups .entry-list li > .entry-meta {" in css
     assert '"tick when acts"' in css
+
+
+def test_a_gist_that_is_the_notes_own_opening_is_not_drawn_twice():
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/entry-card.js").read_text()
+    assert "function gistRepeatsOpening(gist, content)" in js
+    assert "entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)" in js
