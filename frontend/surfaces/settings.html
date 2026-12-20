@@ -525,6 +525,14 @@
                 </div>
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
                 <div id="custom-model-cards" class="model-grid"></div>
+                <div class="row hf-token-row">
+                  <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-models"
+                    placeholder="hf_... (optional)">
+                  <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                </div>
+                <p id="hf-token-note-models" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
               </div>
             </details>
             </div>
@@ -722,6 +730,14 @@
                 <button id="embed-pull-go" type="button" class="small ghost">Pull</button>
               </div>
               <p id="embed-pull-status" class="muted small" role="status"></p>
+                <div class="row hf-token-row">
+                  <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-search"
+                    placeholder="hf_... (optional)">
+                  <button id="hf-token-save-search" class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-search" class="ghost small hidden" type="button">Remove</button>
+                </div>
+                <p id="hf-token-note-search" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
             </details>
             </div>
             <!-- Not `hidden` any more: this used to appear only *while* a

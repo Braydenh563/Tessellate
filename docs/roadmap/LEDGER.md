@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 162 | 1 | 12 | 50 | 163 |
-| all | 0 | 548 | 1 | 24 | 231 | 549 |
+| general | 0 | 161 | 1 | 12 | 50 | 162 |
+| all | 0 | 547 | 1 | 24 | 231 | 548 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -567,7 +567,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-729** `general` open, M: Live refresh of another device open list or note on save (entries event on the job stream). From BACKLOG audit 2026-12-19, BL-expert-audit-202-1, area sync-lan, impact 3. Evidence: INBOX 881; no entries event found
 - [ ] **L-general-731** `general` open, S: Atlas head tilts to the mouse; check persona head and chat avatar look-at path. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-15, area companions, impact 1. Evidence: not verified built
 - [ ] **L-general-733** `general` open, M: Search history panel with re-run and clear, local only. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-25, area search, impact 2. Evidence: only WEB_SEARCH_HISTORY_MAX in web-results.js; no panel
-- [ ] **L-general-735** `general` open, M: Hugging Face token fields in Settings Models and Search and index, stored in keychain or encrypted. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-30, area security-privacy, impact 3. Evidence: no token field found
 - [ ] **L-general-736** `general` open, S: Reading and Captioning chip with ring on Library tiles and lightbox. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-34, area performance, impact 2. Evidence: no chip found
 - [ ] **L-general-737** `general` open, M: UI stalls while OCR and captioning start. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-36, area performance, impact 2. Evidence: uploads parsed in child process (CHANGELOG 1846); startup stall not verified
 - [ ] **L-general-739** `general` open, S: Companion double-click leaves it floating. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-26, area companions, impact 2. Evidence: not verified fixed
