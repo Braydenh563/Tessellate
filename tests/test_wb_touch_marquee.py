@@ -8,7 +8,8 @@ def test_long_press_arms_a_touch_marquee():
     assert "function wbArmLongPress(e)" in js
     assert "wbArmLongPress(e);" in js
     # The zoom's own touchmove is swallowed once the press has held, so the same finger draws.
-    assert 'window.addEventListener("touchmove", lp.block, { capture: true, passive: false })' in js
+    # (Passive since the hub 8 CI fixes: the board is touch-action none, so stopping d3-zoom's own handlers is enough.)
+    assert 'window.addEventListener("touchmove", lp.block, { capture: true, passive: true })' in js
     assert "}, 450);" in js
 
 
