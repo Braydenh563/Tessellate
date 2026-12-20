@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
 - Dashboard: resizing the window re-places the widgets for the new column count, so shrinking to a phone width no longer leaves 28px widgets and 1440 to 1024 no longer pushes one off the edge; the saved layout is untouched (L-ui-modernisation-477)
+- Graph: the Arc layout is centred on both axes by its dots, names and tallest arc, is no longer pushed aside by the open minimap, and the minimap draws the arcs; measured 40 notes at 1440x900: centre 786/485 to 720/453 (L-graph-91, 92)
 - Notes: the selection bar's More menu has "Write a document", one draft from the ticked notes, as the graph dock's "Compose into a draft" does (L-graph-126)
 - Settings: State or region no longer errors when the holidays package is missing; the regions route answers an empty list marked unavailable, as the holidays route already did (L-general-648)
 - Privacy: an AI tool call that touches a private note, or one in a private space, logs the tool's name only (`edit_note (private note)`) instead of its arguments, making a note private scrubs the rows made before, and a migration scrubs the rows already stored; the audit log no longer keeps note text in the clear (L-general-646)

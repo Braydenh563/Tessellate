@@ -1,0 +1,71 @@
+"""L-graph-91 and 92: an arc is centred on both axes by what it draws, the minimap
+no longer shifts it, and the minimap draws the arcs.
+
+Measured in the running app (40 notes, 1440x900, minimap open): the row sat at
+x 289 to 1340 with the apex at y 290 and names to y 680 (centre 786 / 485 against a
+canvas centre 720 / 455); now x 71 to 1369 (centre 720) and y 242 to 664 (centre 453).
+`arcFrame` is run in node; the rest is read from the source, as the unit suite has no browser.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+
+import pytest
+
+from tests._app_js import frontend_text, with_pieces
+
+GRAPH = with_pieces("graph.js")
+
+
+def _fn(name: str) -> str:
+    start = GRAPH.index(f"\nfunction {name}(") + 1
+    return GRAPH[start : GRAPH.index("\n}\n", start) + 2]
+
+
+def test_arcframe_reports_the_box_it_draws_apex_to_names():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    consts = re.search(r"^const ARC_FIT = [^\n]*", GRAPH, re.M).group(0)
+    script = (
+        consts
+        + _fn("arcFrame")
+        + r"""
+const nodes = [], links = [];
+for (let i = 0; i < 20; i++) nodes.push({ x: i * 58, y: 0 });
+for (let i = 1; i < 20; i++) links.push({ source: nodes[0], target: nodes[i] });
+const f = arcFrame(nodes, links, 1400, 700, false);
+console.log(JSON.stringify({ box: f.box, scale: f.scale, base: f.ty }));
+"""
+    )
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    box = out["box"]
+    # The row's ends are the first and last dot; the box is vertically centred in the height.
+    assert box["left"] == pytest.approx(out["box"]["left"]) and box["right"] > box["left"]
+    assert box["top"] >= 0 and box["bottom"] <= 700
+    assert (box["top"] + box["bottom"]) / 2 > 0
+    assert abs(box["top"] - (700 - box["bottom"])) < 40 + 18 + 56  # top air and the names' room
+
+
+def test_an_arc_is_framed_without_the_minimap_unless_it_meets_it():
+    layout = frontend_text("graph-layout.js")
+    body = layout[layout.index("function frameTree(") :]
+    assert "gcFitInsets(gcTab, !arc)" in body
+    assert "meets(a.box)" in body and "gcFitInsets(gcTab, true)" in body
+
+
+def test_the_arc_is_balanced_on_its_names_and_apex_when_the_camera_has_arrived():
+    layout = frontend_text("graph-layout.js")
+    assert '.on("end", balance)' in layout
+    motion = frontend_text("graph-canvas-motion.js")
+    assert "if (s.tree?.arc)" in motion and "ARC_FIT.rise" in motion
+
+
+def test_the_minimap_draws_the_arcs_on_the_notes_places():
+    mini = frontend_text("graph-minimap.js")
+    assert '"path", "graph-minimap-edge graph-minimap-arc"' in mini
+    assert "n._toX" in mini

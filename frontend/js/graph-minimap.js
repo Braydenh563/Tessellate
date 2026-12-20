@@ -265,19 +265,32 @@ function graphMinimapPaint() {
     graphMinimapShown(false);
     return;
   }
-  const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y));
+  //: An arc layout's notes sit where they are going (`_toX`); the others the tree does not place are left out.
+  const arcs = typeof gcTab !== "undefined" && gcTab.tree?.arc ? gcTab.tree : null;
+  const nodes = graphNodesRef.filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y) && (!arcs || n._toX !== undefined));
+  const px = (n) => (arcs ? n._toX : n.x);
+  const py = (n) => (arcs ? n._toY : n.y);
   if (!nodes.length) {
     graphMinimapShown(false);
     return;
   }
   graphMinimapShown(true);
 
-  const xs = nodes.map((n) => n.x);
-  const ys = nodes.map((n) => n.y);
-  const minX = Math.min(...xs);
+  const xs = nodes.map(px);
+  const ys = nodes.map(py);
+  let minX = Math.min(...xs);
   const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
+  let minY = Math.min(...ys);
   const maxY = Math.max(...ys);
+  //: **An arc layout's minimap draws its arcs** (L-graph-92: its notes share one baseline, so the straight
+  //: lines between them were one dotted line that said nothing). The picture takes the tallest arc's room.
+  const spot = (n) => ({ x: n._toX ?? n.x, y: n._toY ?? n.y });
+  const arcLinks = arcs ? arcs.links.map((l) => ({ source: spot(l.source), target: spot(l.target), riseBy: l.riseBy })).filter((l) => Number.isFinite(l.source.x) && Number.isFinite(l.target.x)) : [];
+  const arcRise = (l) => (Math.abs(l.target.x - l.source.x) < 0.5 ? Math.abs(l.target.y - l.source.y) : l.target.x - l.source.x) / 2 * ARC_FIT.rise * (l.riseBy ?? 1);
+  for (const l of arcLinks) {
+    if (arcs.vertical) minX = Math.min(minX, l.source.x - arcRise(l));
+    else minY = Math.min(minY, l.source.y - arcRise(l));
+  }
   // A single node, or a perfectly straight line of them, gives a zero-width
   // extent and a division by zero further down.
   const spanX = Math.max(maxX - minX, 1);
@@ -303,7 +316,28 @@ function graphMinimapPaint() {
   //: than drawn to the origin, which is the obvious way for this to produce a
   //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
-  if (edgesGroup) {
+  if (edgesGroup && arcs) {
+    if (edgesGroup.dataset.kind !== "arc") {
+      edgesGroup.replaceChildren();
+      edgesGroup.dataset.kind = "arc";
+    }
+    const paths = graphMinimapChildren(edgesGroup, arcLinks.length, "path", "graph-minimap-edge graph-minimap-arc");
+    for (let i = 0; i < paths.length; i++) {
+      const [ax, ay] = toMini(arcLinks[i].source.x, arcLinks[i].source.y);
+      const [bx, by] = toMini(arcLinks[i].target.x, arcLinks[i].target.y);
+      const along = Math.abs(bx - ax) < 0.01 && by !== ay;
+      const half = Math.max((along ? Math.abs(by - ay) : bx - ax) / 2, 0.5);
+      const rise = half * ARC_FIT.rise * (arcLinks[i].riseBy ?? 1);
+      const d = along
+        ? `M${ax.toFixed(1)},${ay.toFixed(1)}A${rise.toFixed(1)},${half.toFixed(1)} 0 0,${ay <= by ? 0 : 1} ${bx.toFixed(1)},${by.toFixed(1)}`
+        : `M${ax.toFixed(1)},${ay.toFixed(1)}A${half.toFixed(1)},${rise.toFixed(1)} 0 0,1 ${bx.toFixed(1)},${by.toFixed(1)}`;
+      graphMinimapSet(paths[i], "d", d);
+    }
+  } else if (edgesGroup) {
+    if (edgesGroup.dataset.kind === "arc") {
+      edgesGroup.replaceChildren();
+      edgesGroup.dataset.kind = "";
+    }
     const byId = new Map(nodes.map((n) => [n.id, n]));
     const pairs = graphMinimapEdgePairs();
     const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
@@ -346,7 +380,7 @@ function graphMinimapPaint() {
   const circles = graphMinimapChildren(dots, Math.ceil(nodes.length / stride), "circle", null);
   for (let i = 0, c = 0; i < nodes.length; i += stride, c++) {
     const node = nodes[i];
-    const [mx, my] = toMini(node.x, node.y);
+    const [mx, my] = toMini(px(node), py(node));
     const dot = circles[c];
     graphMinimapSet(dot, "cx", mx.toFixed(1));
     graphMinimapSet(dot, "cy", my.toFixed(1));
@@ -377,7 +411,7 @@ function graphMinimapPaint() {
     //: `replaceChildren` of an empty group with an empty fragment.
     for (const node of marked.size ? nodes : []) {
       if (!marked.has(node.id) || drawn >= 12) continue;
-      const [mx, my] = toMini(node.x, node.y);
+      const [mx, my] = toMini(px(node), py(node));
       const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       ring.setAttribute("class", "graph-minimap-here");
       ring.setAttribute("cx", mx.toFixed(1));

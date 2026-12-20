@@ -3737,6 +3737,7 @@ mark.lightbox-hit {
    that says "this cluster is dense and that one is a chain", and drawn at the
    dots' own weight they swamp the notes they join. `currentColor` so they take
    the panel's accent with everything else in it. */
+.graph-minimap-arc { fill: none; }
 .graph-minimap-edge {
   stroke: currentColor;
   stroke-width: 0.5;

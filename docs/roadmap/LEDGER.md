@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 30 | 0 | 1 | 7 | 30 |
+| graph | 0 | 28 | 0 | 1 | 7 | 28 |
 | chat | 0 | 192 | 0 | 5 | 55 | 192 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 66 | 0 | 2 | 3 | 66 |
@@ -17,11 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 553 | 0 | 24 | 231 | 553 |
+| all | 0 | 551 | 0 | 24 | 231 | 551 |
 
 ## graph
-- [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
-- [ ] **L-graph-92** `graph` open, M: INBOX 1923 (b): Arc with the minimap open: the layout shifts right (first node x 450 against 215 when closed) and keeps the same right edge, so it is squeezed rather . From INBOX 1923 (b), owner 2026-12-16. Evidence: Arc with the minimap open: the layout shifts right (first node x 450 against 215 when closed) and keeps the same right edge, so it is squeezed rather than fitted beside the minimap; the minimap shows only a flat dotted line (arcs not drawn), which tells nothing. Fit should treat the minimap as an inset only where it overlaps content, and the minimap should draw the arcs.
 - [ ] **L-graph-93** `graph` open, M: INBOX 1923 (c): Radial: the disc spans ~700 to 1410 by ~330 to 930 (about 36% of the width, 67% of the height); it could fill the height. Fit by the label-inclusive . From INBOX 1923 (c), owner 2026-12-16. Evidence: Radial: the disc spans ~700 to 1410 by ~330 to 930 (about 36% of the width, 67% of the height); it could fill the height. Fit by the label-inclusive radius.
 - [ ] **L-graph-94** `graph` open, M: INBOX 1923 (d): Tessellation: cells run x 195 to 1870, so ~180 px empty left and ~120 px right; the bottom row runs under the zoom controls and the companion (Core . From INBOX 1923 (d), owner 2026-12-16. Evidence: Tessellation: cells run x 195 to 1870, so ~180 px empty left and ~120 px right; the bottom row runs under the zoom controls and the companion (Core Concepts, Literature and an unlabelled green cell cut at the right edge; Literature's count is missing). Fit inside the canvas less the zoom dock and companion corner, centred.
 - [ ] **L-graph-95** `graph` open, M: INBOX 1923 (e): Test: a sweep per layout (arc, arc with minimap, radial, tessellation, force) at 1280x800 and 2560x1440 asserting the drawn bounding box (labels . From INBOX 1923 (e), owner 2026-12-16. Evidence: Test: a sweep per layout (arc, arc with minimap, radial, tessellation, force) at 1280x800 and 2560x1440 asserting the drawn bounding box (labels included) is centred within 2% and its limiting axis fills at least 90% of the free canvas, with no box under `.graph-zoom` or the companion.

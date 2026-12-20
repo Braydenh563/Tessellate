@@ -572,7 +572,12 @@ function arcFrame(nodes, links, width, height, vertical) {
     : (lo + hi) / 2;
   const alongT = room / 2 - scale * dense;
   const acrossT = baseS - scale * baseW;
-  return { scale, riseBy, step, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
+  //: The drawing's box in the frame's own px (`box`), for the caller's overlap test: the row's ends, the
+  //: tallest arc and the names under it (L-graph-92).
+  const row = [alongT + scale * lo, alongT + scale * hi];
+  const cross = [baseS - riseS, baseS + under];
+  const box = vertical ? { left: cross[0], right: cross[1], top: row[0], bottom: row[1] } : { left: row[0], right: row[1], top: cross[0], bottom: cross[1] };
+  return { scale, riseBy, step, box, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
 }
 
 // A tall tree does not want to be squeezed into the panel: zoomed to fit, 29
@@ -582,23 +587,51 @@ function arcFrame(nodes, links, width, height, vertical) {
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
   //: In the part of the map the overlays and open panels leave (INBOX 792,
   //: `gcFitInsets`), as the force layout's fit is.
-  const ins = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcFitInsets(gcTab, true) : null;
-  const offX = ins ? ins.left : 0;
-  const offY = ins ? ins.top : 0;
+  const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
+  //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
+  //: with the minimap open the row shifted 235 px right, 450 against 215). A side inset only when the
+  //: unshifted drawing's box overlaps the minimap's corner.
+  const inside = (w, h, ins) => ({ w: Math.max(1, w - ins.left - ins.right), h: Math.max(1, h - ins.top - ins.bottom) });
+  let ins = own ? gcFitInsets(gcTab, !arc) : null;
+  const corner = ins && ins.corner;
+  const fullSize = { width, height };
   if (ins) {
-    width = Math.max(1, width - ins.left - ins.right);
-    height = Math.max(1, height - ins.top - ins.bottom);
+    const f = inside(width, height, ins);
+    width = f.w;
+    height = f.h;
   }
+  let offX = ins ? ins.left : 0;
+  let offY = ins ? ins.top : 0;
   if (arc && nodes.length) {
     const tree = typeof gcTab !== "undefined" ? gcTab.tree : null;
     const xs0 = nodes.map((n) => n.x);
     const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
-    const a = arcFrame(nodes, tree?.links, width, height, vertical);
+    let a = arcFrame(nodes, tree?.links, width, height, vertical);
+    const at = (box) => ({ left: box.left + offX, right: box.right + offX, top: box.top + offY, bottom: box.bottom + offY });
+    const meets = (box) => corner && at(box).right > corner.left && at(box).left < corner.right && at(box).bottom > corner.top && at(box).top < corner.bottom;
+    if (own) gcTab.arcBand = false;
+    if (meets(a.box)) {
+      if (own) gcTab.arcBand = true;
+      ins = gcFitInsets(gcTab, true);
+      const f = inside(fullSize.width, fullSize.height, ins);
+      offX = ins.left;
+      offY = ins.top;
+      a = arcFrame(nodes, tree?.links, f.w, f.h, vertical);
+    }
     for (const l of tree?.links || []) l.riseBy = a.riseBy;
     if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
     const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
-    if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
-    else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
+    //: The names are seated after this frame: centre the drawing on them too (`gcBalanceFit`, L-graph-91),
+    //: once the camera has arrived.
+    const balance = () => {
+      if (!own) return;
+      gcTab.fitCheck = 2;
+      gcRequestDraw(gcTab);
+    };
+    if (instant) {
+      svg.interrupt().call(zoomBehavior.transform, framed);
+      balance();
+    } else graphGlide(svg, zoomBehavior, "transform", [framed], 700).on("end", balance);
     return;
   }
   const xs = nodes.map((n) => n.x);
