@@ -24,6 +24,17 @@
     //: What you are doing (`NMB_MIND.drive`, companion-menu.js), once loaded.
     const drive = nmb.mind?.drive(now, idle) || {};
     const { loud } = nameMarkBuddyTraits();
+    const { energy, curiosity, sociability } = nmb.mood;
+    const warm = K.nameMarkBuddyWarmthAt(nmb.feel, now);
+    const weighFactors = [
+      [["hop", "kick", "dangle", "wave", "stretch", "swing", "onehand", "feet"], 0.4 + energy],
+      [["yawn", "nap", "sloth", "lie", "beanbag"], 1.6 - energy],
+      [["look", "glance", "peek", "peekdown", "scratch", "read"], 0.5 + curiosity],
+      [["wave", "glance"], 0.4 + sociability],
+      [["peek", "peekdown", "turn"], 1.4 - sociability],
+      [["wave", "hop", "tilt", "shrug", "read", "glance"], Math.max(0.2, 1 + warm * 0.8)],
+      [["peek", "peekdown"], Math.max(0.2, 1 - warm * 0.5)],
+    ];
     const pool = [];
     let total = 0;
     for (const [act, spec] of Object.entries(NAME_MARK_BUDDY_ACTS)) {
@@ -46,19 +57,11 @@
       //: The wave is the pointer-idle trigger's alone (`nmb.waveRest`); the card nap needs a card under it (INBOX 1711).
       if (act === "wavepointer" || (act === "cardnap" && !nmb.cardEdge())) w = 0;
       w *= (byMood[act] || 1) * (byKind[act] || 1);
-      //: Its own slow mood: energy, curiosity and sociability (0 to 1).
-      const { energy, curiosity, sociability } = nmb.mood;
-      if (["hop", "kick", "dangle", "wave", "stretch", "swing", "onehand", "feet"].includes(act)) w *= 0.4 + energy;
-      if (["yawn", "nap", "sloth", "lie", "beanbag"].includes(act)) w *= 1.6 - energy;
+      //: Its own slow mood (energy, curiosity, sociability, 0 to 1) and its warmth towards you, each a factor on a set of acts.
+      for (const [acts, factor] of weighFactors) if (acts.includes(act)) w *= factor;
       //: A nap lying down wants you away a while, or the night.
       if (act === "lie" && idle < 60 * 1000 && !night) w = 0;
-      if (["look", "glance", "peek", "peekdown", "scratch", "read"].includes(act)) w *= 0.5 + curiosity;
-      if (["wave", "glance"].includes(act)) w *= 0.4 + sociability;
-      if (["peek", "peekdown", "turn"].includes(act)) w *= 1.4 - sociability;
       if (now < nmb.grumpyUntil && ["wave", "glance", "hop", "cheer"].includes(act)) w = 0;
-      const warm = K.nameMarkBuddyWarmthAt(nmb.feel, now);
-      if (["wave", "hop", "tilt", "shrug", "read", "glance"].includes(act)) w *= Math.max(0.2, 1 + warm * 0.8);
-      if (["peek", "peekdown"].includes(act)) w *= Math.max(0.2, 1 - warm * 0.5);
       //: Ignored for twenty minutes while you are busy: it tries for your
       //: attention with a wave.
       if (act === "wave" && now - nmb.lastPoke > 20 * 60 * 1000 && idle < 30000) w *= 4;
