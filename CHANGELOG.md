@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library: Atlas's walk round the app reads "Atlas showed a place in the app" in Activity, not its log's raw names.
 - Settings: the lazy route host knows /hotkey and /power belong to the settings router, so the hotkey status and the battery reading reach it before Settings has loaded (L-general-997, L-general-999).
 - Tests: the global hotkey's message-loop thread and the model download's socket reader are named exceptions in the thread lints, each with its reason (L-general-999, L-chat-812).
 - Whiteboard: a card's open-the-note mark is drawn in the accent's text colour, so it keeps its contrast on every palette (L-whiteboard-127).

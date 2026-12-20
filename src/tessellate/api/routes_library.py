@@ -717,6 +717,8 @@ _ACTION_WORDS = {
     "cleared": "Cleared the questions asked in",
     #: Undo of either: the mark no longer counts (INBOX 898).
     "remembered": "Brought back a question asked in",
+    #: Atlas showing the way round the app (routes_screen_acts.py): "Atlas showed a place in the app".
+    "ai_screen": "Atlas showed",
 }
 
 #: What the log's *nouns* are called, article included.
@@ -767,6 +769,8 @@ _ENTITY_WORDS = {
     "vault": "your private notes",
     "voice": "a recording",
     "embeddings": "the search index",
+    #: Atlas walking the app on screen (routes_screen_acts.py): each step is a place it opened.
+    "screen": "a place in the app",
 }
 
 
