@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9872, frontend ids 2979, CSS sections 557, backend routes 807, backend modules 14896, test files 4366, tests 30310, plan headings 671, app scripts 42, boot scripts 57, script files 642.
+Counts: frontend functions 9871, frontend ids 2979, CSS sections 557, backend routes 807, backend modules 14896, test files 4366, tests 30310, plan headings 671, app scripts 42, boot scripts 57, script files 642.
 
-## Frontend functions (9872)
+## Frontend functions (9871)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -417,30 +417,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:579 |
-| `atlasSuggestion` | frontend/js/chat.js:251 |
+| `applyCompression` | frontend/js/chat.js:578 |
+| `atlasSuggestion` | frontend/js/chat.js:250 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
-| `chatEmptySettle` | frontend/js/chat.js:273 |
-| `chatModeLine` | frontend/js/chat.js:292 |
+| `chatEmptySettle` | frontend/js/chat.js:272 |
+| `chatModeLine` | frontend/js/chat.js:291 |
 | `chatOpenActTarget` | frontend/js/chat.js:201 |
-| `chatTranscriptText` | frontend/js/chat.js:510 |
-| `clearChatEmptyState` | frontend/js/chat.js:425 |
+| `chatTranscriptText` | frontend/js/chat.js:509 |
+| `clearChatEmptyState` | frontend/js/chat.js:424 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:539 |
-| `compressSizeText` | frontend/js/chat.js:560 |
+| `compressChatContext` | frontend/js/chat.js:538 |
+| `compressSizeText` | frontend/js/chat.js:559 |
 | `copyDone` | frontend/js/chat.js:147 |
 | `copyToClipboard` | frontend/js/chat.js:154 |
 | `copyViaTextarea` | frontend/js/chat.js:106 |
 | `flashCopied` | frontend/js/chat.js:127 |
-| `mountChatActionsMenu` | frontend/js/chat.js:454 |
-| `regenerateFromBubble` | frontend/js/chat.js:239 |
-| `regenerateLastAnswer` | frontend/js/chat.js:244 |
-| `renderChatEmptyState` | frontend/js/chat.js:305 |
-| `renderCompressionState` | frontend/js/chat.js:592 |
+| `mountChatActionsMenu` | frontend/js/chat.js:453 |
+| `regenerateFromBubble` | frontend/js/chat.js:238 |
+| `regenerateLastAnswer` | frontend/js/chat.js:243 |
+| `renderChatEmptyState` | frontend/js/chat.js:304 |
+| `renderCompressionState` | frontend/js/chat.js:591 |
 | `replyOpenNow` | frontend/js/chat.js:192 |
-| `showCompressReview` | frontend/js/chat.js:567 |
-| `syncChatModeLine` | frontend/js/chat.js:297 |
+| `showCompressReview` | frontend/js/chat.js:566 |
+| `syncChatModeLine` | frontend/js/chat.js:296 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -8896,16 +8896,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `screenContext` | frontend/js/screen-context.js:7 |
 
-### frontend/js/screen-driver.js (8)
+### frontend/js/screen-driver.js (7)
 
 | Name | File:line |
 |---|---|
 | `build` | frontend/js/screen-driver.js:23 |
-| `driveScreen` | frontend/js/screen-driver.js:73 |
+| `driveScreen` | frontend/js/screen-driver.js:70 |
 | `end` | frontend/js/screen-driver.js:39 |
-| `land` | frontend/js/screen-driver.js:64 |
+| `land` | frontend/js/screen-driver.js:61 |
 | `pause` | frontend/js/screen-driver.js:56 |
-| `report` | frontend/js/screen-driver.js:62 |
 | `sound` | frontend/js/screen-driver.js:21 |
 | `theirs` | frontend/js/screen-driver.js:46 |
 
@@ -26400,7 +26399,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_archived` | src/tessellate/ai/tool_say.py:655 |
-| `_ask` | src/tessellate/ai/tool_say.py:903 |
+| `_ask` | src/tessellate/ai/tool_say.py:901 |
 | `_audit` | src/tessellate/ai/tool_say.py:697 |
 | `_audit_restored` | src/tessellate/ai/tool_say.py:704 |
 | `_board_card` | src/tessellate/ai/tool_say.py:790 |
@@ -26413,7 +26412,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_chats_edited` | src/tessellate/ai/tool_say.py:860 |
 | `_chats_listed` | src/tessellate/ai/tool_say.py:481 |
 | `_check` | src/tessellate/ai/tool_say.py:567 |
-| `_compress` | src/tessellate/ai/tool_say.py:918 |
+| `_compress` | src/tessellate/ai/tool_say.py:916 |
 | `_contradictions` | src/tessellate/ai/tool_say.py:257 |
 | `_count` | src/tessellate/ai/tool_say.py:67 |
 | `_created_document` | src/tessellate/ai/tool_say.py:742 |
@@ -26424,7 +26423,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_due_day` | src/tessellate/ai/tool_say.py:398 |
 | `_edited_document` | src/tessellate/ai/tool_say.py:747 |
 | `_edited_note` | src/tessellate/ai/tool_say.py:615 |
-| `_error` | src/tessellate/ai/tool_say.py:972 |
+| `_error` | src/tessellate/ai/tool_say.py:970 |
 | `_filed_lead` | src/tessellate/ai/tool_say.py:84 |
 | `_filed_where` | src/tessellate/ai/tool_say.py:209 |
 | `_files` | src/tessellate/ai/tool_say.py:496 |
@@ -26458,7 +26457,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_person` | src/tessellate/ai/tool_say.py:681 |
 | `_pinned` | src/tessellate/ai/tool_say.py:643 |
 | `_placed` | src/tessellate/ai/tool_say.py:816 |
-| `_plan` | src/tessellate/ai/tool_say.py:908 |
+| `_plan` | src/tessellate/ai/tool_say.py:906 |
 | `_preference` | src/tessellate/ai/tool_say.py:849 |
 | `_propose` | src/tessellate/ai/tool_say.py:574 |
 | `_read_file` | src/tessellate/ai/tool_say.py:509 |
@@ -26469,12 +26468,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_reminder_set` | src/tessellate/ai/tool_say.py:821 |
 | `_reminders` | src/tessellate/ai/tool_say.py:367 |
 | `_rows_under` | src/tessellate/ai/tool_say.py:324 |
-| `_run_skill` | src/tessellate/ai/tool_say.py:914 |
-| `_screen` | src/tessellate/ai/tool_say.py:965 |
+| `_run_skill` | src/tessellate/ai/tool_say.py:912 |
+| `_screen` | src/tessellate/ai/tool_say.py:963 |
 | `_search_board` | src/tessellate/ai/tool_say.py:538 |
 | `_search_notes` | src/tessellate/ai/tool_say.py:186 |
 | `_similar` | src/tessellate/ai/tool_say.py:228 |
-| `_skill_deleted` | src/tessellate/ai/tool_say.py:896 |
+| `_skill_deleted` | src/tessellate/ai/tool_say.py:894 |
 | `_skill_saved` | src/tessellate/ai/tool_say.py:854 |
 | `_skills` | src/tessellate/ai/tool_say.py:406 |
 | `_span_chips` | src/tessellate/ai/tool_say.py:132 |
@@ -26499,9 +26498,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_window_said` | src/tessellate/ai/tool_say.py:386 |
 | `_written_rows` | src/tessellate/ai/tool_say.py:99 |
 | `count_word_of` | src/tessellate/ai/tool_say.py:328 |
-| `form_args` | src/tessellate/ai/tool_say.py:997 |
+| `form_args` | src/tessellate/ai/tool_say.py:995 |
 | `matched` | src/tessellate/ai/tool_say.py:172 |
-| `say` | src/tessellate/ai/tool_say.py:1002 |
+| `say` | src/tessellate/ai/tool_say.py:1000 |
 
 ### src/tessellate/ai/tool_say_links.py (16)
 
@@ -27036,22 +27035,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `example_arguments` | src/tessellate/ai/tools/tool_run.py:42 |
 | `execute_tool` | src/tessellate/ai/tools/tool_run.py:188 |
 
-### src/tessellate/ai/tools/tool_schema.py (12)
+### src/tessellate/ai/tools/tool_schema.py (11)
 
 | Name | File:line |
 |---|---|
 | `_first_sentence` | src/tessellate/ai/tools/tool_schema.py:139 |
-| `asks_for_plan` | src/tessellate/ai/tools/tool_schema.py:209 |
-| `budget_for_window` | src/tessellate/ai/tools/tool_schema.py:308 |
+| `budget_for_window` | src/tessellate/ai/tools/tool_schema.py:302 |
 | `compact_schemas` | src/tessellate/ai/tools/tool_schema.py:150 |
-| `keep_first_for` | src/tessellate/ai/tools/tool_schema.py:213 |
+| `keep_first_for` | src/tessellate/ai/tools/tool_schema.py:207 |
 | `ollama_tools` | src/tessellate/ai/tools/tool_schema.py:23 |
-| `rank_tools` | src/tessellate/ai/tools/tool_schema.py:231 |
-| `ranking_line` | src/tessellate/ai/tools/tool_schema.py:251 |
+| `rank_tools` | src/tessellate/ai/tools/tool_schema.py:225 |
+| `ranking_line` | src/tessellate/ai/tools/tool_schema.py:245 |
 | `schema_chars` | src/tessellate/ai/tools/tool_schema.py:118 |
-| `tool_catalog` | src/tessellate/ai/tools/tool_schema.py:325 |
+| `tool_catalog` | src/tessellate/ai/tools/tool_schema.py:319 |
 | `with_relation_types` | src/tessellate/ai/tools/tool_schema.py:50 |
-| `within_budget` | src/tessellate/ai/tools/tool_schema.py:256 |
+| `within_budget` | src/tessellate/ai/tools/tool_schema.py:250 |
 
 ### src/tessellate/ai/tools/tool_sets.py (2)
 
@@ -27244,15 +27242,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/tools/windows.py:62 |
 | `until_bound` | src/tessellate/ai/tools/windows.py:29 |
 
-### src/tessellate/ai/toolwords.py (8)
+### src/tessellate/ai/toolwords.py (9)
 
 | Name | File:line |
 |---|---|
 | `Focus` | src/tessellate/ai/toolwords.py:119 |
 | `_compile` | src/tessellate/ai/toolwords.py:181 |
-| `asks` | src/tessellate/ai/toolwords.py:319 |
+| `asks` | src/tessellate/ai/toolwords.py:328 |
+| `asks_for_plan` | src/tessellate/ai/toolwords.py:289 |
 | `asks_web` | src/tessellate/ai/toolwords.py:280 |
-| `doing` | src/tessellate/ai/toolwords.py:311 |
+| `doing` | src/tessellate/ai/toolwords.py:320 |
 | `looks_like_a_question_about` | src/tessellate/ai/toolwords.py:238 |
 | `score_groups` | src/tessellate/ai/toolwords.py:215 |
 | `web_tools_for` | src/tessellate/ai/toolwords.py:274 |

@@ -201,13 +201,7 @@ def compact_schemas(offered: list[dict]) -> list[dict]:
     return out
 
 
-#: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
-#: names the tool, so a small model must be handed it (owner, 2026-10-17).
-_PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
-
-
-def asks_for_plan(question: str) -> bool:
-    return bool(_PLAN_MODE_CUE.search(question or ""))
+asks_for_plan = toolwords.asks_for_plan  # plan mode's own sentence names the tool (owner, 2026-10-17)
 
 
 def keep_first_for(question: str) -> list[str] | None:

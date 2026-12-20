@@ -1,6 +1,6 @@
-"""The agent drives the screen through the catalogue only (L-chat-990).
+"""Source text: one test reads the catalogue's own JS rows, because the rule it keeps (no place opens something that writes) is about the rows' words, not behaviour.
 
-What it may reach, what the tool answers, and the audit row each step leaves.
+The agent drives the screen through the catalogue only (L-chat-990): what it may reach, what the tool answers, and the audit row each step leaves.
 """
 
 from __future__ import annotations

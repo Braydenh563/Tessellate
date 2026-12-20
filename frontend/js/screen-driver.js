@@ -58,9 +58,6 @@
     mine.wake = () => { clearTimeout(timer); resolve(); };
   });
 
-  //: One row a step, as it ends (`keepalive`: a page closed mid-walk still reports what was shown).
-  const report = (walk, step, outcome) => walk && api("/screen-acts/steps", { method: "POST", keepalive: true, body: JSON.stringify({ walk, steps: [{ name: step.name, outcome }] }) }).catch(() => {});
-
   async function land(step) {
     if (step.tab) {
       if (!document.querySelector(`[data-tab="${CSS.escape(step.tab)}"]`)) return false;
@@ -73,6 +70,7 @@
   async function driveScreen(steps, walk) {
     steps = (Array.isArray(steps) ? steps : []).filter(sound).slice(0, MOST);
     if (!steps.length) return;
+    await lazyScript("/css/screen-driver-lazy.css");
     //: A walk already running ends first; looped, so three calls in a row take turns and never share `run`.
     while (run) {
       end("stopped");
@@ -109,6 +107,10 @@
     if (missing.length) toast(`${missing.join(", ")} is not on screen here.`, "info");
     //: Undo takes the person back to where the walk found them.
     const last = steps.filter((_, at) => outcomes[at] === "shown").pop();
+    //: One audit row a step, as it ends (`keepalive`: a page closed mid-walk still reports what was shown); hoisted, so the loop above calls it.
+    function report(id, step, outcome) {
+      if (id) api("/screen-acts/steps", { method: "POST", keepalive: true, body: JSON.stringify({ walk: id, steps: [{ name: step.name, outcome }] }) }).catch(() => {});
+    }
     if (last && location.hash !== from) pushUndo(`Walk to ${last.name}`, () => (location.hash = from), () => land(last));
   }
 

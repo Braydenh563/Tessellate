@@ -887,9 +887,7 @@ def _tasks_listed(result: dict, args: dict) -> Said:
     said = {"open": "open ", "done": "done ", "someday": "someday "}.get(str(result.get("status")), "")
     if not rows:
         return f"You have no {said}tasks in your notes.", "", _chips(("Open Tasks", TASKS))
-    lines = []
-    for note in rows:
-        lines.append(f"- [{note.get('title') or 'Untitled'}]({note_at(note.get('note_id'))}): " + "; ".join(str(t.get("text")) for t in (note.get("tasks") or [])[:6]))
+    lines = [f"- [{n.get('title') or 'Untitled'}]({note_at(n.get('note_id'))}): " + "; ".join(str(t.get("text")) for t in (n.get("tasks") or [])[:6]) for n in rows]
     return f"You have {count_noun(int(result.get('count') or 0), said + 'task')} in your notes:", "\n".join(lines), _chips(("Open Tasks", TASKS))
 
 
