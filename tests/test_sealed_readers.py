@@ -95,6 +95,7 @@ HANDS_ON = {
     "entry/export_folder.py::_attachment_record": "_sha256_file hashes the plain bytes of a sealed file",
     "entry/private_space.py::file_of": "the path seal_space_members and unseal_space_members rewrite",
     "entry/private_files.py::_path": "the path seal, unseal and seal_legacy rewrite with sealed_files",
+    "entry/private_files.py::_read_again": "media_process skips a sealed file (a released picture, L-general-791, 805)",
     "entry/sync_extras.py::items": "file_state hashes for change detection; a sealed space's file is listed with no state",
     "entry/sync_extras.py::manifest": "as items",
     "entry/sync_pull.py::_round": "the folder apply_segment writes arrivals to",
