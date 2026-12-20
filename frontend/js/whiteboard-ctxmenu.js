@@ -90,7 +90,6 @@
       }
       for (const row of rows) item(...row);
     };
-    //: A note on the board opens its note (L-whiteboard-127).
     if (kind === "node" && wbSelectedItem?.kind === "node") item("Open the note", "Opens it in Notes; the toast brings you back", () => wbMapOpenReference.card(wbSelectedItem.id));
     if (kind !== "node") {
       item("Copy", "Ctrl/Cmd+C", () => wbCopySelection());
@@ -417,9 +416,7 @@
     if (linkRow && commentOn) item(wbItemLink(commentOn.kind, commentItem) ? "Link: open, change or remove…" : "Link…", "Link this to a note or a web page", () => wbEditItemLink());
     //: A frame is an export scope (WHITEBOARD_PLAN decision 18).
     const frameOn = commentOn?.kind === "object" && commentItem?.kind === "frame" ? commentItem : null;
-    if (frameOn) item("Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frameOn, "nesw"));
-    if (frameOn) item("Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frameOn));
-    if (frameOn) item("Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frameOn));
+    if (frameOn) wbExportFrame.rows(frameOn, item);
     //: L-whiteboard-12: a frame bound to a note property is a kanban column; a
     //: card dropped inside sets that property on its note to the frame's title.
     if (frameOn) item(frameOn.data?.binds ? `Unbind from ${frameOn.data.binds.property}` : "Bind to a property…", "Cards dropped in this frame set a property on their note to the frame's title", async () => {

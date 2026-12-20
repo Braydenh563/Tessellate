@@ -7242,16 +7242,6 @@ body.library-media-selecting
 .wb-topbar #wb-map-chip {
   flex: none;
 }
-/* Icon, word and picker a token apart (L-whiteboard-123). */
-.wb-topbar #wb-map-chip:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-inline-start: var(--space-2);
-}
-#wb-map-chip .ph-lead {
-  margin: 0;
-}
 @media (max-width: 599.98px) {
   /* The picker's closed face is the map's name alone here (data-face-narrow),
      so it takes the chip's room: at 390 the name read "Min...". */
@@ -13076,10 +13066,6 @@ summary,
      its menu running off the screen. A floor keeps it a panel; the rail may
      overlap its foot there, which is the lesser fault. */
   min-height: min(14rem, 60%);
-}
-/* A closed sidebar ends with its last tab (L-whiteboard-124); open, the panel gives the height back. */
-.wb-sidebar:has(>.hidden) {
-  bottom: auto;
 }
 /* **Beside a side dock, not over it** (INBOX 596: the dock "clashes with
    the side panel"). Docked at the side, the tools are a column at the left

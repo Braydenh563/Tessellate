@@ -1,4 +1,7 @@
-"""L-whiteboard-130: the diagram builder window moves by its head, one drag at a time."""
+"""Source text: the drag itself is measured by a Playwright sweep (retired for the scratchpad cap; in git history as scratchpad/ui-sweeps/dgmheadmove.js); this keeps the single-drag guard and the clamp in the code.
+
+L-whiteboard-130: the diagram builder window moves by its head, one drag at a time.
+"""
 
 from tests._app_js import all_js_text
 from pathlib import Path

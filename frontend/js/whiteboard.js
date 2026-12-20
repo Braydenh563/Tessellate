@@ -723,11 +723,9 @@ renderWhiteboard.parts.wbCardExpandHeight = function wbCardExpandHeight(el, d) {
   }
 };
 
-//: A new card's note, drawn through the markdown renderer with its Show more control.
-renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
-  const card = d3.select(this);
-  //: **A note on a board says so, and opens** (L-whiteboard-127): the note's icon as a link-looking button.
-  //: Pressed or reached by Enter it opens the note with a way back; the pointer filter below leaves it be.
+//: **A note on a board says so, and opens** (L-whiteboard-127): the note's icon as a link-looking button.
+//: Pressed or reached by Enter it opens the note with a way back; the drag filter in `wbNodeDrag` leaves it be.
+renderWhiteboard.parts.wbCardOpen = function wbCardOpen(card, d) {
   card.append("button")
     .attr("type", "button")
     .attr("class", "ghost small icon-button wb-card-open")
@@ -735,6 +733,12 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     .attr("aria-label", "Open the note")
     .each(function () { setLabel(this, "ph:note"); })
     .on("click", (event) => { event.stopPropagation(); wbMapOpenReference.card(d.id); });
+};
+
+//: A new card's note, drawn through the markdown renderer with its Show more control.
+renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
+  const card = d3.select(this);
+  renderWhiteboard.parts.wbCardOpen.call(this, card, d);
   const entry = entriesById.get(String(d.entry_id));
   if (!entry) {
     // **"Loading…" with nothing loading.** `entriesById` is built from

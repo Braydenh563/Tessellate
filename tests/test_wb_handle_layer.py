@@ -1,4 +1,6 @@
-"""L-whiteboard-121: a lone selected card or text box draws its grips on a top layer.
+"""Source text: the grips are measured in a browser (sweep retired for the scratchpad cap; in git history as scratchpad/ui-sweeps/wbhandlelayer.js); this keeps the wiring in the code.
+
+L-whiteboard-121: a lone selected card or text box draws its grips on a top layer.
 
 The measured behaviour (every grip topmost at its centre over an overlapping item,
 and a drag on the lifted grip resizing) is `scratchpad/ui-sweeps/wbhandlelayer.js`.

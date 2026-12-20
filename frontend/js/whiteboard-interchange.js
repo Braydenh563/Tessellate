@@ -320,39 +320,6 @@
     return null;
   }
 
-  //: A Mermaid `mindmap` as the flowchart graph the import places (L-whiteboard-151): indentation is the depth, each
-  //: node a box joined to its parent, the root a circle, laid out left to right. `id((words))`, `id[words]`, `id(words)`
-  //: and bare words are read; icon and class lines carry no topic. The map's own import is the server's
-  //: `_mermaid_mindmap_outline`, which reads the same text.
-  wbMermaidKind.mindmap = function (source) {
-    const out = { dir: "LR", nodes: [], edges: [], subgraphs: [], skipped: 0 };
-    const path = [];
-    let started = false;
-    for (const raw of String(source || "").split("\n")) {
-      const line = raw.replace(/%%.*$/, "").replace(/\t/g, "    ").trimEnd();
-      const words = line.trim();
-      if (!words) continue;
-      if (!started) {
-        started = /^mindmap\b/i.test(words);
-        continue;
-      }
-      if (words.startsWith("::")) continue;
-      const shaped = words.match(/^(?:[^\s()[\]{}]+)?(?:\(\(|\)\)|\{\{|[(\[)])(.*?)(?:\)\)|\(\(|\}\}|[)\](])$/);
-      const text = (shaped ? shaped[1] : words).trim().replace(/^["`]+|["`]+$/g, "");
-      if (!text) {
-        out.skipped += 1;
-        continue;
-      }
-      const indent = line.length - line.trimStart().length;
-      while (path.length && path[path.length - 1].indent >= indent) path.pop();
-      const node = { id: `m${out.nodes.length + 1}`, text: text.slice(0, 200), shape: path.length ? "rounded" : "circle", indent };
-      if (path.length) out.edges.push({ from: path[path.length - 1].id, to: node.id, arrow: false });
-      out.nodes.push(node);
-      path.push(node);
-    }
-    return out;
-  };
-
   //: A Mermaid line with its comment off, or "" for none.
   function wbMermaidLines(source) {
     return String(source || "").split("\n").map((raw) => raw.replace(/%%.*$/, "").trim());
@@ -819,24 +786,6 @@
     toast(`Board exported as a Mermaid flowchart.${left ? ` ${nounCount(left, "item")} with no connector ${left === 1 ? "was" : "were"} left out.` : ""}`);
   }
 
-  //: A frame as Mermaid, to the clipboard (L-whiteboard-151): only the connectors whose two ends lie inside that frame,
-  //: written inside a subgraph of its title, as the whole-board export does.
-  wbExportMermaid.frame = async function (frame) {
-    const inside = (kind, item) => wbMermaidFrameOf(kind, item)?.id === frame.id;
-    const at = (kind, id) => (wbState[{ node: "nodes", object: "objects", sketch: "sketches" }[kind]] || []).find((i) => i.id === id);
-    const sketches = (wbState.sketches || []).filter((s) => {
-      try {
-        const d = JSON.parse(s.data);
-        if (!String(d?.type || "").startsWith("link-") || d.sourceId == null || d.targetId == null) return false;
-        const a = at(d.sourceKind || "node", d.sourceId), b = at(d.targetKind || "node", d.targetId);
-        return Boolean(a && b && inside(d.sourceKind || "node", a) && inside(d.targetKind || "node", b));
-      } catch { return false; }
-    });
-    const text = wbBoardToMermaid({ ...wbState, sketches }, wbCardTitleForExport, wbMermaidFrameOf);
-    if (text.trim() === "flowchart TD") return toast("Nothing in this frame is joined by a connector, so there is no flowchart to copy.", "info");
-    if (await copyToClipboard(text)) toast("Copied the frame as a Mermaid flowchart.", "info");
-  };
-
   async function wbExportDrawio() {
     const made = kit.wbBoardToDrawio(wbState, { title: wbBoardTitleForExport(), box: wbItemBBox, hidden: wbItemHidden });
     if (!made.shapes) {
@@ -1193,7 +1142,6 @@
   // (mermaid-draw.js, loaded only when a board has one) draws it, so a theme
   // change redraws it and an edit is one Save. Double-click edits it in the block builder; "Turn
   // into shapes" (in its menu) hands the source to `wbImportMermaid` for editable shapes.
-
 
   //: The drawing already made for this item's source in the theme in force, as
   //: an image address, or "": export and the thumbnail are synchronous.

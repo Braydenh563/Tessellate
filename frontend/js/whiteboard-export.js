@@ -1446,6 +1446,12 @@
     wbUpdateSelectionBar();
     wbExportBoard();
   }
+  //: The frame's own rows on its context menu (out of `wbBuildContextMenu`, function-size cap).
+  wbExportFrame.rows = (frame, item) => {
+    item("Fit to contents", "Snug the frame to what is inside it, with a margin all round", () => wbFrameFit(frame, "nesw"));
+    item("Copy as Mermaid", "The connectors inside this frame as a Mermaid flowchart on the clipboard", () => wbExportMermaid.frame(frame));
+    item("Export this frame…", "The frame and what is inside it, as a picture, PDF or SVG", () => wbExportFrame(frame));
+  };
 
   //: A menu row that opened the dialog is hidden by now: the focus goes to the menu's own button, else the canvas (L-whiteboard-100).
   function wbExportReturnFocus(from) {
