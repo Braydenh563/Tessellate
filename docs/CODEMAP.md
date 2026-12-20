@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10003, frontend ids 3037, CSS sections 557, backend routes 819, backend modules 15151, test files 4537, tests 30923, plan headings 675, app scripts 44, boot scripts 59, script files 651.
+Counts: frontend functions 10001, frontend ids 3037, CSS sections 557, backend routes 819, backend modules 15151, test files 4537, tests 30923, plan headings 675, app scripts 44, boot scripts 59, script files 651.
 
-## Frontend functions (10003)
+## Frontend functions (10001)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1144,14 +1144,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleWebSearch` | frontend/js/wiring.js:1220 |
 | `watchFullscreenSurface` | frontend/js/wiring.js:1016 |
 
-### frontend/js/app-fullscreen.js (5)
+### frontend/js/app-fullscreen.js (3)
 
 | Name | File:line |
 |---|---|
 | `appDesktopFsToggle` | frontend/js/app-fullscreen.js:30 |
-| `appFsSet` | frontend/js/app-fullscreen.js:10 |
 | `appFsState` | frontend/js/app-fullscreen.js:4 |
-| `appFullscreenSync` | frontend/js/app-fullscreen.js:15 |
 | `appToggleFullscreen` | frontend/js/app-fullscreen.js:40 |
 
 ### frontend/js/onboarding-gate.js (1)

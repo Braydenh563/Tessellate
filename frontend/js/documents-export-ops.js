@@ -236,7 +236,7 @@
   //: The print and export dialog, with the format the row asked for chosen (L-documents-316); its code is fetched on the first press.
   async function docExportVia(format) {
     if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", () => docExportVia(format)] });
-    return docExportDialogRun(format);
+    return docExportHtmlRun.dialog(format);
   }
 
 
@@ -475,7 +475,8 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docExportName, downloadDocumentExport, docWordVia, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  Object.assign(window, { docExportName, downloadDocumentExport, docIsCodeFile, openDocReplace, DOC_EXPORT_STRIP, docExportClean, deleteDocumentWithUndo, renameDocumentWithUndo, archiveDocumentWithUndo, offerCreateUndo, offerCreatedDocsUndo, unlinkDocNoteWithUndo, docBookmarkWithUndo, docShowSaved, restoreDocVersionWithUndo });
+  downloadDocumentExport.wordVia = docWordVia;
 
   $("doc-connections").addEventListener("click", () => {
     if (!currentDoc) return;

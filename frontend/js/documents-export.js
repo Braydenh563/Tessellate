@@ -419,7 +419,7 @@ main { max-width: none; margin: 0; }
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)
-          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintStyleCss(setup?.style, "main"));
+          : docExportHtmlDocument(currentDoc.title, clone.innerHTML, savedOn, iconCss + docPrintSetupRead.styleCss(setup?.style, "main"));
         await saveFile(docExportName(slides ? `${currentDoc.title || "Untitled"} slides` : currentDoc.title, "html"), new Blob([html], { type: "text/html" }));
         if (images.dropped) {
           toast(voiceLine("done", `Saved. ${images.dropped} image(s) could not be embedded and are named in the text`));
@@ -523,9 +523,9 @@ main { max-width: none; margin: 0; }
         const marks = setup.numbers && docPrintMarginBoxes() && !setup.firstPage;
         sheet.dataset.mirror = String(setup.mirror);
         sheet.querySelector(".doc-print-page-head").textContent = marks ? (currentDoc?.title || "Title") : "";
-        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintExtraControls.formats[setup.format].sample : "";
+        sheet.querySelector(".doc-print-page-foot").textContent = marks ? docPrintSetupRead.extraControls.formats[setup.format].sample : "";
       }
-      const extra = docPrintExtraControls(setup, () => paintSheet());
+      const extra = docPrintSetupRead.extraControls(setup, () => paintSheet());
       const numbers = document.createElement("label");
       numbers.className = "setting-check doc-print-numbers";
       numbers.dataset.key = "numbers";
@@ -625,7 +625,7 @@ main { max-width: none; margin: 0; }
     if (!setup) return;
     if (setup.format === "md" || setup.format === "txt") return downloadDocumentExport(`export.${setup.format}`, `document.${setup.format}`);
     if (setup.format === "html") return docExportHtmlRun(false, setup);
-    if (setup.format === "docx") return docWordVia(setup);
+    if (setup.format === "docx") return downloadDocumentExport.wordVia(setup);
     docApplyPrintSetup(setup);
     //: A code file has no rendered form to show: it prints its listing.
     if (docIsCodeFile()) return docCodePrintNow();
@@ -650,5 +650,6 @@ main { max-width: none; margin: 0; }
       docMermaidWhenDrawn().then(() => setTimeout(() => window.print(), 150));
     });
   }
-  Object.assign(window, { docExportHtmlRun, docExportDialogRun });
+  Object.assign(window, { docExportHtmlRun });
+  docExportHtmlRun.dialog = docExportDialogRun;
 })();
