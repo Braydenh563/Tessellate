@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 23 | 0 | 4 | 25 | 23 |
+| ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 362 | 2 | 9 | 231 | 364 |
+| all | 0 | 363 | 2 | 9 | 231 | 365 |
 
 ## Dispatch
 
@@ -337,6 +337,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-643** `ui-modernisation` open, M: Run the browser sweeps the W34 list left unconfirmed, each at 390 and 1440: Chat Sources rows, template map at 390, consent open and 30 minute cards, diagram offer at 79 percent zoom, Library d3 mousemove layout, desk popups, Add tags popover from a search card, composed answer node count, graph open forced layout, coarse-pointer targets, whiteboard placement tooltip, code editor Esc then Tab hint, Settings head jump between sections, Put it back button, retry countdown, recording-finished notice after a reload. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: see HISTORY 'A named test or sweep' list; BROWSER and UNSURE verdicts in the triage
 - [ ] **L-ui-modernisation-644** `ui-modernisation` open, M: Triage anchorsmotion's six FAILs (rowmenu, graph, companion) and time iphone1011 on a quiet machine. From worker w-g2b2 on L-ui-modernisation-537, 2026-12-20. Evidence: anchorsmotion.js at 1440x900 and 1440x600 (light, own data dir): rowmenu and graph place the surface 6 to 187 px apart between reduced and full motion; companion finds no surface in either setting. iphone1011.js had not finished in 400 s on this machine (last line: 390x844 dark sheets). verify1011.js and laptopfold.js pass now.
 - [ ] **L-ui-modernisation-645** `ui-modernisation` open, M: Companion sweeps: perchwords covered-words, perchall resize, locomotion far step, throwfates hang. From worker w-g2b2 on L-world-class-1037, 2026-12-20. Evidence: Run light, 1440x900, own data dir: viewerclash PASS, companionsleeptab PASS. locomotion exit 1: the 640 px walk steps 23.1 px a frame (limit 14), the other three rows pass. perchwords 7 bad of 28: the figure sits on the status bar over 2,624 px of note-card words on the Notes tab at every scroll position, and over 141 px on the dashboard. perchall: one FAIL, the resize case, the bar stand over strong.library-card-title. throwfates did not finish within 280 s after 'found me hang'. Fix or retire each stated check against the current perch rules.
+- [ ] **L-ui-modernisation-646** `ui-modernisation` open, M: Timeline bucket head sits 42px below the top after scrolling at 1024. From w-design3 2026-12-20, timeline.js sweep. Evidence: scratchpad/ui-sweeps/timeline.js at 1024: #timeline-scroll scrolled 260px, head 'Tue, Dec 22' sits 42px below the top (limit 4); 1440 and 390 pass; not checked against the base
 
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so
