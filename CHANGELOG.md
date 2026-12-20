@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: typing in a 134,376-char document at 4x no longer reproduces the audit: 40 keys, 0 to 5 long tasks (was 12, 1,251 ms), input processing max 34 to 63 ms (was 296), the prose pass already windowed and debounced; the remainder is L-general-1783 (L-general-671)
 - Logs: a new record adds one row (and drops the one leaving the 200-row window) instead of rebuilding the list; at 4x with 200 rows a record cost a median 149 ms (max 408), now 11 to 17 (max 47 to 111) (L-general-1626)
 - Frontend: a complexity ratchet for the JS like the Python one (`scripts/complexity_js.py`, `tests/complexity_js_seed.json`, 301 functions seeded over 25); `entryItem` dropped from 195 to 171 by moving its tag chips out (L-general-668; the rest is L-general-1782)
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
