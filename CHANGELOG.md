@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: the map already asked for the slim `/graph` (422 KB at 2,000 notes against 896 KB full, 211 bytes a node) and `/graph/projection` was already cached; the cold projection read each note's words twice and again after every edit, and now reads each once and only an edited note again (2,000 notes: 1,159 to 841 ms first build, 739 ms after one edit, 16 ms cached) (L-graph-111)
 - Graph: a Subway layout (categories as coloured lines, notes as stations on a grid, links routed straight or at 45 degrees with rounded corners, stations that join three or more other lines ringed; design brief in the graph plan) (L-graph-116; route avoidance is L-graph-1510).
 - Graph: a Timeline layout (notes left to right by when they were made, links as arcs above the line, a month or year axis chosen from the span; notes made close together stack in up to 16 rows, undated ones sit at the newest end) (L-graph-115).
 - Graph: a Matrix layout (notes down and across by category, best-linked first, a filled square per link; hover names both notes, click opens the link as an edge click does); past 300 notes it groups by category and says so on its face (L-graph-114).

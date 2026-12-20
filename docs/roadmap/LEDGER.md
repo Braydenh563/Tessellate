@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 13 | 0 | 0 | 7 | 13 |
+| graph | 0 | 12 | 0 | 0 | 7 | 12 |
 | chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 330 | 3 | 9 | 233 | 333 |
+| all | 0 | 329 | 3 | 9 | 233 | 332 |
 
 ## Dispatch
 
@@ -54,7 +54,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## graph
 - [ ] **L-graph-100** `graph` open, M: [low] Tree layout uses a sixth of the canvas width. From deep audit graph 2026-12-19, G-04, low ux. Evidence: 36 notes, 1440x900 (m10.js): nodes span x 672 to 885 (213 px, 15% of the 1422 px canvas) by y 86 to 717 (79% of 801); k 0.45, so leaf dots are about 4 px and names are the only readable part. Root, 7 category nodes and 36 leaves in one column. Related to L-graph-96 (first paint) and L-graph-91 to 94 (fit) but those do not cover the shape. Verified: A wide canvas gets a wide tree (levels along the long axis, or leaves wrapped in two to three columns) at a zoom where dots are 8 px or more.. Fix (the class): Let the tree pick horizontal or vertical growth from the canvas aspect, and wrap a level wider than the free height into columns before the fit scales it down.
 - [ ] **L-graph-110** `graph` open, M: [low] First visit to the graph at 2,000 notes keeps the main thread busy for the whole settle. From deep audit graph 2026-12-19, G-14, low perf. Evidence: m1.js, fresh page, 2,000 notes: 4x throttle 59 long tasks over 30 s, sum 6,933 ms, max 517 ms (TBT over 50 ms about 3,980 ms); 1x 9 long tasks, sum 943 ms, max 299 ms (m1 with CPU=1) and 7 tasks / 577 ms in m32.js (profile: GC 156 ms, `drawImage` 87 ms, `gcLabelText` 42 ms). Tick work in the worker is not the cost; main-thread draws per tick are. Tree switch costs one 395 ms task at 1x, almost all `drawImage` (software canvas, L-general-531). Verified: A first visit never blocks input over 100 ms; draw once per few ticks while alpha is high.. Fix (the class): Cap settle draws at 4 per second above alpha 0.3 and skip label seating while settling.
-- [ ] **L-graph-111** `graph` open, M: [low] `/graph` is 1.35 MB of JSON at 2,000 notes (about 675 bytes per node) and `/graph/projection` takes 616 ms. From deep audit graph 2026-12-19, G-15, low perf. Evidence: m23.js with the browser session: `/graph` 66 ms, 1,350,592 chars, gzip; `/graph/projection` 616 ms, 122,962 bytes; `/graph/structure` 87 ms. Node keys: id, kind, note_type, tags, space_id, has_file, map_ids, age_days, preview, category, access_count, pinned, graph_pin_x, graph_pin_y, parent_id, created_at, words, updated_at, edited_at, degree, centrality. Verified: Payload scales with what is drawn; a slim form exists (`slim` is in the cache key, `routes_graph.py:831`).. Fix (the class): Default the page to `slim` and fetch the rest per popup; cache the projection.
 - [ ] **L-graph-117** `graph` open, M: Galaxy skin: notes as stars sized by access count over the existing layout. From BACKLOG audit 2026-12-19, BL-9-8, area graph, impact 1. Evidence: Only the force shape named galaxy exists (graph-forces-worker.js:293), not an access-count skin
 - [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
