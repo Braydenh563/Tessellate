@@ -173,8 +173,12 @@ def note_act(session: Session, question: str, history: list[dict] | None, attach
     (L-chat-960); with several attached, the turn is left as it was."""
     from tessellate.repo import visible_notes
 
+    from tessellate.ai import commands
+
     note_id = attached[0] if len(attached or []) == 1 else None if attached else framed_note(history)
     sentence = note_it(question, note_id, now.replace(tzinfo=None))
+    if sentence and attached and not history and (commands.read(sentence, now.replace(tzinfo=None)) or {}).get("intent") == "summarise":
+        return None  # a first "summarise this" reads what is attached: there is no answer before to mistake it for (L228)
     return sentence if sentence and visible_notes.by_ids(session, [note_id]) else None
 
 

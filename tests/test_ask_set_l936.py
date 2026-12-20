@@ -13,8 +13,8 @@ from tests import _ask_set
 from tests._clock import pin_clock
 
 #: Measured 2026-12-20 on the base of the row: 140 of 200.
-FLOORS = {"when": 29, "where": 18, "amount": 22, "who": 17, "yesno": 3, "compare": 12, "what": 13, "follow": 26}
-TOTAL = 140
+FLOORS = {"when": 29, "where": 21, "amount": 28, "who": 21, "yesno": 24, "compare": 12, "what": 13, "follow": 28}
+TOTAL = 176
 
 
 def _missed(rows: list[dict], kind: str | None = None) -> str:

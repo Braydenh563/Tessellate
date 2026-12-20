@@ -251,6 +251,14 @@ def test_with_several_notes_attached_it_names_none_of_them(client, session):
     assert frame_refs.note_act(session, "tag it home", [], [one.id, two.id], NOW) is None
 
 
+def test_summarise_this_keeps_its_attached_note(client, session):
+    """ "Summarise this" reads the attached note as it is: written as an act by id, the attachment was dropped (L228)."""
+    manager.create_entry(session, "The plumber is coming on tuesday")
+    other = manager.create_entry(session, "# Boiler\n\nService due in March.")
+    session.commit()
+    assert "March" in _ask(client, "summarise this", note_ids=[other.id])["text"]
+
+
 def test_a_sentence_that_names_its_own_note_stands_alone(client, session):
     made = manager.create_entry(session, "The plumber is coming on tuesday")
     other = manager.create_entry(session, "# Boiler\n\nService due in March.")

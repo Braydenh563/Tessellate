@@ -384,7 +384,7 @@ def _focus_events(req: _StreamRequest) -> list[dict] | None:
     #: A note the user attached is what the turn is about; one a follow-on reading bound is the framed note itself.
     attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
     now = user_now(deps.get_config()).replace(tzinfo=None)
-    found = None if attached else ask_focus.events(req.session, typed, req.history, now)
+    found = None if attached else ask_focus.events(req.session, typed, req.history, now, composer._words)  # noqa: SLF001
     #: A day the answer named is the frame's, as a composed answer's is: "is it soon" counts from it.
     days = composer_dialogue._frame_days(found[0]["delta"], now.date()) if found else []
     return [{**e, "frame": {**e["frame"], "dates": days}} if days and e["type"] == "frame" else e for e in found] if found else None

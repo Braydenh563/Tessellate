@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 212 | 0 | 5 | 55 | 212 |
+| chat | 0 | 215 | 0 | 5 | 55 | 215 |
 | whiteboard | 0 | 28 | 0 | 2 | 6 | 28 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 584 | 0 | 24 | 230 | 584 |
+| all | 0 | 587 | 0 | 24 | 230 | 587 |
 
 ## Dispatch
 
@@ -298,6 +298,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-957** `chat` open, S: [low] The Chat welcome names two assistants at once and the empty notebook's hero is a pleasantry. From Fable audit personas and welcome 2026-12-20, P-04, low copy. Evidence: Full notebook under Analyst: 'Chat with your Analyst. Ask anything; the answers come from your saved notes.' with the chip 'Ask Atlas what it can change' directly under it. Empty notebook hero: 'A blank page awaits.' / 'This notebook is new, so there is plenty of room.' where the next action (write a note, bring notes in) is the useful line. Verified: run. Fix (the class): the welcome names the active persona once; the chip reads 'What can you change?'; the empty hero says 'Write your first note' with the capture field focused. Beside L-chat-773, L-chat-779 and L-chat-792.
 - [ ] **L-chat-958** `chat` open, S: [med] Find anything: the suggestion list covers the kind tabs and the first results, repeats them, and takes its own Escape. From Fable audit general UI 2026-12-20, V-02, med ux. Evidence: openFinder('launch') at 1440: #finder-results suggestion list at 305,387 830x468 over the tabs; its 4 notes are the first 4 results underneath. Escape 1 closes only the list (input still 'launch'), Escape 2 closes the panel. At 390x844 the list covers the first chip row and Sort, the 20 kind chips (L-chat-724) wrap to 5 rows and the first result starts at y 665. Verified: run, light 1440 and 390. Fix (the class): no suggestion list once results are drawn below (or only while the result pane is empty); one Escape closes the panel when the list holds nothing new. Covers part of the gap in L-general-880.
 - [ ] **L-chat-959** `chat` open, S: [low] Find anything result rows repeat the title in the snippet and the same reason on every row. From Fable audit general UI 2026-12-20, V-03, low polish. Evidence: Query 'launch' at 1440: snippets read 'Launch risks Launch risks 1. The store review...', 'Launch metrics Launch metrics Day-one...'; all 8 note rows end 'In Default space · matched the title' with one space in use. Verified: run. Fix (the class): strip a leading title from the snippet (the card gist rule, L-ui-modernisation-495); hide the space when only one exists. Covers part of the gap in L-general-880.
+- [ ] **L-chat-980** `chat` open, L: [high] L-chat-936 next slices: compare, what and none-answer questions still miss on the 200-question set (24 wrong), and the typed readers do not yet replace composer_slots. From fable-composer2 2026-12-20, tests/_ask_set.py. Evidence: 176 of 200 right (model off). Misses: 'is netflix more than spotify', 'cheapest subscription', 'faster run' (compare 12/15); questions with no note behind them quote the nearest note; 'where does my group meet', 'where is my internship' go to app help; what-leads ('what does mum want', 'what did karen ask'), 'what should I do before the inspection' gives the week agenda; follow-ups 'how much will it cost', 'for how long'; ai/ask_claim.py and ai/ask_slot.py read only yes/no, where did I, who, how much, the rest still falls to composer_slots regex readers
+- [ ] **L-chat-981** `chat` open, S: [med] Gold route floor test fails on the hub base: 'how much did I spend on groceries?' is under its floor. From fable-composer2 2026-12-20. Evidence: fails at e4db3c44 too: tests/test_neighbours_1018.py::test_the_gold_answers_through_the_route_keep_their_floors, case (15, 54, 90) 'how much did I spend on groceries?'
+- [ ] **L-chat-982** `chat` open, S: [med] 'when is it' with one note attached is not answered from that note; 'summarise this' with a note open mid-conversation is unmeasured. From fable-composer2 2026-12-20. Evidence: 'when is it' with the Boiler note attached after a plumber answer does not lead with the Boiler note's date; 'summarise this' typed with a note open and a history is rewritten to 'summarise note N' and relies on the spoken-act path (ai/frame_refs.note_act), unmeasured
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.

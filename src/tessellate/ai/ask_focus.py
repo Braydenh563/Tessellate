@@ -92,16 +92,26 @@ def said(session: Session, question: str, history: list[dict] | None, now: datet
     return answer(ask, [(row.id, row.content or "") for row in rows], str(frame.get("subject") or ""), now) if rows else None
 
 
-def events(session: Session, question: str, history: list[dict] | None, now: datetime) -> list[dict] | None:
+def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None) -> list[dict] | None:  # noqa: ANN001
     """`said` as the turn's events, with a model or none (CHAT_PLAN decision 75): the answer, the note
     it quoted as its grounding, and the frame before with that note leading, so the next "it" is the
     same subject."""
     from tessellate.ai import grounding
 
     text = said(session, question, history, now)
-    if not text:
+    frame = _framed(history)
+    if not text and words is None:
         return None
-    frame, led, quote = _framed(history), _LINKED.search(text), _QUOTED.search(text)
+    if not text:
+        from tessellate.ai import ask_claim, ask_slot
+
+        #: A question that names its own thing, read once: a claim judged against the notes, or a slot
+        #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
+        judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words)
+        if judged is None:
+            return None
+        text, frame = judged[0], {"note_ids": [judged[1]], "subject": judged[2], "refs": []}
+    led, quote = _LINKED.search(text), _QUOTED.search(text)
     rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []
     if led:
         frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
