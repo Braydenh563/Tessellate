@@ -55,3 +55,14 @@ def test_prose_only_commands_are_marked_so_a_code_palette_leaves_them_out():
     js = (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")
     assert "command.run && docCommandFits(command, docFileType())" in js
     assert "function docCommandFits(command, type)" in js
+
+
+def test_js_prompt_reads_the_input_box_and_answers_null_when_it_is_empty():
+    """L-documents-283: the run carries the Input box's lines and the worker defines `prompt`."""
+    page = (ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets" / "sandbox_page.html").read_text(encoding="utf-8")
+    assert "self.prompt=function(){return q.length?q.shift():null}" in page
+    core = (ROOT / "frontend" / "js" / "run-core.js").read_text(encoding="utf-8")
+    assert 'stdin: String(request.stdin || "")' in core[core.index("async function runJsRequest") :][:400]
+    debug = (ROOT / "frontend" / "js" / "documents-code-debug.js").read_text(encoding="utf-8")
+    assert 'js: "prompt()"' in debug
+    assert 'classList.toggle("hidden", !docRunReads())' in debug

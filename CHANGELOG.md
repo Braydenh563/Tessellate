@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- JavaScript prompt() reads the lines of the Input box, and answers null when none is left (L-documents-283).
 - The command palette leaves out prose-only commands in a code file, and run commands where nothing can run (L-documents-298).
 - Ctrl+K opens the command palette at once in a code file, and a chord key closes it for the chord (L-documents-285).
 - Ctrl+Shift+O in a code file opens the go to symbol list, as in VS Code (L-documents-299).

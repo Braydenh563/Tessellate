@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 38 | 0 | 1 | 3 | 38 |
+| documents | 0 | 37 | 0 | 1 | 3 | 37 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 356 | 2 | 9 | 231 | 358 |
+| all | 0 | 355 | 2 | 9 | 231 | 357 |
 
 ## Dispatch
 
@@ -271,7 +271,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-276** `documents` open, M: [low] Drawing mermaid blocks blocks the main thread: 10 small flowcharts in the rendered view gave 13 long tasks at 4x CPU (252, 120, 108, 105, 105, 104, ... ms), about 2.3 s to all drawn. Load average was about 5 on 4 cores, so read it as an upper bound; about 25 ms per diagram unthrottled. From deep audit docs 2026-12-19, D-07, low perf. Evidence: p40.js: `PerformanceObserver longtask` list `[252,120,63,108,53,101,105,66,102,52,105,50,104]`, drawn 2327 ms Verified: No task over 50 ms: one diagram per idle slice, or a placeholder until in view. Fix (the class): Draw a block when it scrolls near the viewport (IntersectionObserver) and yield between blocks (`scheduler.yield` or a MessageChannel hop)
 - [ ] **L-documents-277** `documents` open, M: [low] Ctrl+H in the editor opens the find panel with focus in "Replace with", not "Find". Typing the term (the first thing anyone does) fills the replacement field and Replace all then does nothing. From deep audit docs 2026-12-19, D-08, low ux. Evidence: p11.js: after Ctrl+H `activeElement.placeholder` = "Replace with", typing "cat" gave find "" and replace "cat"; Replace all left the text unchanged Verified: Word and VS Code put the caret in Find (what is replaced comes first). Fix (the class): Focus the Find input on Ctrl+H and open the replace row beside it
 - [ ] **L-documents-281** `documents` open, M: [medium] No indentation detection, setting or status-bar indicator. Enter inside `{` in a 4-space JS file inserts 2 spaces; in a 2-space Python file it inserts 4. The editor makes the mix the indent-mix lint then reports. From deep audit code 2026-12-19, K-04, medium missing. Evidence: Indent unit fixed by type (documents-code.js:1494 `indentUnit`); `tabSize` 4 versus `documents-cm-theme.js:597` `tabSize "2"`. Verified: Detect the file's indent, show it, allow change.. Fix (the class): Detect on open, store per document, show in the status bar.
-- [ ] **L-documents-283** `documents` open, M: [low] JS runs have no input: `prompt` is not defined and the stdin box is hidden for JS. Python `input()` not verified. From deep audit code 2026-12-19, K-06, low missing. Evidence: Run `prompt('x')`: ReferenceError. Verified: Input available or stated.. Fix (the class): Provide `prompt` backed by the stdin box.
 - [ ] **L-documents-286** `documents` open, M: [low] On phone the empty breakpoint gutter grows from 0 to 44 px after the first Run, so code shifts from x=85 to x=129 and its width drops from 288 to about 244 px. From deep audit code 2026-12-19, K-09, low ui. Evidence: Measured at 390 px, touch. Verified: No layout shift on Run.. Fix (the class): Reserve the gutter width from the start.
 - [ ] **L-documents-287** `documents` open, M: [low] On phone the code dock order is sidebar toggle, "...", Run, Back, title: Run before Back and title; the title is 95 px wide at x=258 to 353. From deep audit code 2026-12-19, K-10, low ui. Evidence: Measured at 390 px (dock-identity order 1). Verified: Back first, title readable.. Fix (the class): Reorder dock items for code on phone.
 - [ ] **L-documents-291** `documents` open, M: [low] The 500,000-character document cap blocks real code files. The message is good. From deep audit code 2026-12-19, K-14, low missing. Evidence: "Couldn't save the document: The text can be at most 500,000 characters. The text is kept on this device." Verified: A higher cap for code or a clear upfront import message.. Fix (the class): Raise the cap for code types.

@@ -267,9 +267,9 @@ async function docRunCode(options = {}) {
   }
   const doc = docCmView.state.doc;
   const range = options.range || null;
-  //: A Python file that asks for input with the box closed: open it, so the
+  //: A file that asks for input (Python `input(`, JavaScript `prompt(`) with the box closed: open it, so the
   //: lines it reads have somewhere to be typed (the run still goes ahead).
-  if (page === "python" && docRun.stdinWrap.classList.contains("hidden") && /\binput\s*\(/.test(doc.toString())) {
+  if (docRunReads() && docRun.stdinWrap.classList.contains("hidden") && new RegExp(`\\b${docRunReads().replace("()", "")}\\s*\\(`).test(doc.toString())) {
     docRun.stdinWrap.classList.remove("hidden");
     docRun.stdinButton.setAttribute("aria-expanded", "true");
   }
