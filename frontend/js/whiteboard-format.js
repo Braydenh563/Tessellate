@@ -49,6 +49,11 @@
     //: ends), so it comes with none, and the geometry rows skip it.
     return item ? [{ kind: wbSelectedItem.kind, id: wbSelectedItem.id, item, bbox: wbItemBBox(wbSelectedItem.kind, item) }] : [];
   }
+  //: A picture on a board is the board's own until asked for (L-whiteboard-129): the right-click Library row files it.
+  wbFmtState.imageLibraryRow = (sub) => {
+    if (!wbFmtEntries().some((e) => e.kind === "object" && e.item.kind === "image")) return;
+    sub("Add to the image library", "Keep the selected pictures in the Library, searchable and captioned", () => wbFmtState.saveImagesToLibrary());
+  };
 
   //: What one entry is, for the panel: which fields it shows.
   function wbFmtKind(entry) {

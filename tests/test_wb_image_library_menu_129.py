@@ -19,4 +19,5 @@ def test_one_saver_for_menu_and_panel():
     assert "wbFmtState.saveImagesToLibrary = async () => {" in fmt
     assert 'on("wb-fmt-tolibrary", "click", () => wbFmtState.saveImagesToLibrary());' in fmt
     ctx = (JS / "whiteboard-ctxmenu.js").read_text()
-    assert 'sub("Add to the image library"' in ctx and "wbFmtState.saveImagesToLibrary()" in ctx
+    assert "wbFmtState.imageLibraryRow?.(sub);" in ctx
+    assert 'sub("Add to the image library"' in fmt and "wbFmtState.saveImagesToLibrary()" in fmt
