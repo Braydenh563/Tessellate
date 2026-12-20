@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4481, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4482, tests 30671, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -37656,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30670)
+## Tests (30671)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41492,6 +41492,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_surface_scripts.py | 12 |
 | tests/test_surface_template_budget.py | 3 |
 | tests/test_surface_templates.py | 11 |
+| tests/test_svg_clean_vectors_202.py | 1 |
 | tests/test_svg_paint_attributes.py | 2 |
 | tests/test_swatch_picker_ring_room.py | 1 |
 | tests/test_sweep_1004_deep_json.py | 3 |
