@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
-| mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
+| mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 2 | 4 | 51 | 93 |
-| all | 0 | 365 | 2 | 8 | 233 | 367 |
+| all | 0 | 364 | 2 | 8 | 233 | 366 |
 
 ## Dispatch
 
@@ -305,7 +305,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
 - [ ] **L-mindmap-36** `mindmap` open, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open
-- [ ] **L-mindmap-37** `mindmap` open, M: Linked branch drop at 500 topics under 75 ms: trace native restyle and paint. From BACKLOG audit 2026-12-19, BL-11-15, area performance, impact 2. Evidence: Measured 72 to 103 ms; L-mindmap-25 not open
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each
