@@ -12135,6 +12135,30 @@ body.printing-doc #doc-preview p,
     transform: scale(calc(20 / 44 * var(--wb-inv-zoom)));
   }
 }
+/* `:not(#wb-map-actions-row)` lifts these over the ghost icon button's own
+   `:is(.icon-only):not(.active):not([aria-pressed])...` rule, which paints the
+   button transparent (the `:not(#glide)` lift's precedent). */
+.wb-map-actions > button:not(#wb-map-actions-row) {
+  width: var(--target-min);
+  height: var(--target-min);
+  min-width: 0;
+  padding: 0;
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--ghost-btn-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+}
+
+.wb-map-actions > button:not(#wb-map-actions-row):hover,
+.wb-map-actions > button:not(#wb-map-actions-row):is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+  border-color: var(--ghost-btn-border-hover);
+}
+
+.wb-map-actions > button > i {
+  font-size: var(--text-body);
+}
 /* **A finger's reach, whatever the zoom** (L-whiteboard-138). The owner's
    sizes above stand (INBOX 1450: 44 down to 24 with the board), so under a
    finger the *target* is what keeps the floor: an `::after` that reaches past
@@ -12217,31 +12241,6 @@ body.printing-doc #doc-preview p,
 #whiteboard-container[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse,
 .wb-embed[data-wb-zoom-far] .wb-map-node:not(.wb-selected) .wb-map-collapse {
   display: none;
-}
-
-/* `:not(#wb-map-actions-row)` lifts these over the ghost icon button's own
-   `:is(.icon-only):not(.active):not([aria-pressed])...` rule, which paints the
-   button transparent (the `:not(#glide)` lift's precedent). */
-.wb-map-actions > button:not(#wb-map-actions-row) {
-  width: var(--target-min);
-  height: var(--target-min);
-  min-width: 0;
-  padding: 0;
-  background: var(--modal-bg-opaque);
-  border: 1px solid var(--ghost-btn-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
-}
-
-.wb-map-actions > button:not(#wb-map-actions-row):hover,
-.wb-map-actions > button:not(#wb-map-actions-row):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
-  border-color: var(--ghost-btn-border-hover);
-}
-
-.wb-map-actions > button > i {
-  font-size: var(--text-body);
 }
 
 /* **A line you can actually point at.** The drawn edge is 2px wide, which is
