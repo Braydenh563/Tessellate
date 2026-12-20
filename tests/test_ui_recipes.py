@@ -9262,3 +9262,14 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
     assert not grew, f"a title over {TITLE_MAX} characters (file: found, allowed): {grew}; shorten it and move the sentence behind data-help-for"
     stale = {f: (found.get(f, 0), n) for f, n in baseline.items() if found.get(f, 0) < n}
     assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"
+
+
+def test_a_pane_tab_label_is_never_zero_sized() -> None:
+    """L-ui-modernisation-602: below 600 the jump row's words were set to
+    `font-size: 0`, so eight bare icons were all a phone showed. The row scrolls
+    sideways with its words instead."""
+    for path in (ROOT / "frontend" / "css").glob("*.css"):
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
+            if ".pane-tabs" in sels and re.search(r"font-size:\s*0\s*[;}]", body + ";"):
+                raise AssertionError(f"{path.name}: {sels.strip()} hides the tab word with font-size: 0")
