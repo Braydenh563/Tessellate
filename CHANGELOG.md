@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Opening a board with a mouse click leaves nothing selected; only the hover grips are prepared (L-whiteboard-200).
+- A template zone's sub-writing keeps its text and undoes and redoes correctly (L-whiteboard-155).
+- A board places an SVG cleaned by default, as a PNG when it cannot be cleaned, or as the trusted original shown only as a picture (L-whiteboard-202).
+- When the app locks the screen walk stops at once, and one Escape closes both the walk and the panel it opened (L-chat-1012).
+- Find anything no longer covers its results with a suggestion list, closes on one Escape, and its rows no longer repeat the title or the space (L-chat-958, L-chat-959).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).
