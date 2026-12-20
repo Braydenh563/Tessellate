@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10043, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15135, test files 4537, tests 30910, plan headings 676, app scripts 43, boot scripts 58, script files 653.
+Counts: frontend functions 10043, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15135, test files 4538, tests 30914, plan headings 676, app scripts 43, boot scripts 58, script files 654.
 
 ## Frontend functions (10043)
 
@@ -37942,7 +37942,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30910)
+## Tests (30914)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40092,6 +40092,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_tree_fit_race_94.py | 3 |
 | tests/test_graph_tree_names_l96.py | 2 |
 | tests/test_graph_tree_refit_1213.py | 2 |
+| tests/test_graph_tree_wrap_l100.py | 4 |
 | tests/test_graph_treemap.py | 5 |
 | tests/test_graph_treemap_frame_l130.py | 2 |
 | tests/test_graph_treemap_names_l99.py | 1 |
