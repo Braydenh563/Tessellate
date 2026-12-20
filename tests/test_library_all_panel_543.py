@@ -1,5 +1,5 @@
-"""Source text: a panel's box is markup nesting plus the absence of a css rule; the pixels are the sweep's
-(`scratchpad/ui-sweeps/libraryallpanel.js`). The Library's All view draws its dock and its items in one panel, as
+"""Source text: a panel's box is markup nesting plus the absence of a css rule; the pixels were measured
+with Playwright at 1440, 1000 and 390 (same card edges and dock place as Documents, 24 items inside). The Library's All view draws its dock and its items in one panel, as
 every other sub-tab does (L-ui-modernisation-543).
 
 Measured before, light, at 1440, 1000 and 390 wide: Documents, Boards, Images, Files, Recordings, Skills, Bookmarks

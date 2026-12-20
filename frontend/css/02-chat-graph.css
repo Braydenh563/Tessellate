@@ -4551,7 +4551,8 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
    query. */
 .chat-sources-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  /* `min(17rem, 100%)`: the 17rem floor was wider than a phone bubble's 230px, so one card ran 42px past it (W34 sweep). */
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-2);
   /* A long list of web pages scrolls inside the bubble instead of stretching it (L730, decision 37). */
   max-height: min(24rem, 55vh);
