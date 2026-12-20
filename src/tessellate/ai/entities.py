@@ -13,8 +13,10 @@ background pass (`ai/autonomous.py`) when `auto_entities_enabled` is on.
 
 from __future__ import annotations
 
+import calendar
 import html
 import logging
+import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -44,6 +46,13 @@ MIN_CONTENT_LENGTH = 20
 # the trip") shouldn't flood the entity table any more than five topic tags
 # would.
 MAX_ENTITIES_PER_NOTE = 5
+
+#: When a note happened, never who or what it names: a real small model listed
+#: "October", "Wednesday" and "2pm" as entities (L-graph-119, 2026-12-20).
+_CALENDAR_WORDS = frozenset(
+    w.lower() for w in (*calendar.month_name[1:], *calendar.day_name)
+) | {"today", "tomorrow", "yesterday", "tonight", "spring", "summer", "autumn", "winter"}
+_CLOCK_TIME = re.compile(r"\d{1,2}(?::\d{2})?\s*(?:am|pm)?", re.I)
 
 
 #: The model's words for a kind, read onto `ENTITY_KINDS` (GRAPH_PLAN KG5). A
@@ -99,6 +108,8 @@ def suggest_entities_with_kinds(
         name, _, kind = piece.partition("|")
         name = name.strip().strip("\"'").lstrip("-•").strip()
         key = name.lower()
+        if key in _CALENDAR_WORDS or _CLOCK_TIME.fullmatch(name):
+            continue
         if name and key not in seen and len(name) <= 200:
             seen.add(key)
             found.append((name, KIND_WORDS.get(kind.strip().strip("\"'.").lower())))

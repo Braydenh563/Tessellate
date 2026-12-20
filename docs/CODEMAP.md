@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4485, tests 30674, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4485, tests 30675, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -22918,18 +22918,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `MergeUndoError` | src/tessellate/ai/entities.py:252 |
-| `_entity_state` | src/tessellate/ai/entities.py:203 |
-| `_find_or_create_entity` | src/tessellate/ai/entities.py:118 |
-| `_restore_entities` | src/tessellate/ai/entities.py:281 |
-| `_restore_mention` | src/tessellate/ai/entities.py:261 |
-| `_survivor` | src/tessellate/ai/entities.py:154 |
-| `extract_entities_pass` | src/tessellate/ai/entities.py:323 |
-| `merge_entities` | src/tessellate/ai/entities.py:164 |
-| `merge_with_undo` | src/tessellate/ai/entities.py:213 |
-| `suggest_entities` | src/tessellate/ai/entities.py:108 |
-| `suggest_entities_with_kinds` | src/tessellate/ai/entities.py:62 |
-| `undo_merge` | src/tessellate/ai/entities.py:293 |
+| `MergeUndoError` | src/tessellate/ai/entities.py:263 |
+| `_entity_state` | src/tessellate/ai/entities.py:214 |
+| `_find_or_create_entity` | src/tessellate/ai/entities.py:129 |
+| `_restore_entities` | src/tessellate/ai/entities.py:292 |
+| `_restore_mention` | src/tessellate/ai/entities.py:272 |
+| `_survivor` | src/tessellate/ai/entities.py:165 |
+| `extract_entities_pass` | src/tessellate/ai/entities.py:334 |
+| `merge_entities` | src/tessellate/ai/entities.py:175 |
+| `merge_with_undo` | src/tessellate/ai/entities.py:224 |
+| `suggest_entities` | src/tessellate/ai/entities.py:119 |
+| `suggest_entities_with_kinds` | src/tessellate/ai/entities.py:71 |
+| `undo_merge` | src/tessellate/ai/entities.py:304 |
 
 ### src/tessellate/ai/every_bare.py (1)
 
@@ -37656,7 +37656,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30674)
+## Tests (30675)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39369,7 +39369,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_engine_sources.py | 6 |
 | tests/test_engine_web.py | 5 |
 | tests/test_ensure_module_early_lwc949.py | 2 |
-| tests/test_entities.py | 7 |
+| tests/test_entities.py | 8 |
 | tests/test_entities_kg5.py | 8 |
 | tests/test_entity_claims_b4.py | 9 |
 | tests/test_entity_extraction_evals.py | 1 |
