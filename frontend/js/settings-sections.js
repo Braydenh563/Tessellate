@@ -202,7 +202,7 @@
   //: before. This puts the button over its slot. Measured, because the slot
   //: moves with the head's height, which differs by surface and by pointer
   //: (36px, 44, 46, 50 measured; `scratchpad/ui-sweeps/foldhelp.js`); a
-  //: `ResizeObserver` on the wrapper and the summary re-places it whenever
+  //: shared size observer on the wrapper and the summary re-places it whenever
   //: either changes size, which is also when a hidden pane is first shown.
   //: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
   //: rises from `scale: 0.985` over 240ms (07-whiteboard-misc.css, the dialog
@@ -231,27 +231,16 @@
   }
 
   const foldHelpsSeen = new WeakSet();
-  let foldHelpObserver = null;
+  //: **On the shared observer** (`observeSize`, prefs.js; L-general-1106): an observer of this file's own ran after the shared
+  //: one, whose jobs write `--pane-dock-h` on the pane, and its first rect read paid the restyle of the whole opening pane
+  //: (52ms median at 4x). A job's read runs with every other job's reads, then the writes: `placeFoldHelp` reads, its closure writes.
   function wireFoldHelps() {
     const wraps = [...document.querySelectorAll("#settings-modal .fold-help-wrap")].filter((wrap) => !foldHelpsSeen.has(wrap));
-    if (!wraps.length || typeof ResizeObserver !== "function") return;
-    const observer = (foldHelpObserver ??= new ResizeObserver((entries) => {
-      const seen = new Set();
-      const writes = [];
-      for (const entry of entries) {
-        const wrap = entry.target.closest(".fold-help-wrap");
-        if (wrap && !seen.has(wrap)) {
-          seen.add(wrap);
-          writes.push(placeFoldHelp(wrap));
-        }
-      }
-      for (const write of writes) write?.();
-    }));
     for (const wrap of wraps) {
       foldHelpsSeen.add(wrap);
-      observer.observe(wrap);
-      const summary = wrap.querySelector(":scope > details > summary");
-      if (summary) observer.observe(summary);
+      const place = { read: () => placeFoldHelp(wrap), write: (write) => write?.() };
+      observeSize(wrap, place);
+      observeSize(wrap.querySelector(":scope > details > summary"), place);
     }
   }
 
