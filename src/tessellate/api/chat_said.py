@@ -26,7 +26,7 @@ from tessellate.ai import composer_frame, composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.entry import manager
-from tessellate.api import chat_extra, chat_items, chat_recent, chat_related
+from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent, chat_related
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
 from tessellate.core import clock, deps, private_turn, question_seal
@@ -1005,7 +1005,8 @@ def _composed_lines(req: _StreamRequest, events: list[dict]) -> list[str]:
     """A turn the app answers itself, whole: the status, a meta line marking it
     composed (the Ask box labels it "Composed from your notes, no AI"), the
     events, done."""
-    meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True)
+    events = list(events)
+    meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True, raw_results=chat_pool_linked.listed_by(req.session, events))
     events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, own=lambda: chat_recent.own_asks(req.session)).apply(events)
     return [json.dumps(e) + "\n" for e in ({"type": "status", "stage": "searching"}, meta, *events, {"type": "done"})]
 

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 162 | 0 | 0 | 55 | 162 |
+| chat | 0 | 161 | 0 | 0 | 55 | 161 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 361 | 2 | 9 | 231 | 363 |
+| all | 0 | 360 | 2 | 9 | 231 | 362 |
 
 ## Dispatch
 
@@ -207,7 +207,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-916** `chat` open, M: Add dangle, kick, hang with one hand and meditate perch frames for companions made from the person's figure. From BACKLOG audit 2026-12-19, BL-device-and-owner-47, area companions, impact 1. Evidence: src/tessellate/core/overlay engine_deskacts.py and sprites.EXTRA_FRAMES fall back to sit and hang; capture.CAPTURED omits them; L185b
 - [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
 - [ ] **L-chat-1100** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
-- [ ] **L-chat-962** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
 - [ ] **L-chat-929** `chat` open, S: Atlas greeting pool is still short phrases: rewrite greeting_compose.PHRASES as whole sentences and add Atlas to the sentence lint. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_compose.py:31 PHRASES, :49 WEEKDAY_PHRASES (Atlas pool: 'Still up', 'Early start', 'Burning the midnight oil' are phrases, not sentences; tests/test_greeting_sentences_l765.py lints persona voices only)
 - [ ] **L-chat-930** `chat` open, S: Role voices (45, e.g. detective, chef) have only 2 hand lines and 6 address templates per slot: add hour-specific hand sentences per role. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_hand.py ROLE_HELLO (2 lines per role), SLOT_TEMPLATES (6 per slot, address only): 45 role voices are generic by hour
 - [ ] **L-chat-936** `chat` open, M: [high] Composer has no question analysis, discourse state or typed facts: each new phrasing falls to a wrong reader (the root of most rows in this audit). From Fable audit composer 2026-12-20, F-01, high bug. Evidence: ai/composer*.py is 175 regex-shape modules, 49,601 lines. Over 200 driven turns (40 seeded notes, model off) about one in three replies answered a different question than asked: frame.subject becomes the question word (room, month, she), the asked slot (place, amount, person's task) is never led, a miss quotes the nearest keyword note. Verified: run. Fix (the class): one analysis step before any reader: ask type (when, where, how much, who, yes or no, compare, act), focus slot, subject entity carried from the last frame; sentence facts typed once at index time (date, place, amount, person, role); per ask type lead with the typed span and cite; when no typed fact answers, say so in one line instead of quoting. Readers become renderers over that, not routers. Measure with a fixed 200-question set scored right or wrong, as a ratchet.
