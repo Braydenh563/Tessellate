@@ -6,6 +6,10 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.
+- Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).
+- Boards: the History and Present bars are pills like the tools row (999px, 4px 6.4px padding, measured; card radius under 600px) (L-whiteboard-203).
+- Boards: Present starts on the selected frame (or the frame holding the selected item); View, Present from the start begins at the first (L-whiteboard-201; measured 3 frames: selected frame 1 starts at 1, an item in frame 2 at 2, from the start 0, nothing selected 0).
+- Boards: a phone opens a board at 50% from its top left instead of a 19% fit (L-whiteboard-147; measured 390x844, 8 stickies: k 0.19 to 0.5).
 - Search: the limit flag is read by `_reads_by_limit` at each return, not held in a local CodeQL read as possibly unset (alerts 2655, 2656 on engine.py).
 - Filing: a checklist is counted by reading each line with string methods, not a leading-space regex, so a pasted run of tabs is read in linear time (CodeQL polynomial regex on filing_first.py:71).
 - Companions: after the idle lock, a further 3 minutes (Settings, Account: home, still or off, device-local) shows the companion at home on the lock screen (walks, rests, plays its idle acts; any key, tap or move wakes the lock screen with the password field focused); still or reduced motion draws it at rest with no animation (`screensaver.js`, L-documents-264).
