@@ -32,7 +32,11 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, filing_background, import_report, manager
+from tessellate.entry import app_import, export_folder, filing_background, highlight_import, import_report, manager
+
+#: The highlight readers join the importer here: `highlight_import` builds on `app_import`, never the reverse.
+app_import.register_reader("readwise", highlight_import.read_readwise)
+app_import.register_reader("kindle", highlight_import.read_kindle)
 
 #: Files in one request: a vault picked as a folder is many files.
 MAX_FILES = 5000

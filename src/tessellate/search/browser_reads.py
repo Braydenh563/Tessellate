@@ -22,6 +22,16 @@ TIMEOUT = (4, 8)
 IMPERSONATE = "chrome"
 
 
+#: The `websearch` module, handed in by it at import (`set_host`): it owns the address check, the
+#: error type and the size cap, and imports this module, so this one may not import it back.
+_host = None
+
+
+def set_host(module) -> None:  # noqa: ANN001
+    global _host
+    _host = module
+
+
 class StillWalled(Exception):
     """The browser-like read was refused too."""
 
@@ -43,9 +53,7 @@ def enabled() -> bool:
 
 
 def _assert_external(url: str) -> list:
-    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
-
-    return websearch._assert_external(url)
+    return _host._assert_external(url)
 
 
 def _session(resolve: list[str]):  # noqa: ANN202
@@ -64,7 +72,7 @@ def _resolve_entry(url: str, address) -> str:  # noqa: ANN001
 @egress.labelled(lambda url, *a, **k: f"Reading a web page: {egress.short(url, 80)}")
 def get(url: str, addresses: list):  # noqa: ANN001, ANN201
     """(response, final url) for a page read like a browser would, or `StillWalled`."""
-    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
+    websearch = _host
 
     for _ in range(MAX_REDIRECTS):
         session = _session([_resolve_entry(url, addresses[0])])
@@ -98,7 +106,7 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
 
 def read(url: str):  # noqa: ANN201
     """`(response, bytes)` as `websearch._fetch_page` returns them, or None when the page is still walled."""
-    websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module
+    websearch = _host
 
     try:
         response, final = get(url, websearch._assert_external(url))

@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import difflib
 import re
+import sys
 from pathlib import Path
 
 from tessellate.core.lazyre import lazy_compile
@@ -51,6 +52,8 @@ def _with_common_misspellings(own: object) -> dict:
     """Wikipedia's 3892 common misspellings first, then this app's own table, so an own entry wins."""
     pairs = json.loads((Path(__file__).parent / "data" / "common_misspellings.json").read_text(encoding="utf-8"))["pairs"]
     return {**pairs, **dict(own)}
+
+noise_asides.set_host(sys.modules[__name__])
 
 
 #: `noise_slang.json` is this app's own table: the hand-written one, the 2026-10-06

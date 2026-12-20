@@ -21,7 +21,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_focus, realise, recognise
+from tessellate.ai import ask_claim, realise, recognise
 
 _ASKS = re.compile(
     r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<ask>how much|where|who)\s+(?P<aux>is|are|was|were|am|do|does|did|will|would)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
@@ -34,7 +34,7 @@ _KINDS = {"how much": ("number", "quantity", "money"), "where": ("place",), "who
 _WEAK = frozenset({"cost", "pay", "price", "get", "go", "going", "money", "worth", "charge"})
 #: A debt is not a price: "Tom owes me 50 for the concert tickets" does not say what the tickets cost.
 _DEBT = re.compile(r"\bow(?:e|es|ed|ing)\b", re.I)
-_PRICED = re.compile(rf"(?:{ask_focus._COST_BEFORE.pattern}|(?:have|has|had|got)\s+[£$€]?$|:\s*[£$€]?$)", re.I)
+_PRICED = re.compile(rf"(?:{ask_claim._COST_BEFORE.pattern}|(?:have|has|had|got)\s+[£$€]?$|:\s*[£$€]?$)", re.I)
 _HANDED = re.compile(r"\b(?:to|with|by|from)\s+$", re.I)
 
 
@@ -153,5 +153,5 @@ def said(session: Session, question: str, now: datetime, words: ask_claim.Words)
         return None
     _, span, sentence, note_id, content = best
     quote = realise.shift_person(sentence).rstrip(".")
-    text = f"{span[:1].upper() + span[1:]}: “{quote[:1].upper() + quote[1:]}”, {ask_focus._cited(note_id, content)}."
+    text = f"{span[:1].upper() + span[1:]}: “{quote[:1].upper() + quote[1:]}”, {ask_claim._cited(note_id, content)}."
     return text, note_id, " ".join(slot.about)

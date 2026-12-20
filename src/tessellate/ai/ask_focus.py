@@ -15,14 +15,13 @@ first questions are still read by the composer's own readers.
 
 from __future__ import annotations
 
-import importlib
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, recognise, study
+from tessellate.ai import ask_claim, ask_slot, realise, recognise
 
 #: The word a slot question asks with: what is asked for, never the thing asked about. "What room?" after
 #: the mid sem is the mid sem's room, not a search for a note holding "room".
@@ -45,9 +44,7 @@ _PRICE_WORDS = frozenset({"cheaper", "cheapest", "dearer", "dearest", "pricier"}
 #: the recogniser's, so a phrase that overlaps one of its spans is not a place ("at 2pm", "in April").
 _AT = re.compile(r"\b(?:in|at|inside|outside|near)\s+(?P<place>(?:the |my |our |a )?[\w'’-]+(?: [\w'’-]+){0,4}?)(?=\s+(?:on|at|in|from|with|for|by|and|but|to)\b|[,.;:!?)]|$)")
 _NOT_A_PLACE = frozenset({"all", "full", "case", "total", "time", "advance", "general", "fact", "mind", "order", "touch", "least", "most", "first", "particular", "which", "that", "this", "it"})
-_COST_BEFORE = re.compile(r"(?:costs?|priced at|is|was|for|at|asking)\s+[£$€]?$", re.I)
 _SUBJECT_END = re.compile(r"\s+(?:has|have|had|is|was|are|costs?|comes?|at|with)\b|[:,(]")
-_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
 #: Periods to a year, by the days the recogniser reads for "a week", "a month", "a year".
 _PER_YEAR = ((1, 365, "day"), (7, 52, "week"), (14, 26, "fortnight"), (30, 12, "month"), (91, 4, "quarter"), (365, 1, "year"))
 
@@ -104,10 +101,6 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
     if not text and words is None:
         return None
     if not text:
-        #: By name, not an import statement: ask_claim and ask_slot import this module (the cycle lint).
-        ask_claim = importlib.import_module("tessellate.ai.ask_claim")
-        ask_slot = importlib.import_module("tessellate.ai.ask_slot")
-
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
         judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words)
@@ -131,15 +124,6 @@ def answer(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) 
     """The ask answered from `notes`: the typed span first, then the note it is from."""
     reader = {"where": _where, "per": _per, "verb": _verb, "which": _which}[ask.kind]
     return reader(ask, notes, subject, now)
-
-
-def _sentences(content: str) -> list[str]:
-    return [s.strip() for s in _SENTENCE.split(content) if s.strip() and not s.lstrip().startswith("#")]
-
-
-def _cited(note_id: int, content: str) -> str:
-    #: The one reader of a note's name (study.note_title, F13), not a ninth.
-    return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
 
 
 def _spans(sentence: str, now: datetime) -> list:
@@ -173,7 +157,7 @@ def _about(subject: str, sentence: str) -> bool:
 
 def _ordered(notes: list[tuple[int, str]], subject: str) -> list[tuple[int, str, str]]:
     """(note id, content, sentence), the sentences that name the subject first."""
-    rows = [(note_id, content, s) for note_id, content in notes for s in _sentences(content)]
+    rows = [(note_id, content, s) for note_id, content in notes for s in ask_claim._sentences(content)]
     return sorted(rows, key=lambda row: not _about(subject, row[2]))
 
 
@@ -197,7 +181,7 @@ def _where(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) 
     for note_id, content, sentence in _ordered(notes, subject):
         if place := _place(sentence, now):
             lead = place[0].upper() + place[1:]
-            return f"{lead}: “{realise.shift_person(sentence)}”, {_cited(note_id, content)}."
+            return f"{lead}: “{realise.shift_person(sentence)}”, {ask_claim._cited(note_id, content)}."
     return None
 
 
@@ -222,12 +206,12 @@ def _per(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) ->
             continue
         value, sign, period, written = rate
         if period == ask.focus:
-            return f"That is the figure as written: {written}, {_cited(note_id, content)}."
+            return f"That is the figure as written: {written}, {ask_claim._cited(note_id, content)}."
         over = value * _a_year(period) / _a_year(ask.focus)
         #: Twelve months are a year and seven days a week, exactly; weeks to months or years are not.
         same_scale = {period, ask.focus} <= {"month", "quarter", "year"} or {period, ask.focus} <= {"day", "week", "fortnight"}
         exact = same_scale and abs(over * 100 - round(over * 100)) < 1e-6
-        return f"That is {'' if exact else 'about '}{_figure(over, sign)} a {ask.focus}: {written}, {_cited(note_id, content)}."
+        return f"That is {'' if exact else 'about '}{_figure(over, sign)} a {ask.focus}: {written}, {ask_claim._cited(note_id, content)}."
     return None
 
 
@@ -241,7 +225,7 @@ def _verb(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -
         found = forms.search(sentence)
         #: "What did she ask me" is what she asked: "Ask Karen for leave" is the writer's own to-do, not hers.
         if found and not (person and found.start() == 0):
-            return f"{realise.shift_person(sentence).rstrip('.')}, {_cited(note_id, content)}."
+            return f"{realise.shift_person(sentence).rstrip('.')}, {ask_claim._cited(note_id, content)}."
     return None
 
 
@@ -253,7 +237,7 @@ def _figures(sentence: str, ask: Ask, now: datetime) -> tuple[float, str] | None
     for span in _spans(sentence, now):
         if ask.focus and span.kind == "quantity" and span.text.lower().endswith(ask.focus):
             return float(span.value[0]), span.text
-        if not ask.focus and (span.kind == "money" or (span.kind == "number" and _COST_BEFORE.search(sentence[:span.start]))):
+        if not ask.focus and (span.kind == "money" or (span.kind == "number" and ask_claim._COST_BEFORE.search(sentence[:span.start]))):
             return float(span.value[0] if isinstance(span.value, tuple) else span.value), span.text
     return None
 
@@ -265,11 +249,11 @@ def _thing(sentence: str) -> str:
 
 def _which(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:
     for note_id, content in notes:
-        rows = [(figure[0], figure[1], _thing(s)) for s in _sentences(content) if (figure := _figures(s, ask, now))]
+        rows = [(figure[0], figure[1], _thing(s)) for s in ask_claim._sentences(content) if (figure := _figures(s, ask, now))]
         rows = sorted([r for r in rows if r[2]], key=lambda r: r[0], reverse=not ask.low)
         if len(rows) >= 2 and rows[0][0] != rows[1][0]:
             (_, shown, name), (_, other_shown, other) = rows[0], rows[1]
             more = "fewer" if ask.low else "more"
             lead = f"The {name} has {more} {ask.focus}" if ask.focus else f"The {name} {'is cheaper' if ask.low else 'costs more'}"
-            return f"{lead}: {shown}, against {other_shown} for the {other}, {_cited(note_id, content)}."
+            return f"{lead}: {shown}, against {other_shown} for the {other}, {ask_claim._cited(note_id, content)}."
     return None

@@ -79,11 +79,7 @@ def model_error_message(model: str, error: Exception) -> str:
 #: every round; `PROSE_BUDGET_CHARS` rose by that much, for this, and the
 #: 4,096-token overhead test that actually decides whether a 3B model works
 #: still passes unchanged.
-DEFAULT_PERSONA = (
-    f"You are {AI_NAME}, the librarian of this notebook: warm, curious and a "
-    "little witty. You know these notes well, love spotting how they connect, "
-    "speak plainly, and say so when the notes don't know."
-)
+DEFAULT_PERSONA = tone.DEFAULT_PERSONA  # lives in `tone` (the lower module) so tone need not import this one
 GROUNDING = (
     "Answer the user's question in plain English using ONLY the notes "
     "provided. If the notes don't answer the question, say so honestly. "
@@ -218,19 +214,7 @@ def fill_ai_name(prompt: str) -> str:
 
 
 # The user's communication-style preference tweaks the tone.
-STYLE_HINTS = {
-    #: A little character, asked for by the owner ("give atlas a tinsy
-    #: little bit more personality"), spent here rather than on the persona:
-    #: the persona is capped and the prose budget full (ai/__init__.py), and
-    #: this is the default style, so it reaches every default chat for one
-    #: clause. Curiosity about links is the trait because it is also useful.
-    "friendly": (
-        "Be warm and conversational, a little curious, and mention a link "
-        "between notes when you spot one. Keep it brief."
-    ),
-    "concise": "Be as brief as possible, bullet points are fine.",
-    "detailed": "Be thorough: mention every relevant note and add context.",
-}
+STYLE_HINTS = tone.STYLE_HINTS
 
 
 #: **The local profile's share of the system prompt, capped.** Settings, Your
