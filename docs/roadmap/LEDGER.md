@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 179 | 0 | 2 | 49 | 179 |
-| all | 0 | 601 | 0 | 2 | 230 | 601 |
+| general | 0 | 178 | 0 | 2 | 49 | 178 |
+| all | 0 | 600 | 0 | 2 | 230 | 600 |
 
 ## Dispatch
 
@@ -612,7 +612,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-708** `general` open, M: Add a one-tap record-a-thought tile that transcribes and files. From BACKLOG audit 2026-12-19, BL-95-8, area notes, impact 3. Evidence: no tile found
 - [ ] **L-general-710** `general` open, M: Merge bullets typed during a recording with the transcript. From BACKLOG audit 2026-12-19, BL-102-3, area notes, impact 3. Evidence: entry/meetings.py has no merge
 - [ ] **L-general-713** `general` open, S: Type a note straight into the Library create picker. From BACKLOG audit 2026-12-19, BL-105-3, area notes, impact 2. Evidence: no text field in the picker
-- [ ] **L-general-716** `general` open, M: Copy attachments on Notion, Evernote and Obsidian import. From BACKLOG audit 2026-12-19, BL-109-1, area import-export-backup, impact 2. Evidence: app_import.py:534 preview built; :320 en-media becomes [attachment]
 - [ ] **L-general-717** `general` open, M: Window the notes list for 5000 or more notes. From BACKLOG audit 2026-12-19, BL-111-1, area performance, impact 3. Evidence: notes-list.js:1937 paginate; renderIncrementally chunks only
 - [ ] **L-general-722** `general` open, M: Move the 13 remaining thread modules onto core/jobs.py; add schema-version refusal and workspace scoping. From BACKLOG audit 2026-12-19, BL-116-4, area performance, impact 3. Evidence: B1 B3 B8 built (core/events.py, core/backup_bundle.py); B2 B6 B7 not found built
 - [ ] **L-general-724** `general` open, M: Usability and IA gap list, lightweight pass and architecture review. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-3, area docs-process, impact 2. Evidence: naming .tar.gz .msi built (WORLD_CLASS_PLAN.md:1579, installer.wxs); these three asks not found
