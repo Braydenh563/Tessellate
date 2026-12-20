@@ -22,13 +22,13 @@
     statistics: () => replyStatsPanel(),
     timeline: (event) => replyTimelinePanel(event),
     calculator: (event) => replyCalcPanel(event),
-    open_items: (event) => replyOpenPanel(event),
+    open_items: (event, holder) => replyOpenPanel(event, holder),
   };
 
   function renderReplyPanel(holder, event) {
     const build = REPLY_PANELS[event?.panel] || Kit.panels?.[event?.panel];
     if (!holder || !build) return null;
-    const panel = build(event);
+    const panel = build(event, holder);
     if (panel) holder.appendChild(panel);
     return panel;
   }
@@ -265,31 +265,31 @@
   //: One button per thing the name matched (owner, 2026-12-05), opened by the Library's own path (`openLibraryItem`); an upload
   //: on its Library card, a recording in Recordings (as search.js FINDER_OPEN does), a saved graph view on the Graph tab.
   const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map", file: "File", image: "Image", recording: "Recording", graph_view: "Graph view" };
-  function replyOpenPanel(event) {
-    const items = event.items || [];
-    const { panel } = replyPanelShell("reply-open", items.length === 1 ? "Open it" : "Open one", "ph:arrow-square-out");
-    const rows = document.createElement("div");
-    rows.className = "reply-open-rows";
-    for (const item of items) {
-      const row = Object.assign(document.createElement("div"), { className: "reply-open-row" });
-      const kind = Object.assign(document.createElement("span"), { className: "muted reply-open-kind", textContent: OPEN_KIND[item.kind] || "Item" });
+  function replyOpenPanel(event, holder = null) {
+    //: An item the answer already shows as a card is opened from that card (L-chat-677), so it gets no chip of its own.
+    const carded = (item) => holder?.querySelector(`[data-item-anchor$=":${item.kind}-${item.id}"]`);
+    const todo = (event.items || []).filter((item) => !carded(item));
+    if (!todo.length) return null;
+    const panel = document.createElement("div");
+    panel.className = "reply-panel reply-open";
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "Open");
+    for (const item of todo) {
       const open = document.createElement("button");
       open.type = "button";
-      open.className = items.length === 1 ? "small reply-open-button" : "ghost small reply-open-button";
+      open.className = "ghost small reply-open-button";
       open.dataset.openKind = item.kind;
       open.dataset.openId = item.id;
       open.title = `Open the ${(OPEN_KIND[item.kind] || "item").toLowerCase()}`;
-      setLabel(open, `ph:arrow-square-out Open ${item.title}`);
+      setLabel(open, `ph:arrow-square-out ${item.title}`);
       open.addEventListener("click", async () => {
         if (item.kind === "recording") return ensureModule("meetings").then(() => openRecordings(item.id));
         if (item.kind === "graph_view") return ensureModule("graph").then(() => graphSearch.openView(item.title));
         await ensureModule("libraryList").catch(() => {});
         return item.kind === "file" || item.kind === "image" ? flashLibraryItem("file", item.id) : openLibraryItem({ kind: item.kind, id: item.id });
       });
-      row.append(kind, open);
-      rows.appendChild(row);
+      panel.appendChild(open);
     }
-    panel.appendChild(rows);
     return panel;
   }
 
@@ -970,7 +970,7 @@
       openSettingsModal("models", "chat-model-select");
     });
     change.classList.add("quiet");
-    row.appendChild(change);
+    row.append(change, ...(event.offer === "tools_off" ? [toolsOffButton()] : []));
     //: Above the turn's facts line, where it was drawn before it moved here.
     container.insertBefore(row, container.querySelector(":scope > .msg-meta"));
     row.before(line);

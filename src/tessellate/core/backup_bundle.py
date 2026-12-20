@@ -74,7 +74,7 @@ PREFERENCES_MEMBER = "preferences.json"
 #: unsealed zip; the other two describe the machine or the sign-in, and a
 #: restore must not be the thing that turns sign-in off or points the export
 #: folder at a path that exists only on the old computer.
-_NOT_BACKED_UP = frozenset({"llm_api_key", "ask_password_on_open", "export_save_dir"})
+_NOT_BACKED_UP = frozenset({"llm_api_key", "hf_token", "ask_password_on_open", "export_save_dir"})
 #: Settings a restore leaves as they are on this computer (audit 1028 K9):
 #: each one decides where notes may be sent or what code may run, and a zip
 #: from someone else must not point the model at their server, turn off

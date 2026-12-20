@@ -52,6 +52,7 @@
     { key: "session_idle_ttl_minutes", id: "account-idle-ttl" },
     { key: "private_space_idle_minutes", id: "account-private-idle" },
     { key: "semantic_auto_install", id: "pref-semantic-auto-install" },
+    { key: "search_rerank_enabled", id: "pref-search-rerank" },
     { key: "ai_first_filing", id: "pref-ai-first-filing" },
     { key: "auto_file_sensitive", id: "pref-auto-file-sensitive" },
     { key: "ask_when_unsure", id: "pref-ask-when-unsure" },
@@ -82,6 +83,18 @@
     { key: "run_budget_seconds", id: "run-budget-seconds" },
     { key: "web_search_enabled", id: "pref-web-search" },
     { key: "web_store_enabled", id: "pref-web-store" },
+    { key: "web_browser_reads", id: "pref-web-browser-reads" },
+    { key: "quick_capture_hotkey", id: "pref-capture-hotkey" },
+    { key: "quick_capture_hotkey_on", id: "pref-capture-hotkey-on" },
+    { key: "power_animations_battery", id: "pref-power-animations-battery" },
+    { key: "power_animations_mains", id: "pref-power-animations-mains" },
+    { key: "power_art_battery", id: "pref-power-art-battery" },
+    { key: "power_art_mains", id: "pref-power-art-mains" },
+    { key: "power_jobs_battery", id: "pref-power-jobs-battery" },
+    { key: "power_jobs_mains", id: "pref-power-jobs-mains" },
+    { key: "power_warmup_battery", id: "pref-power-warmup-battery" },
+    { key: "power_warmup_mains", id: "pref-power-warmup-mains" },
+    { key: "web_search_expand", id: "pref-web-expand" },
     { key: "searxng_url", id: "pref-searxng" },
     { key: "searxng_autostart", id: "searxng-autostart" },
     { key: "update_check_enabled", id: "pref-update-check" },
@@ -642,12 +655,26 @@
     });
   });
 
+  //: Settings, Account, "Screensaver after the lock screen" (L-documents-264, 265): on this device (screensaver.js);
+  //: the default, the companion's home, keeps no key.
+  onSurface("settings-account", () => {
+    const pick = $("screensaver-kind");
+    pick.value = prefs.get("screensaver", "home");
+    pick.addEventListener("change", () => {
+      if (pick.value === "home") prefs.remove("screensaver");
+      else prefs.set("screensaver", pick.value);
+    });
+  });
+
   onSurface("settings-appearance", () => {
     for (const [id, key] of [["reply-motion-toggle", "reply-motion"], ["panel-restore-toggle", "panel-pos"], ["panel-push-toggle", "panel-push"]]) {
       const box = $(id);
       box.checked = prefs.get(key, "on") !== "off";
       box.addEventListener("change", () => prefs.set(key, box.checked ? "on" : "off"));
     }
+    const hide = $("status-autohide-toggle");
+    hide.checked = prefs.get("status-autohide", "off") === "on";
+    hide.addEventListener("change", () => { prefs.set("status-autohide", hide.checked ? "on" : "off"); syncStatusHide(); });
   });
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });

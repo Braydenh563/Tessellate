@@ -345,6 +345,18 @@ def test_with_asking_off_the_paired_computer_is_still_listed_so_remove_works(not
     assert listed["id"] == lantrust.device_hash(COOKIE) and listed["name"].startswith("Paired notebook")
 
 
+def test_sync_pass_never_gives_the_data_key_to_a_browser(notebook):
+    """L-general-641 (decision 12): a browser marks every request `Sec-Fetch-Site`, which a page's script cannot
+    remove, so a phone browser signed in over the LAN gets a pass but never the key, even with the password."""
+    lantrust.set_flag(deps.get_config().data_dir, "ask_new_devices", False)
+    other = _other_computer(notebook)
+    signed_in = other.post("/auth/unlock", json={"password": PASSWORD}).json()["token"]
+    headers = {"X-Auth-Token": signed_in, "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors"}
+    asked = other.post("/sync/pass", json={"peer": "abcdefabcdef", "want_key": True, "password": PASSWORD}, headers=headers)
+    assert asked.status_code == 403
+    assert "key" not in asked.text.lower() or "browser" in asked.text.lower()
+
+
 def test_sync_pass_gives_the_data_key_only_when_asked(notebook):
     lantrust.set_flag(deps.get_config().data_dir, "ask_new_devices", False)
     other = _other_computer(notebook)

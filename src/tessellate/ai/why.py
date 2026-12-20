@@ -60,11 +60,28 @@ def _secs(value: float) -> float:
     return round(max(0.0, value), 2)
 
 
-def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool) -> bool:
-    """The "searched" line, when the question went to the notes. Whether it did."""
+def _lane_say(say, lane: str, matched: int, when: str | None, told_none: bool) -> bool:
+    """The two lanes whose count is not "N matched": a dated read, and a newest-first fallback."""
+    if lane == "dated":
+        say("searched", f"Read your notes and reminders dated {when or 'the day asked about'}: {matched} found.")
+    elif told_none and lane.endswith("recent"):
+        say("searched", f"No note matched the words; showed the newest {matched}.")
+    else:
+        return False
+    return True
+
+
+def _search_say(say, intent: str, mode, matched: int, scoped: bool, loading: bool, when: str | None = None, told_none: bool = False) -> bool:
+    """The "searched" line, when the question went to the notes. Whether it did.
+
+    The line reads the record the answer was built from (L-chat-789): a dated lane says what it read and
+    for when, and a newest-first fallback the model was told matched nothing says that, not "N matched"."""
     retrieval = intent in ("notes",) or matched > 0
     if not retrieval:
         return False
+    lane = str(mode or "").rsplit("+", 1)[-1]
+    if matched and not scoped and _lane_say(say, lane, matched, when, told_none):
+        return True
     how = SEARCHES.get(str(mode or "").rsplit("+", 1)[-1].rsplit("_recent", 1)[0], "")
     where = "Read only the notes you pointed it at" if scoped else "Searched your notes"
     #: The first question after a launch reads words while the search
@@ -124,6 +141,7 @@ def lines(
     loading: bool = False,
     read_by: str = "",
     web_failed: str = "",
+    told_none: bool = False,
     marks: dict[str, float],
 ) -> list[dict]:
     """`[{"at": seconds, "text": words}]`, oldest first. `marks` holds the
@@ -147,13 +165,17 @@ def lines(
         say("searched", read_by)
         retrieval = False
     else:
-        retrieval = _search_say(say, intent, mode, matched, scoped, loading)
+        retrieval = _search_say(say, intent, mode, matched, scoped, loading, when, told_none)
     kind = (shape or "").split(":", 1)[-1]
     _answer_say(say, composed, model, matched, context)
-    if kind in SHAPES:
+    #: One source has nothing to group or rank, so the shaping line and the "1 of the 1" count are skipped (L-chat-785).
+    if kind in SHAPES and not (matched == 1 and kind in ("overview", "likes")):
         say("answered", f"Shaped as {SHAPES[kind]}.")
     if retrieval and matched:
-        cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
+        if matched == 1 and used:
+            cited = "Cited the one note found"
+        else:
+            cited = f"Cited {used} of the {matched}" if used else "Cited none of them by line"
         say("done", f"{cited}{'; the rest are in the column beside it' if used and used < matched else ''}.")
     if web_failed:
         say("searched", WEB_FAILED_LINE)

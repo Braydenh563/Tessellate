@@ -367,7 +367,7 @@ function wbMapStructureText(cls, x, y, anchor, words, colour) {
 function wbRenderMapStructure() {
   const zoomGroup = wbInstances.layer("wb-zoom-group");
   if (!zoomGroup) return;
-  const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary);
+  const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary || o.data?.sticky);
   if (!marked) {
     zoomGroup.querySelector(":scope > .wb-map-boundaries")?.remove();
     zoomGroup.querySelector(":scope > .wb-map-summaries")?.remove();
@@ -401,12 +401,17 @@ function wbRenderMapStructure() {
         path.setAttribute("data-topic", String(node.id));
         path.setAttribute("d", style === "cloud" ? wbMapCloudD(x, y, w, h)
           : `M${x + 16} ${y} H${x + w - 16} Q${x + w} ${y} ${x + w} ${y + 16} V${y + h - 16} Q${x + w} ${y + h} ${x + w - 16} ${y + h} H${x + 16} Q${x} ${y + h} ${x} ${y + h - 16} V${y + 16} Q${x} ${y} ${x + 16} ${y} Z`);
-        path.style.setProperty("--wb-boundary", tint(node.id));
+        //: A named fill (L-mindmap-46) is the sheet's colour for it; none keeps the branch colour.
+        if (node.data?.boundary_fill) path.setAttribute("data-fill", node.data.boundary_fill);
+        else path.style.setProperty("--wb-boundary", tint(node.id));
         shapes.push(path);
         const label = String(node.data?.boundary_label || "").trim();
-        if (label) shapes.push(wbMapStructureText("wb-map-boundary-label", x + 6, y - (style === "cloud" ? 16 : 10), "start", label, null));
+        const labelY = y - (style === "cloud" ? 16 : 10);
+        if (label) shapes.push(wbMapLazy.labelChip(x + 6, labelY, label), wbMapStructureText("wb-map-boundary-label", x + 6, labelY, "start", label, null));
       }
     }
+    const sticky = String(node.data?.sticky || "").trim();
+    if (sticky) marks.push(...wbMapLazy.stickyMarks(node, sticky));
     const words = String(node.data?.summary || "").trim();
     const parent = node.parent_id != null ? index.byId.get(node.parent_id) : null;
     if (words && parent) {

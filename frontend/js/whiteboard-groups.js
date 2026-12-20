@@ -231,6 +231,24 @@
     return { minX: item.x, minY: item.y, maxX: item.x + w, maxY: item.y + h };
   }
 
+  //: **Any point along an edge** (L-whiteboard-152): none of the fixed points is near, but the click is within
+  //: `thresholdPx` of the item's border, so the end sits there as a fraction of the box (read back by `wbAnchorPoint`,
+  //: turned with the item). Further in, `null` still means a floating end.
+  wbItemBBox.edgeAnchor = (kind, item, px, py, thresholdPx) => {
+    const box = wbItemBBox(kind, item);
+    if (!box) return null;
+    const w = box.maxX - box.minX, h = box.maxY - box.minY;
+    if (w <= 0 || h <= 0) return null;
+    const q = wbRotatePoint({ x: px, y: py }, wbBoxCenter(box), -wbItemRotation(kind, item));
+    const fx = (q.x - box.minX) / w, fy = (q.y - box.minY) / h;
+    const sides = [[Math.abs(q.y - box.minY), "t"], [Math.abs(box.maxY - q.y), "b"], [Math.abs(q.x - box.minX), "l"], [Math.abs(box.maxX - q.x), "r"]];
+    const [dist, side] = sides.reduce((a, b) => (b[0] < a[0] ? b : a));
+    const inBand = side === "t" || side === "b" ? fx >= 0 && fx <= 1 : fy >= 0 && fy <= 1;
+    if (dist > thresholdPx || !inBand) return null;
+    const clamp = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+    return side === "t" ? { x: clamp(fx), y: 0 } : side === "b" ? { x: clamp(fx), y: 1 } : side === "l" ? { x: 0, y: clamp(fy) } : { x: 1, y: clamp(fy) };
+  };
+
   // --- Getting around a board bigger than the screen -------------------------
   //
   // Three things any canvas needs once it holds more than one screenful, none
@@ -578,7 +596,23 @@
     if (wbIsMap()) return wbFrameMapOnOpen();
     //: With no view of its own the camera on screen is the last board's, so
     //: it is never kept: the board is framed (INBOX 1428).
-    if (bounds) wbZoomToFit({ animate: false });
+    if (bounds) wbFrameBoardOnOpen();
+  }
+
+  //: **A board on a narrow canvas never opens illegible** (L-whiteboard-147).
+  //: Fit when the fit reads; otherwise the floor scale from the content's top
+  //: left. `wbFit.on` goes off so a panel opening does not refit it back down.
+  function wbFrameBoardOnOpen() {
+    wbZoomToFit({ animate: false });
+    const container = wbInstances.container();
+    if (!container || wbIsMap() || container.clientWidth > WB_MAP_PHONE_MAX_WIDTH) return;
+    if (d3.zoomTransform(container).k >= WB_BOARD_PHONE_MIN_SCALE) return;
+    const bounds = wbContentBounds();
+    if (!bounds) return;
+    const free = wbFreeArea(container);
+    const k = WB_BOARD_PHONE_MIN_SCALE;
+    wbFit.on = false;
+    d3.select(container).call(wbZoom.transform, d3.zoomIdentity.translate(free.left + 16 - k * bounds.minX, free.top + 16 - k * bounds.minY).scale(k));
   }
 
   //: **The canvas is panned by its transform and never by scrolling** (mapdeeppan.js:
@@ -663,5 +697,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
+  Object.assign(window, { wbGroupChain, wbTopGroup, wbNewGroupId, wbCommonGroupPrefix, wbItemsWithGroupPrefix, wbGroupSelection, wbGroupButtonState, wbSyncGroupButtons, wbUngroupSelection, wbItemElement, wbItemBBox, wbContentBounds, wbFreeArea, wbSameView, wbRefitIfFitted, wbZoomToFit, wbZoomAnchor, wbZoomStep, wbBoardHasFocus, wbZoomKey, wbZoomTo100, wbZoomToSelection, wbMapFrameScales, wbFrameMapOnOpen, wbFrameBoardOnOpen, wbRestoreOrFrameBoard, wbFoldNativeScroll, wbCenterOn, wbQueueReveal });
 })();

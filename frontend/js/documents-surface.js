@@ -894,7 +894,7 @@
     docResetDocument(doc.content, doc.id, { repaint: false });
     scheduleUndoBar();
     docDirty = false;
-    $("doc-saved").textContent = "Saved";
+    $("doc-saved").textContent = "Saved"; docStampSaved();
     // Before the renders: it decides which are reachable (a code document has
     // no Live or Split) and sets the mode first, so nothing paints twice.
     syncDocFileType({ prose: false });
@@ -1118,7 +1118,7 @@
         forgetDocEditLocally(doc.id);
         clearTimeout(docSaveTimer);
         docDirty = false;
-        $("doc-saved").textContent = "Saved";
+        $("doc-saved").textContent = "Saved"; docStampSaved();
       });
       return;
     }

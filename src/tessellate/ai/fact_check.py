@@ -123,8 +123,8 @@ def _value(token: str) -> str | None:
 
 
 def _noun_after(tokens: list[str], i: int) -> str | None:
-    """The counted noun a figure at `i` is of, within two words, if any."""
-    for word in tokens[i + 1 : i + 4]:
+    """The counted noun a figure at `i` is of, within the next five words, up to a stop word, if any."""
+    for word in tokens[i + 1 : i + 6]:
         if word in _NOUNS:
             return _NOUNS[word]
         if word in _STOPS or not word[0].isalpha() or _value(word) is not None:
@@ -652,9 +652,61 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     spans = _spans(facts) + _spans(question) + _dated_spans(facts, now)
     if not _dates_kept(prose, f"{facts} {question}", now):
         return False
+    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
+        return False
     if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
         return False
     return not needs_figure or _says_asked(said, facts, question, every)
+
+
+_CLAUSE = re.compile(r"[.;!?\n]+")
+_LABEL_WORD = re.compile(r"[a-z][a-z'-]{2,}")
+
+
+def _row_label(line: str) -> set[str]:
+    """The words that name a fact row: the text before its first colon, else its leading words, minus dates."""
+    head = line.lstrip("-*• 0123456789.)").split(":", 1)[0].lower()
+    return {w for w in _LABEL_WORD.findall(head) if w not in _STOPS and w not in _MONTHS and w not in _WEEKDAYS}
+
+
+def _clauses_tied(prose: str, facts: str, splitter, said_of, have_of, kept) -> bool:
+    """Each clause of the prose that names a fact row must say figures that are that row's own. A clause naming no row,
+    or a row with none of the kind, keeps the pooled check."""
+    rows = [(_row_label(line), line) for line in facts.splitlines() if line.strip()]
+    for clause in splitter.split(prose):
+        said = said_of(clause)
+        words = set(_LABEL_WORD.findall(clause.lower()))
+        have = [x for label, line in rows if label and label <= words for x in have_of(line)]
+        if said and have and not all(kept(s, have) for s in said):
+            return False
+    return True
+
+
+def _spans_tied(prose: str, facts: str, now: datetime | None) -> bool:
+    """Whether each span a clause of the prose says is one of the row that clause names ("book dentist is in 22 days"
+    is the dentist's own distance, not the gap between two other rows)."""
+    if now is None:
+        return True
+    return _clauses_tied(
+        prose, facts, _CLAUSE,
+        lambda c: [(v, n) for v, n in _figures(c) if _is_span(n)],
+        lambda line: _spans(line) + _dated_spans(line, now),
+        lambda s, have: _span_kept(s[0], s[1], have),
+    )
+
+
+_COUNT_CLAUSE = re.compile(r"[.;!?\n,]+|\s(?:and|but|while)\s")
+
+
+def _counts_tied(prose: str, facts: str) -> bool:
+    """Whether each count a clause says is one of the row it names: "python has 7 notes" is travel's 7 where the facts
+    list "python: 4 notes" and "travel: 7 notes"."""
+    return _clauses_tied(
+        prose, facts, _COUNT_CLAUSE,
+        lambda c: [v for v, n in _figures(c) if n and n != "*" and not _is_span(n)],
+        lambda line: [v for v, n in _figures(line) if n and not _is_span(n)],
+        lambda v, have: v in set(have),
+    )
 
 
 def _dates_kept(prose: str, stated: str, now: datetime | None) -> bool:

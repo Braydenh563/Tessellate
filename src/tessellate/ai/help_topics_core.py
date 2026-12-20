@@ -121,7 +121,7 @@ HELP_TOPICS: list[dict] = [
             "Skills are one-click requests shown above the chat box (e.g. "
             '"Summarise my week"). Built-in skills ship with the app; add your '
             "own in Settings, Skills (its tab row goes to Your skills, Add or Share; New skill in the pane's bar opens the form). A skill can use the AI's tools, so it "
-            "does the work rather than just describing it. A skill can also be "
+            "does the work rather than just describing it (start a Chat message with dry run: and Agent says what it would change, changing nothing). A skill can also be "
             "a Markdown file saved in the skills folder that Settings, Skills "
             "names; it is listed without a restart. A skill another program saved is marked From and that program's name in the Library, and each change it makes asks first until you edit it. With no model running, nine built-in skills "
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
@@ -300,8 +300,8 @@ HELP_TOPICS: list[dict] = [
             "mind map, timeline and the rest) draws as a picture in Read and Live, chat and Ask replies, "
             "prints and the HTML export; press "
             "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Print or "
-            "save as PDF first asks for the page size, orientation, margins and "
-            "page numbers, and a plain Ctrl+P uses the last choice; a code file prints "
+            "save as PDF first asks for the page size, orientation, margins, style and "
+            "page numbers beside a live preview, and a plain Ctrl+P uses the last choice; a code file prints "
             "as monospaced code with line numbers. In Live, in a note's edit box "
             "and in the graph popup, drag the corner of a picture to resize it (or "
             "Tab to the corner and use the arrow keys), and its align button puts it "
@@ -310,7 +310,7 @@ HELP_TOPICS: list[dict] = [
             "The status bar counts characters, words, lines and reading time as "
             "the note composer does (an emoji is one character); a code file "
             "shows lines, characters and the language instead; past 200 lines the "
-            "caret's place adds a percent through. The type button (and New's arrow) lists file types; Markdown is rich text, "
+            "caret's place adds a percent through. The type button lists file types; Markdown is rich text, "
             "a .mmd diagram opens beside its picture (Library, Diagrams). Search "
             'documents reads a time window: "harbor last week".'
         ),
@@ -371,7 +371,7 @@ HELP_TOPICS: list[dict] = [
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
             "(no Tesseract needed); you can pick the model or leave it automatic. A "
             "picture placed on a board or map is the exception: it stays on the board, "
-            "unlisted, unsearched and unread, until you select it and press Save to Library "
+            "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save to Library "
             "in Format (then it is filed and read like any other). Captions, in the row "
             "below it, draws a saved picture's caption as one muted line under it: on a "
             "board, under the pictures in a note's popup in the Graph and its timeline "
@@ -511,7 +511,7 @@ HELP_TOPICS: list[dict] = [
         "id": "statusbar",
         "keywords": ("status bar", "statusbar", "bottom bar", "bottom strip", "the strip"),
         "body": (
-            "The status bar is the strip along the bottom of every screen. It "
+            "The status bar is the strip along the bottom of every screen. Under 650 pixels tall, or with Settings, Appearance, Hide until needed, it hides until the pointer meets the bottom edge. It "
             "shows what the local model is doing (a grey sparkle with a slash "
             "means no model is connected and the notebook works without one), "
             "then one of three states: at rest your note count and open "
@@ -614,7 +614,7 @@ HELP_TOPICS: list[dict] = [
             "Sampling parameters (temperature, top-p, top-k, min-p, repeat "
             "penalty) are exposed there too, starting at what the model itself "
             "recommends. The No model connected banner above Ask, Chat and "
-            'the writing desk can be hidden for good with Hide the "No model '
+            'the writing desk says no model is needed for answers from your notes, and can be hidden for good with Hide the "No model '
             'connected" notices under Model backend (saved on this device), '
             "or from the banner itself: the caret beside Connect a model has "
             "Hide these popups, and the toast that follows offers Show them "
@@ -679,8 +679,8 @@ HELP_TOPICS: list[dict] = [
             "With no model running, Ask and Chat still help you study from your own notes. "
             "Quizzes run in Chat, model or none (Ask points there): “quiz me on lecture 5” asks from its definitions, bold terms and lists, "
             "and “quiz me” alone offers notes with enough to ask; “yes” quizzes a mix. "
-            "Answer in your own words; “hint”, “skip” and “stop” work any time; after a score “yes” retries the misses. Each quiz and deck "
-            "is kept in the Library (Quizzes, Flashcards) with its last score, and opens in Chat again. “Make flashcards from this note” (or a category such as “Uni”) writes cards; “study flashcards from” it shows one at a time: flip, then got it or again. “What are the key terms in lecture 5” lists them with the note's own definitions, and "
+            "Answer in your own words; “hint”, “skip” and “stop” work any time; after a score “yes” retries the misses. “Save this quiz” "
+            "keeps it and its score in the Library (Quizzes), a deck in Flashcards. Both open in Chat again. “Make flashcards from this note” (or a category such as “Uni”) writes cards; “study flashcards from” it shows one at a time: flip, then got it or again. “What are the key terms in lecture 5” lists them with the note's own definitions, and "
             "“summarise lecture 5” gives a short section-by-section version (say “more” or “shorter”). "
             "“What's due this week”, “what's left to do”, “plan my week”, “when is my exam” and “how long until the exam” read your reminders, the dates "
             "your notes give and your open checklist items. It also works out percentages, marks needed, dates "
@@ -755,7 +755,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Yes, it works offline: Tessellate runs on this computer and needs no account or "
             "internet, and with no model connected it still answers from your notes. "
-            "Private notes are encrypted at rest with a key derived from your "
+            "Private notes and their attached files are encrypted at rest with a key derived from your "
             "unlock password. The app binds to localhost, has no account or "
             "telemetry, and nothing leaves your machine unless you explicitly "
             "turn on web search. Settings, Privacy, Where your data went lists "

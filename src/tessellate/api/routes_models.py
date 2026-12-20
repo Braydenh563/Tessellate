@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import model_cards, sampling
+from tessellate.ai import model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -442,7 +442,7 @@ def warm_filing() -> dict:
     warm-up on the cpu lane so a note saved meanwhile is not queued behind
     it, the retry on the model lane with the filing it belongs to."""
     from tessellate.ai import janitor
-    from tessellate.entry import filing_background
+    from tessellate.entry import filing_retry
     from tessellate.core import jobs
 
     #: The graphics card is read by starting a program (up to 3s, cached five
@@ -468,8 +468,8 @@ def warm_filing() -> dict:
     #: Only when a note is waiting: queued unconditionally, a launch with no
     #: notes still showed "Filing a note" in Activity and in the bell (scan
     #: 2026-10-11, one more row per page load).
-    if filing_background.stand_ins_waiting():
-        jobs.enqueue("file-entry", filing_background.retry_stand_ins, dedupe_key="retry-stand-ins")
+    if filing_retry.stand_ins_waiting():
+        jobs.enqueue("file-entry", filing_retry.retry_stand_ins, dedupe_key="retry-stand-ins")
     #: Says what it did: `{"status": "ok"}` alone read as a warm model with
     #: none reachable (deep audit 1212 harness row 14).
     return {"status": "ok", "warming": reachable}
@@ -751,6 +751,7 @@ def status(session: Session = Depends(get_session)) -> dict:
     pulls = jobs.pull_statuses()
     if running:
         installed, pulls = _installed_after_pulls(ollama, installed, pulls)
+        installed = model_digests.annotate(installed)
     chat_model = manager.chat_model()
     utility_resolved, utility_reason = manager.utility_resolution()
     # Resolved once. It walks the installed models asking each whether it can

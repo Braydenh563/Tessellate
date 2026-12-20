@@ -59,6 +59,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_chat_meta", "router", LOCKED, "/chat"),  # its side routes (L624)
     Row("routes_ask_history", "router", LOCKED, "/ask-history"),
     Row("routes_models", "router", LOCKED, "/models"),
+    Row("routes_hf_token", "router", LOCKED, "/models"),
     Row("routes_settings", "router", LOCKED, "/personas /preferences /skills /system /templates"),
     Row("routes_settings_memory", "router", LOCKED, "/memory"),  # the memory stream (L-world-class-914)
     Row("routes_settings_audit", "router", LOCKED, "/audit /events /recycle-bin /support-bundle"),  # audit, activity feed, recycle bin, support bundle (L-world-class-914)
@@ -89,6 +90,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_websearch", "router", LOCKED, "/websearch"),
     Row("routes_webclip", "router", LOCKED, "/links"),
     Row("routes_backups", "router", LOCKED, "/backups /storage"),
+    Row("routes_erase", "router", LOCKED, "/notebook"),
     Row("routes_spaces", "router", LOCKED, "/spaces"),
     Row("routes_private_spaces", "router", LOCKED, "/private-spaces /spaces"),
     Row("routes_files", "router", LOCKED, "/entries /files /media"),
@@ -120,6 +122,8 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_usage", "router", LOCKED, "/usage"),
     Row("routes_usage", "capture_router", LOCKED, "/capture"),
     Row("routes_questions", "router", LOCKED, "/questions"),
+    Row("routes_note_tasks", "router", LOCKED, "/note-tasks"),
+    Row("routes_screen_acts", "router", LOCKED, "/screen-acts"),
     Row("routes_resurface", "router", LOCKED, "/resurface"),
     Row("routes_insights", "router", LOCKED, "/insights"),
     Row("routes_insights_merge", "router", LOCKED, "/insights"),

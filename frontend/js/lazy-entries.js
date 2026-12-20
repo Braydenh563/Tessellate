@@ -123,11 +123,13 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-ink-recognise.js", //: Turns a rough stroke into a clean shape; pure, joins `wbFmtState` and runs after whiteboard-ink-more.js.
     "/js/whiteboard-ink-replay.js", //: Replay ink and its GIF; joins `wbFmtState`, names whiteboard.js at run time only.
     "/js/whiteboard-pdf.js", //: A PDF dropped on a board, placed as pages or kept as one object; joins `wbFmtState`, names whiteboard.js at run time only.
+    "/js/whiteboard-svg.js", //: An SVG dropped on a board: cleaned by the server, a PNG when it cannot be; joins `wbFmtState`.
     "/js/whiteboard-gif.js", //: The animated-GIF writer; pure, joins `wbFmtState`.
     "/js/whiteboard-shape-table.js", //: The table of JS-drawn shapes (cylinder, cube, step...): the picker rows, resize and draw.io words; joins `wbFmtState`.
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
     "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
+    "/js/whiteboard-interchange-timeline.js", //: A Mermaid timeline read onto a board as frames and stickies; names whiteboard.js at run time only.
     "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
     "/js/whiteboard-config.js", //: A board's defaults, palettes and library switches as a checked JSON file; joins `wbFmtState`.
     "/js/whiteboard-history.js",
@@ -231,7 +233,7 @@ Object.assign(LAZY_MODULES, {
   appReset: ["/js/app-reset.js"],
   //: Every ```mermaid fence, in documents, chat and Ask (mermaid-draw.js). The 5 MB
   //: library is not here: it loads inside the hidden frame mermaid-draw.js creates.
-  mermaid: ["/css/mermaid-lazy.css", "/js/mermaid-draw.js"],
+  mermaid: ["/css/mermaid-lazy.css", "/js/mermaid-said.js", "/js/mermaid-draw.js"],
   //: Colour for a fenced code block that names a language (code-colour.js; the vendored CodeMirror parsers).
   codeColour: ["/css/code-colour-lazy.css", "/js/code-colour.js"],
   //: Settings, Packages, with the package steps it shares with Settings, Tasks
@@ -568,6 +570,25 @@ installStandIns({ chatList: ["loadConversationList", "openConversation"] });
 //: The lock screen's prompt mode (lock-prompt.js): every caller asks after a press, so it is fetched then, not at boot (BOOT_ELEMENTS_CAP).
 LAZY_MODULES.lockPrompt = ["/js/lock-prompt.js"];
 installStandIns({ lockPrompt: ["askPasswordPrompt"] });
+//: **The screensaver** (screensaver.js; L-documents-264, 265): the lock screen gives way to the companion's home after
+//: this long locked, unless Settings, Account says Off. Armed when the lock shows, put off when it goes, and again when the
+//: scene hands back to the lock.
+LAZY_MODULES.screensaver = ["/css/screensaver-lazy.css", "/js/screensaver.js"];
+//: One global: the lock screen's own show (app.js `showLockScreen`) and the scene's hand-back call it. The timer's callback
+//: looks at the lock again, so a lock that went away meanwhile shows nothing and no observer is needed.
+const screensaverArm = (() => {
+  let timer = 0;
+  return () => {
+    clearTimeout(timer);
+    const lock = document.getElementById("lock-overlay");
+    if (!lock || lock.classList.contains("hidden") || lock.dataset.mode !== "unlock" || prefs.get("screensaver", "home") === "off") return;
+    timer = setTimeout(() => {
+      const now = document.getElementById("lock-overlay");
+      if (now.classList.contains("hidden") || now.dataset.mode !== "unlock") return;
+      Promise.all([ensureModule("companionMenu"), ensureModule("screensaver")]).then(() => screensaverShow());
+    }, 3 * 60 * 1000);
+  };
+})();
 
 //: **A bundle's scripts in one request** (here, not in app.js: its gzip cap) (L-general-143; routes_bundle.py): the Library's 88 files were 176 requests.
 //: One url per unbroken run of `/js/` files (a vendor file between two runs must run between them, so it splits the

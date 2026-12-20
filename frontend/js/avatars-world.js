@@ -113,8 +113,22 @@
       nmb.warming = false;
       if (!nmb.flight && !document.getElementById("nm-buddy")?.classList.contains("nm-buddy-dragging")) return;
       if (nmb.coversCool()) nmb.covers = null;
-      nameMarkBuddyControlBoxes(nameMarkBuddyTab());
+      const tab = nameMarkBuddyTab();
+      nameMarkBuddyControlBoxes(tab);
+      //: **The throw's world is read here too** (L-general-1005, the owner's log: release 7411ms, 7175 of it forced layout):
+      //: the pointer-up is the first read after the carry's writes, and at 4x it paid 36 to 81ms for the ledges alone before
+      //: the plan. Carried, the page is clean; the release uses this while the boxes and the index it was made from are still
+      //: the ones kept (`nmb.worldKept`, avatars-build.js).
+      if (nmb.flight || !K.nameMarkBuddyWorld) return;
+      const world = K.nameMarkBuddyWorld(tab);
+      nmb.warmWorld = { tab, world, covers: nmb.covers, index: kst.nameMarkBuddyIndex, at: performance.now() };
     }), 1);
+  };
+  //: The carried world, if nothing it was made from has changed since (the observers drop the boxes and the index on any change).
+  nmb.worldKept = (tab, since) => {
+    const w = nmb.warmWorld;
+    nmb.warmWorld = null;
+    return w && w.tab === tab && w.at >= since && w.covers && w.covers === nmb.covers && w.index && w.index === kst.nameMarkBuddyIndex ? w.world : null;
   };
   //: **Kept warm the whole flight, whatever dropped them** (wc-lane-cp: a 36-read landing frame, 130ms at 4x, 1 run in 3): a
   //: bar's new size and an index reset drop the boxes without the views observer's warm, and boxes kept from before the
@@ -161,7 +175,10 @@
   function nameMarkBuddyAttention() {
     const boxes = [];
     const el = document.activeElement;
-    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host")) {
+    //: **Nor its own menu's focused row** (L-general-798, companionmenu "right-click mid-poof"): the menu escapes to
+    //: `<body>`, out of `.pointer-menu-host`, so its focused row read as a control to keep clear of, the companion went
+    //: click-through under the press that opened it, and the next right-click fell to the page behind.
+    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host") && !nmb.menu?.contains(el)) {
       const box = nameMarkBuddyShown(el);
       if (box && box.width * box.height <= NMB_FOCUS_AREA) boxes.push(box);
     }

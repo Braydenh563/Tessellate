@@ -144,7 +144,8 @@
     if (event.why) {
       const why = document.createElement("p");
       why.className = "muted tool-consent-why";
-      why.textContent = `Because you asked: “${event.why}”`;
+      //: A write the question did not ask for says whose idea it was (L-chat-818).
+      why.textContent = event.unasked ? "Atlas suggests this; you did not ask for it." : `Because you asked: “${event.why}”`;
       card.appendChild(why);
     }
     const contentArea = document.createElement("div");

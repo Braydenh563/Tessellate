@@ -472,6 +472,7 @@
           // caption up from `GET /conversations/{id}`, which is where it lands.
           caption: "",
           text: "",
+          private: Boolean(img.private),
         })),
         ...attachedDocuments.map((d) => ({ kind: d.kind || "document", id: d.id, name: d.name })),
         // Library files: the same card list as the other kinds, so the bubble
@@ -755,6 +756,10 @@
       if (image.id) continue; // already on the server (a regenerate re-uses these)
       const form = new FormData();
       form.append("file", image.file);
+      //: A picture pasted or dropped into a chat is private to it (L-chat-680): not listed in the
+      //: Library, not searched, not read. The vision model still sees it for this reply; "Add to
+      //: library" on the picture files it and starts its readers.
+      form.append("board", "true");
       // No explicit Content-Type: the browser sets its own multipart boundary
       // for a FormData body, and `api()`'s default JSON header would be wrong
       // here: the same reason the editor's own image-drop upload overrides
@@ -766,6 +771,7 @@
       });
       image.id = uploaded.id;
       image.url = uploaded.url;
+      image.private = true;
       image.name = uploaded.filename || image.name;
     }
     return attachedImages;
@@ -863,7 +869,8 @@
         // An upload deleted from the Library long after this message was sent
         // resolves to a row that no longer has a file. Hiding the broken tile
         // is what the gallery does; saying so is better than a grey box.
-        img.addEventListener("error", () => {
+        img.addEventListener("error", async () => {
+          if (await keptAsLockedPicture(img)) return; // sealed, not deleted (L-general-970)
           figure.classList.add("msg-attachment-missing");
           img.remove();
           const gone = document.createElement("p");
@@ -937,7 +944,17 @@
 
         const actions = document.createElement("div");
         actions.className = "msg-attachment-actions";
-        actions.appendChild(
+        if (item.private) {
+          // DELETE is the Undo: the picture is private to the chat again (L-chat-680).
+          const put = (on) => apiJson(`/media/${item.id}/library`, { method: on ? "POST" : "DELETE" }).then(() => (item.private = !on));
+          const keep = smallButton("ph:images Add to library", "Keep this picture in your Library: it is then searched and read", () =>
+            put(true).then(() => {
+              keep.remove();
+              offerUndo("Added a picture to the Library", "Added to your Library. Its caption is written in the background.", () => put(false).then(() => actions.prepend(keep)), () => put(true).then(() => keep.remove()));
+            }, () => toast("The picture could not be added to the Library.", true, { retry: () => keep.click() }))
+          );
+          actions.appendChild(keep);
+        } else actions.appendChild(
           smallButton("ph:image Library", `Find “${item.name}” in your library`, () =>
             // One helper, because the media view is two sub-tabs now and a PDF
             // has to land on Files rather than on Images. See

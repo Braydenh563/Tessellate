@@ -10,7 +10,7 @@ from tessellate.entry import manager
 
 def test_label_trims_collapses_clips_and_fills_blank():
     assert manager.category_label("  Big   plans ​") == "Big plans"
-    assert len(manager.category_label("x" * 300)) == 100
+    assert len(manager.category_label("x" * 300)) == 40  # L-general-601: the cap moved from 100
     assert manager.category_label("   ") == manager.UNCATEGORISED
     assert manager.category_label(None) == manager.UNCATEGORISED
 
@@ -26,7 +26,7 @@ def test_case_variants_reuse_the_first_category(session):
 
 def test_a_long_name_is_clipped_not_stored_whole(session):
     made = manager.get_or_create_category(session, "<b>Evil</b>" + "z" * 300)
-    assert len(made.name) == 100
+    assert len(made.name) == 40 and "<" not in made.name  # L-general-601
 
 
 def test_import_path_stays_relative_and_loses_dot_steps():
@@ -51,4 +51,4 @@ def test_markdown_upload_keeps_no_dot_steps(client):
 def test_note_routes_do_not_store_an_overlong_category(client):
     made = client.post("/entries", json={"content": "a plain note", "category": "q" * 300})
     assert made.status_code in (200, 201)
-    assert len(made.json()["category"]) == 100
+    assert len(made.json()["category"]) == 40  # L-general-601: cap 100 -> 40

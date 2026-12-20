@@ -277,3 +277,13 @@ def test_a_library_error_in_transcribe_shows_the_fixed_sentence(client, monkeypa
     out = client.post(f"/recordings/{rid}/transcribe")
     assert out.status_code == 503
     assert out.json()["detail"] == "Couldn't transcribe that recording. Try recording it again."
+
+
+def test_trim_validation_messages_are_plain(client):
+    made = _make(client)
+    _chunk(client, made["id"], WEBM_HEAD, 1000)
+    client.post(f"/recordings/{made['id']}/finish", json={"duration_ms": 1000})
+    backwards = client.post(f"/recordings/{made['id']}/trim", json={"start_ms": 900, "end_ms": 100})
+    assert backwards.status_code == 422 and "must come after the start" in backwards.json()["detail"]
+    negative = client.post(f"/recordings/{made['id']}/trim", json={"start_ms": -5, "end_ms": 100})
+    assert negative.json()["detail"].startswith("Start time must be")

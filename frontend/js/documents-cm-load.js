@@ -467,6 +467,13 @@
   //: later (`openDocument`, through `renderDocTools`): the findings plugin is
   //: rebuilt by `setState` from the same list, and the extra dispatch was a
   //: second layout of the page (138ms of a 573ms open at 390).
+  //: `setState` (a document opened, or the blank page) builds every compartment afresh for the type at that moment, so what was applied to the old state says nothing about the new one: after a code file, a blank page of another type found its type "already applied" and kept the prose editor (L-documents-278). The memo is set to what the new state was built with, so an open still sends nothing it need not.
+  function docCmStateBuilt() {
+    docCmApplied.clear();
+    docCmChanged("type", `${docFileType().ext}|${docView === "plain"}`);
+    docCmChanged("language", docView === "plain" ? "plain" : docFileType().ext);
+  }
+
   function docResetDocument(text, id = null, { repaint = true } = {}) {
     const CM = window.CM6;
     if (!docCmView || !CM) {
@@ -491,6 +498,7 @@
     }
     docHistoryOwner = id;
     docCmView.setState(state || CM.state.EditorState.create({ doc: text, extensions: docCmExtensions(CM) }));
+    docCmStateBuilt();
     //: `docCmExtensions` builds *new* compartments, so everything held in one
     //: has to be said again. Missing this is the "a value that is invalid where
     //: it is used" shape: the view would come back in Source's configuration
@@ -517,6 +525,7 @@
       if (docStr(docCmView.state.doc) !== text) return;
       try {
         docCmView.setState(CM.state.EditorState.fromJSON(stored, { extensions: docCmExtensions(CM) }, { history: field }));
+        docCmStateBuilt();
         docSetLiveDecorations(docView === "live");
         docCmRepaintFindings();
       } catch {
@@ -555,8 +564,12 @@
     //: Kept (audit 1028 D37), and let go before a second one is made.
     docWatchLock.observer?.disconnect();
     docWatchLock.observer = new MutationObserver(() => {
-      if (overlay.classList.contains("hidden")) return docLockPurged(false);
+      if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));
       if (overlay.dataset.mode === "prompt") return;
+      //: Once per lock (L-documents-262): the opening curtain keeps the overlay up, still changing its class and mode, while the page opens the
+      //: document again; each of those changes purged what had just been opened, and the editor came back blank.
+      if (docWatchLock.locked) return;
+      docWatchLock.locked = true;
       docLockPurged(true);
       if (!docCmView) return;
       //: `setState`, not a change transaction: the history is part of the
@@ -578,7 +591,10 @@
   function docLockPurged(locked) {
     if (window.docSaveQueue) docSaveQueue.purged = locked;
     if (!locked) return;
+    const first = docWatchLock.reopen == null;
     docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;
+    //: The caret and scroll too (L-documents-262): written down while the editor still holds the text, so the open after the unlock puts them back.
+    if (first && currentDoc) window.docRememberPositionNow?.();
     clearTimeout(docSaveTimer);
     docDirty = false;
     currentDoc = null;
@@ -621,6 +637,18 @@
   //: routes into locking share (the Lock button, and the 401 that re-shows it),
   //: so it is the honest thing to observe.
   docWatchLock();
+
+  //: Whether the caret sits in a fenced or indented code block, a code span or the front matter, by the markdown syntax tree:
+  //: the `/` menu stays shut there (editor.js, L-documents-270).
+  docCmParts.caretInCode = (state, caret) => {
+    const language = window.CM6?.language;
+    if (!language) return false;
+    const tree = language.ensureSyntaxTree?.(state, caret, 20) || language.syntaxTree(state);
+    for (let node = tree.resolveInner(caret, -1); node; node = node.parent) {
+      if (/^(FencedCode|CodeBlock|InlineCode|FrontMatter)$/.test(node.name)) return true;
+    }
+    return false;
+  };
 
   // ---- from editor.js (search-boot-1005): calloutMenuItems ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.

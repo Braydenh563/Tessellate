@@ -759,7 +759,7 @@ def run_step(session: Session, name: str, args: dict) -> dict:
             due = datetime.fromisoformat(str(args["due_at"]))
         except ValueError:
             return {"error": "That time is not a date I can read, such as 31 February."}
-        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), session)
+        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), tz_offset_minutes=0, session=session)
     except HTTPException as exc:
         return {"error": str(exc.detail)}
     back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"], **({"moved": True} if args.get("moved") else {})} if args.get("was") else None

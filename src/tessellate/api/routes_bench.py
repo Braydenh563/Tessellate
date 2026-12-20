@@ -17,7 +17,7 @@ import time
 from typing import Callable, NamedTuple
 
 import requests
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from tessellate.core import clock
@@ -211,7 +211,7 @@ def _run(models: list[str], size: int, budget_seconds: float) -> None:
             _state.update(running=False, progress=None)
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(this_computer_only)])
 def start(body: BenchBody) -> dict:
     config = deps.get_config()
     if not facts.enabled(config, "model_bench"):
@@ -228,6 +228,9 @@ def start(body: BenchBody) -> dict:
     session = deps.get_db().session()
     try:
         short = bench.too_few(session)
+        #: Enough notes is not enough words: a notebook of near-identical notes builds no test (L-chat-815).
+        if not short and not bench.build_set(session, body.size):
+            short = bench.NO_ITEMS
     finally:
         session.close()
     if short:
@@ -257,7 +260,7 @@ def state() -> dict:
     return snapshot
 
 
-@router.post("/stop")
+@router.post("/stop", dependencies=[Depends(this_computer_only)])
 def stop() -> dict:
     _stop.set()
     return {"stopping": bool(_state["running"])}

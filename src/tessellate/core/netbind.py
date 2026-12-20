@@ -304,6 +304,11 @@ LOCAL_NAME_ENV = "TESSELLATE_LOCAL_NAME"
 
 LOCAL_NAME_PREF = "local_name"
 
+#: The name the app opens at when nobody chose one (the owner, 2026-12-20, L-general-996):
+#: `tessellate.localhost`, which browsers resolve to this computer themselves. The launcher
+#: checks it answers and uses 127.0.0.1 for that launch where it does not (`__main__.window_host`).
+DEFAULT_LOCAL_LABEL = "tessellate"
+
 
 def clean_label(text) -> str:
     """A one-label name (`tessellate`) or "" when it is not one."""
@@ -316,11 +321,16 @@ def env_local_label() -> str:
     return clean_label(os.environ.get(LOCAL_NAME_ENV, ""))
 
 
-def local_name() -> str:
-    """`<name>.localhost` for the configured name (the environment's, else
-    Settings'), or "" when none is set."""
+def configured_local_name() -> str:
+    """`<name>.localhost` for a name somebody chose (the environment's, else
+    Settings'), or "" when none was."""
     name = env_local_label() or _pref_local
     return f"{name}.localhost" if name else ""
+
+
+def local_name() -> str:
+    """The chosen `<name>.localhost`, else the default `tessellate.localhost`."""
+    return configured_local_name() or f"{DEFAULT_LOCAL_LABEL}.localhost"
 
 
 def apply_address_prefs(config: ConfigManager) -> None:

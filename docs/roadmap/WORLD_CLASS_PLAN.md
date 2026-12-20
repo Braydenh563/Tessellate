@@ -3171,3 +3171,8 @@ Measured from `NAME_MARK_BUDDY_ACTS` (avatars.js) and `ACTIVITIES` (behaviour.py
 - Both (56): blink, look, turn, glance, stretch, yawn, nap, hop, wave, scratch, dangle, kick, shrug, facepalm, the 56 `any` rows
 - Generated-only (7): groom, sniff, shake (built: `generated: true`); ear twitch, tail flick, crouch_watch, lie_down (the ground gait or a part Atlas lacks; behaviour.py)
 
+
+## Tasks, 2026-12-20 (L-general-992, the owner: build tasks beyond checklists)
+
+Built (1ea8d741, 91ec8247); moved to HISTORY.md, "Moved from the plans, 2026-12-20 (L-general-992, tasks)". Open: Atlas and MCP tools for tasks, its own LEDGER row.
+

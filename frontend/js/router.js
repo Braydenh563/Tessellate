@@ -15,7 +15,7 @@
 
 (() => {
   const ROUTE_TABS = { dashboard: "dashboard", notes: "notes", chat: "chat", docs: "documents", library: "library", graph: "graph", timeline: "timeline", reminders: "reminders", settings: "settings", Manual: "Manual", Statistics: "Statistics" };
-  const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals"];
+  const ROUTE_NOTES_SECTIONS = ["capture", "writing-room", "ask", "questions", "goals", "tasks"];
   //: The Library's sub-tabs by the word the address uses. Images and Files are
   //: one view (`library-view-media`) in two kinds, so their sections carry the
   //: kind; "All" is the view whose id kept the old name, documents.
@@ -262,6 +262,9 @@
   async function routerRestore() {
     const entry = routeEntry(routerBootHash);
     if (!entry || (entry.tab === "dashboard" && !entry.section)) return false;
+    //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
+    //: (L-general-663, the owner's call: Settings does not persist across a reload).
+    if (entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") return false;
     //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it; the file that opens it is the quick-note bundle's.
     if (entry.tab === "Manual" || entry.tab === "Statistics") {
       ensureModule("quickNote").then(() => openHistoryEntry(entry));

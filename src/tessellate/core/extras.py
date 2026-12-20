@@ -475,6 +475,12 @@ BUNDLES: tuple[Bundle, ...] = (
         about="Run Python files inside the app, and lint them, offline.",
         extras=("pyodide", "ruff"),
     ),
+    Bundle(
+        id="webreads",
+        label="Web reads",
+        about="Open sites that refuse the plain reader by presenting a browser's handshake, when you turn it on.",
+        extras=("browserreads",),
+    ),
 )
 
 BUNDLES_BY_ID = {bundle.id: bundle for bundle in BUNDLES}
@@ -723,6 +729,19 @@ def installed_bytes() -> int:
         except Exception:  # noqa: BLE001  # a number for a bar must never fail the page
             _logger.debug("couldn't weigh %s", extra.id, exc_info=True)
     return total
+
+
+def warm_footprints() -> None:
+    """Read every installed extra's version and size once, off any request
+    (L-general-566: the first `GET /extras` walked every installed package's
+    files, 5,058 ms on the owner's machine, the first open of Settings). Run
+    at launch on a thread; an extra that fails to read is left for the request."""
+    for extra in EXTRAS:
+        try:
+            if is_installed(extra):
+                footprint(extra)
+        except Exception:  # noqa: BLE001  # a warm-up must never stop the launch
+            _logger.debug("couldn't warm the footprint of %s", extra.id, exc_info=True)
 
 
 def _forget_footprints() -> None:
@@ -1079,6 +1098,7 @@ EXTRA_BOUNDS = (
     "sherpa-onnx>=2.0,<3",
     "sentence-transformers>=6.3,<7",
     "torch>=2.15,<3",
+    "curl_cffi>=0.17,<0.18",
 )
 
 

@@ -380,19 +380,17 @@
 }
 @media (max-width: 599.98px) {
   #appearance-panel .settings-section > .pane-tabs {
-    gap: 0;
+    flex-wrap: wrap;
+    gap: var(--space-1);
   }
   #appearance-panel .settings-section > .pane-tabs > button {
-    font-size: 0;
+    flex: none;
     min-width: var(--target-min);
     padding-inline: var(--space-3);
+    white-space: nowrap;
   }
   #appearance-panel .settings-section > .pane-tabs > button > .pop-tab-glyph {
-    font-size: var(--text-lg);
-    margin-inline: 0;
-  }
-  #appearance-panel .settings-section > .pane-tabs > button > .pop-count {
-    font-size: var(--text-xs);
+    margin-inline-end: var(--space-1);
   }
 }
 #appearance-panel .settings-section :is(.settings-group, .fold-help-wrap, [id]) {

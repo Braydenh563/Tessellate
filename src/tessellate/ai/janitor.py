@@ -34,7 +34,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import fence, filing_certainty, learning, lexical_filing, librarian
+from tessellate.ai import model_category, fence, filing_certainty, learning, lexical_filing, librarian
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
@@ -52,7 +52,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 # functions alone, because every other filing path here (the chat-model
 # attempt, "no AI available") never touches a vector and must not pay to load
 # one.
-from tessellate.core import deps
+from tessellate.core import deps, power
 from tessellate.core.database import Category, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import AUTO_FILED, UNCATEGORISED, WORDS_FILED, record_filing
@@ -325,6 +325,7 @@ def review_words_filed(
         if entry.id in _review_tried:
             continue
         result["looked"] += 1
+        model_category.take_model_proposal()  # a stale one
         try:
             category, confidence, method = categorise(
                 session,
@@ -338,6 +339,9 @@ def review_words_filed(
             logger.warning("janitor: second opinion failed for a words-filed note", exc_info=True)
             _review_tried.add(entry.id)
             continue
+        proposed = model_category.take_model_proposal()
+        if proposed:
+            model_category.remember_proposal(session, entry.id, proposed)
         if not is_ai_method(method):
             _review_tried.add(entry.id)
             continue
@@ -622,6 +626,12 @@ def _knn_vote(scored: list[tuple[float, str]]) -> NeighbourMatch | None:
     return NeighbourMatch(name=name, confidence=max(1, min(filing_certainty.CAP, confidence)))
 
 
+def _say_deferred(on_late) -> None:  # noqa: ANN001
+    """Tell a caller that can ask again (`filing_background._LateFiling`) the model was not asked."""
+    if on_late is not None and hasattr(on_late, "deferred"):
+        on_late.deferred()
+
+
 def _ask_llm(
     session: Session,
     content: str,
@@ -668,9 +678,9 @@ def _ask_llm(
         # Thinking models reason before answering; only the answer part
         # can contain the JSON we asked for.
         data = _extract_json(reply["content"])
-        category = str(data["category"]).strip()
-        if not category:
-            raise ValueError("empty category")
+        category = model_category.known_category_or_propose(data["category"], existing)
+        if category is None:
+            return UNCATEGORISED, 0, "none"
         raw = _confidence_of(data)
         confidence = filing_certainty.calibrated(
             session, content, category, raw, "llm", exclude_entry_id=exclude_entry_id
@@ -683,7 +693,9 @@ def _ask_llm(
         )
         return category, confidence, "llm"
     except ModelStalled:
-        #: Not asked at all: nothing is coming, so this is "no model" for it.
+        #: Not asked at all: nothing is coming, so this is "no model" for it, but
+        #: the caller is told so it can ask again when the model frees up (L-general-871).
+        _say_deferred(on_late)
         return UNCATEGORISED, 0, "none"
     except TimeoutError:
         # Logged where the deadline passed. "timeout" only when an answer is
@@ -833,7 +845,7 @@ def _late_answer(reply: dict, on_late) -> None:  # noqa: ANN001
         data = _extract_json(reply["content"])
         category = str(data["category"]).strip()
         if category:
-            on_late(category, _confidence_of(data))
+            on_late(category, _confidence_of(data))  # `arrived` resolves it against the notebook
     except Exception:  # noqa: BLE001 - a late answer is best effort
         logger.debug("janitor: the model's late filing answer was unusable", exc_info=True)
 
@@ -848,7 +860,7 @@ def warm_filing_model(model_manager: ModelManager, ollama: OllamaClient) -> None
     chose and nothing installed is never sent to the server. A fresh install
     first chooses from what is there, as the launch step does."""
     try:
-        if not ollama.is_running():
+        if not power.allowed("warmup") or not ollama.is_running():
             return
         from tessellate.ai import model_manager as mm
 

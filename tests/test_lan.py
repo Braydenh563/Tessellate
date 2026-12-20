@@ -759,7 +759,10 @@ def test_a_localhost_name_is_this_computer_only_on_loopback(monkeypatch):
 
     monkeypatch.setattr(security, "_notebook_has_password", lambda: True)
     monkeypatch.delenv("TESSELLATE_LOCAL_NAME", raising=False)
-    assert not netbind.host_allowed("tessellate.localhost:8000", on_loopback=True)
+    # The default name (L-general-996): on this computer only, never from the network.
+    assert netbind.host_allowed("tessellate.localhost:8000", on_loopback=True)
+    assert not netbind.host_allowed("tessellate.localhost:8000")
+    assert netbind.configured_local_name() == ""
     monkeypatch.setenv("TESSELLATE_LOCAL_NAME", "Tessellate")
     assert netbind.local_name() == "tessellate.localhost"
     assert netbind.host_allowed("tessellate.localhost:8000", on_loopback=True)
@@ -2420,11 +2423,11 @@ def test_local_name_opens_a_localhost_name(monkeypatch):
     # Pages open at localhost now (owner, 2026-11-10, "Localhost everywhere");
     # the name still wins and a bad one is still refused.
     monkeypatch.delenv("TESSELLATE_LOCAL_NAME", raising=False)
-    assert entry.window_host() == "localhost"
-    monkeypatch.setenv("TESSELLATE_LOCAL_NAME", "Tessellate")
-    assert entry.window_host() == "tessellate.localhost"
+    assert entry.window_host() == "tessellate.localhost"  # the default (L-general-996)
+    monkeypatch.setenv("TESSELLATE_LOCAL_NAME", "Notes")
+    assert entry.window_host() == "notes.localhost"
     monkeypatch.setenv("TESSELLATE_LOCAL_NAME", "evil.example/x")
-    assert entry.window_host() == "localhost"
+    assert entry.window_host() == "tessellate.localhost"
 
 
 # --- idle cost (INBOX 1351): the watch waits on the change, not on a timer -----

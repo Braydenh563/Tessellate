@@ -7,7 +7,7 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
-from tessellate.entry.manager_text import content_for_entry, flag_private_media, readable_content
+from tessellate.entry.manager_text import content_for_entry, readable_content
 
 import importlib
 import json
@@ -33,7 +33,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import events
 from tessellate.entry import timewords
-from tessellate.entry.cleantext import clean_name, name_key
+from tessellate.entry.cleantext import clean_category_name, name_key
 from tessellate.entry.tagnames import normalise_tags
 
 # Where entries land when no AI is available or the AI can't decide.
@@ -171,12 +171,11 @@ MAX_CATEGORY_LENGTH = 100
 BROKEN_BAR = "\u00a6"
 
 def category_label(name: str | None) -> str:
-    """A category name as it is stored (audit 1031 N6): invisible characters
-    gone, spacing collapsed, ends trimmed, clipped to 100, and a blank name is
-    Uncategorised. The one rule every writer shares, as `normalise_tags` is for
-    tags, so a note route cannot make a name `/categories` would refuse."""
-    return clean_name((name or "").replace(BROKEN_BAR, "&"))[:MAX_CATEGORY_LENGTH].strip() or UNCATEGORISED
-
+    """A category name as it is stored (audit 1031 N6, L-general-601): cleaned
+    by `clean_category_name`, and a blank or junk name is Uncategorised. The
+    one rule every writer shares, as `normalise_tags` is for tags, so a note
+    route cannot make a name `/categories` would refuse."""
+    return clean_category_name(name) or UNCATEGORISED
 
 
 def get_or_create_category(
@@ -724,7 +723,7 @@ def _update_entry_fields(
         stored = content_for_entry(entry, content)
         if stored is None:
             raise PermissionError("The encryption key isn't loaded.")
-        flag_private_media(session, content)
+        importlib.import_module("tessellate.entry.private_files").edited(session, entry, content)  # L-general-784
         content = stored
     if content is not None and content != entry.content:
         entry.content = content
@@ -735,9 +734,9 @@ def _update_entry_fields(
         category = get_or_create_category(session, category_name, workspace_id=entry_space(entry))
         if category.id != entry.category_id:
             entry.category_id = category.id
-            # A manual move means the user decided, the janitor stays
-            # out of this entry's filing from now on.
-            entry.user_filed = True
+            # A manual move means the user decided (the janitor stays out
+            # of its filing from now on) and answers the proposal chip.
+            entry.user_filed, entry.filing_proposal = True, ""
             changed.append(f"category={category_name}")
     if tags is not None:
         #: No comma split: background writers (the janitor, a tag suggestion,

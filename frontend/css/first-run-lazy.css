@@ -110,6 +110,7 @@
   align-items: center;
   gap: var(--space-2);
   flex: 1 1 auto;
+  flex-wrap: wrap;
   min-width: 0;
 }
 .start-step-form strong {
@@ -117,7 +118,8 @@
 }
 /* No form-field bottom margin: it was the 10px that made this tile taller. */
 .start-step-form input {
-  flex: 1 1 6rem;
+  text-overflow: ellipsis;
+  flex: 1 1 10rem; /* a tile is ~220px: the field wraps under the title and shows its whole placeholder (L-general-591) */
   min-width: 0;
   margin: 0;
 }
@@ -166,7 +168,8 @@
   }
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps {
     grid-column: 1;
-    /* The two cards end on one line: neither leaves its own margin in the row. */
+    /* At the top of its row, folded or not (L-general-590: a folded card dropped to the row's middle). */
+    align-self: start;
     margin-bottom: 0;
   }
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > .dash-first-steps > .first-steps {
@@ -174,15 +177,12 @@
   }
   #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > #dash-grid {
     grid-column: 2;
-    /* A column, not the masonry's 1px rows: the card is as tall as the steps
-       beside it, and a flex column has no measured span to fight. */
+    /* A column, not the masonry's 1px rows, and as tall as its own content: the capture card no longer
+       follows the steps card's height (L-general-589). */
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    align-self: stretch;
-  }
-  #tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not(:has(> #dash-grid > .dash-widget ~ .dash-widget)) > #dash-grid > .dash-widget {
-    flex: 1 1 auto;
+    align-self: start;
   }
 }
 
@@ -193,5 +193,21 @@
 @media (max-width: 599.98px) {
   #onboarding-overlay {
     padding-inline: var(--space-2);
+  }
+}
+
+/* One height for every step (L-ui-modernisation-483): a floor above the tallest measured step (474 px at 1440, 541 at 390), and the
+   footer pinned to the bottom so Next stays where the pointer left it. This file loads with the tour (`openOnboarding`). */
+#onboarding-card {
+  min-block-size: 30rem;
+  display: flex;
+  flex-direction: column;
+}
+#onboarding-card > .onboarding-footer {
+  margin-top: auto;
+}
+@media (max-width: 599.98px) {
+  #onboarding-card {
+    min-block-size: 35rem;
   }
 }

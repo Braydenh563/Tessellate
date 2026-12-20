@@ -431,17 +431,16 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
     """Where "Add to Google Calendar" and "Add to Outlook" open: the provider's
     add-event page with this reminder filled in. Only addresses are built here;
     the browser opens one when the person presses the item, so nothing is sent
-    before then. The details follow the .ics file's rule (`_event_details`)."""
+    before then. **The title only** (L-general-993, the owner): an address goes
+    to a third party and into its history, so the note's text is not in it; the
+    .ics file, saved here, keeps its description (`_event_details`)."""
     reminder = _existing(session, reminder_id)
-    details = _event_details(session, reminder)
     end = reminder.due_at + timedelta(minutes=15)
     google = {
         "action": "TEMPLATE",
         "text": reminder.text,
         "dates": f"{_ics_time(reminder.due_at)}/{_ics_time(end)}",
     }
-    if details:
-        google["details"] = details
     rule = _ICS_RRULE.get(reminder.recurring)
     if rule:
         google["recur"] = f"RRULE:FREQ={rule}"
@@ -454,8 +453,6 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "startdt": _outlook_time(reminder.due_at),
         "enddt": _outlook_time(end),
     }
-    if details:
-        outlook["body"] = details
     return {
         "google": f"https://calendar.google.com/calendar/render?{urlencode(google, quote_via=quote)}",
         "outlook": f"https://outlook.live.com/calendar/0/deeplink/compose?{urlencode(outlook, quote_via=quote)}",
@@ -731,9 +728,21 @@ def _is_its_own_time(new: datetime, current: datetime) -> bool:
     return abs(_naive_utc(new) - _naive_utc(current)) < timedelta(minutes=1)
 
 
+def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes: int) -> None:
+    """`done` from a PUT. Done on a repeating reminder rolls it to its next time, as `/complete` does (L-general-664)."""
+    if done and not reminder.done and reminder.recurring not in (None, "none"):
+        reminder_repo.complete(session, reminder, tz_offset_minutes)
+    elif done is not None and done != reminder.done:
+        reminder.done = done
+        log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
+
+
 @router.put("/{reminder_id}")
 def update_reminder(
-    reminder_id: int, body: ReminderUpdate, session: Session = Depends(get_session)
+    reminder_id: int,
+    body: ReminderUpdate,
+    tz_offset_minutes: int = Query(default=0, ge=-840, le=840),
+    session: Session = Depends(get_session),
 ) -> dict:
     reminder = _writable(session, reminder_id)
     if body.text is not None:
@@ -754,15 +763,7 @@ def update_reminder(
         reminder.recurring = body.recurring
     if body.alert_minutes is not None:
         reminder.alert_minutes = body.alert_minutes or None
-    if body.done is not None and body.done != reminder.done:
-        reminder.done = body.done
-        log_action(
-            session,
-            "edited",
-            "reminder",
-            reminder.id,
-            "done" if body.done else "reopened",
-        )
+    _apply_done(session, reminder, body.done, tz_offset_minutes)
     session.commit()
     return _to_out(session, reminder)
 
@@ -802,6 +803,10 @@ def complete_reminder(
     was = reminder.due_at.isoformat()
     reminder_repo.complete(session, reminder, tz_offset_minutes)
     session.commit()
+    #: A reminder that names a task on its note ticks it (L-general-992).
+    from tessellate.api.routes_note_tasks import task_of_reminder
+
+    task_of_reminder(session, reminder)
     return {**_to_out(session, reminder), "was_due_at": was}
 
 

@@ -29,14 +29,15 @@ imported note is text from outside for the agent's injection guard.
 - *Evernote*: ``.enex``, one XML file per notebook, each ``<note>`` with its
   title, ENML body (XHTML), created time and tags. Parsed with defusedxml
   (no entity expansion, no external fetches); the notebook's file name is
-  the category.
+  where its notes file (`Imported.hint`).
 - *Apple Notes*: Apple has no bulk export, so this reads what the common
   exporters write: one ``.html``, ``.md`` or ``.txt`` per note in a folder
-  per Notes folder. The folder is the category.
+  per Notes folder. The folder is where its notes file (`Imported.hint`).
 """
 
 from __future__ import annotations
 
+import importlib
 from tessellate.core import clock
 import hashlib
 import io
@@ -49,9 +50,9 @@ from datetime import datetime, time, timezone
 from typing import BinaryIO
 from urllib.parse import unquote
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap")
+SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle")
 LABELS = {"notion": "Notion", "obsidian": "Obsidian", "evernote": "Evernote", "apple": "Apple Notes",
-          "memorymap": "a Tessellate folder"}
+          "memorymap": "a Tessellate folder", "readwise": "Readwise", "kindle": "Kindle"}
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -76,6 +77,9 @@ class Imported:
     body: str
     tags: list[str] = field(default_factory=list)
     category: str | None = None
+    #: The notebook or folder it sat in (Notion, Evernote, Apple Notes): where it
+    #: was kept, which is a hint and nobody's filing here (L-general-803).
+    hint: str | None = None
     created: datetime | None = None
     #: Front matter keys other than category and tags, kept in the text.
     path: str = ""
@@ -250,10 +254,11 @@ def read_notion(files: list[tuple[str, bytes]]) -> ReadResult:
                 key=page_id or name,
                 title=title,
                 body=_with_title(title, body),
-                category=category or None,
+                hint=category or None,
                 path=name,
             )
         )
+    _attach_referenced(result.notes, files)
     return result
 
 
@@ -291,7 +296,55 @@ def read_obsidian(files: list[tuple[str, bytes]], parse_frontmatter) -> ReadResu
                 path=name,
             )
         )
+    _attach_referenced(result.notes, files)
     return result
+
+
+# --- attachments (L-general-716) ------------------------------------------------
+
+_REF = re.compile(r"!?\[\[([^\[\]|#]+)[^\[\]]*\]\]|!?\[[^\[\]]*\]\(<?([^()<>\s]+)>?(?:\s+\"[^\"]*\")?\)|\bsrc=\"([^\"]+)\"")
+
+
+def _attach(note: Imported, name: str, data: bytes) -> None:
+    """Keep `data` as one of the note's attachments under `name` (once)."""
+    record = note.record = note.record or {}
+    held = record.setdefault("attachments", [])
+    if any(a["filename"] == name for a in held):
+        return
+    stored = f"a{len(held)}{posixpath.splitext(name)[1][:12]}"
+    held.append({"file": stored, "filename": name})
+    note.files[stored] = data
+
+
+def _targets(text: str) -> list[str]:
+    """The file paths a note's text points at: links, images, embeds and `src`, not web or text pages."""
+    out = []
+    for match in _REF.finditer(text):
+        target = unquote(next(g for g in match.groups() if g)).strip()
+        if "://" in target or target.startswith("data:") or target.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES):
+            continue
+        out.append(target)
+    return out
+
+
+def _attach_referenced(notes: list[Imported], files: list[tuple[str, bytes]]) -> None:
+    """Every non-text file a note's text points at, found in the same upload.
+
+    Looked up relative to the note, then from the root, then (an Obsidian embed
+    names only the file) by its file name."""
+    by_path = dict(files)
+    by_base: dict[str, bytes] = {}
+    for name, data in files:
+        if not name.lower().endswith(_TEXT_SUFFIXES + _HTML_SUFFIXES + (".csv", ".enex", ".zip")):
+            by_base.setdefault(posixpath.basename(name).lower(), data)
+    for note in notes:
+        text = _text(by_path.get(note.path) or b"")
+        folder = posixpath.dirname(note.path)
+        for target in _targets(text or ""):
+            found = by_path.get(posixpath.normpath(posixpath.join(folder, target))) or by_path.get(target)
+            found = found or by_base.get(posixpath.basename(target).lower())
+            if found is not None:
+                _attach(note, posixpath.basename(target), found)
 
 
 # --- Evernote -----------------------------------------------------------------
@@ -323,6 +376,51 @@ def _enml(content: str) -> str:
     return _html_body(content)
 
 
+def _resources(note) -> list[tuple[str, bytes]]:  # noqa: ANN001
+    """`[(file name, bytes)]` for a note's `<resource>` elements. One that is not valid
+    base64, empty or over the file cap is left out."""
+    import base64
+    import binascii
+
+    out: list[tuple[str, bytes]] = []
+    for number, resource in enumerate(note.findall("resource"), 1):
+        raw = "".join((resource.findtext("data") or "").split())
+        try:
+            data = base64.b64decode(raw, validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        if not data or len(data) > MAX_FILE_BYTES:
+            continue
+        name = (resource.findtext("resource-attributes/file-name") or "").strip()
+        if not name:
+            mime = (resource.findtext("mime") or "").split("/")[-1].split("+")[0]
+            name = f"attachment {number}" + (f".{mime}" if mime.isalnum() else "")
+        out.append((posixpath.basename(name), data))
+    return out
+
+
+def _evernote_note(name: str, notebook: str, note) -> Imported | None:  # noqa: ANN001
+    """One `<note>` as an `Imported` with its resources attached, or None when it is empty."""
+    title = (note.findtext("title") or "").strip()
+    created = note.findtext("created")
+    body = _enml(note.findtext("content") or "")
+    if not body and not title:
+        return None
+    fingerprint = hashlib.sha1(f"{title}\n{created}\n{body[:200]}".encode("utf-8")).hexdigest()[:20]
+    kept = Imported(
+        key=fingerprint,
+        title=title,
+        body=_with_title(title, body),
+        tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
+        hint=notebook or None,
+        created=_enex_time(created),
+        path=f"{name}#{title[:80]}",
+    )
+    for file_name, data in _resources(note):
+        _attach(kept, file_name, data)
+    return kept
+
+
 def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
     from defusedxml import ElementTree
 
@@ -338,25 +436,11 @@ def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
             continue
         notebook = posixpath.splitext(posixpath.basename(name))[0]
         for note in root.iter("note"):
-            title = (note.findtext("title") or "").strip()
-            content = note.findtext("content") or ""
-            created = note.findtext("created")
-            body = _enml(content)
-            if not body and not title:
+            kept = _evernote_note(name, notebook, note)
+            if kept is None:
                 result.skipped.append(f"{name}: an empty note")
-                continue
-            fingerprint = hashlib.sha1(f"{title}\n{created}\n{body[:200]}".encode("utf-8")).hexdigest()[:20]
-            result.notes.append(
-                Imported(
-                    key=fingerprint,
-                    title=title,
-                    body=_with_title(title, body),
-                    tags=[t.text.strip() for t in note.findall("tag") if t.text and t.text.strip()],
-                    category=notebook or None,
-                    created=_enex_time(created),
-                    path=f"{name}#{title[:80]}",
-                )
-            )
+            else:
+                result.notes.append(kept)
     return result
 
 
@@ -379,7 +463,7 @@ def read_apple(files: list[tuple[str, bytes]]) -> ReadResult:
             continue
         title = posixpath.splitext(posixpath.basename(name))[0].strip() or _title_from_body(body)
         folder = posixpath.basename(posixpath.dirname(name))
-        result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), category=folder or None, path=name))
+        result.notes.append(Imported(key=name, title=title, body=_with_title(title, body), hint=folder or None, path=name))
     return result
 
 
@@ -413,6 +497,10 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         result = read_obsidian(expanded, parse_frontmatter)
     elif source == "evernote":
         result = read_evernote(expanded)
+    elif source in ("readwise", "kindle"):
+        highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
+
+        result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
     else:
         result = read_apple(expanded)
     return result
@@ -502,21 +590,67 @@ def name_tags(names: dict) -> list[str]:
     return [*names["people"][:NAME_TAGS_PER_KIND], *names["places"][:NAME_TAGS_PER_KIND]]
 
 
+def _sealed_space(session) -> bool:  # noqa: ANN001
+    from tessellate.entry import private_space
+
+    return private_space.is_private_space(session, session.info.get("workspace_id"))
+
+
+def folder_hint(source_path: str | None) -> str:
+    """The folder an Obsidian note sat in (`obsidian:vault/Golf/Bunker.md` -> "Golf"), as
+    words for the filer's name vote; "" at the vault's top and for any other source (the
+    first folder is the vault's own name, not a category)."""
+    app, _, path = (source_path or "").partition(":")
+    parts = path.split("/")
+    return parts[-2] if app == "obsidian" and len(parts) >= 3 else ""
+
+
+#: How sure a filing by the source's folder is said to be: as a thread's (75), under a choice (100).
+SOURCE_CONFIDENCE = 75
+#: Folder names an app gives everything, which say nothing about a note.
+_SAYS_NOTHING = frozenset({
+    "notes", "inbox", "untitled", "notebook", "export", "imported", "archive", "all", "general", "misc", "other",
+    "my notes", "my notebook", "first notebook", "all notes", "imported notes", "quick notes", "on my mac", "on my iphone", "icloud",
+})
+
+
+def kept_under(note: Imported) -> str:
+    """The folder name that is worth filing under, or ""."""
+    name = " ".join((note.hint or "").split())
+    return "" if name.lower() in _SAYS_NOTHING or not any(c.isalpha() for c in name) else name
+
+
+def source_why(source_path: str | None, category: str) -> str:
+    """The reason said for a note filed by its folder in the app it came from."""
+    label = LABELS.get((source_path or "").partition(":")[0])
+    return f"It was kept under “{category}” in {label}." if label else ""
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.entry import manager
 
+    kept = "" if note.category else kept_under(note)
     entry = manager.create_entry(
         session,
         note.body,
-        category_name=note.category or manager.UNCATEGORISED,
+        category_name=note.category or kept or manager.UNCATEGORISED,
         tags=[*note.tags, *name_tags(names or {"people": [], "places": []})],
-        ai_confidence=100 if note.category else 0,
+        ai_confidence=100 if note.category else SOURCE_CONFIDENCE if kept else 0,
         commit=False,
         dates=False,
     )
     entry.source_path = key
     if note.category:
-        entry.user_filed = True  # the app it came from said where it belongs
+        entry.user_filed = True  # the note itself said where it belongs (front matter, a sidecar)
+    elif kept:
+        #: L-general-803: filed where it was kept, and said so; not the person's
+        #: choice here, so a move by hand is a correction like any other.
+        entry.filing_state = manager.WORDS_FILED
+    elif not _sealed_space(session):
+        #: L-general-612: no category from the app, so the filer settles it in the
+        #: background (`routes_import` queues it). A private space's note is never
+        #: sent to the filer (as `capture._filing_for`).
+        entry.filing_state = "pending"
     created = note.created or written_on(note.title, note.body)
     if created is not None:
         entry.created_at = created
@@ -549,11 +683,12 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
             "path": note.path,
             "tags": note.tags[:5],
             "already": source_key(source, note.key) in existing,
+            "files": len(note.files),
         })
     return {"notes": rows, "more": max(0, len(notes) - len(shown))}
 
 
-def write(session, source: str, notes: list[Imported], progress=None) -> dict:  # noqa: ANN001
+def write(session, source: str, notes: list[Imported], progress=None, uploads_dir=None) -> dict:  # noqa: ANN001
     """Make the notes that are not already here. Returns the counts and ids.
 
     `progress` (`export_folder.Progress`) is told every hundred notes and
@@ -570,6 +705,7 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
     already = 0
     named: dict[str, set[str]] = {"people": set(), "places": set()}
     stopped = False
+    attached = 0
     for done, (note, key) in enumerate(zip(notes, keys), 1):
         if progress.stopped is not None and progress.stopped():
             stopped = True
@@ -582,6 +718,10 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
         seen.add(key)
         names = people_and_places(note.body)
         entry = _make(session, note, key, names)
+        if note.files and uploads_dir is not None:
+            session.flush()  # the id the attachment rows point at
+            export_folder._write_attachments(session, entry, note, uploads_dir)
+            attached += len(note.files)
         for kind, found in names.items():
             named[kind].update(found)
         ids.append(entry.id)
@@ -590,4 +730,4 @@ def write(session, source: str, notes: list[Imported], progress=None) -> dict:  
             session.commit()  # in batches, not one fsync per note
     session.commit()
     return {"imported": len(ids), "already": already, "ids": ids, "entries": made, "stopped": stopped,
-            "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}
+            "attachments": attached, "people": sorted(named["people"])[:50], "places": sorted(named["places"])[:50]}

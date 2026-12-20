@@ -280,6 +280,23 @@ def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _tasks_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The note's text now shows the task as the action says: there, ticked or not, parked or not."""
+    from tessellate.entry import manager_text, task_lines
+
+    entry = session.get(Entry, int(args.get("note_id") or 0))
+    if entry is None:
+        return f"note {args.get('note_id')} is not there"
+    tasks = list(task_lines.flat(task_lines.parse(manager_text.readable_content(entry))))
+    mine = [t for t in tasks if t["text"] == result.get("task")]
+    if not mine:
+        return f"the task “{str(result.get('task'))[:40]}” is not in note {entry.id}"
+    want = {"tick": ("done", True), "untick": ("done", False), "park": ("someday", True), "unpark": ("someday", False)}.get(str(result.get("action")))
+    if want and not any(t[want[0]] == want[1] for t in mine):
+        return f"the task “{mine[0]['text'][:40]}” is not {result.get('action')}ed"
+    return None
+
+
 #: The write tools `contracts.py` does not cover, each with the read that
 #: proves its result. A tool in both would be checked twice; the lint keeps
 #: the two tables apart.
@@ -350,6 +367,7 @@ VERIFIERS: dict[str, Verifier] = {
     "archive_note": _archive_state,
     "edit_chats": _chats_edited,
     "edit_goals": _goals_edited,
+    "edit_tasks": _tasks_edited,
     "save_skill": _skill_saved,
     "delete_skill": _skill_deleted,
     "rename_board": _board_renamed,

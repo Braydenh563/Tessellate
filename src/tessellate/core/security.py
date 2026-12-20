@@ -959,7 +959,7 @@ def public_addresses(url: str) -> list:
     if parsed.scheme not in _ALLOWED_BACKEND_SCHEMES or not parsed.hostname:
         raise UnsafeUrl(_ONLY_WEB_LINKS)
     if parsed.username or parsed.password:
-        raise UnsafeUrl(_ONLY_WEB_LINKS)
+        raise UnsafeUrl("A web address with a user name or password in it can't be opened. Remove that part and try again.")
     found = []
     for raw in _resolve(parsed.hostname):
         try:

@@ -33,7 +33,7 @@ def _tool_event(name: str, arguments: dict, result: dict) -> dict:
         "ok": "error" not in result,
         #: A write that went through: the chat asks before Regenerate or
         #: Edit re-runs a turn that made a change (INBOX audit E2).
-        "wrote": name in _WRITE_TOOLS and "error" not in result,
+        "wrote": name in _WRITE_TOOLS and "error" not in result and not result.get("dry_run"),
         "error": result.get("error"),
         #: Why it failed, when a front end acts on the cause (`searxng_down`).
         **({"reason": result["reason"]} if result.get("reason") else {}),

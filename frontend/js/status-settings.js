@@ -58,9 +58,14 @@ function renderSettings() {
     ollamaLine.className = "status is-checking";
   }
   //: K13: with no model, the line says what answers instead (ai/composer.py).
+  //: The title is a short name (L-ui-modernisation-600); what answers instead is the line's description.
   if (aiIsOff()) {
-    ollamaLine.title = "Until a model is connected, Atlas answers with its built-in composer: from your notes, no AI.";
-  } else ollamaLine.title = "";
+    ollamaLine.title = "Built-in composer, no AI";
+    ollamaLine.setAttribute("aria-description", "Until a model is connected, Atlas answers with its built-in composer: from your notes, no AI.");
+  } else {
+    ollamaLine.title = "";
+    ollamaLine.removeAttribute("aria-description");
+  }
   renderBackendPicker(status);
   //: The one-time question before search by meaning is downloaded
   //: (semantic-notice.js, lazy): opened while the server says it is owed,
@@ -299,6 +304,13 @@ function renderAutonomousModelPicker(status) {
 // in script: `test_frontend_ids.py` refuses an id this file looks up that the
 // markup never declares, and it is right to, a control that exists only in
 // JS is one nobody can find by reading the page.
+//: The one call that rebuilds the index (the button below and the doctor's Re-index both come here).
+async function startReindex() {
+  await apiJson("/models/reindex", { method: "POST" });
+  toast("Rebuilding the search index…");
+  refreshModelStatus?.();
+}
+
 function wireReindexButton() {
   const button = $("reindex-start");
   if (!button || button.dataset.wired === "1") return;
@@ -307,9 +319,7 @@ function wireReindexButton() {
   button.addEventListener("click", async () => {
     button.disabled = true;
     try {
-      await apiJson("/models/reindex", { method: "POST" });
-      toast("Rebuilding the search index…");
-      refreshModelStatus?.();
+      await startReindex();
     } catch (error) {
       // A 409 is not a failure to report as one: it means the thing the user
       // asked for is already happening.

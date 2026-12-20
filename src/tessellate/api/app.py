@@ -38,7 +38,7 @@ from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update
+from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update, vault_scope
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -1003,11 +1003,23 @@ def _has_password() -> bool:
         return False
 
 
+def _warm_extras_footprints() -> None:
+    """Read the installed extras' sizes on a thread at launch, so the first Settings open finds them
+    cached (L-general-566)."""
+    from tessellate.core import extras
+
+    jobs.thread("extras-footprints", extras.warm_footprints)
+
+
 def _warm_search_at_launch() -> None:
     """The search model's load (the session factory is handed in so
     embeddings never has to import the dependency container) and the speller's
     lists and the UK/US pairs (INBOX 895), about a second built once on the
     job pool, so the first question does not wait for them."""
+    from tessellate.core import power
+
+    if not power.allowed("warmup"):
+        return
     embeddings.start_warmup(deps.get_embeddings(), deps.get_db().session)
     from tessellate.ai import spelling
 
@@ -1092,7 +1104,7 @@ MIDDLEWARE: tuple[Layer, ...] = (
         "Innermost, so it sees real Content-Length headers and its minimum_size works (above).",
     ),
     Layer(security.OriginCheckMiddleware, dict, "Refuses a cross-origin request before anything reads it."),
-    Layer(routes_auth.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
+    Layer(vault_scope.VaultScope, dict, "Who is asking, for the vault's per-session grants."),
     Layer(security.HostCheckMiddleware, dict, "LAN mode's rebinding guard: a no-op on loopback (core/netbind.py)."),
     Layer(SpaceGuard, dict, "Refuses a request whose workspace header names no space (422, audit 1031 BK3)."),
     Layer(RequestPulse, dict, "Counts requests in flight, which a restore waits on."),
@@ -1497,6 +1509,8 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
         from tessellate.api import routes_models
 
         routes_models.prewarm_installed()
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            _warm_extras_footprints()
         _warm_routes(_app)
         if not os.environ.get("PYTEST_CURRENT_TEST"):
             from tessellate.api import routes_websearch

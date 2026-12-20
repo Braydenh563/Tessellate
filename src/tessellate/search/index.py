@@ -530,13 +530,9 @@ def _entry_kind(entry) -> str:  # noqa: ANN001
     """
     if not bool(getattr(entry, "is_board", False)):
         return "note"
-    try:
-        parsed = json.loads(getattr(entry, "board_settings", None) or "{}")
-    except (TypeError, ValueError):
-        return "board"
-    if isinstance(parsed, dict) and parsed.get("type") == "map":
-        return "map"
-    return "board"
+    from tessellate.entry import private_board  # lazily: the index sits under the entry layer
+
+    return "map" if private_board.settings_of(entry).get("type") == "map" else "board"
 
 
 def _board_words(entry) -> str:  # noqa: ANN001
@@ -804,8 +800,18 @@ def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
     )
 
 
+def _on_private_note(rem) -> bool:  # noqa: ANN001
+    """A reminder on a private note is not indexed: its words are the note's, in the clear (L-general-638)."""
+    from tessellate.core.database import Entry
+
+    entry_id = getattr(rem, "entry_id", None)
+    session = object_session(rem) if entry_id else None
+    entry = session.get(Entry, entry_id) if session is not None else None
+    return bool(entry is not None and entry.is_private)
+
+
 def _reminder_row(rem) -> Row | None:  # noqa: ANN001
-    if rem is None or getattr(rem, "deleted_at", None) is not None or _in_private_space(rem):
+    if rem is None or getattr(rem, "deleted_at", None) is not None or _in_private_space(rem) or _on_private_note(rem):
         return None
     flags = ["done"] if getattr(rem, "done", False) else ["open"]
     if getattr(rem, "priority", "") == "high":

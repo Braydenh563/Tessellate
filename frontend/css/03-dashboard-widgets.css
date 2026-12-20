@@ -3110,8 +3110,9 @@ button.answer-figure-open {
 
 /* The row's ⋯ is always drawn (it is the way into everything else, and a
    control that only exists under the pointer cannot be reached by a plain
-   click); the snoozes and Edit come in with the pointer or the focus. */
-#tab-reminders .entry-actions > :not(.menu-wrap) {
+   click), and so is Edit, the one primary action (L-ui-modernisation-605);
+   the two snoozes come in with the pointer or the focus. */
+#tab-reminders .entry-actions > button:not(:last-of-type) {
   opacity: 0;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
@@ -3123,7 +3124,7 @@ button.answer-figure-open {
 }
 
 @media (hover: none) {
-  #tab-reminders .entry-actions > :not(.menu-wrap) {
+  #tab-reminders .entry-actions > button:not(:last-of-type) {
     opacity: 1;
   }
 }
@@ -3141,17 +3142,16 @@ button.answer-figure-open {
   }
 }
 
-#entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
-  opacity: 0;
-}
+/* Only a pointer hides the chip's menu until the chip is pointed at. On touch the
+   last tap leaves the row matching :hover, so a hide rule out-ranked the
+   `(hover: none)` show rule and left a 44x24 button invisible yet tappable. */
+@media (hover: hover) {
+  #entry-list li:is(:hover, :focus-within) .link-connection > .menu-wrap {
+    opacity: 0;
+  }
 
-#entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
-#entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  #entry-list .link-connection > .menu-wrap {
+  #entry-list li .link-connection:is(:hover, :focus-within) > .menu-wrap,
+  #entry-list li .link-connection > .menu-wrap:has([aria-expanded="true"]) {
     opacity: 1;
   }
 }
@@ -3810,7 +3810,9 @@ button.answer-figure-open {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.6rem;
+  /* On the size ramp: padding plus line height made it 29 px, off the 28 floor every other small control sits on (L-ui-modernisation-488). */
+  padding: 0 0.6rem;
+  min-height: var(--target-min);
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--ink);

@@ -4,9 +4,11 @@ under its size cap; L-world-class-172, 173)."""
 
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.entry import manager
+from tessellate.core.database import Entry
+from tessellate.entry import manager, manager_text
 from tessellate.repo import memberships
 
 #: The keys the app reads into its own fields (and writes on export); every
@@ -48,3 +50,11 @@ def unexported_lines(block: str) -> list[str]:
         if not skipping:
             kept.append(line)
     return kept
+
+
+def is_own_note(session: Session, created, text: str) -> bool:
+    """Whether a live note made at `created` (the export's own stamp) with exactly this text is here already."""
+    if created is None:
+        return False
+    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board == False, Entry.is_deleted == False))  # noqa: E712
+    return any(manager_text.readable_content(row).strip() == text for row in rows)

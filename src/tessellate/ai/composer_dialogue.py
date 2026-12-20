@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -173,7 +173,7 @@ def refers_back(question: str) -> bool:
     question with a name, a number or a time window of its own, nor one that
     compares: those stand alone."""
     q = " ".join((question or "").split()).rstrip("?.! ")
-    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or rec.without_windows(q) != q:
+    if not q or not _ASKS_SLOT.match(q) or _NOT_REFERRING.search(q) or composer_stands_alone.stands_alone(q) or rec.without_windows(q) != q:
         return False
     if re.search(r"\b[A-Z][a-z]|\d|\b(?:compare|versus|vs|than|between)\b", q[1:]):
         return False
@@ -249,7 +249,7 @@ class FollowOn:
     #: property of the subject ("what should I pack"): the subject's own question stays the one.
     stands: str = ""
     #: The notes the last answer's frame says this turn is about ("who is it with" after the
-    #: dentist answer): read like an open note, rechecked by the server (`chat_turn._cited_scope`).
+    #: dentist answer): read like an open note, rechecked by the server (`chat_service_scope._cited_scope`).
     note_ids: tuple = ()
     #: Asked instead when the reading gives the answer before again ("and kyoto?" after the
     #: budget is not the budget twice): the new subject asked plainly (fable-composer-1110 F1).
@@ -341,7 +341,7 @@ def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
         return None
     standing = _standing(turns)
     #: Said plainly last: after an answer these bind to the framed note first (F13 a); the server
-    #: lets the binding go when that note has no such line (`chat_turn._framed_scope`).
+    #: lets the binding go when that note has no such line (`chat_service_scope._framed_scope`).
     return _follow_one(question, standing) or _follow_one_repaired(question, standing) or said_plainly(question)
 
 
@@ -649,7 +649,7 @@ def _follow_pronoun(text: str, previous: str, last: dict, turns: list[dict]) -> 
     kind = _pronoun_kind(text)
     if not kind:
         return _NOT_THIS
-    if _DEMONSTRATIVE_THING.search(text):
+    if _DEMONSTRATIVE_THING.search(text) or composer_stands_alone.own_phrase(text):
         return None
     bound = _bound_pronoun(text, kind, previous, last, turns)
     if bound is not None:
@@ -740,7 +740,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     the note that answer showed, read on that note, not searched for "temperature"
     (fable-composer-1110 F1, step 3). Asked of the note's subject; the server keeps the person's
     own words when the note holds them, and lets go when they are another note's
-    (`chat_turn._framed_scope`)."""
+    (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
     if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
         return _NOT_THIS

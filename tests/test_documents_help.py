@@ -50,6 +50,7 @@ DOCK_MENU_WORDS = {
     "doc-margin-reader": "Margin reader",
     "doc-serif": "Serif for reading",
     "doc-autocorrect-row": "Autocorrect",
+    "doc-autocorrect-here-row": "Autocorrect in this document",
     "doc-complete-row": "Suggest words",
     "doc-suggest-row": "Suggest changes",
     "doc-suggest-next": "Review the next change",

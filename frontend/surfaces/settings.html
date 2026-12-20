@@ -525,6 +525,14 @@
                 </div>
                 <p id="custom-model-note" class="status" role="status" aria-live="polite"></p>
                 <div id="custom-model-cards" class="model-grid"></div>
+                <div class="row hf-token-row">
+                  <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-models"
+                    placeholder="hf_... (optional)">
+                  <button id="hf-token-save-models" class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-models" class="ghost small hidden" type="button">Remove</button>
+                </div>
+                <p id="hf-token-note-models" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
               </div>
             </details>
             </div>
@@ -674,6 +682,27 @@
                   pick an Ollama embedding model below instead.
                 </p>
               </div>
+              <!-- L-chat-824: the helper model orders the top 20 hits; off by default. -->
+              <div class="row help-head">
+                <label class="check-row">
+                  <input type="checkbox" id="pref-search-rerank">
+                  <span>Re-rank search results with the helper model</span>
+                </label>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="search-rerank-help" aria-controls="search-rerank-help" aria-expanded="false"
+                  title="About re-ranking search results" aria-label="About re-ranking search results">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="search-rerank-help" role="dialog" aria-label="About re-ranking search results">
+                <p>
+                  After a search, the helper model reads the top 20 titles and lines once
+                  and suggests an order. Its order is blended with the usual one, so a
+                  wrong guess moves a result a few places and never hides it. It adds one
+                  short model call to each search, so it is off by default; with no model
+                  running, search is unchanged. Re-ranked results say so in their reason.
+                </p>
+              </div>
               <label class="check-row">
                 <input type="radio" name="emb-backend" value="ollama">
                 <span>Ollama embedding model</span>
@@ -722,6 +751,14 @@
                 <button id="embed-pull-go" type="button" class="small ghost">Pull</button>
               </div>
               <p id="embed-pull-status" class="muted small" role="status"></p>
+                <div class="row hf-token-row">
+                  <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" aria-label="Hugging Face token" aria-describedby="hf-token-note-search"
+                    placeholder="hf_... (optional)">
+                  <button id="hf-token-save-search" class="ghost small" type="button">Save token</button>
+                  <button id="hf-token-clear-search" class="ghost small hidden" type="button">Remove</button>
+                </div>
+                <p id="hf-token-note-search" class="muted small hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</p>
             </details>
             </div>
             <!-- Not `hidden` any more: this used to appear only *while* a
@@ -1951,6 +1988,14 @@
                 </div>
               </div>
 
+              <div class="setting-row setting-row-stack">
+                <div class="setting-label">
+                  <span>Accent per tab</span>
+                  <small class="muted">Give a tab its own colour; the others keep yours.</small>
+                </div>
+                <div id="accent-tabs"></div>
+              </div>
+
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Page background</span>
@@ -2643,7 +2688,7 @@
                 <input type="checkbox" id="bg-art-toggle">
                 <span>
                   Show a generative-art background
-                  <small class="muted">Appears behind every tab and sets the dashboard's constellation moving. Purely decorative and 100% offline.</small>
+                  <small class="muted">Appears behind every tab and sets the dashboard's constellation moving. Purely decorative and 100% offline. Set on this device only: another device keeps its own choice.</small>
                 </span>
               </label>
 
@@ -2741,6 +2786,10 @@
                 <label class="checkbox-label status-bar-item">
                   <input type="checkbox" id="status-bar-clock-toggle">
                   <span>Clock <small class="muted">, the current time, bottom right</small></span>
+                </label>
+                <label class="checkbox-label status-bar-item">
+                  <input type="checkbox" id="status-autohide-toggle">
+                  <span>Hide until needed <small class="muted">, show when the pointer meets the bottom edge; always on under 650 px tall</small></span>
                 </label>
               </div>
             </details>
@@ -3034,8 +3083,17 @@
                   shortcut. The key opens a one-line box on the Tessellate that is
                   already running; Enter saves the note and the box closes. On a
                   phone, Share to Tessellate does the same.
+                  In the Windows app the Capture hotkey (Ctrl+Alt+N) does this
+                  without a shortcut: it raises the window on a new note. If
+                  another program holds the keys, the line under it says so;
+                  type another combination, such as Ctrl+Alt+J.
                 </p>
               </div>
+              <div class="row gap" id="capture-hotkey-row">
+                <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
+                <input type="text" id="pref-capture-hotkey" class="small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+              </div>
+              <p class="muted small" id="capture-hotkey-status" role="status"></p>
               <div class="row gap">
                 <code id="capture-command" class="capture-command">tessellate --capture</code>
                 <button id="capture-command-copy" class="ghost small" type="button"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
@@ -3512,6 +3570,16 @@
             </label>
             <p class="muted">Kept on this computer only, never sent anywhere.
               <button type="button" class="ghost small" id="web-store-clear">Clear kept pages</button></p>
+            <label class="check-row">
+              <input type="checkbox" id="pref-web-browser-reads">
+              <span>Read walled sites like a browser (needs the Browser-like reads package)</span>
+            </label>
+            <p class="muted">Off by default. Only when a site refuses the plain reader, the page is asked for again with a browser's own handshake. Install it in Settings, Packages.</p>
+            <label class="check-row">
+              <input type="checkbox" id="pref-web-expand">
+              <span>Also search a shorter wording of my question</span>
+            </label>
+            <p class="muted small">Off, each search sends your words once. On, up to two rewrites (the filler words cut, or a close word swapped in) go to the engine too, and the answers are merged by page. More requests, so a rate-limited engine blocks sooner.</p>
             </details>
 
             <details class="settings-group settings-fold" data-fold-key="websearch-which-engine-answers">
@@ -3653,6 +3721,7 @@
               <button type="button" data-target="#job-runs-group"><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Last runs</button>
               <button type="button" data-target="#tasks-ai-group"><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Background AI</button>
               <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery</button>
+              <button type="button" data-target='[data-fold-key="tasks-low-power"]'><i class="ph ph-plug-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Low power</button>
               <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit</button>
             </nav>
             <!-- Boxed like the settings-groups below it (§ reported: a live
@@ -3967,6 +4036,71 @@
 
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="low-power-help" aria-controls="low-power-help" aria-expanded="false"
+                  title="About low power" aria-label="About low power">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" data-fold-key="tasks-low-power">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Low power</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Choose what may run on battery and what may run when plugged in.</p>
+              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power">
+                <p>
+                  A ticked item is allowed to run on that power source; an
+                  unticked one rests until the power changes. Animations
+                  are the companion and Atlas loops, the moving art is the
+                  animated background, background jobs are the tidying
+                  passes, and model warm-up loads the search and filing
+                  models early. The companion and its rings and orbits rest
+                  two seconds after your last touch on any power, unless
+                  you chose otherwise under Appearance, Motion at rest;
+                  unticking Animations makes them rest whatever you chose
+                  there. Your browser reports whether the
+                  computer is on battery; a computer that cannot say counts
+                  as plugged in.
+                </p>
+              </div>
+              <p class="muted"><strong>On battery</strong></p>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-animations-battery">
+                  <span>Animations</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-art-battery">
+                  <span>Moving background art</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-jobs-battery">
+                  <span>Background jobs</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-warmup-battery">
+                  <span>Model warm-up</span>
+                </label>
+              <p class="muted"><strong>Plugged in</strong></p>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-animations-mains">
+                  <span>Animations</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-art-mains">
+                  <span>Moving background art</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-jobs-mains">
+                  <span>Background jobs</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-warmup-mains">
+                  <span>Model warm-up</span>
+                </label>
+            </details>
+            </div>
+
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                   data-help-for="quit-help" aria-controls="quit-help" aria-expanded="false"
                   title="About quitting" aria-label="About quitting">
                   <i class="ph ph-question" aria-hidden="true"></i>
@@ -4041,8 +4175,8 @@
                 </p>
               </div>
               <div class="row">
-                <button id="export-json" class="ghost small" title="Notes only: documents, boards, reminders, bookmarks and chats are not in it">Export JSON</button>
-                <button id="export-csv" class="ghost small" title="Notes only: documents, boards, reminders, bookmarks and chats are not in it">Export CSV</button>
+                <button id="export-json" class="ghost small" title="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export JSON</button>
+                <button id="export-csv" class="ghost small" title="Notes only: documents, boards, reminders, goals, lists, bookmarks and chats are not in it">Export CSV</button>
                 <button id="export-md" class="ghost small" title="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
                 <button id="export-folder" class="ghost small" title="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
                 <button id="export-backup-zip" class="small" title="A portable zip of your database, media and attached files">Export full backup</button>
@@ -4368,19 +4502,24 @@
                 <h3 class="inline-h3">Import from another app</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes.</p>
+              <p class="muted">Bring in your notes from Notion, Obsidian, Evernote or Apple Notes, or your highlights from Readwise or Kindle.</p>
               <div class="help-body hidden" id="import-app-help" role="dialog" aria-label="About importing from another app">
                 <p>
                   Notion: Export, Markdown &amp; CSV, then choose the zip. Obsidian:
                   choose the vault folder. Evernote: export a
                   notebook as .enex and choose it. Apple Notes has no export of
                   its own: choose the folder or zip an exporter app wrote, one
-                  HTML, Markdown or text file per note.
+                  HTML, Markdown or text file per note. Readwise: choose the CSV
+                  from its export. Kindle: choose My Clippings.txt. Each
+                  highlight becomes a note, and a second import adds only the
+                  new ones and leaves any you edited.
                 </p>
                 <p>
                   Folders and notebooks become categories, tags and dates come
                   along where the app wrote them, and links between Notion pages
-                  become wiki links. Each note remembers where it came from, so a
+                  become wiki links. Files a note carries (an Evernote attachment,
+                  an image a Notion or Obsidian note shows) come along as its
+                  attachments. Each note remembers where it came from, so a
                   second import of the same export only adds what is new, and
                   Atlas treats imported text as someone else's words.
                 </p>
@@ -4404,6 +4543,12 @@
                 <input id="import-apple-file" type="file" webkitdirectory directory multiple class="hidden"
                   aria-label="Choose an Apple Notes export folder" title="Choose an Apple Notes export folder">
                 <button id="import-apple" class="ghost small" type="button"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> From Apple Notes</button>
+                <input id="import-readwise-file" type="file" accept=".csv" class="hidden"
+                  aria-label="Choose a Readwise CSV export" title="Choose a Readwise CSV export">
+                <button id="import-readwise" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Readwise</button>
+                <input id="import-kindle-file" type="file" accept=".txt" class="hidden"
+                  aria-label="Choose Kindle My Clippings.txt" title="Choose Kindle My Clippings.txt">
+                <button id="import-kindle" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From Kindle</button>
                 <input id="import-memorymap-file" type="file" accept=".zip" class="hidden"
                   aria-label="Choose a notebook folder export" title="Choose a notebook folder export">
                 <button id="import-memorymap" class="ghost small" type="button"><i class="ph ph-file-arrow-up ph-lead" aria-hidden="true"></i> From a Tessellate folder</button>
@@ -4530,7 +4675,8 @@
                 <p>
                   Each row says when it was taken, marks the newest Latest,
                   and says what made it (the daily backup, Back up now, or a
-                  safety copy before an update or a restore), its size, and
+                  safety copy before an update, a restore or a skill that can write,
+                  kept a day), its size, and
                   whether it was checked: opened and read back after the copy.
                   Backups from before this say only their size.
                 </p>
@@ -4540,6 +4686,53 @@
                   says so when the app opens and here: restore the newest
                   backup below.
                 </p>
+              </div>
+            </details>
+            </div>
+
+            <!-- L-general-991 (the owner, 2026-12-20): delete everything, behind the password and a typed word.
+                 The server takes a copy first whatever this screen did (`POST /notebook/erase`). -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="erase-help" aria-controls="erase-help" aria-expanded="false"
+                  title="About deleting everything" aria-label="About deleting everything">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="erase-box" data-fold-key="data-erase-everything" data-this-computer>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Delete everything</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Empties the notebook: every note, document, board, reminder, file and chat, in every space.</p>
+              <div class="help-body hidden" id="erase-help" role="dialog" aria-label="About deleting everything">
+                <p>
+                  This removes everything you wrote or saved, the bin included,
+                  and the spaces you made. It keeps your password, your
+                  settings and your backups. A copy of the notebook is saved
+                  first and named when it is done; it is in the backups list
+                  as "Before deleting everything", and restoring it brings
+                  your notes back but not attached files, recordings or
+                  images; use Export for a copy with those. The toast after
+                  it has an Undo that does the same restore. A later daily backup of the empty notebook
+                  can push old copies out of the list, so take a full backup
+                  from Export if you want one that stays.
+                </p>
+              </div>
+              <div class="row">
+                <button id="erase-backup" class="ghost small" type="button">Back up now</button>
+                <span id="erase-backup-status" class="status" role="status"></span>
+              </div>
+              <div class="row">
+                <label for="erase-word" class="muted">Type DELETE</label>
+                <input id="erase-word" type="text" class="small-select" autocomplete="off" spellcheck="false" maxlength="40">
+              </div>
+              <div class="row">
+                <label for="erase-password" class="muted">Your password</label>
+                <input id="erase-password" type="password" autocomplete="current-password" maxlength="1024">
+              </div>
+              <div class="row">
+                <button id="erase-submit" class="ghost small danger" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete everything</button>
+                <span id="erase-status" class="status" role="alert"></span>
               </div>
             </details>
             </div>
@@ -4979,9 +5172,11 @@
                   on this computer, with no DNS or hosts file. Browsers
                   answer every <code>.localhost</code> name themselves, and
                   the app accepts only the one you set, and only from this
-                  computer. It is a new address, so you sign in once and
-                  per-browser settings start fresh. The window and tray use
-                  it from the next launch.
+                  computer. With none set it opens at
+                  <code>tessellate.localhost</code>, or at 127.0.0.1 where
+                  that name does not work. A new name is a new address, so
+                  you sign in once and per-browser settings start fresh. The
+                  window and tray use it from the next launch.
                 </p>
                 <p>
                   A domain is for a reverse proxy (Caddy, nginx, Traefik)
@@ -5172,6 +5367,14 @@
                 </span>
               </label>
 
+              <!-- L-documents-264, 265: kept on this device (`screensaver`), wired in settings-rows.js; screensaver.js. -->
+              <label class="stacked-label" for="screensaver-kind">Screensaver after the lock screen</label>
+              <select id="screensaver-kind" class="account-idle-ttl-select">
+                <option value="home">Companion home</option>
+                <option value="still">Companion at rest</option>
+                <option value="off">Off</option>
+              </select>
+
               <!-- INBOX 1695 (Q30): off by default; sealed before the first save. -->
               <label class="setting-check" id="new-notes-private-row" data-synonyms="private notes start locked seal encrypt default new">
                 <input type="checkbox" id="pref-new-notes-private">
@@ -5289,6 +5492,7 @@
               <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>Reach out</button>
             </nav>
             <p class="muted">Every connection this app made, recorded as it happened.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. Copy them with <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button>, or remove them in <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button>.</p>
             <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded">
               <p id="privacy-covers">
                 The interpreter itself reports every connection and every name

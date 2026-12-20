@@ -164,7 +164,15 @@
         method: "PUT",
         body: JSON.stringify({ keep }),
       });
-      status.textContent = result.removed ? `Saved: removed ${nounCount(result.removed, "old backup")}.` : "Saved.";
+      let removed = result.removed;
+      if (result.would_remove) {
+        //: Deleting is its own yes (L-general-644); the number stays saved, and the next backup tidies the rest.
+        const ask = `Delete ${nounCount(result.would_remove, "older backup")} now?\n\nThey cannot be brought back.`;
+        if (await confirmDialog(ask, { confirmLabel: "Delete" })) {
+          removed = (await apiJson("/backups/retention", { method: "PUT", body: JSON.stringify({ keep, confirm: true }) })).removed;
+        }
+      }
+      status.textContent = removed ? `Saved: removed ${nounCount(removed, "old backup")}.` : result.would_remove ? `Saved. ${nounCount(result.would_remove, "older backup")} stay until the next backup.` : "Saved.";
       //: The number is a setting, so Ctrl+Z puts it back (L694); backups already removed stay removed.
       const was = Number(e.target.dataset.keep);
       e.target.dataset.keep = String(keep);
@@ -445,6 +453,11 @@
   wire("pref-searxng").addEventListener("change", saveWebSearchSettings);
 
   wire("pref-web-store").addEventListener("change", (e) => setPreference("web_store_enabled", e.target.checked));
+  for (const [item, source] of Power.switches) {
+    wire(`pref-power-${item}-${source}`).addEventListener("change", (e) => setPreference(`power_${item}_${source}`, e.target.checked).then(() => Power.apply()));
+  }
+  wire("pref-web-browser-reads").addEventListener("change", (e) => setPreference("web_browser_reads", e.target.checked));
+  wire("pref-web-expand").addEventListener("change", (e) => setPreference("web_search_expand", e.target.checked));
   wire("web-store-clear").addEventListener("click", async () => {
     let done;
     try {
@@ -675,6 +688,7 @@
   wire("pref-semantic-auto-install").addEventListener("change", (e) => {
     setPreference("semantic_auto_install", e.target.checked).then(() => firstRunAnswered("semantic"));
   });
+  wire("pref-search-rerank").addEventListener("change", (e) => setPreference("search_rerank_enabled", e.target.checked));
   wire("pref-warm-search-model").addEventListener("change", (e) =>
     setPreference("warm_search_model_at_launch", e.target.checked)
   );

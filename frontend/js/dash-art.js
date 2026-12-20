@@ -85,9 +85,7 @@
   //: The constellation paints in hue, so a colour the person chose (Manage
   //: categories, Colour) gives its hue and an automatic one keeps `hueFor`.
   function categoryHue(name) {
-    const hex = categoryColour(name);
-    if (!hex) return hueFor(name);
-    return Math.round(artHexHue(hex)) % 360;
+    return Math.round(artHexHue(categoryDotColour(name))) % 360;
   }
 
   //: The hue of a #rgb, #rrggbb or rgb() colour, the number p5's `hue()` gives
@@ -375,7 +373,7 @@
       item.className = "art-legend-item";
       const dot = document.createElement("span");
       dot.className = "art-legend-dot";
-      dot.style.background = categoryColour(cat.name, `hsl(${hueFor(cat.name)}, 70%, 55%)`);
+      dot.style.background = categoryDotColour(cat.name);
       item.append(dot, document.createTextNode(`${cat.name} · ${cat.count}`));
       legend.appendChild(item);
     }
@@ -531,7 +529,7 @@
       !live ||
       reducedMotionWanted() ||
       (typeof perfModeOn === "function" && perfModeOn()) ||
-      batteryModeOn();
+      (batteryModeOn() || !Power.allows("art"));
     // data-mode is always resolved to light or dark, including under "System",
     // so this no longer has to re-derive it from two sources.
     const dark = resolvedTheme() === "dark";

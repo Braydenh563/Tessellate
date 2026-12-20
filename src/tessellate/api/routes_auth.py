@@ -178,33 +178,6 @@ _MEDIA_LINK_PATH = re.compile(r"/(?:media|files)/[A-Za-z0-9._~%/-]+")
 register_cache_reset(_active_tokens.clear)
 
 
-class VaultScope:
-    """Serve each request as the session its X-Auth-Token names.
-
-    Pure ASGI rather than `BaseHTTPMiddleware`, so the context variable is set
-    in the request's own task and everything under it (the threadpool a sync
-    route runs in, a streaming body's iterator) reads the same session. What
-    it grants is decided in `core/vault.py`; this only says who is asking.
-    A request with no header is served as a session with no token, which is
-    never granted anything.
-    """
-
-    def __init__(self, app) -> None:  # noqa: ANN001  # an ASGI app
-        self.app = app
-
-    async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        if scope.get("type") != "http":
-            await self.app(scope, receive, send)
-            return
-        token = None
-        for name, value in scope.get("headers") or ():
-            if name == b"x-auth-token":
-                token = value.decode("latin-1")
-                break
-        with vault.request_scope(token):
-            await self.app(scope, receive, send)
-
-
 def _sweep_expired(idle_ttl: int) -> None:
     """Drop dead tokens, and forget the data key once none are left.
 
@@ -509,7 +482,7 @@ def _drop_stale_pending(now: float) -> None:
             del _pending_unlocks[key]
 
 
-def _refuse_if_throttled(client: str = "unknown") -> None:
+def _refuse_if_throttled(client: str = "unknown", what: str = "passwords") -> None:
     """429 while inside the wait a run of wrong passwords has earned."""
     client = _bucket(client)
     with _throttle_lock:
@@ -533,7 +506,7 @@ def _refuse_if_throttled(client: str = "unknown") -> None:
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Too many wrong passwords. Try again in {int(remaining) + 1} "
+                f"Too many wrong {what}. Try again in {int(remaining) + 1} "
                 f"second{'' if int(remaining) == 0 else 's'}."
             ),
             headers={"Retry-After": str(int(remaining) + 1)},

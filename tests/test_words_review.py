@@ -3,7 +3,9 @@
 A note filed while no model was available is `filing_state == "words"`. When a
 model is back, the autonomous pass gives each a second opinion through the
 same `categorise` a new note gets. These seed such notes directly and use the
-fake transport, so the model's answer is the fake's canned one.
+fake transport, so the model's answer is the fake's canned one. That answer for
+a pun is "Dad Jokes", which a test makes first: a name the notebook lacks is a
+proposal, never a move (L-general-600).
 """
 
 from __future__ import annotations
@@ -25,6 +27,12 @@ def _words_note(session, content, category="Misc", **flags):
     return entry
 
 
+def _dad_jokes(session) -> None:
+    """The category the fake model names for a pun, so its answer can move a note."""
+    manager.get_or_create_category(session, "Dad Jokes")
+    session.commit()
+
+
 def _review(session, limit=20):
     return janitor.review_words_filed(
         session, deps.get_embeddings(), deps.get_model_manager(), deps.get_ollama(), limit=limit
@@ -35,6 +43,7 @@ def test_a_words_note_is_refiled_by_the_model_and_marked_as_the_ais(ai_client):
     janitor._review_tried.clear()
     db = deps.get_db()
     with db.session() as session:
+        _dad_jokes(session)
         moved = _words_note(session, "a funny pun about a scarecrow", "Misc")
         same = _words_note(session, "milk and eggs from the shop", "Shopping")
         result = _review(session)
@@ -109,6 +118,7 @@ def test_the_batch_is_bounded(ai_client):
     janitor._review_tried.clear()
     db = deps.get_db()
     with db.session() as session:
+        _dad_jokes(session)
         for i in range(5):
             _words_note(session, f"a funny pun number {i}", "Misc")
         assert _review(session, limit=2)["looked"] == 2
@@ -138,3 +148,18 @@ def test_the_autonomous_pass_runs_it(ai_client, monkeypatch):
         autonomous._cancel.clear()
         autonomous._optimization_pass(time.monotonic(), run)
     assert seen == [autonomous.WORDS_REVIEW_BATCH_SIZE]
+
+
+def test_a_name_the_notebook_lacks_waits_as_a_chip_on_the_note(ai_client):
+    """L-general-972: the second opinion's new category was left on the pass's thread; now it is kept with the note."""
+    janitor._review_tried.clear()
+    db = deps.get_db()
+    with db.session() as session:
+        from tessellate.core.database import Category
+
+        session.scalars(select(Category).where(Category.name == "Dad Jokes")).one().name = "Puns"  # the fake's name is now new
+        note = _words_note(session, "a funny pun about a scarecrow", "Misc")
+        _review(session)
+        session.refresh(note)
+        assert note.filing_proposal == "Dad Jokes"
+        assert manager.category_name_for(session, note) != "Dad Jokes"

@@ -32,3 +32,9 @@ def test_an_empty_turn_gets_no_rewrite_row():
 def test_the_guide_says_so():
     text = Path(help_topics_core_tail.__file__).read_text(encoding="utf-8")
     assert "before a word, Try again" in text
+
+
+def test_a_stop_before_the_first_word_cites_no_sources():
+    js = _after()
+    assert "const citesNothing = t.stopped && !answerRaw && !toolEvents.length;" in js
+    assert "if (sourcesPanel && !citesNothing) recordsHolder.appendChild(sourcesPanel);" in js

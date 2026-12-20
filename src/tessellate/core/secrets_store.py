@@ -24,7 +24,7 @@ log = logging.getLogger("tessellate.secrets")
 #: Settings that are secrets: never written to `preferences.json`. Each maps to
 #: its own file name, a literal here, so no path below is ever built from a
 #: name that arrived in a request (CodeQL: path injection).
-SECRET_FILES = {"llm_api_key": "llm_api_key", "mcp_token": "mcp_token"}
+SECRET_FILES = {"llm_api_key": "llm_api_key", "mcp_token": "mcp_token", "hf_token": "hf_token"}
 SECRET_SETTINGS = frozenset(SECRET_FILES)
 _SERVICE_PREFIX = "setting|"
 

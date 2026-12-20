@@ -95,10 +95,7 @@
     input.id = "first-steps-name";
     input.maxLength = 60;
     input.autocomplete = "given-name";
-    //: Short enough to show whole after the tile's own "Your name": "Your first
-    //: name, then Enter" was 171px in a field with 49 to give in the
-    //: three-column card ("Your firs") and 135 at 360 wide.
-    input.placeholder = "Type it";
+    input.placeholder = "Your first name";
     input.enterKeyHint = "done";
     input.setAttribute("aria-label", "Your name, for the greeting and Atlas");
     text.append(title, input);

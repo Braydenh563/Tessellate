@@ -214,6 +214,11 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Where the bubble goes when above the face would cover text (nameMarkSayPlace): below, or left or right of it. */
+.nm-say[data-side="below"] { bottom: auto; top: 100%; translate: -50% var(--space-2); }
+.nm-say[data-side="left"] { bottom: auto; top: 50%; left: auto; right: 100%; translate: calc(-1 * var(--space-2)) -50%; }
+.nm-say[data-side="right"] { bottom: auto; top: 50%; left: 100%; translate: var(--space-2) -50%; }
+
 /* The acts a remark offers (companion-remark.js): their own row under the text, a token gap above, so the
    text lines keep one height and the button never runs on from the full stop. The bubble ignores the
    pointer; its acts do not. */
@@ -1471,6 +1476,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark .nm-eyes {
     translate: calc(var(--nm-lx) * 2.1px) calc(var(--nm-ly) * 1.6px);
     transition: translate var(--motion-fast) var(--ease-out);
+  }
+  /* L-general-731: an Atlas head outside the companion (chat, pickers, profile) tilts toward the pointer too; its parts have no
+     `.nm-body`, so the whole mark turns. The companion keeps its own attention (`--nm-lx` is never set there). */
+  :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark.nm-atlas:not(#nm-buddy .name-mark) {
+    rotate: calc(var(--nm-lx) * 6deg);
+    transition: rotate var(--motion-base) var(--ease-out);
   }
   :root[data-avatar-follow="on"]:not([data-motion="reduced"]) .name-mark .nm-body {
     rotate: calc(var(--nm-lx) * 10deg);
@@ -2781,7 +2792,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    it. */
 #nm-buddy .nm-atlas .nm-eyes { translate: none !important; }
 
-#nm-buddy:is(.nmb-attend, .nmb-watch) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }
+#nm-buddy:is(.nmb-attend, .nmb-watch, .nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; }
 
 #nm-buddy.nmb-act-look .nm-atlas .atl-iris { translate: none; }
 
@@ -2857,6 +2868,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   transform-box: fill-box;
   transform-origin: center;
 }
+/* L-world-class-1039: asleep the figure droops (atl-doze), so its drawn middle sits about 5 units under the aura's (4.4 to 5.5% of its
+   height in the large view, masculine, atlasaura.js limit 4%): the glow follows it down. */
+[data-atlas-mood="sleepy"] .nm-atlas .atl-aura { translate: 0 4px; }
 
 .nm-atlas .nmb-arm-l { transform-box: view-box; transform-origin: 25.6px 41px; }
 
@@ -4005,7 +4019,11 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy:is(.nmb-act-lie, :is([data-pose="sit"], [data-pose^="curl"]):is(.nmb-sleep, .nmb-act-nap)):not(.nmb-cap-off) .nm-atlas,
 #nm-buddy[data-pose="sit"]:not(.nmb-cap-off) .nm-atlas[data-atlas-mood="sleepy"] { --atl-nightcap: 1; }
 
-#nm-buddy:is(.nmb-sleep, .nmb-act-lie) .nm-atlas {
+/* L-general-593: the nap and the lying pose shut the eyes as sleep does (the nap fell outside this rule, so Atlas
+   slept with its eyes open), and the gaze is zero. The open eye is hidden, not lidded: a lid value here rests the
+   upper lid half down when it wakes (test_atlas_lids_1301), as the yawn's rule avoids. */
+#nm-buddy:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie) .nm-atlas {
+  --atl-px: 0px; --atl-py: 0px;
   --atl-open: 0; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 1; --atl-cheek: 0.14;
   --atl-m-smile: 0; --atl-m-grin: 0; --atl-m-big: 0; --atl-m-laugh: 0; --atl-m-o: 0; --atl-m-hmm: 0;
   --atl-m-wavy: 0; --atl-m-frown: 0; --atl-m-smug: 0; --atl-m-cat: 0; --atl-m-set: 0; --atl-m-tinyo: 0; --atl-m-rest: 1;
@@ -4020,6 +4038,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 #nm-buddy.nmb-act-startle .nm-atlas { --atl-brow-y: -3.4px; --atl-lid: 0; --atl-eye-s: 1.12; --atl-ps: 0.7; }
 
 #nm-buddy.nmb-act-yawn .nm-atlas { --atl-open: 0; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 1; --atl-brow-y: 0px; }
+
+/* L-general-806: a sleepy mood on a figure that is up (a nap or a lie just ended, the mood stays sleepy until the
+   minute's tick) keeps its open eye, with the drowsy lids; the shut eye is for the sleeping and the acts that shut it. */
+#nm-buddy:not(:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie, .nmb-act-blanket, .nmb-act-cardnap, .nmb-act-yawn)) .nm-atlas[data-atlas-mood="sleepy"] {
+  --atl-open: 1; --atl-doze: 0; --atl-lid: 0.08; --atl-low: 0.14;
+}
 
 /* Just woken (avatars.js, `nmb-groggy`, 5s): eyes open with a soft
    squint from below and slow blinks as it comes round, never a half-shut
@@ -4579,7 +4603,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* No companion while the app is locked (the owner: "the avatar shows even
    when the app is on the lock screen. it should only show when the app is
-   unlocked"). */
+   unlocked"). Except in the screensaver's home (screensaver.js), which the owner asked for: the lock card is not
+   up under it, and any input takes it back out. A flag the script sets: while the companion visits the home it
+   does not set "lock" (avatars-place.js `nameMarkBuddyCoverCheck`), so no `:not()` is matched on every restyle. */
 #nm-buddy[data-cover="lock"] {
   display: none;
 }

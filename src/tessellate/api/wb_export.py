@@ -207,6 +207,26 @@ def _export_markdown(title: str, roots: list[dict], numbered: bool = False) -> s
     return "\n".join(lines) + "\n"
 
 
+def _mermaid_words(text: str) -> str:
+    """A topic's words made safe inside a Mermaid mindmap node: the brackets, quotes and colons that would end or change its shape."""
+    return re.sub(r"\s+", " ", re.sub(r"[()\[\]{}\"`:;|<>#]", " ", text or "")).strip() or "untitled"
+
+
+def _export_mermaid_mindmap(title: str, roots: list[dict]) -> str:
+    """The map as a Mermaid `mindmap` (L-whiteboard-151): the first top topic is the root (a circle), the rest hang
+    under it one level down when the map has several centres; indentation is the only structure, as in the text
+    outline, so a note, a task or a look is left out and `_mermaid_mindmap_outline` reads it back."""
+    lines = ["mindmap"]
+    rows = _outline_rows(roots)
+    if len(roots) != 1:
+        lines.append(f"  root(({_mermaid_words(title)}))")
+        rows = [(depth + 1, node) for depth, node in rows]
+    for depth, node in rows:
+        words = _mermaid_words(node.get("text"))
+        lines.append(f"{'  ' * (depth + 1)}{f'root(({words}))' if depth == 0 else words}")
+    return "\n".join(lines) + "\n"
+
+
 def _export_text(roots: list[dict]) -> str:
     """The plain-text outline (§12.2 item 10): one topic per line, a tab per
     level, nothing else. No title line, because a plain outline has no word
@@ -312,7 +332,7 @@ _FREEMIND_PRIVATE = {
     "note": "_note",
     #: Decisions 19 and 20: FreeMind's own `<cloud>` is one shape with no
     #: label, and it has no summary at all, so both ride as private ones.
-    **{f: f"_{f}" for f in ("boundary", "boundary_label", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
+    **{f: f"_{f}" for f in ("boundary", "boundary_label", "boundary_fill", "sticky", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
     #: Markers (decision 34): neither format has a place for them that the
     #: other reads, so all four ride as private attributes.
     **{f: f"_{f}" for f in ("priority", "progress", "flag", "markers", "due", "due_time", "start")},
@@ -347,7 +367,7 @@ _OPML_PRIVATE = {
     #: `_note` is the spelling OmniOutliner and Workflowy already write, so
     #: this one reaches another outliner as a note rather than being dropped.
     "note": "_note",
-    **{f: f"_{f}" for f in ("boundary", "boundary_label", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
+    **{f: f"_{f}" for f in ("boundary", "boundary_label", "boundary_fill", "sticky", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
     #: Markers (decision 34): neither format has a place for them that the
     #: other reads, so all four ride as private attributes.
     **{f: f"_{f}" for f in ("priority", "progress", "flag", "markers", "due", "due_time", "start")},
@@ -677,6 +697,7 @@ EXPORT_FORMATS = {
     "opml": ("text/x-opml; charset=utf-8", "opml"),
     "freemind": ("application/x-freemind; charset=utf-8", "mm"),
     "text": ("text/plain; charset=utf-8", "txt"),
+    "mermaid": ("text/plain; charset=utf-8", "mmd"),
     #: A zip, so no charset.
     "xmind": ("application/vnd.xmind.workbook", "xmind"),
 }
@@ -737,6 +758,8 @@ def export_board(board_id: int, format: str = "markdown", db: Session = Depends(
         text = _export_markdown(title, roots, numbered)
     elif format == "text":
         text = _export_text(roots)
+    elif format == "mermaid":
+        text = _export_mermaid_mindmap(title, roots)
     elif format in ("opml", "xmind"):
         links = _cross_links(db, board_id, {node["id"] for _, node in _outline_rows(roots)})
         writers = {

@@ -15,6 +15,7 @@ from functools import cache
 
 from tessellate.ai import address
 from tessellate.ai import greeting_compose as gc
+from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_build as pb
 from tessellate.ai import persona_voices as pv
 from tessellate.ai import phrasing
@@ -108,7 +109,9 @@ def welcome(names, hour: int, key: str, recent=(), seed: str = "") -> str:  # no
     known = _known(names)
     if not known:
         return ""
-    heads = [f"{g}." for g in pb.greetings(known, gc.slot_for(hour))]
+    slot = gc.slot_for(hour)
+    #: Whole sentences, never a question: the day's facts and an ask follow it.
+    heads = list(dict.fromkeys(line for n in dict.fromkeys((known[0], known[-1])) for line in (*tables.SLOTS[n][slot], *tables.ANY[n]) if not line.endswith("?")))
     return phrasing.choose(heads, f"persona-welcome:{key}", list(recent), seed)
 
 

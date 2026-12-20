@@ -29,7 +29,7 @@ from tessellate.entry import manager
 from tessellate.api import chat_extra, chat_items, chat_recent, chat_related
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.core import clock, deps, private_turn
+from tessellate.core import clock, deps, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.core.database import AskTurn, Conversation, like_escape, LIKE_ESCAPE
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -78,7 +78,7 @@ def _save_ask_turn(
     chat_pool_repo.add_ask_turn(
         session,
         AskTurn(
-            question=question,
+            question=question_seal.seal(session, question, question_seal.TURN_HIDDEN),  # sealed whenever a vault exists (L-general-637)
             answer=answer,
             #: A note's id, or "kind:source:id" for a document, recording or other item (`chat_items.ref`).
             raw_result_ids=json.dumps([chat_items.ref(r) for r in prepared["raw_results"]]),
@@ -384,12 +384,12 @@ def _in_notes(session: Session):  # noqa: ANN202
 
 def _reply_seed(req: _StreamRequest) -> tuple[list[str], str]:
     """The last replies in this conversation, oldest first, and its seed: the
-    chat's salt, the day and the Ask again count, so a new chat on a new day
+    chat's salt, the day, the hour and the Ask again count (L-chat-774), so a new chat on a new day or hour
     opens differently and a replayed one says the same."""
     history = req.history or []
     recent = [str(turn.get("answer") or "") for turn in history[-phrasing.RECENT :]]
     salt = composer.Dialogue.from_history(history).salt
-    return recent, f"{salt}:{clock.today().isoformat()}:{req.body.attempt}"
+    return recent, f"{salt}:{clock.today().isoformat()}T{clock.wall().hour}:{req.body.attempt}"
 
 
 def _sees(req: _StreamRequest, kind: str | None, seed: str) -> str:

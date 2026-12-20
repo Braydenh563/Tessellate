@@ -195,6 +195,17 @@ def _now_iso(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(timespec="seconds")
 
 
+def _numeric_host(text: str) -> str | None:
+    """The dotted address a numeric spelling stands for: 0x7f000001, 2130706433 and 127.1 are addresses
+    to the resolver though not canonical (L-general-624); a name gives None."""
+    if not (text[:1].isdigit() and all(c in "0123456789abcdefx." for c in text)):
+        return None
+    try:
+        return socket.inet_ntoa(socket.inet_aton(text))
+    except OSError:
+        return None
+
+
 def scope_of(host: str) -> str:
     """Where `host` is: this computer, the local network, or the internet.
 
@@ -210,6 +221,9 @@ def scope_of(host: str) -> str:
     try:
         address = ipaddress.ip_address(text)
     except ValueError:
+        packed = _numeric_host(text)
+        if packed is not None:
+            return scope_of(packed)
         if text.endswith((".local", ".lan", ".home.arpa", ".internal")):
             return "local_network"
         return "internet"

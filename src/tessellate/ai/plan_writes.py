@@ -103,6 +103,8 @@ def change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
     if not isinstance(undo, dict) or undo.get("tool") != name:
         return None
     old, arguments = undo.get("arguments") or {}, arguments or {}
+    if name == "move_notes":
+        return _filing_diff(old.get("restore_categories"), str(arguments.get("category") or ""))
     if name == "rename_tag":
         before, after = f"#{old.get('new') or ''}", f"#{arguments.get('new') or ''}"
         return edit_diff(before, after) if before != after else None
@@ -110,3 +112,13 @@ def change_diff(name: str, arguments: dict, undo: dict | None) -> dict | None:
     if field is None or field not in arguments or field not in old:
         return None
     return edit_diff(str(old.get(field) or ""), str(arguments[field]))
+
+
+def _filing_diff(rows: object, after: str) -> dict | None:
+    """Each moved note's category out and in (L-general-758): the librarian's filing moves
+    carried only a label, so the pass's review could not show where a note had been."""
+    if not isinstance(rows, list) or not after:
+        return None
+    named = [(str(r.get("title") or f"Note {r.get('id')}"), str(r.get("category") or "Uncategorised")) for r in rows if isinstance(r, dict)]
+    return {"removed": [f"{t}: {c}" for t, c in named[:DIFF_LINES]], "added": [f"{t}: {after}" for t, _ in named[:DIFF_LINES]],
+            "more": max(0, 2 * (len(named) - DIFF_LINES))} if named else None

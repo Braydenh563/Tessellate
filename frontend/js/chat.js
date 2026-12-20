@@ -232,6 +232,7 @@ chatOpenActTarget.client = function applyToolClient(client) {
   if (!client) return;
   if (client.setting) chatOpenActTarget.setting(client.setting.key, client.setting.value);
   if (client.download) chatOpenActTarget({ kind: "export", id: 1, path: client.download });
+  if (client.screen) lazyScript("/js/screen-driver.js").then(() => chatOpenActTarget.screen(client.screen, client.walk));
 };
 
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));
@@ -349,7 +350,7 @@ function renderChatEmptyState() {
     helpText.textContent =
       `${aiName} answers from your saved notes and shows the notes behind each ` +
       "answer. In Agent mode it can also create, tag, link and organise notes " +
-      "for you, and asks before changing a note.";
+      "for you, and asks before changing a note. The Librarian mode only reads and answers; Agent mode with no model uses the app's own tools (the time, sums, counts, notes on a topic), and the Needle extra picks a tool for the rest. Attach adds a note, a document, a file or an image. Chat options holds private chat, the persona's instructions and search sensitivity.";
   }
   empty.append(emblem, title, blurb);
   //: One line about the other assistant (INBOX 224). The empty chat is where

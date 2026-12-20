@@ -26,10 +26,11 @@ import json
 import logging
 import os
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
+from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, mcp_clients, netbind
 
 logger = logging.getLogger("tessellate.mcp")
@@ -168,7 +169,7 @@ def list_clients(response: Response, limit: int = Query(default=mcp_clients.MAX_
     return {"clients": rows[:limit]}
 
 
-@router.post("/mcp-clients")
+@router.post("/mcp-clients", dependencies=[Depends(this_computer_only)])
 def make_client(body: NewClient) -> dict:
     name = mcp_clients.clean_name(body.name)
     if not name:
@@ -187,7 +188,7 @@ def revoke_client(client_id: str) -> dict:
     return {"revoked": client_id}
 
 
-@router.post("/mcp-clients/{client_id}/restore")
+@router.post("/mcp-clients/{client_id}/restore", dependencies=[Depends(this_computer_only)])
 def restore_client(client_id: str) -> dict:
     """The Undo of Revoke (and the Redo of an undone Make a link), within the hour."""
     if not mcp_clients.restore(client_id):

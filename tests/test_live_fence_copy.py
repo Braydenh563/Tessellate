@@ -44,5 +44,6 @@ def test_it_is_an_overlay_with_a_touch_hit_area():
     theme = TEXT[TEXT.index('".cm-md-fence-copy": {') :]
     rule = theme[: theme.index("},")]
     assert 'position: "absolute"' in rule
-    assert '".cm-md-fence-copy.is-touch::after"' in theme
-    assert '"44px"' in theme[: theme.index('".cm-md-fence-copy.is-touch::after"') + 400]
+    # The 44px touch target is the button itself on a coarse pointer (L-documents-274), side by side with the language chip, no longer a pseudo-element.
+    coarse = theme[theme.index('"@media (pointer: coarse)"') :]
+    assert 'minWidth: "44px", minHeight: "44px"' in coarse[:400]

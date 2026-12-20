@@ -60,7 +60,8 @@ const timers = [];
 const removed = [];
 globalThis.settingsOpen = () => open;
 globalThis.toastAction = (message, label, run, opts) => toasts.push({{ message, label, opts }});
-globalThis.toastHost = () => ({{ querySelectorAll: () => [{{ getAnimations: () => [{{ currentTime: 100 }}], remove: () => removed.push(1) }}] }});
+//: L-general-649: a toast is "its own" by its stamp (`toastAt`, raised under 700 ms ago), no longer by a running animation.
+globalThis.toastHost = () => ({{ querySelectorAll: () => [{{ toastAt: Date.now() - 100, remove: () => removed.push(1) }}] }});
 globalThis.settingsHistoryUndo = () => {{}};
 globalThis.settingsHistoryApply = () => {{}};
 globalThis.undoStack = [];

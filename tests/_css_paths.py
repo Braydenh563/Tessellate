@@ -55,6 +55,8 @@ CSS_FILES = [
     CSS_DIR / "icon-picker.css",
     #: The typeable number (value-field.js), loaded with the viewer, the diagram view and the Library bundle.
     CSS_DIR / "value-field.css",
+    #: The hidden status bar (status-bar.js loads it the first time the bar hides).
+    CSS_DIR / "status-hide.css",
     #: Loaded with "Forgot your password?" and the recovery key
     #: (`LAZY_MODULES.accountRecovery`, INBOX 663).
     CSS_DIR / "recovery-lazy.css",
@@ -97,6 +99,8 @@ CSS_FILES = [
     CSS_DIR / "key-grid-lazy.css",
     #: The staged chip's upload bar (chat-attach.js `attachmentChip` loads it).
     CSS_DIR / "chip-bar-lazy.css",
+    #: The "Locked picture" tile for a sealed picture on a readable note (locked-picture.js, L-general-790).
+    CSS_DIR / "locked-picture-lazy.css",
     #: The sidebar's group headings (chat-order.js, L-world-class-180).
     CSS_DIR / "chat-order-lazy.css",
     #: The sidebar's folders (chat-folders.js, L-chat-300).
@@ -111,6 +115,8 @@ CSS_FILES = [
     CSS_DIR / "questions-lazy.css",
     #: The Notes tab's Goals view (goals-view.js loads it, Brief 98).
     CSS_DIR / "goals-lazy.css",
+    CSS_DIR / "screen-driver-lazy.css",
+    #: The Notes tab's Tasks view (tasks-view.js loads it, L-general-992).
     #: The voice-note recorder and Library, Recordings (meetings.js, Brief 80).
     CSS_DIR / "meetings-lazy.css",
     #: What a click shows fades in and out (`LAZY_MODULES.uiReveal`, INBOX 1565).
@@ -159,6 +165,8 @@ CSS_FILES = [
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).
     CSS_DIR / "companion-throw-lazy.css",
+    #: The lock screen's screensaver scene (screensaver.js; L-documents-264).
+    CSS_DIR / "screensaver-lazy.css",
     #: The companion's far moves and small acts (companion-travel.js loads it, INBOX 1429).
     CSS_DIR / "companion-travel-lazy.css",
     #: Movable and resizable panels (panel-movable.js loads it, INBOX 1427).

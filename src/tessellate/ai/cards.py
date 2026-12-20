@@ -297,6 +297,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "rename_board": (_Where("board", None, "board_id"),), "duplicate_board": (_Where("board", None, "board_id"),),
     #: A file path and a setting name are not things the app opens as a card.
     "export_note": (), "set_setting": (),
+    #: A place on screen is where the page goes (`client.screen`), not a card to open.
+    "find_on_screen": (),
     #: A quiz or a deck is said in the reply, one question at a time.
     "start_quiz": (), "start_flashcards": (),
     "list_boards": (_B("boards"),),
@@ -360,6 +362,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "search_chat_history": (),  # conversations, which the Library lists
     "list_skills": (),  # skills, which Settings lists
     "list_goals": (),  # goals and lists, which the Goals tab lists
+    "list_tasks": (),  # checklist tasks, which the Tasks tab lists
+    "edit_tasks": (),  # a task added, ticked or parked, said in the card's own label
     "edit_goals": (),  # a goal, a line or a tick, said in the card's own label
     "edit_chats": (),  # a sort, a rename or a folder, said in the card's own label
     "save_skill": (),

@@ -87,3 +87,129 @@
     min-height: var(--target-min);
   }
 }
+
+/* The Map chip (07-whiteboard-misc.css hides it under 600px, so the gap rule is for wider screens only). */
+@media (min-width: 600px) {
+  .wb-topbar #wb-map-chip:not([hidden]) {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: var(--space-2);
+  }
+}
+#wb-map-chip .ph-lead {
+  margin: 0;
+}
+/* A closed sidebar ends with its last tab (L-whiteboard-124); open, the panel gives the height back. */
+.wb-sidebar:has(>.hidden) {
+  bottom: auto;
+}
+
+/* The map template offer (moved from 07-whiteboard-misc.css: it draws only on an open board). */
+.wb-map-templates {
+  position: absolute;
+  z-index: 2;
+  /* Same clearance as the focus bar above, and for the same reason. The two
+     never show at once: `wbSyncMapTemplates` withdraws the offer while focus
+     is on. */
+  top: calc(0.5rem + var(--wb-h-topbar) + var(--space-3));
+  /* Both edges anchored with an auto margin, for the reason written out on
+     `.wb-map-empty` above: `left: 50%` alone sized this offer against the
+     half of the board to its right. */
+  left: 0;
+  right: 0;
+  /* Clear of the sidebar rail on both sides, so the centred offer's first
+     tile is not under the rail (dog3 item 21: 34px of it at 720). */
+  width: min(44rem, calc(100% - 9rem));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+}
+/* INBOX 715: a head (the title, one muted line, the dialog-head X), then
+   the templates as picture tiles in one row that scrolls, then the
+   first-open hint. */
+.wb-map-templates-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.wb-map-templates-title {
+  font-weight: 600;
+}
+.wb-map-templates-sub {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wb-map-templates-row {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+/* **The first-open hint** (MINDMAP_PLAN §12.5): the quietest line in the
+   card, under the tiles. */
+.wb-map-first-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+/* A phone has no rail beside the offer: it takes the board's width. Its
+   hint line goes too: with it the offer ran 35px under the selected topic's
+   own bar (dog3 item 21, 390x844); the creation toast says the same. */
+@media (max-width: 599.98px) {
+  .wb-map-templates {
+    width: 92%;
+  }
+  .wb-map-first-hint {
+    display: none;
+  }
+}
+/* **The offer must not cover the thing it is an offer about.** Measured at
+   390x844 on a new map: the old card wrapped to 335x237 at the top of the
+   canvas over the map's only topic (y 411 to 455), and with a head over the
+   tiles the card ran under the selected root's own bar. At phone width the
+   head's words go (the card's group is still named by them) and the card is
+   one row: the tiles that scroll, then the X; the hint wraps under them. */
+@media (max-width: 48rem) {
+  .wb-map-templates {
+    flex-flow: row wrap;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    gap: var(--space-1);
+  }
+  .wb-map-templates-head {
+    display: contents;
+  }
+  .wb-map-templates-title,
+  .wb-map-templates-sub {
+    display: none;
+  }
+  .wb-map-templates-row {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #wb-map-templates-dismiss {
+    order: 1;
+    flex: 1 0 auto;
+  }
+  .wb-map-first-hint {
+    order: 2;
+    flex-basis: 100%;
+  }
+  .wb-map-template-tile.ghost {
+    flex-basis: 4.5rem;
+    width: 4.5rem;
+    padding: var(--space-1);
+  }
+  .wb-map-template-tile .wb-lib-thumb {
+    height: var(--control-h-body);
+  }
+}

@@ -183,7 +183,12 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "unasked": _unasked(c.state.why), "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+
+
+def _unasked(why: str) -> bool:
+    """The person's typed words ask for no change, so a write card is the model's own idea (L-chat-818)."""
+    return bool(why) and not toolwords.asks_change(why)
 
 
 def _unasked_web(c: _Call) -> bool:
@@ -293,8 +298,13 @@ def _repeated_read(c: _Call) -> _Verdict | None:
 #: unusable call is refused before a handover, and a handover before the
 #: approval, spent-tool and repeat checks (a copy of a note is refused before it asks).
 #: Read by `agent._dispatch_call` (imported there), so named in `__all__`.
+def _confirm_unless_dry(c: _Call) -> _Verdict | None:
+    """A dry run parks nothing: its writes are described, not asked about (L-chat-841)."""
+    return None if c.state.dry_run and c.name in tools.WRITE_TOOLS else _confirm_gate(c)
+
+
 _BEFORE_HANDOVER = (_not_permitted, _unreadable_arguments)
-_AFTER_HANDOVER = (_note_copy, _confirm_gate, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
+_AFTER_HANDOVER = (_note_copy, _confirm_unless_dry, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
 
 
 def _first_verdict(c: _Call, guards: tuple) -> _Verdict | None:

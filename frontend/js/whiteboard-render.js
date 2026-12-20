@@ -428,8 +428,8 @@ async function initWhiteboard() {
   const undoBtn = document.getElementById("wb-undo");
 
   function updateWbCursor() {
-    boardEl().setAttribute("data-current-tool", window.currentTool);
-    boardEl().style.cursor = wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width);
+    boardEl()?.setAttribute("data-current-tool", window.currentTool);
+    boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
   // The six shape tools folded into the toolbar's own dropdown: asked for
@@ -739,12 +739,12 @@ function wbCullNow(transform, size, unlessDrawn = false) {
     const tiny = !WB_MAP_KINDS.has(d.kind) && ((d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_TINY_SCREEN_W || (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_TINY_SCREEN_H);
     //: Mid-zoom the marks wait for the settle's full cull: crossing the size flips hundreds of
     //: topics' grips on one step (mapperf 500, worst zoom 29 to 96ms).
-    if (!unlessDrawn && el.classList.contains("wb-tiny") !== tiny) el.classList.toggle("wb-tiny", tiny);
+    if (!unlessDrawn && el.classList.contains("wb-tiny") !== tiny) { el.classList.toggle("wb-tiny", tiny); wbArmHandles.mirror(el); }
     //: Small both ways but not tiny: the four edge grips go, the corners stay, so the box keeps a body
     //: to grab (L-whiteboard-115). Long in one direction it has that body already: a one-line text box
     //: fitted to its words (300 by 50) kept 4 grips of 8 when either side was enough.
     const thin = !tiny && !WB_MAP_KINDS.has(d.kind) && (d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_THIN_SCREEN_W && (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_THIN_SCREEN_H;
-    if (!unlessDrawn && el.classList.contains("wb-thin-grips") !== thin) el.classList.toggle("wb-thin-grips", thin);
+    if (!unlessDrawn && el.classList.contains("wb-thin-grips") !== thin) { el.classList.toggle("wb-thin-grips", thin); wbArmHandles.mirror(el); }
     const keep =
       el.classList.contains("wb-selected") ||
       el.classList.contains("dragging") ||

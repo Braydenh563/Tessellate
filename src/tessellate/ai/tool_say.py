@@ -30,7 +30,7 @@ from datetime import date, datetime
 from tessellate.ai import note_recency, recognise
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
 from tessellate.ai.tool_say_lists import _did, _history_said, _records_said, _studying, _summary_said
-from tessellate.ai.tool_say_links import BOARDS, CHATS, DOCUMENTS, FILES, GOALS, GRAPH, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
+from tessellate.ai.tool_say_links import BOARDS, CHATS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
 
 
 Said = tuple[str, str, str]
@@ -876,6 +876,21 @@ def _goals_listed(result: dict, args: dict) -> Said:
     return f"Your goals and lists ({len(rows)}):", "\n".join(lines), _chips(("Open Goals", GOALS))
 
 
+def _tasks_edited(result: dict, args: dict) -> Said:
+    label = str(result.get("label") or "")
+    label = label.split(" ", 1)[-1] if label.startswith("ph:") else label
+    return (label.rstrip(".") + "." if label else "Changed a task."), "", _chips(("Open Tasks", TASKS), ("Open the note", note_at(result.get("id") or args.get("note_id"))))
+
+
+def _tasks_listed(result: dict, args: dict) -> Said:
+    rows = [n for n in result.get("tasks") or [] if isinstance(n, dict)]
+    said = {"open": "open ", "done": "done ", "someday": "someday "}.get(str(result.get("status")), "")
+    if not rows:
+        return f"You have no {said}tasks in your notes.", "", _chips(("Open Tasks", TASKS))
+    lines = [f"- [{n.get('title') or 'Untitled'}]({note_at(n.get('note_id'))}): " + "; ".join(str(t.get("text")) for t in (n.get("tasks") or [])[:6]) for n in rows]
+    return f"You have {count_noun(int(result.get('count') or 0), said + 'task')} in your notes:", "\n".join(lines), _chips(("Open Tasks", TASKS))
+
+
 def _skill_deleted(result: dict, args: dict) -> Said:
     return f"Deleted the skill “{result.get('name') or args.get('name')}”.", "", _chips(("Open Skills", SKILLS))
 
@@ -903,7 +918,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),
@@ -923,7 +938,7 @@ SAYERS: dict[str, Callable[[dict, dict], Said]] = {
     "restore_board_item": _board_write("Put it back on the board"), "restore_link_reasons": _audit_restored, "generate_diagram": _diagram,
     "place_library_item": _placed, "set_reminder": _reminder_set, "complete_reminder": _reminder_done,
     "delete_note": _note_deleted, "restore_note": _note_restored, "save_user_preference": _preference,
-    "edit_chats": _chats_edited, "edit_goals": _goals_edited, "list_goals": _goals_listed, "save_skill": _skill_saved, "delete_skill": _skill_deleted, "ask_user": _ask, "make_plan": _plan,
+    "edit_chats": _chats_edited, "edit_goals": _goals_edited, "edit_tasks": _tasks_edited, "list_tasks": _tasks_listed, "list_goals": _goals_listed, "save_skill": _skill_saved, "delete_skill": _skill_deleted, "ask_user": _ask, "make_plan": _plan,
     "run_skill": _run_skill, "compress_chat": _compress,
 }
 

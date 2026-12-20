@@ -730,8 +730,15 @@ function wbMapLayoutPositions(index, layout) {
 //: map names; the first Tab then tidied one branch against a ladder and the
 //: branches overlapped. One whole-map tidy at open, no undo entry (a tidy
 //: never records one), then the view is framed again.
-async function wbMapTidyFresh() {
+//: `onlyStacked` (a board opening, L-mindmap-45): a map built through the nodes route stacks a deep or wide map on
+//: itself, so it is tidied only when two topics overlap; one the person laid out is left as it is.
+async function wbMapTidyFresh({ onlyStacked = false } = {}) {
   if (!wbIsMap() || wbMapLayout() === "free") return;
+  if (onlyStacked) {
+    const boxes = (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind)).map((o) => wbItemBBox("object", o)).filter(Boolean).sort((p, q) => p.minX - q.minX);
+    const stacked = boxes.some((p, i) => boxes.slice(i + 1).some((q) => q.minX < p.maxX - 2 && q.minY < p.maxY - 2 && q.maxY > p.minY + 2));
+    if (!stacked) return;
+  }
   //: Run as plain rather than as a recorded gesture (`wbRecordGesture`): the
   //: map arrived this way, and an Undo that un-tidied it would be a step
   //: nobody took.

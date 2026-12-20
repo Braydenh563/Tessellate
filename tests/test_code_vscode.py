@@ -663,7 +663,7 @@ def test_run_is_on_a_free_chord_and_in_the_dock_for_code():
     assert '$("doc-code-run")?.classList.toggle("hidden", !docRunnable(type));' in _function("syncDocFileType")
     source = _source()
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
-    assert 'keys: "Ctrl+Shift+Enter",\n    code: true, run: () => docRunCode() }' in table
+    assert 'keys: "Ctrl+Shift+Enter",\n    code: true, runs: true, run: () => docRunCode() }' in table
 
 
 # --- INBOX 404 (4): go to definition, references ------------------------------------

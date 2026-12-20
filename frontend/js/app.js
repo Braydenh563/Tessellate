@@ -18,9 +18,9 @@
 // Settings, Logs alongside the server's records.
 
 const browserLogs = [];
-const MAX_BROWSER_LOGS = 500;
 
 function recordBrowserLog(level, parts) {
+  const MAX_BROWSER_LOGS = 500;
   const record = {
     time: new Date().toISOString(),
     level,
@@ -418,12 +418,8 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   //: `editConflictPrompt`) can read it rather than parse a message.
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
   if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
-  const error = new Error(errMsg);
-  error.status = response.status;
   if (response.status < 500) toast.refused.add(errMsg);
-  error.detail = detail.detail;
-  error.body = detail;
-  throw error;
+  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -529,10 +525,9 @@ async function apiJson(path, options = {}) {
 //: `lockedByHand`: the person pressed Lock, so a 401 afterwards must not
 //: quietly start a new session; the next load does (the decision taken).
 //: `vaultOpen`: null until an unlock, the auto-session or the account
-//: answer says; false only when it is known to be locked.
+//: answer says; false only when it is known to be locked (store.js).
 let autoSessionOffered = false;
 let lockedByHand = false;
-let vaultOpen = null;
 let autoSessionPending = null;
 //: The open prompt: `{ submit, resolve }`, or null.
 let lockPrompt = null;
@@ -605,7 +600,7 @@ function showLockScreen(setupMode) {
   //: length rule, which was only ever shown after a failed attempt, and that
   //: `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this machine. Your notes stay here, and nothing goes online unless you turn it on later."
+    ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's
@@ -618,6 +613,7 @@ function showLockScreen(setupMode) {
   }
   $("lock-submit").textContent = setupMode ? "Set password and start" : "Unlock";
   $("lock-overlay").dataset.mode = setupMode ? "setup" : "unlock";
+  screensaverArm(); // the companion's home after a while locked (lazy-entries.js)
   lockFieldForPin(setupMode ? false : pinHere);
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*
@@ -861,9 +857,8 @@ function startApp() {
     // preferences arrived grew from the placeholder name; regrow it from the
     // real one. A no-op for every other style and when nothing changed.
     bgArtRefreshSeed();
-    // Always check battery efficient mode regardless of ui_state seeding
-    const indicator = $("power-saver-indicator");
-    indicator?.classList.toggle("hidden", !prefsCache?.battery_efficient_mode);
+    Power.report();
+    batteryIndicatorSync(); // regardless of ui_state seeding
     // The bell's own icon reads the mute preference, re-render now that
     // prefsCache actually has it, rather than leaving the pre-load default
     // (unmuted) on screen until the notifications panel happens to be opened.
@@ -928,7 +923,7 @@ function startApp() {
 
   // Re-render whichever tab is on screen. This used to be switchTab() itself, called at module level before initAuth() has a token, so a tab that fetches its own data painted itself from a pile of 401s and then never tried again. On the dashboard that meant an empty grid until you opened Edit layout and cancelled out of it, which re-ran renderDashboard by hand (user-reported). Now the module-level call is revealTab(), DOM only, no fetch: and this is the one place the real data load happens. *After* the entries land, not alongside them. These two ran concurrently, so on a cold load the dashboard rendered against an `allEntries` that was still `[]` and drew its brand-new-notebook card instead of the widgets, reported as "the dashboard widgets are missing until I refresh or change tabs". Every tab wants the notes; none of them wants to guess.
   //: The view the address names, when the page was opened on one (a reload, a bookmark, a pasted link: router.js); it loads its own tab, so the Dashboard is not loaded under it first.
-  const tabReady = entriesReady.then(() => step("load this tab", async () => {
+  const tabReady = entriesFirstPage(entriesReady).then(() => step("load this tab", async () => {
     if (await routerRestore()) return;
     return refreshActiveTab();
   }));
@@ -1405,8 +1400,9 @@ const LAZY_MODULES = {
   questionsView: ["/css/questions-lazy.css", "/js/capture-ask-late.js", "/js/questions-view.js"],
   //: Notes, Goals (goals-view.js).
   goalsView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/goals-view.js"],
+  tasksView: ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-view.js"],
   settingsData: ["/js/settings-data.js"],
-  //: settings-pane-tools.js is in settingsControls too: the palette's settings rows (settings-find.js) read `settingsSectionText` without the Settings window.
+  //: Also in settingsControls: settings-find.js reads `settingsSectionText` without the Settings window.
   settingsUi: ["/js/settings-pane-tools.js", "/js/meaning.js", "/js/settings-find.js", "/js/settings-models.js"],
   tagSuggest: ["/js/tag-suggest.js"],
   //: The NDJSON stream reader (L170), for streamed answers only.
@@ -1564,11 +1560,12 @@ const LAZY_MODULES = {
     "/js/documents-ai-edit.js",
     "/js/documents-findings.js",
     "/js/documents-focus.js",
+    "/js/doc-view.js",
     "/js/documents-instruments.js",
     "/js/documents-wiring.js",
     "/js/documents.js",
     "/js/documents-callouts.js", //: After documents.js: its top level binds through `docListen`.
-    "/js/documents-tabs.js", //: After documents.js: the open code files as a strip; documents.js calls it only once a document opens.
+    "/js/documents-tabs.js", //: After documents.js; called only once a document opens.
     "/js/margin-reader.js",
   ],
 };
@@ -1833,8 +1830,7 @@ function installStandIns(table) {
           const real = window[name];
           //: The module failed to load (offline, or the file is gone). Calling
           //: the stand-in again here would recurse forever, so this is where it stops.
-          if (typeof real !== "function" || real === standIn) return lazyLoadFailed();
-          return real(...args);
+          return typeof real !== "function" || real === standIn ? lazyLoadFailed() : real(...args);
         });
       window[name] = standIn;
     }

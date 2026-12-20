@@ -3320,6 +3320,7 @@ PILL_CONTROLS = {
     ".chat-dock-controls>.chat-tool-group>button": "the chat composer's row is pills",
     ".chat-dock-controls .note-picker>button": "the note picker moved into that row at 390 (phone-shell.js), beside #attach-image (L441)",
     ".chat-dock-controls .chat-dock-more>button": "the chat composer's row is pills",
+    ".chat-dock-controls .chat-voice-pill": "the chat composer's row is pills (L-ui-modernisation-537)",
     ".chat-dock-controls .seg": "the chat composer's row is pills",
     ".chat-dock-controls .seg button": "the chat composer's row is pills",
     ".chat-dock-controls .seg>button": "the same segments in the strip's family rule (L-world-class-250)",
@@ -6141,6 +6142,9 @@ def test_the_chat_strip_is_one_pill_family() -> None:
         None,
     )
     assert family, "the strip's family rule must name the mode segments beside the chips"
+    assert ".chat-dock-controls .chat-voice-pill" in next(sel for sel in rules if ".chat-dock-controls .seg>button" in sel and "border-radius" in rules[sel]), (
+        "the persona and length pill is one of the strip's pills (L-ui-modernisation-537: it drew radius-md beside pills)"
+    )
     for decl in ("border-radius: var(--radius-pill)", "border: 1px solid transparent", "background: var(--chip-bg)"):
         assert decl in family, decl
     assert "background: none" in rules.get(".chat-dock-controls .seg", ""), "the well behind the segments draws no second ground"
@@ -7249,7 +7253,7 @@ def test_a_setting_under_an_off_parent_stays_usable():
     assert not dead, dead
     assert "function glassWake(" in settings and "function renderGlassRows(" in settings
     css = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
-    rule = css[css.index(".dependent-off {") :]
+    rule = css[css.index(".dependent-off:not(:hover,:focus-within) :is(input,select,button)") :]
     assert "pointer-events" not in rule[: rule.index("}")]
 
 
@@ -7844,7 +7848,8 @@ def test_a_split_inside_a_dialog_or_page_is_the_sidebar_handle_on_a_grid():
         assert needle in split, needle
     # A grid item, not the sidebars' absolute strip, and a variable on the grid, not a width on a panel.
     start = css.index(".dgm-split-handle.sidebar-resize {")
-    assert "position: static;" in css[start : css.index("}", start)]
+    # Relative since L-ui-modernisation-500 (its `::after` hit area needs a positioned box); still a grid item, never the sidebars' absolute strip.
+    assert "position: relative;" in css[start : css.index("}", start)] and "position: absolute;" not in css[start : css.index("}", start)]
     assert "--dgm-list" in css and "minmax(14rem, min(var(--dgm-list)" in css and "240px" in css
     # The diagram files never build a second handle of their own.
     for js in JS:
@@ -9101,3 +9106,233 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
         if nav >= 0 and dock >= 0 and nav < dock:
             early.append(name)
     assert not early, early
+
+
+def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() -> None:
+    """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
+    mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
+    css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
+    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
+    assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
+
+
+def test_the_no_model_banners_say_no_model_is_needed() -> None:
+    """L-ui-modernisation-473: Ask, Chat, the agent and the writing desk open with what works without a model."""
+    js = (ROOT / "frontend" / "js" / "status-bar.js").read_text(encoding="utf-8")
+    assert js.count('"No model needed:') == 4
+
+
+def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
+    """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
+    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
+    js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
+    assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+
+
+def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:
+    """L-ui-modernisation-474: a greeting (`search_mode` "none") hid the Matching records column; measured 2026-12-20
+    at 1440: after "hello there" the column is drawn (549px) and says "No matching records."."""
+    js = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+    assert 'search_mode === "none"' not in js
+    assert '.chat-half:last-child")?.classList.add("hidden")' not in js
+def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
+    """L-ui-modernisation-478: the diagram builder stayed 1188 px wide at 1440 and at 2560.
+
+    `.dialog-large` is the one size rule for a builder-class dialog, clamped on the window (vw for
+    the width, dvh for the height), so a larger window gives the picture more room. The diagram
+    dialog wears it and keeps no width or height of its own."""
+
+    lazy = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.dialog-large\s*\{([^}]*)\}", lazy)
+    assert rule and re.search(r"width:[^;]*vw", rule.group(1)) and re.search(r"height:[^;]*dvh", rule.group(1))
+    embed = (ROOT / "frontend" / "js" / "diagram-embed.js").read_text(encoding="utf-8")
+    assert '"card modal-card space-dialog dgm-dialog dialog-large"' in embed
+    base = re.search(r"\n\.dgm-dialog\s*\{([^}]*)\}", lazy)
+    assert base and not re.search(r"(?<![a-z-])(width|height):", base.group(1))
+    assert "`.dialog-large`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
+    """L-general-790 (and its review): a picture shared with a private note stays sealed; while the vault is
+    locked a readable note shows one tile with the way in, built from tokens, never an inline style.
+
+    The tile is swapped in only on the server's own "sealed" answer (423, or the 409 "Unlock first."), never
+    on any failed load; every failure handler asks first (media.js, the Notes list, the Library card); the
+    tile's rules are a lazy sheet, not boot CSS; it has a hover and focus mark; a thumbnail slot gets the lock
+    alone; a vault opened anywhere announces `vaultstate` and every tile goes back to its picture."""
+
+    js = ROOT / "frontend" / "js"
+    lazy_js = (js / "locked-picture.js").read_text(encoding="utf-8")
+    assert "Locked picture, unlock to see it" in lazy_js and "ensureVaultOpen" in lazy_js
+    assert ".style" not in lazy_js
+    #: A confirmed answer only: a ranged GET once per address, 423 or the 409 text, never the bare failure.
+    #: Through `api()` (tests/test_no_bare_fetch.py), quiet, owning its 401: the refusal's status and detail decide.
+    assert 'Range: "bytes=0-0"' in lazy_js and "err.status === 423" in lazy_js and '"Unlock first."' in lazy_js
+    assert "silent: true, ownsAuthErrors: true" in lazy_js
+    assert "probes.has(src)" in lazy_js
+    #: Before the state is known the picture waits; a restore puts back what media.js hid.
+    assert "stateKnown()" in lazy_js and 'classList.remove("hidden")' in lazy_js
+    assert 'document.addEventListener("vaultstate"' in lazy_js and "restore(tile)" in lazy_js
+    chip = (js / "att-chip.js").read_text(encoding="utf-8")
+    assert "locked-picture" not in chip and "lockedPicture" not in chip, "boot bytes: the tile is lazy"
+    media = (js / "media.js").read_text(encoding="utf-8")
+    assert "async function keptAsLockedPicture" in media and "await keptAsLockedPicture(img)" in media
+    assert "keptAsLockedPicture(img)" in (js / "notes-list.js").read_text(encoding="utf-8")
+    assert 'if (img.id || img.closest(".lightbox"))' in media, "the lightbox's one image is hidden, never swapped for a span"
+    assert "keptAsLockedPicture(thumb)" in (js / "library-cards.js").read_text(encoding="utf-8")
+    assert "lockedPictureLightbox" in (js / "lightbox-doc.js").read_text(encoding="utf-8")
+    app = (js / "app.js").read_text(encoding="utf-8")
+    store = (js / "store.js").read_text(encoding="utf-8")
+    assert 'Object.defineProperty(globalThis, "vaultOpen"' in store and 'new Event("vaultstate")' in store
+    assert "\nlet vaultOpen =" not in app
+    #: Not in boot CSS (the cap is not raised for it); the lazy sheet carries every rule.
+    for name in ("00-tokens-shell", "01-forms-settings", "05-sidebars-themes", "07-whiteboard-misc"):
+        assert ".locked-picture" not in (ROOT / "frontend" / "css" / f"{name}.css").read_text(encoding="utf-8"), name
+    css = (ROOT / "frontend" / "css" / "locked-picture-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\n\.locked-picture\s*\{([^}]*)\}", css)
+    assert rule and "var(--radius-md)" in rule.group(1) and "var(--border)" in rule.group(1)
+    assert "max-width: 100%" in rule.group(1) and "cursor: pointer" in rule.group(1)
+    assert ".locked-picture:hover" in css and ".locked-picture:focus-visible" in css and "var(--accent)" in css
+    assert ".locked-picture[data-compact]" in css
+    assert "`.locked-picture`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_every_picture_failure_handler_asks_before_it_says_deleted() -> None:
+    """L-general-970/971: the whiteboard, a chat source, the nav history and the finder rows ask
+    `keptAsLockedPicture` first, so a sealed picture is a tile there too."""
+    js = ROOT / "frontend" / "js"
+    for name, anchor in (
+        ("whiteboard-items.js", "keptAsLockedPicture(this)"),
+        ("chat-turn.js", "keptAsLockedPicture(img)"),
+        ("nav-history.js", "keptAsLockedPicture(thumb)"),
+        ("search-kinds.js", "keptAsLockedPicture(thumb)"),
+    ):
+        assert anchor in (js / name).read_text(encoding="utf-8"), name
+
+
+def test_the_tile_re_reads_its_slot_with_the_shared_size_observer() -> None:
+    """L-general-971: the compact form follows the slot as it resizes, through `observeSize` (prefs.js, the
+    one shared observer), and the job stops when the tile goes back to its picture."""
+    lazy = (ROOT / "frontend" / "js" / "locked-picture.js").read_text(encoding="utf-8")
+    assert "observeSize(" in lazy and "observeSize.stop(" in lazy and "new ResizeObserver" not in lazy
+
+
+def _hover_hide_rules_outside_a_hover_query() -> list[str]:
+    """Rules whose selector needs a positive :hover or :focus-within and that set opacity 0."""
+    bad: list[str] = []
+    for sheet in sorted((ROOT / "frontend" / "css").glob("*.css")):
+        css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
+        stack: list[str] = []  # the prelude of every open block
+        pos = 0
+        for m in re.finditer(r"[{}]", css):
+            if m.group() == "{":
+                stack.append(css[pos : m.start()].strip())
+            else:
+                prelude = stack.pop() if stack else ""
+                body = css[pos : m.start()]
+                if "{" not in body and not prelude.startswith("@"):
+                    sel = re.sub(r":not\((?:[^()]|\([^()]*\))*\)", "", prelude)
+                    sel = re.sub(r":where\((?:[^()]|\([^()]*\))*\)", "", sel)
+                    if re.search(r":hover|:focus-within", sel) and re.search(r"(?<![-\w])opacity:\s*0\s*(;|$)", body.strip()):
+                        if not any("hover: hover" in p or p.startswith("@starting-style") for p in stack):
+                            bad.append(f"{sheet.name}: {prelude[:90]!r}")
+            pos = m.end()
+    return bad
+
+
+def test_a_hover_hide_rule_sits_inside_a_hover_hover_query() -> None:
+    """L-ui-modernisation-601: a rule that hides on :hover outranks a `(hover: none)` rule that shows (on touch the
+    last tap leaves :hover on, so a control was invisible yet tappable). Wrapped in `(hover: hover)`, touch never
+    meets it and no rule has to out-rank it."""
+    assert _hover_hide_rules_outside_a_hover_query() == []
+
+
+#: A title is a short name (L-ui-modernisation-600): over this, the sentence is an explanation, and an explanation
+#: reachable only by hover cannot be read on touch or by keyboard, so it goes behind `data-help-for` or into text.
+TITLE_MAX = 40
+_TITLE_BASELINE = ROOT / "tests" / "title_length_baseline.json"
+
+
+def _long_title_literals() -> dict[str, int]:
+    """Per file, the count of `title` string literals over TITLE_MAX with no `data-help-for` beside them."""
+    found: dict[str, int] = {}
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    n = 0
+    for tag in re.finditer(r"<[a-zA-Z][^<>]*>", html):
+        m = re.search(r'\btitle="([^"]*)"', tag.group())
+        if m and len(m.group(1)) > TITLE_MAX and "data-help-for" not in tag.group():
+            n += 1
+    if n:
+        found["index.html"] = n
+    pats = (
+        re.compile(r'\btitle="([^"]+)"'),
+        re.compile(r"\.title\s*=\s*([\"'])((?:(?!\1).)+)\1"),
+        re.compile(r"\btitle:\s*([\"'])((?:(?!\1).)+)\1"),
+    )
+    for js in sorted((ROOT / "frontend" / "js").glob("*.js")):
+        n = 0
+        for line in js.read_text(encoding="utf-8").splitlines():
+            if "data-help-for" in line:
+                continue
+            for pat in pats:
+                for m in pat.finditer(line):
+                    if len(m.group(m.lastindex)) > TITLE_MAX:
+                        n += 1
+        if n:
+            found[js.name] = n
+    return found
+
+
+def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> None:
+    """L-ui-modernisation-600: new long titles fail. The known ones are frozen per file in
+    tests/title_length_baseline.json; a file may only fall, and a fall must lower its entry."""
+    import json
+
+    baseline = json.loads(_TITLE_BASELINE.read_text(encoding="utf-8"))
+    found = _long_title_literals()
+    grew = {f: (n, baseline.get(f, 0)) for f, n in found.items() if n > baseline.get(f, 0)}
+    assert not grew, f"a title over {TITLE_MAX} characters (file: found, allowed): {grew}; shorten it and move the sentence behind data-help-for"
+    stale = {f: (found.get(f, 0), n) for f, n in baseline.items() if found.get(f, 0) < n}
+    assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"
+
+
+def test_a_pane_tab_label_is_never_zero_sized() -> None:
+    """L-ui-modernisation-602: below 600 the jump row's words were set to
+    `font-size: 0`, so eight bare icons were all a phone showed. The row wraps
+    with its words instead (nothing in Settings scrolls sideways)."""
+    for path in (ROOT / "frontend" / "css").glob("*.css"):
+        text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for sels, body in re.findall(r"([^{}@;]+)\{([^{}]*)\}", text):
+            if ".pane-tabs" in sels and re.search(r"font-size:\s*0\s*[;}]", body + ";"):
+                raise AssertionError(f"{path.name}: {sels.strip()} hides the tab word with font-size: 0")
+
+
+def test_the_open_acts_are_a_bare_chip_row():
+    js = (ROOT / "frontend/js/reply-kit.js").read_text(encoding="utf-8")
+    body = js[js.index("function replyOpenPanel("):js.index("function replyStatsPanel(")]
+    assert "replyPanelShell" not in body and "reply-open-kind" not in body and "reply-open-row" not in body
+    assert '"ghost small reply-open-button"' in body and "data-item-anchor" in body
+
+
+def test_the_recipe_index_titles_are_unique():
+    """L-ui-modernisation-490: one row per need; a repeated "You need" cell is a stale copy."""
+    text = (Path(__file__).resolve().parent.parent / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    start = text.index("## The recipe index")
+    end = text.index("\n## ", start + 5)
+    needs = [ln.split("|")[1].strip() for ln in text[start:end].splitlines() if ln.startswith("| ") and ln.count("|") > 3]
+    needs = [n for n in needs if n not in ("You need", "---")]
+    assert len(needs) > 100
+    repeated = sorted({n for n in needs if needs.count(n) > 1})
+    assert not repeated, repeated
+
+
+def test_one_top_bar_glyph_names_one_destination():
+    """L-ui-modernisation-612: no two top-bar tabs, and no tab and the bell, share a glyph."""
+    html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    tabs = re.findall(r'<button role="tab" id="tab-btn-[a-z-]+".*?<i class="ph (ph-[a-z-]+) tab-icon"', html, re.S)
+    assert len(tabs) == 7
+    bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
+    assert len(set(tabs)) == len(tabs), tabs
+    assert bell not in tabs, bell

@@ -538,7 +538,11 @@
         background: "none",
         border: "none",
         padding: "0 0.4em",
-        minHeight: "0",
+        minWidth: "24px",
+        minHeight: "24px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
         userSelect: "none",
       },
@@ -546,7 +550,7 @@
       //: Copy, over the first code line's corner (L-documents-65). Absolute, so the fence row keeps its 8px; shown while the line is hovered or the button focused, always on a touch screen, where a pseudo-element grows the hit area to 44px.
       ".cm-md-fence-copy": {
         position: "absolute",
-        right: "0.6em",
+        right: "calc(0.6em + 32px)",
         top: "0",
         fontSize: "0.85em",
         lineHeight: "1.6",
@@ -554,20 +558,21 @@
         background: "none",
         border: "none",
         padding: "0 0.3em",
-        minHeight: "0",
+        minWidth: "24px",
+        minHeight: "24px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         cursor: "pointer",
         userSelect: "none",
         opacity: "0",
       },
       ".cm-md-fence:hover .cm-md-fence-copy, .cm-md-fence-copy:focus-visible, .cm-md-fence-copy.is-touch": { opacity: "1" },
       ".cm-md-fence-copy:hover, .cm-md-fence-copy:focus-visible": { color: "var(--ink)" },
-      ".cm-md-fence-copy.is-touch::after": {
-        content: '""',
-        position: "absolute",
-        top: "-8px",
-        right: "-8px",
-        width: "44px",
-        height: "44px",
+      //: Side by side in the fence's corner (L-documents-274): 24px each, 44px on a coarse pointer, so neither hides the other.
+      "@media (pointer: coarse)": {
+        ".cm-md-fence-label, .cm-md-fence-copy": { minWidth: "44px", minHeight: "44px" },
+        ".cm-md-fence-copy": { right: "calc(0.6em + 48px)" },
       },
     };
   }

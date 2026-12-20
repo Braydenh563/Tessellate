@@ -502,7 +502,8 @@
   width: 8rem;
 }
 .timeline-table th:nth-child(4) {
-  width: 5rem;
+  /* Kind: "Document" and "Reminder" in full (L-ui-modernisation-493: "Docum..." while Title had slack). */
+  width: 7rem;
 }
 .timeline-table th:nth-child(5) {
   width: 9rem;

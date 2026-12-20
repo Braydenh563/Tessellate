@@ -126,7 +126,7 @@
     <div class="space-switcher">
       <button id="space-switcher-btn" class="ghost small space-switcher-btn" type="button"
         aria-haspopup="menu" aria-expanded="false" aria-controls="space-menu"
-        title="Switch space">
+        title="Switch space" aria-label="Space: All spaces">
         <i id="space-current-icon" class="ph ph-circles-four" aria-hidden="true"></i>
         <span id="space-current-name" class="space-switcher-name">All spaces</span>
         <i class="ph ph-caret-down space-switcher-caret" aria-hidden="true"></i>
@@ -156,7 +156,7 @@
       <button role="tab" id="tab-btn-timeline" data-tab="timeline"
         aria-selected="false" aria-controls="tab-timeline" tabindex="-1" aria-label="Timeline" title="Timeline (t then i)"><i class="ph ph-clock-counter-clockwise tab-icon" aria-hidden="true"></i><span class="tab-label">Timeline</span></button>
       <button role="tab" id="tab-btn-reminders" data-tab="reminders"
-        aria-selected="false" aria-controls="tab-reminders" tabindex="-1" aria-label="Reminders" title="Reminders (t then r)"><i class="ph ph-bell tab-icon" aria-hidden="true"></i><span class="tab-label">Reminders</span></button>
+        aria-selected="false" aria-controls="tab-reminders" tabindex="-1" aria-label="Reminders" title="Reminders (t then r)"><i class="ph ph-alarm tab-icon" aria-hidden="true"></i><span class="tab-label">Reminders</span></button>
     </nav>
     <div class="header-controls">
       <!-- Fixed-width slot: the pill's text changes as status polls land, and
@@ -194,7 +194,7 @@
            it never claims "Local" it has not checked. Below 600 it is a row
            of the header's More menu (PHONE_STATUS_ROWS). -->
       <button id="privacy-chip" class="ghost small privacy-chip hidden" type="button"
-        title="What left this computer since the app started" aria-label="Local: privacy record"><i class="ph ph-shield-check ph-lead" aria-hidden="true"></i><span class="privacy-chip-word">Local</span></button>
+        title="What left this computer" aria-label="Local: privacy record"><i class="ph ph-shield-check ph-lead" aria-hidden="true"></i><span class="privacy-chip-word">Local</span></button>
       <span class="notif-wrap">
         <button id="notif-btn" class="ghost small icon-only" title="Notifications"
           aria-label="Notifications" aria-expanded="false"
@@ -286,7 +286,7 @@
            theme button is how you reach for light mode and get a password
            prompt instead. -->
       <button id="lock-btn" class="ghost small icon-only hidden" title="Lock the app" aria-label="Lock the app"><i class="ph ph-lock" aria-hidden="true"></i></button>
-      <button id="quit-btn" data-this-computer="hide" class="ghost small icon-only" title="Quit Tessellate: stops the app and its server"
+      <button id="quit-btn" data-this-computer="hide" class="ghost small icon-only" title="Quit Tessellate"
         aria-label="Quit Tessellate"><i class="ph ph-power" aria-hidden="true"></i></button>
       </span>
     </div>
@@ -334,7 +334,7 @@
            would be furniture. Two lines since L-ui-modernisation-4 (it was 58
            words, five lines at 1440): the rule and what the password locks;
            what a reset costs is on the Forgot your password card. -->
-      <p id="lock-setup-note" class="muted lock-setup-note hidden">At least eight characters; a few unrelated words are best. Private notes are locked with it.</p>
+      <p id="lock-setup-note" class="muted lock-setup-note hidden">Use at least 8 characters; a few unrelated words are best. Private notes are locked with it.</p>
       <p id="lock-weak" class="notice notice-warn hidden" role="status"></p>
       <button id="lock-submit">Unlock</button>
       <!-- Shown only when the card is asking for the password for one action
@@ -592,8 +592,8 @@
         <div id="help-chat-empty" class="atlas-welcome" aria-live="off">
           <p class="empty-title">Ask how anything in the app works</p>
           <p class="muted atlas-welcome-line">
-            Answers come from the app's own help. Atlas
-            cannot read your notes or your documents.
+            Here I only answer about the app, from its own help. I
+            cannot read your notes or your documents; ask those in Chat.
           </p>
           <div class="atlas-starters" id="help-chat-starters"></div>
         </div>
@@ -1512,7 +1512,7 @@
          Streak and Writing pace widgets. -->
     <div class="dock dash-dock" data-dock-name="dashboard" role="toolbar" aria-label="Dashboard">
       <div class="dock-group dock-find">
-        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search your notes, documents, files and the app" class="ghost dash-find" aria-haspopup="dialog">
+        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search everything" aria-label="Search your notes, documents, files and the app" class="ghost dash-find" aria-haspopup="dialog">
           <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <span class="dash-find-text">Search<span class="dash-find-scope"> your notes, documents, files and the app</span></span>
           <span class="dash-find-keys" aria-hidden="true"></span>
@@ -1571,7 +1571,7 @@
         <div class="row space-between sidebar-head">
           <h2>Categories</h2>
           <!-- INBOX 431 (e): the Manage categories panel (notes-list.js). -->
-          <button type="button" id="manage-categories-btn" class="ghost small icon-only" title="Manage categories: rename, merge, split, delete" aria-label="Manage categories"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
+          <button type="button" id="manage-categories-btn" class="ghost small icon-only" title="Manage categories" aria-label="Manage categories"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
         </div>
         <!-- L592: Find anything from the sidebar. Enter opens the finder with these words (search.js
              the notes-surface hook at the end of the file, lazy); the Notes filter in the dock is the one that narrows this list. -->
@@ -1584,7 +1584,7 @@
         <!-- The same action as the head's sliders button, for a sidebar too
              narrow to hold it beside "Categories" (the CSS shows one or the
              other by the sidebar's own width, never both). -->
-        <button type="button" id="manage-categories-foot" class="ghost small sidebar-foot-action" title="Manage categories: rename, merge, split, delete" aria-label="Manage categories"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i>Manage</button>
+        <button type="button" id="manage-categories-foot" class="ghost small sidebar-foot-action" title="Manage categories" aria-label="Manage categories"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i>Manage</button>
         <div id="most-used-box" class="hidden">
           <h2>Most used</h2>
           <ul id="most-used"></ul>
@@ -1671,6 +1671,8 @@
             aria-controls="questions" tabindex="-1">Questions</button>
           <button role="tab" data-section="goals" aria-selected="false"
             aria-controls="goals" tabindex="-1">Goals</button>
+          <button role="tab" data-section="tasks" aria-selected="false"
+            aria-controls="tasks" tabindex="-1">Tasks</button>
         </div>
 
         <!-- Capture: the start of the core loop -->
@@ -1772,17 +1774,8 @@
 Link to another note with [[its first few words]]."></textarea>
             <!-- Read (L-documents-53): the finished note, drawn by renderMarkdown as a document reads; the editor is hidden meanwhile and keeps its text. -->
             <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
-            <!-- Asked for directly: "can you add like a toolbar like in the
-                 documents but for notes and stuff as well". Deliberately the
-                 same `.doc-toolbar` markup and the same `data-md` contract as
-                 the document editor's strip, wired to the same MD_ACTIONS
-                 table: one dialect of markdown, one set of buttons, so the
-                 two editors cannot drift into behaving differently. Shorter
-                 than the document one on purpose: a note is a short thing, so
-                 headings, tables and code blocks are left to the document
-                 editor rather than crowding a three-row box. Under the text, not
-                 over it (UI_MODERNISATION 13.2: the capture box shows the text
-                 first), folded to its word until the box has the focus. -->
+            <!-- A toolbar for notes like the documents one (asked for directly): the same `.doc-toolbar` markup and `data-md` contract, wired to the same MD_ACTIONS table, so the two editors cannot drift.
+                 Shorter on purpose: headings, tables and code blocks are left to the document editor. Under the text (UI_MODERNISATION 13.2), folded to its word until the box has the focus. -->
             <div class="doc-toolbar note-toolbar is-collapsed" id="note-toolbar" role="toolbar"
               aria-label="Formatting" data-md-target="entry-content">
               <!-- Icons, not typed letters (INBOX 616: "one quiet icon-only
@@ -1927,35 +1920,16 @@ Link to another note with [[its first few words]]."></textarea>
             <span class="muted capture-field-label">Filing</span>
             <select id="entry-category" aria-label="File under a category"
               title="File under a category"></select>
-            <!-- **An adder, not a select** (INBOX 116, the owner: "fix the add
-                 to document combobox not changing"). A select shows the value
-                 it holds; this control holds none, because a note can go on
-                 several documents and each pick becomes a chip. The old
-                 select had to write `value = ""` on every change to stay
-                 honest about that, so it snapped back to "None" the instant
-                 you chose something, which is what "not changing" describes.
-                 A thing you pick and it acts is a menu (DESIGN.md's recipe
-                 index); a thing you pick and it holds a value is a select.
-                 `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
+            <!-- **An adder, not a select** (INBOX 116). A select shows the value it holds; this holds none, because a note can go on several documents and each pick becomes a chip.
+                 The old select had to reset `value = ""` on every change, so it snapped back to "None". A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
             <span id="entry-document-adder"></span>
             <span id="entry-document-chips" class="entry-meta"></span>
             <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
                  an IIFE in capture-ask.js): ask when unsure, and the way to Settings. -->
             <span id="capture-filing-options" class="capture-filing-options"></span>
           </div>
-          <!-- Commit, and nothing else on the row. The space line used to sit
-               between two control rows as a loose paragraph, which is how a
-               helper line ends up reading as a fourth kind of thing in a
-               column of fields; it is this row's own left-hand text now.
-
-               INBOX 1a/38: "notes captured while 'All spaces' was selected
-               carry the default workspace, not the space" was invisible from
-               here, so a capture that landed somewhere other than where the
-               person thought looked like a bug in filing rather than a
-               question this form never answered. Filled in by
-               `updateCaptureSpaceLabel` (spaces-find.js) from the same `spacesCache`
-               the switcher reads, so it can never name a different space
-               than the one actually selected. -->
+          <!-- Commit, and nothing else on the row. The space line is this row's own left-hand text, not a loose paragraph between control rows.
+               INBOX 1a/38: a capture made under "All spaces" carries the default workspace, which was invisible here. `updateCaptureSpaceLabel` (spaces-find.js) fills it from the same `spacesCache` the switcher reads, so it names the selected space. -->
           <div class="row capture-field-row capture-commit-row">
             <p class="muted text-sm capture-space-hint" id="capture-space-hint"></p>
             <!-- Reported live: "no option to save a note as a draft in the
@@ -1979,17 +1953,8 @@ Link to another note with [[its first few words]]."></textarea>
         <!-- Writing room: loose thoughts in, a real note out, revised until
              it's right. The draft lives in the browser until you save it. -->
         <section class="card" id="writing-room">
-          <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274:
-               "I want to improve the design, capabilities and features in the
-               write with ai subtab in notes because I think it is falling
-               behind"). Measured before this: ten controls in three heights, no
-               dock, two filled buttons on one card, no quick starts, no empty
-               state, and a draft that arrived 22.9 seconds later in one piece.
-
-               The head is a dock on the grammar now, so this sub-tab reads
-               like every other surface in the app: identity, then the one
-               thing it is for. "Draft" is the surface's single primary and the
-               rest of the desk is what it acts on. -->
+          <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274). Before: ten controls in three heights, no dock, two filled buttons on one card, no quick starts,
+               no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar now; "Draft" is the single primary. -->
           <div class="dock" data-dock-name="writing-room" role="toolbar"
             aria-label="Writing room controls">
             <div class="dock-identity">
@@ -2258,16 +2223,8 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="row space-between">
             <h2>Ask your notebook</h2>
             <span class="row ask-header-actions">
-              <!-- Who writes the answer (INBOX 688, 714): on, the model composes
-                   it; off, the app composes it from the notes' own sentences
-                   with no model (`ai/composer.py`). One compact switch row on
-                   the app's pill-switch recipe (INBOX 714: the two-segment
-                   pill "doesnt feel modern and professional"), this device's
-                   choice, wired and kept in step with the model by
-                   ask-compose.js (lazy). The switch itself sits in the ask
-                   input's control row (K34), beside the answer-length
-                   select, and starts neutral (unchecked, enabled) until
-                   the first model status lands. -->
+              <!-- Who writes the answer (INBOX 688, 714): on, the model composes it; off, the app composes it from the notes' own sentences (`ai/composer.py`).
+                   A pill-switch row (INBOX 714), this device's choice, kept in step by ask-compose.js (lazy). It sits in the ask input's control row (K34), neutral until the first model status lands. -->
               <button type="button" class="icon-only ghost small graph-help-toggle"
                 data-help-for="ask-source-help" aria-controls="ask-source-help" aria-expanded="false"
                 title="About AI answers" aria-label="About AI answers">
@@ -2623,6 +2580,45 @@ Link to another note with [[its first few words]]."></textarea>
           <ul class="goals-list" id="goals-list" aria-labelledby="goals-heading"></ul>
         </section>
 
+        <!-- Tasks (L-general-992): every checklist line of the notes as one
+             list, a card per project (the note that holds the boxes).
+             tasks-view.js draws it on `tasks:show`. -->
+        <section class="card hidden" id="tasks" aria-labelledby="tasks-heading">
+          <div class="dock" data-dock-name="tasks" data-dock-more="tasks-more-menu" role="toolbar" aria-label="Tasks controls">
+            <div class="dock-identity">
+              <h2 id="tasks-heading">Tasks</h2>
+              <button type="button" id="tasks-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="tasks-help-body" aria-controls="tasks-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-arrange">
+              <select id="tasks-show" aria-label="Which tasks to show" title="Which tasks to show">
+                <option value="open" data-label="Open">Open</option>
+                <option value="someday" data-label="Someday">Someday</option>
+                <option value="done" data-label="Done">Done</option>
+              </select>
+            </div>
+            <div class="dock-actions">
+              <button id="tasks-new-project" class="ghost small" type="button"
+                title="A new note with its first task"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> New project</button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="tasks-help-body" role="dialog" aria-label="What is this?">
+            <p>Every checklist line in your notes, in one list. A task is a
+              line written as "- [ ] something"; a box indented under it is
+              its sub-task; the note that holds them is the project, named by
+              its first line. Tick a box here and the note is edited, with
+              the change in its History.</p>
+            <p>A task's menu adds a sub-task, sets a reminder (its time shows
+              as the task's due time, and ticking either ticks the other) or
+              parks it for Someday, which writes #someday on the line. A note
+              tagged someday parks every task in it. Private notes stay out.</p>
+          </div>
+          <ul class="goals-list" id="tasks-list" aria-labelledby="tasks-heading"></ul>
+        </section>
+
         <!-- Browse: everything you've saved -->
         <section class="card" id="browse">
           <!-- **One control row, not two.** The title and refresh used to have
@@ -2634,18 +2630,9 @@ Link to another note with [[its first few words]]."></textarea>
                36px of head row plus 13px of gap between the sub-tab strip
                and the toolbar (MODERNISATION_AUDIT.md Brief 2). One row is
                what Notion, Linear and Things do above a list. -->
-          <!-- The Notes dock (UI_MODERNISATION_PLAN.md Phase 8, surface 3).
-               Before: one `.library-toolbar` of fourteen controls (title,
-               refresh, Select, view segment, search, Semantic, Save filter,
-               help, sort, page size) plus a phone-only sheet that *moved* six
-               of them below 600px. Now the four zones every dock shares, 
-               identity (the heading, which also carries the collapse chevron
-               the list renderer writes into it), find (search, one Filter
-               menu with Semantic and Save filter), arrange (one sort select,
-               the icon view segment), actions (Select, refresh, the search
-               help, more: notes per page). The sheet is gone: the menus are
-               the overflow at every width, and the dock wraps the search onto
-               its own row on a phone by itself. Every id is unchanged. -->
+          <!-- The Notes dock (UI_MODERNISATION_PLAN.md Phase 8, surface 3). Before: one `.library-toolbar` of fourteen controls plus a phone-only sheet that moved six of them.
+               Now the four zones every dock shares: identity (the heading, which carries the collapse chevron the list renderer writes), find (search, one Filter menu with Semantic and Save filter),
+               arrange (one sort select, the icon view segment), actions (Select, refresh, the search help, more: notes per page). The menus are the overflow at every width. Every id is unchanged. -->
           <div class="dock" data-dock-name="notes" role="toolbar" aria-label="Notes controls">
             <div class="dock-identity">
               <h2 id="entries-heading" class="entries-heading"><span id="entries-heading-label">All notes</span></h2>
@@ -2664,7 +2651,7 @@ Link to another note with [[its first few words]]."></textarea>
                   aria-describedby="search-help-hint">
               </div>
               <details class="doc-dock-menu dock-menu" id="notes-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options: match notes by meaning, or keep this search to come back to"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check semantic-toggle" title="Search by concept instead of exact keywords">
                     <input type="checkbox" id="semantic-search-toggle"> <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
@@ -2707,7 +2694,7 @@ Link to another note with [[its first few words]]."></textarea>
                    The count rides on the glyph's corner in the accent, the
                    phone More's run count (`.tab-badge`): news, not a fault. -->
               <button id="notes-tidy" class="ghost small icon-only notes-tidy" type="button"
-                title="Tidy: weak links, stray tags, uncategorised and duplicate notes, old reminders" aria-label="Tidy"><i class="ph ph-broom" aria-hidden="true"></i><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
+                title="Tidy" aria-label="Tidy"><i class="ph ph-broom" aria-hidden="true"></i><span id="notes-tidy-count" class="tab-badge notes-tidy-count" aria-hidden="true" hidden></span></button>
               <details class="doc-dock-menu dock-menu dock-more" id="notes-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
@@ -2791,6 +2778,7 @@ Link to another note with [[its first few words]]."></textarea>
               <li><code>-picnic</code>, notes that do not mention it</li>
               <li><code>type:meeting</code>, <code>prop:status=open</code>, <code>prop:effort&gt;2</code>, a note's properties; <code>links:[[Kiln plan]]</code>, <code>rel:supports</code>, <code>entity:"Sam Lee"</code>, its links and the people and things it names (a <code>-</code> before any leaves those out). A bar then offers the same notes as a Table or on the graph</li>
             </ul>
+            <p class="muted">Filter options lets you match notes by meaning and keep a search to come back to. On a card: a category chip opens its options, or drag it onto a category in the sidebar; a tag chip shows the notes with that tag and its menu (right-click, or the menu key) renames or removes it; the plus beside the tags adds one or picks a suggested one; the calendar chip lists the dates the note mentions, which is not a reminder; a link chip opens the other note, and the Connections column gives the reason for each link. Tidy opens a review of weak links, stray tags, uncategorised and duplicate notes and old reminders. Manage categories renames, merges, splits and deletes them.</p>
             <p class="muted">Drag a card, or press Alt+Up or Alt+Down on it, to put this list in your own order. Ctrl+C copies a card. The Tray in the status bar holds cards while you change page.</p>
           </div>
           <!-- **The capture bar** (INBOX 1479, the owner's reference Notes panel):
@@ -2910,7 +2898,7 @@ Link to another note with [[its first few words]]."></textarea>
           <h2>Chats</h2>
           <span class="row sidebar-head-actions">
             <span id="chat-sidebar-view" class="chat-sidebar-view"></span>
-            <button id="chat-new" data-shortcut="newChat" class="ghost small icon-only" type="button" title="New chat: start a fresh conversation"
+            <button id="chat-new" data-shortcut="newChat" class="ghost small icon-only" type="button" title="New chat"
               aria-label="New chat"><i class="ph ph-plus" aria-hidden="true"></i></button>
           </span>
         </div>
@@ -2958,27 +2946,9 @@ Link to another note with [[its first few words]]."></textarea>
                thread rather than a control. Previously it was a chip wedged
                between the title and the buttons, which read as a third button
                and pushed the actions around whenever the number grew a digit. -->
-          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** This row already
-               had the grammar's shape, argued for in the comments above and
-               below: identity on the left, one group of actions at the far
-               end. What it did not have was the grammar's *size*. Measured at
-               1440 with the sidebar head beside it: Fork, Compress and the
-               kebab rendered 28px while "New" in the Chats head next to them
-               was 36px, so the two head rows of one tab sat at two heights.
-
-               `.dock` alongside `.chat-toolbar` rather than instead of it: the
-               hairline, the sticky positioning and the recessed ground below
-               belong to this row and nothing else, while the height, the two
-               gaps and the zones belong to every dock. Ids are unchanged
-               throughout.
-
-               The title and its subline stay in identity, which is where they
-               belong: `#chat-title` is the heading and the subline is metadata
-               about the thread, not a control run. `.dock > * > button` is
-               deliberately shallow, so the subline's own chips
-               (`#chat-active-model`, `#chat-context`, Undo) keep their small
-               size instead of being stretched to a control height they are not
-               and should not be. -->
+          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** This row had the grammar's shape (identity left, one group of actions at the far end) but not its size:
+               Fork, Compress and the kebab were 28px beside the Chats head's 36px "New". `.dock` sits alongside `.chat-toolbar`: the hairline, sticky position and recessed ground are this row's,
+               the height, gaps and zones are every dock's. Ids are unchanged. The title and subline stay in identity; `.dock > * > button` is deliberately shallow so the subline's chips keep their small size. -->
           <div class="chat-toolbar dock" data-dock-name="chat" role="toolbar"
             aria-label="Conversation controls">
             <div class="dock-identity">
@@ -3133,22 +3103,9 @@ Link to another note with [[its first few words]]."></textarea>
               <button id="chat-compress-cancel" class="ghost small">Cancel</button>
             </div>
           </div>
-          <!-- **A wrapper so the pill can float without taking a row.**
-               Reported: "the still writing/jump to latest pill takes a row
-               of the chat panel rather than floating over it." `#chat-
-               messages` is the flex item that actually fills the transcript
-               column; `#chat-jump-latest` used to be its own sibling flex
-               item right after it, and even `position: sticky` still
-               reserves that item's own box in the flex column, so toggling
-               the pill from `hidden` pushed the suggestion chips and the
-               composer dock below it down the page, a real, measurable
-               layout shift on every stream. This wrapper is the positioning
-               root instead (`.chat-transcript` in 02-chat-graph.css): it is
-               the one flex item that fills the space `#chat-main` gives the
-               transcript, `#chat-messages` fills *it* the same way, and the
-               pill is `position: absolute` inside it, so it can only ever
-               overlap `#chat-messages`, never push on anything outside this
-               wrapper. -->
+          <!-- **A wrapper so the pill can float without taking a row.** `#chat-jump-latest` was a sibling flex item after `#chat-messages`, and even `position: sticky`
+               reserves its own box, so showing the pill pushed the chips and composer down on every stream. This wrapper (`.chat-transcript` in 02-chat-graph.css) is the positioning root:
+               `#chat-messages` fills it, and the pill is `position: absolute` inside it, so it only overlaps the messages. -->
           <div class="chat-transcript">
             <div id="chat-messages"></div>
             <!-- **"Still writing" has to be sayable when the writing is
@@ -3264,7 +3221,7 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="note-picker">
               <button id="attach-note" data-shortcut="attachNote" class="ghost icon-only" type="button"
                 aria-haspopup="dialog" aria-expanded="false"
-                title="Attach something you already have, a note, a document, a file or an image"
+                title="Attach a note or file"
                 aria-label="Attach existing notes, documents, files or images"><i class="ph ph-note" aria-hidden="true"></i></button>
               <div id="note-picker-panel" class="note-picker-panel hidden"
                 role="dialog" aria-label="Choose what to reference">
@@ -3344,7 +3301,7 @@ Link to another note with [[its first few words]]."></textarea>
                  and the layout tests that reference it still resolve, what it
                  does is what changed, not where it sits. -->
             <button id="attach-image" class="ghost icon-only" type="button"
-              title="Attach a file: an image for Atlas to look at, or a document to read"
+              title="Attach a file or image"
               aria-label="Attach a file"><i class="ph ph-paperclip" aria-hidden="true"></i></button>
             <!-- Images: every format the gallery stores, `image/*` rather
                  than a list, so "any image format" really is any. Documents:
@@ -3467,26 +3424,11 @@ Link to another note with [[its first few words]]."></textarea>
                   aria-label="Model for the Chat tab"
                   title="The model that answers here, the same choice as the Chat tab row in Settings, Models"><option value="">Inherited</option></select>
                 <div class="seg seg-compact" id="chat-mode-seg" role="group" aria-label="Chat mode">
-                  <!-- Named for the difference between them: one reads your
-                       notes and answers, the other goes and does something to
-                       them. The Librarian is already this app's own voice (it
-                       has a Librarian persona and an `ai/librarian` module),
-                       so "Ask the Librarian" reads as one idea rather than as
-                       two settings.
-
-                       The second button was "Request the Librarian" and is
-                       now "Agent mode" (INBOX 39, the owner's decision, for
-                       learnability). "Request" described what you get, which
-                       is the better naming rule in general, but nobody
-                       arrives at this app without already knowing what an
-                       agent is, and the word was the one thing on the strip
-                       a reader had to be taught. The long half changes with
-                       it: "Agent the Librarian" is not English. Only the
-                       words move; `tools-enabled` and the `use_tools` field
-                       are untouched, so a saved preference still means what
-                       it meant. -->
+                  <!-- Named for the difference: one reads your notes and answers, the other does something to them. "Ask the Librarian" reads as one idea with the Librarian persona.
+                       The second button was "Request the Librarian" and is now "Agent mode" (INBOX 39, the owner's decision, for learnability). Only the words move;
+                       `tools-enabled` and the `use_tools` field are untouched, so a saved preference means what it did. -->
                   <button data-chat-mode="chat" type="button"
-                    title="Ask the Librarian about your notes. It reads and answers; it never changes anything."
+                    title="Librarian: reads and answers only"
                     aria-label="Ask the Librarian"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask<span class="chat-mode-long"> the Librarian</span></button>
                   <button data-chat-mode="agent" type="button"
                     data-needs-model="Agent mode needs a model, or the Needle extra, to call tools"
@@ -3509,7 +3451,7 @@ Link to another note with [[its first few words]]."></textarea>
                   aria-haspopup="dialog" aria-expanded="false"
                   aria-controls="chat-dock-more-panel"
                   aria-label="More chat settings"
-                  title="Private chat, the persona's instructions and search sensitivity"><i class="ph ph-gear" aria-hidden="true"></i></button>
+                  title="Chat options"><i class="ph ph-gear" aria-hidden="true"></i></button>
                 <div id="chat-dock-more-panel" class="chat-dock-more-panel hidden"
                   role="dialog" aria-label="How it answers">
                   <!-- A chat that is not kept (INBOX 1481): chat-private.js. -->
@@ -3715,7 +3657,7 @@ Link to another note with [[its first few words]]."></textarea>
  dimming them in place (TIMELINE_PLAN decision 2). -->
           <div class="search-field dock-search">
             <i class="ph ph-magnifying-glass search-field-icon" aria-hidden="true"></i>
-            <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find notes" aria-label="Find matching notes">
+            <input type="search" id="timeline-search" data-search-scope="notes" class="timeline-search search-field-input" placeholder="Find anything here" aria-label="Find anything on the timeline">
           </div>
           <!-- Which kinds of thing the journal holds (TIMELINE_PLAN.md Phase 4,
  decision 9), as one dropdown (INBOX 214): four chips or a seg well
@@ -3748,7 +3690,7 @@ Link to another note with [[its first few words]]."></textarea>
             <button type="button" class="icon-only" id="timeline-view-calendar" data-timeline-view="calendar" title="Calendar: a month, a week or a day" aria-label="Calendar view"><i class="ph ph-calendar-blank" aria-hidden="true"></i></button>
           </div>
           <details class="doc-dock-menu dock-menu" id="timeline-options-menu">
-            <summary class="ghost small doc-dock-menu-btn" title="Bucket size, bands and how far back to show"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Options <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+            <summary class="ghost small doc-dock-menu-btn" title="Timeline options"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i> Options <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
             <div class="doc-dock-menu-list dock-menu-list" id="timeline-options" role="group" aria-label="Timeline display options">
               <div class="dock-menu-section timeline-scale-group" id="timeline-scale-group">
                 <label class="muted dock-menu-label" for="timeline-scale">Bucket by</label>
@@ -3865,6 +3807,7 @@ Link to another note with [[its first few words]]."></textarea>
         Enter or Space opens the day (from a Day view, in the feed). Your country's public holidays, read from your browser's region, are named in each day's head and listed above the agenda. Double-click a day or an hour,
         or press Add or N, to add a reminder or an event there (an event is a meeting note, with a reminder at its start).
   </p>
+  <p>Kinds chooses which kinds of thing the journal shows. Options sets the bucket size, the bands and how far back to show.</p>
 </div>
       <!-- The calendar strip (WORLD_CLASS_PLAN D6; INBOX 543 redesign): one
  header row under the dock. The month and its two arrows are one
@@ -5160,27 +5103,9 @@ Link to another note with [[its first few words]]."></textarea>
       </aside>
 
       <section class="card doc-main">
-        <!-- **The dock, rebuilt as three groups instead of one long row.**
-             Reported with a screenshot: "fix/redesign the ui, layout,
-             alignment, sizing, and look of the documents top dock". What the
-             screenshot showed was a single `row space-between` holding the
-             title plus twelve controls of four different heights, a tall
-             `<select>`, a segmented control, six `.ghost.small` buttons and
-             two bare text spans, wrapping wherever it ran out of room, so
-             "⬇ PDF" and the delete bin ended up alone on a third line with
-             no relationship to anything above them.
-
-             Three things fix it and none of them is "make it smaller":
-
-             · **Groups wrap, not controls.** Status (words, goal, saved) and
-               actions are each their own flex box, so a narrow window breaks
-               the bar between them rather than between "⬇ .md" and "⬇ PDF".
-             · **One height.** `--control-h` across the select, the segment
-               and every button: the same rule the Library toolbar already
-               keeps, and the reason that row aligns and this one did not.
-             · **Fewer things.** The two exports and the delete moved into one
-               kebab. They are the three least-used controls here and they
-               were taking a third of the bar. -->
+        <!-- **The dock, in three groups.** Groups wrap, not controls (status and actions
+             are each a flex box); one height (`--control-h`, as the Library toolbar);
+             the two exports and the delete live in one kebab, the least used here. -->
         <div class="row space-between dock doc-dock" data-dock-name="documents">
           <!-- Name and type together, because they are the same statement
                about the document: what it is called and what it is. Moved
@@ -5226,23 +5151,9 @@ Link to another note with [[its first few words]]."></textarea>
               <span id="doc-vim-mode" class="dock-chip hidden" role="status" title="The Vim mode"></span>
             </span>
 
-            <!-- Four ways to look at the same document, as four named options
-                 rather than one Preview tickbox. The tickbox stated one mode
-                 and left the other implied, and there are four now, so it
-                 could not have said which you were in at all.
-                 · Live is the Obsidian/Typora model: the document renders as
-                   you write, and the formatted phrase the caret is in or
-                   next to shows its raw markdown (a heading or list, its
-                   line), so you can edit the syntax you are looking at.
-                 · Source is the plain textarea, and the only mode for a code
-                   file (a "rendered" .py is a wall of escaped source).
-                 · Split is source and a rendered pane side by side, scrolling
-                   together.
-                 · Read is the rendered document alone, full width, no editor.
-                   Asked for as the other half of a "full toggle switch between
-                   editor mode and rendered mode", Split gives you both at
-                   half width each, which is not the same thing as reading the
-                   finished page. -->
+            <!-- Four ways to look at the same document, as four named options rather than one Preview tickbox, which could not say which mode you were in.
+                 · Live renders as you write; the phrase the caret is in shows its raw markdown. · Source is the plain textarea, and the only mode for a code file.
+                 · Split is source and a rendered pane side by side, scrolling together. · Read is the rendered document alone, full width, no editor. -->
             <span class="doc-view-cluster">
             <div class="seg" id="doc-view-seg" role="group" aria-label="How to view this document">
               <!-- DOCUMENTS_PLAN Phase 1 item 2: Edit / Read is the segment;
@@ -5366,7 +5277,8 @@ Link to another note with [[its first few words]]."></textarea>
                 notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images,
                 .docx, PDF; a diagram adds .svg, .png and Copy as picture); the page width, text size, line spacing, toolbar row and code switches (wrap,
                 whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line
-                centred, Margin reader and Serif for reading; Autocorrect, Suggest
+                centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps
+                one document as typed), Suggest
                 words and Suggest changes (with Review the next change, Accept all
                 changes and Reject all changes once there are some); Read aloud;
                 and Delete document.</p>
@@ -5485,7 +5397,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <button id="doc-paste-special" class="menu-item doc-dock-menu-item" type="button"
                   title="Paste what is on the clipboard as plain text, Markdown source, code, a quote, a table, a link or a checklist"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> <span>Paste special</span></button>
                 <button id="doc-text-size" class="menu-item doc-dock-menu-item" type="button"
-                  title="Make the text of a prose document smaller or larger (Ctrl and the mouse wheel over the page does the same)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span id="doc-text-size-label">Text size: medium</span></button>
+                  title="Make the text of a prose document smaller or larger (Ctrl and the mouse wheel, or Ctrl and + or -, over the page does the same; it is kept for each document)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span id="doc-text-size-label">Text size: medium</span></button>
                 <button id="doc-line-spacing" class="menu-item doc-dock-menu-item" type="button"
                   title="Tighten or loosen the space between lines of a prose document"><i class="ph ph-arrows-vertical ph-lead" aria-hidden="true"></i> <span id="doc-line-spacing-label">Line spacing: comfortable</span></button>
                 <button id="doc-toolbar-mode" class="menu-item doc-dock-menu-item" type="button"
@@ -5554,6 +5466,11 @@ Link to another note with [[its first few words]]."></textarea>
                   <i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> <span>Autocorrect as I type</span>
                   <input type="checkbox" id="doc-autocorrect">
                 </label>
+                <label id="doc-autocorrect-here-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
+                  title="Off here: this document stays as typed">
+                  <i class="ph ph-file-text ph-lead" aria-hidden="true"></i> <span>Autocorrect in this document</span>
+                  <input type="checkbox" id="doc-autocorrect-here" checked>
+                </label>
                 <label id="doc-complete-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
                   title="Suggest the rest of a word from this document and your notebook. Tab accepts one.">
                   <i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Suggest words as I type</span>
@@ -5616,23 +5533,10 @@ Link to another note with [[its first few words]]."></textarea>
           <button type="button" data-md="task" title="Task list (Ctrl+Shift+9)"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> Task</button>
           <span class="doc-toolbar-sep" aria-hidden="true"></span>
           <button type="button" class="icon-only" data-md="link" title="Link" aria-label="Link"><i class="ph ph-link" aria-hidden="true"></i></button>
-          <!-- **One fold now (DX6, DX26): Style.** Insert became a button on the "/" menu and
-               the Heading, Block and Links menus went, which leaves the strip on one row at 1440
-               (82.8 to 46.8 px). The history below is why a fold exists at all. Reported:
-               "the documents toolbar takes up a second row so either group with
-               dropdown sections like in the graph top dock and/or add more
-               tools." Measured before this: one row at 1440px and two rows
-               (44 → 77.2px) at 1280 and every width below it, which is where
-               this editor actually lives once the chat dock is open.
-
-               Colour and Insert are the two groups that fold well: neither is
-               reached mid-sentence the way bold and a list are, and both are a
-               *set of alternatives* rather than a set of toggles, which is what
-               a menu is for. The `<details>` disclosure is the same one the
-               document's own ⋯ menu uses two rows up, the browser gives the
-               open/close, the keyboard handling and the ARIA for free, and
-               `initMarkdownToolbars` finds these buttons with a descendant
-               query, so nesting them changes nothing about how they fire. -->
+          <button type="button" class="icon-only" data-md="emoji" title="Emoji or icon (Ctrl+;)" aria-label="Emoji or icon"><i class="ph ph-smiley" aria-hidden="true"></i></button>
+          <!-- **One fold now (DX6, DX26): Style.** Insert became a button on the "/" menu and the Heading, Block and Links menus went, leaving the strip on one row at 1440
+               (82.8 to 46.8 px). Before, it wrapped to two rows (44 → 77.2px) at 1280 and below. Colour and Insert fold well: neither is reached mid-sentence, and both are
+               alternatives rather than toggles. The `<details>` disclosure is the document's own ⋯ menu's, and `initMarkdownToolbars` finds the buttons by descendant query, so nesting changes nothing. -->
           <details class="doc-dock-menu doc-toolbar-menu" id="doc-toolbar-colour">
             <summary class="doc-dock-menu-btn doc-toolbar-menu-btn"
               title="Highlight, colour, underline, superscript and comment" aria-label="Style: highlight, colour, underline, superscript and comment"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> Style <i class="ph ph-caret-down doc-toolbar-menu-caret" aria-hidden="true"></i></summary>
@@ -5679,23 +5583,9 @@ Link to another note with [[its first few words]]."></textarea>
             title="Use the full width of the pane" aria-pressed="false"
             aria-label="Use the full width of the pane"><i class="ph ph-arrows-out-line-horizontal" aria-hidden="true"></i></button>
         </div>
-        <!-- **The phone's formatting, where a thumb is** (DOCUMENTS_PLAN
-             Phase 6 item 1). The toolbar above is a 25-control strip that
-             wraps twice at 390px and sits at the top of the pane, which is
-             the one place a thumb holding a phone cannot reach; below 600
-             this bar takes the six actions people actually reach for plus
-             the "/" that opens everything else, and rides above the
-             on-screen keyboard on `--keyboard-inset` (the property app.js
-             already writes from `visualViewport` for the two bottom docks:
-             a second listener for the same number is how two surfaces end
-             up disagreeing about where the keyboard is).
-
-             `data-md-target` is all the wiring it needs: `initMarkdownToolbars`
-             finds it by that attribute and `applyMarkdown` already takes the
-             box id. `data-md-extras="1"` is `mountEditorToolbarExtras`'s own
-             idempotence flag, set here so the mount adds nothing: undo, redo,
-             indent and outdent are four more controls on the surface with the
-             least room for them, and a phone has no Ctrl+Z to match them to. -->
+        <!-- **The phone's formatting, where a thumb is** (DOCUMENTS_PLAN Phase 6 item 1). The strip above wraps twice at 390px and sits where a thumb cannot reach;
+             below 600 this bar takes the six usual actions plus the "/" and rides above the keyboard on `--keyboard-inset` (app.js already writes it from `visualViewport`).
+             `data-md-target` is all the wiring it needs (`initMarkdownToolbars`, `applyMarkdown`); `data-md-extras="1"` is `mountEditorToolbarExtras`'s idempotence flag, set so the mount adds nothing. -->
         <div class="thumb-bar doc-phone-bar" id="doc-phone-bar" role="toolbar"
           aria-label="Formatting and code keys" data-md-target="doc-content" data-md-extras="1">
           <button type="button" class="icon-only" data-md="bold" title="Bold"
@@ -6123,6 +6013,11 @@ Link to another note with [[its first few words]]."></textarea>
         <button id="reminder-magic-add" class="ghost icon-only" type="button" title="Add from this sentence" aria-label="Add from this sentence"><i class="ph ph-sparkle" aria-hidden="true"></i></button>
       </div>
       <p id="reminder-magic-status" class="status" role="status"></p>
+      <!-- One field per job (L-ui-modernisation-603): the sentence box above is the entry (it reads
+           date, time, priority and repeat); the pickers, the steppers and their own text field are
+           this fold's, closed until opened or until something fills them (`revealReminderMore`). -->
+      <details class="reminder-more" id="reminder-more">
+      <summary class="fold-summary">More options</summary>
       <div class="reminder-form">
         <input id="reminder-text" data-autocorrect type="text" maxlength="500"
           placeholder="Add a reminder" aria-label="Reminder text">
@@ -6218,6 +6113,7 @@ Link to another note with [[its first few words]]."></textarea>
           <span class="muted" id="reminder-due-readout" role="status"></span>
         </div>
       </div>
+      </details>
       <p class="muted reminder-hint">Notifications fire while a tab or the desktop app is open, or hit Remind on any note.</p>
     </section>
 
@@ -6281,12 +6177,14 @@ Link to another note with [[its first few words]]."></textarea>
            6): a refused permission is close to permanent, and every due
            reminder after it fell back to a toast without a word as to why.
            Shown by `syncNotifBlocked` (status.js) only while it is `denied`;
-           the same line sits in Settings, Notifications. -->
-      <div class="row help-head notif-blocked hidden">
-        <span class="muted">Notifications are blocked.</span>
-        <button type="button" class="icon-only ghost small graph-help-toggle"
+           the same line sits in Settings, Notifications. A state that stops the
+           feature working is a `.notice` with its action (L-ui-modernisation-604). -->
+      <div class="notice notice-warn notif-blocked hidden" role="status">
+        <i class="ph ph-bell-slash" aria-hidden="true"></i>
+        <span>Notifications are blocked.</span>
+        <button type="button" class="ghost small"
           data-help-for="reminders-notif-help" aria-controls="reminders-notif-help" aria-expanded="false"
-          title="How to allow notifications" aria-label="How to allow notifications"><i class="ph ph-question" aria-hidden="true"></i></button>
+          title="How to allow notifications">How to allow</button>
       </div>
       <div class="help-body hidden" id="reminders-notif-help" role="dialog" aria-label="How to allow notifications">
         <p>A due reminder still chimes and shows here; only the system notification is off. To allow it:</p>
@@ -6335,9 +6233,9 @@ Link to another note with [[its first few words]]."></textarea>
  filter row: it was a *filter over notes*, not a separate kind of
  thing, and it sat here as a tab only because the filter row did not
  exist yet when it was added. -->
-      <button role="tab" aria-selected="true" data-target="library-view-documents" class="active">All</button>
-      <button role="tab" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
-      <button role="tab" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
+      <button role="tab" aria-controls="library-view-documents" id="library-subtab-all" aria-selected="true" data-target="library-view-documents" class="active">All</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-docs" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-whiteboard" id="library-subtab-boards" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
       <!-- **Two sub-tabs, not one.** Asked for directly: "I want the images
  and files to be in a separate section. I want files to have their
  own subtab separate from the images." Both open the same section
@@ -6345,14 +6243,14 @@ Link to another note with [[its first few words]]."></textarea>
  a second copy of it, because everything else about a stored file
  (the search, the lightbox, usage chips, rename, delete) is
  identical whichever kind it is. -->
-      <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
-      <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-media" id="library-subtab-images" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-media" id="library-subtab-files" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
       <!-- Recordings (WORLD_CLASS_PLAN 28.5 row 6): a recording is an object,
            not an attachment (decision 2), so it has a shelf of its own. -->
-      <button role="tab" aria-selected="false" data-target="library-view-recordings">Recordings</button>
-      <button role="tab" aria-selected="false" data-target="library-view-skills">Skills</button>
-      <button role="tab" aria-selected="false" data-target="library-view-links">Bookmarks</button>
-      <button role="tab" aria-selected="false" data-target="library-view-contents">Contents</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-recordings" id="library-subtab-recordings" aria-selected="false" data-target="library-view-recordings">Recordings</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-skills" id="library-subtab-skills" aria-selected="false" data-target="library-view-skills">Skills</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-links" id="library-subtab-links" aria-selected="false" data-target="library-view-links">Bookmarks</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-contents" id="library-subtab-contents" aria-selected="false" data-target="library-view-contents">Contents</button>
     </div>
 
     <div id="library-view-documents" class="library-view-section">
@@ -6792,7 +6690,7 @@ Link to another note with [[its first few words]]."></textarea>
                  for in a second dialog, the extension already says which of
                  the two it is, and a picker that made you repeat it is the
                  friction this app's own bookmark-URL lesson is about. -->
-            <input id="wb-import-map-file" type="file" accept=".opml,.xml,.mm,.xmind,.md,.markdown,.txt" class="hidden"
+            <input id="wb-import-map-file" type="file" accept=".opml,.xml,.mm,.xmind,.md,.markdown,.txt,.mmd,.mermaid" class="hidden"
               aria-label="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map"
               title="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map">
             <button id="library-boards-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload" data-fold-narrow><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
@@ -6844,6 +6742,7 @@ Link to another note with [[its first few words]]."></textarea>
     <!-- Built when a board first opens, or the first lookup of one of its ids (`surfaceBuild`,
          settings-body.js; audit 1031 row 21): 1,740 elements no boot and no boards list draws. -->
     <template data-surface="board">
+      <h2 id="wb-canvas-heading" class="visually-hidden">Board</h2>
       <!-- **The gestures, on screen, while you still need them.** Reported:
            "concept maps are unlearnable". The map *creates* well, it opens
            with a root selected and a toast naming Tab and Enter, but a toast
@@ -7190,7 +7089,8 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" class="wb-menu-item" data-wb-cmd="zoom-selection"><i class="ph ph-selection ph-lead" aria-hidden="true"></i><span>Zoom to the selection</span><kbd>Shift+2</kbd></button>
               <button type="button" class="wb-menu-item" id="wb-zoom-actual"><i class="ph ph-magnifying-glass ph-lead" aria-hidden="true"></i><span>Zoom to 100%</span><kbd>Ctrl+1</kbd></button>
               <button type="button" class="wb-menu-item" data-wb-click="wb-fullscreen"><i class="ph ph-arrows-out ph-lead" aria-hidden="true"></i><span>Full screen</span><kbd>Esc leaves</kbd></button>
-              <button type="button" class="wb-menu-item" data-wb-fn="present" data-wb-surface="board" title="Show the board's frames one at a time, full screen"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present frames</span><kbd>arrows · Esc</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-fn="present" data-wb-surface="board" title="Frames one at a time, from the selected one"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present frames</span><kbd>arrows · Esc</kbd></button>
+              <button type="button" class="wb-menu-item" data-wb-fn="present-start" data-wb-surface="board" title="Start at the first frame"><i class="ph ph-presentation ph-lead" aria-hidden="true"></i><span>Present from the start</span></button>
             </div>
             </div>
             <div class="wb-menu-col">
@@ -7287,6 +7187,11 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" class="wb-menu-item" data-wb-cmd="clear-stamps"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i><span>Clear all stamps</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="timer"><i class="ph ph-timer ph-lead" aria-hidden="true"></i><span>Workshop timer…</span></button>
             </div>
+            <div class="wb-menu-section" data-wb-submenu="ph:sparkle With the chat" data-wb-submenu-title="Ask about what is selected" data-wb-surface="board">
+              <button type="button" class="wb-menu-item" data-wb-cmd="ai-summarise-frame"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Summarise this frame</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="ai-stickies-to-map"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i><span>Stickies to a mind map</span></button>
+              <button type="button" class="wb-menu-item" data-wb-cmd="ai-explain-link"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i><span>Explain this link</span></button>
+            </div>
             <!-- **Plain icon rows, never a label with an action beside it**
                  (INBOX 793, the owner: the Board menu "needs a bit of a
                  redesign"). Export, Clear, Add to a note, Copy app link and
@@ -7328,7 +7233,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <!-- A map's outline as a document (audit brief M5): headings by
                      depth, then lists, notes as paragraphs, the map's card at
                      the head. Maps only. -->
-                <button id="wb-map-to-doc" data-wb-closes data-wb-surface="map" type="button" class="wb-menu-item" title="Write this map as a new document: its branches as headings, the rest as lists"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>Write as a document</span></button>
+                <button id="wb-map-to-doc" data-wb-closes data-wb-surface="map" type="button" class="wb-menu-item" title="Write this map as a new document: its branches as headings, the rest as lists"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>Write map as a document</span></button>
                 <!-- A board's frames as a document draft (L-documents-4): a heading per frame, a paragraph per sticky inside it. Boards only. -->
                 <button id="wb-board-to-doc" data-wb-closes data-wb-surface="board" type="button" class="wb-menu-item" title="Write this board as a new document: a heading for each frame, a paragraph for each sticky or note in it"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i><span>Write as a document</span></button>
                 <button id="wb-copy-link" data-wb-closes type="button" class="wb-menu-item" title="Copy this board's or mind map's address to open it in the app"><i class="ph ph-link ph-lead" aria-hidden="true"></i><span>Copy app link</span></button>
@@ -7363,8 +7268,13 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
       <div class="wb-tool-group" id="wb-tool-group" role="toolbar" aria-label="Whiteboard tools">
-      <!-- **Seven labelled sections, not forty-two loose icons.**  Asked for directly: "finish the whiteboard panels and tools interface complete redesign and restructure." Measured before touching anything: this panel holds 42 controls, and it had exactly one group and zero labels, 42 icons in a row when docked to the bottom (882px, 63% of the canvas width, two wrapped rows), or 42 icons in a column when docked to the side (592px tall, 18 rows). Neither is a design; both are an inventory. The board panel beside it has used `.wb-panel-group` + `.wb-panel-group-label` ("Look", "Board") the whole time, so this is that pattern arriving here rather than an eighth way of grouping controls in this app.  The sections are inside `#wb-tool-group` on purpose: its click listener is delegated on that element, so every `[data-tool]` button keeps working through the new wrappers with no JS change at all. That is also why the order could be rearranged, eraser and bucket moved up beside the pen, delete/undo/redo down to the end, without touching a single handler.  The `.header-divider` spans that used to separate a few of these are gone: a label says what a group *is*, which a rule never could. -->
-      <!-- **Select and Hand are peers, and Select is home.** Asked for directly, twice: "an easier and more intuitive way to switch between selecting objects and panning", then "be inspired from other whiteboard applications... fix the ease of transition between the select and pan tools."  They were a Pan button plus a *dropdown* holding Select and Lasso. Even granting that a plain click on that dropdown's face picks the tool it shows, the two halves of the single most-used switch on a whiteboard did not look like one choice: one was a button, the other was a menu, and which tool the menu was currently offering depended on what you last picked out of it.  Every whiteboard people already know (Figma, FigJam, Miro, Excalidraw, tldraw) puts select and hand side by side as equal, always-visible, single-click buttons, and opens in select. So does this now: three peers, one click each, and the shortcuts they already had. Panning never needed the button anyway: held space and the middle mouse button pan from *any* tool (`wbZoomFilter`), which is the same convention and is what makes select-by-default safe. -->
+      <!-- **Seven labelled sections, not forty-two loose icons.** This panel held 42 controls with one group and no labels: 882px of icons docked to the bottom,
+           592px docked to the side. It now uses the board panel's `.wb-panel-group` + `.wb-panel-group-label` pattern. The sections sit inside `#wb-tool-group`
+           on purpose: its click listener is delegated there, so every `[data-tool]` button works through the wrappers and the order could change with no JS change.
+           A label says what a group is, which the old `.header-divider` rules never could. -->
+      <!-- **Select and Hand are peers, and Select is home.** They were a Pan button plus a dropdown holding Select and Lasso, so the most-used switch on a board
+           did not look like one choice. Now three peers, one click each, opening in select, as in the whiteboards people already know. Panning never needed the button:
+           held space and the middle mouse button pan from any tool (`wbZoomFilter`), which is what makes select-by-default safe. -->
       <div class="wb-tool-section" role="group" aria-label="Select and move">
         <span class="wb-tool-section-label" title="Pick things up, or pan the board">Move</span>
         <div class="wb-tool-section-row">
@@ -8243,7 +8153,10 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-map-reset" class="ghost small icon-only" title="Back to the branch: drop this topic's own colour, size, weight, alignment, shape, icon, link and the look of the line into it" aria-label="Reset this topic to its branch"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
 
-    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3 and §12.5, Coggle's own idiom): the controls appear on the thing you selected, not only in a bar at the top. Right-click a topic, or hold it on a touch screen.  **Six slots, each of which says what it is** (INBOX 200: "how the item radials are used is confusing and doesnt feel clean"). It was eight icon-only circles, which is a memory test: the icons were the only clue and the tooltip arrived a second late, over the slot it was describing. Each slot is a pill with its own word now, and the ring holds only the six things you do to *this topic from here* (§12.5's one-place-per-action rule). Tidy this branch, copy it, add a reference child, cut it free and reset it moved to the node's own menu, behind More; how a topic and its line *look* is the strip's, and how the map is laid out is the dock's.  A fixed slot width, because the ring is placed with `left`/`top` from its radius (07-whiteboard-misc.css says why `translate` is refused here) and half the slot's own width has to come off that offset for the pill's centre to land on the ring.  Alt held turns the two add slots into the two remove slots, which is Coggle's gesture; the slots re-label themselves, word and icon, while it is held, so it is not a secret. -->
+    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3, §12.5): the controls appear on the selected topic. Right-click it, or hold it on touch.
+         Six slots, each a pill with its own word (INBOX 200: eight icon-only circles were a memory test). The ring holds only what you do to this topic from here;
+         tidy, copy, reference child, cut free and reset sit in the node's menu, behind More. A fixed slot width, because the ring is placed with `left`/`top`
+         from its radius (07-whiteboard-misc.css says why `translate` is refused). Alt turns the two add slots into the two remove slots, and they re-label while it is held. -->
     <div id="wb-map-radial" class="wb-map-radial hidden" role="toolbar" aria-label="What you can do with this topic">
       <button type="button" id="wb-radial-child" class="ghost small wb-map-radial-slot" title="Add a branch off this topic (Tab). Hold Alt to remove the branch instead" aria-label="Add child: a branch off this topic (Tab)"><span class="wb-map-radial-face"><i class="ph ph-arrow-elbow-down-right" aria-hidden="true"></i><span class="wb-map-radial-name">Add child</span></span></button>
       <button type="button" id="wb-radial-sibling" class="ghost small wb-map-radial-slot" title="Add a topic beside this one (Enter). Hold Alt to remove this topic and keep its branch" aria-label="Add beside: a topic beside this one (Enter)"><span class="wb-map-radial-face"><i class="ph ph-arrow-down" aria-hidden="true"></i><span class="wb-map-radial-name">Add beside</span></span></button>
@@ -8335,7 +8248,7 @@ Link to another note with [[its first few words]]."></textarea>
             <input id="wb-lib-search" type="search" class="search-field-input" placeholder="Search shapes and icons" aria-label="Search the library" aria-controls="wb-lib-list" autocomplete="off" spellcheck="false">
           </div>
           <span id="wb-lib-status" class="visually-hidden" role="status" aria-live="polite"></span>
-          <div id="wb-lib-list" class="wb-lib-list" role="listbox" aria-label="Library" aria-describedby="wb-lib-keys"></div>
+          <div id="wb-lib-list" class="wb-lib-list" role="group" aria-label="Library" aria-describedby="wb-lib-keys"></div>
           <p id="wb-lib-keys" class="muted wb-lib-keys">Click or Enter places it, drag to put it anywhere, Shift+Enter joins it to the selection.</p>
           <input type="file" id="wb-lib-import" accept=".json,.xml,application/json,text/xml" class="hidden" aria-hidden="true" tabindex="-1" aria-label="Choose a library file" title="Choose a library file">
         </section>
@@ -8541,6 +8454,8 @@ Link to another note with [[its first few words]]."></textarea>
               <p><b>Crop on picture</b>: drag the handles of a box over the picture; it writes the same percentages as Trim edges, which stay for exact numbers. Arrow keys on a handle nudge it, Escape ends it.</p>
               <p><b>Edit image</b>: turns a quarter, flips, greyscale, brightness and contrast; the file is untouched, so Undo or the clear button brings it back.</p>
               <p><b>Replace picture</b>: swaps in another file; the place, size, crop and style stay, and Undo brings the old one back.</p>
+              <p><b>Alt text</b>: the words a screen reader says in place of the picture. A dropped file starts with its file name; empty reads the picture's name in Layers, else Picture.</p>
+              <p><b>SVG pictures</b>: an SVG you drop is cleaned first (scripts, outside links and embedded web content come out) so it stays sharp and can only be a picture. If a file had any, you can keep the original, which is still shown only as a picture. One that cannot be cleaned is placed as a PNG.</p>
               <p><b>Save to Library</b>: a picture on a board stays on the board, unlisted and unread; this files it in the Library, where it is searched and captioned. <b>Captions</b>, in the next row, draws a saved picture's caption under it, on every board and under the pictures in a note's popup in the Graph and its timeline view (the popup's menu has the same switch).</p>
               <p><b>Corner radii</b>: each corner's own rounding in pixels; all empty is the default.</p>
               <p><b>Padding</b>: space between the box's edge and its words, or a frame's edge and what it holds when fitted, in pixels.</p>
@@ -8585,6 +8500,7 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" id="wb-fmt-replace" class="ghost small" aria-label="Replace picture with another file" title="Swap in another picture; its place, size, crop and style stay"><i class="ph ph-image-square ph-lead" aria-hidden="true"></i>Replace picture</button>
               <input type="file" id="wb-fmt-replace-file" accept="image/*" class="hidden" aria-label="Choose the replacement picture" tabindex="-1">
             </div>
+            <label class="wb-fmt-row" data-fmt="alt"><span class="wb-fmt-label">Alt text</span><input type="text" id="wb-fmt-alt" maxlength="200" placeholder="Describe the picture" aria-label="Alt text" title="What a screen reader says"></label>
             <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Library</span>
               <button type="button" id="wb-fmt-tolibrary" class="ghost small" aria-label="Save to Library: files the picture there" title="A picture on a board stays on the board. Saving files it in the Library, where it is searched and captioned"><i class="ph ph-books ph-lead" aria-hidden="true"></i>Save to Library</button>
             </div>
@@ -9333,7 +9249,7 @@ Link to another note with [[its first few words]]."></textarea>
          recipe instead (DESIGN.md, "A sheet"), which is what the HIG asks for
          at this size and what Phase 11 specifies. -->
     <button type="button" id="phone-more-btn" class="phone-tab-more"
-      aria-haspopup="dialog" aria-expanded="false" aria-label="More"><i class="ph ph-dots-three tab-icon" aria-hidden="true"></i><span class="tab-label">More</span></button>
+      aria-haspopup="dialog" aria-controls="sheet-more" aria-expanded="false" aria-label="More"><i class="ph ph-dots-three tab-icon" aria-hidden="true"></i><span class="tab-label">More</span></button>
   </div>
 
   <!-- A recording that outlives its dialog (meetings.js `syncRecordingDock`,
@@ -9466,7 +9382,7 @@ Link to another note with [[its first few words]]."></textarea>
            the count and the panel below. -->
       <button id="status-tray" class="status-item icon-only" type="button" data-status-slot="tray"
         aria-haspopup="dialog" aria-expanded="false" aria-controls="obj-tray"
-        aria-label="Tray, empty" title="Tray: hold cards to paste or drag somewhere else (t then y)">
+        aria-label="Tray, empty" title="Tray (t then y)">
         <i class="ph ph-tray" aria-hidden="true"></i><span class="status-tray-count hidden" aria-hidden="true"></span>
       </button>
       <!-- Other devices (INBOX 896, the owner: "a lan icon in the bottom status
@@ -9833,7 +9749,7 @@ Link to another note with [[its first few words]]."></textarea>
                is what keeps it announced as a toggle for a screen reader. -->
           <button type="button" class="ghost small hidden" id="settings-peek"
             aria-pressed="false"
-            title="Hold the panel back so you can see your colour changes on the page behind it"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Peek</button>
+            title="Peek at the page behind"><i class="ph ph-eye ph-lead" aria-hidden="true"></i> Peek</button>
         <div class="row">
           <!-- The status bar's own back/forward pair (footer, `#status-back`/
                `#status-forward`) sit at a lower z-index than every modal on
@@ -9965,7 +9881,7 @@ Link to another note with [[its first few words]]."></textarea>
           <script type="text/x-surface" id="settings-body-template" data-surface="settings"
             data-nests="settings-models settings-searchindex settings-personas settings-skills settings-templates settings-memory settings-learned settings-tools settings-appearance settings-extras settings-shortcuts settings-preferences settings-general settings-websearch settings-tasks settings-data settings-account settings-privacy settings-logs settings-help settings-about"
             data-src="/surfaces/settings.html?v=0.8.0"
-            data-ids="settings-models models-tabs ollama-status xn-needle xn-localllm models-skeleton ollama-help backend-config backend-help llm-provider-select llm-base-url llm-provider-apply llm-provider-note local-only-wrap local-only-ai hide-offline-notice-wrap pref-hide-offline-notice llm-provider-status llm-privacy-warning models-config chat-model-select chat-model-apply chat-model-stop chat-model-note ask-answerer-row ask-answerer-select ask-answerer-help model-spec model-spec-health model-context-row model-context-window model-context-note model-context-help utility-model-select utility-model-apply utility-model-note pref-smart-model-routing pref-pick-model-by-task pick-model-by-task-help utility-model-help vision-model-select vision-model-apply vision-model-note vision-model-help ocr-model-select ocr-model-apply ocr-model-note ocr-model-help feature-models-config feature-models-list feature-models-reset feature-models-reset-note feature-models-help sampling-box sampling-help sampling-model sampling-rows sampling-reset sampling-note installed-box installed-list bench-box bench-help bench-models bench-run bench-stop bench-status bench-results suggested-box suggested-offline suggested-hardware suggested-hardware-edit suggested-hardware-form hardware-ram hardware-vram hardware-reset hardware-cancel suggested-help suggested-hide-wrap suggested-hide-big suggested-list custom-download custom-model-name custom-model-check custom-model-note custom-model-cards settings-searchindex searchindex-tabs search-engine-health xn-semantic embedding-error embedding-error-fix-row embedding-error-fix embedding-error-fix-status search-engine-config search-engine-help builtin-model-name builtin-embed-note pref-semantic-auto-install semantic-auto-install-label semantic-auto-install-hint semantic-auto-install-help embedding-model-select embedding-apply embedding-ollama-note embedding-offline-note embed-choices embed-choices-status embed-choices-cache embed-found embed-found-empty embed-legacy-box embed-legacy embed-pull-name embed-pull-go embed-pull-status reindex-box reindex-help reindex-progress reindex-label reindex-stale reindex-blurb reindex-start search-relevance-help search-relevance-group search-relevance-intro pref-search-min-sim pref-search-z-margin pref-search-reset currency-rates-group currency-rates-help currency-rates-date currency-rates-text currency-rates-save currency-rates-reset currency-rates-status settings-personas personas-tabs personas-help persona-list pref-style pref-answer-length answer-length-help pref-personas-off personas-off-help pref-personal-wording personal-wording-help pref-voice pref-voice-sample composer-voice-help pref-insight composer-insight-help dashboard-persona-mark dashboard-persona-select dashboard-greeting-regenerate dashboard-greeting-status persona-name persona-prompt persona-placeholder-hint persona-add persona-status persona-export persona-import persona-import-file settings-skills skills-tabs skills-count settings-skills-help skill-list skill-folder-line skill-add-fold skill-name skill-description skill-prompt skill-steps skill-inputs skill-tools-help skill-tool-list skill-verify-help skill-verify-tool skill-verify-expect skill-verify-value skill-verify-untagged skill-add skill-cancel skill-status skill-share skill-export skill-import skill-import-file settings-templates templates-help template-list template-name template-description template-body template-add template-draft template-cancel template-status settings-memory memory-help memory-budget memory-new memory-add memory-status memory-list memory-empty settings-learned learned-check learned-tabs pref-learned-audit learned-from-you learned-check-result learned-check-summary learned-check-list learned-check-undo learned-help learned-switches-group learned-paused-banner learned-switches learned-run-now learned-run-note learned-kind learned-search learned-status learned-selectbar learned-selected-count learned-bulk-reset learned-bulk-delete learned-bulk-done learned-list learned-empty learned-pager learned-prev learned-count learned-next learned-export learned-forget settings-tools tools-tabs tools-offered-group tool-focus-help tool-focus-auto tool-focus-status small-model-mode-help small-model-mode small-model-mode-status tools-budget-group run-budget-help run-budget-tokens run-budget-seconds run-budget-status tools-allowed-group tool-filter tool-count tool-list tool-filter-empty mcp-config-group mcp-config-help pref-mcp-writes mcp-config-snippet mcp-config-note mcp-config-copy mcp-skill-row mcp-skill-copy mcp-skill-toggle mcp-skill-snippet mcp-client-name mcp-client-create mcp-client-cats mcp-client-tags mcp-client-writes mcp-client-made mcp-client-snippet mcp-client-copy mcp-client-list mcp-oauth-head mcp-oauth-list settings-appearance appearance-tabs themes-help theme-presets theme-surprise theme-override-note custom-themes custom-theme-name custom-theme-save look-export look-import look-import-file theme-reset theme-clear-overrides palette-grid look-surprise theme-seg accent-swatches accent-custom accent-custom-clear accent-preview accent-offer accent-offer-text accent-offer-use accent-offer-dot accent-offer-label page-bg-custom page-bg-clear harmony-base harmony-kind harmony-apply harmony-note fontsize-seg font-seg density-seg read-leading-row read-leading read-measure-row read-measure radius-slider radius-value zoom-out zoom-slider zoom-in zoom-value zoom-reset border-style-seg shadow-intensity shadow-intensity-value motion-help perf-mode-row perf-mode-hint perf-mode glass-row glass-toggle page-wash-row page-wash-toggle glass-sheen-row glass-sheen-toggle glass-controls-row glass-controls-toggle glass-sheen-strength-row glass-sheen-strength glass-sheen-strength-value glass-blur-row glass-blur glass-blur-value glass-opacity-row glass-opacity glass-opacity-value glass-opacity-help contrast-toggle progress-motion-row progress-motion-hint progress-motion pref-show-thinking-words motion-row motion-seg ui-motion-row ui-motion-toggle reply-motion-row reply-motion-toggle panel-push-row panel-push-toggle panel-restore-row panel-restore-toggle avatar-motion-row avatar-motion avatar-follow-row avatar-follow avatar-buddy-row avatar-buddy avatar-buddy-recall avatar-buddy-make avatar-buddy-make-text avatar-buddy-make-go avatar-buddy-size-row avatar-buddy-size avatar-buddy-actions-row avatar-buddy-actions avatar-buddy-motion-row avatar-buddy-motion-why avatar-buddy-motion avatar-buddy-rest-row avatar-buddy-rest avatar-buddy-rest-help avatar-buddy-showy-row avatar-buddy-showy desktop-companion-row pref-desktop-companion desktop-companion-help avatar-buddy-presets-fold avatar-buddy-presets avatar-buddy-preset-name avatar-buddy-preset-save avatar-buddy-activities-fold avatar-buddy-activities avatar-buddy-custom avatar-buddy-name avatar-buddy-shuffle avatar-buddy-parts atlas-style-row atlas-style assistant-avatar-row assistant-avatar atlas-look-row atlas-look face-look-row face-look dash-mark-row dash-mark bg-art-toggle bg-style-row bg-style-hint bg-art-style bg-motion-row bg-motion-hint bg-motion bg-intensity-row bg-intensity bg-intensity-value statusbar-help status-bar-items status-bar-clock-toggle custom-css-help custom-css custom-css-apply custom-css-clear custom-css-status appearance-reset settings-extras packages-help extras-bundles extras-selectbar extras-selected-count extras-bulk-install extras-bulk-reinstall extras-bulk-remove extras-bulk-done extras-list extras-status extras-log-wrap extras-log voice-model-wrap voice-model-select voice-model-state voice-model-note voice-model-remove voice-skip-silence-row voice-skip-silence voice-language-row voice-language-select voice-vocabulary packages-embed-pointer packages-embed-link settings-shortcuts shortcuts-tabs shortcut-list-settings shortcut-status-settings pref-single-keys shortcuts-reset-settings always-available-help capture-anywhere-box capture-anywhere-help capture-command capture-command-copy settings-preferences preferences-tabs profile-avatar profile-head-name profile-look profile-look-shuffle profile-look-reset profile-look-parts pref-display-name pref-profile-enabled pref-profile pref-profile-count prefs-save prefs-status prefs-unsaved profile-delete settings-general general-tabs pref-bin-days pref-week-start pref-date-order pref-time-format pref-birthday pref-season-hemisphere pref-holiday-region-row pref-holiday-region holiday-region-help pref-before-includes-day pref-chat-retention pref-notif-mute-except-reminders settings-notif-help notifications-help pref-writing-style pref-smart-punctuation pref-link-offers pref-link-ignored-row pref-link-ignored-count pref-link-ignored-reset pref-check-link-text pref-autocorrect search-suggest-box pref-search-suggest search-suggest-help mic-settings mic-settings-controls read-aloud-box pref-read-aloud-voice pref-read-aloud-voice-name pref-read-aloud-rate read-aloud-help simple-mode-box pref-simple-mode simple-mode-help usage-box usage-help usage-most usage-unused usage-clear settings-websearch websearch-tabs websearch-help pref-web-search pref-web-store web-store-clear search-provider-picker search-provider-status pref-searxng searxng-detect searxng-status searxng-help searxng-host-state searxng-host-help searxng-backend searxng-port searxng-start searxng-stop searxng-reinstall searxng-host-status searxng-autostart searxng-install-progress searxng-install-line searxng-output-fold searxng-output settings-tasks tasks-tabs tasks-count tasks-live-group tasks-live-help task-list tasks-empty task-history-box task-history task-history-clear job-runs-group job-runs-help job-runs-list tasks-ai-group autonomous-ai-help pref-autonomous-tasks settings-manage-categories settings-manage-tags pref-filing-style-name pref-filing-style pref-ai-first-filing pref-auto-file-sensitive pref-ask-when-unsure pref-background-filing pref-warm-search-model pref-filing-wait pref-filing-wait-reset pref-auto-caption-images pref-auto-read-image-text autonomous-settings-panel pref-auto-tag pref-auto-link pref-auto-dedupe pref-auto-stale-review pref-auto-capture pref-autonomous-interval pref-autonomous-model autonomous-trigger autonomous-review autonomous-review-title autonomous-review-list autonomous-review-clear autonomous-review-undo-all battery-mode-help pref-battery-mode quit-help app-quit settings-data data-tabs export-help export-json export-csv export-md export-folder export-backup-zip export-backup-password open-exports-row open-exports-folder export-save-dir-row pref-export-dir pref-export-dir-reset export-save-dir-status exports-recent exports-refresh exports-empty exports-list settings-file-group settings-file-help settings-file-export settings-file-import settings-file-input settings-file-status sync-group sync-help sync-pair-row sync-address sync-password sync-pair sync-paired-row sync-paired sync-unpair sync-now sync-reset sync-folder-open sync-status duplicates-help find-duplicates duplicate-threshold duplicate-threshold-value duplicate-status duplicate-groups restore-bundle-help restore-bundle-file restore-bundle restore-bundle-password restore-bundle-status import-md-files import-md import-md-folder import-md-folder-btn import-md-status import-dir-path import-dir import-dir-status xn-documents import-document-file import-document import-document-status import-document-help import-app-box import-app-help import-notion-file import-notion import-obsidian-file import-obsidian import-evernote-file import-evernote import-apple-file import-apple import-memorymap-file import-memorymap import-app-status web-clip-box web-clip-help web-clip-bookmarklet web-clip-copy web-clip-try web-clip-status storage-space-notice integrity-notice backup-now backup-status backup-schedule backup-list backup-retention-row backup-retention backup-retention-status backup-copy-row pref-backup-copy-dir pref-backup-copy-clear backups-help app-cache-help clear-app-cache clear-box clear-help clear-recents-what clear-recents clear-previews-what clear-previews clear-guide-what clear-guide clear-dismissed-what clear-dismissed dismissed-toggle dismissed-list recent-changes-box recent-changes-help recent-changes-list settings-account account-tabs account-help account-facts sign-in-help account-password-on-open lan-help account-allow-lan account-lan-state account-lan-held account-lan-held-text account-lan-allow-here account-lan-addresses account-lan-firewall account-lan-firewall-command account-lan-firewall-copy account-lan-trust account-lan-ask account-lan-any account-lan-plain account-lan-handshakes account-lan-pending-wrap account-lan-pending account-lan-devices-help account-lan-devices account-lan-networks account-lan-untrusted-wrap account-lan-untrusted account-lan-restart account-lan-cert account-lan-fingerprint account-lan-cert-names account-lan-cert-expiry account-lan-authority account-lan-download account-lan-regenerate lan-trust-help account-names-group address-names-help account-local-name account-local-name-suffix account-local-name-env account-domains account-domains-env account-names-save account-names-status change-password-help account-current account-new account-confirm account-change account-status account-pin-group account-pin-state pin-help account-pin-fields account-pin-new account-pin-confirm account-pin-set account-pin-forget account-pin-status rekey-help account-rekey account-rekey-status account-sessions account-sessions-note sessions-help account-idle-ttl account-private-idle lock-notices-row lock-notices-toggle new-notes-private-row pref-new-notes-private account-make-all-private account-make-all-status account-lock-all account-recovery-state recovery-key-help account-recovery-make account-recovery-status forgot-password-help settings-privacy privacy-tabs privacy-help privacy-covers privacy-verdict privacy-range privacy-range-note privacy-destinations privacy-empty privacy-model privacy-model-meta privacy-listening privacy-lan-addresses privacy-switches privacy-refresh settings-logs logs-help-toggle log-live log-filter log-view-toggle logs-refresh logs-help logs-more-menu log-source log-level log-requests log-follow-label log-follow logs-email-bundle logs-diag-copy logs-diag-save logs-sampler logs-copy logs-clear logs-bundle log-terminal-hint logs-dropped log-list log-terminal logs-empty logs-empty-title logs-empty-text logs-empty-clear logs-filtered-out settings-help help-tabs tour-start-btn show-guide-btn show-get-started-btn tour-replay-buttons help-search help-search-status help-open-manual help-topics help-empty atlas-open atlas-row-help atlas-row-starters credits-fold credits-list settings-about about-tabs about-emblem about-facts about-version about-address about-build about-started about-data about-motion about-github about-copy-details about-restart-row about-restart about-force-reload about-install-row about-install about-install-note about-install-help running-copies-group running-copies-note running-copies-help running-copies-list health-group health-checked health-last-backup health-data-dir health-integrity-check health-integrity health-db-size storage-bar storage-legend media-orphans-row media-orphans-line media-orphans-delete health-counts health-jobs health-search health-latency health-last-error maintenance-group maintenance-help maintenance-actions maintenance-doctor maintenance-reinstall maintenance-logs maintenance-shortcut maintenance-uninstall maintenance-reinstall-row maintenance-reinstall-note maintenance-restart maintenance-reinstall-cancel maintenance-status maintenance-doctor-rows pref-update-check pref-update-bar update-check-row update-check-now update-apply-now update-check-status pref-auto-update pref-update-channel-main pref-update-beta update-channel-help update-version-row update-show-versions update-version-select update-install-version update-version-status desktop-console-row pref-show-console desktop-console-hint desktop-tray-row pref-close-to-tray desktop-tray-hint desktop-advanced-fold pref-new-window-on-launch changelog-fold changelog-body about-take-tour about-shortcuts"></script>
+            data-ids="settings-models models-tabs ollama-status xn-needle xn-localllm models-skeleton ollama-help backend-config backend-help llm-provider-select llm-base-url llm-provider-apply llm-provider-note local-only-wrap local-only-ai hide-offline-notice-wrap pref-hide-offline-notice llm-provider-status llm-privacy-warning models-config chat-model-select chat-model-apply chat-model-stop chat-model-note ask-answerer-row ask-answerer-select ask-answerer-help model-spec model-spec-health model-context-row model-context-window model-context-note model-context-help utility-model-select utility-model-apply utility-model-note pref-smart-model-routing pref-pick-model-by-task pick-model-by-task-help utility-model-help vision-model-select vision-model-apply vision-model-note vision-model-help ocr-model-select ocr-model-apply ocr-model-note ocr-model-help feature-models-config feature-models-list feature-models-reset feature-models-reset-note feature-models-help sampling-box sampling-help sampling-model sampling-rows sampling-reset sampling-note installed-box installed-list bench-box bench-help bench-models bench-run bench-stop bench-status bench-results suggested-box suggested-offline suggested-hardware suggested-hardware-edit suggested-hardware-form hardware-ram hardware-vram hardware-reset hardware-cancel suggested-help suggested-hide-wrap suggested-hide-big suggested-list custom-download custom-model-name custom-model-check custom-model-note custom-model-cards hf-token-models hf-token-save-models hf-token-clear-models hf-token-note-models settings-searchindex searchindex-tabs search-engine-health xn-semantic embedding-error embedding-error-fix-row embedding-error-fix embedding-error-fix-status search-engine-config search-engine-help builtin-model-name builtin-embed-note pref-semantic-auto-install semantic-auto-install-label semantic-auto-install-hint semantic-auto-install-help pref-search-rerank search-rerank-help embedding-model-select embedding-apply embedding-ollama-note embedding-offline-note embed-choices embed-choices-status embed-choices-cache embed-found embed-found-empty embed-legacy-box embed-legacy embed-pull-name embed-pull-go embed-pull-status hf-token-search hf-token-save-search hf-token-clear-search hf-token-note-search reindex-box reindex-help reindex-progress reindex-label reindex-stale reindex-blurb reindex-start search-relevance-help search-relevance-group search-relevance-intro pref-search-min-sim pref-search-z-margin pref-search-reset currency-rates-group currency-rates-help currency-rates-date currency-rates-text currency-rates-save currency-rates-reset currency-rates-status settings-personas personas-tabs personas-help persona-list pref-style pref-answer-length answer-length-help pref-personas-off personas-off-help pref-personal-wording personal-wording-help pref-voice pref-voice-sample composer-voice-help pref-insight composer-insight-help dashboard-persona-mark dashboard-persona-select dashboard-greeting-regenerate dashboard-greeting-status persona-name persona-prompt persona-placeholder-hint persona-add persona-status persona-export persona-import persona-import-file settings-skills skills-tabs skills-count settings-skills-help skill-list skill-folder-line skill-add-fold skill-name skill-description skill-prompt skill-steps skill-inputs skill-tools-help skill-tool-list skill-verify-help skill-verify-tool skill-verify-expect skill-verify-value skill-verify-untagged skill-add skill-cancel skill-status skill-share skill-export skill-import skill-import-file settings-templates templates-help template-list template-name template-description template-body template-add template-draft template-cancel template-status settings-memory memory-help memory-budget memory-new memory-add memory-status memory-list memory-empty settings-learned learned-check learned-tabs pref-learned-audit learned-from-you learned-check-result learned-check-summary learned-check-list learned-check-undo learned-help learned-switches-group learned-paused-banner learned-switches learned-run-now learned-run-note learned-kind learned-search learned-status learned-selectbar learned-selected-count learned-bulk-reset learned-bulk-delete learned-bulk-done learned-list learned-empty learned-pager learned-prev learned-count learned-next learned-export learned-forget settings-tools tools-tabs tools-offered-group tool-focus-help tool-focus-auto tool-focus-status small-model-mode-help small-model-mode small-model-mode-status tools-budget-group run-budget-help run-budget-tokens run-budget-seconds run-budget-status tools-allowed-group tool-filter tool-count tool-list tool-filter-empty mcp-config-group mcp-config-help pref-mcp-writes mcp-config-snippet mcp-config-note mcp-config-copy mcp-skill-row mcp-skill-copy mcp-skill-toggle mcp-skill-snippet mcp-client-name mcp-client-create mcp-client-cats mcp-client-tags mcp-client-writes mcp-client-made mcp-client-snippet mcp-client-copy mcp-client-list mcp-oauth-head mcp-oauth-list settings-appearance appearance-tabs themes-help theme-presets theme-surprise theme-override-note custom-themes custom-theme-name custom-theme-save look-export look-import look-import-file theme-reset theme-clear-overrides palette-grid look-surprise theme-seg accent-swatches accent-custom accent-custom-clear accent-preview accent-offer accent-offer-text accent-offer-use accent-offer-dot accent-offer-label page-bg-custom page-bg-clear harmony-base harmony-kind harmony-apply harmony-note fontsize-seg font-seg density-seg read-leading-row read-leading read-measure-row read-measure radius-slider radius-value zoom-out zoom-slider zoom-in zoom-value zoom-reset border-style-seg shadow-intensity shadow-intensity-value motion-help perf-mode-row perf-mode-hint perf-mode glass-row glass-toggle page-wash-row page-wash-toggle glass-sheen-row glass-sheen-toggle glass-controls-row glass-controls-toggle glass-sheen-strength-row glass-sheen-strength glass-sheen-strength-value glass-blur-row glass-blur glass-blur-value glass-opacity-row glass-opacity glass-opacity-value glass-opacity-help contrast-toggle progress-motion-row progress-motion-hint progress-motion pref-show-thinking-words motion-row motion-seg ui-motion-row ui-motion-toggle reply-motion-row reply-motion-toggle panel-push-row panel-push-toggle panel-restore-row panel-restore-toggle avatar-motion-row avatar-motion avatar-follow-row avatar-follow avatar-buddy-row avatar-buddy avatar-buddy-recall avatar-buddy-make avatar-buddy-make-text avatar-buddy-make-go avatar-buddy-size-row avatar-buddy-size avatar-buddy-actions-row avatar-buddy-actions avatar-buddy-motion-row avatar-buddy-motion-why avatar-buddy-motion avatar-buddy-rest-row avatar-buddy-rest avatar-buddy-rest-help avatar-buddy-showy-row avatar-buddy-showy desktop-companion-row pref-desktop-companion desktop-companion-help avatar-buddy-presets-fold avatar-buddy-presets avatar-buddy-preset-name avatar-buddy-preset-save avatar-buddy-activities-fold avatar-buddy-activities avatar-buddy-custom avatar-buddy-name avatar-buddy-shuffle avatar-buddy-parts atlas-style-row atlas-style assistant-avatar-row assistant-avatar atlas-look-row atlas-look face-look-row face-look dash-mark-row dash-mark bg-art-toggle bg-style-row bg-style-hint bg-art-style bg-motion-row bg-motion-hint bg-motion bg-intensity-row bg-intensity bg-intensity-value statusbar-help status-bar-items status-bar-clock-toggle status-autohide-toggle custom-css-help custom-css custom-css-apply custom-css-clear custom-css-status appearance-reset settings-extras packages-help extras-bundles extras-selectbar extras-selected-count extras-bulk-install extras-bulk-reinstall extras-bulk-remove extras-bulk-done extras-list extras-status extras-log-wrap extras-log voice-model-wrap voice-model-select voice-model-state voice-model-note voice-model-remove voice-skip-silence-row voice-skip-silence voice-language-row voice-language-select voice-vocabulary packages-embed-pointer packages-embed-link settings-shortcuts shortcuts-tabs shortcut-list-settings shortcut-status-settings pref-single-keys shortcuts-reset-settings always-available-help capture-anywhere-box capture-anywhere-help capture-hotkey-row pref-capture-hotkey-on pref-capture-hotkey capture-hotkey-status capture-command capture-command-copy settings-preferences preferences-tabs profile-avatar profile-head-name profile-look profile-look-shuffle profile-look-reset profile-look-parts pref-display-name pref-profile-enabled pref-profile pref-profile-count prefs-save prefs-status prefs-unsaved profile-delete settings-general general-tabs pref-bin-days pref-week-start pref-date-order pref-time-format pref-birthday pref-season-hemisphere pref-holiday-region-row pref-holiday-region holiday-region-help pref-before-includes-day pref-chat-retention pref-notif-mute-except-reminders settings-notif-help notifications-help pref-writing-style pref-smart-punctuation pref-link-offers pref-link-ignored-row pref-link-ignored-count pref-link-ignored-reset pref-check-link-text pref-autocorrect search-suggest-box pref-search-suggest search-suggest-help mic-settings mic-settings-controls read-aloud-box pref-read-aloud-voice pref-read-aloud-voice-name pref-read-aloud-rate read-aloud-help simple-mode-box pref-simple-mode simple-mode-help usage-box usage-help usage-most usage-unused usage-clear settings-websearch websearch-tabs websearch-help pref-web-search pref-web-store web-store-clear pref-web-browser-reads pref-web-expand search-provider-picker search-provider-status pref-searxng searxng-detect searxng-status searxng-help searxng-host-state searxng-host-help searxng-backend searxng-port searxng-start searxng-stop searxng-reinstall searxng-host-status searxng-autostart searxng-install-progress searxng-install-line searxng-output-fold searxng-output settings-tasks tasks-tabs tasks-count tasks-live-group tasks-live-help task-list tasks-empty task-history-box task-history task-history-clear job-runs-group job-runs-help job-runs-list tasks-ai-group autonomous-ai-help pref-autonomous-tasks settings-manage-categories settings-manage-tags pref-filing-style-name pref-filing-style pref-ai-first-filing pref-auto-file-sensitive pref-ask-when-unsure pref-background-filing pref-warm-search-model pref-filing-wait pref-filing-wait-reset pref-auto-caption-images pref-auto-read-image-text autonomous-settings-panel pref-auto-tag pref-auto-link pref-auto-dedupe pref-auto-stale-review pref-auto-capture pref-autonomous-interval pref-autonomous-model autonomous-trigger autonomous-review autonomous-review-title autonomous-review-list autonomous-review-clear autonomous-review-undo-all battery-mode-help pref-battery-mode low-power-help pref-power-animations-battery pref-power-art-battery pref-power-jobs-battery pref-power-warmup-battery pref-power-animations-mains pref-power-art-mains pref-power-jobs-mains pref-power-warmup-mains quit-help app-quit settings-data data-tabs export-help export-json export-csv export-md export-folder export-backup-zip export-backup-password open-exports-row open-exports-folder export-save-dir-row pref-export-dir pref-export-dir-reset export-save-dir-status exports-recent exports-refresh exports-empty exports-list settings-file-group settings-file-help settings-file-export settings-file-import settings-file-input settings-file-status sync-group sync-help sync-pair-row sync-address sync-password sync-pair sync-paired-row sync-paired sync-unpair sync-now sync-reset sync-folder-open sync-status duplicates-help find-duplicates duplicate-threshold duplicate-threshold-value duplicate-status duplicate-groups restore-bundle-help restore-bundle-file restore-bundle restore-bundle-password restore-bundle-status import-md-files import-md import-md-folder import-md-folder-btn import-md-status import-dir-path import-dir import-dir-status xn-documents import-document-file import-document import-document-status import-document-help import-app-box import-app-help import-notion-file import-notion import-obsidian-file import-obsidian import-evernote-file import-evernote import-apple-file import-apple import-readwise-file import-readwise import-kindle-file import-kindle import-memorymap-file import-memorymap import-app-status web-clip-box web-clip-help web-clip-bookmarklet web-clip-copy web-clip-try web-clip-status storage-space-notice integrity-notice backup-now backup-status backup-schedule backup-list backup-retention-row backup-retention backup-retention-status backup-copy-row pref-backup-copy-dir pref-backup-copy-clear backups-help erase-box erase-help erase-backup erase-backup-status erase-word erase-password erase-submit erase-status app-cache-help clear-app-cache clear-box clear-help clear-recents-what clear-recents clear-previews-what clear-previews clear-guide-what clear-guide clear-dismissed-what clear-dismissed dismissed-toggle dismissed-list recent-changes-box recent-changes-help recent-changes-list settings-account account-tabs account-help account-facts sign-in-help account-password-on-open lan-help account-allow-lan account-lan-state account-lan-held account-lan-held-text account-lan-allow-here account-lan-addresses account-lan-firewall account-lan-firewall-command account-lan-firewall-copy account-lan-trust account-lan-ask account-lan-any account-lan-plain account-lan-handshakes account-lan-pending-wrap account-lan-pending account-lan-devices-help account-lan-devices account-lan-networks account-lan-untrusted-wrap account-lan-untrusted account-lan-restart account-lan-cert account-lan-fingerprint account-lan-cert-names account-lan-cert-expiry account-lan-authority account-lan-download account-lan-regenerate lan-trust-help account-names-group address-names-help account-local-name account-local-name-suffix account-local-name-env account-domains account-domains-env account-names-save account-names-status change-password-help account-current account-new account-confirm account-change account-status account-pin-group account-pin-state pin-help account-pin-fields account-pin-new account-pin-confirm account-pin-set account-pin-forget account-pin-status rekey-help account-rekey account-rekey-status account-sessions account-sessions-note sessions-help account-idle-ttl account-private-idle lock-notices-row lock-notices-toggle screensaver-kind new-notes-private-row pref-new-notes-private account-make-all-private account-make-all-status account-lock-all account-recovery-state recovery-key-help account-recovery-make account-recovery-status forgot-password-help settings-privacy privacy-tabs privacy-your-data privacy-help privacy-covers privacy-verdict privacy-range privacy-range-note privacy-destinations privacy-empty privacy-model privacy-model-meta privacy-listening privacy-lan-addresses privacy-switches privacy-refresh settings-logs logs-help-toggle log-live log-filter log-view-toggle logs-refresh logs-help logs-more-menu log-source log-level log-requests log-follow-label log-follow logs-email-bundle logs-diag-copy logs-diag-save logs-sampler logs-copy logs-clear logs-bundle log-terminal-hint logs-dropped log-list log-terminal logs-empty logs-empty-title logs-empty-text logs-empty-clear logs-filtered-out settings-help help-tabs tour-start-btn show-guide-btn show-get-started-btn tour-replay-buttons help-search help-search-status help-open-manual help-topics help-empty atlas-open atlas-row-help atlas-row-starters credits-fold credits-list settings-about about-tabs about-emblem about-facts about-version about-address about-build about-started about-data about-motion about-github about-copy-details about-restart-row about-restart about-force-reload about-install-row about-install about-install-note about-install-help running-copies-group running-copies-note running-copies-help running-copies-list health-group health-checked health-last-backup health-data-dir health-integrity-check health-integrity health-db-size storage-bar storage-legend media-orphans-row media-orphans-line media-orphans-delete health-counts health-jobs health-search health-latency health-last-error maintenance-group maintenance-help maintenance-actions maintenance-doctor maintenance-reinstall maintenance-logs maintenance-shortcut maintenance-uninstall maintenance-reinstall-row maintenance-reinstall-note maintenance-restart maintenance-reinstall-cancel maintenance-status maintenance-doctor-rows pref-update-check pref-update-bar update-check-row update-check-now update-apply-now update-check-status pref-auto-update pref-update-channel-main pref-update-beta update-channel-help update-version-row update-show-versions update-version-select update-install-version update-version-status desktop-console-row pref-show-console desktop-console-hint desktop-tray-row pref-close-to-tray desktop-tray-hint desktop-advanced-fold pref-new-window-on-launch changelog-fold changelog-body about-take-tour about-shortcuts"></script>
         </div>
       </div>
     </div>

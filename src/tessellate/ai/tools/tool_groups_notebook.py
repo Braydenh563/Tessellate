@@ -6,9 +6,9 @@ the prompt budget nothing until a cue below names them.
 
 from __future__ import annotations
 
-WRITE = {"rename_board", "duplicate_board", "export_note", "set_setting"}
+WRITE = {"rename_board", "duplicate_board", "export_note", "set_setting", "edit_tasks"}
 #: They change something already there, so they ask first.
-CHANGE = frozenset({"rename_board", "set_setting"})
+CHANGE = frozenset({"rename_board", "set_setting", "edit_tasks"})
 #: They add something new, so they run with an Undo.
 ADD = frozenset({"duplicate_board", "export_note"})
 
@@ -31,6 +31,16 @@ GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
     (
         ("export_note", "search_notes"),
         ("export", "download", "as markdown", "save as a file"),
+    ),
+    #: The agent takes the person there (L-chat-990): a place in Tools and features, ringed on screen.
+    (
+        ("find_on_screen", "search_help"),
+        ("show me where", "where is the", "where do i find", "where can i find", "take me to", "walk me through", "point me to", "show me around"),
+    ),
+    #: The checklist lines of the notes (L-general-1007): offered by cue, so the full list pays nothing for them.
+    (
+        ("list_tasks", "edit_tasks", "search_notes"),
+        ("my tasks", "task list", "to-do", "todo", "to do list", "open tasks", "tick off", "check off", "the task", "a task", "add a task", "someday"),
     ),
     (
         ("set_setting", "search_help"),

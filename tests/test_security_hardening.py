@@ -203,3 +203,13 @@ def test_cryptography_is_pinned_past_the_two_advisories():
     assert spec, "cryptography is no longer in requirements.txt"
     floor = re.search(r">=(\d+)", spec.group(1))
     assert floor and int(floor.group(1)) >= 49, spec.group(0)
+
+
+def test_a_link_with_credentials_is_refused_by_name():
+    import pytest
+
+    from tessellate.core import security
+
+    with pytest.raises(security.UnsafeUrl) as caught:
+        security.public_addresses("http://user@127.0.0.1:8799/")
+    assert "user name or password" in str(caught.value)

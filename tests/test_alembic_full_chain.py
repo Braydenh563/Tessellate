@@ -114,3 +114,24 @@ def test_an_update_that_will_migrate_takes_a_safety_copy_first(tmp_path):
 
     _ensure_alembic_baseline(db_path)  # now at head: an ordinary launch
     assert len(list((tmp_path / "backups").glob("tessellate-*.db"))) == 1
+
+
+def test_head_to_baseline_and_back_on_a_database_the_app_made(tmp_path):
+    """L-general-645: `alembic downgrade` failed on a database the app itself made (its own index on a dropped
+    column, its `readings` view over a table a batch rebuild renames), leaving `_alembic_tmp_*` tables and two
+    version rows. Every revision now walks down to the baseline and up to head again on such a database."""
+    db = tmp_path / "app.db"
+    DatabaseManager(db)
+    _ensure_alembic_baseline(db)
+    before = _columns(db)
+    command.downgrade(_config(db), BASELINE)
+    leftovers = [t for t in _columns(db) if t.startswith("_alembic_tmp")]
+    assert not leftovers
+    command.upgrade(_config(db), "head")
+    after = _columns(db)
+    assert after == before
+    con = sqlite3.connect(db)
+    try:
+        assert len(con.execute("SELECT * FROM alembic_version").fetchall()) == 1
+    finally:
+        con.close()

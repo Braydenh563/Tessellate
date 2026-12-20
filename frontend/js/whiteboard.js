@@ -691,7 +691,7 @@ renderWhiteboard.parts.wbNodeDrag = function wbNodeDrag() {
     // exclusion its pointerdown started a card drag the same way a resize
     // handle's did before it was excluded (see that comment above), so the
     // click never registered and the toggle silently did nothing.
-    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more"))
+    .filter((event) => !wbIsSecondTouch(event) && !WB_BRUSH_TOOLS.has(window.currentTool) && window.currentTool !== "lasso" && !event.ctrlKey && !event.button && !event.target.closest(".wb-resize-handle, .wb-rotate-handle, .wb-card-more, .wb-card-open"))
     .on("start", dragStart)
     .on("drag", dragging)
     .on("end", dragEndNode);
@@ -723,9 +723,22 @@ renderWhiteboard.parts.wbCardExpandHeight = function wbCardExpandHeight(el, d) {
   }
 };
 
+//: **A note on a board says so, and opens** (L-whiteboard-127): the note's icon as a link-looking button.
+//: Pressed or reached by Enter it opens the note with a way back; the drag filter in `wbNodeDrag` leaves it be.
+renderWhiteboard.parts.wbCardOpen = function wbCardOpen(card, d) {
+  card.append("button")
+    .attr("type", "button")
+    .attr("class", "ghost small icon-button wb-card-open")
+    .attr("title", "Open the note")
+    .attr("aria-label", "Open the note")
+    .each(function () { setLabel(this, "ph:note"); })
+    .on("click", (event) => { event.stopPropagation(); wbMapOpenReference.card(d.id); });
+};
+
 //: A new card's note, drawn through the markdown renderer with its Show more control.
 renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
   const card = d3.select(this);
+  renderWhiteboard.parts.wbCardOpen.call(this, card, d);
   const entry = entriesById.get(String(d.entry_id));
   if (!entry) {
     // **"Loading…" with nothing loading.** `entriesById` is built from
@@ -1386,7 +1399,10 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: Rendered now rather than on the next frame, because the framing below
   //: measures the nodes it is about to fit (a map node is `height: auto`, so
   //: its real size only exists once it is in the document).
-  if (wbIsMap()) renderWhiteboardNow();
+  if (wbIsMap()) {
+    renderWhiteboardNow();
+    await wbMapTidyFresh({ onlyStacked: true });
+  }
   wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
   await listed.wait;
   //: **A board is a place, so opening one is a navigation.** Asked as part of
