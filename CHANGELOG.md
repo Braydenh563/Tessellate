@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: the global hotkey's message-loop thread and the model download's socket reader are named exceptions in the thread lints, each with its reason (L-general-999, L-chat-812).
 - Whiteboard: a card's open-the-note mark is drawn in the accent's text colour, so it keeps its contrast on every palette (L-whiteboard-127).
 - Build: the copied Appearance panel rules and the vendor provenance manifest are regenerated after the merges that changed their sources (the Phosphor faces were re-subset in 6c571b91).
 - Tests: the SVG upload's refusal (`NOT_CLEANABLE`) is a checked route sentence, as it moved into its own module.
