@@ -75,6 +75,8 @@ MANUAL = {
     "rename_board": ("whiteboard-boards.js", 'apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify({ title: typed.slice(0, 100) }) });', "a board's name, click and type"),
     "duplicate_board": ("boards-gallery.js", "apiJson(`/whiteboard/boards/${board.id}/duplicate`, {", "Library, Boards & maps, a board's menu, Duplicate"),
     "export_note": ("entry-menu.js", "downloadFromApi(`/entries/${entry.id}/export.md`", "a note's ⋮ menu, Download as markdown"),
+    "export_notes": ("batch-more.js", "downloadFromApi(`/export/markdown?ids=${ids.join(\",\")}`", "Notes, select several, Export"),
+    "delete_reminder": ("reminder-edit.js", "loadReminders.binOne = async function (reminder)", "Reminders, a reminder's delete"),
     "set_setting": ("companion-menu.js", 'await setPreference("desktop_companion", !onDesktop);', "Settings, and the companion's menu"),
     "add_board_shape": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library's shapes and frames"),
     "place_library_item": ("whiteboard-library.js", "async function wbLibPlace(entry, at = null", "a board, the Library, click or drag a tile"),

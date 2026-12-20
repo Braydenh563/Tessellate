@@ -58,6 +58,8 @@ FALSE_CLAIMS = {
     "rename_board": ({}, {"board_id": 999_999, "title": "Kitchen renovation"}),
     "duplicate_board": ({}, {"board_id": 999_999, "title": "Kitchen (copy)", "copied_from": 1}),
     "export_note": ({}, {"path": "/nonexistent/exports/boiler.md", "bytes": 12}),
+    "export_notes": ({}, {"path": "/nonexistent/exports/notes.zip", "bytes": 12}),
+    "delete_reminder": ({"reminder_id": 1}, {"binned": 1}),
     "set_setting": ({}, {"setting": "spell check", "preference": "spelling_variant", "value": "british"}),
 }
 
@@ -81,6 +83,14 @@ def test_a_verifier_refuses_what_the_notebook_does_not_show(app_state, name):
             session.add(document)
             session.commit()
             args["document_id"] = document.id
+    if name == "delete_reminder":
+        from tessellate.core.database import Reminder, utcnow
+
+        with deps.get_db().session() as session:
+            reminder = Reminder(text="Kept", due_at=utcnow())
+            session.add(reminder)
+            session.commit()
+            args["reminder_id"] = reminder.id
     with deps.get_db().session() as session:
         problem = verify.check(session, name, args, result)
     assert problem and problem.startswith(f"{name} did not take effect")

@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import context, fence, librarian, memory, tools
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
@@ -102,13 +102,18 @@ def _now_hint() -> str:
     return now_hint
 
 
-def _notes_section(notes: list[dict], budget: "context.ContextBudget | None") -> str:
-    """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut."""
+def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None) -> str:
+    """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut.
+
+    `named` holds the ids the last answer already named on a follow-up that needs no new retrieval; those go in short (L-chat-825)."""
+    named = named or set()
+
+    def render(note: dict) -> str:
+        return librarian.note_for_prompt(note, followup_context.NAMED_NOTE_CHARS) if note.get("id") in named else librarian.note_for_prompt(note)
+
     dropped_notes = 0
     if budget is not None:
-        notes, dropped_notes = context.fit_notes(
-            notes, budget.notes_chars, librarian.note_for_prompt
-        )
+        notes, dropped_notes = context.fit_notes(notes, budget.notes_chars, render)
 
     numbered = "\n".join(
         # Same caveats the plain (no-tools) librarian prompt already gives,
@@ -127,9 +132,10 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None") ->
         #: place in the turn's `raw_results`, where the bubble looks it up.
         f"{librarian._pictures_hint(note, i)}"
         f"{' (attached by me)' if note.get('attached') else ''}"
+        f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{librarian._match_info_hint(note.get('match_info'))} "
-        f"{librarian.note_for_prompt(note)}"
+        f"{render(note)}"
         for i, note in enumerate(notes, start=1)
     )
     #: **No match is not an empty notebook** (INBOX 527, Qwen2.5-1.5B): with
@@ -205,7 +211,7 @@ def build_agent_messages(
         past = context.fit_history(past, budget.history_chars)
     messages.extend(past)
 
-    body = _notes_section(notes, budget)
+    body = _notes_section(notes, budget, followup_context.named_ids(question, notes, history))
     user_message = {
         "role": "user",
         "content": f"{librarian._app_help(question)}{body}My request: {question}",
@@ -671,6 +677,7 @@ def _prepare_turn(
         mode=mode,
         images=images,
     )
+    memory.with_recalled(messages, memory.recalled_for(session, question))
     focus_names = _focus_names(question, history, notes, allowed_tools, tier)
     barred = set(blocked_tools or ())
     offered, unoffered = _first_toolbox(session, question, focus_names, tier, budget, barred)

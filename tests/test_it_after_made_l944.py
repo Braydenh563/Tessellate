@@ -91,7 +91,7 @@ def _confirmed(client, question=NEW) -> tuple[list[dict], dict]:
     ([{"name": "create_note", "arguments": {"content": "x"}}], [{"name": "delete_note", "arguments": {"note_id": 7}}], {"note_ids": [7], "refs": []}),
     ([{"name": "tag_note", "arguments": {"note_ids": [3], "add": ["home"]}}], [], {"note_ids": [3], "refs": []}),
     ([{"name": "edit_note", "arguments": {"note_id": 4, "category": "Home"}}], [{"name": "edit_note", "arguments": {"note_id": 4}}], {"note_ids": [4], "refs": []}),
-    ([{"name": "create_reminder", "arguments": {"text": "x"}}], [{"name": "bin_reminder", "arguments": {"reminder_id": 9}}], {"note_ids": [], "refs": [{"kind": "reminder", "id": 9}]}),
+    ([{"name": "create_reminder", "arguments": {"text": "x"}}], [{"name": "delete_reminder", "arguments": {"reminder_id": 9}}], {"note_ids": [], "refs": [{"kind": "reminder", "id": 9}]}),
     ([{"name": "create_document", "arguments": {"title": "x"}}], [{"name": "delete_document", "arguments": {"document_id": 2}}], {"note_ids": [], "refs": [{"kind": "document", "id": 2}]}),
 ])
 def test_what_a_done_act_made(steps, undo, want):
@@ -100,7 +100,7 @@ def test_what_a_done_act_made(steps, undo, want):
 
 @pytest.mark.parametrize(("steps", "undo"), [
     ([{"name": "delete_note", "arguments": {"note_id": 7}}], [{"name": "restore_note", "arguments": {"note_id": 7}}]),
-    ([{"name": "bin_reminder", "arguments": {"reminder_id": 9}}], [{"name": "restore_reminder", "arguments": {"reminder_id": 9}}]),
+    ([{"name": "delete_reminder", "arguments": {"reminder_id": 9}}], [{"name": "restore_reminder", "arguments": {"reminder_id": 9}}]),
     ([{"name": "set_theme", "arguments": {"theme": "dark"}}], []),
 ])
 def test_a_binned_thing_or_a_setting_is_nothing_to_point_at(steps, undo):

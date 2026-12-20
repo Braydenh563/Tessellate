@@ -391,7 +391,9 @@ MORE_TOPICS: list[dict] = [
             "cut off shows as stopped, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
-            "learned, What may run, Model bench. When the stored chat model is "
+            "learned, What may run, Model bench. Once a test has finished, the welcome's "
+            "setup step suggests that model with its scores, if it is installed and is "
+            "not already the chat model: Use this one switches, Not now leaves it. When the stored chat model is "
             "not installed, the first launch picks the largest one that is, and "
             "says so once: which chat, background and picture models it chose "
             "and why, with Change, which opens Settings, Models."
@@ -1225,7 +1227,7 @@ TOPIC_META: dict[str, dict] = {
     "quick-add": {"title": "Dates and tags read as you type", "path": "Reminders, Quick note, New meeting, Timeline search, the command palette"},
     "note-outbox": {"title": "Saving while the server is away", "path": "Notes tab, above Capture"},
     "attachments": {"title": "Pictures and files in a note", "path": "Capture, or a note being edited"},
-    "chat-attach-cards": {"title": "Notes and files attached to a chat message", "path": "Chat, above the box and above a sent message"},
+    "chat-attach-cards": {"title": "Notes and files attached to a chat message", "path": "Chat, above the box and above a sent message"}, "pinned-chat-context": {"title": "Keeping a note in every chat", "path": "Notes tab, a note's three-dot menu, Atlas"},
     "chat-model-picker": {"title": "Choosing the model for a box", "path": "Chat, Ask and Writing, beside the mode buttons"},
     "chat-list": {"title": "Finding and sorting your saved chats", "path": "Chat tab, the Chats list"},
     "queued-messages": {"title": "Messages that wait their turn", "path": "Chat, the popup agent or the Guide, the box while a reply is written"},
@@ -1280,7 +1282,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists", "note-tasks", "screen-driving",
     )),
     ("Documents and code", (
@@ -1413,7 +1415,7 @@ MORE_TOPICS.append({
         "stays form. When two readings stay close it answers the likelier and offers the other as a Did you mean "
         "chip; press it to ask again with that word. A word that is one of your own titles or tags is left as it is. "
         "A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word. "
-        "The chat box, the Ask box, Quick note and the meeting transcript underline a grammar slip as you pause (a double line); click it for the fix "
+        "The chat box, the Ask box, Quick note, the capture card, the writing desk's thoughts box and the meeting transcript underline a grammar slip as you pause (a double line); click it for the fix "
         "or Ignore this one. The Grammar check switch in a document's writing panel turns it off."
     ),
 })

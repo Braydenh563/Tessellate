@@ -96,9 +96,13 @@ def _after_content_edit(session: Session, entry, text: str | None) -> None:  # n
 
 
 def _apply_flags(session: Session, entry, body) -> None:  # noqa: ANN001
-    """Colour (null clears it) and draft from an edit, each saved when it moves."""
+    """Colour (null clears it), pinned-as-context and draft from an edit, each saved when it moves."""
     if "colour" in body.model_fields_set and body.colour != entry.colour:
         entry.colour = body.colour
+        session.commit()
+    if body.pinned_context is not None and body.pinned_context != entry.pinned_context:
+        entry.pinned_context = body.pinned_context
+        manager.log_action(session, "edited", "entry", entry.id, "pinned as context" if body.pinned_context else "unpinned as context")
         session.commit()
     if body.is_draft is not None and body.is_draft != entry.is_draft:
         entry.is_draft = body.is_draft

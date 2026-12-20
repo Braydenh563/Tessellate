@@ -123,7 +123,7 @@ HELP_TOPICS: list[dict] = [
             "own in Settings, Skills (its tab row goes to Your skills, Add or Share; New skill in the pane's bar opens the form). A skill can use the AI's tools, so it "
             "does the work rather than just describing it (start a Chat message with dry run: and Agent says what it would change, changing nothing). A skill can also be "
             "a Markdown file saved in the skills folder that Settings, Skills "
-            "names; it is listed without a restart. A skill another program saved is marked From and that program's name in the Library, and each change it makes asks first until you edit it. With no model running, nine built-in skills "
+            "names; it is listed without a restart. A finished skill run ends with Run again: the inputs reopen, filled with the last run's, and OK starts a new run. A skill another program saved is marked From and that program's name in the Library, and each change it makes asks first until you edit it. With no model running, nine built-in skills "
             "still run, read straight off your notes with no AI and labelled as such: Summarise my week, "
             "Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes, Link related notes, "
             "Tidy suggestions, Notebook health check and Find notes worth combining. "
@@ -416,8 +416,7 @@ HELP_TOPICS: list[dict] = [
             "Tessellate can pick up small facts and preferences as you write and "
             "chat, always asking first, never assumed. Accept or decline each "
             "suggestion right in the chat, and review or forget anything it has "
-            "learned in Settings, What it remembers, which also lists the "
-            "patterns you confirmed, to edit, remove or mark not right."
+            "learned in Settings, What it remembers, which also lists the patterns you confirmed, to edit, remove or mark not right. Each memory sits in a tier you choose from its three-dot menu: Always in the prompt (carried on every turn, inside a small budget), Recalled when it applies (carried only on a turn whose question shares a word with it), or Keep, never send (kept for you, never sent). A move has Undo, and nothing moves or goes by itself."
         ),
         "badge": {"label": "What it remembers", "section": "memory"},
     },

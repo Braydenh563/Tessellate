@@ -131,6 +131,41 @@ def _export_note(session: Session, args: dict) -> dict:
     }
 
 
+#: A zip of a selection, not the notebook: enough for a tag or a category, small enough to read back in a turn.
+MAX_EXPORT_NOTES = 500
+
+
+def _export_notes(session: Session, args: dict) -> dict:
+    """Several notes as the Markdown zip the Notes selection's Export writes (`build_markdown_export`), saved to the exports folder.
+    Private and binned notes never go in: the same `_visible` rule every reading tool starts from."""
+    from tessellate.api.routes_entries import safe_filename
+    from tessellate.api.routes_files_exports import SaveFileBody, save_generated_file
+    from tessellate.api.routes_settings_transfer import build_markdown_export
+    from tessellate.core.database import Entry
+
+    raw = args.get("note_ids")
+    if raw not in (None, "", []):
+        wanted = [int(i) for i in (raw if isinstance(raw, list) else [raw])]
+        found = list(session.scalars(select(Entry).where(Entry.id.in_(wanted), *_visible())))
+        label = f"{len(found)} chosen notes"
+        if len(found) < len(set(wanted)):
+            raise ToolError("Some of those notes are missing, binned or private, so none were exported; list them again with search_notes.")
+    else:
+        found, parts = _pool(session, args)
+        label = " and ".join(parts)
+    if not found:
+        raise ToolError("No notes match, so nothing was exported.")
+    if len(found) > MAX_EXPORT_NOTES:
+        raise ToolError(f"That is {len(found)} notes; {MAX_EXPORT_NOTES} is the most one export holds. Narrow it by tag or category.")
+    zipped = build_markdown_export(session, [e.id for e in found])
+    saved = save_generated_file(SaveFileBody(filename=safe_filename(f"notes {label}"[:60], "zip"), content_base64=base64.b64encode(zipped).decode()))
+    return {
+        "count": len(found), "format": "markdown zip", "filename": saved["filename"], "path": saved["path"], "bytes": saved["bytes"],
+        "note_ids": [e.id for e in found][:50],
+        "label": f"ph:export Exported {len(found)} notes ({label}) as a markdown zip",
+    }
+
+
 #: What a person can ask for by name, and the preference it moves. Only what the server holds and validates:
 #: looks and text size live in the browser (device-only): `_device_setting` hands the page the value.
 SETTINGS: dict[str, tuple[str, str, tuple[str, ...]]] = {

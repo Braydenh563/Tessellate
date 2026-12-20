@@ -216,6 +216,8 @@ class EntryUpdate(BaseModel):
             return None
         return normalise_tags(tags)
     pinned: bool | None = None
+    #: Keep it in every chat turn (L-chat-846).
+    pinned_context: bool | None = None
     #: A swatch key to set the colour, null to clear it; left out, it stays.
     colour: str | None = None
 
@@ -374,6 +376,7 @@ class EntryOut(BaseModel):
     edited_at: datetime | None = None
     parent_id: int | None = None
     pinned: bool = False
+    pinned_context: bool = False
     #: The note's own colour, a swatch key (INBOX 1479); null for none.
     colour: str | None = None
     user_filed: bool = False

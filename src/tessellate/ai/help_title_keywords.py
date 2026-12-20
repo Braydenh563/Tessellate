@@ -35,7 +35,7 @@ BY_TITLE: dict[str, tuple[str, ...]] = {
     "editor-offers": ("offers while you write",),
     "attachments": ("pictures and files in a note",),
     "chat-model-picker": ("choosing the model for a box",),
-    "chat-attach-cards": ("notes and files attached to a chat message",),
+    "chat-attach-cards": ("notes and files attached to a chat message",), "pinned-chat-context": ("keeping a note in every chat",),
     "tag-manager": ("managing tags",),
     "manage-categories": ("managing categories",),
     "note-history": ("a note's history",),

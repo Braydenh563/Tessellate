@@ -536,6 +536,31 @@
   // newest first, and only until the character budget runs out, so a long list
   // quietly stops including its oldest entries. Saying so beats letting someone
   // wonder why the rule they saved first is being ignored.
+  //: The three tiers (L-chat-845): where a memory sits decides when the AI reads it. A move undoes from the undo bar.
+  const MEMORY_TIERS = [
+    ["core", "ph:push-pin Always in the prompt", "Carried on every turn, inside the character budget"],
+    ["recall", "ph:magnifying-glass Recalled when it applies", "Carried only on a turn whose question shares a word with it"],
+    ["archive", "ph:archive Keep, never send", "Kept here and never sent to Atlas"],
+  ];
+  function memoryTierMenu(pref, redraw) {
+    const move = (tier, name) => async () => {
+      const moved = await apiJson(`/memory/${pref.id}`, { method: "PATCH", body: JSON.stringify({ tier }) }).catch((error) => toast(error.message || voiceLine("failed", "move that"), true));
+      if (!moved) return;
+      pushRequestUndo(`Moved a memory to ${name}`, `/memory/${pref.id}`, "PATCH", { tier: pref.tier }, { tier }, redraw);
+      redraw();
+    };
+    return kebabMenu(MEMORY_TIERS.map(([tier, label, title]) => ({ label, title, current: pref.tier === tier, run: move(tier, label.replace(/^ph:\S+ /, "")) })), "Where this memory is kept");
+  }
+  function memoryBudgetLine(data) {
+    const live = data.preferences.filter((p) => p.active && !p.proposed);
+    const count = (tier) => live.filter((p) => p.tier === tier).length;
+    if (!live.length) return "";
+    const parts = [`${count("core")} always in the prompt (about ${data.in_prompt} of ${data.budget_chars} characters, the newest kept when this runs out)`];
+    if (count("recall")) parts.push(`${count("recall")} recalled when a question applies`);
+    if (count("archive")) parts.push(`${count("archive")} archived, never sent`);
+    return `${parts.join(", ")}.`;
+  }
+
   async function renderMemorySettings() {
     const list = $("memory-list");
     const empty = $("memory-empty");
@@ -555,11 +580,7 @@
       return;
     }
 
-    const active = data.preferences.filter((p) => p.active).length;
-    budget.textContent = active
-      ? `${active} in use, about ${data.in_prompt} of ${data.budget_chars} characters. ` +
-        "The newest are kept when this runs out."
-      : "";
+    budget.textContent = memoryBudgetLine(data);
     empty.classList.toggle("hidden", data.preferences.length > 0);
 
     // Pending suggestions first. They are the only rows that need an answer,
@@ -666,7 +687,7 @@
           renderMemorySettings();
         });
 
-        row.append(text, toggle, remove);
+        row.append(text, memoryTierMenu(pref, renderMemorySettings), toggle, remove);
         return row;
       })
     );

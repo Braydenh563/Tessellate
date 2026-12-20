@@ -7,13 +7,10 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
-import json
 
-from tessellate.core.database import LIKE_ESCAPE, like_escape
 from tessellate.ai.tools._common import PREVIEW_CHARS, ToolError, _clip, _limit_arg
 from sqlalchemy.orm import Session
 from tessellate.core import deps
-from sqlalchemy import select
 from tessellate.ai import skills
 
 # --- documents, past chats, and skills ------------------------------------------
@@ -58,44 +55,10 @@ def _search_chat_history(session: Session, args: dict) -> dict:
     """Past conversations. "What did we decide last week?" was unanswerable:
     each turn only ever saw its own thread, so the assistant had no memory of
     anything said in a different chat."""
-    from tessellate.core.conversation_text import conversation_matches
-    from tessellate.core.database import Conversation
+    from tessellate.ai import chat_recall
 
-    limit = _limit_arg(args, default=5)
     term = str(args.get("query") or "").strip()
-    query = select(Conversation)
-    if term:
-        # Prefilter in SQL, then confirm in Python: `messages` is a JSON
-        # column, so a raw LIKE also matches its keys, "tent" is inside
-        # "content", which matched every conversation ever saved.
-        like = f"%{like_escape(term)}%"
-        query = query.where(
-            Conversation.title.ilike(like, escape=LIKE_ESCAPE)
-            | Conversation.messages.ilike(like, escape=LIKE_ESCAPE)
-        )
-    rows = list(
-        session.scalars(
-            query.order_by(Conversation.updated_at.desc()).limit(limit * 4 if term else limit)
-        )
-    )
-    if term:
-        rows = [c for c in rows if conversation_matches(c, term)][:limit]
-    found = []
-    for conversation in rows:
-        try:
-            messages = json.loads(conversation.messages)
-        except ValueError:
-            messages = []
-        excerpts = _excerpts(messages, term)
-        found.append(
-            {
-                "id": conversation.id,
-                "title": conversation.title,
-                "updated_at": conversation.updated_at.isoformat(),
-                "turns": len(messages) // 2,
-                "excerpts": excerpts,
-            }
-        )
+    found = chat_recall.recall(session, term, _limit_arg(args, default=5))
     return {
         "conversations": found,
         "found": len(found),
