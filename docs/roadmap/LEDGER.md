@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
-| chat | 0 | 217 | 0 | 0 | 55 | 217 |
+| chat | 0 | 216 | 0 | 0 | 55 | 216 |
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 563 | 0 | 2 | 230 | 563 |
+| all | 0 | 562 | 0 | 2 | 230 | 562 |
 
 ## Dispatch
 
@@ -302,7 +302,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-959** `chat` open, S: [low] Find anything result rows repeat the title in the snippet and the same reason on every row. From Fable audit general UI 2026-12-20, V-03, low polish. Evidence: Query 'launch' at 1440: snippets read 'Launch risks Launch risks 1. The store review...', 'Launch metrics Launch metrics Day-one...'; all 8 note rows end 'In Default space · matched the title' with one space in use. Verified: run. Fix (the class): strip a leading title from the snippet (the card gist rule, L-ui-modernisation-495); hide the space when only one exists. Covers part of the gap in L-general-880.
 - [ ] **L-chat-960** `chat` open, S: An act said with one note attached is not read as an act in chat: 'tag it home' or 'tag note 2 home' with a note attached answers "Home is one of the app's own tools", no card. The attached note should be what 'it' means and the act should run through the usual card. From L-chat-944 build 2026-12-20. Evidence: src/tessellate/api/chat_request.py:463 (_bind_it leaves an attached turn alone); tests/test_it_after_made_l944.py::test_an_attached_note_wins_over_the_frame
 - [ ] **L-chat-961** `chat` open, M: [high] With a model on, a follow-up the focus readers do not answer still searches past the framed note: after 'when is my mid sem', 'what time?' fetched all 8 seeded notes and 'what room?' after another answer fetched notes outside the frame; the retrieval query should carry the last frame's subject and note ids (measured with the fake transport). From L-chat-938 leftover, 2026-12-20. Evidence: src/tessellate/api/chat_service_first.py:1
-- [ ] **L-chat-991** `chat` open, L: In-app browser pane the AI and MCP clients can read and act on, sandboxed. From L-chat-878, owner 2026-12-20 ~09:35Z. Evidence: Owner chose to build it: a sandboxed in-app browser pane the AI and MCP clients can read and act on, after L-chat-990's border, cancel and audit log; Opus design and a security review first
 - [ ] **L-chat-992** `chat` open, S: Screen driver: stop a running step when the app locks, and let Escape also close what the walk opened. From L-chat-990 security review, 2026-12-20. Evidence: screen-driver.js checks the lock only between steps: a step running when the app locks finishes its opener behind the lock; Escape is swallowed on the first press so a modal a walk opened stays up after Stop
 
 ## whiteboard
