@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 0 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 9 | 0 | 0 | 72 | 9 |
-| general | 0 | 146 | 0 | 2 | 49 | 146 |
-| all | 0 | 551 | 0 | 2 | 230 | 551 |
+| general | 0 | 145 | 0 | 2 | 49 | 145 |
+| all | 0 | 550 | 0 | 2 | 230 | 550 |
 
 ## Dispatch
 
@@ -580,7 +580,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-736** `general` open, S: Reading and Captioning chip with ring on Library tiles and lightbox. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-34, area performance, impact 2. Evidence: no chip found
 - [ ] **L-general-737** `general` open, M: UI stalls while OCR and captioning start. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-36, area performance, impact 2. Evidence: uploads parsed in child process (CHANGELOG 1846); startup stall not verified
 - [ ] **L-general-739** `general` open, S: Companion double-click leaves it floating. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-26, area companions, impact 2. Evidence: not verified fixed
-- [ ] **L-general-741** `general` open, S: Mermaid frame sandbox as defence in depth. From BACKLOG audit 2026-12-19, BL-placed-from-the--5, area security-privacy, impact 1. Evidence: not found
 - [ ] **L-general-743** `general` open, M: More companion biological actions. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-11, area companions, impact 1. Evidence: poses done (CHANGELOG 4192); open-ended
 - [ ] **L-general-744** `general` open, S: Theme paragraph relative time. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-13, area notes, impact 1. Evidence: not verified
 - [ ] **L-general-746** `general` open, S: E2E flake on held answers. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed

@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed the Mermaid frame sandbox row: the diagram renders in an `allow-scripts` iframe with an opaque origin and its own CSP, covered by tests/test_mermaid_frame.py (L-general-741).
 - Models: the app remembers each downloaded model's digest and the card says "Changed since you downloaded it" when it later differs (L-general-647).
 - The 66 old named tests and sweeps are triaged: 19 already fixed, the rest are five LEDGER rows (L-general-694).
 - The in-app companion answers a poke with the notebook's next news and its button, one after another, and a mood line only when nothing is due; the Re-index repair button no longer breaks the Settings script at load (L-general-876).
