@@ -252,7 +252,7 @@
     };
     holder.replaceChildren(...ACCENT_TABS.map(([tab, label]) => {
       const row = document.createElement("div");
-      row.className = "row setting-control accent-tab-row";
+      row.className = "row setting-control";
       const input = document.createElement("input");
       input.type = "color";
       input.value = chosen[tab] || "#4664f0";
@@ -271,7 +271,7 @@
       return row;
     }));
   }
-  window.renderAccentTabs = renderAccentTabs;
+  document.addEventListener("appearance-rendered", renderAccentTabs);
   renderAccentTabs();
   wire("page-bg-custom").addEventListener("input", (e) => {
     prefs.set("page-bg", e.target.value);

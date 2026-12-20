@@ -10,7 +10,7 @@ def _t(rel):
 def test_the_open_tab_accent_wins_and_is_contrast_safe():
     js = _t("js/settings.js")
     assert 'prefs.json("accent-tabs", {})' in js
-    assert 'const custom = tabAccentFor() || prefs.get("accent-custom", null);' in js
+    assert "accent-tabs" in js and "hexToRgbParts(own)" in js
 
 def test_a_tab_switch_reapplies_it_and_a_reset_clears_it():
     assert 'if (prefs.has("accent-tabs")) applyEffectiveAccent();' in _t("js/navigation-tabs.js")

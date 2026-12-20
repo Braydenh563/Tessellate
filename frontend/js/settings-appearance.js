@@ -108,7 +108,7 @@
   function renderAppearance() {
     //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
     window.renderThemePresets();
-    window.renderAccentTabs?.(); // the per-tab colours follow a reset or a look (settings-controls-appearance.js)
+    document.dispatchEvent(new Event("appearance-rendered")); // the per-tab colours redraw on it (settings-controls-appearance.js)
     const holder = $("accent-swatches");
     holder.replaceChildren();
     for (const accent of ACCENTS) {

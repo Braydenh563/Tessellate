@@ -19,7 +19,6 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Qu
 from fastapi.responses import FileResponse, StreamingResponse
 
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -43,12 +42,12 @@ from tessellate.api.this_computer import this_computer_only
 router = APIRouter(tags=["settings"])
 
 
-def _export_rows(session: Session) -> tuple[list, list[Entry], list]:
+def _export_rows(session: Session, kinds: tuple = ("note", "board")) -> tuple[list, list[Entry], list]:
     """Everything the user owns, including binned entries, an export
     should never silently drop data. The notes and boards come from the one
     export walker (`repo/content.walk`), the folder export's own."""
     categories = categories_repo.all_rows(session)
-    entries = [row for _adapter, row in content_walk(session, ("note", "board"))]
+    entries = [row for _adapter, row in content_walk(session, kinds)]
     links = relations.all_rows(session)
     return categories, entries, links
 
@@ -177,16 +176,12 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
     """The export's .md files written into `archive` under `prefix`, and its
     audit line. The board folder writes them straight into its spool (review
     of #222): it used to build this zip in memory and copy it note by note."""
-    _categories, entries, _links = _export_rows(session)
+    _categories, entries, _links = _export_rows(session, ("note",))  # not a board's stub, an empty note (L-general-660)
     #: A selection (WORLD_CLASS_PLAN 5 item 6, section 8 row 30): the same
     #: files the whole export writes, for these notes only.
     if ids is not None:
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
-    #: A board's stub (`# Board 3`) is a row, not writing: it came out as an empty
-    #: note and came back in as one (L-general-660). The board has its own folder
-    #: export and is in the backup.
-    entries = [entry for entry in entries if not entry.is_board]
     category_names = manager.bulk_category_names(session, entries)
     also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
     for entry in entries:
@@ -675,15 +670,6 @@ def _link_imported(session: Session, entries: list) -> None:
     session.commit()
 
 
-def _is_own_note(session: Session, created, text: str) -> bool:
-    """Whether a note made at `created` (the export's own stamp) with exactly
-    this text is already here (a binned one does not: importing is how you bring it back)."""
-    if created is None:
-        return False
-    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board == False, Entry.is_deleted == False)).all()  # noqa: E712
-    return any(manager_text.readable_content(row).strip() == text for row in rows)
-
-
 def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
     imported = 0
     skipped: list[str] = []
@@ -718,13 +704,7 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         #: the only kind stored.
         relative = import_path(name, "imported.md")
         seen = known.get(relative)
-        if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
-            already += 1
-            continue
-        #: **Your own export, imported back into the same notebook** (L-general-660):
-        #: the notes were never imported, so no path remembers them; the date the
-        #: export wrote plus the same words is the same note.
-        if _is_own_note(session, meta.get("created"), body.strip()):
+        if (seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen)) or frontmatter_keys.is_own_note(session, meta.get("created"), body.strip()):  # or your own export again (L-general-660)
             already += 1
             continue
         entry = manager.create_entry(

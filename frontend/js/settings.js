@@ -634,16 +634,13 @@ function currentAccentHex() {
 // attribute survives a reload and re-colours the app from the stylesheet the
 // moment the inline property is removed. That is what kept a cleared accent
 // visible after "clear my changes".
-//: **A tab's own accent** (L-ui-modernisation-508): `accent-tabs` is `{tab: "#rrggbb"}`; the open tab's colour wins over the
-//: notebook's accent, and goes through the same contrast-safe `accentTone` as a custom one.
-function tabAccentFor(tab = prefs.get("activeTab", null)) {
-  const hex = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
-  return typeof hex === "string" && hexToRgbParts(hex) ? hex : null;
-}
-
 function applyEffectiveAccent() {
   const root = document.documentElement;
-  const custom = tabAccentFor() || prefs.get("accent-custom", null);
+  //: **A tab's own accent** (L-ui-modernisation-508): `accent-tabs` is `{tab: "#rrggbb"}`; the open tab's colour wins over the
+  //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
+  const tab = prefs.get("activeTab", null);
+  const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
+  const custom = (typeof own === "string" && hexToRgbParts(own) ? own : null) || prefs.get("accent-custom", null);
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's

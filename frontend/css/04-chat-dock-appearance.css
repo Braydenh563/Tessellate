@@ -4927,10 +4927,6 @@ span > .chip {
   text-transform: none;
   letter-spacing: 0;
 }
-/* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
-#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
-  font-size: var(--text-body);
-}
 
 /* By the sibling, not `label:has(input:checked) > .ph`: a `:has()` before
    a class every icon in the app wears made any change Chrome could not rule

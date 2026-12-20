@@ -1789,13 +1789,7 @@ button.scroll-row-arrow[hidden] {
 }
 /* The one prose measure applies to block prose, not to inline `.muted` spans. */
 p.muted,
-p.status,
-.empty-line,
-#library-empty-text,
-.log-dropped,
-.extras-caveat,
-.library-overview-note,
-.reminder-hint {
+p.status {
   max-inline-size: 72ch; /* comfortable reading is 45 to 80 characters (L-ui-modernisation-606); one literal, the token count only falls */
 }
 .extras-caveat {
