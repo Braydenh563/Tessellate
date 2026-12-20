@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Settings opens on General and the empty palette lists places before tools without the tab you are on (measured: first six rows Go to Notes to Timeline; section settings-general) (L-ui-modernisation-496).
 - Closed: the palette's count line already says N results (measured: 138 results empty, 27 for "note" at 1440); no code change (L-general-662).
 - The Reminders tab, timeline kind and entity glyph use the alarm so the bell names Notifications only; a lint keeps one top-bar glyph per destination (L-ui-modernisation-612).
 - .start-step tiles align to the start like every other tile (L-ui-modernisation-489).
