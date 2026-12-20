@@ -77,6 +77,26 @@ def test_written_once_then_not_on_a_second_tick_or_a_restart(client, session):
     assert _count(session) == 2
 
 
+def test_a_private_note_and_a_draft_are_never_named(client, session):
+    """The briefing is a plain chat: a private note's name in it would be the note's words outside the vault."""
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    config = deps.get_config()
+    manager.create_entry(session, "Plan the tram pass")
+    secret = manager.create_entry(session, "Zanzibar passcode ledger")
+    draft = manager.create_entry(session, "Halfwritten quokka thought")
+    session.get(Entry, secret.id).is_private = True
+    session.get(Entry, draft.id).is_draft = True
+    session.commit()
+    _set(config, last="2026-10-16T08:00")
+    assert briefing.write_if_due(WED, config) is True
+    chat = session.scalars(select(Conversation).where(Conversation.title.like("Briefing%"))).one()
+    body = json.loads(chat.messages)[0]["content"]
+    assert "Plan the tram pass" in body and "Zanzibar" not in body and "quokka" not in body
+    assert "changed since the last briefing:** 1" in body
+
+
 def test_a_failed_write_gives_the_claim_back(client, session, monkeypatch):
     from tessellate.core import deps
 

@@ -80,21 +80,29 @@ def _lines(session, slot: datetime, since: datetime) -> list[str]:  # noqa: ANN0
     """The briefing's own lines: what is due, what is overdue, what changed."""
     day_start = datetime.combine(slot.date(), time.min)
     #: A reminder's time is the wall clock it was set on, read without its zone (as `composer_plan` reads it).
-    due = [(r, r.due_at.replace(tzinfo=None)) for r in session.scalars(select(Reminder).where(Reminder.done.is_(False)).order_by(Reminder.due_at))]
+    due = [(r, r.due_at.replace(tzinfo=None)) for r in session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))]
     today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
     overdue = [(r, at) for r, at in due if at < day_start]
     changed = session.scalars(
-        select(Entry).where(Entry.is_deleted.is_(False), Entry.updated_at >= since).order_by(Entry.updated_at.desc()).limit(50)
+        #: Never a private note's name in a plain chat, nor a draft, a board or a map topic (as `activity_recent._touches`).
+        select(Entry)
+        .where(
+            Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_draft.is_(False),
+            Entry.is_board.is_(False), Entry.map_topic.is_(False), Entry.updated_at >= since,
+        )
+        .order_by(Entry.updated_at.desc())
+        .limit(50)
     ).all()
     out: list[str] = []
     if today:
         out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
     if overdue:
-        out += ["**Overdue**"] + [f"- {r.text} ({at:%-d %B})" for r, at in overdue[:10]]
+        out += ["**Overdue**"] + [f"- {r.text} ({at.day} {at:%B})" for r, at in overdue[:10]]
     if changed:
-        from tessellate.ai import composer_frame
+        #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
+        from tessellate.ai import activity
 
-        names = [composer_frame.name_of({"content": e.content}) for e in changed[:5]]
+        names = [activity._note_name(e.content) for e in changed[:5]]  # noqa: SLF001
         more = f", and {len(changed) - 5} more" if len(changed) > 5 else ""
         out += [f"**Notes changed since the last briefing:** {len(changed)}", "- " + "; ".join(names) + more]
     return out or ["Nothing is due and no notes changed."]
@@ -102,8 +110,9 @@ def _lines(session, slot: datetime, since: datetime) -> list[str]:  # noqa: ANN0
 
 def compose(session, slot: datetime, since: datetime) -> tuple[str, str]:  # noqa: ANN001
     """(title, markdown body) of the briefing for `slot`."""
-    title = f"Briefing, {slot:%A %-d %B}"
-    return title, "\n".join([f"Good morning. Here is {slot:%A %-d %B}.", ""] + _lines(session, slot, since))
+    #: The day by hand: `%-d` is not a strftime code on Windows. No "Good morning": the time is the person's choice.
+    day = f"{slot:%A} {slot.day} {slot:%B}"
+    return f"Briefing, {day}", "\n".join([f"Here is {day}.", ""] + _lines(session, slot, since))
 
 
 def write_if_due(now: datetime, config=None, db=None) -> bool:  # noqa: ANN001

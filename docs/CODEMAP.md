@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3025, CSS sections 557, backend routes 814, backend modules 15096, test files 4484, tests 30686, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3025, CSS sections 557, backend routes 814, backend modules 15096, test files 4484, tests 30687, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -18343,17 +18343,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_lines` | src/tessellate/ai/briefing.py:79 |
-| `_loop` | src/tessellate/ai/briefing.py:147 |
+| `_loop` | src/tessellate/ai/briefing.py:156 |
 | `_on_schedule` | src/tessellate/ai/briefing.py:46 |
-| `compose` | src/tessellate/ai/briefing.py:103 |
-| `config_now` | src/tessellate/ai/briefing.py:157 |
-| `configure` | src/tessellate/ai/briefing.py:176 |
+| `compose` | src/tessellate/ai/briefing.py:111 |
+| `config_now` | src/tessellate/ai/briefing.py:166 |
+| `configure` | src/tessellate/ai/briefing.py:185 |
 | `due_slot` | src/tessellate/ai/briefing.py:66 |
 | `latest_slot` | src/tessellate/ai/briefing.py:54 |
 | `parse_time` | src/tessellate/ai/briefing.py:37 |
-| `start` | src/tessellate/ai/briefing.py:164 |
-| `stop` | src/tessellate/ai/briefing.py:184 |
-| `write_if_due` | src/tessellate/ai/briefing.py:109 |
+| `start` | src/tessellate/ai/briefing.py:173 |
+| `stop` | src/tessellate/ai/briefing.py:193 |
+| `write_if_due` | src/tessellate/ai/briefing.py:118 |
 
 ### src/tessellate/ai/budget.py (6)
 
@@ -37703,7 +37703,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30686)
+## Tests (30687)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38093,7 +38093,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_brand_mark.py | 6 |
 | tests/test_brand_name.py | 10 |
 | tests/test_breakpoints.py | 3 |
-| tests/test_briefing_schedule_749.py | 6 |
+| tests/test_briefing_schedule_749.py | 7 |
 | tests/test_browser_reads_995.py | 7 |
 | tests/test_browser_tools.py | 19 |
 | tests/test_browser_tools_evals.py | 1 |
