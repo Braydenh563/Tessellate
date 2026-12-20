@@ -139,4 +139,4 @@ def test_the_picker_the_help_the_bundle_and_the_guide_know_the_matrix():
     assert "/js/graph-matrix.js" in (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert '"matrix"' in (JS / "graph-layout.js").read_text(encoding="utf-8")
     guide = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")
-    assert "Tessellation, Matrix or Timeline;" in guide
+    assert "Tessellation, Matrix, Timeline or Subway;" in guide
