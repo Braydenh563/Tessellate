@@ -200,13 +200,18 @@
       }
     }
 
+    //: Said, not dropped silently (L-whiteboard-36): a board takes pictures and PDFs.
+    function wbPictureRefusal(file) {
+      if (!file.type?.startsWith("image/") && !/\.svg$/i.test(file.name || "")) return `A board takes pictures and PDFs; ${file.name || "that file"} is neither.`;
+      return "";
+    }
     async function wbPlaceUploadedImage(file, x, y) {
       if (wbFmtState.pdf?.isPdf(file)) return wbFmtState.pdf.place(file, x, y);
       if (!file) return;
-      //: Said, not dropped silently (L-whiteboard-36): a board takes pictures and PDFs.
       //: An SVG goes its own way (L-whiteboard-202): cleaned by the server, a PNG when it cannot be.
       if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) return wbPlaceSvg(file, x, y);
-      if (!file.type?.startsWith("image/")) return toast(`A board takes pictures and PDFs; ${file.name || "that file"} is neither.`, "info");
+      const refusal = wbPictureRefusal(file);
+      if (refusal) return toast(refusal, "info");
       if (file.size > wbPictureCap) return wbPictureTooBig();
       try {
         const formData = new FormData();
