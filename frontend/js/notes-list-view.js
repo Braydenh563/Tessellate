@@ -142,15 +142,39 @@ onSurface("notes", () => {
 //: so once and points at the Capture section, whose box is in the page already.
 //: Fetched a few seconds after boot too, while the server answers: the service worker keeps only what
 //: the page has already asked for, so a card never opened before going offline would not be there.
-setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
+setTimeout(() => navigator.connection?.saveData || (ensureModule("captureCard"), lazyScript("/js/attach-accept.js")), 4000);
 //: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
 //: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
 //: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
+//: **The bar's attach button opens the file picker on the click itself** (L-chat-727, the owner: it "doesnt
+//: work"). The card and its staging are lazy files, and once they had loaded the click's permission to open a
+//: file dialog was spent, so the browser dropped the dialog silently. The picker is this small input; the
+//: files it returns wait for the card (`addCaptureFiles`, capture-stage.js, takes only the kinds a note takes).
+function captureBarPick(bar) {
+  let input = bar.querySelector(".capture-bar-file");
+  if (!input) {
+    input = Object.assign(document.createElement("input"), { type: "file", multiple: true, hidden: true, tabIndex: -1, className: "capture-bar-file" });
+    input.setAttribute("aria-hidden", "true");
+    input.addEventListener("change", async () => {
+      const files = [...input.files];
+      input.value = "";
+      const ready = await Promise.all([ensureModule("captureCard"), lazyScript("/js/attach-accept.js"), lazyScript("/js/capture-stage.js")]);
+      if (!files.length || !ready.every(Boolean)) return;
+      openCaptureCard(bar.querySelector(".capture-bar-input"), "focusin");
+      mountCaptureStage();
+      addCaptureFiles(files);
+    });
+    bar.appendChild(input);
+  }
+  input.accept = window.ATTACH_ACCEPT || "";
+  input.click();
+}
 function captureBar(bar) {
   for (const type of ["focusin", "click", "input", "keydown"]) {
     bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
       //: Enter on the bar's field opens the card again after Close; no other key does.
       if (type === "keydown" && (event.key !== "Enter" || !event.target.classList.contains("capture-bar-input"))) return;
+      if (type === "click" && event.target.closest?.(".capture-bar-picture")) captureBarPick(bar);
       ensureModule("captureCard").then((loaded) => {
         if (loaded) openCaptureCard(event.target, event.type);
         else if (event.type !== "input") lazyLoadFailed("The capture bar");

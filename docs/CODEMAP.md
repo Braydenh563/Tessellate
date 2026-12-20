@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9925, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15074, test files 4478, tests 30676, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15074, test files 4479, tests 30681, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9925)
+## Frontend functions (9926)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -329,40 +329,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wikiForms` | frontend/js/notes-list.js:1284 |
 | `wikiStem` | frontend/js/notes-list.js:1302 |
 
-### frontend/js/notes-list-view.js (30)
+### frontend/js/notes-list-view.js (31)
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:480 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:504 |
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:42 |
-| `captureBar` | frontend/js/notes-list-view.js:149 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:514 |
-| `categoryColour` | frontend/js/notes-list-view.js:509 |
-| `categoryColoursChanged` | frontend/js/notes-list-view.js:526 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:519 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:579 |
-| `entryListItems` | frontend/js/notes-list-view.js:467 |
-| `filterNotesBy` | frontend/js/notes-list-view.js:190 |
-| `filterNotesByTag` | frontend/js/notes-list-view.js:185 |
-| `libraryVisibleRows` | frontend/js/notes-list-view.js:204 |
+| `captureBar` | frontend/js/notes-list-view.js:172 |
+| `captureBarPick` | frontend/js/notes-list-view.js:153 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:538 |
+| `categoryColour` | frontend/js/notes-list-view.js:533 |
+| `categoryColoursChanged` | frontend/js/notes-list-view.js:550 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:543 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:603 |
+| `entryListItems` | frontend/js/notes-list-view.js:491 |
+| `filterNotesBy` | frontend/js/notes-list-view.js:214 |
+| `filterNotesByTag` | frontend/js/notes-list-view.js:209 |
+| `libraryVisibleRows` | frontend/js/notes-list-view.js:228 |
 | `listedNoteIds` | frontend/js/notes-list-view.js:62 |
-| `loadCategories` | frontend/js/notes-list-view.js:535 |
-| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:175 |
-| `noteListGrownBy` | frontend/js/notes-list-view.js:236 |
-| `noteListed` | frontend/js/notes-list-view.js:171 |
-| `openDrafts` | frontend/js/notes-list-view.js:552 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:522 |
-| `rememberNoteFilter` | frontend/js/notes-list-view.js:272 |
-| `renderEntries` | frontend/js/notes-list-view.js:305 |
-| `renderSidebar` | frontend/js/notes-list-view.js:561 |
-| `resetNoteList` | frontend/js/notes-list-view.js:246 |
+| `loadCategories` | frontend/js/notes-list-view.js:559 |
+| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:199 |
+| `noteListGrownBy` | frontend/js/notes-list-view.js:260 |
+| `noteListed` | frontend/js/notes-list-view.js:195 |
+| `openDrafts` | frontend/js/notes-list-view.js:576 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:546 |
+| `rememberNoteFilter` | frontend/js/notes-list-view.js:296 |
+| `renderEntries` | frontend/js/notes-list-view.js:329 |
+| `renderSidebar` | frontend/js/notes-list-view.js:585 |
+| `resetNoteList` | frontend/js/notes-list-view.js:270 |
 | `resolveNotePage` | frontend/js/notes-list-view.js:10 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:99 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:645 |
-| `showSkeletons` | frontend/js/notes-list-view.js:667 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:669 |
+| `showSkeletons` | frontend/js/notes-list-view.js:691 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:88 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:68 |
-| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:587 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:611 |
 
 ### frontend/js/notes-list-load.js (30)
 
@@ -2822,7 +2823,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `addCaptureItem` | frontend/js/capture-card.js:207 |
 | `buildCaptureCard` | frontend/js/capture-card.js:109 |
 | `captureCardButton` | frontend/js/capture-card.js:83 |
-| `captureCardContent` | frontend/js/capture-card.js:439 |
+| `captureCardContent` | frontend/js/capture-card.js:438 |
 | `captureCardCovers` | frontend/js/capture-card.js:162 |
 | `captureCardDraft` | frontend/js/capture-card.js:331 |
 | `captureCardEl` | frontend/js/capture-card.js:76 |
@@ -2838,22 +2839,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `captureItemsToLines` | frontend/js/capture-card.js:279 |
 | `captureLinesToItems` | frontend/js/capture-card.js:275 |
 | `captureModeSeg` | frontend/js/capture-card.js:99 |
-| `captureReminderText` | frontend/js/capture-card.js:526 |
-| `captureTagList` | frontend/js/capture-card.js:532 |
-| `closeCaptureCard` | frontend/js/capture-card.js:405 |
+| `captureReminderText` | frontend/js/capture-card.js:525 |
+| `captureTagList` | frontend/js/capture-card.js:531 |
+| `closeCaptureCard` | frontend/js/capture-card.js:404 |
 | `fillCaptureItems` | frontend/js/capture-card.js:287 |
-| `finishCaptureSave` | frontend/js/capture-card.js:512 |
+| `finishCaptureSave` | frontend/js/capture-card.js:511 |
 | `focusCaptureCard` | frontend/js/capture-card.js:318 |
 | `keepCaptureDraft` | frontend/js/capture-card.js:343 |
 | `moveCaptureItem` | frontend/js/capture-card.js:224 |
 | `openCaptureCard` | frontend/js/capture-card.js:376 |
 | `removeCaptureItem` | frontend/js/capture-card.js:215 |
-| `resetCaptureCard` | frontend/js/capture-card.js:420 |
+| `resetCaptureCard` | frontend/js/capture-card.js:419 |
 | `restoreCaptureDraft` | frontend/js/capture-card.js:357 |
-| `retryCaptureFiles` | frontend/js/capture-card.js:487 |
-| `saveCaptureCard` | frontend/js/capture-card.js:445 |
+| `retryCaptureFiles` | frontend/js/capture-card.js:486 |
+| `saveCaptureCard` | frontend/js/capture-card.js:444 |
 | `setCaptureMode` | frontend/js/capture-card.js:295 |
-| `showCaptureCard` | frontend/js/capture-card.js:391 |
+| `showCaptureCard` | frontend/js/capture-card.js:390 |
 | `wireCaptureCard` | frontend/js/capture-card.js:142 |
 
 ### frontend/js/capture-save.js (8)
@@ -2873,17 +2874,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addCaptureFiles` | frontend/js/capture-stage.js:64 |
-| `attachCaptureFiles` | frontend/js/capture-stage.js:145 |
-| `captureAccepts` | frontend/js/capture-stage.js:57 |
-| `captureFileChip` | frontend/js/capture-stage.js:100 |
-| `captureThumb` | frontend/js/capture-stage.js:90 |
-| `discardCaptureStage` | frontend/js/capture-stage.js:117 |
-| `mountCaptureStage` | frontend/js/capture-stage.js:18 |
-| `removeCaptureFile` | frontend/js/capture-stage.js:110 |
-| `removeCapturePicture` | frontend/js/capture-stage.js:104 |
-| `renderCaptureStage` | frontend/js/capture-stage.js:79 |
-| `uploadCapturePictures` | frontend/js/capture-stage.js:128 |
+| `addCaptureFiles` | frontend/js/capture-stage.js:62 |
+| `attachCaptureFiles` | frontend/js/capture-stage.js:143 |
+| `captureAccepts` | frontend/js/capture-stage.js:55 |
+| `captureFileChip` | frontend/js/capture-stage.js:98 |
+| `captureThumb` | frontend/js/capture-stage.js:88 |
+| `discardCaptureStage` | frontend/js/capture-stage.js:115 |
+| `mountCaptureStage` | frontend/js/capture-stage.js:17 |
+| `removeCaptureFile` | frontend/js/capture-stage.js:108 |
+| `removeCapturePicture` | frontend/js/capture-stage.js:102 |
+| `renderCaptureStage` | frontend/js/capture-stage.js:77 |
+| `uploadCapturePictures` | frontend/js/capture-stage.js:126 |
 
 ### frontend/js/capture-upload.js (3)
 
@@ -37667,7 +37668,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30676)
+## Tests (30681)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38091,6 +38092,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_captions_oneclick.py | 13 |
 | tests/test_captions_process.py | 20 |
 | tests/test_captions_translate.py | 5 |
+| tests/test_capture_bar_picker_727.py | 5 |
 | tests/test_capture_bar_zone_a30s.py | 6 |
 | tests/test_capture_card_1479.py | 25 |
 | tests/test_capture_clears_a30s.py | 3 |
@@ -42550,12 +42552,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:444 |
+| Needs hardware | docs/roadmap/LEDGER.md:443 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:437 |
+| Owner calls | docs/roadmap/LEDGER.md:436 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42738,7 +42740,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:675 |
+| Plan session briefs | docs/roadmap/LEDGER.md:674 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42796,25 +42798,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:691 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:775 |
-| documents | docs/roadmap/LEDGER.md:249 |
-| documents | docs/roadmap/LEDGER.md:715 |
-| general | docs/roadmap/LEDGER.md:345 |
+| chat | docs/roadmap/LEDGER.md:690 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:774 |
+| documents | docs/roadmap/LEDGER.md:248 |
+| documents | docs/roadmap/LEDGER.md:714 |
+| general | docs/roadmap/LEDGER.md:344 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:679 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:787 |
+| graph | docs/roadmap/LEDGER.md:678 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:786 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:298 |
-| mindmap | docs/roadmap/LEDGER.md:727 |
-| timeline | docs/roadmap/LEDGER.md:332 |
-| timeline | docs/roadmap/LEDGER.md:751 |
-| ui-modernisation | docs/roadmap/LEDGER.md:303 |
-| ui-modernisation | docs/roadmap/LEDGER.md:739 |
-| whiteboard | docs/roadmap/LEDGER.md:241 |
-| whiteboard | docs/roadmap/LEDGER.md:703 |
-| world-class | docs/roadmap/LEDGER.md:336 |
-| world-class | docs/roadmap/LEDGER.md:763 |
+| mindmap | docs/roadmap/LEDGER.md:297 |
+| mindmap | docs/roadmap/LEDGER.md:726 |
+| timeline | docs/roadmap/LEDGER.md:331 |
+| timeline | docs/roadmap/LEDGER.md:750 |
+| ui-modernisation | docs/roadmap/LEDGER.md:302 |
+| ui-modernisation | docs/roadmap/LEDGER.md:738 |
+| whiteboard | docs/roadmap/LEDGER.md:240 |
+| whiteboard | docs/roadmap/LEDGER.md:702 |
+| world-class | docs/roadmap/LEDGER.md:335 |
+| world-class | docs/roadmap/LEDGER.md:762 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
