@@ -1671,6 +1671,8 @@
             aria-controls="questions" tabindex="-1">Questions</button>
           <button role="tab" data-section="goals" aria-selected="false"
             aria-controls="goals" tabindex="-1">Goals</button>
+          <button role="tab" data-section="tasks" aria-selected="false"
+            aria-controls="tasks" tabindex="-1">Tasks</button>
         </div>
 
         <!-- Capture: the start of the core loop -->
@@ -2621,6 +2623,45 @@ Link to another note with [[its first few words]]."></textarea>
               "add milk to the shopping list", "how far am I on my goals".</p>
           </div>
           <ul class="goals-list" id="goals-list" aria-labelledby="goals-heading"></ul>
+        </section>
+
+        <!-- Tasks (L-general-992): every checklist line of the notes as one
+             list, a card per project (the note that holds the boxes).
+             tasks-view.js draws it on `tasks:show`. -->
+        <section class="card hidden" id="tasks" aria-labelledby="tasks-heading">
+          <div class="dock" data-dock-name="tasks" data-dock-more="tasks-more-menu" role="toolbar" aria-label="Tasks controls">
+            <div class="dock-identity">
+              <h2 id="tasks-heading">Tasks</h2>
+              <button type="button" id="tasks-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="tasks-help-body" aria-controls="tasks-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="dock-arrange">
+              <select id="tasks-show" aria-label="Which tasks to show" title="Which tasks to show">
+                <option value="open" data-label="Open">Open</option>
+                <option value="someday" data-label="Someday">Someday</option>
+                <option value="done" data-label="Done">Done</option>
+              </select>
+            </div>
+            <div class="dock-actions">
+              <button id="tasks-new-project" class="ghost small" type="button"
+                title="A new note with its first task"><i class="ph ph-folder-simple-plus ph-lead" aria-hidden="true"></i> New project</button>
+            </div>
+          </div>
+          <div class="help-body hidden" id="tasks-help-body" role="dialog" aria-label="What is this?">
+            <p>Every checklist line in your notes, in one list. A task is a
+              line written as "- [ ] something"; a box indented under it is
+              its sub-task; the note that holds them is the project, named by
+              its first line. Tick a box here and the note is edited, with
+              the change in its History.</p>
+            <p>A task's menu adds a sub-task, sets a reminder (its time shows
+              as the task's due time, and ticking either ticks the other) or
+              parks it for Someday, which writes #someday on the line. A note
+              tagged someday parks every task in it. Private notes stay out.</p>
+          </div>
+          <ul class="goals-list" id="tasks-list" aria-labelledby="tasks-heading"></ul>
         </section>
 
         <!-- Browse: everything you've saved -->

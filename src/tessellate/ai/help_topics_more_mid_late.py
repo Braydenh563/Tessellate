@@ -68,5 +68,26 @@ MID_LATE_TOPICS.extend(
             ),
             "badge": {"label": "Account & security", "section": "account"},
         },
+        #: L-general-992: tasks-view.js.
+        {
+            "id": "note-tasks",
+            "keywords": (
+                "tasks in my notes", "task list", "sub-task", "sub-tasks", "subtasks", "projects", "new project",
+                "someday", "park a task", "to dos", "my to do list", "checklist lines", "tasks tab", "task due",
+            ),
+            "body": (
+                "Notes, Tasks shows every checklist line in your notes as one list. "
+                "A task is a line written as - [ ] something; a box indented under it "
+                "is its sub-task; the note that holds them is the project, named by its "
+                "first line. New project makes a note with its first task, and the add "
+                "line on a card adds a task to that note. Ticking a box edits the note, "
+                "kept in its History. A task's menu adds a sub-task, sets a reminder "
+                "(shown as the task's due time; ticking either ticks the other) or parks "
+                "it for Someday, which writes #someday on the line; a note tagged someday "
+                "parks all of its tasks. The bar shows Open, Someday or Done. Private "
+                "notes stay out of the list."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
     ]
 )

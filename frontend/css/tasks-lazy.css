@@ -1,0 +1,23 @@
+/* The Notes tab's Tasks view (L-general-992), loaded by tasks-view.js on its
+   first show beside goals-lazy.css, whose card, bar, item and add line it
+   uses: this file adds only what a tree of tasks needs. */
+.task-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.task-children {
+  padding-left: var(--space-5);
+}
+
+.task-due {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.task-project-open {
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
