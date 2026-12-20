@@ -25,6 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+- Documents: Shift+Enter runs the selection and Ctrl+Enter runs the cell in runnable code files, and the palette shows those keys (L-documents-284)
 - Documents: a downloaded .md or .zip keeps accented and non-Latin letters in its name, because the browser reads the UTF-8 filename* the server sends (L-documents-271)
 - Documents: Delete saves the words typed inside the autosave pause first, so Undo brings them back (L-documents-273)
 - Documents: a save that succeeds clears the failure sentence left in the status line (L-documents-272)

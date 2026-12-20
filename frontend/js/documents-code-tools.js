@@ -456,6 +456,16 @@ const DOC_RUN_MAX_ROWS = 500;
 //: since TypeScript runs (D4); kept for the next type that cannot.
 const DOC_RUN_CANNOT = {};
 
+//: Run selection (Shift+Enter) and Run cell (Ctrl+Enter), on the keys notebooks and VS Code use, only where they
+//: apply, so Enter still breaks a line with nothing selected or no `# %%` marker in the file (L-documents-284).
+function docRunKeys() {
+  const cell = /^\s*(?:#|\/\/|--)\s*%%/m;
+  return [
+    { key: "Shift-Enter", run: () => !docRunnable(docFileType()) || docCmView.state.selection.main.empty ? false : (docRunSelection(), true) },
+    { key: "Mod-Enter", run: () => !docRunnable(docFileType()) || !cell.test(docCmView.state.doc.toString()) ? false : (docRunCell(), true) },
+  ];
+}
+
 //: Whether a type shows Run: the three that run, and the one that says why not.
 function docRunnable(type) {
   return Boolean(DOC_RUN_KINDS[type.ext] || DOC_RUN_CANNOT[type.ext]);

@@ -1500,9 +1500,9 @@ function docCodeEditing(CM, type) {
       { key: "Shift-Alt-f", run: () => { docFormatCode("auto"); return true; } },
       //: VS Code's word-wrap toggle (INBOX 402); free in the registry.
       { key: "Alt-z", run: () => { docToggleCodeDraw("codeWrap"); return true; } },
-      //: Run (INBOX 404). Not F5, which reloads the page in a browser, and
-      //: not Ctrl+Alt+R, which the registry gives to a forced reload.
+      //: Run (INBOX 404): not F5 (reloads the page) nor Ctrl+Alt+R (forced reload).
       { key: "Mod-Shift-Enter", run: () => { if (!docRunnable(docFileType())) return false; docRunCode(); return true; } },
+      ...docRunKeys(),
       //: VS Code's own keys for these two (INBOX 404), free in the registry.
       { key: "F12", run: () => docGoToDefinition() },
       { key: "Shift-F12", run: () => docShowReferences() },

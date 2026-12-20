@@ -226,7 +226,7 @@
       code: true, runs: true, run: () => docRunCode() },
     { id: "run-tests", icon: "ph:flask", label: "Run the tests in this file", keys: "none",
       code: true, runs: true, run: () => docRunCode({ mode: "test" }) },
-    { id: "run-selection", icon: "ph:text-indent", label: "Run the selected lines", keys: "none",
+    { id: "run-selection", icon: "ph:text-indent", label: "Run the selected lines", keys: "Shift+Enter",
       code: true, runs: true, run: () => docRunSelection() },
     //: The code panel (INBOX 788, documents-codekit.js).
     { id: "assistant", icon: "ph:sparkle", label: "Assistant: explain, fix, write tests or refactor", keys: "none",
@@ -234,7 +234,7 @@
     //: For prose too (INBOX 904 B18): there it lists the text sections.
     { id: "snippets", icon: "ph:puzzle-piece", label: "Snippets and sections: insert one, or save the selection as one", keys: "none",
       run: () => docCodeSideFrom("snippets") },
-    { id: "run-cell", icon: "ph:rows", label: "Run the cell at the caret (between # %% markers)", keys: "none",
+    { id: "run-cell", icon: "ph:rows", label: "Run the cell at the caret (between # %% markers)", keys: "Ctrl+Enter",
       code: true, runs: true, run: () => docRunCell() },
     //: Brief 70 (DOCUMENTS_PLAN 23, I2): Debug on VS Code's own keys, bound in
     //: the editor by `docDebugExtension` for the kinds it steps.
@@ -315,7 +315,7 @@
     }
     if (tab !== "documents" || !currentDoc) return [];
     const code = !docFileType().previewable;
-    return DOC_COMMANDS.filter((command) => command.run && (!command.code || code) && (!command.prose || !code) && (!command.runs || (typeof docRunnable === "function" && docRunnable(docFileType())))).map((command) => ({
+    return DOC_COMMANDS.filter((command) => command.run && (!command.code || code) && (!command.prose || !code) && (!command.runs || window.docRunnable?.(docFileType()))).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
       keys: command.keys === "none" ? "" : (command.alt || command.keys),

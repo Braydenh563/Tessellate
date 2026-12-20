@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4335, tests 30185, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9839, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4340, tests 30190, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
-## Frontend functions (9837)
+## Frontend functions (9839)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -624,7 +624,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wantsThinkingWords` | frontend/js/sheets-selects.js:1397 |
 | `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
-### frontend/js/skills-boot.js (10)
+### frontend/js/skills-boot.js (11)
 
 | Name | File:line |
 |---|---|
@@ -634,6 +634,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `batchSelection` | frontend/js/skills-boot.js:91 |
 | `customSkills` | frontend/js/skills-boot.js:104 |
 | `desktopShell` | frontend/js/skills-boot.js:30 |
+| `dispositionName` | frontend/js/skills-boot.js:117 |
 | `healthFacts` | frontend/js/skills-boot.js:20 |
 | `markOtherDevice` | frontend/js/skills-boot.js:52 |
 | `onOtherDevice` | frontend/js/skills-boot.js:69 |
@@ -4451,35 +4452,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docSqlCsvTables` | frontend/js/documents-code-run.js:690 |
 | `docSqlTableName` | frontend/js/documents-code-run.js:620 |
 
-### frontend/js/documents-code-tools.js (30)
+### frontend/js/documents-code-tools.js (31)
 
 | Name | File:line |
 |---|---|
 | `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
-| `docDebugAct` | frontend/js/documents-code-tools.js:645 |
-| `docDebugBegin` | frontend/js/documents-code-tools.js:615 |
-| `docDebugBreaks` | frontend/js/documents-code-tools.js:683 |
-| `docDebugEnded` | frontend/js/documents-code-tools.js:633 |
-| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:718 |
-| `docDebugKey` | frontend/js/documents-code-tools.js:673 |
-| `docDebugOn` | frontend/js/documents-code-tools.js:582 |
-| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:707 |
-| `docDebugStopped` | frontend/js/documents-code-tools.js:602 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:655 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:625 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:693 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:643 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:728 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:683 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:592 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:717 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:612 |
 | `docDefinitionsOf` | frontend/js/documents-code-tools.js:289 |
 | `docFindInDocuments` | frontend/js/documents-code-tools.js:380 |
 | `docGoToDefinition` | frontend/js/documents-code-tools.js:333 |
 | `docMeasureNextFrame` | frontend/js/documents-code-tools.js:104 |
 | `docPickDefinition` | frontend/js/documents-code-tools.js:322 |
-| `docPyHost` | frontend/js/documents-code-tools.js:483 |
-| `docPyWarm` | frontend/js/documents-code-tools.js:503 |
+| `docPyHost` | frontend/js/documents-code-tools.js:493 |
+| `docPyWarm` | frontend/js/documents-code-tools.js:513 |
 | `docPythonDefines` | frontend/js/documents-code-tools.js:278 |
 | `docReferencesOf` | frontend/js/documents-code-tools.js:253 |
-| `docRenameSymbol` | frontend/js/documents-code-tools.js:739 |
-| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:561 |
-| `docRunPythonReady` | frontend/js/documents-code-tools.js:467 |
-| `docRunSelectFrame` | frontend/js/documents-code-tools.js:512 |
-| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:530 |
-| `docRunnable` | frontend/js/documents-code-tools.js:460 |
+| `docRenameSymbol` | frontend/js/documents-code-tools.js:749 |
+| `docRunKeys` | frontend/js/documents-code-tools.js:461 |
+| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:571 |
+| `docRunPythonReady` | frontend/js/documents-code-tools.js:477 |
+| `docRunSelectFrame` | frontend/js/documents-code-tools.js:522 |
+| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:540 |
+| `docRunnable` | frontend/js/documents-code-tools.js:470 |
 | `docSetRunTimeout` | frontend/js/documents-code-tools.js:434 |
 | `docShowReferences` | frontend/js/documents-code-tools.js:354 |
 | `docStickyHeaders` | frontend/js/documents-code-tools.js:88 |
@@ -4754,33 +4756,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:306 |
-| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:453 |
-| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:243 |
-| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:389 |
-| `docCodeExportRefused` | frontend/js/documents-export-ops.js:51 |
-| `docExportClean` | frontend/js/documents-export-ops.js:144 |
+| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:310 |
+| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:457 |
+| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:242 |
+| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:393 |
+| `docCodeExportRefused` | frontend/js/documents-export-ops.js:50 |
+| `docExportClean` | frontend/js/documents-export-ops.js:143 |
 | `docExportName` | frontend/js/documents-export-ops.js:7 |
-| `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:128 |
-| `docExportUnwrapControls` | frontend/js/documents-export-ops.js:103 |
-| `docIsCodeFile` | frontend/js/documents-export-ops.js:43 |
-| `docPutFields` | frontend/js/documents-export-ops.js:277 |
-| `docSetBookmark` | frontend/js/documents-export-ops.js:382 |
-| `docSetNoteLink` | frontend/js/documents-export-ops.js:363 |
-| `docShowSaved` | frontend/js/documents-export-ops.js:418 |
-| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:406 |
+| `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:127 |
+| `docExportUnwrapControls` | frontend/js/documents-export-ops.js:102 |
+| `docIsCodeFile` | frontend/js/documents-export-ops.js:42 |
+| `docPutFields` | frontend/js/documents-export-ops.js:281 |
+| `docSetBookmark` | frontend/js/documents-export-ops.js:386 |
+| `docSetNoteLink` | frontend/js/documents-export-ops.js:367 |
+| `docShowSaved` | frontend/js/documents-export-ops.js:422 |
+| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:410 |
 | `downloadDocumentExport` | frontend/js/documents-export-ops.js:20 |
-| `exportDocumentBundle` | frontend/js/documents-export-ops.js:57 |
-| `exportDocumentDocx` | frontend/js/documents-export-ops.js:71 |
-| `exportDocumentHtml` | frontend/js/documents-export-ops.js:216 |
-| `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:79 |
-| `exportDocumentPdf` | frontend/js/documents-export-ops.js:228 |
-| `offerCreateUndo` | frontend/js/documents-export-ops.js:332 |
-| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:349 |
-| `openDocReplace` | frontend/js/documents-export-ops.js:64 |
-| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:281 |
-| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:439 |
-| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:376 |
+| `exportDocumentBundle` | frontend/js/documents-export-ops.js:56 |
+| `exportDocumentDocx` | frontend/js/documents-export-ops.js:70 |
+| `exportDocumentHtml` | frontend/js/documents-export-ops.js:215 |
+| `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:78 |
+| `exportDocumentPdf` | frontend/js/documents-export-ops.js:227 |
+| `offerCreateUndo` | frontend/js/documents-export-ops.js:336 |
+| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:353 |
+| `openDocReplace` | frontend/js/documents-export-ops.js:63 |
+| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:285 |
+| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:443 |
+| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:380 |
 
 ### frontend/js/documents-export.js (8)
 
@@ -5446,13 +5448,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docFillBlankTitle` | frontend/js/documents-save.js:81 |
-| `docPrivateSpacesClosed` | frontend/js/documents-save.js:260 |
-| `docRefreshIfMoved` | frontend/js/documents-save.js:245 |
-| `docResolveConflict` | frontend/js/documents-save.js:194 |
-| `docRetryNow` | frontend/js/documents-save.js:181 |
-| `docRetrySave` | frontend/js/documents-save.js:174 |
+| `docPrivateSpacesClosed` | frontend/js/documents-save.js:265 |
+| `docRefreshIfMoved` | frontend/js/documents-save.js:250 |
+| `docResolveConflict` | frontend/js/documents-save.js:199 |
+| `docRetryNow` | frontend/js/documents-save.js:186 |
+| `docRetrySave` | frontend/js/documents-save.js:179 |
 | `docSaveOnce` | frontend/js/documents-save.js:88 |
-| `docTakeTheirs` | frontend/js/documents-save.js:226 |
+| `docTakeTheirs` | frontend/js/documents-save.js:231 |
 | `markDocDirty` | frontend/js/documents-save.js:9 |
 | `saveDocument` | frontend/js/documents-save.js:54 |
 
@@ -9719,33 +9721,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `batchDelete` | frontend/js/skills.js:722 |
-| `batchEach` | frontend/js/skills.js:683 |
-| `batchMove` | frontend/js/skills.js:661 |
-| `batchTag` | frontend/js/skills.js:675 |
+| `batchDelete` | frontend/js/skills.js:721 |
+| `batchEach` | frontend/js/skills.js:682 |
+| `batchMove` | frontend/js/skills.js:660 |
+| `batchTag` | frontend/js/skills.js:674 |
 | `blobToBase64` | frontend/js/skills.js:456 |
 | `buildSkillsPanel` | frontend/js/skills.js:246 |
-| `downloadBlob` | frontend/js/skills.js:493 |
+| `downloadBlob` | frontend/js/skills.js:492 |
 | `downloadFromApi` | frontend/js/skills.js:472 |
 | `downloadJson` | frontend/js/skills.js:436 |
-| `enterSelectMode` | frontend/js/skills.js:624 |
-| `exitSelectMode` | frontend/js/skills.js:642 |
-| `fillBatchCategories` | frontend/js/skills.js:597 |
-| `fillBatchMore` | frontend/js/skills.js:716 |
+| `enterSelectMode` | frontend/js/skills.js:623 |
+| `exitSelectMode` | frontend/js/skills.js:641 |
+| `fillBatchCategories` | frontend/js/skills.js:596 |
+| `fillBatchMore` | frontend/js/skills.js:715 |
 | `fillSkillSelect` | frontend/js/skills.js:191 |
 | `loadChatSkills` | frontend/js/skills.js:117 |
 | `loadSkills` | frontend/js/skills.js:9 |
 | `renderChatNudge` | frontend/js/skills.js:403 |
-| `repaintTimelineSelect` | frontend/js/skills.js:655 |
+| `repaintTimelineSelect` | frontend/js/skills.js:654 |
 | `resetChatNudge` | frontend/js/skills.js:407 |
 | `runSkill` | frontend/js/skills.js:29 |
-| `saveFile` | frontend/js/skills.js:516 |
+| `saveFile` | frontend/js/skills.js:515 |
 | `saveSkillList` | frontend/js/skills.js:424 |
 | `skillEditor` | frontend/js/skills.js:22 |
 | `skillPacePill` | frontend/js/skills.js:331 |
 | `skillSummary` | frontend/js/skills.js:411 |
 | `startSkill` | frontend/js/skills.js:42 |
-| `updateBatchCount` | frontend/js/skills.js:572 |
+| `updateBatchCount` | frontend/js/skills.js:571 |
 
 ### frontend/js/space-swap.js (5)
 
@@ -37104,7 +37106,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30185)
+## Tests (30190)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38557,6 +38559,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_context_menu.py | 6 |
 | tests/test_doc_cover.py | 4 |
 | tests/test_doc_csv_grid.py | 11 |
+| tests/test_doc_delete_flushes_l273.py | 1 |
 | tests/test_doc_dictionary_sheet.py | 5 |
 | tests/test_doc_dock.py | 11 |
 | tests/test_doc_dock_sizes_l370.py | 5 |
@@ -38608,6 +38611,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_recording_embed.py | 3 |
 | tests/test_doc_remind_slash.py | 2 |
 | tests/test_doc_rich_paste.py | 7 |
+| tests/test_doc_run_commands_gated_l279.py | 1 |
+| tests/test_doc_run_keys_l284.py | 1 |
+| tests/test_doc_save_clears_error_l272.py | 1 |
 | tests/test_doc_save_serial.py | 2 |
 | tests/test_doc_section_links.py | 11 |
 | tests/test_doc_sections.py | 7 |
@@ -38712,6 +38718,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dogfood_round2_ui.py | 13 |
 | tests/test_download_as_word_l183.py | 4 |
 | tests/test_download_filenames.py | 6 |
+| tests/test_download_name_browser_l271.py | 1 |
 | tests/test_draft_links.py | 6 |
 | tests/test_draft_stop_reaches_model.py | 2 |
 | tests/test_draft_unsourced_l77.py | 5 |
@@ -41841,12 +41848,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:689 |
+| Needs hardware | docs/roadmap/LEDGER.md:686 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:661 |
+| Owner calls | docs/roadmap/LEDGER.md:658 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42029,7 +42036,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:920 |
+| Plan session briefs | docs/roadmap/LEDGER.md:917 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42086,25 +42093,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:936 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1020 |
+| chat | docs/roadmap/LEDGER.md:933 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1017 |
 | documents | docs/roadmap/LEDGER.md:335 |
-| documents | docs/roadmap/LEDGER.md:960 |
-| general | docs/roadmap/LEDGER.md:487 |
+| documents | docs/roadmap/LEDGER.md:957 |
+| general | docs/roadmap/LEDGER.md:484 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:924 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1032 |
+| graph | docs/roadmap/LEDGER.md:921 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1029 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:401 |
-| mindmap | docs/roadmap/LEDGER.md:972 |
-| timeline | docs/roadmap/LEDGER.md:470 |
-| timeline | docs/roadmap/LEDGER.md:996 |
-| ui-modernisation | docs/roadmap/LEDGER.md:408 |
-| ui-modernisation | docs/roadmap/LEDGER.md:984 |
+| mindmap | docs/roadmap/LEDGER.md:398 |
+| mindmap | docs/roadmap/LEDGER.md:969 |
+| timeline | docs/roadmap/LEDGER.md:467 |
+| timeline | docs/roadmap/LEDGER.md:993 |
+| ui-modernisation | docs/roadmap/LEDGER.md:405 |
+| ui-modernisation | docs/roadmap/LEDGER.md:981 |
 | whiteboard | docs/roadmap/LEDGER.md:304 |
-| whiteboard | docs/roadmap/LEDGER.md:948 |
-| world-class | docs/roadmap/LEDGER.md:474 |
-| world-class | docs/roadmap/LEDGER.md:1008 |
+| whiteboard | docs/roadmap/LEDGER.md:945 |
+| world-class | docs/roadmap/LEDGER.md:471 |
+| world-class | docs/roadmap/LEDGER.md:1005 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

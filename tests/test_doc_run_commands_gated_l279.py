@@ -9,4 +9,4 @@ def test_run_commands_are_gated_on_the_runnable_test():
     for cid in ("run", "run-tests", "run-selection", "run-cell"):
         row = SRC.split(f'{{ id: "{cid}",', 1)[1].split("run: () =>", 1)[0]
         assert "runs: true" in row, cid
-    assert "command.runs" in SRC and "docRunnable(docFileType())" in SRC
+    assert "command.runs" in SRC and "docRunnable?.(docFileType())" in SRC

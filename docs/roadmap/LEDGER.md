@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 214 | 0 | 5 | 55 | 214 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
-| documents | 0 | 60 | 0 | 2 | 3 | 60 |
+| documents | 0 | 59 | 0 | 2 | 3 | 59 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 583 | 0 | 24 | 230 | 583 |
+| all | 0 | 582 | 0 | 24 | 230 | 582 |
 
 ## Dispatch
 
@@ -371,7 +371,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-281** `documents` open, M: [medium] No indentation detection, setting or status-bar indicator. Enter inside `{` in a 4-space JS file inserts 2 spaces; in a 2-space Python file it inserts 4. The editor makes the mix the indent-mix lint then reports. From deep audit code 2026-12-19, K-04, medium missing. Evidence: Indent unit fixed by type (documents-code.js:1494 `indentUnit`); `tabSize` 4 versus `documents-cm-theme.js:597` `tabSize "2"`. Verified: Detect the file's indent, show it, allow change.. Fix (the class): Detect on open, store per document, show in the status bar.
 - [ ] **L-documents-282** `documents` open, M: [medium] The Console REPL does not keep declarations between lines. From deep audit code 2026-12-19, K-05, medium missing. Evidence: `const z=5` then `z*2` gives ReferenceError. Verified: Session state persists, as in any REPL.. Fix (the class): Run each line in one persistent scope.
 - [ ] **L-documents-283** `documents` open, M: [low] JS runs have no input: `prompt` is not defined and the stdin box is hidden for JS. Python `input()` not verified. From deep audit code 2026-12-19, K-06, low missing. Evidence: Run `prompt('x')`: ReferenceError. Verified: Input available or stated.. Fix (the class): Provide `prompt` backed by the stdin box.
-- [ ] **L-documents-284** `documents` open, M: [medium] Run selection and Run cell are palette-only: keys "none", Shift+Enter and Ctrl+Enter do nothing, no button. From deep audit code 2026-12-19, K-07, medium ux. Evidence: documents-code.js:361 and :372; documents-commands.js entries with no key. Verified: A key or a button for a common action.. Fix (the class): Give them keys and show in the keys sheet.
 - [ ] **L-documents-285** `documents` open, M: [low] Ctrl+K opens the palette 415 ms late in code files because of the chord wait. From deep audit code 2026-12-19, K-08, low ux. Evidence: `DOC_IDE_CHORD_WAIT_MS` 400 ms, documents-ide.js ~416; measured 415 ms. Verified: Palette opens at once or chords use another prefix.. Fix (the class): Open on key and let the chord continue.
 - [ ] **L-documents-286** `documents` open, M: [low] On phone the empty breakpoint gutter grows from 0 to 44 px after the first Run, so code shifts from x=85 to x=129 and its width drops from 288 to about 244 px. From deep audit code 2026-12-19, K-09, low ui. Evidence: Measured at 390 px, touch. Verified: No layout shift on Run.. Fix (the class): Reserve the gutter width from the start.
 - [ ] **L-documents-287** `documents` open, M: [low] On phone the code dock order is sidebar toggle, "...", Run, Back, title: Run before Back and title; the title is 95 px wide at x=258 to 353. From deep audit code 2026-12-19, K-10, low ui. Evidence: Measured at 390 px (dock-identity order 1). Verified: Back first, title readable.. Fix (the class): Reorder dock items for code on phone.
