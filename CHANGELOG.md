@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Toasts: a toast steps aside for the whole of an open menu, not only its focused first row, so a note's Undo toast no longer sits on the menu's last row, Move to bin (E2E notes bin flow red on a4a74986).
+- E2E: the reminders bin flow opens More options before it fills the reminder's own text field, which has been inside that fold since L-ui-modernisation-603.
 - Low power: the page's battery report goes through the signed-in request path, not a beacon (a beacon carries no session, so every page load logged two 401s and the E2E smoke went red on a4a74986).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
