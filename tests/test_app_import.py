@@ -235,3 +235,53 @@ def test_the_drop_path_sends_the_dropped_flag_477():
     from tests._app_js import frontend_text
 
     assert "dropped=1" in frontend_text("js/file-drop.js")
+
+
+def _filing(client, note_id: int) -> dict:
+    import time
+
+    status = client.get(f"/entries/{note_id}/filing").json()
+    for _ in range(200):
+        if status["filing_state"] != "pending":
+            break
+        time.sleep(0.02)
+        status = client.get(f"/entries/{note_id}/filing").json()
+    return status
+
+
+@pytest.mark.parametrize(
+    "source,name,data,words,app",
+    [
+        ("evernote", "Home.enex", ENEX, "Boiler", "Evernote"),
+        ("apple", "notes.zip", APPLE, "glazier", "Apple Notes"),
+        ("notion", "export.zip", _zip({"Home 0123456789abcdef0123456789abcdef/Gutters 1123456789abcdef0123456789abcdef.md": "# Gutters\n\nClear them before winter."}), "Gutters", "Notion"),
+    ],
+)
+def test_a_source_folder_is_a_hint_not_a_filing_by_the_person(client, source, name, data, words, app):
+    """L-general-803: the notebook or folder a note sat in says where it was
+    kept, so it files there, but nobody here chose it: not "filed by you" at
+    100%, and a later move by hand is a correction like any other."""
+    ids = _post(client, source, name, data).json()["ids"]
+    note = next(n for n in _notes(client, ids) if words in n["content"])
+    status = _filing(client, note["id"])
+    assert status["category"] == "Home"
+    assert status["filed_by"] == "words" and status["ai_confidence"] == app_import.SOURCE_CONFIDENCE < 100
+    #: Its folder is the reason said, unless the notebook's own words already explain the category.
+    assert status["why"] == f"It was kept under “Home” in {app}." or status["why"].startswith("It mentions")
+    assert app == "Evernote" or "kept under" in status["why"]
+
+
+def test_a_front_matter_category_is_still_the_persons_own(client):
+    ids = _post(client, "obsidian", "vault.zip", OBSIDIAN).json()["ids"]
+    daily = next(n for n in _notes(client, ids) if "Woke early" in n["content"])
+    status = _filing(client, daily["id"])
+    assert (status["category"], status["filed_by"], status["ai_confidence"]) == ("Journal", "user", 100)
+
+
+@pytest.mark.parametrize("folder", ["Notes", "Inbox", "Untitled", "My Notebook", "notes"])
+def test_a_folder_name_that_says_nothing_is_no_category(client, folder):
+    """"Notes" is where an app puts everything: the filer decides, as for a note with no folder."""
+    data = _zip({f"Export/{folder}/Window repair.txt": "Call the glazier on Thursday."})
+    ids = _post(client, "apple", "notes.zip", data).json()["ids"]
+    status = _filing(client, ids[0])
+    assert status["category"] == manager.UNCATEGORISED and status["filed_by"] == "none"

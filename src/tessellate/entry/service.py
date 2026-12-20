@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import manager, manager_links, manager_private, manager_text, manager_wiki
+from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
 
@@ -536,7 +536,9 @@ def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
         decision = lexical_filing.decide(
             session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id
         )
-        return next((c.why for c in decision.ranked if c.name == category), "")
+        why = next((c.why for c in decision.ranked if c.name == category), "")
+        #: L-general-803: no words explain it, so the import filed it by its folder.
+        return why or app_import.source_why(entry.source_path, category)
     except Exception:  # noqa: BLE001 - a hint never fails the status
         logger.debug("no filing reason for entry %s", entry.id, exc_info=True)
         return ""
