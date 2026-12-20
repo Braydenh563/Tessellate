@@ -6932,7 +6932,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   position: absolute;
   top: var(--space-1);
   right: var(--space-1);
-  color: var(--accent);
+  color: var(--accent-text);
   opacity: 0;
 }
 

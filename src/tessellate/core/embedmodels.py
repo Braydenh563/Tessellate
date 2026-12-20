@@ -824,6 +824,7 @@ def hub_token() -> str:
     try:
         return str(deps.get_config().get_preference("hf_token", "") or "").strip()
     except Exception:  # noqa: BLE001  # no config in a bare script: an anonymous download, as before
+        logger.debug("hub token unreadable: the download goes anonymous", exc_info=True)
         return ""
 
 

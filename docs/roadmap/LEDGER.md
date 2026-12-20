@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 6 | 0 | 0 | 73 | 6 |
-| general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 352 | 3 | 9 | 233 | 355 |
+| general | 0 | 98 | 3 | 4 | 51 | 101 |
+| all | 0 | 353 | 3 | 9 | 233 | 356 |
 
 ## Dispatch
 
@@ -673,6 +673,7 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-1567** `general` open, S: Check a private note is still found by tag while unlocked now that its tags are sealed. From worker sec 2026-12-20, not verified on L-general-779. Evidence: 13429d4e seals a private note's tags; tag search and the tag filter on an unlocked private note were not driven; backups made before it keep plain tags
 - [ ] **L-general-1568** `general` open, M: Move the suite to httpx2 and fastembed 0.10 in its own PR. From L-chat-709, worker chatB2 2026-12-20. Evidence: fastapi/testclient.py:1 StarletteDeprecationWarning: httpx with starlette.testclient is deprecated
 - [ ] **L-general-1569** `general` open, S: The dictation no-report test cannot find its function: red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_no_report_on_expected.py::test_dictation_without_the_add_on_says_where_to_get_it_not_report_this, ValueError in _function
+- [ ] **L-general-1570** `general` open, L: Leg 2 CI failures left after the tests worker: each test against its source change. From CI Tests 3.11 leg 2 on 579646a3, worker tests 2026-12-20. Evidence: serial run: 31 source-text failures left (composer ask_threads/l219/howto delete/z34/g7 greeting; companion atlas idle/shape lids/tickle boop/branch count nameMarkBuddyAct 102>100; doc_conflict_banner x4; settings b57; undo_store docWatchLock; wb touch marquee/tiny grips/width sweep/boundary_set/left drag; kebab sheet x2; nested_interactive 55>53; code_editing indentUnit; diagram foot; graph label room; no_report dictation; static_warm boards pack 189>186)
 
 ## Plan session briefs
 

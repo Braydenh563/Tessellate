@@ -16,6 +16,23 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: paragraphs align left, centre, right or justified (saved as `<p align>`, drawn in Read and Live, kept in print) from the formatting bar's Align menu and the palette; Insert, Video adds an uploaded mp4 or webm as a plain link that Read plays (L-documents-260).
 - Documents: Footnote (Ctrl+Alt+E) renumbers every numbered footnote in reading order, with Renumber footnotes, Citation by key, a refreshable References list and a Signature block in Insert; the print dialog gains Different first page, Mirror odd and even pages and a Number format (L-documents-251).
 - Documents: the AI panel gets an Ask mode that answers questions from the document alone, with its own per-document thread you can clear, undo and redo (L-documents-300).
+- LEDGER row L-general-1112 holds the leg 2 CI failures the tests worker left; CODEMAP regenerated.
+- Tests: the request-carried model call is checked on Improve writing, since the dashboard greeting is the app's own since L-chat-811.
+- Settings: the capture hotkey's on switch is looked up once and skipped when its row is not drawn (L-general-999).
+- Tests: the app importer's attachment write is placed in the sealed-files lint; its files already go through export_folder's sealing writer.
+- Documents: the status bar's "Saved 14:32" time follows the 12 or 24 hour setting (L-documents-241).
+- Logs: a skipped skill snapshot, an unreadable hub token or re-rank setting, and a web search with no close word now leave a log line instead of passing silently.
+- Chat: the edit_tasks tool is mapped to the tick and untick acts, so Chat reaches it from words too (L-general-1007, L-chat-288 map).
+- Library: Atlas's walk round the app reads "Atlas showed a place in the app" in Activity, not its log's raw names.
+- Settings: the lazy route host knows /hotkey and /power belong to the settings router, so the hotkey status and the battery reading reach it before Settings has loaded (L-general-997, L-general-999).
+- Tests: the global hotkey's message-loop thread and the model download's socket reader are named exceptions in the thread lints, each with its reason (L-general-999, L-chat-812).
+- Whiteboard: a card's open-the-note mark is drawn in the accent's text colour, so it keeps its contrast on every palette (L-whiteboard-127).
+- Build: the copied Appearance panel rules and the vendor provenance manifest are regenerated after the merges that changed their sources (the Phosphor faces were re-subset in 6c571b91).
+- Tests: the SVG upload's refusal (`NOT_CLEANABLE`) is a checked route sentence, as it moved into its own module.
+- Tasks: the list reads at most 500 notes (`limit`, with `more`), a new project's note files in the background, the list_tasks tool's lead is under twelve words, and the route tests name their paths so the route lint reads them (L-general-992, L-general-1007).
+- Tests: the acts audit's quiz check saves the quiz with "Save this quiz" after the score, as a quiz is kept only on request since L-chat-691.
+- Chat: only a hello's wording moves with the hour (L-chat-774); an answer's wording is the day's again, as the hour had reached every reply's seed.
+- Whiteboard: a sticky note can be made again (it answered 422 "Check the sticky"): a mind map topic's sticky note is stored as `topic_sticky`, apart from a sticky note's own `sticky` flag, which it had replaced in the same model (L-mindmap-46).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).

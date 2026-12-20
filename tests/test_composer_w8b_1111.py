@@ -130,12 +130,12 @@ def test_a_single_day_prints_the_day_once(btask, question):
 
 
 @pytest.mark.parametrize(("question", "head"), [
-    ("what's on Thursday", "Here is what is due or dated for Thursday 12 November, one dated item in all:"),
-    ("what is on Friday", "Here is what is due or dated for Friday 13 November, one dated item in all:"),
-    ("what's on tomorrow", "Here is what is due or dated for tomorrow, Tuesday 10 November, one dated item in all:"),
+    ("what's on Thursday", "One dated item for Thursday 12 November:"),
+    ("what is on Friday", "One dated item for Friday 13 November:"),
+    ("what's on tomorrow", "One dated item for tomorrow, Tuesday 10 November:"),
 ])
 def test_a_single_day_is_a_head_then_its_items(btask, question, head):
-    # The head's wording comes from the reply seed, which holds the (pinned) day and hour (L-chat-774).
+    # The head's wording comes from the reply seed, which holds the (pinned) day.
     lines = btask(question).split("\n")
     assert lines[0] == head and lines[1] == "" and lines[2].startswith("- "), lines
 
