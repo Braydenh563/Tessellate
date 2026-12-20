@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Settings: a switch with its "?" (Re-rank search results) keeps the "?" on the label's line at 390; the head no longer wraps and the words give way (spacing sweep orphan)
 - Documents: the Export submenu's Markdown row downloads in one click again (8cdf536c had routed it through the print dialog; the dialog still offers Markdown)
+- Companion: a resting cat whose temper puts the bar first no longer gives up the hang when the bottom bar is crowded (the fitted window search counts sixty tries per edge, not in all), so it stops settling on the Chat dock and staying behind on a tab change (perchall at 1440x900, six surfaces)
 - Sweeps: canvasconventions follows the shipped keys (Ctrl+1 is 100%, Ctrl+0 fits) and focuses the canvas before Tab on a topic, as a press does (sweeps-c red on e4bb8c71)
 - Sweeps: the leaks sweep waits for the first Library visit's paced one-time document-editor warm (`libraryWarmDocEngine.settled`), which on a slow runner landed after round one and read as 86 listeners a round; reproduced at 4x CPU (160 a round), now flat
 - Ask: documents sort by word count highest first, them stays the documents after a list, and surprise me picks a note or document instead of answering from nothing (L-chat-708).

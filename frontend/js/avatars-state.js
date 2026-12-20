@@ -191,12 +191,14 @@
       kst.nmbCoverCache = new Map();
       try {
         nameMarkBuddyIndexReset();
-        let tried = 0;
+        //: **Sixty tries for each edge, not sixty in all** (perchall 1440x900, CI shard 2: graph, timeline, reminders and
+        //: three Library tabs on "dock/float on nothing"): a cat whose temper puts the bar first spent all sixty on the
+        //: crowded bottom bar, never reached the hang, and settled on the Chat dock, which a tab change leaves behind.
+        const tried = { hang: 0, bar: 0 };
         for (const perch of K.nameMarkBuddyPerches(tab, null, false)) {
           if (perch.kind !== "hang" && perch.kind !== "bar") break;
           if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
-          tried += 1;
-          if (tried > 60) break;
+          if (++tried[perch.kind] > 60) continue;
           if (K.nameMarkBuddyHits(perch.x, perch.y, perch.pose, obstacles, perch.legs)) continue;
           if (K.nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX) return { ...perch, fit: K.NMB_FIT_SCALE };
         }
