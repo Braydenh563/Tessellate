@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import replace
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_tables
+from tessellate.ai import composer_frame, composer_named_day_note, composer_tables
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _MONTHS, _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _overview_line
@@ -59,6 +59,8 @@ def window_as_topic(p: Plan, views: list[NoteView]) -> bool:
     the window is dropped and the noun searched as a word, so no note written
     in the window is not "nothing". Ahead, not behind ("last week" with a
     "Weekly review" is a recall), and the word itself, not its stem."""
+    if composer_named_day_note.holds(p, views):
+        return True
     noun = _WINDOW_NOUN.search(p.window_phrase or "")
     if not (noun and p.window and p.terms and p.kind != "recall") or re.match(r"(?:the )?last\b", p.window_phrase, re.I):
         return False

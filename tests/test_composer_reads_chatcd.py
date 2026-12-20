@@ -39,3 +39,40 @@ def test_a_typo_is_the_notebooks_word_not_two_words(book, question):
     assert "Accounting exam on 12 January" in text
     assert "Marketing Principles" not in text.split("Also")[0]
 
+
+# --- L-chat-746: a world fact is said to be one; a yes/no ask on a named day searches the day's name ---
+
+WORLD = [
+    "who won the world cup in 2022",
+    "who won the 2022 world cup",
+    "who invented the telephone",
+    "what year did the titanic sink",
+    "how many people live in japan",
+    "who is the ceo of apple",
+    "when did world war 2 end",
+    "how tall is mount everest",
+]
+
+
+@pytest.mark.parametrize("question", WORLD)
+def test_a_world_fact_gets_the_general_knowledge_line_not_a_search_miss(book, question):
+    text = book(question)
+    assert "general knowledge" in text
+    assert "other item" not in text and "couldn't find" not in text
+
+
+NAMED_DAY = [
+    "am I working on christmas day?",
+    "do i have to work christmas day",
+    "do I work on christmas day",
+    "is christmas day a day off",
+    "do I have christmas day off",
+    "am I off on christmas day",
+    "am I rostered on christmas day",
+    "will I be working on christmas day?",
+]
+
+
+@pytest.mark.parametrize("question", NAMED_DAY)
+def test_a_yes_no_ask_on_a_named_day_finds_the_note_that_says_it(book, question):
+    assert "Christmas Day off" in book(question)

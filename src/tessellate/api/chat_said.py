@@ -97,9 +97,11 @@ def _save_ask_turn(
     session.commit()
 
 
+_ASKING_WORDS = frozenset("the and who what when where why how which did does was were are you your have has had can could would should will about with for from that this there any not".split())
 def _related_elsewhere(session: Session, question: str) -> list[dict]:
     """Documents, saved chats and reminders matching a question no note answered."""
-    words = re.findall(r"[\w']{3,}", (question or "").lower())[:6]
+    words = re.findall(r"[\w']{3,}", (question or "").lower())
+    words = [w for w in words if w not in _ASKING_WORDS][:6]  # not a search for "who" and "the" (L-chat-746)
     if not words:
         return []
     found: list[dict] = []

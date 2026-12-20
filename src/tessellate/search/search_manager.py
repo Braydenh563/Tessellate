@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, related_match, title_rank
+from tessellate.search import long_question, matrix_hooks, named_day, own_vocabulary, quantifier, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -1437,10 +1437,16 @@ def _nothing_matched(session: Session, asked, scope, semantic, any_time, limit: 
     # the window drops the more specific constraint and is how "jokes I have
     # saved recently" was answered with a gym routine. Nothing, labelled
     # `dated`, is the honest reply for a subject.
-    if asked.has_range and not asked.subject:
-        return _without_private(in_range(session, asked.since, asked.until, limit=limit)), "dated"
-    if asked.has_range:
-        return _outside_window(any_time[0], any_time[1], asked, limit)
+    got = (
+        (_without_private(in_range(session, asked.since, asked.until, limit=limit)), "dated")
+        if asked.has_range and not asked.subject
+        else _outside_window(any_time[0], any_time[1], asked, limit) if asked.has_range else None
+    )
+    #: A day named, not numbered ("christmas day"), with nothing on it: the notes that say its name (L-chat-746).
+    if got is not None and not got[0] and (said := _without_private(named_day.notes_saying(session, asked.when_phrase, limit))):
+        return said, "keyword"
+    if got is not None:
+        return got
     recent = recent_entries(session, limit=RECENT_FALLBACK_LIMIT)
     return (_without_private(recent), "recent") if recent else None
 

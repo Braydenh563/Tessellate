@@ -26,7 +26,7 @@ from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
 from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _composed, _in_full, _nothing_open
 from tessellate.api.chat_pool import _or_empty_notebook
-from tessellate.api.chat_web import _web_chip, _web_pref_on
+from tessellate.api.chat_web import _web_allowed, _web_chip, _web_pref_on
 from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_elsewhere, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _persona_voice, _tool_read_events
@@ -440,6 +440,9 @@ def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) 
         return [{"type": "answer", "delta": own}]
     if not ollama_running and not req.images_raw and composer_unplaced.unplaced(req.question or ""):
         return _unplaced_events(req)
+    #: A question about the world is said to be one, not "no saved notes matching" (L-chat-746).
+    if not ollama_running and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or ""):
+        return [{"type": "answer", "delta": personal.general_reply(_web_allowed(req), web_pref=_web_pref_on())}] + _web_chip(req)
     return _no_notes_answer(req, ollama_running, prepared) + _web_chip(req)
 
 
@@ -459,7 +462,8 @@ def _no_notes_answer(req: _StreamRequest, ollama_running: bool, prepared: dict) 
     #: Not for a question that is only a day ("what did I write today"): the
     #: items it would name matched the words "write" and "today", and "it" had
     #: no referent (audit 1029 C12).
-    related = [] if _asks_only_a_time(req.question) else _related_elsewhere(req.session, req.question)
+    #: Nor for a question about the world: no document "mentions" who won a cup (L-chat-746).
+    related = [] if _asks_only_a_time(req.question) or personal.general(req.question or "") else _related_elsewhere(req.session, req.question)
     if related:
         events.append({"type": "answer", "delta": _related_sentence(related)})
         events.append({"type": "related", "items": related})
