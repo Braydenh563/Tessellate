@@ -403,7 +403,7 @@ def test_pairs_and_the_indent_service_are_mounted_for_code_only():
     assert "docCodeEditing(CM, type)" in tools
     assert "type.previewable" in tools and 'docView === "plain"' in tools
     editing = _function("docCodeEditing")
-    for piece in ("closeBrackets()", "closeBracketsKeymap", "indentUnit.of(type.indent",
+    for piece in ("closeBrackets()", "closeBracketsKeymap", "indentUnit.of(docDetectIndent(currentDoc?.content, type.indent",
                   "indentService.of(docCodeIndentAt)"):
         assert piece in editing, piece
     #: Mounted nowhere else, so there is one place pairs are decided.
@@ -431,7 +431,9 @@ def test_format_has_one_command_behind_every_door():
     assert '{ key: "Shift-Alt-f", run: () => { docFormatCode("auto"); return true; } }' in _function("docCodeEditing")
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
     assert 'keys: "Shift+Alt+F",\n    code: true, run: () => docRunControl("doc-code-format"' in table
-    assert "!command.code || code" in _function("docPaletteCommands")
+    #: The palette filters through the one type predicate (L-documents-298).
+    assert "docCommandFits(command, docFileType())" in _function("docPaletteCommands")
+    assert "!command.code || code" in _function("docCommandFits")
     #: The button is for code types only, swapped with the markdown strip.
     assert '$("doc-code-format")?.classList.toggle("hidden", type.previewable' in _function("syncDocFileType")
 

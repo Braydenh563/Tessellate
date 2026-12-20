@@ -4611,17 +4611,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCommandFits` | frontend/js/documents-commands.js:313 |
-| `docGoToHeading` | frontend/js/documents-commands.js:365 |
-| `docOutlineClearDrop` | frontend/js/documents-commands.js:443 |
-| `docOutlineDropAfter` | frontend/js/documents-commands.js:439 |
-| `docOutlineMoveSection` | frontend/js/documents-commands.js:402 |
-| `docOutlineNudge` | frontend/js/documents-commands.js:458 |
-| `docOutlineParsePending` | frontend/js/documents-commands.js:517 |
-| `docOutlineWireDrag` | frontend/js/documents-commands.js:478 |
+| `docGoToHeading` | frontend/js/documents-commands.js:364 |
+| `docOutlineClearDrop` | frontend/js/documents-commands.js:442 |
+| `docOutlineDropAfter` | frontend/js/documents-commands.js:438 |
+| `docOutlineMoveSection` | frontend/js/documents-commands.js:401 |
+| `docOutlineNudge` | frontend/js/documents-commands.js:457 |
+| `docOutlineParsePending` | frontend/js/documents-commands.js:516 |
+| `docOutlineWireDrag` | frontend/js/documents-commands.js:477 |
 | `docPaletteCommands` | frontend/js/documents-commands.js:318 |
-| `docVisibleTopLine` | frontend/js/documents-commands.js:786 |
-| `renderDocOutline` | frontend/js/documents-commands.js:528 |
-| `renderDocShortcutSheet` | frontend/js/documents-commands.js:339 |
+| `docVisibleTopLine` | frontend/js/documents-commands.js:785 |
+| `renderDocOutline` | frontend/js/documents-commands.js:527 |
+| `renderDocShortcutSheet` | frontend/js/documents-commands.js:338 |
 
 ### frontend/js/documents-comments.js (26)
 

@@ -324,7 +324,6 @@
       return [];
     }
     if (tab !== "documents" || !currentDoc) return [];
-    const code = !docFileType().previewable;
     return DOC_COMMANDS.filter((command) => command.run && docCommandFits(command, docFileType())).map((command) => ({
       group: "This document",
       label: `${command.icon} ${command.label}`,
