@@ -321,7 +321,8 @@
     if (!row.look || rowEl.querySelector(".setting-scope")) return;
     if (mirroredUiKeys().includes(row.key)) return;
     const scope = chip("On this device", "setting-scope");
-    scope.title = "Kept on this device only: another browser, computer or phone has its own";
+    scope.title = "Kept on this device only";
+    scope.setAttribute("aria-description", "Another browser, computer or phone has its own.");
     const place = settingMarkHost(rowEl, $(row.id));
     place.host.insertBefore(scope, place.before);
   }
@@ -393,7 +394,8 @@
     if (!button) return;
     button.hidden = !changed.length;
     button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
-    button.title = "Put every changed setting in this section back to its default";
+    button.title = "Put changed settings back to default";
+    button.setAttribute("aria-description", "Every changed setting in this section goes back to its default.");
   }
 
   // --- resetting ------------------------------------------------------------------

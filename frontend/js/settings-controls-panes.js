@@ -168,7 +168,8 @@
     button.type = "button";
     button.className = "ghost small";
     button.dataset.popOut = "appearance";
-    button.title = "Open Appearance in a panel beside the app, so you see each change without closing Settings";
+    button.title = "Open Appearance beside the app";
+    button.setAttribute("aria-description", "See each change without closing Settings");
     setLabel(button, "ph:arrow-square-out Pop out");
     button.addEventListener("click", () => openAppearancePanel());
     actions.insertBefore(button, actions.firstChild);

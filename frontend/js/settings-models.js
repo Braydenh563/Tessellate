@@ -157,7 +157,8 @@
     if (model.ram_gb) {
       const span = document.createElement("span");
       span.textContent = `about ${modelGb(model.ram_gb)} of memory`;
-      span.title = "An estimate for a normal conversation length.";
+      span.title = "An estimate for a normal chat";
+      span.setAttribute("aria-description", "An estimate for a normal conversation length.");
       facts.push(span);
     }
     //: The licence the Hub card states (INBOX 1851): a re-upload is not assumed open.
@@ -169,7 +170,8 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = `${model.licence} licence`;
-        link.title = "Open the model card, where the licence is stated.";
+        link.title = "Open the model card";
+        link.setAttribute("aria-description", "The model card is where the licence is stated.");
         span.appendChild(link);
       } else {
         span.textContent = `${model.licence} licence`;
@@ -271,7 +273,7 @@
         if (purpose === "utility") {
           items.push({
             label: "ph:lightning Use for background jobs",
-            title: "Filing, the digest and writing fixes run on this model",
+            title: "Filing, digest and fixes use it", description: "Filing, the digest and writing fixes run on this model",
             group: "use",
             run: async () => {
               try {
@@ -403,7 +405,8 @@
     head.appendChild(name);
     if (model.recommended) {
       const pick = chip("ph:star Our starting pick", "item-label");
-      pick.title = "Chosen for being small and dependable for this job. Not a benchmark.";
+      pick.title = "Small and dependable for this job";
+      pick.setAttribute("aria-description", "Chosen for being small and dependable for this job. Not a benchmark.");
       head.appendChild(pick);
     }
     card.appendChild(head);

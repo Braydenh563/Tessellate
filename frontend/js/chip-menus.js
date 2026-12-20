@@ -60,9 +60,9 @@
       [
         { label: `ph:eye Show notes in ${name}`, title: `Show only the notes in ${name}`, run: () => showCategoryNotes(name, { clearSearch: true }) },
         { label: "ph:folder-open Move to another category…", title: "Move this note to a different category", run: () => chooseNoteCategory([entry.id], name) },
-        { label: "ph:copy-simple Also file under…", title: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
+        { label: "ph:copy-simple Also file under…", title: "Also show it in more categories", description: "Show this note in more categories too; the sorting leaves them alone", run: () => openNoteGroupsSheet(entry, "also") },
         { label: "ph:folders Add to a group…", title: "Gather this note with others by hand", run: () => openNoteGroupsSheet(entry, "groups") },
-        { label: "ph:sliders-horizontal Manage categories…", title: "Rename, merge, split or delete categories", group: "all", run: () => openManageCategories(name) },
+        { label: "ph:sliders-horizontal Manage categories…", title: "Rename, merge, split, delete categories", description: "Rename, merge, split or delete categories", group: "all", run: () => openManageCategories(name) },
       ],
       `Category ${name}`
     );
@@ -77,7 +77,7 @@
         { label: "ph:eye Show notes", title: `Show every note tagged #${tag}`, run: () => filterNotesByTag(tag) },
         { label: "ph:pencil-simple Rename in all notes…", title: `Rename #${tag} on every note that has it`, run: () => renameTagEverywhere(tag) },
         { label: "ph:x Remove from this note", title: `Take #${tag} off this note only`, run: () => removeTagFromNote(entry, tag) },
-        { label: "ph:hash Manage tags…", title: "Rename, merge or remove tags across every note", group: "all", run: () => openTagsSheet(tag) },
+        { label: "ph:hash Manage tags…", title: "Rename, merge or remove tags", description: "Rename, merge or remove tags across every note", group: "all", run: () => openTagsSheet(tag) },
       ],
       `Tag ${tag}`,
       x,

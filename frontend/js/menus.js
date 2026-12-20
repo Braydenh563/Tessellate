@@ -1206,6 +1206,7 @@
     button.className = "menu-item" + (item.danger ? " menu-danger" : "") + (item.disabled ? " menu-item-unavailable" : "");
     setLabel(button, item.label);
     if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description); //: the long sentence a title (40 characters at most) may not carry
     //: `current` marks the chosen row of a choice or the "on" row of a setting, as `kebabMenu.rows` does. A row with
     //: `radio` is one of a set of which exactly one is on (a goal's term): `menuitemradio`, `aria-checked` says which.
     if (item.radio) button.setAttribute("aria-checked", item.current ? "true" : "false");

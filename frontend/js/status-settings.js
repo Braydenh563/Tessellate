@@ -202,7 +202,7 @@ function renderChatModelPicker(status) {
       const loaded = body && body.model ? body.model.loaded : null;
       const answering = ((body && body.jobs) || []).some((job) => job.stoppable);
       stop.disabled = noModel || !(loaded === true || answering);
-      if (stop.disabled && !noModel) stop.title = "The model is not loaded, and no answer is running";
+      if (stop.disabled && !noModel) { stop.title = "Nothing to stop"; stop.setAttribute("aria-description", "The model is not loaded, and no answer is running"); }
       if (loaded === null || noModel) return;
       $("chat-model-note").textContent = `${note}${loaded ? ", which is ready now." : ", which loads when you ask."}`;
     })
