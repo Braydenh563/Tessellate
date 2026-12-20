@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9928, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4490, tests 30719, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9929, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4491, tests 30721, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9928)
+## Frontend functions (9929)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9380,33 +9380,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `perfModeReason` | frontend/js/settings-late.js:73 |
 | `themeSwatch` | frontend/js/settings-late.js:64 |
 
-### frontend/js/settings-log.js (23)
+### frontend/js/settings-log.js (24)
 
 | Name | File:line |
 |---|---|
-| `activeLogContainer` | frontend/js/settings-log.js:167 |
-| `browserLogRecords` | frontend/js/settings-log.js:32 |
-| `cachedLogNode` | frontend/js/settings-log.js:79 |
-| `clearLogs` | frontend/js/settings-log.js:453 |
-| `closeLogs` | frontend/js/settings-log.js:422 |
-| `logMatchesFilters` | frontend/js/settings-log.js:45 |
-| `logRecordText` | frontend/js/settings-log.js:160 |
-| `logRow` | frontend/js/settings-log.js:89 |
-| `logRowSignature` | frontend/js/settings-log.js:75 |
-| `logTerminalParts` | frontend/js/settings-log.js:254 |
-| `logTerminalRow` | frontend/js/settings-log.js:261 |
-| `logTerminalTraceRow` | frontend/js/settings-log.js:284 |
-| `renderCopyLogsLabel` | frontend/js/settings-log.js:434 |
-| `renderLogGap` | frontend/js/settings-log.js:16 |
-| `renderLogList` | frontend/js/settings-log.js:212 |
-| `renderLogSharedUI` | frontend/js/settings-log.js:178 |
-| `renderLogTerminal` | frontend/js/settings-log.js:291 |
-| `renderLogs` | frontend/js/settings-log.js:390 |
-| `scrollLogToBottom` | frontend/js/settings-log.js:171 |
-| `serverLogRecord` | frontend/js/settings-log.js:41 |
-| `setLogLive` | frontend/js/settings-log.js:308 |
-| `startLogStream` | frontend/js/settings-log.js:320 |
-| `stopLogStream` | frontend/js/settings-log.js:379 |
+| `activeLogContainer` | frontend/js/settings-log.js:174 |
+| `browserLogRecords` | frontend/js/settings-log.js:39 |
+| `cachedLogNode` | frontend/js/settings-log.js:86 |
+| `clearLogs` | frontend/js/settings-log.js:498 |
+| `closeLogs` | frontend/js/settings-log.js:467 |
+| `logMatchesFilters` | frontend/js/settings-log.js:52 |
+| `logRecordText` | frontend/js/settings-log.js:167 |
+| `logRow` | frontend/js/settings-log.js:96 |
+| `logRowSignature` | frontend/js/settings-log.js:82 |
+| `logTerminalParts` | frontend/js/settings-log.js:298 |
+| `logTerminalRow` | frontend/js/settings-log.js:305 |
+| `logTerminalTraceRow` | frontend/js/settings-log.js:328 |
+| `renderCopyLogsLabel` | frontend/js/settings-log.js:479 |
+| `renderLogGap` | frontend/js/settings-log.js:23 |
+| `renderLogList` | frontend/js/settings-log.js:219 |
+| `renderLogSharedUI` | frontend/js/settings-log.js:185 |
+| `renderLogTerminal` | frontend/js/settings-log.js:335 |
+| `renderLogs` | frontend/js/settings-log.js:434 |
+| `scrollLogToBottom` | frontend/js/settings-log.js:178 |
+| `serverLogRecord` | frontend/js/settings-log.js:48 |
+| `setLogLive` | frontend/js/settings-log.js:352 |
+| `startLogStream` | frontend/js/settings-log.js:364 |
+| `stopLogStream` | frontend/js/settings-log.js:423 |
+| `widenLogList` | frontend/js/settings-log.js:272 |
 
 ### frontend/js/settings-looks.js (8)
 
@@ -37711,7 +37712,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30719)
+## Tests (30721)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40228,6 +40229,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_log_query_scrub.py | 6 |
 | tests/test_log_rows_phone_hr23.py | 1 |
 | tests/test_log_token_scrub.py | 2 |
+| tests/test_logs_first_draw_l651.py | 2 |
 | tests/test_long_list_scroll.py | 8 |
 | tests/test_long_lived_threads_name_a_stop.py | 1 |
 | tests/test_long_question_1528.py | 5 |
