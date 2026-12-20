@@ -146,7 +146,8 @@
     if (!buddy) return;
     const lock = document.querySelector("#lock-overlay:not(.hidden)");
     //: A minimised panel (`data-panel-min`, panel-movable.js) is a pill in the tray, not a cover (the owner, 2026-11-04).
-    const cover = lock ? "lock" : document.querySelector("dialog[open]:modal:not([data-panel-min]), .modal-overlay:not(.hidden):not([data-panel-min]), .lock-overlay:not(.hidden)") ? "modal" : "";
+    //: Not while it visits the screensaver's home (screensaver.js): the script, not a `:not()` in the stylesheet, says the lock is no cover there.
+    const cover = lock && !nmb.visit ? "lock" : document.querySelector("dialog[open]:modal:not([data-panel-min]), .modal-overlay:not(.hidden):not([data-panel-min]), .lock-overlay:not(.hidden)") ? "modal" : "";
     const was = buddy.dataset.cover;
     if (cover) buddy.dataset.cover = cover;
     else delete buddy.dataset.cover;

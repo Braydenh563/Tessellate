@@ -116,6 +116,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tests.test_recycle_bin", "utcnow"),
     ("tests.test_reminder_scoped_token", "utcnow"),
     ("tests.test_staleness", "utcnow"),
+    ("tests.test_task_lines", "utcnow"),
     ("tests.test_tensions_derive_paths", "utcnow"),
     ("tests.test_tensions_table_b4", "utcnow"),
     ("tests.test_timeline", "utcnow"),

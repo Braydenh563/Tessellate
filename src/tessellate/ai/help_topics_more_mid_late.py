@@ -105,7 +105,7 @@ MID_LATE_TOPICS.extend(
                 "in Tools and features; it never presses, types or changes anything this way, "
                 "and changes still ask you first. Every place it showed, could not find or was "
                 "stopped before is a row in Library, Activity. Switch it off in "
-                "Settings, Tools: Show on screen."
+                "Settings, Tools it can use, Which ones it may use (find_on_screen)."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

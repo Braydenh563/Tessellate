@@ -260,6 +260,9 @@ def lazy_modules_source() -> str:
         + _block(extra, "Object.assign(LAZY_MODULES, {", "\n});\n")
         + "\n"
         + _block(builder, "Object.assign(LAZY_MODULES, {", "});\n")
+        #: And lazy-entries.js's one-line rows (`LAZY_MODULES.name = [...];`) outside that block.
+        + "\n"
+        + "\n".join(re.findall(r"^LAZY_MODULES\.\w+ = \[.*\];$", extra, re.M))
     )
 
 

@@ -1,6 +1,6 @@
 /* The screensaver (screensaver.js, L-documents-264 and 265): the lock screen's own wash with a floor line, the
    companion standing on it. The figure is the large view's (`.nm-viewer-figure`, characters-lazy.css), placed by
-   the floor and moved by script; the still kind has no loops at all. */
+   the floor and moved by script; the still kind has no loops at all (screensaver.js takes `.nm-live` off its figure). */
 .screensaver {
   position: fixed;
   inset: 0;
@@ -31,9 +31,4 @@
   inset: auto 0 var(--space-6) 0;
   margin: 0;
   text-align: center;
-}
-
-.screensaver[data-kind="still"] * {
-  animation: none !important;
-  transition: none !important;
 }

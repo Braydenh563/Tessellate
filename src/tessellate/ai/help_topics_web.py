@@ -91,7 +91,7 @@ EXTRA_TOPICS: list[dict] = [
             "Two switches sharpen a search, both off until you turn them on. Settings, Web search, "
             "Also search a shorter wording of my question sends up to two rewrites to the web engine "
             "(filler words cut, the main word swapped for a close one) and merges the answers by page. "
-            "Settings, Search, Re-rank search results with the helper model has the helper model order the "
+            "Settings, Search and index, Re-rank search results with the helper model has the helper model order the "
             "top 20 hits with one short call; the first answer is never held back if it cannot."
         ),
     },
@@ -111,7 +111,7 @@ EXTRA_TOPICS: list[dict] = [
         "badge": {"label": "Import & export", "section": "data"},
         "body": (
             "Before a skill that can write to your notes runs, the app takes a backup (Settings, Import & export, "
-            "Backups, labelled Before a skill run). It keeps at most one every 30 minutes and drops them after a day."
+            "Backups; the list labels it Before a skill run). It keeps at most one every 30 minutes and drops them after a day."
         ),
     },
 ]

@@ -327,49 +327,49 @@ function lockFailed(error) {
 async function submitLockForm() {
   if (submitLockForm.busy) return;
   submitLockForm.busy = true;
-  await submitLockFormOnce().finally(() => (submitLockForm.busy = false));
-}
-async function submitLockFormOnce() {
-  const held = $("lock-submit");
-  if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
-  const password = $("lock-password").value;
-  const errorLine = $("lock-error");
-  errorLine.textContent = "";
-  const mode = $("lock-overlay").dataset.mode;
-  //: A new password needs 8 (SEC-17); one set before that still unlocks, so
-  //: a shorter one cannot be right. The length rule is setup's words only: an
-  //: unlock with nothing typed asks for the password (L529).
-  if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
-  if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
-  if (mode !== "setup" && !password) return void lockFail("Type your password.");
-  if (mode !== "setup" && password.length < 4) return void lockFail("That password is wrong.");
-  if (mode === "prompt") {
-    const prompt = lockPrompt;
-    if (!prompt) return;
+  await attempt().finally(() => (submitLockForm.busy = false));
+  async function attempt() {
+    const held = $("lock-submit");
+    if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
+    const password = $("lock-password").value;
+    const errorLine = $("lock-error");
+    errorLine.textContent = "";
+    const mode = $("lock-overlay").dataset.mode;
+    //: A new password needs 8 (SEC-17); one set before that still unlocks, so
+    //: a shorter one cannot be right. The length rule is setup's words only: an
+    //: unlock with nothing typed asks for the password (L529).
+    if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
+    if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
+    if (mode !== "setup" && !password) return void lockFail("Type your password.");
+    if (mode !== "setup" && password.length < 4) return void lockFail("That password is wrong.");
+    if (mode === "prompt") {
+      const prompt = lockPrompt;
+      if (!prompt) return;
+      try {
+        await prompt.submit(password);
+      } catch (error) {
+        lockFailed(error);
+        return;
+      }
+      settleLockPrompt(true);
+      return;
+    }
+    //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
+    if (mode === "setup" && submitLockForm.weakSeen !== password) {
+      submitLockForm.weakSeen = password;
+      const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
+      if (warning) {
+        $("lock-weak").textContent = warning;
+        $("lock-weak").classList.remove("hidden");
+        $("lock-submit").textContent = "Use it anyway";
+        return;
+      }
+    }
     try {
-      await prompt.submit(password);
+      lockOpened(await lockRequest(mode, password, errorLine), mode, password);
     } catch (error) {
       lockFailed(error);
-      return;
     }
-    settleLockPrompt(true);
-    return;
-  }
-  //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
-  if (mode === "setup" && submitLockForm.weakSeen !== password) {
-    submitLockForm.weakSeen = password;
-    const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
-    if (warning) {
-      $("lock-weak").textContent = warning;
-      $("lock-weak").classList.remove("hidden");
-      $("lock-submit").textContent = "Use it anyway";
-      return;
-    }
-  }
-  try {
-    lockOpened(await lockRequest(mode, password, errorLine), mode, password);
-  } catch (error) {
-    lockFailed(error);
   }
 }
 

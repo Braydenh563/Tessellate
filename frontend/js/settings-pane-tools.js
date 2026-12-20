@@ -466,7 +466,7 @@
       note.textContent = reply.set ? "Saved. Downloads from Hugging Face now send it." : "Removed.";
       offerUndo("Hugging Face token", reply.set ? "Token saved." : "Token removed.", hfTokenSwap, hfTokenSwap);
     } catch (e) {
-      note.textContent = e.message || "Could not save the token.";
+      note.textContent = e.message || "Couldn't save the token.";
     }
   };
   for (const where of ["models", "search"]) {

@@ -22,7 +22,7 @@ import tempfile
 from urllib.parse import urlparse
 from pathlib import Path
 
-from tessellate.core import diskspace
+from tessellate.core import diskspace, egress
 
 #: Rows both doctors print, by the shell's own labels. The port row is
 #: "Port <n>" in both; the model row is "Ollama", or "Provider" for any other.
@@ -173,6 +173,7 @@ def last_run_row(data_dir: Path) -> dict:
     return _row("ok", "Last run", f"no errors in {newest.name}")
 
 
+@egress.labelled("Checking that SearXNG answers on this computer")
 def _listening(url: str) -> bool | None:
     """Does something accept connections at a loopback URL? None for a host that is not this computer: a doctor
     never calls out (nothing leaves the machine for a health check)."""

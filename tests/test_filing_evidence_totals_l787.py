@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import time
-
 from tessellate.ai import filing_evidence
+from tests._clock import cpu_now
 
 CATEGORIES = 300
 WORDS = [f"word{i}" for i in range(40)]
@@ -25,10 +24,10 @@ def _sums():
 def test_totals_are_read_once_per_word_across_all_candidates():
     sums, totals = _sums(), {}
     _Counting.reads = 0
-    started = time.perf_counter()
+    started = cpu_now()
     for c in range(CATEGORIES):
         filing_evidence.evidence(f"cat{c}", WORDS, {}, False, False, sums, totals)
-    took = time.perf_counter() - started
+    took = cpu_now() - started
     # One pass over every category per word, plus one own-bag read per word per candidate.
     assert _Counting.reads <= len(WORDS) * CATEGORIES + len(WORDS) * CATEGORIES, _Counting.reads
     assert took < 0.5, took

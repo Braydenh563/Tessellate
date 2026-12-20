@@ -29,7 +29,8 @@ def test_power_rule_no_frame_loop_and_rest_for_still_and_reduced_motion():
     assert 'kind === "still" || still()' in SAVER and "AvatarKit.nameMarkMotionStill" in SAVER
     # Hidden window: no step is scheduled and a walk under way pauses.
     assert "document.hidden" in SAVER and "walk?.pause()" in SAVER
-    assert '.screensaver[data-kind="still"] *' in CSS and "animation: none !important" in CSS
+    #: No `!important` (test_style_scale's ratchet only falls): every loop of a figure is gated on `.nm-live`, so the still kind takes that class off.
+    assert 'if (rest) figure.querySelectorAll(".nm-live")' in SAVER and "!important" not in CSS
 
 
 def test_wake_puts_the_lock_back_with_its_field_focused():
@@ -41,7 +42,9 @@ def test_wake_puts_the_lock_back_with_its_field_focused():
 
 
 def test_companion_shows_in_the_home_only_while_locked():
-    assert '#nm-buddy[data-cover="lock"]:not(.screensaver-figure > *)' in CHARS
+    #: The flag is the script's (test_companion_physics_cost): a visiting companion is not covered by the lock.
+    assert '#nm-buddy[data-cover="lock"] {' in CHARS
+    assert 'const cover = lock && !nmb.visit ? "lock"' in (ROOT / "frontend/js/avatars-place.js").read_text()
     assert re.search(r"nameMarkBuddyVisit,", (ROOT / "frontend/js/companion-menu.js").read_text())
 
 

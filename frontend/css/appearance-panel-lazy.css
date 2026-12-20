@@ -379,9 +379,6 @@
   background: var(--modal-bg-opaque);
 }
 @media (max-width: 599.98px) {
-  /* Every tab's word beside its glyph, in rows that wrap (L-ui-modernisation-602:
-     eight bare icons, no label and no tooltip on touch). Wrapped, not a sideways
-     scroll: nothing in Settings scrolls sideways (INBOX 622). */
   #appearance-panel .settings-section > .pane-tabs {
     flex-wrap: wrap;
     gap: var(--space-1);

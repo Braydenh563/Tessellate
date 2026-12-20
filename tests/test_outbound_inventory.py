@@ -40,6 +40,10 @@ NETWORK_MODULES = frozenset({
 #: true; the module docstrings say the rest.
 INVENTORY = {
     "__main__.py": ("this computer only (the launcher's own health checks, no proxy)", "always; loopback"),
+    "core/doctor.py": (
+        "this computer only (a loopback port, refused for any other host)",
+        "Settings, Help, Doctor, when SearXNG is the web search provider; nothing leaves the machine",
+    ),
     "core/instance_lock.py": ("this computer only (the running instance)", "a second launch; loopback"),
     "core/netbind.py": ("nothing outbound: the listening socket for LAN mode", "the password-gated switch"),
     "api/routes_bench.py": (

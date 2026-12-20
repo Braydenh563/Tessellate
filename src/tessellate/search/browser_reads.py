@@ -15,7 +15,7 @@ from __future__ import annotations
 import importlib.util
 from urllib.parse import urljoin, urlparse
 
-from tessellate.core import deps
+from tessellate.core import deps, egress
 
 MAX_REDIRECTS = 5
 TIMEOUT = (4, 8)
@@ -61,6 +61,7 @@ def _resolve_entry(url: str, address) -> str:  # noqa: ANN001
     return f"{parsed.hostname}:{port}:{text}"
 
 
+@egress.labelled(lambda url, *a, **k: f"Reading a web page: {egress.short(url, 80)}")
 def get(url: str, addresses: list):  # noqa: ANN001, ANN201
     """(response, final url) for a page read like a browser would, or `StillWalled`."""
     websearch = importlib.import_module("tessellate.search.websearch")  # websearch imports this module

@@ -56,6 +56,8 @@
     buddy?.classList.remove("nmb-walking");
     if (buddy) delete buddy.dataset.turn;
     if (home) home();
+    //: The lock is a cover again the moment the companion is back on its perch.
+    if (home) AvatarKit.nameMarkBuddyCoverCheck();
     home = null;
     layer.remove();
     layer = null;
@@ -108,7 +110,11 @@
     const buddy = document.getElementById("nm-buddy");
     const seed = buddy?.dataset.seed || "Atlas";
     if (!rest && buddy) home = nameMarkBuddyVisit(figure);
+    //: The visit makes the lock no cover for the companion; its flag is read now, not on the next perch check.
+    if (home) AvatarKit.nameMarkBuddyCoverCheck();
     if (!home) figure.appendChild(characterFor(seed).figure());
+    //: The still kind has no loops: every loop of a figure is gated on `.nm-live` (characters-lazy.css, atlas-lazy.css), so taking it off stops them all without an `!important` (test_style_scale).
+    if (rest) figure.querySelectorAll(".nm-live").forEach((el) => el.classList.remove("nm-live"));
     //: Standing on the floor, in the stride's own pose (the large view floats it; here there is ground).
     if (home && buddy) {
       nmb.pose = "stand";

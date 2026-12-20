@@ -15,7 +15,8 @@ def test_setup_note_is_one_short_line():
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     note = re.search(r'<p id="lock-setup-note"[^>]*>(.*?)</p>', html, re.S).group(1)
     assert len(note.split()) <= 20, note
-    assert "eight characters" in note and "Private notes" in note
+    #: L-ui-modernisation-494 said the floor as the error does ("at least 8 characters"), one way on the card.
+    assert "at least 8 characters" in note and "Private notes" in note
 
 
 def test_setup_button_has_no_ampersand():

@@ -15,6 +15,13 @@ import pytest
 
 from tessellate.core.database import utcnow
 from tessellate.entry import task_lines
+from tests._clock import SUITE_NOW, pin_clock
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """The reminders below are due two days from the fixed instant, and the app reads the same one."""
+    pin_clock(monkeypatch, SUITE_NOW)
+
 
 NOTE = """# Shed rebuild
 

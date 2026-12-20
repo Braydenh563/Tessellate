@@ -1552,8 +1552,9 @@ async function reminderPutUndoably(id, label, before, after, message = "") {
     loadReminders();
   };
   await put(after)();
-  //: `restore`: the time it goes back to may be past (an overdue one edited).
-  const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return message ? offerUndo(label, message, undo, redo) : pushUndo(label, undo, redo); //: `message` adds a toast with Undo (L-general-659)
+  //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
+  if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
+  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
 }
 
 //: Create's inverse is the bin, and its redo the bin's restore, so the

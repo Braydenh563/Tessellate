@@ -479,7 +479,8 @@ def test_the_phone_top_bar_names_what_its_icons_hide():
     one of the app's breakpoints) the search doorway is its glyph
     alone and the space button's name is hidden, so each says what it is."""
     html = _markup()
-    assert re.search(r'id="dash-find"[^>]*aria-label="Search everything"', html)
+    #: The name carries the visible words (WCAG 2.5.3, test_small_fixes_1019), so it is the whole line, not "Search everything".
+    assert re.search(r'id="dash-find"[^>]*aria-label="Search your notes, documents, files and the app"', html)
     assert re.search(r'id="space-switcher-btn"[^>]*aria-label="Space: All spaces"', html, re.S)
     assert '`Space: ${current ? current.name : "All spaces"}`' in all_js_text()
     css = css_text()

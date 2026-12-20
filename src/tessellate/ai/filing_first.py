@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import plain_words
+from tessellate.ai import plain_words, recognise
 from tessellate.core.database import Category, Entry
 
 #: A category is chosen by its opening word only when its notes open with it this often.
@@ -43,14 +43,6 @@ _FEELING = (
     r"grateful|proud|happy|sad|bored|worried|flat)\b"
 )
 _JOURNAL = re.compile(rf"^\W*(?:today\s+)?{_FEELING}", re.I)
-#: An amount said as money ("$420", "890 dollars") beside "due": a bill, whatever it is for.
-_BILL = re.compile(
-    r"\b(?:over)?due\b[^.\n]{0,60}?(?:[$£€]\s?\d|\b\d+(?:\.\d{2})?\s?(?:dollars|bucks|pounds|euros)\b)", re.I
-)
-#: Two measured ingredients ("2 cups flour", "1 tsp mustard", "pinch of salt") make a recipe.
-_MEASURE = re.compile(
-    r"\b\d+(?:[./]\d+)?\s?(?:cups?|tbsp|tsp|tablespoons?|teaspoons?|g|kg|ml|grams?|cloves?|eggs?)\b|\bpinch of\b", re.I
-)
 _URL = re.compile(r"https?://(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\S*", re.I)
 #: A link with at most this many words beside it is a link note; more, and the words are the note.
 LINK_WORDS = 8
@@ -90,11 +82,11 @@ def kind_of(content: str) -> str | None:
         return "journal"
     if len(text.split()) <= 8 and _PHONE.search(text):
         return "contact"
-    if len(_MEASURE.findall(text)) >= 2:
+    if recognise.kitchen_measures(text) >= 2:
         return "recipe"
     if len(_MONEY_PAIR.findall(text)) >= 3:
         return "spending"
-    if _BILL.search(text):
+    if recognise.says_bill(text):
         return "bill"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"

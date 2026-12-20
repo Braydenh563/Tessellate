@@ -77,6 +77,9 @@ VERDICT = {
     "src/tessellate/ai/study.py": "not a reader: `_WHEN` is a mask-like cue that ranks a sentence with a day, month or clock time above a bare number; it turns no word into a value, recognise reads the window",
     "frontend/js/onboarding.js": "not a reader: the week_start options (monday, saturday, sunday) of a setting, as in routes_settings",
     # 2026-11-14 (verify-d): tables the ratchet found, judged.
+    # 2026-12-20 (L-chat-936): the yes/no and slot answerers' "another reader's question" cue lists.
+    "src/tessellate/ai/ask_claim.py": "not a reader: `_OTHERS` is a mask that hands a comparison, a diary or a pronoun question to another reader; it turns no word into a date, window or quantity, recognise reads the window",
+    "src/tessellate/ai/ask_slot.py": "not a reader: `_OTHERS` is a mask that hands a sum, a rate, a diary or a pronoun question to another reader; it turns no word into a date, window or quantity, recognise reads the window",
     "src/tessellate/ai/composer_edit.py": "not a reader: day and month names to write a heading back in the person's own order; no word becomes a value",
     "src/tessellate/ai/composer_entity.py": "not a reader: day and month names kept out of a who answer's names (a stop list)",
     # 2026-12-12 (PR 222 lanes merged): cues judged by hand, none turns a word into a value.

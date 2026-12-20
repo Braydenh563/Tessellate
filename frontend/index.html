@@ -1512,7 +1512,7 @@
          Streak and Writing pace widgets. -->
     <div class="dock dash-dock" data-dock-name="dashboard" role="toolbar" aria-label="Dashboard">
       <div class="dock-group dock-find">
-        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search everything" aria-label="Search everything" class="ghost dash-find" aria-haspopup="dialog">
+        <button type="button" id="dash-find" data-shortcut="findAnything" title="Search everything" aria-label="Search your notes, documents, files and the app" class="ghost dash-find" aria-haspopup="dialog">
           <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
           <span class="dash-find-text">Search<span class="dash-find-scope"> your notes, documents, files and the app</span></span>
           <span class="dash-find-keys" aria-hidden="true"></span>
@@ -1774,17 +1774,8 @@
 Link to another note with [[its first few words]]."></textarea>
             <!-- Read (L-documents-53): the finished note, drawn by renderMarkdown as a document reads; the editor is hidden meanwhile and keeps its text. -->
             <div id="entry-read" class="entry-read entry-content hidden" role="region" aria-label="The note as it reads" tabindex="0"></div>
-            <!-- Asked for directly: "can you add like a toolbar like in the
-                 documents but for notes and stuff as well". Deliberately the
-                 same `.doc-toolbar` markup and the same `data-md` contract as
-                 the document editor's strip, wired to the same MD_ACTIONS
-                 table: one dialect of markdown, one set of buttons, so the
-                 two editors cannot drift into behaving differently. Shorter
-                 than the document one on purpose: a note is a short thing, so
-                 headings, tables and code blocks are left to the document
-                 editor rather than crowding a three-row box. Under the text, not
-                 over it (UI_MODERNISATION 13.2: the capture box shows the text
-                 first), folded to its word until the box has the focus. -->
+            <!-- A toolbar for notes like the documents one (asked for directly): the same `.doc-toolbar` markup and `data-md` contract, wired to the same MD_ACTIONS table, so the two editors cannot drift.
+                 Shorter on purpose: headings, tables and code blocks are left to the document editor. Under the text (UI_MODERNISATION 13.2), folded to its word until the box has the focus. -->
             <div class="doc-toolbar note-toolbar is-collapsed" id="note-toolbar" role="toolbar"
               aria-label="Formatting" data-md-target="entry-content">
               <!-- Icons, not typed letters (INBOX 616: "one quiet icon-only
@@ -1929,35 +1920,16 @@ Link to another note with [[its first few words]]."></textarea>
             <span class="muted capture-field-label">Filing</span>
             <select id="entry-category" aria-label="File under a category"
               title="File under a category"></select>
-            <!-- **An adder, not a select** (INBOX 116, the owner: "fix the add
-                 to document combobox not changing"). A select shows the value
-                 it holds; this control holds none, because a note can go on
-                 several documents and each pick becomes a chip. The old
-                 select had to write `value = ""` on every change to stay
-                 honest about that, so it snapped back to "None" the instant
-                 you chose something, which is what "not changing" describes.
-                 A thing you pick and it acts is a menu (DESIGN.md's recipe
-                 index); a thing you pick and it holds a value is a select.
-                 `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
+            <!-- **An adder, not a select** (INBOX 116). A select shows the value it holds; this holds none, because a note can go on several documents and each pick becomes a chip.
+                 The old select had to reset `value = ""` on every change, so it snapped back to "None". A pick that acts is a menu (DESIGN.md's recipe index); `renderCaptureDocumentAdder` fills this with `labelledMenu`. -->
             <span id="entry-document-adder"></span>
             <span id="entry-document-chips" class="entry-meta"></span>
             <!-- The owner, 2026-11-11: a small filing options menu (a kebabMenu,
                  an IIFE in capture-ask.js): ask when unsure, and the way to Settings. -->
             <span id="capture-filing-options" class="capture-filing-options"></span>
           </div>
-          <!-- Commit, and nothing else on the row. The space line used to sit
-               between two control rows as a loose paragraph, which is how a
-               helper line ends up reading as a fourth kind of thing in a
-               column of fields; it is this row's own left-hand text now.
-
-               INBOX 1a/38: "notes captured while 'All spaces' was selected
-               carry the default workspace, not the space" was invisible from
-               here, so a capture that landed somewhere other than where the
-               person thought looked like a bug in filing rather than a
-               question this form never answered. Filled in by
-               `updateCaptureSpaceLabel` (spaces-find.js) from the same `spacesCache`
-               the switcher reads, so it can never name a different space
-               than the one actually selected. -->
+          <!-- Commit, and nothing else on the row. The space line is this row's own left-hand text, not a loose paragraph between control rows.
+               INBOX 1a/38: a capture made under "All spaces" carries the default workspace, which was invisible here. `updateCaptureSpaceLabel` (spaces-find.js) fills it from the same `spacesCache` the switcher reads, so it names the selected space. -->
           <div class="row capture-field-row capture-commit-row">
             <p class="muted text-sm capture-space-hint" id="capture-space-hint"></p>
             <!-- Reported live: "no option to save a note as a draft in the
@@ -1981,17 +1953,8 @@ Link to another note with [[its first few words]]."></textarea>
         <!-- Writing room: loose thoughts in, a real note out, revised until
              it's right. The draft lives in the browser until you save it. -->
         <section class="card" id="writing-room">
-          <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274:
-               "I want to improve the design, capabilities and features in the
-               write with ai subtab in notes because I think it is falling
-               behind"). Measured before this: ten controls in three heights, no
-               dock, two filled buttons on one card, no quick starts, no empty
-               state, and a draft that arrived 22.9 seconds later in one piece.
-
-               The head is a dock on the grammar now, so this sub-tab reads
-               like every other surface in the app: identity, then the one
-               thing it is for. "Draft" is the surface's single primary and the
-               rest of the desk is what it acts on. -->
+          <!-- **A writing desk, not a form** (WORLD_CLASS_PLAN D16, INBOX 274). Before: ten controls in three heights, no dock, two filled buttons on one card, no quick starts,
+               no empty state, and a draft that arrived 22.9 seconds later in one piece. The head is a dock on the grammar now; "Draft" is the single primary. -->
           <div class="dock" data-dock-name="writing-room" role="toolbar"
             aria-label="Writing room controls">
             <div class="dock-identity">
@@ -2260,16 +2223,8 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="row space-between">
             <h2>Ask your notebook</h2>
             <span class="row ask-header-actions">
-              <!-- Who writes the answer (INBOX 688, 714): on, the model composes
-                   it; off, the app composes it from the notes' own sentences
-                   with no model (`ai/composer.py`). One compact switch row on
-                   the app's pill-switch recipe (INBOX 714: the two-segment
-                   pill "doesnt feel modern and professional"), this device's
-                   choice, wired and kept in step with the model by
-                   ask-compose.js (lazy). The switch itself sits in the ask
-                   input's control row (K34), beside the answer-length
-                   select, and starts neutral (unchecked, enabled) until
-                   the first model status lands. -->
+              <!-- Who writes the answer (INBOX 688, 714): on, the model composes it; off, the app composes it from the notes' own sentences (`ai/composer.py`).
+                   A pill-switch row (INBOX 714), this device's choice, kept in step by ask-compose.js (lazy). It sits in the ask input's control row (K34), neutral until the first model status lands. -->
               <button type="button" class="icon-only ghost small graph-help-toggle"
                 data-help-for="ask-source-help" aria-controls="ask-source-help" aria-expanded="false"
                 title="About AI answers" aria-label="About AI answers">
@@ -2675,18 +2630,9 @@ Link to another note with [[its first few words]]."></textarea>
                36px of head row plus 13px of gap between the sub-tab strip
                and the toolbar (MODERNISATION_AUDIT.md Brief 2). One row is
                what Notion, Linear and Things do above a list. -->
-          <!-- The Notes dock (UI_MODERNISATION_PLAN.md Phase 8, surface 3).
-               Before: one `.library-toolbar` of fourteen controls (title,
-               refresh, Select, view segment, search, Semantic, Save filter,
-               help, sort, page size) plus a phone-only sheet that *moved* six
-               of them below 600px. Now the four zones every dock shares, 
-               identity (the heading, which also carries the collapse chevron
-               the list renderer writes into it), find (search, one Filter
-               menu with Semantic and Save filter), arrange (one sort select,
-               the icon view segment), actions (Select, refresh, the search
-               help, more: notes per page). The sheet is gone: the menus are
-               the overflow at every width, and the dock wraps the search onto
-               its own row on a phone by itself. Every id is unchanged. -->
+          <!-- The Notes dock (UI_MODERNISATION_PLAN.md Phase 8, surface 3). Before: one `.library-toolbar` of fourteen controls plus a phone-only sheet that moved six of them.
+               Now the four zones every dock shares: identity (the heading, which carries the collapse chevron the list renderer writes), find (search, one Filter menu with Semantic and Save filter),
+               arrange (one sort select, the icon view segment), actions (Select, refresh, the search help, more: notes per page). The menus are the overflow at every width. Every id is unchanged. -->
           <div class="dock" data-dock-name="notes" role="toolbar" aria-label="Notes controls">
             <div class="dock-identity">
               <h2 id="entries-heading" class="entries-heading"><span id="entries-heading-label">All notes</span></h2>
@@ -3000,27 +2946,9 @@ Link to another note with [[its first few words]]."></textarea>
                thread rather than a control. Previously it was a chip wedged
                between the title and the buttons, which read as a third button
                and pushed the actions around whenever the number grew a digit. -->
-          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** This row already
-               had the grammar's shape, argued for in the comments above and
-               below: identity on the left, one group of actions at the far
-               end. What it did not have was the grammar's *size*. Measured at
-               1440 with the sidebar head beside it: Fork, Compress and the
-               kebab rendered 28px while "New" in the Chats head next to them
-               was 36px, so the two head rows of one tab sat at two heights.
-
-               `.dock` alongside `.chat-toolbar` rather than instead of it: the
-               hairline, the sticky positioning and the recessed ground below
-               belong to this row and nothing else, while the height, the two
-               gaps and the zones belong to every dock. Ids are unchanged
-               throughout.
-
-               The title and its subline stay in identity, which is where they
-               belong: `#chat-title` is the heading and the subline is metadata
-               about the thread, not a control run. `.dock > * > button` is
-               deliberately shallow, so the subline's own chips
-               (`#chat-active-model`, `#chat-context`, Undo) keep their small
-               size instead of being stretched to a control height they are not
-               and should not be. -->
+          <!-- **The dock (UI_MODERNISATION_PLAN.md Phase 8).** This row had the grammar's shape (identity left, one group of actions at the far end) but not its size:
+               Fork, Compress and the kebab were 28px beside the Chats head's 36px "New". `.dock` sits alongside `.chat-toolbar`: the hairline, sticky position and recessed ground are this row's,
+               the height, gaps and zones are every dock's. Ids are unchanged. The title and subline stay in identity; `.dock > * > button` is deliberately shallow so the subline's chips keep their small size. -->
           <div class="chat-toolbar dock" data-dock-name="chat" role="toolbar"
             aria-label="Conversation controls">
             <div class="dock-identity">
@@ -3175,22 +3103,9 @@ Link to another note with [[its first few words]]."></textarea>
               <button id="chat-compress-cancel" class="ghost small">Cancel</button>
             </div>
           </div>
-          <!-- **A wrapper so the pill can float without taking a row.**
-               Reported: "the still writing/jump to latest pill takes a row
-               of the chat panel rather than floating over it." `#chat-
-               messages` is the flex item that actually fills the transcript
-               column; `#chat-jump-latest` used to be its own sibling flex
-               item right after it, and even `position: sticky` still
-               reserves that item's own box in the flex column, so toggling
-               the pill from `hidden` pushed the suggestion chips and the
-               composer dock below it down the page, a real, measurable
-               layout shift on every stream. This wrapper is the positioning
-               root instead (`.chat-transcript` in 02-chat-graph.css): it is
-               the one flex item that fills the space `#chat-main` gives the
-               transcript, `#chat-messages` fills *it* the same way, and the
-               pill is `position: absolute` inside it, so it can only ever
-               overlap `#chat-messages`, never push on anything outside this
-               wrapper. -->
+          <!-- **A wrapper so the pill can float without taking a row.** `#chat-jump-latest` was a sibling flex item after `#chat-messages`, and even `position: sticky`
+               reserves its own box, so showing the pill pushed the chips and composer down on every stream. This wrapper (`.chat-transcript` in 02-chat-graph.css) is the positioning root:
+               `#chat-messages` fills it, and the pill is `position: absolute` inside it, so it only overlaps the messages. -->
           <div class="chat-transcript">
             <div id="chat-messages"></div>
             <!-- **"Still writing" has to be sayable when the writing is
@@ -3509,24 +3424,9 @@ Link to another note with [[its first few words]]."></textarea>
                   aria-label="Model for the Chat tab"
                   title="The model that answers here, the same choice as the Chat tab row in Settings, Models"><option value="">Inherited</option></select>
                 <div class="seg seg-compact" id="chat-mode-seg" role="group" aria-label="Chat mode">
-                  <!-- Named for the difference between them: one reads your
-                       notes and answers, the other goes and does something to
-                       them. The Librarian is already this app's own voice (it
-                       has a Librarian persona and an `ai/librarian` module),
-                       so "Ask the Librarian" reads as one idea rather than as
-                       two settings.
-
-                       The second button was "Request the Librarian" and is
-                       now "Agent mode" (INBOX 39, the owner's decision, for
-                       learnability). "Request" described what you get, which
-                       is the better naming rule in general, but nobody
-                       arrives at this app without already knowing what an
-                       agent is, and the word was the one thing on the strip
-                       a reader had to be taught. The long half changes with
-                       it: "Agent the Librarian" is not English. Only the
-                       words move; `tools-enabled` and the `use_tools` field
-                       are untouched, so a saved preference still means what
-                       it meant. -->
+                  <!-- Named for the difference: one reads your notes and answers, the other does something to them. "Ask the Librarian" reads as one idea with the Librarian persona.
+                       The second button was "Request the Librarian" and is now "Agent mode" (INBOX 39, the owner's decision, for learnability). Only the words move;
+                       `tools-enabled` and the `use_tools` field are untouched, so a saved preference means what it did. -->
                   <button data-chat-mode="chat" type="button"
                     title="Librarian: reads and answers only"
                     aria-label="Ask the Librarian"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask<span class="chat-mode-long"> the Librarian</span></button>
@@ -5251,23 +5151,9 @@ Link to another note with [[its first few words]]."></textarea>
               <span id="doc-vim-mode" class="dock-chip hidden" role="status" title="The Vim mode"></span>
             </span>
 
-            <!-- Four ways to look at the same document, as four named options
-                 rather than one Preview tickbox. The tickbox stated one mode
-                 and left the other implied, and there are four now, so it
-                 could not have said which you were in at all.
-                 · Live is the Obsidian/Typora model: the document renders as
-                   you write, and the formatted phrase the caret is in or
-                   next to shows its raw markdown (a heading or list, its
-                   line), so you can edit the syntax you are looking at.
-                 · Source is the plain textarea, and the only mode for a code
-                   file (a "rendered" .py is a wall of escaped source).
-                 · Split is source and a rendered pane side by side, scrolling
-                   together.
-                 · Read is the rendered document alone, full width, no editor.
-                   Asked for as the other half of a "full toggle switch between
-                   editor mode and rendered mode", Split gives you both at
-                   half width each, which is not the same thing as reading the
-                   finished page. -->
+            <!-- Four ways to look at the same document, as four named options rather than one Preview tickbox, which could not say which mode you were in.
+                 · Live renders as you write; the phrase the caret is in shows its raw markdown. · Source is the plain textarea, and the only mode for a code file.
+                 · Split is source and a rendered pane side by side, scrolling together. · Read is the rendered document alone, full width, no editor. -->
             <span class="doc-view-cluster">
             <div class="seg" id="doc-view-seg" role="group" aria-label="How to view this document">
               <!-- DOCUMENTS_PLAN Phase 1 item 2: Edit / Read is the segment;
@@ -5641,23 +5527,9 @@ Link to another note with [[its first few words]]."></textarea>
           <button type="button" data-md="task" title="Task list (Ctrl+Shift+9)"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> Task</button>
           <span class="doc-toolbar-sep" aria-hidden="true"></span>
           <button type="button" class="icon-only" data-md="link" title="Link" aria-label="Link"><i class="ph ph-link" aria-hidden="true"></i></button>
-          <!-- **One fold now (DX6, DX26): Style.** Insert became a button on the "/" menu and
-               the Heading, Block and Links menus went, which leaves the strip on one row at 1440
-               (82.8 to 46.8 px). The history below is why a fold exists at all. Reported:
-               "the documents toolbar takes up a second row so either group with
-               dropdown sections like in the graph top dock and/or add more
-               tools." Measured before this: one row at 1440px and two rows
-               (44 → 77.2px) at 1280 and every width below it, which is where
-               this editor actually lives once the chat dock is open.
-
-               Colour and Insert are the two groups that fold well: neither is
-               reached mid-sentence the way bold and a list are, and both are a
-               *set of alternatives* rather than a set of toggles, which is what
-               a menu is for. The `<details>` disclosure is the same one the
-               document's own ⋯ menu uses two rows up, the browser gives the
-               open/close, the keyboard handling and the ARIA for free, and
-               `initMarkdownToolbars` finds these buttons with a descendant
-               query, so nesting them changes nothing about how they fire. -->
+          <!-- **One fold now (DX6, DX26): Style.** Insert became a button on the "/" menu and the Heading, Block and Links menus went, leaving the strip on one row at 1440
+               (82.8 to 46.8 px). Before, it wrapped to two rows (44 → 77.2px) at 1280 and below. Colour and Insert fold well: neither is reached mid-sentence, and both are
+               alternatives rather than toggles. The `<details>` disclosure is the document's own ⋯ menu's, and `initMarkdownToolbars` finds the buttons by descendant query, so nesting changes nothing. -->
           <details class="doc-dock-menu doc-toolbar-menu" id="doc-toolbar-colour">
             <summary class="doc-dock-menu-btn doc-toolbar-menu-btn"
               title="Highlight, colour, underline, superscript and comment" aria-label="Style: highlight, colour, underline, superscript and comment"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> Style <i class="ph ph-caret-down doc-toolbar-menu-caret" aria-hidden="true"></i></summary>
@@ -5704,23 +5576,9 @@ Link to another note with [[its first few words]]."></textarea>
             title="Use the full width of the pane" aria-pressed="false"
             aria-label="Use the full width of the pane"><i class="ph ph-arrows-out-line-horizontal" aria-hidden="true"></i></button>
         </div>
-        <!-- **The phone's formatting, where a thumb is** (DOCUMENTS_PLAN
-             Phase 6 item 1). The toolbar above is a 25-control strip that
-             wraps twice at 390px and sits at the top of the pane, which is
-             the one place a thumb holding a phone cannot reach; below 600
-             this bar takes the six actions people actually reach for plus
-             the "/" that opens everything else, and rides above the
-             on-screen keyboard on `--keyboard-inset` (the property app.js
-             already writes from `visualViewport` for the two bottom docks:
-             a second listener for the same number is how two surfaces end
-             up disagreeing about where the keyboard is).
-
-             `data-md-target` is all the wiring it needs: `initMarkdownToolbars`
-             finds it by that attribute and `applyMarkdown` already takes the
-             box id. `data-md-extras="1"` is `mountEditorToolbarExtras`'s own
-             idempotence flag, set here so the mount adds nothing: undo, redo,
-             indent and outdent are four more controls on the surface with the
-             least room for them, and a phone has no Ctrl+Z to match them to. -->
+        <!-- **The phone's formatting, where a thumb is** (DOCUMENTS_PLAN Phase 6 item 1). The strip above wraps twice at 390px and sits where a thumb cannot reach;
+             below 600 this bar takes the six usual actions plus the "/" and rides above the keyboard on `--keyboard-inset` (app.js already writes it from `visualViewport`).
+             `data-md-target` is all the wiring it needs (`initMarkdownToolbars`, `applyMarkdown`); `data-md-extras="1"` is `mountEditorToolbarExtras`'s idempotence flag, set so the mount adds nothing. -->
         <div class="thumb-bar doc-phone-bar" id="doc-phone-bar" role="toolbar"
           aria-label="Formatting and code keys" data-md-target="doc-content" data-md-extras="1">
           <button type="button" class="icon-only" data-md="bold" title="Bold"
@@ -7398,8 +7256,13 @@ Link to another note with [[its first few words]]."></textarea>
     </div>
     <div class="whiteboard-floating-panel wb-rail bottom-center card glass" data-panel-id="tools" id="wb-tools-panel" data-dock="bottom">
       <div class="wb-tool-group" id="wb-tool-group" role="toolbar" aria-label="Whiteboard tools">
-      <!-- **Seven labelled sections, not forty-two loose icons.**  Asked for directly: "finish the whiteboard panels and tools interface complete redesign and restructure." Measured before touching anything: this panel holds 42 controls, and it had exactly one group and zero labels, 42 icons in a row when docked to the bottom (882px, 63% of the canvas width, two wrapped rows), or 42 icons in a column when docked to the side (592px tall, 18 rows). Neither is a design; both are an inventory. The board panel beside it has used `.wb-panel-group` + `.wb-panel-group-label` ("Look", "Board") the whole time, so this is that pattern arriving here rather than an eighth way of grouping controls in this app.  The sections are inside `#wb-tool-group` on purpose: its click listener is delegated on that element, so every `[data-tool]` button keeps working through the new wrappers with no JS change at all. That is also why the order could be rearranged, eraser and bucket moved up beside the pen, delete/undo/redo down to the end, without touching a single handler.  The `.header-divider` spans that used to separate a few of these are gone: a label says what a group *is*, which a rule never could. -->
-      <!-- **Select and Hand are peers, and Select is home.** Asked for directly, twice: "an easier and more intuitive way to switch between selecting objects and panning", then "be inspired from other whiteboard applications... fix the ease of transition between the select and pan tools."  They were a Pan button plus a *dropdown* holding Select and Lasso. Even granting that a plain click on that dropdown's face picks the tool it shows, the two halves of the single most-used switch on a whiteboard did not look like one choice: one was a button, the other was a menu, and which tool the menu was currently offering depended on what you last picked out of it.  Every whiteboard people already know (Figma, FigJam, Miro, Excalidraw, tldraw) puts select and hand side by side as equal, always-visible, single-click buttons, and opens in select. So does this now: three peers, one click each, and the shortcuts they already had. Panning never needed the button anyway: held space and the middle mouse button pan from *any* tool (`wbZoomFilter`), which is the same convention and is what makes select-by-default safe. -->
+      <!-- **Seven labelled sections, not forty-two loose icons.** This panel held 42 controls with one group and no labels: 882px of icons docked to the bottom,
+           592px docked to the side. It now uses the board panel's `.wb-panel-group` + `.wb-panel-group-label` pattern. The sections sit inside `#wb-tool-group`
+           on purpose: its click listener is delegated there, so every `[data-tool]` button works through the wrappers and the order could change with no JS change.
+           A label says what a group is, which the old `.header-divider` rules never could. -->
+      <!-- **Select and Hand are peers, and Select is home.** They were a Pan button plus a dropdown holding Select and Lasso, so the most-used switch on a board
+           did not look like one choice. Now three peers, one click each, opening in select, as in the whiteboards people already know. Panning never needed the button:
+           held space and the middle mouse button pan from any tool (`wbZoomFilter`), which is what makes select-by-default safe. -->
       <div class="wb-tool-section" role="group" aria-label="Select and move">
         <span class="wb-tool-section-label" title="Pick things up, or pan the board">Move</span>
         <div class="wb-tool-section-row">
@@ -8278,7 +8141,10 @@ Link to another note with [[its first few words]]."></textarea>
       <button type="button" id="wb-map-reset" class="ghost small icon-only" title="Back to the branch: drop this topic's own colour, size, weight, alignment, shape, icon, link and the look of the line into it" aria-label="Reset this topic to its branch"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></button>
     </div>
 
-    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3 and §12.5, Coggle's own idiom): the controls appear on the thing you selected, not only in a bar at the top. Right-click a topic, or hold it on a touch screen.  **Six slots, each of which says what it is** (INBOX 200: "how the item radials are used is confusing and doesnt feel clean"). It was eight icon-only circles, which is a memory test: the icons were the only clue and the tooltip arrived a second late, over the slot it was describing. Each slot is a pill with its own word now, and the ring holds only the six things you do to *this topic from here* (§12.5's one-place-per-action rule). Tidy this branch, copy it, add a reference child, cut it free and reset it moved to the node's own menu, behind More; how a topic and its line *look* is the strip's, and how the map is laid out is the dock's.  A fixed slot width, because the ring is placed with `left`/`top` from its radius (07-whiteboard-misc.css says why `translate` is refused here) and half the slot's own width has to come off that offset for the pill's centre to land on the ring.  Alt held turns the two add slots into the two remove slots, which is Coggle's gesture; the slots re-label themselves, word and icon, while it is held, so it is not a secret. -->
+    <!-- **The node radial** (MINDMAP_PLAN.md §12.1 item 3, §12.5): the controls appear on the selected topic. Right-click it, or hold it on touch.
+         Six slots, each a pill with its own word (INBOX 200: eight icon-only circles were a memory test). The ring holds only what you do to this topic from here;
+         tidy, copy, reference child, cut free and reset sit in the node's menu, behind More. A fixed slot width, because the ring is placed with `left`/`top`
+         from its radius (07-whiteboard-misc.css says why `translate` is refused). Alt turns the two add slots into the two remove slots, and they re-label while it is held. -->
     <div id="wb-map-radial" class="wb-map-radial hidden" role="toolbar" aria-label="What you can do with this topic">
       <button type="button" id="wb-radial-child" class="ghost small wb-map-radial-slot" title="Add a branch off this topic (Tab). Hold Alt to remove the branch instead" aria-label="Add child: a branch off this topic (Tab)"><span class="wb-map-radial-face"><i class="ph ph-arrow-elbow-down-right" aria-hidden="true"></i><span class="wb-map-radial-name">Add child</span></span></button>
       <button type="button" id="wb-radial-sibling" class="ghost small wb-map-radial-slot" title="Add a topic beside this one (Enter). Hold Alt to remove this topic and keep its branch" aria-label="Add beside: a topic beside this one (Enter)"><span class="wb-map-radial-face"><i class="ph ph-arrow-down" aria-hidden="true"></i><span class="wb-map-radial-name">Add beside</span></span></button>

@@ -165,6 +165,8 @@ CSS_FILES = [
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).
     CSS_DIR / "companion-throw-lazy.css",
+    #: The lock screen's screensaver scene (screensaver.js; L-documents-264).
+    CSS_DIR / "screensaver-lazy.css",
     #: The companion's far moves and small acts (companion-travel.js loads it, INBOX 1429).
     CSS_DIR / "companion-travel-lazy.css",
     #: Movable and resizable panels (panel-movable.js loads it, INBOX 1427).

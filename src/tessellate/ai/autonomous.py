@@ -634,12 +634,12 @@ def _agent_pass(config, tasks: list[str], started: float, run: "jobruns.Run") ->
 
 
 def power_hold() -> str:
-    """Why a pass must not run now under Settings, Low power, or "" (core/power.py)."""
+    """Why a pass must not run now under Settings, Background tasks, Low power, or "" (core/power.py)."""
     from tessellate.core import power
 
     if power.allowed("jobs"):
         return ""
-    return "Skipped: on battery and background jobs are switched off for battery in Settings, Low power."
+    return "Skipped: on battery and background jobs are switched off for battery in Settings, Background tasks, Low power."
 
 
 def _optimization_pass(started: float, run: "jobruns.Run") -> None:

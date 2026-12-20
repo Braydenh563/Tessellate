@@ -14,6 +14,7 @@ import time
 from collections.abc import Iterator
 
 from tessellate.ai import provider_http as requests
+from tessellate.core import egress
 from tessellate.ai.provider import ProviderError as OllamaError
 
 #: How often a download that has gone quiet wakes its reader.
@@ -45,6 +46,7 @@ def stream(base_url: str, name: str) -> Iterator[dict]:
             response.close()
 
 
+@egress.labelled(lambda base_url, name, *a, **k: f"Downloading a model through your model server: {egress.short(name)}")
 def _read(base_url: str, name: str, lines: queue.Queue, stop: threading.Event, open_response: list) -> None:
     try:
         with requests.post(
