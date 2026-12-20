@@ -5059,8 +5059,10 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay {
   position: absolute;
   top: var(--space-3);
-  left: var(--space-3);
-  right: var(--space-3);
+  /* On the page column: the canvas is full bleed, its header is not
+     (L-ui-modernisation-479). */
+  left: max(var(--space-3), calc((100% - var(--page-max)) / 2));
+  right: max(var(--space-3), calc((100% - var(--page-max)) / 2));
   /* Bounded at the bottom as well as the top, which it was not, so that a
      panel in the column can cap itself against the card it floats over
      (`.graph-overlay .graph-options` below) instead of against the viewport.

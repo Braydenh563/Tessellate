@@ -2843,7 +2843,7 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      (`--page-gutter`) is untouched: 18px of breathing room at the window edge
      is doing a job, and taking it away is how content ends up against the
      glass. */
-  --content-max: 1800px;
+  --page-max: 1800px;
   display: flex;
   flex-direction: column;
   padding: var(--page-top) var(--page-gutter) var(--page-bottom);
@@ -2863,8 +2863,9 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
 /* The content column. `width: 100%` alongside the cap so a child that would
    otherwise size to its content still fills the column, and `margin-inline:
    auto` centres it once the window is wider than the cap. */
-.tab-page > * {
-  max-width: var(--content-max);
+.tab-page > *,
+.tab-page > .dash-head > * {
+  max-width: var(--page-max);
   width: 100%;
   /* `align-self`, not `margin-inline: auto`. `.tab-page` is a **column** flex
      container, so the horizontal axis is its cross axis, and the sibling
@@ -2875,13 +2876,13 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      Cross-axis alignment is the property that actually owns this. */
   align-self: center;
 }
-/* A canvas uses every pixel. These three are the surfaces where more width is
-   more information rather than a longer line to read: the graph, the timeline
-   and the whiteboard/library canvas. Capping them would be the mirror of the
-   bug this fixes. */
-#tab-graph,
-#tab-timeline {
-  --content-max: none;
+/* The one exception (L-ui-modernisation-479): the Graph canvas is the page
+   itself, so its card stays full bleed. Its floating header column
+   (`.graph-overlay`) goes back onto the page column so the dock lines up
+   with every other tab. Timeline is a table, not a
+   canvas, and takes the column like the rest. */
+#tab-graph > #graph-card {
+  max-width: none;
 }
 /* Direct children of a page are already inside the gutter, so they carry only
    the rhythm between them. */

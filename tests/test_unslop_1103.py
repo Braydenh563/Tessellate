@@ -97,7 +97,7 @@ def test_8_library_sections_grow_into_their_ring_room():
     css = _css("library-lazy.css")
     body = _body(css, ".tab-page > .library-view-section")
     assert "width: calc(100% + 2 * var(--ring-room))" in body
-    assert "max-width: calc(var(--content-max) + 2 * var(--ring-room))" in body
+    assert "max-width: calc(var(--page-max) + 2 * var(--ring-room))" in body
 
 
 def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():

@@ -707,7 +707,7 @@ body.scroll-top-visible .library-view-section {
 .tab-page > .library-view-section,
 .tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
   width: calc(100% + 2 * var(--ring-room));
-  max-width: calc(var(--content-max) + 2 * var(--ring-room));
+  max-width: calc(var(--page-max) + 2 * var(--ring-room));
 }
 
 /* AI skills overrides the rule above rather than using it: reported "the ai
