@@ -219,9 +219,15 @@
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
     const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
-    help.style.top = `${(at.top - box.top) / scale}px`;
-    help.style.left = `${(at.left - box.left) / scale}px`;
-    help.style.right = "auto";
+    //: **Reads for every wrap, then the writes** (L-general-1108: a write and the next wrap's rect read, one style and layout
+    //: of the opening pane each, 56ms at 4x): the function reads, and returns the write for the caller to run after the last read.
+    const top = `${(at.top - box.top) / scale}px`;
+    const left = `${(at.left - box.left) / scale}px`;
+    return () => {
+      help.style.top = top;
+      help.style.left = left;
+      help.style.right = "auto";
+    };
   }
 
   const foldHelpsSeen = new WeakSet();
@@ -231,13 +237,15 @@
     if (!wraps.length || typeof ResizeObserver !== "function") return;
     const observer = (foldHelpObserver ??= new ResizeObserver((entries) => {
       const seen = new Set();
+      const writes = [];
       for (const entry of entries) {
         const wrap = entry.target.closest(".fold-help-wrap");
         if (wrap && !seen.has(wrap)) {
           seen.add(wrap);
-          placeFoldHelp(wrap);
+          writes.push(placeFoldHelp(wrap));
         }
       }
+      for (const write of writes) write?.();
     }));
     for (const wrap of wraps) {
       foldHelpsSeen.add(wrap);
