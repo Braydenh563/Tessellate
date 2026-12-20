@@ -11,7 +11,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai import loose_match
+from tessellate.ai import loose_match, mermaid_check
 from tessellate.core import cjk
 from tessellate.entry import manager
 
@@ -246,6 +246,8 @@ def _create_document(session: Session, args: dict) -> dict:
             f"That document is too long to save in one call "
             f"({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,})."
         )
+    if bad := mermaid_check.refusal(content):
+        raise ToolError(bad)
     document = Document(title=title, content=content)
     session.add(document)
     session.flush()
@@ -302,6 +304,8 @@ def _edit_document(session: Session, args: dict) -> dict:
         raise ToolError("Send the whole new text in `content`; to remove a document use delete_document.")
     if len(content) > MAX_NEW_DOCUMENT_CHARS:
         raise ToolError(f"That text is too long to save in one call ({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,}).")
+    if bad := mermaid_check.refusal(content, document.content):
+        raise ToolError(bad)
     before = document.content
     if content == before:
         return {"id": document.id, "title": document.title, "changed": False, "label": f"ph:file-text “{_clip(document.title, 40)}” already says that"}
