@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14717, test files 4307, tests 30017, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14723, test files 4308, tests 30034, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -1653,51 +1653,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addAssistantBubble` | frontend/js/answer-kit.js:855 |
-| `agentRunStep` | frontend/js/answer-kit.js:1548 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1526 |
-| `agentRunTool` | frontend/js/answer-kit.js:1580 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1500 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1518 |
-| `askKey` | frontend/js/answer-kit.js:1402 |
-| `askableQuotes` | frontend/js/answer-kit.js:1403 |
-| `assistantLabel` | frontend/js/answer-kit.js:388 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1390 |
+| `addAssistantBubble` | frontend/js/answer-kit.js:857 |
+| `agentRunStep` | frontend/js/answer-kit.js:1550 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1528 |
+| `agentRunTool` | frontend/js/answer-kit.js:1582 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1502 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1520 |
+| `askKey` | frontend/js/answer-kit.js:1404 |
+| `askableQuotes` | frontend/js/answer-kit.js:1405 |
+| `assistantLabel` | frontend/js/answer-kit.js:390 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1392 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:344 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:1081 |
-| `chatMessageActions` | frontend/js/answer-kit.js:393 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:794 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:916 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1136 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1332 |
-| `followupChain` | frontend/js/answer-kit.js:1435 |
-| `followupParent` | frontend/js/answer-kit.js:1429 |
-| `followupStrip` | frontend/js/answer-kit.js:1378 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1452 |
-| `livingInterval` | frontend/js/answer-kit.js:664 |
-| `messageMetaLine` | frontend/js/answer-kit.js:487 |
-| `metaItem` | frontend/js/answer-kit.js:453 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1482 |
-| `paintNamedHead` | frontend/js/answer-kit.js:835 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:823 |
-| `progressFadeIn` | frontend/js/answer-kit.js:688 |
-| `progressLine` | frontend/js/answer-kit.js:696 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1463 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1356 |
-| `renderFollowups` | frontend/js/answer-kit.js:1341 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:783 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:645 |
-| `savedPersona` | frontend/js/answer-kit.js:819 |
-| `sourceLines` | frontend/js/answer-kit.js:903 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:1054 |
-| `sourcesFoundBy` | frontend/js/answer-kit.js:1129 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1477 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1083 |
+| `chatMessageActions` | frontend/js/answer-kit.js:395 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:796 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:918 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1138 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1334 |
+| `followupChain` | frontend/js/answer-kit.js:1437 |
+| `followupParent` | frontend/js/answer-kit.js:1431 |
+| `followupStrip` | frontend/js/answer-kit.js:1380 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1454 |
+| `livingInterval` | frontend/js/answer-kit.js:666 |
+| `messageMetaLine` | frontend/js/answer-kit.js:489 |
+| `metaItem` | frontend/js/answer-kit.js:455 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1484 |
+| `paintNamedHead` | frontend/js/answer-kit.js:837 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:825 |
+| `progressFadeIn` | frontend/js/answer-kit.js:690 |
+| `progressLine` | frontend/js/answer-kit.js:698 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1465 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1358 |
+| `renderFollowups` | frontend/js/answer-kit.js:1343 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:785 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:647 |
+| `savedPersona` | frontend/js/answer-kit.js:821 |
+| `sourceLines` | frontend/js/answer-kit.js:905 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1056 |
+| `sourcesFoundBy` | frontend/js/answer-kit.js:1131 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1479 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:678 |
-| `userMarkEl` | frontend/js/answer-kit.js:806 |
-| `verificationRow` | frontend/js/answer-kit.js:1538 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:653 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:680 |
+| `userMarkEl` | frontend/js/answer-kit.js:808 |
+| `verificationRow` | frontend/js/answer-kit.js:1540 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:655 |
 
 ### frontend/js/answer-tools.js (14)
 
@@ -17378,7 +17378,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14717)
+## Backend modules (14723)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22976,18 +22976,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `parse_followups` | src/tessellate/ai/followups.py:124 |
 | `suggest_followups` | src/tessellate/ai/followups.py:155 |
 
-### src/tessellate/ai/frame_refs.py (8)
+### src/tessellate/ai/frame_refs.py (13)
 
 | Name | File:line |
 |---|---|
-| `_is_list` | src/tessellate/ai/frame_refs.py:68 |
-| `_live` | src/tessellate/ai/frame_refs.py:53 |
-| `_name` | src/tessellate/ai/frame_refs.py:49 |
-| `_reading` | src/tessellate/ai/frame_refs.py:86 |
-| `_ref` | src/tessellate/ai/frame_refs.py:38 |
-| `_sentence` | src/tessellate/ai/frame_refs.py:72 |
-| `ask` | src/tessellate/ai/frame_refs.py:102 |
-| `read` | src/tessellate/ai/frame_refs.py:96 |
+| `_is_list` | src/tessellate/ai/frame_refs.py:73 |
+| `_live` | src/tessellate/ai/frame_refs.py:58 |
+| `_name` | src/tessellate/ai/frame_refs.py:54 |
+| `_named` | src/tessellate/ai/frame_refs.py:122 |
+| `_reading` | src/tessellate/ai/frame_refs.py:91 |
+| `_ref` | src/tessellate/ai/frame_refs.py:43 |
+| `_sentence` | src/tessellate/ai/frame_refs.py:77 |
+| `ask` | src/tessellate/ai/frame_refs.py:107 |
+| `framed_note` | src/tessellate/ai/frame_refs.py:145 |
+| `made` | src/tessellate/ai/frame_refs.py:130 |
+| `note_act` | src/tessellate/ai/frame_refs.py:169 |
+| `note_it` | src/tessellate/ai/frame_refs.py:153 |
+| `read` | src/tessellate/ai/frame_refs.py:101 |
 
 ### src/tessellate/ai/glossary.py (8)
 
@@ -27467,20 +27472,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `name_of` | src/tessellate/api/bounds.py:20 |
 | `squeeze_blanks` | src/tessellate/api/bounds.py:57 |
 
-### src/tessellate/api/chat_agent.py (12)
+### src/tessellate/api/chat_agent.py (13)
 
 | Name | File:line |
 |---|---|
 | `_agent_events` | src/tessellate/api/chat_agent.py:39 |
 | `_close_quietly` | src/tessellate/api/chat_agent.py:200 |
 | `_first_agent_event` | src/tessellate/api/chat_agent.py:100 |
+| `_made_frame` | src/tessellate/api/chat_agent.py:256 |
 | `_refuse_failed` | src/tessellate/api/chat_agent.py:223 |
 | `_refuse_if_off` | src/tessellate/api/chat_agent.py:215 |
 | `_starter_read` | src/tessellate/api/chat_agent.py:31 |
 | `_stoppable` | src/tessellate/api/chat_agent.py:209 |
-| `_typed_tool_events` | src/tessellate/api/chat_agent.py:255 |
+| `_typed_tool_events` | src/tessellate/api/chat_agent.py:264 |
 | `_undo_steps` | src/tessellate/api/chat_agent.py:238 |
-| `consent_events` | src/tessellate/api/chat_agent.py:272 |
+| `consent_events` | src/tessellate/api/chat_agent.py:282 |
 | `run_card_events` | src/tessellate/api/chat_agent.py:244 |
 | `stop_when_gone` | src/tessellate/api/chat_agent.py:142 |
 
@@ -36904,7 +36910,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30017)
+## Tests (30034)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39119,6 +39125,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_instance_lock.py | 27 |
 | tests/test_intent.py | 2 |
 | tests/test_intent_howto_app.py | 2 |
+| tests/test_it_after_made_l944.py | 17 |
 | tests/test_it_means_what_was_made_l731.py | 5 |
 | tests/test_janitor_knn.py | 8 |
 | tests/test_janitor_short.py | 5 |
