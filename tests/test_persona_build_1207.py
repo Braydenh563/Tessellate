@@ -43,7 +43,8 @@ def test_every_voice_says_many_different_lines_over_two_hundred_chats(name: str)
     voice = gv.Voice(names=(name,))
     ends = [_ends(voice, f"chat {s}") for s in range(SEEDS)]
     openings, closings = {o for o, _c in ends}, {c for _o, c in ends}
-    assert len(openings) >= FLOOR_OPEN and len(closings) >= FLOOR_CLOSE, (name, len(openings), len(closings))
+    #: One line above the facts and none below (L-chat-772): the last paragraph is always the answer's own.
+    assert len(openings) >= FLOOR_OPEN and closings == {BODY.split("\n\n")[-1]}, (name, len(openings), len(closings))
 
 
 def _made_up_names(n: int) -> list[str]:
@@ -63,8 +64,8 @@ def test_a_blend_and_a_name_change_the_parts() -> None:
     tired, cheerful = set(pb.built("open", ("pirate", "tired"))), set(pb.built("open", ("pirate", "cheerful")))
     assert not tired & cheerful
     assert set(pb.built("open", ("pirate",), "Bob")) - set(pb.built("open", ("pirate",)))
-    #: The other voice of a blend lends its address: a tired pirate calls you sleepyhead.
-    assert any("sleepyhead" in line for line in tired)
+    #: The role owns the address (L-chat-771): a tired pirate calls you what a pirate does, never sleepyhead.
+    assert not any("sleepyhead" in line for line in tired)
 
 
 @pytest.mark.parametrize("names", [(n,) for n in pv.NAMES] + [("pirate", "tired"), ("cheerful", "robot"), ("dry", "coach")])

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Persona small talk and answer openers name the time of day only when the clock fits and never weather, meals or sky; a line that does not fit is dropped, not shown (L-chat-768)
 - Greetings state only the clock and the notebook: 38 lines that claimed weather, a meal, a drink or the sky (sun, stars, tea, lunch, owls) are reworded, and every producible line is linted for it (L-chat-767).
 - Greetings: no banner line carries two commas, with or without the name; a line with a comma of its own never takes ", Name", 44 hand lines reworded (L-chat-766).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.

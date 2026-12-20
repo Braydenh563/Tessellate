@@ -231,24 +231,26 @@ def test_the_facts_between_the_lines_stay_byte_for_byte(name, prompt, _want):
     voice = gv.voice_of(prompt, name)
     for turn in range(4):
         out = persona_answer.dressed(BODY, voice, "chat", turn=turn)
-        first, *body, last = out.split("\n\n")
-        assert "\n\n".join(body) == BODY, out
-        #: Each line is the voice's own: a hand line or one built from its parts.
+        if turn % 3:
+            assert out == BODY, out  # an opening on one turn in three, never a closer (L-chat-772)
+            continue
+        first, body = out.split("\n\n", 1)
+        assert body == BODY, out
+        #: The line is the voice's own: a hand line or one built from its parts.
         opens = {*pv.lines("open", voice.names), *pb.built("open", voice.names, voice.who)}
-        closes = {*pv.lines("close", voice.names), *pb.built("close", voice.names, voice.who)}
-        assert first in opens and last in closes, out
+        assert first in opens, out
 
 
-def test_twelve_turns_in_a_row_never_repeat_an_opening_or_a_closing():
+def test_twelve_turns_in_a_row_never_repeat_an_opening_and_never_close():
     blends = [(n,) for n in pv.NAMES] + [("pirate", "tired"), ("pirate", "cheerful"), ("detective", "noir"), ("dry", "coach")]
     for names in blends:
         voice = gv.Voice(names=names)
         said: list[str] = []
         for turn in range(12):
             said.append(persona_answer.dressed(BODY, voice, "chat about bread", turn=turn, said=said[-3:]))
-        openings = [s.split("\n\n")[0] for s in said]
-        closings = [s.split("\n\n")[-1] for s in said]
-        assert len(set(openings)) == 12 and len(set(closings)) == 12, (names, openings, closings)
+        openings = [s.split("\n\n")[0] for s in said if s != BODY]
+        assert len(openings) == 4 and len(set(openings)) == 4, (names, openings)
+        assert all(s.endswith(BODY) for s in said), names
 
 
 def test_a_mood_colours_the_role_and_a_blend_opens_and_closes_in_each():
