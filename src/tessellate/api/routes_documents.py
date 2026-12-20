@@ -1346,6 +1346,9 @@ class DocumentRevisionOut(BaseModel):
     words: int
     #: Signed, against the version that replaced it: +120 words, -8 words.
     word_delta: int
+    #: The same two for a code file, which is counted in lines (L-documents-297).
+    lines: int = 0
+    line_delta: int = 0
     preview: str
 
 
@@ -1371,8 +1374,10 @@ def document_revisions(
     #: after* it: for the newest revision that is the document as it stands
     #: now, which is why this walks with `newer` seeded from the document.
     newer_words = cjk.prose_word_count(document.content)
+    newer_lines = len((document.content or "").splitlines())
     for row in rows:
         words = cjk.prose_word_count(row.content)
+        lines = len((row.content or "").splitlines())
         out.append(
             DocumentRevisionOut(
                 id=row.id,
@@ -1382,10 +1387,13 @@ def document_revisions(
                 name=row.name or None,
                 words=words,
                 word_delta=newer_words - words,
+                lines=lines,
+                line_delta=newer_lines - lines,
                 preview=_preview(row.content or ""),
             )
         )
         newer_words = words
+        newer_lines = lines
     return out
 
 

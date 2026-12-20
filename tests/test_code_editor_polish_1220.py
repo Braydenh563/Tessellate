@@ -5,6 +5,7 @@ Code editor polish from the deep audit of 2026-12-19 (K-xx rows, L-documents-283
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,3 +19,16 @@ def test_code_key_hints_stay_hidden_on_a_touch_screen():
     assert "@media (hover: none) and (pointer: coarse)" in CSS[i - 300 : i + 400]
     assert ".doc-hint-code," in block and "display: none;" in block
 
+
+def test_history_counts_lines_for_a_code_file():
+    """L-documents-297: "+4 lines" and "8 lines" instead of words."""
+    js = (ROOT / "frontend" / "js" / "documents-history.js").read_text(encoding="utf-8")
+    assert 'docFileType().previewable ? "word" : "line"' in js
+    assert "entry.line_delta" in js and "entry.lines" in js
+
+
+def _command_rows() -> dict[str, str]:
+    text = (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    table = text[text.index("const DOC_COMMANDS = [") : text.index("// DOC-COMMANDS-END")]
+    rows = re.split(r"\n    \{ id: ", table)[1:]
+    return {re.match(r'"([^"]+)"', row).group(1): row for row in rows}

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a code file's History says lines ("+4 lines", "8 lines") where a prose document says words (L-documents-297).
 - Documents: the code editor's key hint line stays hidden on a touch screen, where it named Ctrl chords (L-documents-289).
 - Code editor: the editor is named "Code editor, JavaScript" (its language) for a code file instead of "Document text" (L-documents-288).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
