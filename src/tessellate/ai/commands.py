@@ -753,6 +753,8 @@ def _plan_task(session: Session, parsed: dict) -> dict:
         return task_acts.plan_snooze(session, parsed, _card, title, lambda due: reminder_when(due, now), now)
     if intent == "uncomplete":
         return task_acts.plan_uncomplete(session, parsed, _card, title)
+    if task_acts.pick(session, parsed, title)[0] is None and (step := goal_acts.step_card(session, parsed, _parity_helpers())):
+        return step
     return task_acts.plan_complete(session, parsed, _card, title)
 
 

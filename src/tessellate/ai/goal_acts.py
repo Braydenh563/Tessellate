@@ -28,6 +28,8 @@ _MAKE = lazy_compile(
     rf"{_LEAD}(?:(?:make|create|start|set up|add|set|i want|i need)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:new\s+)?goal(?:\s+(?:called|named|to|for))?|new goal:?)\s+{_Q}(?P<name>.+?){_QE}"
     r"(?:\s+(?:with|having)\s+(?:the\s+)?(?:steps?|items?|tasks?)\s+(?P<steps>.+?))?\W*$", re.I)
 _ADD = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|the\s+)?(?:(?:step|item)\s+)?(?:called\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:to|onto|on)\s+{_G}\W*$", re.I)
+#: "add a step to the golf goal: practise putting": the step after a colon, the goal before it.
+_ADD_STEP = lazy_compile(rf"{_LEAD}add\s+(?:a\s+|another\s+)?(?:step|item)\s+(?:to|onto|on)\s+{_G}\s*[:,-]\s*{_Q}(?P<step>.+?){_QE}\W*$", re.I)
 _TICK = lazy_compile(
     rf"{_LEAD}(?P<verb>tick(?:\s+off)?|check\s+off|cross\s+off|untick|un-tick|uncheck)\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:on|in|from|of|for)\s+{_G}\W*$", re.I)
 _MARK = lazy_compile(rf"{_LEAD}mark\s+(?:the\s+)?(?:step\s+)?{_Q}(?P<step>.+?){_QE}\s+(?:as\s+)?(?P<state>done|complete|finished|not done)\s+(?:on|in|for)\s+{_G}\W*$", re.I)
@@ -93,7 +95,7 @@ def read(text: str) -> dict | None:
         return setting
     if found := _MAKE.match(said):
         return {"intent": "make_goal", "name": found.group("name").strip()[:120], "steps": _steps(found.group("steps") or "")}
-    if found := _ADD.match(said):
+    if found := _ADD.match(said) or _ADD_STEP.match(said):
         return {"intent": "goal_step", "goal": found.group("g").strip(), "step": found.group("step").strip()}
     if found := _TICK.match(said):
         return {"intent": "goal_tick", "goal": found.group("g").strip(), "step": found.group("step").strip(), "done": not found.group("verb").lower().startswith(("un", "uncheck"))}
@@ -258,3 +260,24 @@ def reminder_step(session, text: str, due_iso: str, label: str, steps: list[dict
         return label, steps
     goal, item = found
     return f"{label} (a step of the goal “{goal.title[:40]}”)", [{"name": "edit_goals", "arguments": {"action": "remind", "goal": str(goal.id), "item": item.text, "due_at": due_iso}}]
+
+
+_STEP_WORD = lazy_compile(r"\s+step$", re.I)
+
+
+def step_card(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN001
+    """"mark fix the driver slice as done" with no goal named: when no task has that name and exactly one open goal's
+    step has, the goal's tick card (L-chat-732). None when it is not a goal step."""
+    from sqlalchemy import select
+
+    from tessellate.core.database import Goal, GoalItem
+
+    want = _STEP_WORD.sub("", " ".join(str(parsed.get("about") or "").split())).lower().strip("“”\" ")
+    if len(want) < 3 or parsed.get("kind") == "reminder":
+        return None
+    rows = list(session.execute(select(GoalItem, Goal).join(Goal, Goal.id == GoalItem.goal_id).where(Goal.done_at.is_(None), GoalItem.done_at.is_(None))))
+    hits = [(i, g) for i, g in rows if i.text.lower() == want] or [(i, g) for i, g in rows if want in i.text.lower()]
+    if len(hits) != 1:
+        return None
+    item, goal = hits[0]
+    return _card(c, f"Tick off “{item.text[:50]}” on the goal “{goal.title[:50]}”", {"action": "tick", "goal": str(goal.id), "item": item.text})

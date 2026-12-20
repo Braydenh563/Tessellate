@@ -52,6 +52,9 @@ _CROSS = re.compile(rf"{_LEAD}(?:cross-?link|link|connect)\s+(?:the )?(?P<a>.+?)
 _DIAGRAM = re.compile(rf"{_LEAD}draw\s+(?:me\s+)?(?:a |the )?(?:diagram|tree)\s+of\s+(?P<r>.+?)\s+(?:with|showing|from|made of)\s+(?P<k>.+?)(?:\s+{_ON})?$", re.I)
 _DOCUMENT = re.compile(
     rf"{_LEAD}(?:write|create|make|start|draft)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:document|doc|report|essay|write-?up)\s+(?:called|named|titled|about|on)\s+(?P<t>[^:]+?)\s*:\s*(?P<b>.+)$", re.I)
+#: "new document called Packing list": a blank titled document, written later (L-chat-732).
+_DOCUMENT_BLANK = re.compile(
+    rf"{_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:blank |empty )?(?:document|doc)\s+(?:called|named|titled)\s+(?P<t>[^:]+?)[\s.!]*$", re.I)
 _SKILL = re.compile(rf"{_LEAD}save\s+(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
 _CHECK = re.compile(rf"{_LEAD}(?:check|audit|re-?read)\s+what\s+(?:you|it|atlas)(?:['’]ve| have| has| had)?\s+learned$", re.I)
 _STEP = 200
@@ -88,6 +91,7 @@ _READERS = (
     (_CHECK, "check_learned", lambda f: {}),
     (_SKILL, "make_skill", lambda f: {"name": _name(f.group("n")), "prompt": _name(f.group("p"))}),
     (_DOCUMENT, "make_document", _titled),
+    (_DOCUMENT_BLANK, "make_document", lambda f: {"title": _name(f.group("t")), "body": ""}),
     (_SHAPE, "board_shape", _shaped),
     (_LIBRARY, "board_library", lambda f: {"query": _name(f.group("q"))}),
     (_MOVE, "board_move", lambda f: {**_aimed(f), "direction": f.group("d").lower()}),
