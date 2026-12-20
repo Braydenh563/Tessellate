@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10027, frontend ids 3035, CSS sections 559, backend routes 820, backend modules 15253, test files 4589, tests 31126, plan headings 676, app scripts 43, boot scripts 58, script files 654.
+Counts: frontend functions 10024, frontend ids 3035, CSS sections 559, backend routes 820, backend modules 15253, test files 4589, tests 31126, plan headings 676, app scripts 43, boot scripts 58, script files 654.
 
-## Frontend functions (10027)
+## Frontend functions (10024)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -887,98 +887,96 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:278 |
 | `startMicLevelMeter` | frontend/js/media.js:193 |
 
-### frontend/js/status.js (88)
+### frontend/js/status.js (86)
 
 | Name | File:line |
 |---|---|
-| `agentActivityNotice` | frontend/js/status.js:726 |
-| `agentActivityQuiet` | frontend/js/status.js:718 |
+| `agentActivityNotice` | frontend/js/status.js:717 |
+| `agentActivityQuiet` | frontend/js/status.js:709 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1589 |
-| `armReminderTimer` | frontend/js/status.js:506 |
-| `askNotificationPermission` | frontend/js/status.js:366 |
-| `boardHistoryActive` | frontend/js/status.js:1554 |
-| `checkDueReminders` | frontend/js/status.js:572 |
-| `closeNotifications` | frontend/js/status.js:338 |
-| `dismissToast` | frontend/js/status.js:952 |
-| `dismissedNotificationIds` | frontend/js/status.js:204 |
-| `forcedReadIds` | frontend/js/status.js:159 |
-| `forcedUnreadIds` | frontend/js/status.js:128 |
-| `infoOff` | frontend/js/status.js:891 |
-| `insightSend` | frontend/js/status.js:1464 |
-| `insightVerdictItems` | frontend/js/status.js:1459 |
-| `insightVerdicts` | frontend/js/status.js:1470 |
-| `integrityWords` | frontend/js/status.js:1396 |
-| `isNotificationUnread` | frontend/js/status.js:183 |
-| `jobsRunning` | frontend/js/status.js:1828 |
-| `keepToastAction` | frontend/js/status.js:307 |
-| `lockFieldWants` | frontend/js/status.js:1008 |
-| `noteDamagedNotebook` | frontend/js/status.js:1400 |
-| `notificationsMuted` | frontend/js/status.js:703 |
-| `notificationsReadAt` | frontend/js/status.js:115 |
-| `notify` | frontend/js/status.js:447 |
-| `offerUndo` | frontend/js/status.js:1496 |
-| `openLanPanel` | frontend/js/status.js:654 |
-| `openReminderList` | frontend/js/status.js:553 |
-| `paintReminderList` | frontend/js/status.js:541 |
-| `paintTitle` | frontend/js/status.js:480 |
-| `paintUndoDoor` | frontend/js/status.js:1691 |
-| `performRedo` | frontend/js/status.js:1610 |
-| `performRedoNow` | frontend/js/status.js:1641 |
-| `performUndo` | frontend/js/status.js:1604 |
-| `performUndoNow` | frontend/js/status.js:1616 |
-| `plainHttpError` | frontend/js/status.js:1134 |
-| `playReminderChime` | frontend/js/status.js:409 |
-| `pollReminders` | frontend/js/status.js:535 |
-| `primeReminderAudio` | frontend/js/status.js:382 |
-| `pushEntryPutUndo` | frontend/js/status.js:1529 |
-| `pushUndo` | frontend/js/status.js:1429 |
+| `appStackIsNewer` | frontend/js/status.js:1557 |
+| `armReminderTimer` | frontend/js/status.js:497 |
+| `askNotificationPermission` | frontend/js/status.js:357 |
+| `boardHistoryActive` | frontend/js/status.js:1522 |
+| `checkDueReminders` | frontend/js/status.js:563 |
+| `closeNotifications` | frontend/js/status.js:329 |
+| `dismissToast` | frontend/js/status.js:943 |
+| `dismissedNotificationIds` | frontend/js/status.js:195 |
+| `forcedReadIds` | frontend/js/status.js:150 |
+| `forcedUnreadIds` | frontend/js/status.js:119 |
+| `infoOff` | frontend/js/status.js:882 |
+| `insightSend` | frontend/js/status.js:1455 |
+| `insightVerdictItems` | frontend/js/status.js:1450 |
+| `integrityWords` | frontend/js/status.js:1387 |
+| `isNotificationUnread` | frontend/js/status.js:174 |
+| `jobsRunning` | frontend/js/status.js:1796 |
+| `keepToastAction` | frontend/js/status.js:298 |
+| `lockFieldWants` | frontend/js/status.js:999 |
+| `noteDamagedNotebook` | frontend/js/status.js:1391 |
+| `notificationsMuted` | frontend/js/status.js:694 |
+| `notificationsReadAt` | frontend/js/status.js:106 |
+| `notify` | frontend/js/status.js:438 |
+| `offerUndo` | frontend/js/status.js:1464 |
+| `openLanPanel` | frontend/js/status.js:645 |
+| `openReminderList` | frontend/js/status.js:544 |
+| `paintReminderList` | frontend/js/status.js:532 |
+| `paintTitle` | frontend/js/status.js:471 |
+| `paintUndoDoor` | frontend/js/status.js:1659 |
+| `performRedo` | frontend/js/status.js:1578 |
+| `performRedoNow` | frontend/js/status.js:1609 |
+| `performUndo` | frontend/js/status.js:1572 |
+| `performUndoNow` | frontend/js/status.js:1584 |
+| `plainHttpError` | frontend/js/status.js:1125 |
+| `playReminderChime` | frontend/js/status.js:400 |
+| `pollReminders` | frontend/js/status.js:526 |
+| `primeReminderAudio` | frontend/js/status.js:373 |
+| `pushEntryPutUndo` | frontend/js/status.js:1497 |
+| `pushUndo` | frontend/js/status.js:1420 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
-| `reminderNoticeKey` | frontend/js/status.js:200 |
-| `renderAgentActivityMode` | frontend/js/status.js:783 |
-| `renderNotifMuteToggle` | frontend/js/status.js:239 |
-| `renderNotificationBadge` | frontend/js/status.js:219 |
-| `renderUndoBar` | frontend/js/status.js:1673 |
-| `renderWebSearchToggle` | frontend/js/status.js:1860 |
-| `reopenAnswerPanel` | frontend/js/status.js:761 |
-| `resetStatusCadence` | frontend/js/status.js:1780 |
-| `sayChatModelChosen` | frontend/js/status.js:1748 |
-| `scheduleUndoBar` | frontend/js/status.js:1665 |
-| `setForcedReadIds` | frontend/js/status.js:168 |
-| `setForcedUnreadIds` | frontend/js/status.js:137 |
-| `setTitleCount` | frontend/js/status.js:487 |
-| `setTitleView` | frontend/js/status.js:492 |
-| `settingsOpen` | frontend/js/status.js:1796 |
-| `settleUndoFromToast` | frontend/js/status.js:1517 |
-| `startReminderWatch` | frontend/js/status.js:665 |
+| `reminderNoticeKey` | frontend/js/status.js:191 |
+| `renderAgentActivityMode` | frontend/js/status.js:774 |
+| `renderNotifMuteToggle` | frontend/js/status.js:230 |
+| `renderNotificationBadge` | frontend/js/status.js:210 |
+| `renderUndoBar` | frontend/js/status.js:1641 |
+| `renderWebSearchToggle` | frontend/js/status.js:1828 |
+| `reopenAnswerPanel` | frontend/js/status.js:752 |
+| `resetStatusCadence` | frontend/js/status.js:1748 |
+| `sayChatModelChosen` | frontend/js/status.js:1716 |
+| `scheduleUndoBar` | frontend/js/status.js:1633 |
+| `setForcedReadIds` | frontend/js/status.js:159 |
+| `setForcedUnreadIds` | frontend/js/status.js:128 |
+| `setTitleCount` | frontend/js/status.js:478 |
+| `setTitleView` | frontend/js/status.js:483 |
+| `settingsOpen` | frontend/js/status.js:1764 |
+| `settleUndoFromToast` | frontend/js/status.js:1485 |
+| `startReminderWatch` | frontend/js/status.js:656 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1571 |
-| `syncNotifBlocked` | frontend/js/status.js:356 |
-| `taskEndingWords` | frontend/js/status.js:107 |
-| `toast` | frontend/js/status.js:1223 |
-| `toastAction` | frontend/js/status.js:1372 |
-| `toastActionButton` | frontend/js/status.js:1352 |
-| `toastActions` | frontend/js/status.js:1343 |
-| `toastAtTop` | frontend/js/status.js:807 |
-| `toastClear` | frontend/js/status.js:1067 |
-| `toastCloseButton` | frontend/js/status.js:973 |
-| `toastHold` | frontend/js/status.js:962 |
-| `toastHost` | frontend/js/status.js:1101 |
-| `toastLayout` | frontend/js/status.js:821 |
-| `toastLift` | frontend/js/status.js:1084 |
-| `toastLive` | frontend/js/status.js:811 |
-| `toastMark` | frontend/js/status.js:897 |
-| `toastMerge` | frontend/js/status.js:864 |
-| `toastName` | frontend/js/status.js:1200 |
-| `toastProgress` | frontend/js/status.js:1307 |
-| `toastReduced` | frontend/js/status.js:909 |
-| `toastStack` | frontend/js/status.js:913 |
-| `toastYield` | frontend/js/status.js:1030 |
-| `toggleNotificationMute` | frontend/js/status.js:255 |
-| `unreadNotifications` | frontend/js/status.js:213 |
-| `voiceLine` | frontend/js/status.js:1206 |
-| `whenText` | frontend/js/status.js:1194 |
+| `surfaceHistory` | frontend/js/status.js:1539 |
+| `syncNotifBlocked` | frontend/js/status.js:347 |
+| `toast` | frontend/js/status.js:1214 |
+| `toastAction` | frontend/js/status.js:1363 |
+| `toastActionButton` | frontend/js/status.js:1343 |
+| `toastActions` | frontend/js/status.js:1334 |
+| `toastAtTop` | frontend/js/status.js:798 |
+| `toastClear` | frontend/js/status.js:1058 |
+| `toastCloseButton` | frontend/js/status.js:964 |
+| `toastHold` | frontend/js/status.js:953 |
+| `toastHost` | frontend/js/status.js:1092 |
+| `toastLayout` | frontend/js/status.js:812 |
+| `toastLift` | frontend/js/status.js:1075 |
+| `toastLive` | frontend/js/status.js:802 |
+| `toastMark` | frontend/js/status.js:888 |
+| `toastMerge` | frontend/js/status.js:855 |
+| `toastName` | frontend/js/status.js:1191 |
+| `toastProgress` | frontend/js/status.js:1298 |
+| `toastReduced` | frontend/js/status.js:900 |
+| `toastStack` | frontend/js/status.js:904 |
+| `toastYield` | frontend/js/status.js:1021 |
+| `toggleNotificationMute` | frontend/js/status.js:246 |
+| `unreadNotifications` | frontend/js/status.js:204 |
+| `voiceLine` | frontend/js/status.js:1197 |
+| `whenText` | frontend/js/status.js:1185 |
 
 ### frontend/js/status-banners.js (10)
 
@@ -1061,7 +1059,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initDockFolding` | frontend/js/phone-dock-folding.js:348 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:76 |
 
-### frontend/js/phone-shell.js (41)
+### frontend/js/phone-shell.js (40)
 
 | Name | File:line |
 |---|---|
@@ -1075,33 +1073,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1686 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1682 |
 | `focusTabPage` | frontend/js/phone-shell.js:392 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:703 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:561 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1601 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1597 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:596 |
 | `initOcrPhonePage` | frontend/js/phone-shell.js:1035 |
 | `initPhoneChatRow` | frontend/js/phone-shell.js:1199 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:747 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:869 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1712 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1708 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:903 |
 | `ocrPhonePage` | frontend/js/phone-shell.js:999 |
-| `openSheet` | frontend/js/phone-shell.js:1288 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1554 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1519 |
+| `openSheet` | frontend/js/phone-shell.js:1259 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1550 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1515 |
 | `phoneSheetDialogs` | frontend/js/phone-shell.js:1056 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:220 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:257 |
-| `sheetLandFocus` | frontend/js/phone-shell.js:1233 |
 | `sheetOverOpener` | frontend/js/phone-shell.js:1211 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1563 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1528 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1559 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1524 |
 | `tabFromTop` | frontend/js/phone-shell.js:493 |
 | `tabPageScroller` | frontend/js/phone-shell.js:408 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
@@ -1151,47 +1148,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `maybeShowOnboarding` | frontend/js/onboarding-gate.js:18 |
 
-### frontend/js/settings-wiring.js (37)
+### frontend/js/settings-wiring.js (36)
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:920 |
-| `captureCountText` | frontend/js/settings-wiring.js:1527 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1246 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:1874 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1172 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1276 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1208 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1778 |
-| `flashSaved` | frontend/js/settings-wiring.js:558 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1190 |
-| `inEditable` | frontend/js/settings-wiring.js:918 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1378 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:1042 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1085 |
+| `activeOverlay` | frontend/js/settings-wiring.js:864 |
+| `captureCountText` | frontend/js/settings-wiring.js:1471 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1190 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:1818 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1116 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1220 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1152 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1722 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1134 |
+| `inEditable` | frontend/js/settings-wiring.js:862 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1322 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:986 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1029 |
 | `lockFail` | frontend/js/settings-wiring.js:287 |
 | `lockFailed` | frontend/js/settings-wiring.js:299 |
 | `lockOpened` | frontend/js/settings-wiring.js:378 |
 | `lockRequest` | frontend/js/settings-wiring.js:423 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:915 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1226 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:859 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1170 |
 | `notebookLocked` | frontend/js/settings-wiring.js:543 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1492 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1459 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1700 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1436 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1403 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1644 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1095 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1866 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1039 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1810 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1196 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1140 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1907 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1859 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1071 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1851 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1803 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1015 |
 | `submitLockForm` | frontend/js/settings-wiring.js:327 |
-| `textCounts` | frontend/js/settings-wiring.js:1517 |
-| `wordCount` | frontend/js/settings-wiring.js:1512 |
+| `textCounts` | frontend/js/settings-wiring.js:1461 |
+| `wordCount` | frontend/js/settings-wiring.js:1456 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -1222,30 +1218,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toggleSpaceHidden` | frontend/js/spaces-find.js:309 |
 | `updateCaptureSpaceLabel` | frontend/js/spaces-find.js:460 |
 
-### frontend/js/agent-activity.js (20)
+### frontend/js/agent-activity.js (17)
 
 | Name | File:line |
 |---|---|
-| `addAgentRun` | frontend/js/agent-activity.js:184 |
-| `agentRunAddStep` | frontend/js/agent-activity.js:270 |
-| `agentRunPaintStep` | frontend/js/agent-activity.js:290 |
-| `agentRunWantsPanel` | frontend/js/agent-activity.js:342 |
-| `appendAgentLog` | frontend/js/agent-activity.js:523 |
-| `clearAgentRuns` | frontend/js/agent-activity.js:178 |
-| `endAgentRun` | frontend/js/agent-activity.js:298 |
-| `isFinishedRun` | frontend/js/agent-activity.js:160 |
-| `nudgeAgentMonitorIdle` | frontend/js/agent-activity.js:462 |
-| `openActivity` | frontend/js/agent-activity.js:420 |
-| `openPanelForRun` | frontend/js/agent-activity.js:350 |
-| `removeAgentRuns` | frontend/js/agent-activity.js:163 |
-| `renderActivityStatusItem` | frontend/js/agent-activity.js:362 |
+| `addAgentRun` | frontend/js/agent-activity.js:166 |
+| `agentRunAddStep` | frontend/js/agent-activity.js:251 |
+| `agentRunPaintStep` | frontend/js/agent-activity.js:271 |
+| `agentRunWantsPanel` | frontend/js/agent-activity.js:323 |
+| `appendAgentLog` | frontend/js/agent-activity.js:506 |
+| `endAgentRun` | frontend/js/agent-activity.js:279 |
+| `nudgeAgentMonitorIdle` | frontend/js/agent-activity.js:443 |
+| `openActivity` | frontend/js/agent-activity.js:401 |
+| `openPanelForRun` | frontend/js/agent-activity.js:331 |
+| `renderActivityStatusItem` | frontend/js/agent-activity.js:343 |
 | `renderAgentRunSummary` | frontend/js/agent-activity.js:104 |
 | `runStateLabel` | frontend/js/agent-activity.js:95 |
-| `setAgentMonitorLogVisible` | frontend/js/agent-activity.js:380 |
-| `setAgentMonitorVisible` | frontend/js/agent-activity.js:433 |
-| `showActivityTab` | frontend/js/agent-activity.js:415 |
+| `setAgentMonitorLogVisible` | frontend/js/agent-activity.js:361 |
+| `setAgentMonitorVisible` | frontend/js/agent-activity.js:414 |
+| `showActivityTab` | frontend/js/agent-activity.js:396 |
 | `stepStateWords` | frontend/js/agent-activity.js:58 |
-| `streamAgentLogs` | frontend/js/agent-activity.js:569 |
+| `streamAgentLogs` | frontend/js/agent-activity.js:552 |
 
 ### frontend/js/rich-picker.js (8)
 
@@ -1602,7 +1595,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopActivityModel` | frontend/js/activity-panel.js:186 |
 | `stopAllActivity` | frontend/js/activity-panel.js:197 |
 
-### frontend/js/activity-runs.js (11)
+### frontend/js/activity-runs.js (12)
 
 | Name | File:line |
 |---|---|
@@ -1611,6 +1604,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintRunExtras` | frontend/js/activity-runs.js:107 |
 | `paintRunFacts` | frontend/js/activity-runs.js:56 |
 | `paintRunKebab` | frontend/js/activity-runs.js:96 |
+| `removeAgentRuns` | frontend/js/activity-runs.js:129 |
 | `runBucket` | frontend/js/activity-runs.js:115 |
 | `runDetailsText` | frontend/js/activity-runs.js:52 |
 | `runDuration` | frontend/js/activity-runs.js:21 |
@@ -9708,10 +9702,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireFoldHelps` | frontend/js/settings-sections.js:237 |
 | `wireSettingsFolds` | frontend/js/settings-sections.js:167 |
 
-### frontend/js/settings-wiring-late.js (1)
+### frontend/js/settings-wiring-late.js (2)
 
 | Name | File:line |
 |---|---|
+| `flashSaved` | frontend/js/settings-wiring-late.js:35 |
 | `saveWhatIsInFront` | frontend/js/settings-wiring-late.js:7 |
 
 ### frontend/js/shared-intake.js (5)
@@ -10044,12 +10039,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `embeddingToastDue` | frontend/js/status-embedding.js:22 |
 | `nudgeEmbeddingProblem` | frontend/js/status-embedding.js:32 |
 
-### frontend/js/status-late.js (2)
+### frontend/js/status-late.js (4)
 
 | Name | File:line |
 |---|---|
 | `insightLine` | frontend/js/status-late.js:6 |
+| `insightVerdicts` | frontend/js/status-late.js:45 |
 | `settleNotification` | frontend/js/status-late.js:30 |
+| `taskEndingWords` | frontend/js/status-late.js:67 |
 
 ### frontend/js/status-panels.js (6)
 
@@ -10350,19 +10347,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `drawTimelineScrubber` | frontend/js/timeline-scrubber.js:23 |
 | `drawTimelineWindow` | frontend/js/timeline-scrubber.js:53 |
-| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:474 |
-| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:411 |
+| `onTimelineViewPress` | frontend/js/timeline-scrubber.js:467 |
+| `openTimelineTableDetail` | frontend/js/timeline-scrubber.js:404 |
 | `paintTimelineTable` | frontend/js/timeline-scrubber.js:193 |
-| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:399 |
+| `setTimelineRowSelected` | frontend/js/timeline-scrubber.js:392 |
 | `syncTimelineDetailSpans` | frontend/js/timeline-scrubber.js:246 |
-| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:428 |
-| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:446 |
-| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:441 |
+| `syncTimelineSelectUi` | frontend/js/timeline-scrubber.js:421 |
+| `syncTimelineViewSeg` | frontend/js/timeline-scrubber.js:439 |
+| `timelineCalendarCall` | frontend/js/timeline-scrubber.js:434 |
 | `timelineDensitySpanOf` | frontend/js/timeline-scrubber.js:4 |
 | `timelineForgetRows` | frontend/js/timeline-scrubber.js:48 |
-| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:520 |
+| `timelineHoldWhileScrolling` | frontend/js/timeline-scrubber.js:513 |
 | `timelineKindName` | frontend/js/timeline-scrubber.js:284 |
-| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:492 |
+| `timelineScrollToToday` | frontend/js/timeline-scrubber.js:485 |
 | `timelineScrubTo` | frontend/js/timeline-scrubber.js:97 |
 | `timelineSortValue` | frontend/js/timeline-scrubber.js:164 |
 | `timelineSortedRows` | frontend/js/timeline-scrubber.js:175 |
@@ -10388,14 +10385,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `appendTimelineRows` | frontend/js/timeline.js:868 |
 | `applyTimelineRowTabOrder` | frontend/js/timeline.js:1500 |
-| `closeTimelineRow` | frontend/js/timeline.js:1701 |
+| `closeTimelineRow` | frontend/js/timeline.js:1704 |
 | `dailyNoteTitle` | frontend/js/timeline.js:198 |
 | `fillTimelineBandOptions` | frontend/js/timeline.js:920 |
-| `focusTimelineRow` | frontend/js/timeline.js:1651 |
+| `focusTimelineRow` | frontend/js/timeline.js:1654 |
 | `newTimelineWindow` | frontend/js/timeline.js:827 |
 | `openDayPage` | frontend/js/timeline.js:1167 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1714 |
-| `openTimelineTab` | frontend/js/timeline.js:1952 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1717 |
+| `openTimelineTab` | frontend/js/timeline.js:1955 |
 | `paintTimeline` | frontend/js/timeline.js:983 |
 | `paintTimelineFeed` | frontend/js/timeline.js:1027 |
 | `renderTimeline` | frontend/js/timeline.js:582 |
@@ -10418,7 +10415,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineDayKeys` | frontend/js/timeline.js:1355 |
 | `timelineDayLabel` | frontend/js/timeline.js:1250 |
 | `timelineDayPages` | frontend/js/timeline.js:1234 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1807 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1810 |
 | `timelineFocusFirstIn` | frontend/js/timeline.js:859 |
 | `timelineIsDailyNote` | frontend/js/timeline.js:309 |
 | `timelineJumpToDay` | frontend/js/timeline.js:1398 |
@@ -10432,16 +10429,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `timelineResolvedScale` | frontend/js/timeline.js:481 |
 | `timelineRow` | frontend/js/timeline.js:127 |
 | `timelineRowByKey` | frontend/js/timeline.js:852 |
-| `timelineRowElement` | frontend/js/timeline.js:1528 |
+| `timelineRowElement` | frontend/js/timeline.js:1538 |
 | `timelineRowEls` | frontend/js/timeline.js:847 |
 | `timelineRowGroups` | frontend/js/timeline.js:906 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
 | `timelineScaleChoice` | frontend/js/timeline.js:438 |
-| `timelineStepScale` | frontend/js/timeline.js:1734 |
+| `timelineStepScale` | frontend/js/timeline.js:1737 |
 | `timelineUnitText` | frontend/js/timeline.js:782 |
 | `timelineVisibleRows` | frontend/js/timeline.js:963 |
 | `toggleTimelineKind` | frontend/js/timeline.js:418 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1675 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1678 |
 
 ### frontend/js/tool-consent.js (10)
 

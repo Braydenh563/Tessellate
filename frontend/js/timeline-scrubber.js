@@ -325,14 +325,7 @@ function timelineTableRow(row) {
   time.dateTime = row.whenIso;
   //: The year only when it is not this one; the hover below keeps the whole date either way.
   time.textContent = row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : (row.when.getFullYear() === new Date().getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when);
-  time.title =
-    row.until
-      ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.span(row.when, row.until)}. Written ${shortDate(row.writtenAt)}.`
-      : row.placedBy === "mentioned"
-      ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
-      : row.placedBy === "meeting"
-        ? `A meeting on ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
-        : `Written ${TIMELINE_ROW_WRITTEN.format(new Date(row.writtenAt))}`;
+  time.title = TIMELINE_ROW_FULL_DATE.hover(row);
   when.appendChild(time);
   tr.appendChild(when);
 

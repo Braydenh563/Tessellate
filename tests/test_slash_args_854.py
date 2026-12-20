@@ -129,7 +129,7 @@ def test_the_helper_is_a_lazy_bundle_the_chosen_command_asks_for():
     entries = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     assert '"/css/slash-args-lazy.css", "/js/slash-args.js"' in entries
     editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
-    assert 'ensureModule("slashArgs").then(() => window.chatSlashArgs(boxId, name))' in editor
+    assert 'ensureModule("slashArgs").then(() => chatSlash.args(boxId, name))' in editor
 
 
 def test_the_guide_names_the_chips():

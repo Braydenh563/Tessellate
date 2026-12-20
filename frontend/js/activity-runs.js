@@ -125,15 +125,32 @@
     $("agent-runs-clear-failed")?.classList.toggle("hidden", !failed);
   }
 
-  window.paintRunExtras = paintRunExtras;
-  window.applyRunFilter = applyRunFilter;
-  window.clearFailedRuns = () => removeAgentRuns((run) => run.state === "failed");
+  //: Takes the runs `match` names out of the list (a run still going is never one), then repaints what counts them.
+  function removeAgentRuns(match) {
+    const gone = agentRuns.filter((run) => run.state !== "running" && match(run));
+    for (const run of gone) {
+      run.el.remove();
+      agentRuns.splice(agentRuns.indexOf(run), 1);
+    }
+    $("activity-count-runs").textContent = String(agentRuns.length);
+    $("agent-monitor-empty")?.classList.toggle("hidden", agentRuns.length > 0 || !$("agent-monitor-logs")?.classList.contains("hidden"));
+    ActivityKit.statusItem();
+    applyRunFilter();
+  }
+
+  //: "Clear finished" leaves a failed run for "Clear failed" (or its own Remove): what went wrong is worth keeping a moment longer.
+  Object.assign(ActivityKit, {
+    paintRunExtras,
+    applyRunFilter,
+    clearFinished: () => removeAgentRuns((run) => run.state !== "failed"),
+    clearFailedRuns: () => removeAgentRuns((run) => run.state === "failed"),
+  });
 
   $("agent-runs-filter")?.addEventListener("change", (event) => {
     runFilter.value = event.target.value;
     applyRunFilter();
   });
-  $("agent-runs-clear-failed")?.addEventListener("click", () => window.clearFailedRuns());
+  $("agent-runs-clear-failed")?.addEventListener("click", () => ActivityKit.clearFailedRuns());
 
   //: Runs that began before this file loaded have no kebab or facts yet.
   for (const run of agentRuns) paintRunExtras(run);

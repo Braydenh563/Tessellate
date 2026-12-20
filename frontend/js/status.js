@@ -103,15 +103,6 @@ function recordNotification({ kind, title, detail = "", key = "", action = null,
   return id;
 }
 
-//: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
-function taskEndingWords(ended, label) {
-  const took = ended ? jobDurationWords(ended.duration_ms) : "";
-  const name = ended?.label || label;
-  if (ended?.outcome === "failed") return { kind: "error", title: `Failed: ${name}`, detail: ended.detail || "" };
-  if (ended?.outcome === "cancelled") return { kind: "task", title: `Stopped: ${name}`, detail: ended.detail || "" };
-  return { kind: "task", title: `Finished: ${name}${took ? `, took ${took}` : ""}`, detail: ended?.detail || "" };
-}
-
 function notificationsReadAt() {
   return Number(prefs.get(NOTIFICATIONS_READ_KEY, null) || 0);
 }
@@ -1463,29 +1454,6 @@ function insightVerdictItems({ rule, confirmed } = {}) {
 
 function insightSend(insight, verdict) {
   return apiJson(`/insights/${verdict}`, { method: "POST", body: JSON.stringify(insight) });
-}
-
-//: `send` is where the verdict goes: an insight's own route by default; a
-//: cited line's peek (B31, B32) sends it to `/learned/verdict` instead.
-function insightVerdicts(insight, onDone, send = insightSend) {
-  const group = document.createElement("span");
-  group.className = "insight-verdicts";
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Is this right?");
-  for (const item of insightVerdictItems(insight)) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `insight-verdict is-${item.verdict}`;
-    if (item.title) button.title = item.title;
-    setLabel(button, item.label);
-    button.addEventListener("click", () =>
-      send(insight, item.verdict)
-        .then((result) => onDone?.(item.verdict === "confirm" ? "confirmed" : item.verdict === "done" ? "done" : "dismissed", result))
-        .catch((error) => toast(error.message, true))
-    );
-    group.appendChild(button);
-  }
-  return group;
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the

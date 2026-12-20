@@ -133,7 +133,7 @@
     run.metaEl.classList.toggle("agent-run-count", Boolean(run.stepCount));
     setLabel(run.stateEl, runStateLabel(run.state));
     run.stateEl.className = `agent-run-state plan-step-${run.state}`;
-    window.paintRunExtras?.(run); // the kebab and the facts block, once the activity bundle is in (activity-runs.js)
+    ActivityKit.paintRunExtras?.(run); // the kebab and the facts block, once the activity bundle is in (activity-runs.js)
     // A fraction, or nothing at all, the same rule the Tasks panel follows for
     // exactly the same reason (`renderTasks`): a bar that guesses is worse than
     // one that admits it cannot say.
@@ -155,27 +155,9 @@
     run.el.classList.toggle("is-running", run.state === "running");
   }
 
-  //: A run that has ended and did not fail: what "Clear finished" removes. A failed one waits for "Clear failed" (or its own
-  //: Remove), because what went wrong is the thing worth keeping a moment longer (L-chat-860).
-  const isFinishedRun = (run) => run.state !== "running" && run.state !== "failed";
-
-  //: Takes the runs `match` names out of the list (a run still going is never one), then repaints what counts them.
-  function removeAgentRuns(match) {
-    const gone = agentRuns.filter((run) => run.state !== "running" && match(run));
-    for (const run of gone) {
-      run.el.remove();
-      agentRuns.splice(agentRuns.indexOf(run), 1);
-    }
-    $("activity-count-runs").textContent = String(agentRuns.length);
-    $("agent-monitor-empty")?.classList.toggle(
-      "hidden",
-      agentRuns.length > 0 || !$("agent-monitor-logs")?.classList.contains("hidden"),
-    );
-    renderActivityStatusItem();
-    window.applyRunFilter?.();
-    return gone;
-  }
-  const clearAgentRuns = (match) => removeAgentRuns(match).length;
+  //: What the lazy activity files add on (activity-runs.js: removing runs, the kebab, the filter), one name in the shared scope.
+  //: `statusItem` is the one thing they need from in here.
+  const ActivityKit = { statusItem: renderActivityStatusItem };
 
   //: A run row. Built once and updated in place, re-rendering the list on every
   //: event would slam shut any `<details>` the reader had just opened, which is
@@ -259,7 +241,6 @@
     renderActivityStatusItem();
     $("agent-monitor-empty")?.classList.add("hidden");
     $("activity-count-runs").textContent = String(agentRuns.length);
-    window.applyRunFilter?.();
     //: The list is chronological and it scrolls, so without this a run that
     //: starts while eight are already listed is appended out of sight, the
     //: same tail-following the log it replaced has always done.
@@ -502,7 +483,9 @@
     });
     $("agent-monitor-clear").addEventListener("click", () => {
       agentMonitorLogs.textContent = "";
-      clearAgentRuns(isFinishedRun);
+      //: Once the activity bundle is in (opening this panel brings it), the clearing is at once.
+      if (ActivityKit.clearFinished) ActivityKit.clearFinished();
+      else ensureModule("activity").then(() => ActivityKit.clearFinished());
     });
     $("agent-monitor-close").addEventListener("click", () => {
       agentMonitorDismissedAt = Date.now();
@@ -606,5 +589,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { agentRuns, removeAgentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
+  Object.assign(window, { ActivityKit, agentRuns, stepStateWords, renderAgentRunSummary, addAgentRun, agentRunAddStep, agentRunPaintStep, endAgentRun, openPanelForRun, setAgentMonitorLogVisible, openActivity, streamAgentLogs });
 })();

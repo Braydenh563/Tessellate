@@ -75,7 +75,7 @@ function noticeTaskTransitions(running, history) {
       icon: "ph:gear",
       detail: task.detail || "",
       //: Stop is the same cancel the Running tab's Stop sends, for a job that can stop part way.
-      stop: task.cancellable ? () => ensureModule("activity").then(() => window.stopActivityJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
+      stop: task.cancellable ? () => ensureModule("activity").then(() => ActivityKit.stopJob(`task:${task.kind}:${task.name || ""}`, task.kind)) : null,
     });
     run.progress = typeof task.progress === "number" ? task.progress : null;
     renderAgentRunSummary(run);

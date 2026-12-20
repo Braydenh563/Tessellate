@@ -106,5 +106,5 @@
     paint();
   }
 
-  window.chatSlashArgs = chatSlashArgs;
+  chatSlash.args = chatSlashArgs;
 })();
