@@ -114,7 +114,7 @@ def test_the_guide_and_the_library_name_the_two_kinds():
     assert '{ key: "quiz", icon: "ph:exam", label: "Quizzes" }' in kinds
     assert '{ key: "deck", icon: "ph:cards", label: "Flashcards" }' in kinds
     body = next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "studyhelp")
-    assert "opens in Chat again" in body
+    assert "Both open in Chat again" in body  # the Guide now names quizzes and decks together
 
 
 def test_a_saved_quiz_is_not_listed_as_a_document_691(client, session, monkeypatch):
