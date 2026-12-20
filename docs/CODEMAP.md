@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9925, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15079, test files 4477, tests 30682, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9924, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15079, test files 4476, tests 30680, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9925)
+## Frontend functions (9924)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3412,7 +3412,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dateFieldShift` | frontend/js/date-field.js:12 |
 | `dateFieldWire` | frontend/js/date-field.js:47 |
 
-### frontend/js/desk-companion.js (38)
+### frontend/js/desk-companion.js (37)
 
 | Name | File:line |
 |---|---|
@@ -3425,14 +3425,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `createNote` | frontend/js/desk-companion.js:419 |
 | `deskApiJson` | frontend/js/desk-companion.js:409 |
 | `deskClip` | frontend/js/desk-companion.js:448 |
-| `deskOrder` | frontend/js/desk-companion.js:468 |
 | `doFigure` | frontend/js/desk-companion.js:210 |
 | `draw` | frontend/js/desk-companion.js:76 |
 | `figure` | frontend/js/desk-companion.js:219 |
 | `fit` | frontend/js/desk-companion.js:126 |
 | `groups` | frontend/js/desk-companion.js:235 |
 | `hideRow` | frontend/js/desk-companion.js:256 |
-| `hitRow` | frontend/js/desk-companion.js:482 |
+| `hitRow` | frontend/js/desk-companion.js:464 |
 | `host` | frontend/js/desk-companion.js:57 |
 | `item` | frontend/js/desk-companion.js:181 |
 | `keepOpen` | frontend/js/desk-companion.js:351 |
@@ -3447,8 +3446,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `plain` | frontend/js/desk-companion.js:457 |
 | `probe` | frontend/js/desk-companion.js:89 |
 | `rest` | frontend/js/desk-companion.js:381 |
-| `runSearch` | frontend/js/desk-companion.js:522 |
-| `searchEmpty` | frontend/js/desk-companion.js:510 |
+| `runSearch` | frontend/js/desk-companion.js:503 |
+| `searchEmpty` | frontend/js/desk-companion.js:491 |
 | `seed` | frontend/js/desk-companion.js:68 |
 | `separator` | frontend/js/desk-companion.js:195 |
 | `show` | frontend/js/desk-companion.js:106 |
@@ -37672,7 +37671,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30682)
+## Tests (30680)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39010,7 +39009,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_page_globals_l744.py | 1 |
 | tests/test_desk_pet_lid_l744.py | 2 |
 | tests/test_desk_search_enter_inflight_1111.py | 3 |
-| tests/test_desk_search_rows_l804.py | 2 |
 | tests/test_desk_snooze_tray_ui44.py | 8 |
 | tests/test_desk_wave_visible.py | 2 |
 | tests/test_desktop_fullscreen.py | 5 |
@@ -42554,12 +42552,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:445 |
+| Needs hardware | docs/roadmap/LEDGER.md:444 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:438 |
+| Owner calls | docs/roadmap/LEDGER.md:437 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42742,7 +42740,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:677 |
+| Plan session briefs | docs/roadmap/LEDGER.md:676 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42800,25 +42798,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:693 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:777 |
-| documents | docs/roadmap/LEDGER.md:250 |
-| documents | docs/roadmap/LEDGER.md:717 |
-| general | docs/roadmap/LEDGER.md:346 |
+| chat | docs/roadmap/LEDGER.md:692 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:776 |
+| documents | docs/roadmap/LEDGER.md:249 |
+| documents | docs/roadmap/LEDGER.md:716 |
+| general | docs/roadmap/LEDGER.md:345 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:681 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:789 |
+| graph | docs/roadmap/LEDGER.md:680 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:788 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:299 |
-| mindmap | docs/roadmap/LEDGER.md:729 |
-| timeline | docs/roadmap/LEDGER.md:333 |
-| timeline | docs/roadmap/LEDGER.md:753 |
-| ui-modernisation | docs/roadmap/LEDGER.md:304 |
-| ui-modernisation | docs/roadmap/LEDGER.md:741 |
-| whiteboard | docs/roadmap/LEDGER.md:242 |
-| whiteboard | docs/roadmap/LEDGER.md:705 |
-| world-class | docs/roadmap/LEDGER.md:337 |
-| world-class | docs/roadmap/LEDGER.md:765 |
+| mindmap | docs/roadmap/LEDGER.md:298 |
+| mindmap | docs/roadmap/LEDGER.md:728 |
+| timeline | docs/roadmap/LEDGER.md:332 |
+| timeline | docs/roadmap/LEDGER.md:752 |
+| ui-modernisation | docs/roadmap/LEDGER.md:303 |
+| ui-modernisation | docs/roadmap/LEDGER.md:740 |
+| whiteboard | docs/roadmap/LEDGER.md:241 |
+| whiteboard | docs/roadmap/LEDGER.md:704 |
+| world-class | docs/roadmap/LEDGER.md:336 |
+| world-class | docs/roadmap/LEDGER.md:764 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
