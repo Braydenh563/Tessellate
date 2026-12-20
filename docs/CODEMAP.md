@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9838, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4335, tests 30193, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9839, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4335, tests 30193, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
-## Frontend functions (9838)
+## Frontend functions (9839)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1137,44 +1137,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:934 |
-| `captureCountText` | frontend/js/settings-wiring.js:1541 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1260 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:1888 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1186 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1290 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1222 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1792 |
-| `flashSaved` | frontend/js/settings-wiring.js:574 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1204 |
-| `inEditable` | frontend/js/settings-wiring.js:932 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1392 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:1056 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1099 |
+| `activeOverlay` | frontend/js/settings-wiring.js:918 |
+| `captureCountText` | frontend/js/settings-wiring.js:1525 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1244 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:1872 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1170 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1274 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1206 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1776 |
+| `flashSaved` | frontend/js/settings-wiring.js:558 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1188 |
+| `inEditable` | frontend/js/settings-wiring.js:916 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1376 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:1040 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1083 |
 | `lockFail` | frontend/js/settings-wiring.js:287 |
 | `lockFailed` | frontend/js/settings-wiring.js:299 |
-| `lockOpened` | frontend/js/settings-wiring.js:394 |
-| `lockRequest` | frontend/js/settings-wiring.js:439 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:929 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1240 |
-| `notebookLocked` | frontend/js/settings-wiring.js:559 |
+| `lockOpened` | frontend/js/settings-wiring.js:378 |
+| `lockRequest` | frontend/js/settings-wiring.js:423 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:913 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1224 |
+| `notebookLocked` | frontend/js/settings-wiring.js:543 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1506 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1473 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1714 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1490 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1457 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1698 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1109 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1880 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1093 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1864 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1210 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1194 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1921 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1873 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1085 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1905 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1857 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1069 |
 | `submitLockForm` | frontend/js/settings-wiring.js:327 |
-| `submitLockFormOnce` | frontend/js/settings-wiring.js:336 |
-| `textCounts` | frontend/js/settings-wiring.js:1531 |
-| `wordCount` | frontend/js/settings-wiring.js:1526 |
+| `submitLockFormOnce` | frontend/js/settings-wiring.js:332 |
+| `textCounts` | frontend/js/settings-wiring.js:1515 |
+| `wordCount` | frontend/js/settings-wiring.js:1510 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -5900,15 +5900,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSlashRows` | frontend/js/editor.js:274 |
 | `editorApplyAction` | frontend/js/editor.js:148 |
 | `editorApplyNamed` | frontend/js/editor.js:206 |
-| `editorBareSlashRows` | frontend/js/editor.js:1446 |
+| `editorBareSlashRows` | frontend/js/editor.js:1440 |
 | `editorBlock` | frontend/js/editor.js:495 |
 | `editorBlockRows` | frontend/js/editor.js:570 |
 | `editorCaretPoint` | frontend/js/editor.js:829 |
 | `editorCloseMenu` | frontend/js/editor.js:891 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:524 |
 | `editorCommands` | frontend/js/editor.js:702 |
-| `editorGroupStarts` | frontend/js/editor.js:1335 |
-| `editorHandleInput` | frontend/js/editor.js:1521 |
+| `editorGroupStarts` | frontend/js/editor.js:1329 |
+| `editorHandleInput` | frontend/js/editor.js:1515 |
 | `editorHomeMenu` | frontend/js/editor.js:846 |
 | `editorInsertBlock` | frontend/js/editor.js:222 |
 | `editorInsertBoardObject` | frontend/js/editor.js:252 |
@@ -5918,21 +5918,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `editorLoadFiles` | frontend/js/editor.js:1102 |
 | `editorMenuIcon` | frontend/js/editor.js:1141 |
 | `editorMenuList` | frontend/js/editor.js:1146 |
-| `editorNextGroupStart` | frontend/js/editor.js:1345 |
+| `editorNextGroupStart` | frontend/js/editor.js:1339 |
 | `editorNoModelEdit` | frontend/js/editor.js:540 |
 | `editorNotifyHost` | frontend/js/editor.js:55 |
-| `editorOpenMenu` | frontend/js/editor.js:1405 |
+| `editorOpenMenu` | frontend/js/editor.js:1399 |
 | `editorPickGlyph` | frontend/js/editor.js:125 |
 | `editorPositionMenu` | frontend/js/editor.js:851 |
 | `editorRankCommands` | frontend/js/editor.js:967 |
 | `editorRecentIds` | frontend/js/editor.js:468 |
-| `editorRefreshMenu` | frontend/js/editor.js:1451 |
+| `editorRefreshMenu` | frontend/js/editor.js:1445 |
 | `editorRememberBlock` | frontend/js/editor.js:477 |
 | `editorRenderMenu` | frontend/js/editor.js:1150 |
-| `editorRenderPreview` | frontend/js/editor.js:1249 |
-| `editorRevealRow` | frontend/js/editor.js:1312 |
-| `editorRunItem` | frontend/js/editor.js:1357 |
-| `editorSetActive` | frontend/js/editor.js:1291 |
+| `editorRenderPreview` | frontend/js/editor.js:1243 |
+| `editorRevealRow` | frontend/js/editor.js:1306 |
+| `editorRunItem` | frontend/js/editor.js:1351 |
+| `editorSetActive` | frontend/js/editor.js:1285 |
 | `editorSplice` | frontend/js/editor.js:97 |
 | `editorTokenAt` | frontend/js/editor.js:918 |
 | `editorWebLink` | frontend/js/editor.js:80 |
@@ -9865,18 +9865,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `loadMostUsed` | frontend/js/status-quick.js:37 |
 | `loadRecentQuestions` | frontend/js/status-quick.js:9 |
 
-### frontend/js/status-settings.js (8)
+### frontend/js/status-settings.js (9)
 
 | Name | File:line |
 |---|---|
 | `renderAutonomousModelPicker` | frontend/js/status-settings.js:282 |
 | `renderChatModelPicker` | frontend/js/status-settings.js:167 |
 | `renderOcrModelPicker` | frontend/js/status-settings.js:263 |
-| `renderReindex` | frontend/js/status-settings.js:323 |
+| `renderReindex` | frontend/js/status-settings.js:328 |
 | `renderSettings` | frontend/js/status-settings.js:6 |
 | `renderUtilityModelPicker` | frontend/js/status-settings.js:210 |
 | `renderVisionModelPicker` | frontend/js/status-settings.js:233 |
-| `wireReindexButton` | frontend/js/status-settings.js:302 |
+| `startReindex` | frontend/js/status-settings.js:303 |
+| `wireReindexButton` | frontend/js/status-settings.js:309 |
 
 ### frontend/js/status-tasks.js (4)
 
@@ -12477,10 +12478,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `initWhiteboard` | frontend/js/whiteboard-render.js:8 |
-| `renderWhiteboardNow` | frontend/js/whiteboard-render.js:608 |
-| `wbCullNow` | frontend/js/whiteboard-render.js:695 |
-| `wbScheduleCull` | frontend/js/whiteboard-render.js:667 |
-| `wbZoomSettle` | frontend/js/whiteboard-render.js:687 |
+| `renderWhiteboardNow` | frontend/js/whiteboard-render.js:605 |
+| `wbCullNow` | frontend/js/whiteboard-render.js:692 |
+| `wbScheduleCull` | frontend/js/whiteboard-render.js:664 |
+| `wbZoomSettle` | frontend/js/whiteboard-render.js:684 |
 
 ### frontend/js/whiteboard-search.js (19)
 
@@ -41811,7 +41812,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:579 |
 | Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:555 |
 | Direction, 2026-10-10 (Fable orchestrating): the thesis, the policies, the tracks | docs/ROADMAP.md:26 |
-| Dispatch | docs/roadmap/LEDGER.md:31 |
+| Dispatch | docs/roadmap/LEDGER.md:22 |
 | Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:433 |
 | Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:545 |
 | Found by an agent while measuring something else (2026-09-08, graph) | docs/roadmap/CHAT_PLAN.md:580 |
@@ -41842,12 +41843,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:695 |
+| Needs hardware | docs/roadmap/LEDGER.md:686 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:667 |
+| Owner calls | docs/roadmap/LEDGER.md:658 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42030,7 +42031,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:926 |
+| Plan session briefs | docs/roadmap/LEDGER.md:917 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42086,26 +42087,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:96 |
-| chat | docs/roadmap/LEDGER.md:942 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1026 |
-| documents | docs/roadmap/LEDGER.md:345 |
-| documents | docs/roadmap/LEDGER.md:966 |
-| general | docs/roadmap/LEDGER.md:498 |
-| graph | docs/roadmap/LEDGER.md:63 |
-| graph | docs/roadmap/LEDGER.md:930 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1038 |
+| chat | docs/roadmap/LEDGER.md:87 |
+| chat | docs/roadmap/LEDGER.md:933 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1017 |
+| documents | docs/roadmap/LEDGER.md:336 |
+| documents | docs/roadmap/LEDGER.md:957 |
+| general | docs/roadmap/LEDGER.md:489 |
+| graph | docs/roadmap/LEDGER.md:54 |
+| graph | docs/roadmap/LEDGER.md:921 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1029 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:413 |
-| mindmap | docs/roadmap/LEDGER.md:978 |
-| timeline | docs/roadmap/LEDGER.md:481 |
-| timeline | docs/roadmap/LEDGER.md:1002 |
-| ui-modernisation | docs/roadmap/LEDGER.md:420 |
-| ui-modernisation | docs/roadmap/LEDGER.md:990 |
-| whiteboard | docs/roadmap/LEDGER.md:314 |
-| whiteboard | docs/roadmap/LEDGER.md:954 |
-| world-class | docs/roadmap/LEDGER.md:485 |
-| world-class | docs/roadmap/LEDGER.md:1014 |
+| mindmap | docs/roadmap/LEDGER.md:404 |
+| mindmap | docs/roadmap/LEDGER.md:969 |
+| timeline | docs/roadmap/LEDGER.md:472 |
+| timeline | docs/roadmap/LEDGER.md:993 |
+| ui-modernisation | docs/roadmap/LEDGER.md:411 |
+| ui-modernisation | docs/roadmap/LEDGER.md:981 |
+| whiteboard | docs/roadmap/LEDGER.md:305 |
+| whiteboard | docs/roadmap/LEDGER.md:945 |
+| world-class | docs/roadmap/LEDGER.md:476 |
+| world-class | docs/roadmap/LEDGER.md:1005 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

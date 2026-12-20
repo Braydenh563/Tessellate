@@ -428,11 +428,8 @@ async function initWhiteboard() {
   const undoBtn = document.getElementById("wb-undo");
 
   function updateWbCursor() {
-    //: The board can be gone when a tool is picked (an embed closed, a map opened over it): nothing to mark then (L-ui-modernisation-501).
-    const board = boardEl();
-    if (!board) return;
-    board.setAttribute("data-current-tool", window.currentTool);
-    board.style.cursor = wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width);
+    boardEl()?.setAttribute("data-current-tool", window.currentTool);
+    boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
   // The six shape tools folded into the toolbar's own dropdown: asked for

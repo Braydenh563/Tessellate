@@ -89,9 +89,9 @@
 
   //: The button a warning row can carry (core/doctor.py `REPAIRS`, L-general-700), each the same call its own Settings pane makes.
   const DOCTOR_REPAIRS = {
-    "start-searxng": { label: "Start SearXNG", title: "Run the bundled SearXNG and switch web search to it", again: true, run: () => apiJson("/websearch/searxng/start", { method: "POST" }) },
-    "open-models": { label: "Open Models", title: "Settings, Models: start or pick a model, or download one", again: false, run: async () => openSettingsModal("models") },
-    reindex: { label: "Re-index", title: "Re-embed every note with the current search model", again: true, run: () => apiJson("/reindex", { method: "POST" }) },
+    "start-searxng": { label: "Start SearXNG", title: "Start the bundled SearXNG", again: true, run: () => ensureModule("webClip").then(() => startSearxng(false, toast)) },
+    "open-models": { label: "Open Models", title: "Settings, Models", again: false, run: async () => openSettingsModal("models") },
+    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: startReindex },
   };
 
   async function runMaintenanceDoctor() {

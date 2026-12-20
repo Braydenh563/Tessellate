@@ -1,4 +1,6 @@
-"""Small guards from the 2026-12-19 deep audits: a forced layout read each change, a board that is gone."""
+"""Source text: these are one-line guards in scripts that need a live page; the line is the fix, so the check reads it.
+
+Small guards from the 2026-12-19 deep audits: a forced layout read each change, a board that is gone."""
 
 from pathlib import Path
 
@@ -26,7 +28,7 @@ def test_choosing_a_tool_with_no_board_on_screen_does_not_throw() -> None:
     """L-ui-modernisation-501: `boardEl()` is null once the board is gone; six page errors at whiteboard-render.js:430."""
     body = _read("whiteboard-render.js")
     fn = body[body.index("function updateWbCursor()"):][:600]
-    assert "if (!board) return;" in fn and "boardEl().setAttribute" not in fn
+    assert "boardEl()?.setAttribute" in fn and "boardEl().setAttribute" not in fn
 
 
 def test_escape_ends_a_divider_drag_and_goes_no_further() -> None:

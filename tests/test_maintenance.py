@@ -1,4 +1,6 @@
-"""Settings, About, Maintenance: the launcher's actions from inside the app.
+"""Source text: the launchers are shell and batch scripts that must never run in a test, so their words are read.
+
+Settings, About, Maintenance: the launcher's actions from inside the app.
 
 The owner, 2026-10-11: "Can you add like buttons in settings to run them in
 like the about page??" (doctor, reinstall, tools, uninstall). These tests
