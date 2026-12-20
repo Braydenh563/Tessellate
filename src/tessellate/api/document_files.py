@@ -6,6 +6,7 @@ title and type become, and the name an export is saved under.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
@@ -72,4 +73,8 @@ def export_name(title: str, ext: str) -> str:
     `Makefile` and `Dockerfile`, which are their own names."""
     if ext in ("txt", "makefile", "dockerfile") and title.strip().lower() in docview.EXTENSIONLESS_CODE_NAMES:
         return safe_filename(title, "", "document")
+    #: A bare dotfile (`.env`, `.gitignore`) is its own file name: the leading dot is the name's, not a hidden-file trick, and a plain-text export keeps it.
+    bare = title.strip()
+    if ext == "txt" and re.fullmatch(r"\.[A-Za-z0-9][A-Za-z0-9_-]{0,58}", bare):
+        return bare
     return safe_filename(title, ext, "document", same=filetypes.spellings(ext))
