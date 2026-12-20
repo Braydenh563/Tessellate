@@ -619,8 +619,9 @@ class JobRunLog(Base):
 
     run_id: Mapped[str] = mapped_column(String(40), primary_key=True)
     kind: Mapped[str] = mapped_column(String(40), default="")
-    title: Mapped[str] = mapped_column(String(400), default="")
-    label: Mapped[str] = mapped_column(String(400), default="")
+    #: A chat run's quote the question: sealed with a vault (L-general-960, `jobrun_log.persist`).
+    title: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
+    label: Mapped[str] = mapped_column(SealedTitle(400, locked="A private question"), default="")
     origin: Mapped[str] = mapped_column(String(20), default="")
     why: Mapped[str] = mapped_column(String(400), default="")
     outcome: Mapped[str] = mapped_column(String(12), default="completed")

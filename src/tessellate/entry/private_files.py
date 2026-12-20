@@ -279,6 +279,15 @@ def _settle(bind, ids: set[int]) -> None:  # noqa: ANN001
                 logger.warning("a private note's file was left as it was: %s", type(exc).__name__)
 
 
+def read_after_commit(session: Session, rows: list) -> None:
+    """The pictures among `rows`, just written back plain (a private space made
+    ordinary), are read once the commit lands: no model read them while private
+    (L-general-805)."""
+    ids = {row.id for row in rows if isinstance(row, MediaUpload) and row.id is not None}
+    if ids:
+        session.info.setdefault(_REREAD, set()).update(ids)
+
+
 @event.listens_for(Session, "after_commit")
 def _settle_after_commit(session: Session) -> None:
     ids = session.info.pop(_PENDING, None)

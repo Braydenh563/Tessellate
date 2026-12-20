@@ -325,20 +325,27 @@ def _not_privately_noted(session: Session, rows: list) -> list:
 
 def unseal_space_members(session: Session, space_id: str) -> int:
     """"Make them ordinary": everything the space sealed, nothing else."""
+    from tessellate.entry import private_files
+
     entries, documents = _members(session, space_id)
     count = sum(int(unseal_entry(session, entry)) for entry in entries)
     owned = _not_privately_noted(session, _owned_rows(session, space_id))
     for row in owned:
         unseal_row(row)
     _seal_files(owned, False)
+    private_files.read_after_commit(session, owned)
     return count + sum(int(unseal_document(session, document)) for document in documents)
 
 
 def unseal_space_files(session: Session, space_id: str) -> int:
     """The files of a private space's own rows written back plain, and nothing
     else: its rows move out to an ordinary space that has no key to read them
-    with (L-world-class-670)."""
-    return _seal_files(_not_privately_noted(session, _owned_rows(session, space_id)), False)
+    with (L-world-class-670). Its pictures are read once it commits (L-general-805)."""
+    from tessellate.entry import private_files
+
+    owned = _not_privately_noted(session, _owned_rows(session, space_id))
+    private_files.read_after_commit(session, owned)
+    return _seal_files(owned, False)
 
 
 def forget_sealed_by_space(session: Session, space_id: str) -> tuple[list[int], list[int]]:

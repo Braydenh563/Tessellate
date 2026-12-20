@@ -256,8 +256,8 @@ def clear_finished() -> None:
     _bump()
 
 
-def _persist(entry: dict, replaced: str = "", db=None) -> None:  # noqa: ANN001
-    jobrun_log.persist(entry, replaced, _database(db), _clip, KEEP_ROWS, KEEP_DAYS)
+def _persist(entry: dict, replaced: str = "", db=None, quotes: bool = False) -> None:  # noqa: ANN001
+    jobrun_log.persist(entry, replaced, _database(db), _clip, KEEP_ROWS, KEEP_DAYS, quotes)
 
 
 def _forget_logged(db=None) -> None:  # noqa: ANN001
@@ -607,7 +607,7 @@ class Run:
                 replaced = last["run_id"]
                 _finished.remove(last)
             _finished.append(entry)
-        _persist(entry, replaced, self._db)
+        _persist(entry, replaced, self._db, quotes=bool(self.log_title))  # a chat run's title quotes the question
 
 
 def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict]:
