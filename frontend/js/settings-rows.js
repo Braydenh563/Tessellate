@@ -648,6 +648,9 @@
       box.checked = prefs.get(key, "on") !== "off";
       box.addEventListener("change", () => prefs.set(key, box.checked ? "on" : "off"));
     }
+    const hide = $("status-autohide-toggle");
+    hide.checked = prefs.get("status-autohide", "off") === "on";
+    hide.addEventListener("change", () => { prefs.set("status-autohide", hide.checked ? "on" : "off"); syncStatusHide(); });
   });
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });

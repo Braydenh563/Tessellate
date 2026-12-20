@@ -459,6 +459,7 @@ const DEVICE_ONLY_KEYS = [
   "wb-panel-pos-zoom",
   "panel-pos",
   "panel-push",
+  "status-autohide",
 ];
 
 //: The keys worth surviving a restart. Explicit rather than "everything in

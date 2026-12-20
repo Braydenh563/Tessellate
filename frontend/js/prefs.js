@@ -22,6 +22,8 @@
 //: absence a caller cannot be trusted to handle (a number that reaches CSS).
 const PREFS_SCHEMA = {
   zoom: { default: "100", version: 1 },
+  //: "on" hides the status bar until the pointer meets the foot, at any size (also hidden under 650px tall; syncStatusHide).
+  "status-autohide": { default: "off", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must

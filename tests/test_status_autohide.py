@@ -1,0 +1,23 @@
+"""L-ui-modernisation-640: the status bar hides on short screens and by setting."""
+from pathlib import Path
+
+CSS = Path("frontend/css/10-responsive.css").read_text()
+JS = Path("frontend/js/status-bar.js").read_text()
+SETTINGS = Path("frontend/surfaces/settings.html").read_text()
+ROWS = Path("frontend/js/settings-rows.js").read_text()
+
+
+def test_short_screen_hides_and_setting_hides():
+    assert "(min-width: 600px) and (max-height: 649.98px)" in JS
+    assert 'prefs.get("status-autohide", "off") === "on"' in JS
+    assert ':root[data-status-hide="on"] {\n  --status-bar-h: 0px;' in CSS
+    assert "position: fixed" in CSS.split('[data-status-hide="on"] #status-bar {')[1][:200]
+
+
+def test_bar_drops_in_on_hover_and_focus():
+    assert '#status-bar:is(:hover, :focus-within' in CSS
+
+
+def test_settings_toggle_wired():
+    assert 'id="status-autohide-toggle"' in SETTINGS
+    assert '"status-autohide-toggle"' in ROWS
