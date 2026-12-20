@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 42 | 0 | 1 | 3 | 42 |
+| documents | 0 | 41 | 0 | 1 | 3 | 41 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 360 | 2 | 9 | 231 | 362 |
+| all | 0 | 359 | 2 | 9 | 231 | 361 |
 
 ## Dispatch
 
@@ -279,7 +279,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-292** `documents` open, M: [low] Opening large files is slow-ish: 5,000 lines in 1.49 s with long tasks 111, 203, 53, 65, 54, 82, 156 ms; a 499,990-char file in 1.48 s with long tasks up to 225 ms; typing 31 to 79 ms per key at 5k lines. From deep audit code 2026-12-19, K-15, low perf. Evidence: Playwright performance timing on a shared 4-core box; no CPU throttle. Verified: Long tasks under about 50 ms.. Fix (the class): Profile open (highlighting, minimap, lint).
 - [ ] **L-documents-293** `documents` open, M: [low] Activity records a run stopped by the 10 s timeout as outcome "completed" (duration 7997 ms). From deep audit code 2026-12-19, K-16, low bug. Evidence: Activity entry after the infinite-loop run. Verified: Outcome says stopped or timed out.. Fix (the class): Pass the stop reason to the activity record.
 - [ ] **L-documents-295** `documents` open, M: [low] `arr.` completions list `catch`, `finally` and `endsWith` (described as "array, string or promise") alphabetically for an array literal. From deep audit code 2026-12-19, K-18, low bug. Evidence: Typed `arr.` after `const arr=[1]`. Verified: Array members first, others filtered.. Fix (the class): Filter by inferred type.
-- [ ] **L-documents-296** `documents` open, M: [low] `/search` for "x = 1" returns total 0 although conf.py contains it, while `counts.code` reads 33 with an empty hit list. From deep audit code 2026-12-19, K-19, low ux. Evidence: `/search?q=x%20%3D%201`. Verified: Hits, or counts that match the list.. Fix (the class): Do not tokenise away one-letter terms, or fix counts.
 - [ ] **L-documents-297** `documents` open, M: [low] History for code counts words ("You · +4 words", "8 words"). From deep audit code 2026-12-19, K-20, low copy. Evidence: History dialog on a code file. Verified: Lines or characters for code.. Fix (the class): Use lines for code types.
 - [ ] **L-documents-298** `documents` open, M: [low] The palette ">" for a code file lists prose commands: Document statistics (words, reading ease), Paste as plain text, Open the calculator. From deep audit code 2026-12-19, K-21, low ux. Evidence: Palette list on a JS doc. Verified: Commands fit the file type.. Fix (the class): Filter by type.
 - [ ] **L-documents-299** `documents` open, M: [low] Ctrl+Shift+O (VS Code go-to-symbol) leaves the editor for the app's Chats panel; symbols are on Ctrl+Alt+O. From deep audit code 2026-12-19, K-22, low ux. Evidence: Pressed in a code doc. Verified: Not hijacked in the editor.. Fix (the class): Scope the app shortcut out of the code editor.
