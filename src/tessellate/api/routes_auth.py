@@ -509,7 +509,7 @@ def _drop_stale_pending(now: float) -> None:
             del _pending_unlocks[key]
 
 
-def _refuse_if_throttled(client: str = "unknown") -> None:
+def _refuse_if_throttled(client: str = "unknown", what: str = "passwords") -> None:
     """429 while inside the wait a run of wrong passwords has earned."""
     client = _bucket(client)
     with _throttle_lock:
@@ -533,7 +533,7 @@ def _refuse_if_throttled(client: str = "unknown") -> None:
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Too many wrong passwords. Try again in {int(remaining) + 1} "
+                f"Too many wrong {what}. Try again in {int(remaining) + 1} "
                 f"second{'' if int(remaining) == 0 else 's'}."
             ),
             headers={"Retry-After": str(int(remaining) + 1)},
