@@ -509,7 +509,12 @@ function initGraphKeyboard() {
         event.preventDefault();
         return;
       }
-      if (!GraphCanvasKit.gcClearSelection(gcTab)) box.blur();
+      if (GraphCanvasKit.gcClearSelection(gcTab)) return;
+      //: One thing per press: a trace, a selection, Focus mode, then the map itself (L-graph-104).
+      if (graphFocusModeId) {
+        event.preventDefault();
+        graphExitFocus();
+      } else box.blur();
     }
   });
 }

@@ -6938,7 +6938,7 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   position: absolute;
   top: var(--space-1);
   right: var(--space-1);
-  color: var(--accent);
+  color: var(--accent-text);
   opacity: 0;
 }
 
@@ -14572,6 +14572,16 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
+@media (max-width: 599.98px) {
+  /* L-documents-287: a code document's dock reads Back, title, then the rest
+     (it read the sidebar toggle, more, Run, then Back and a 95px title); the
+     title takes the width the fixed controls leave. */
+  #tab-documents.doc-is-code .doc-dock > .doc-dock-identity {
+    flex: 1 1 0;
+    order: -1;
+  }
+}
+
 /* The breakpoint lane under a finger (Brief 70): the touch floor wide, so a tap
    beside a line number lands on it rather than on the fold arrow or the text.
    The editor theme sets the lane's 0.875rem at three classes, so this names
@@ -14584,19 +14594,9 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
-/* On a phone the lane is 44px of a 334px editor (L-documents-167): it shows
-   only once a breakpoint is set (the first cell is the width spacer) or the run panel is open, and a debug session
-   (its bar is in the panel) keeps it. Desktop keeps it always. */
-@media (pointer: coarse) and (max-width: 599.98px) {
-  .cm-editor:not(:has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)) .cm-gutters .cm-debug-gutter {
-    /* Collapsed, not display: none: the editor's own base rule sets the
-       gutter's display with !important. */
-    flex: 0 0 0;
-    width: 0;
-    min-width: 0;
-    overflow: hidden;
-  }
-}
+/* On a phone the lane keeps its 44px from the first paint (L-documents-286):
+   it used to collapse until a breakpoint or the run panel appeared, so the
+   first Run moved the code from x=85 to x=129 and cut its width by 44px. */
 
 /* A row's "Line N" link at the target floor, as every other control. */
 .cm-run-line {
@@ -14883,6 +14883,15 @@ sheet-host.doc-history-dialog {
 #tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
 #tab-documents.doc-is-diagram .doc-hint-diagram {
   display: block;
+}
+/* The key hints stay hidden on a touch screen: the line above out-ranks the
+   touch rule in the sidebars sheet, so the code and diagram lines say it again
+   (L-documents-289). */
+@media (hover: none) and (pointer: coarse), (min-width: 600px) and (max-height: 720px) {
+  #tab-documents.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
+  #tab-documents.doc-is-diagram .doc-hint-diagram {
+    display: none;
+  }
 }
 /* The head is a strip inside the panel, under the panel's own top edge: its
    own box (an edge all round and a radius) drew a second rule 7px below the
@@ -17024,9 +17033,8 @@ input[type="color"].wb-mixed {
    under 820), the name asks for 8rem and may narrow to 5rem, and Snippets (or
    Sections) is its icon; a code file's Format and Assistant are theirs too
    (Run, the bar's one filled action, keeps its word), and the Python line is
-   cut with an ellipsis (its title says it whole). Prose keeps Formatting and
-   AI edit: 655px of actions beside a 120px name is 781, under 820. Under 820
-   the Python line leaves the row: the card's install notice says the same. */
+   gone from the row (the card's install notice says it). Prose keeps Formatting and
+   AI edit: 655px of actions beside a 120px name is 781, under 820. */
 @container docdock (max-width: 1099.98px) {
   .doc-back-label,
   #doc-code-snippets-open > .doc-ai-label,
@@ -17060,43 +17068,7 @@ input[type="color"].wb-mixed {
   #tab-documents.doc-is-code .doc-view-cluster .seg > button {
     padding-inline: var(--space-2);
   }
-  #doc-code-run-why {
-    display: inline-block;
-    max-width: 7.5rem;
-    line-height: var(--control-h);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
-/* **While the Python line is in the row, at any width, the lesser buttons are
-   their icons.** With their words the actions are 1068px (958 with the line
-   cut to 9rem), which leaves the name under its 5rem below 1165 of dock, a
-   band the 1100 above cannot reach. Their icons make the actions 840: the
-   name keeps 253px at 1100, and the line is whole there. */
-#tab-documents.doc-is-code .doc-dock.doc-run-why > .doc-dock-identity {
-  flex-basis: 8rem;
-  min-width: 0;
-}
-#tab-documents.doc-is-code .doc-dock.doc-run-why :is(.doc-ai-label, #doc-code-format > .toolbar-word) {
-  display: none;
-}
-#tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-snippets-open,
-#tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-assist-open,
-#tab-documents.doc-is-code .doc-dock.doc-run-why #doc-code-format {
-  flex: 0 0 max(var(--control-h), var(--target-min));
-  justify-content: center;
-  padding-inline: 0;
-}
-#tab-documents.doc-is-code .doc-dock.doc-run-why :is(#doc-code-snippets-open, #doc-code-assist-open, #doc-code-format) > .ph-lead {
-  margin: 0;
-}
-@container docdock (max-width: 819.98px) {
-  #doc-code-run-why {
-    display: none;
-  }
-}
-
 /* **Read, full screen: a wider page.** Reported: "comfortable width too narrow
    in full screen". The Read view's 72ch cap was measured at 736px inside a
    1250px pane. With everything else gone the page can carry more; the
@@ -20249,4 +20221,49 @@ input[type="color"].wb-mixed {
 .doc-dock:has(.doc-dock-menu[open]) {
   position: relative;
   z-index: calc(var(--layer-stuck) + 2);
+}
+
+/* L-documents-251: page one's foot sits on the outer side when the pages are mirrored. */
+.doc-print-page[data-mirror="true"] .doc-print-page-foot {
+  text-align: end;
+}
+
+/* L-documents-254: the columns property's select wears the property field's own look. */
+.doc-props select.doc-prop-select {
+  font: inherit;
+  font-size: var(--text-md);
+  color: var(--text);
+  background: var(--field-inset);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+/* Whole-document columns (`columns: 2` or 3): Read view and print only, Live editing stays one column.
+   A heading never splits from its first lines across a column, and what is wide (a table, a code block, a
+   columns block, the title and the properties) takes the full width as a child of the body. */
+#doc-preview.doc-body-cols-2 { column-count: 2; column-gap: var(--space-8); }
+#doc-preview.doc-body-cols-3 { column-count: 3; column-gap: var(--space-8); }
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
+  break-inside: avoid;
+  break-after: avoid;
+}
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .md-page-break) {
+  column-span: all;
+}
+
+/* The page break in Live: a labelled dashed rule where `\newpage` is, while the caret is elsewhere. */
+.cm-page-break-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.cm-page-break-rule::before,
+.cm-page-break-rule::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--border);
 }

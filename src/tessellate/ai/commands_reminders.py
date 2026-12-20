@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from tessellate.ai import reminder_parser, when
+from tessellate.ai import reminder_detail, reminder_parser, when
 from tessellate.ai.commands_when import _ahead
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
@@ -78,10 +78,12 @@ _BEFORE_TAIL = re.compile(r"(?<=\s)(?:the (?:day|night|week|morning|evening) bef
 
 def _read_when(rest: str, now: datetime, locale: str | None) -> tuple[str, dict | None]:
     """`rest` with a "between 8 and 10" window read as its start, and the time and words it says (or None)."""
+    rest, detail = reminder_detail.split(rest)
     rest, window = _clock_window(rest)
     parsed = reminder_parser.parse_relative(rest, now) or when.parse_reminder_text(rest, now, locale=locale)
     if parsed is not None:
-        parsed = {**parsed, "text": (reminder_parser.without_conditions(parsed["text"]) or parsed["text"]) + window}
+        #: "with Sam", "location: ...", "mark it critical" (L-general-750, 751): the fields `set_reminder` takes, not words of the reminder.
+        parsed = {**parsed, "text": (reminder_parser.without_conditions(parsed["text"]) or parsed["text"]) + window, **detail}
     return rest, parsed
 
 
@@ -195,6 +197,7 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
         "intent": "reminder", "text": words[:500], "said": said_words[:500], "due_at": due, "time_given": said and _ahead(due, now),
         "clock_unsaid": bool(parsed and parsed.get("clock_unsaid")),
         **_repeat_of(parsed),
+        **reminder_detail.said(parsed or {}),
     }
 
 

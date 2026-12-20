@@ -13,7 +13,7 @@ when the reminder is completed.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -68,10 +68,15 @@ def _one(session: Session, entry: Entry) -> dict:
     return project or {"entry_id": entry.id, "title": "", "someday": False, "counts": task_lines.counts([]), "tasks": []}
 
 
+#: The notes one list reads, newest edit first; past it `more` is true and the counts are of these.
+LIST_NOTES = 500
+
+
 @router.get("")
-def list_tasks(session: Session = Depends(get_session)) -> dict:
-    """`{projects, counts}`: every live note with a box, newest edit first.
-    Private notes stay out, as they do from every list that is not theirs."""
+def list_tasks(limit: int = Query(LIST_NOTES, ge=1, le=LIST_NOTES), session: Session = Depends(get_session)) -> dict:
+    """`{projects, counts, more}`: the live notes with a box, newest edit first,
+    `limit` of them at most. Private notes stay out, as they do from every list
+    that is not theirs."""
     entries = list(
         session.scalars(
             select(Entry)
@@ -83,15 +88,18 @@ def list_tasks(session: Session = Depends(get_session)) -> dict:
                 Entry.content.like("%[%]%"),
             )
             .order_by(Entry.updated_at.desc(), Entry.id.desc())
+            .limit(limit + 1)
         )
     )
+    more = len(entries) > limit
+    entries = entries[:limit]
     due = _due_by_words(session, [entry.id for entry in entries])
     projects = [p for e in entries if (p := _project(e, e.content, due.get(e.id, {})))]
     totals = {"open": 0, "done": 0, "someday": 0}
     for project in projects:
         for key in totals:
             totals[key] += project["counts"][key]
-    return {"projects": projects, "counts": totals}
+    return {"projects": projects, "counts": totals, "more": more}
 
 
 def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # noqa: ANN001

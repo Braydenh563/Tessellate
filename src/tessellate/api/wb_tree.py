@@ -221,7 +221,7 @@ MAP_STYLE_FIELDS = (
     "boundary",
     "boundary_label",
     "boundary_fill",
-    "sticky",
+    "topic_sticky",
     "summary",
     "summary_span",
     "branch_layout",

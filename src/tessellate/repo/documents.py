@@ -23,6 +23,7 @@ from tessellate.core.database import (
     LIKE_ESCAPE,
     Document,
     DocumentAiEdit,
+    DocumentAskTurn,
     DocumentLink,
     DocumentRevision,
     like_escape,
@@ -432,6 +433,41 @@ def ai_edits(session: Session, document_id: int) -> list[DocumentAiEdit]:
     return list(session.scalars(
         select(DocumentAiEdit).where(DocumentAiEdit.document_id == document_id).order_by(DocumentAiEdit.created_at.desc())
     ))
+
+
+# --- the Ask thread (L-documents-300) ---------------------------------------------
+
+
+def ask_turns(session: Session, document_id: int) -> list[DocumentAskTurn]:
+    """The thread, oldest first: the panel reads down and the newest is at the bottom."""
+    return list(session.scalars(
+        select(DocumentAskTurn).where(DocumentAskTurn.document_id == document_id).order_by(DocumentAskTurn.id)
+    ))
+
+
+def add_ask_turn(session: Session, document_id: int, question: str, answer: str, keep: int) -> DocumentAskTurn:
+    """One exchange; the turns past the `keep` newest go, so a long thread is not an unbounded pile."""
+    row = DocumentAskTurn(document_id=document_id, question=question, answer=answer)
+    session.add(row)
+    session.flush()
+    ids = session.scalars(
+        select(DocumentAskTurn.id).where(DocumentAskTurn.document_id == document_id).order_by(DocumentAskTurn.id.desc())
+    ).all()
+    if ids[keep:]:
+        session.execute(sa_delete(DocumentAskTurn).where(DocumentAskTurn.id.in_(ids[keep:])).execution_options(synchronize_session=False))
+    return row
+
+
+def clear_ask_turns(session: Session, document_id: int) -> None:
+    session.execute(sa_delete(DocumentAskTurn).where(DocumentAskTurn.document_id == document_id).execution_options(synchronize_session=False))
+
+
+def replace_ask_turns(session: Session, document_id: int, pairs: list[tuple[str, str]]) -> None:
+    """Put the thread back to `pairs` (what Undo and Redo of an ask or a Clear do)."""
+    clear_ask_turns(session, document_id)
+    for question, answer in pairs:
+        session.add(DocumentAskTurn(document_id=document_id, question=question, answer=answer))
+    session.flush()
 
 
 def ai_edit(session: Session, document_id: int, entry_id: int) -> DocumentAiEdit:

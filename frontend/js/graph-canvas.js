@@ -689,7 +689,8 @@
       //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
       //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
       //: On a phone's overview a landmark with none stands on its plate over the dots, clear of names (L-graph-68).
-      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
+      //: A tree's name (set beside, `align` left) has the one place: led out, it piled names at the map's edges (L-graph-96).
+      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark && box.align !== "left" ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
       if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
         if (box.cand) at.cand += 1;

@@ -44,7 +44,7 @@ from datetime import timedelta
 
 from sqlalchemy import func, or_, select
 
-from tessellate.core import events
+from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import link_facts, link_wording, manager
@@ -294,7 +294,8 @@ def _tag_states(payload) -> tuple[dict, dict]:  # noqa: ANN001
 
 
 def _new_tags(after: dict, before: dict) -> set[str]:
-    return {str(t).casefold() for t in (after.get("tags") or [])} - {str(t).casefold() for t in (before.get("tags") or [])}
+    now, was = sealed_tags.tags_in(after.get("tags")) or [], sealed_tags.tags_in(before.get("tags")) or []  # L-general-779: sealed on a private note
+    return {t.casefold() for t in now} - {t.casefold() for t in was}
 
 
 def _auto_added(session) -> dict[int, dict[str, str]]:  # noqa: ANN001

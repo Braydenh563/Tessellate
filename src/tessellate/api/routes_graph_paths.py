@@ -224,7 +224,7 @@ def _hop_reasons(session: Session, index: paths.Connections, pairs: list[tuple[i
         return {}
     notes = {
         node: relations.NoteFacts(
-            label=manager_text.plain_label(entry.content, 40) or "Untitled note",
+            label=manager_text.display_title(entry.content, 40),
             tags=frozenset(tag.lower() for tag in _tags_of(entry)),
         )
         for node, entry in readable.items()

@@ -1,0 +1,59 @@
+"""L-documents-296: a one-letter or symbol term finds the code file that holds it.
+
+`/search?q=x = 1` returned total 0 while conf.py held it and `counts.code` read 33 with an empty list:
+the list and the counts must agree, and a literal phrase finds its file."""
+
+from __future__ import annotations
+
+import pytest
+
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture()
+def conf(session, monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
+    from tessellate.core.database import Document
+
+    doc = Document(title="conf.py", content="import os\nx = 1\nname = 'zorbconf'\n", file_type="py")
+    session.add(doc)
+    session.flush()
+    session.commit()
+    return doc.id
+
+
+def _code_hits(client, q: str) -> list[int]:
+    got = client.get("/search", params={"q": q, "kind": "code"}).json()
+    return [h["id"] for h in got["hits"] if h.get("kind") == "code"]
+
+
+def test_a_literal_phrase_finds_the_code_file(client, conf):
+    assert conf in _code_hits(client, "x = 1")
+
+
+def test_a_one_letter_term_finds_the_code_file(client, conf):
+    assert conf in _code_hits(client, "x")
+
+
+def test_a_symbol_term_finds_the_code_file(client, conf):
+    assert conf in _code_hits(client, "=")
+
+
+def test_total_matches_the_list(client, conf):
+    got = client.get("/search", params={"q": "x = 1"}).json()
+    assert got["total"] == len(got["hits"]) and got["total"] >= 1
+
+
+def test_a_word_finds_it_as_a_control(client, conf):
+    assert conf in _code_hits(client, "zorbconf")
+
+
+def test_a_query_of_stop_words_still_asks_for_nothing(client, conf):
+    got = client.get("/search", params={"q": "how do I"}).json()
+    assert got["hits"] == [] and got["found"]["code"] == 0
+
+
+def test_found_and_hits_agree_for_a_symbol_query(client, conf):
+    got = client.get("/search", params={"q": "x = 1"}).json()
+    assert got["found"]["code"] == len([h for h in got["hits"] if h["kind"] == "code"]) == 1
+    assert got["hits"][0]["snippet"] == "x = 1" and got["hits"][0]["type"] == "Python"

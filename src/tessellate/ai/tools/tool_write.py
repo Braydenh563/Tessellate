@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
+from tessellate.ai import reminder_detail
 from tessellate.ai.tools.reminder_rules import held_reminder, reminder_time
 from tessellate.ai.tools.tool_read import _named
 
@@ -433,7 +434,7 @@ def _set_reminder(session: Session, args: dict) -> dict:
     if held:
         return held
     repeat = next(iter({str(args.get("recurring")).lower()} & {"daily", "weekly", "monthly"}), "none")
-    reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat)
+    reminder = Reminder(text=text, due_at=due_at, entry_id=entry_id, priority=priority, recurring=repeat, **reminder_detail.stored(args))
     session.add(reminder)
     session.flush()
     manager.log_action(session, "created", "reminder", reminder.id, text[:80])

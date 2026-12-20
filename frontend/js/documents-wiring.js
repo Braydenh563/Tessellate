@@ -883,9 +883,6 @@
 
   $("doc-csv-grid")?.addEventListener("click", () => ensureModule("docCsvGrid").then(() => docViewState.csvGrid?.toggle()));
 
-  //: DOCUMENTS_PLAN 25 row 2: Run on a .py document with no Python yet is disabled, and this line beside it is the way to the install.
-  $("doc-code-run-why")?.addEventListener("click", () => docRunOpenPythonExtra());
-
   $("doc-code-format").addEventListener("click", async () => {
     await docFormatCode("auto");
     docCmView?.focus();

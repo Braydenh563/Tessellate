@@ -1478,3 +1478,20 @@ Measured by call-site grep in `frontend/js` (files that name the feature), then 
 | Export formats from the print dialog | missing | L-documents-316 |
 
 The `ux-auditor` and `blind-tester` pass over the result is L-documents-318.
+
+### 27a. Design for the rest of the matrix (worker docsA2, 2026-12-20)
+
+Measured first (call-site grep): emoji, paste special (eight forms, Ctrl+Shift+V plain), line spacing, highlight, super and subscript, clear formatting, special characters, table of contents, focus, typewriter and read aloud are built. What is left, one row each, every form saved as plain Markdown that reads elsewhere:
+
+| Row | Build | Saved as |
+| --- | --- | --- |
+| L-documents-251 | Insert footnote (next free number, definition at the end, renumbered in reading order on insert); a References block listing every `[@key]` definition in citation order; a signature block (name, date line, optional image); print setup gains "different first page", "mirror odd and even" and a number format (1, i, a, Page 1 of N). Endnotes are the footnote list at the end of the document: no second kind | `[^n]`, `[@key]: ...`, a `## References` section, plain lines, print setup in the document's stored setup |
+| L-documents-253 | Image click selects (outline), corner grip keeps the ratio, a menu with small, medium, full width, left, centre, right, wrap; Enter and arrows put the caret above or below, Delete removes | the existing alt form `![name\|300\|center](url)`, wrap as a fourth value |
+| L-documents-254 | "Columns" on a selection wraps it in the existing `:::columns` block; a whole-document setting in properties (`columns: 2`); "Page break" in Insert with Ctrl+Enter, drawn as a rule in Live, honoured in print | `:::columns`, front matter, `\newpage` |
+| L-documents-256 | Pasted and dropped pictures upload private (no OCR, caption, AI read or library entry); the image menu gains "Add to the image library", "Read the text", "Caption it"; one Settings switch, shared with chat (L-chat-1108), restores the old behaviour | a flag on the media row |
+| L-documents-257 | The matrix answer: each candidate marked built, built here, or a row | section 27 |
+| L-documents-260 | Align left, centre, right, justify on the current blocks; video in Insert | `<p align="center">` wrappers, which other Markdown readers honour; a video is a plain link on its own line |
+| L-documents-300 | The AI panel gains an Ask mode: a question about the document answered in a thread kept per document, never an edit | a thread table row per document |
+| L-documents-308 | One figure menu (`kebabMenu`) on chat and document diagrams: copy as image, copy source, save as SVG or PNG, open in the diagram editor, save to the library | none |
+| L-documents-1103 | Status bar chip "Spaces: 2" (or "Tabs"), a menu to change it for this document only | a per-document setting |
+| L-documents-252 | The owner's umbrella message: closed when 253, 254 and 256 are | none |

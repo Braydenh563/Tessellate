@@ -209,6 +209,19 @@ def is_code(value: str | None) -> bool:
     return not ft.previewable and ft.ext != "mmd"
 
 
+#: **How long a document may be, by what it is** (L-documents-291). Prose is the one cap the app always had;
+#: a code file is its own, larger limit, because real source files pass 500,000 characters (a bundled script, a
+#: data module) and the editor holds them. The client mirrors both in `documents-file-kind.js`
+#: (`DOC_MAX_CHARS`); `tests/test_document_limits_291.py` keeps the two equal.
+MAX_PROSE_CHARS = 500_000
+MAX_CODE_CHARS = 2_000_000
+
+
+def max_chars(value: str | None) -> int:
+    """The most characters a document of this type may hold: the code limit for what `is_code` names."""
+    return MAX_CODE_CHARS if is_code(value) else MAX_PROSE_CHARS
+
+
 def code_lines(content: str | None) -> int:
     """Lines as the status bar counts them: a last newline ends a line."""
     text = content or ""

@@ -32,6 +32,17 @@ def plain_links(text: str) -> str:
     return _URL.sub(lambda m: " ".join(w for w in re.split(r"[^A-Za-z0-9]+", m.group(1)) if w.lower() not in _HOST_ENDINGS), text)
 
 
+#: "book the ryokan", "Book a table": the verb, said before an article. "A book of poems" and "Book club" are the noun.
+_BOOK_VERB = re.compile(r"\bbook(?=\s+(?:the|a|an|my|our|your|it|them|us)\b)", re.I)
+#: "250 a night", "180 dollars per night": the price of a stay, not a night.
+_PRICE_NIGHT = re.compile(r"(?<=\d)(\s?(?:dollars|bucks|aud|usd)?\s?)(?:a|per)\s+night\b", re.I)
+
+
+def without_senses(text: str) -> str:
+    """`text` with the verb "book" and the "a night" of a price taken out: words that say how or how much (L-general-1001)."""
+    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", text))
+
+
 def is_noise(word: str) -> bool:
     return word in NOISE or word.isdigit() or bool(_CLOCK.match(word))
 

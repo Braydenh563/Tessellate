@@ -131,6 +131,25 @@ class DocumentAiEdit(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
+class DocumentAskTurn(Base):
+    """One question put to the AI panel's Ask mode, with its answer (L-documents-300).
+
+    A thread per document, kept so the panel reopens on what was said. Not a
+    `DocumentAiEdit`: an answer changes nothing in the text, so there is no
+    before and after to revert, only the exchange. Not an `AskTurn` either:
+    that box answers from the whole notebook, this one from one document.
+    Bounded per document by the repository, as the edit log is.
+    """
+
+    __tablename__ = "document_ask_turns"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"), index=True)
+    question: Mapped[str] = mapped_column(SealedText(), default="")
+    answer: Mapped[str] = mapped_column(SealedText(), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+
+
 class PageRead(Base):
     """One page of one document, as read by one of the OCR workspace's readers.
 

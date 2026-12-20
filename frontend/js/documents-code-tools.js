@@ -535,12 +535,11 @@ function docRunSelectFrame(runner) {
 }
 
 //: Run's state for the open type (25 row 2): a .py document with no Python
-//: installed shows Run disabled and the one line that leads to the install.
+//: installed shows Run disabled; the one prompt is the card's notice (L-documents-294).
 //: Asked again on every open, so an install counts at the next document.
 async function docRunSyncAvailability(type) {
   const run = $("doc-code-run");
-  const why = $("doc-code-run-why");
-  if (!run || !why) return;
+  if (!run) return;
   const python = DOC_RUN_KINDS[type.ext] === "python";
   const ready = python ? await docRunPythonReady() : true;
   //: Another document opened while that was asked: its own call decides.
@@ -558,28 +557,8 @@ async function docRunSyncAvailability(type) {
   run.setAttribute("aria-label", word);
   const wordEl = run.querySelector(".toolbar-word");
   if (wordEl) wordEl.textContent = ` ${word}`;
-  why.classList.toggle("hidden", ready || !docRunnable(type));
-  const showWhy = !why.classList.contains("hidden");
-  //: A disabled Run says why to a screen reader too (L-documents-231).
-  if (showWhy) run.setAttribute("aria-describedby", "doc-code-run-why");
-  else run.removeAttribute("aria-describedby");
-  //: A class the dock wears while the line shows, so its CSS needs no `:has()`.
-  why.closest(".doc-dock")?.classList.toggle("doc-run-why", showWhy);
-}
-
-//: Settings, Packages, with the Python row in view and its button focused.
-async function docRunOpenPythonExtra() {
-  if (typeof openSettingsModal !== "function") return;
-  await openSettingsModal("extras");
-  for (let i = 0; i < 30; i += 1) {
-    const row = document.getElementById("extra-row-pyodide");
-    if (row) {
-      row.scrollIntoView({ block: "center" });
-      row.querySelector("button")?.focus();
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
+  //: A disabled Run says why to a screen reader through its title (L-documents-231).
+  run.removeAttribute("aria-describedby");
 }
 
 // --- Debug (DOCUMENTS_PLAN 23, I2: D2 Python, D3 JavaScript) ---------------

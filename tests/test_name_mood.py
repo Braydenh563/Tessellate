@@ -28,13 +28,16 @@ from tests._app_js import app_js_text, with_pieces
 from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-APP = frontend_text("avatars.js")
+APP = frontend_text("avatars.js")  # with its pieces: nameMood moved to avatars-mood.js (L-world-class-1029)
+OWN = APP  # the own-face helpers and kind lists nameMood reads now sit in the file before it
 
 
 def _mood_source() -> str:
+    own_start = OWN.index("let nameMarkOwn = null;")
+    own_end = OWN.index("\n}\n", OWN.index("function nameMarkLookLean(")) + 3
     start = APP.index("const NAME_MOOD_LEXICON")
     end = APP.index("\n}\n", APP.index("function nameMood(")) + 3
-    return APP[start:end]
+    return OWN[own_start:own_end] + "\n" + APP[start:end]
 
 
 def _moods(names: list[str], tmp_path: Path) -> list[dict]:
@@ -617,7 +620,8 @@ def test_the_budget_holds_for_every_name(tmp_path: Path) -> None:
     # At most two cues from the words; one head item, one face item, one held
     # item at most, counting the accessories; a name naming five costumes
     # wears two of them.
-    lexicon = APP[APP.index("const NAME_MOOD_LEXICON") : APP.index("//: **Your own face, your way**")]
+    lexicon_start = APP.index("const NAME_MOOD_LEXICON")
+    lexicon = APP[lexicon_start : APP.index("\n};\n", lexicon_start)]
     words = sorted(set(re.findall(r"\b([a-z]{3,})\*?(?=[ \"])", lexicon)))
     names = [" ".join(words[i : i + 5]) for i in range(0, len(words), 5)]
     names += ["Pirate wizard king with headphones and a sword", "Nerdy vampire clown astronaut", *_PLAIN]

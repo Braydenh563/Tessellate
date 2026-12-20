@@ -105,7 +105,8 @@
 
   const GC_ADD_MAX = 8;
 
-  const GC_ADD_MIN_NOTES = 200;
+  //: From a map big enough to have a shape (it was 200: at 60 notes one new note moved the rest a median 111 px, L-graph-101).
+  const GC_ADD_MIN_NOTES = 10;
 
   //: What the worker's forces depend on, apart from the notes themselves.
   function gcForcesKey(s) {

@@ -335,10 +335,10 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
         return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
     if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
-    if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
+    if isinstance(obj, (DocumentRevision, DocumentAiEdit, DocumentAskTurn)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
-    return note_private(session, getattr(obj, "board_id", None), boards)
+    return note_private(session, getattr(obj, "board_id", None) or getattr(obj, "entry_id", None), boards)  # a board item, or a note's revision (L-general-779)
 
 
 def _already_sealed(value: str) -> bool:
@@ -589,14 +589,14 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
         ForeignKey("categories.id"), default=None
     )
     # JSON string array, e.g. '["joke", "dad"]' (plan §5).
-    tags: Mapped[str] = mapped_column(Text, default="[]")
+    tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     # 0–100. How sure the AI was when it filed this (0 = no AI involved).
     ai_confidence: Mapped[int] = mapped_column(Integer, default=0)
     #: Tags offered when the note was filed, kept for the person to take or
     #: discard (INBOX 440), and the ones they discarded, never offered again.
     #: JSON string arrays like `tags`; additive, so old rows backfill to [].
-    suggested_tags: Mapped[str] = mapped_column(Text, default="[]")
-    discarded_tags: Mapped[str] = mapped_column(Text, default="[]")
+    suggested_tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    discarded_tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
     #: "Don't suggest tags for this note" (brief 89): no suggestion is made,
     #: kept or shown while it is set, and what was kept comes back when it is
     #: cleared. Additive scalar, so old rows backfill to false.
@@ -1505,18 +1505,17 @@ class Reminder(Base, WorkspaceMixin, PermanentIds):
     #: An early alert, minutes before `due_at` ("1 day before"); None for none.
     #: Additive: `_add_missing_columns` puts it on an existing database.
     alert_minutes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: The day of the month a monthly or yearly repeat means (29 to 31), kept
-    #: when a short month clamps `due_at` to the 28th, so the next long month
-    #: goes back to the 31st. Null: the due day is the day. Cleared when the
-    #: person moves the due time (Brief 101b).
+    #: The day a monthly or yearly repeat means (29 to 31), kept when a short month clamps `due_at`; null: the due day. Cleared on a move (Brief 101b).
     repeat_day: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: L-general-750, 751: detail beyond the words (sealed in a private space); `people` is a JSON list; importance normal|important|critical, apart from `priority`.
+    description: Mapped[str] = mapped_column(SealedText(locked=""), default="")
+    location: Mapped[str] = mapped_column(SealedTitle(200, locked=""), default="")
+    people: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    importance: Mapped[str] = mapped_column(String(10), default="normal")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
-    #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live.
-    #: Hidden from every read by `_hide_binned`.
+    #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live, hidden by `_hide_binned`.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    #: When it was ticked off, for the weekly review's "reminders done"
-    #: (UI_MODERNISATION statistics row 2). Stamped by `_stamp_done_at` below,
-    #: so the four places that tick a reminder need not each remember to.
+    #: When it was ticked off, for the weekly review's "reminders done"; stamped by `_stamp_done_at` below, not by each of the four places that tick one.
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
@@ -1710,7 +1709,7 @@ class EntryRevision(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"), index=True)
     content: Mapped[str] = mapped_column(PackedText)
-    tags: Mapped[str] = mapped_column(Text, default="[]")
+    tags: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")  # sealed with a private note (L-general-779)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
@@ -1818,7 +1817,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     AuditLog,
     BinnedReading,
     Document,
-    DocumentAiEdit,
+    DocumentAiEdit, DocumentAskTurn,
     DocumentLink,
     DocumentRevision,
     DurableJob,
@@ -1844,11 +1843,11 @@ _SEALED_COLUMNS.update(
     {
         Document: ("title", "content", "threads"),
         DocumentRevision: ("title", "content"),
-        DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"),
-        Entry: ("board_settings",), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),  # L-whiteboard-164
+        DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
+        Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
-        Reminder: ("text",),
+        Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note"),
         Recording: ("title", "segments"),
         MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text"),

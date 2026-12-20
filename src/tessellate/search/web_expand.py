@@ -9,6 +9,8 @@ is that one call."""
 
 from __future__ import annotations
 
+import logging
+
 from tessellate.search import websearch
 
 #: Most extra queries one search may send: each is one more request to the engine.
@@ -34,6 +36,7 @@ def _swap(keep: list[str]) -> str | None:
 
         close = related_terms.close(main.lower())
     except Exception:  # noqa: BLE001  # a variant is a courtesy
+        logging.getLogger(__name__).debug("no close word for %r: the search keeps its own words", main, exc_info=True)
         return None
     return " ".join(close[0] if w == main else w for w in keep) if close else None
 

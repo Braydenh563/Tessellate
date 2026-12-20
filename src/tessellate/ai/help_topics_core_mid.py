@@ -554,7 +554,7 @@ MID_TOPICS: list[dict] = [
             "wraps long lines, Ctrl+G goes to a line, "
             "F8 and Shift+F8 step through problems, "
             "Alt+Enter offers quick fixes, F12 goes to a definition, Shift+F12 "
-            "lists every use, F2 renames a name, Ctrl+Shift+F finds in every document, Ctrl+Alt+O goes "
+            "lists every use, F2 renames a name, Ctrl+Shift+F finds in every document, Ctrl+Alt+O or Ctrl+Shift+O goes "
             "to a symbol. Alt+Up and Alt+Down move a line, Shift+Alt+Up and Shift+Alt+Down copy it, "
             "Ctrl+Shift+K deletes it, Ctrl+D picks the next match, Alt+click adds a cursor, Ctrl+Space completes. Ctrl+Shift+Enter runs the file in a sandbox, its "
             "output in a panel under the editor; F5 debugs it (the Debugging "

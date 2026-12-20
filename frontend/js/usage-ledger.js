@@ -89,7 +89,8 @@
     const input = $("pref-capture-hotkey");
     if (!input) return;
     input.value = prefsCache.quick_capture_hotkey || "Ctrl+Alt+N";
-    $("pref-capture-hotkey-on").checked = prefsCache.quick_capture_hotkey_on !== false;
+    const on = $("pref-capture-hotkey-on");
+    if (on) on.checked = prefsCache.quick_capture_hotkey_on !== false;
     const s = await apiJson("/hotkey/status", { silent: true }).catch(() => null);
     const line = $("capture-hotkey-status");
     if (!s || !s.supported) {

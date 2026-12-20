@@ -341,7 +341,8 @@ def test_a_professional_reply_is_of_the_turns_kind(message, kind):
 def test_the_professional_reply_is_never_the_one_before_and_offers_a_professional_next_step():
     first = composer_smalltalk.social("ok", voice="professional")
     assert composer_smalltalk.social("ok", previous=first, voice="professional") != first
-    reply = composer_smalltalk.social("thanks", last_question="When is the sync rewrite?", voice="professional")
+    #: An acknowledgement, not a thanks: a thanks is a sign-off since L-chat-707 (the owner 2026-12-16).
+    reply = composer_smalltalk.social("ok", last_question="When is the sync rewrite?", voice="professional")
     assert any(step.split("{subject}")[0] in reply for step in composer_smalltalk.NEXT_STEPS_PROFESSIONAL)
 
 

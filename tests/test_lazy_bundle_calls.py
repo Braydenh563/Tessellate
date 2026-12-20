@@ -480,6 +480,7 @@ REACHED_AFTER_LOAD = {
 #: bundle defines. `file:name` keys, each with the line that proves the call is
 #: reached only after the file that defines the name is in.
 LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
+    "editor.js:docNotesRows": "inside `if (inDocument)` in editorBlockRows, true only for the document editor, which is the library bundle that carries documents-notes.js (L-documents-251)",
     "documents-mermaid.js:editorBlock": "awaits ensureModule('editor') on the line before (L-general-153)",
     "documents-subpages.js:editorSplice": "awaits ensureModule('editor') on the line before (L-general-153)",
     "editor.js:renderDocPreview": "editorNotifyHost reaches it only for a document surface, which exists once the library bundle (documents-preview.js) is in (L-general-153)",

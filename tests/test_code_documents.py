@@ -501,8 +501,8 @@ def test_the_split_carries_completions_lint_and_snippets_but_one_run_panel():
     assert "...docIdeSplitTools(CM)," in _fn(ide, "docIdeToggleSplit")
 
 
-# Row 1067: Ctrl+K Ctrl+S flashed the palette open before the sheet.
-def test_ctrl_k_waits_for_its_second_chord_before_the_palette():
+# Row 1067, then L-documents-285: Ctrl+K opens the palette at once; Ctrl+S in the chord closes it for the sheet.
+def test_ctrl_k_opens_the_palette_at_once_and_ctrl_s_swaps_it_for_the_sheet():
     ide = _js_scope.unwrapped((JS / "documents-ide.js").read_text(encoding="utf-8"))
     start = ide.index("const DOC_IDE_CHORD_WAIT_MS")
     end = ide.index("}, true);", start) + len("}, true);")
@@ -514,6 +514,7 @@ const docIde = { chordAt: 0, chordTimer: 0 };
 const input = { value: "", dispatchEvent: () => log.push("input:" + input.value) };
 const $ = (id) => (id === "palette-input" ? input : null);
 const openPalette = () => { log.push("palette"); };
+const window = { closePalette: () => log.push("close") };
 const docIdeOpenKeys = () => log.push("sheet");
 const setTimeout = (fn) => { timers.push(fn); return timers.length; };
 const clearTimeout = (n) => { if (n) timers[n - 1] = null; };
@@ -541,12 +542,12 @@ async function run(second) {
     done = subprocess.run([shutil.which("node") or "node", "-e", script], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
-    #: Ctrl+K alone opens nothing until the second chord or the wait.
-    assert all(v["opened"] == 0 for v in got.values())
-    assert got["s"]["log"] == ["sheet"] and got["s"]["stopped"] and got["s"]["left"] == 0
-    assert got["esc"]["log"] == [] and got["esc"]["stopped"] and got["esc"]["left"] == 0
-    assert got["letter"]["log"] == ["palette", "input:f"] and got["letter"]["stopped"]
-    assert got["arrow"]["log"] == ["palette"] and not got["arrow"]["stopped"]
+    #: Ctrl+K opens the palette at once, with no wait.
+    assert all(v["opened"] == 1 for v in got.values())
+    assert got["s"]["log"] == ["palette", "close", "sheet"] and got["s"]["stopped"] and got["s"]["left"] == 0
+    #: Any other key is the palette's own: the chord ends and the key is not taken.
+    for other in ("esc", "letter", "arrow"):
+        assert got[other]["log"] == ["palette"] and not got[other]["stopped"] and got[other]["left"] == 0
     assert got["wait"]["log"] == ["palette"]
     assert all(v["armed"] == 0 for v in got.values())
     assert "matchesShortcut(event, \"Ctrl+K\") && docIdeChordStart()" in _fn(ide, "docIdeKeydown")

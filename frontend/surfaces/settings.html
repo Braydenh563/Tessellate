@@ -1746,7 +1746,8 @@
                 <p>
                   Make a link gives one app an address and its own token, for
                   a client that connects over HTTP. The link works only on this
-                  computer unless LAN mode is on, reads only unless you ticked
+                  computer unless LAN mode is on, asks for your password when you set
+                  one, reads only unless you ticked
                   the box, and stops at once when you press Revoke. Each row
                   says when that app last used it.
                 </p>
@@ -1792,6 +1793,10 @@
                 <label for="mcp-client-name" class="muted">App</label>
                 <input id="mcp-client-name" type="text" maxlength="60" placeholder="Claude Desktop">
                 <button type="button" id="mcp-client-create" class="ghost small"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Make a link</button>
+              </div>
+              <div class="row field-row">
+                <label for="mcp-client-password" class="muted">Your password</label>
+                <input id="mcp-client-password" type="password" autocomplete="current-password" maxlength="1024" placeholder="If you set one">
               </div>
               <!-- L-world-class-560: a link reaches only these notes (core/mcp_scope.py). -->
               <p class="muted">Only these notes, or leave both empty for the whole notebook.</p>

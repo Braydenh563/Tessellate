@@ -19,6 +19,7 @@ BY_TITLE: dict[str, tuple[str, ...]] = {
     "chat-context": ("when a chat outgrows the window",),
     "notes-controls": ("notes keys, filters and selection",),
     "graph-categories": ("categories on the graph",),
+    "graph-select": ("selecting several notes on the graph",),
     "companion-habits": ("the companion's habits and reactions",),
     "companion-travel": ("how the companion moves",),
     "what-is-atlas": ("what atlas does",),

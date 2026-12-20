@@ -169,6 +169,11 @@
       margin: DOC_PRINT_MARGINS[saved.margin] ? saved.margin : "normal",
       numbers: saved.numbers !== false,
       style: DOC_PRINT_STYLES[saved.style] ? saved.style : "plain",
+      //: L-documents-251, kept beside `numbers` in the same saved object. The default format is the one
+      //: the foot always had, "Page 1 of 3" being "1 / 3" spelled out.
+      firstPage: saved.firstPage === true,
+      mirror: saved.mirror === true,
+      format: DOC_PRINT_FORMATS[saved.format] ? saved.format : "of",
     };
   }
 
@@ -179,9 +184,88 @@
     return typeof window.CSSMarginRule === "function";
   }
 
+  // DOC-PRINT-CSS-BEGIN
+  //: The page-number formats (L-documents-251): the CSS `content` of the number box, and the words in the dialog.
+  const DOC_PRINT_FORMATS = {
+    "1": { content: "counter(page)", label: "1, 2, 3", sample: "1" },
+    i: { content: "counter(page, lower-roman)", label: "i, ii, iii", sample: "i" },
+    a: { content: "counter(page, lower-alpha)", label: "a, b, c", sample: "a" },
+    of: { content: '"Page " counter(page) " of " counter(pages)', label: "Page 1 of 3", sample: "Page 1 of 1" },
+  };
+
   //: A title as a CSS string: quotes and backslashes escaped, line breaks gone.
   function docPrintCssString(text) {
     return `"${String(text || "").replace(/[\\"]/g, "\\$&").replace(/[\r\n]+/g, " ").slice(0, 120)}"`;
+  }
+
+  //: The whole print stylesheet for a setup. `boxes` is whether the browser draws page-margin boxes at all.
+  //: Different first page: `@page :first` empties every box (it outranks `:left` and `:right`, and comes last
+  //: anyway). Mirror: the number goes in the outer corner, left on a left page and right on a right page,
+  //: where a bound copy shows it; the title stays centred at the head.
+  function docPrintPageCss(setup, title, boxes) {
+    const face = "font: 9pt system-ui, sans-serif; color: #555;";
+    const number = (DOC_PRINT_FORMATS[setup.format] || DOC_PRINT_FORMATS.of).content;
+    const heading = docPrintCssString(title);
+    const draw = setup.numbers && boxes;
+    let page = "";
+    let extra = "";
+    if (draw) {
+      page = ` @top-center { content: ${heading}; ${face} }`;
+      if (setup.mirror) {
+        extra += ` @page :left { @bottom-left { content: ${number}; ${face} } }`;
+        extra += ` @page :right { @bottom-right { content: ${number}; ${face} } }`;
+      } else page += ` @bottom-center { content: ${number}; ${face} }`;
+      if (setup.firstPage) {
+        const none = (where) => `@${where} { content: none; }`;
+        extra += ` @page :first { ${["top-center", setup.mirror ? "bottom-left" : "bottom-center", ...(setup.mirror ? ["bottom-right"] : [])].map(none).join(" ")} }`;
+      }
+    }
+    return `@media print { @page { size: ${setup.size} ${setup.orientation}; margin: ${DOC_PRINT_MARGINS[setup.margin] || DOC_PRINT_MARGINS.normal};${page} }${extra} ${DOC_PRINT_STYLES[setup.style] || ""} }`;
+  }
+  // DOC-PRINT-CSS-END
+
+  //: The formats ride on the function, not on `window` (the scope ratchet): the dialog's sheet reads the sample.
+  docPrintExtraControls.formats = DOC_PRINT_FORMATS;
+
+  //: The three controls the print dialog adds under "Page numbers and the title": a different first page,
+  //: mirrored odd and even pages and the number format. `change` repaints the dialog's sheet. They are dead
+  //: while the numbers are off or the browser cannot draw them, which `refresh` re-reads.
+  function docPrintExtraControls(setup, change) {
+    const live = () => setup.numbers && docPrintMarginBoxes();
+    const check = (key, words, hint) => {
+      const label = document.createElement("label");
+      label.className = "setting-check";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = setup[key];
+      box.addEventListener("change", () => { setup[key] = box.checked; change(); });
+      const text = document.createElement("span");
+      const small = document.createElement("small");
+      small.className = "muted";
+      small.textContent = hint;
+      text.append(words, document.createElement("br"), small);
+      label.append(box, text);
+      return { label, box };
+    };
+    const first = check("firstPage", "Different first page", "No title or number on page one.");
+    const mirror = check("mirror", "Mirror odd and even pages", "The number sits on the outer side of each page.");
+    const row = document.createElement("div");
+    row.className = "doc-print-row";
+    const name = document.createElement("label");
+    name.className = "doc-print-label";
+    name.textContent = "Number format";
+    const select = document.createElement("select");
+    select.id = "doc-print-format";
+    name.htmlFor = select.id;
+    for (const [value, format] of Object.entries(DOC_PRINT_FORMATS)) select.add(new Option(format.label, value));
+    select.value = setup.format;
+    select.addEventListener("change", () => { setup.format = select.value; change(); });
+    row.append(name, select);
+    const refresh = () => {
+      for (const control of [first.box, mirror.box, select]) control.disabled = !live();
+    };
+    refresh();
+    return { nodes: [first.label, mirror.label, row], refresh };
   }
 
   function docApplyPrintSetup(setup = docPrintSetupRead(), title = currentDoc?.title || "") {
@@ -190,16 +274,12 @@
       docPhase2State.printSheet = new CSSStyleSheet();
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, docPhase2State.printSheet];
     }
-    const boxes = setup.numbers && docPrintMarginBoxes()
-      ? ` @top-center { content: ${docPrintCssString(title)}; font: 9pt system-ui, sans-serif; color: #555; }` +
-        ` @bottom-center { content: counter(page) " / " counter(pages); font: 9pt system-ui, sans-serif; color: #555; }`
-      : "";
-    docPhase2State.printSheet.replaceSync(`@media print { @page { size: ${setup.size} ${setup.orientation}; margin: ${DOC_PRINT_MARGINS[setup.margin]};${boxes} } ${DOC_PRINT_STYLES[setup.style] || ""} }`);
+    docPhase2State.printSheet.replaceSync(docPrintPageCss(setup, title, docPrintMarginBoxes()));
     return true;
   }
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup });
+  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup, docPrintExtraControls });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [
