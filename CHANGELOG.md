@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph help: the map's ? panel and the Guide say how to select several notes (Shift-click, Shift-drag a box, hold then drag on touch) (L-graph-105).
 - Graph options: the Groups row's search box and Add button are the same height as every other control in the panel (30 px, was 42) (L-graph-109).
 - Graph on a phone: the search box's placeholder is "Highlight", which fits, instead of a clipped "Highlight notes" (L-graph-112).
 - Export: a saved file is confirmed once. The graph's PNG and a board's configuration, PlantUML and outline exports no longer add a second "exported" toast after the one that names the file (L-graph-106).

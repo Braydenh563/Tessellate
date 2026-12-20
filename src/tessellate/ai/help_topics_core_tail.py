@@ -1470,7 +1470,7 @@ TAIL_TOPICS.extend(
                 "them, double-click empty space to add a note (Private seals it; ? says more), hover a note for its dates, links "
                 "and properties (move onto the card; Esc hides it), point at a line to light it and click it to see what it is, its reason and "
                 "how sure, the two notes, and for a link Edit reason, Two-way (no arrow) and Remove, and "
-                "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
+                "click a legend colour to hide that category. Shift and click a note adds it to a selection, Shift and drag on empty map boxes notes (on touch, hold empty map, then drag), "
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"

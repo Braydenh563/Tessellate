@@ -1,0 +1,23 @@
+"""L-graph-105 (deep audit graph 2026-12-19, G-09): selecting several notes
+(Shift-click one, Shift-drag a box, hold then drag on touch) was in no help a
+person could open on the map: the only hint was a toast after the first lasso.
+The map's own help panel says it in one line, and the Guide's controls topic
+names all three gestures (standing order 13: help moves with the UI)."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+GUIDE = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_tail.py").read_text(encoding="utf-8")
+
+
+def test_the_map_help_names_the_three_ways_to_select_several_notes():
+    panel = re.search(r'<div id="graph-help-panel".*?</div>', HTML, re.S).group(0)
+    line = re.sub(r"\s+", " ", panel)
+    assert "<li><strong>Select several notes</strong>: Shift-click each, or Shift-drag a box round them (on touch, hold empty space, then drag); a bar then acts on them all.</li>" in line
+
+
+def test_the_guide_names_them_too():
+    text = re.sub(r'"\s*\n\s*"', "", GUIDE)
+    assert "Shift and click a note adds it to a selection, Shift and drag on empty map boxes notes (on touch, hold empty map, then drag), " in text
