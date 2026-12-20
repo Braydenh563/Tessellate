@@ -400,6 +400,11 @@
       //: `1.6em` is the width of a marker and its space at this type size,
       //: measured rather than chosen: a `-` plus a space is 2 characters of a
       //: 0.8em-per-character face.
+      //: `<p align>` paragraphs (documents-md-actions.js): the line's own alignment, drawn as Read draws it.
+      ".cm-md-align-left": { textAlign: "left" },
+      ".cm-md-align-center": { textAlign: "center" },
+      ".cm-md-align-right": { textAlign: "right" },
+      ".cm-md-align-justify": { textAlign: "justify" },
       ".cm-md-li": { paddingLeft: "1.6em", textIndent: "-1.6em" },
       ".cm-md-li-1": { paddingLeft: "3.2em", textIndent: "-1.6em", ...docListGuides(1) },
       ".cm-md-li-2": { paddingLeft: "4.8em", textIndent: "-1.6em", ...docListGuides(2) },

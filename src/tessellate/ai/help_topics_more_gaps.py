@@ -280,3 +280,56 @@ GAPS_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
 })
 GAPS_META["answer-items"] = {"title": "Tables, pictures and files in answers", "path": "Chat, under an answer"}
+
+#: L-documents-300: the AI panel's Ask mode (documents-ai.js, routes_document_ask.py).
+GAPS_TOPICS.append({
+    "id": "document-ai-ask",
+    "keywords": (
+        "ask the document", "ask about this document", "question about a document", "ai panel ask", "ask mode",
+        "document thread", "answer from the document", "clear the thread",
+    ),
+    "body": (
+        "The AI panel in a document has two modes at the top: Edit and Ask. Edit is the panel as it has always been: "
+        "Atlas proposes a change and you accept or discard it. Ask answers a question about the document and never "
+        "proposes a change. Type the question and press Ask (or Enter). Atlas answers from the document's text only, and "
+        "says so when the document does not say. Each question and answer is kept in a thread for that document, "
+        "newest at the bottom, and is still there when you open the panel again, even after a reload. The ... menu above "
+        "the thread has Clear, which empties it. The mode you chose is remembered for each document until the app is "
+        "closed. Ask needs a model: with none running it says so and keeps nothing. Answers are shown as text with "
+        "Markdown formatting, and the document itself is never changed."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "path": "Library tab, Documents, the AI button, Ask"}
+#: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
+GAPS_TOPICS.append({
+    "id": "document-notes",
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "different first page", "mirror odd and even pages", "page number format", "roman page numbers"),
+    "body": (
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same. "
+        "Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end, then renumbers every numbered footnote 1, 2, 3 in reading order, marks and texts together; "
+        "named footnotes such as [^note] and anything in code are left alone. Renumber footnotes does that on demand. "
+        "Citation by key lists the keys already used and takes a new one; it writes [@key] at the caret and an empty [@key]: line at the end if the key has no source yet. "
+        "References adds or refreshes a numbered ## References list at the end, in the order the keys are first cited; a cited key with no source reads key (no source yet). "
+        "Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row. "
+        "Print or save as PDF also offers Different first page (no title or number on page one), Mirror odd and even pages (the number on the outer side) and a Number format: 1, i, a or Page 1 of 3."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-notes"] = {"title": "Footnotes, references and signatures", "path": "A document, Insert; Print, Page setup"}
+#: L-documents-254: columns on a selection or the whole document, and the page break command.
+GAPS_TOPICS.append({
+    "id": "document-columns",
+    "keywords": ("columns", "two columns", "three columns", "remove columns", "columns property", "page break", "newpage", "new page", "newspaper columns"),
+    "body": (
+        "In a document, Insert (the / menu) and the command palette have Columns and Page break. "
+        "Columns with lines selected wraps those whole lines in a two-column block, split at the blank line nearest the middle; the block is plain text, :::columns, :::column and :::. "
+        "With the caret inside a block, Columns offers Two columns, Three columns and Remove columns, which takes the block apart and keeps the text in order. "
+        "To set the whole document in columns, open its properties (Insert, Properties) and choose Two columns or Three columns in the columns row; that writes columns: 2 or columns: 3 in the front matter, and One column removes it. "
+        "The whole-document columns show in Read view and in print or PDF, with headings kept whole, and tables, code blocks and the title across every column. Editing stays one column. "
+        "Page break writes \\newpage on a paragraph of its own: Live view draws it as a Page break rule while the caret is elsewhere, Read view shows a thin dashed rule, and a print or PDF starts a new page there with no rule. "
+        "Page break has no key of its own: Ctrl+Enter already leaves a table and runs a cell in a code file."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-columns"] = {"title": "Columns and page breaks", "path": "A document, Insert, Columns and Page break; Properties, columns"}

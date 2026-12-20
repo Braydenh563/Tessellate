@@ -20237,3 +20237,48 @@ input[type="color"].wb-mixed {
   position: relative;
   z-index: calc(var(--layer-stuck) + 2);
 }
+
+/* L-documents-251: page one's foot sits on the outer side when the pages are mirrored. */
+.doc-print-page[data-mirror="true"] .doc-print-page-foot {
+  text-align: end;
+}
+
+/* L-documents-254: the columns property's select wears the property field's own look. */
+.doc-props select.doc-prop-select {
+  font: inherit;
+  font-size: var(--text-md);
+  color: var(--text);
+  background: var(--field-inset);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+/* Whole-document columns (`columns: 2` or 3): Read view and print only, Live editing stays one column.
+   A heading never splits from its first lines across a column, and what is wide (a table, a code block, a
+   columns block, the title and the properties) takes the full width as a child of the body. */
+#doc-preview.doc-body-cols-2 { column-count: 2; column-gap: var(--space-8); }
+#doc-preview.doc-body-cols-3 { column-count: 3; column-gap: var(--space-8); }
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
+  break-inside: avoid;
+  break-after: avoid;
+}
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .md-page-break) {
+  column-span: all;
+}
+
+/* The page break in Live: a labelled dashed rule where `\newpage` is, while the caret is elsewhere. */
+.cm-page-break-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.cm-page-break-rule::before,
+.cm-page-break-rule::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--border);
+}

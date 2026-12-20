@@ -200,7 +200,7 @@
   //: The document with its remarks as footnotes: what an export carries.
   //: `[^c1]` where the remark was, the remark itself in a definition block at
   //: the foot, in the markdown every renderer this app's exports pass through
-  //: already understands (`docNextFootnote` writes the same shape by hand).
+  //: already understands (`docNotes.footnote` writes the same shape by hand).
   //:
   //: The prefix is a parameter because a document may already have footnotes of
   //: its own; `c1` collides with nothing a person writes, and the caller can
