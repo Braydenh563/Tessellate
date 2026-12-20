@@ -103,7 +103,8 @@
       //: click, and it deselected the shape: the grips vanished under the
       //: pointer, and the second half of a double-click on the rotate grip
       //: landed on bare canvas (measured: the reset never ran).
-      if (e.target.closest?.(".wb-sketch-handle-group")) return;
+      //: The same for a lone card's or text box's grips in `.wb-handle-frame` (L-whiteboard-121).
+      if (e.target.closest?.(".wb-sketch-handle-group, .wb-handle-frame")) return;
       if (window.currentTool === "select" || window.currentTool === "lasso") {
         if (wbInitPointerState.wbMarqueeJustSelected) {
           wbInitPointerState.wbMarqueeJustSelected = false;
@@ -583,12 +584,13 @@
       e.stopPropagation();
       //: A frame fits what it holds, not its own text: the edge named by the
       //: handle, or the two of a corner (INBOX 821).
-      const frameEl = handle.closest(".wb-object-frame");
+      //: A lone item's grips live in its handle frame (L-whiteboard-121): the item is its owner.
+      const owner = wbArmHandles.owner(handle, ".wb-object, .node-card");
+      const frameEl = owner?.classList.contains("wb-object-frame") ? owner : null;
       if (frameEl && handle.dataset.handle) {
         wbFrameFit((wbState.objects || []).find((o) => o.id === Number(frameEl.dataset.id)), handle.dataset.handle);
         return;
       }
-      const owner = handle.closest(".wb-object, .node-card");
       if (owner?.classList.contains("wb-object-image")) wbFitImage(owner);
       else wbFitToText(owner);
     });

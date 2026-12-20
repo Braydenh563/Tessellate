@@ -295,7 +295,7 @@
   //: go back by, and says so rather than guessing. A group's grip is not here: a group has no angle of its own,
   //: only members that were each turned about its centre.
   async function wbResetRotation(grip, alone = false) {
-    const el = grip.closest(".node-card, .wb-object");
+    const el = wbArmHandles.owner(grip, ".node-card, .wb-object"); //: a lone item's grip lives in its handle frame (L-whiteboard-121)
     if (el) {
       const kind = el.classList.contains("node-card") ? "node" : "object";
       const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === Number(el.dataset.id));

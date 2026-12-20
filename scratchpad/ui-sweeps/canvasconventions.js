@@ -166,7 +166,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     await select("object", ids.t);
     await wait(300);
     let depth = await undoDepth();
-    let grip = await centre(`.wb-object[data-id="${ids.t}"] .wb-rotate-handle`);
+    let grip = await centre(`:is(.wb-object[data-id="${ids.t}"], .wb-handle-frame) .wb-rotate-handle`);
     if (grip) await page.mouse.dblclick(grip.x, grip.y);
     await wait(700);
     let t = await obj(ids.t);
@@ -184,7 +184,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     }, ids.n);
     await select("node", ids.n);
     await wait(300);
-    grip = await centre(`.node-card[data-id="${ids.n}"] .wb-rotate-handle`);
+    grip = await centre(`:is(.node-card[data-id="${ids.n}"], .wb-handle-frame) .wb-rotate-handle`);
     if (grip) await page.mouse.dblclick(grip.x, grip.y);
     await wait(700);
     const n1 = await node(ids.n);
@@ -221,7 +221,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     // --- 2. Shift while rotating snaps to 15 degrees ---
     await select("object", ids.t);
     await wait(200);
-    grip = await centre(`.wb-object[data-id="${ids.t}"] .wb-rotate-handle`);
+    grip = await centre(`:is(.wb-object[data-id="${ids.t}"], .wb-handle-frame) .wb-rotate-handle`);
     const tc = await centre(`.wb-object[data-id="${ids.t}"]`);
     await page.keyboard.down("Shift");
     await drag(grip, { x: tc.x + 90, y: tc.y - 70 });
@@ -235,7 +235,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     // --- 3. Shift while resizing keeps the aspect ratio ---
     await select("object", ids.t);
     await wait(200);
-    let se = await centre(`.wb-object[data-id="${ids.t}"] .wb-resize-handle[data-handle="se"]`);
+    let se = await centre(`:is(.wb-object[data-id="${ids.t}"], .wb-handle-frame) .wb-resize-handle[data-handle="se"]`);
     await page.keyboard.down("Shift");
     await drag(se, { x: se.x + 100, y: se.y + 8 });
     await page.keyboard.up("Shift");
@@ -244,7 +244,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
       `${Math.round(t.w)} x ${Math.round(t.h)}`);
 
     // --- 4. double-click a resize handle fits the text ---
-    se = await centre(`.wb-object[data-id="${ids.t}"] .wb-resize-handle[data-handle="s"]`);
+    se = await centre(`:is(.wb-object[data-id="${ids.t}"], .wb-handle-frame) .wb-resize-handle[data-handle="s"]`);
     const hBefore = t.h;
     if (se) await page.mouse.dblclick(se.x, se.y);
     await wait(700);
@@ -254,7 +254,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     // --- 5. Escape cancels a resize in flight ---
     let t0 = await obj(ids.t);
     depth = await undoDepth();
-    se = await centre(`.wb-object[data-id="${ids.t}"] .wb-resize-handle[data-handle="se"]`);
+    se = await centre(`:is(.wb-object[data-id="${ids.t}"], .wb-handle-frame) .wb-resize-handle[data-handle="se"]`);
     await drag(se, { x: se.x + 120, y: se.y + 60 }, { after: async () => { await page.keyboard.press("Escape"); await wait(100); } });
     t = await obj(ids.t);
     check("Escape during a resize puts the size back", near(t.w, t0.w) && near(t.h, t0.h), `${Math.round(t0.w)}x${Math.round(t0.h)} to ${Math.round(t.w)}x${Math.round(t.h)}`);
@@ -263,7 +263,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     // --- 6. Escape cancels a rotate in flight ---
     await select("object", ids.t);
     await wait(200);
-    grip = await centre(`.wb-object[data-id="${ids.t}"] .wb-rotate-handle`);
+    grip = await centre(`:is(.wb-object[data-id="${ids.t}"], .wb-handle-frame) .wb-rotate-handle`);
     const tc2 = await centre(`.wb-object[data-id="${ids.t}"]`);
     await drag(grip, { x: tc2.x + 120, y: tc2.y }, { after: async () => { await page.keyboard.press("Escape"); await wait(100); } });
     t = await obj(ids.t);
@@ -411,7 +411,9 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
       const c = document.getElementById("whiteboard-container");
       const t = d3.zoomTransform(c), r = c.getBoundingClientRect();
       const dockTop = document.getElementById("wb-tools-panel").getBoundingClientRect().top;
-      const dy = dockTop + 30 - (r.top + t.y + (o.y + o.height) * t.k);
+      //: 20px under the dock top: the click below lands 12px into the box, which a fitted
+      //: one-line box (40px since its grips stopped counting in its height, L-whiteboard-121) still has above the dock.
+      const dy = dockTop + 20 - (r.top + t.y + (o.y + o.height) * t.k);
       d3.select(c).call(wbZoom.transform, d3.zoomIdentity.translate(t.x, t.y + dy).scale(t.k));
       return { x: r.left + t.x + (o.x + o.width / 2) * t.k, y: r.top + t.y + dy + o.y * t.k + 12 };
     }, ids.t);
@@ -419,7 +421,7 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     await page.mouse.click(low.x, low.y);
     await wait(1000);
     const grips = await page.evaluate(() => {
-      const all = [...document.querySelectorAll(".wb-selected .wb-resize-handle, .wb-selected [data-handle]")].filter((g) => g.getBoundingClientRect().width);
+      const all = [...document.querySelectorAll(":is(.wb-selected, .wb-handle-frame) .wb-resize-handle, :is(.wb-selected, .wb-handle-frame) [data-handle]")].filter((g) => g.getBoundingClientRect().width);
       const docked = all.filter((g) => { const b = g.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest("#wb-tools-panel, [data-panel-id='zoom']"); });
       return { all: all.length, docked: docked.length };
     });
