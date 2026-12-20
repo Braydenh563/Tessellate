@@ -1436,8 +1436,34 @@
   function docAutocorrectEnabled() {
     //: Never in a code file: `teh` may be a variable, and an editor that rewrote
     //: an identifier as you typed it would be unusable.
-    return $("doc-autocorrect")?.checked === true && docFileType().previewable;
+    return $("doc-autocorrect")?.checked === true && $("doc-autocorrect-here")?.checked !== false && docFileType().previewable;
   }
+  //: L-documents-242: the document's own switch, kept as the list of documents it is off for (the global
+  //: one stays the default). It follows the open document.
+  const DOC_AUTOCORRECT_OFF = "doc-autocorrect-off";
+  function docAutocorrectOffList() {
+    try {
+      return JSON.parse(prefs.get(DOC_AUTOCORRECT_OFF, "[]") || "[]");
+    } catch {
+      return [];
+    }
+  }
+  function docAutocorrectHere() {
+    const box = $("doc-autocorrect-here");
+    if (!box) return;
+    box.checked = !(currentDoc && docAutocorrectOffList().includes(currentDoc.id));
+  }
+  $("doc-autocorrect-here")?.addEventListener("change", (event) => {
+    if (!currentDoc) return;
+    const off = docAutocorrectOffList().filter((id) => id !== currentDoc.id);
+    if (!event.currentTarget.checked) off.push(currentDoc.id);
+    try {
+      prefs.set(DOC_AUTOCORRECT_OFF, JSON.stringify(off.slice(-200)));
+    } catch {
+      /* private mode: it just won't be remembered */
+    }
+  });
+  document.addEventListener("doc-shown", docAutocorrectHere);
   //: Fires on the keystroke that *finishes* a word, a space, a newline or
   //: punctuation: which is the only moment a correction is unambiguous. Mid-word
   //: it would rewrite "teh" while you were on your way to typing "tehran".
@@ -1502,7 +1528,7 @@
     //: says nothing is the reason people turn autocorrect off, and this one
     //: names both words so a wrong correction is visible rather than found
     //: later.
-    toast(`“${match[1]}” → “${replacement}”. Ctrl+Z undoes it.`);
+    toast(`“${match[1]}” → “${replacement}”. Ctrl+Z or Backspace puts it back.`);
     //: **Highlighted, with a menu on hover or click** (INBOX 904 B04), the same
     //: underline the note boxes get. autocorrect.js is lazy: the first
     //: correction of a visit fetches it (cached, so a promise already settled).

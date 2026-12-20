@@ -21,6 +21,8 @@ async function switchTab(name) {
   const from = prefs.get("activeTab", null);
   if (name === "library" || name === "documents") window.docParked = false;
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
+  //: Full screen the editor took is given back on leaving it (L-documents-258).
+  if (from === "documents" && name !== "documents") window.docViewSize?.release();
   recordTabVisit(name, switchTab.sectionOnScreen(name));
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the

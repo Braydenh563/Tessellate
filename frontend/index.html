@@ -5277,7 +5277,8 @@ Link to another note with [[its first few words]]."></textarea>
                 notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images,
                 .docx, PDF; a diagram adds .svg, .png and Copy as picture); the page width, text size, line spacing, toolbar row and code switches (wrap,
                 whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line
-                centred, Margin reader and Serif for reading; Autocorrect, Suggest
+                centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps
+                one document as typed), Suggest
                 words and Suggest changes (with Review the next change, Accept all
                 changes and Reject all changes once there are some); Read aloud;
                 and Delete document.</p>
@@ -5396,7 +5397,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <button id="doc-paste-special" class="menu-item doc-dock-menu-item" type="button"
                   title="Paste what is on the clipboard as plain text, Markdown source, code, a quote, a table, a link or a checklist"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> <span>Paste special</span></button>
                 <button id="doc-text-size" class="menu-item doc-dock-menu-item" type="button"
-                  title="Make the text of a prose document smaller or larger (Ctrl and the mouse wheel over the page does the same)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span id="doc-text-size-label">Text size: medium</span></button>
+                  title="Make the text of a prose document smaller or larger (Ctrl and the mouse wheel, or Ctrl and + or -, over the page does the same; it is kept for each document)"><i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span id="doc-text-size-label">Text size: medium</span></button>
                 <button id="doc-line-spacing" class="menu-item doc-dock-menu-item" type="button"
                   title="Tighten or loosen the space between lines of a prose document"><i class="ph ph-arrows-vertical ph-lead" aria-hidden="true"></i> <span id="doc-line-spacing-label">Line spacing: comfortable</span></button>
                 <button id="doc-toolbar-mode" class="menu-item doc-dock-menu-item" type="button"
@@ -5465,6 +5466,11 @@ Link to another note with [[its first few words]]."></textarea>
                   <i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> <span>Autocorrect as I type</span>
                   <input type="checkbox" id="doc-autocorrect">
                 </label>
+                <label id="doc-autocorrect-here-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
+                  title="Off here: this document stays as typed">
+                  <i class="ph ph-file-text ph-lead" aria-hidden="true"></i> <span>Autocorrect in this document</span>
+                  <input type="checkbox" id="doc-autocorrect-here" checked>
+                </label>
                 <label id="doc-complete-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
                   title="Suggest the rest of a word from this document and your notebook. Tab accepts one.">
                   <i class="ph ph-text-aa ph-lead" aria-hidden="true"></i> <span>Suggest words as I type</span>
@@ -5527,6 +5533,7 @@ Link to another note with [[its first few words]]."></textarea>
           <button type="button" data-md="task" title="Task list (Ctrl+Shift+9)"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> Task</button>
           <span class="doc-toolbar-sep" aria-hidden="true"></span>
           <button type="button" class="icon-only" data-md="link" title="Link" aria-label="Link"><i class="ph ph-link" aria-hidden="true"></i></button>
+          <button type="button" class="icon-only" data-md="emoji" title="Emoji or icon (Ctrl+;)" aria-label="Emoji or icon"><i class="ph ph-smiley" aria-hidden="true"></i></button>
           <!-- **One fold now (DX6, DX26): Style.** Insert became a button on the "/" menu and the Heading, Block and Links menus went, leaving the strip on one row at 1440
                (82.8 to 46.8 px). Before, it wrapped to two rows (44 → 77.2px) at 1280 and below. Colour and Insert fold well: neither is reached mid-sentence, and both are
                alternatives rather than toggles. The `<details>` disclosure is the document's own ⋯ menu's, and `initMarkdownToolbars` finds the buttons by descendant query, so nesting changes nothing. -->

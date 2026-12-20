@@ -289,7 +289,7 @@
         docSurface().text = content;
         renderDocPreview();
         docDirty = false;
-        $("doc-saved").textContent = "Saved";
+        $("doc-saved").textContent = "Saved"; docStampSaved();
       }
       docs = docs.map((d) => (d.id === docId ? { ...d, ...saved } : d));
       renderDocList();

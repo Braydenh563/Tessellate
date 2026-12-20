@@ -1452,3 +1452,29 @@ L-documents-69 to 71: built, see the line above.
 **Row 10, a board editable from a document (built 2026-11-11).** The whiteboard is one page-wide instance (`wbState`, `#whiteboard-container`, ids all through 25,000 lines), so there is no second one to mount in a document. A board card (`![[board:12]]`) has Edit here, which lends `#library-view-whiteboard` to a dialog over the document (`documents-board.js`, lazy `docBoard`) and puts it back on close. Whiteboard side, two hooks only: `openWhiteboardBoard(id, { stay: true })`, and a cancelable `wb-leave` event before `wbShowBoardsLanding`.
 - **Cost:** while the dialog is open the Library has no board window (closing puts the Library back: its open board again with its camera, or its list); the dialog is modal, so the document cannot be typed in meanwhile.
 - **Decision 83 (L-documents-11, 2026-11-14): a board in a document is a window of its own, read-only; editing stays in the one whiteboard.** Measured blockers to a second editor: `wbState` (299 uses in 40 files), `currentBoardId` (109), `wbSelectedItem` (159), `wbMultiSelection` (155), `wbUndoStack` (50) and the d3 zoom on `#whiteboard-container`; per-instance editing is that refactor, the whiteboard owner's (LEDGER row). So each board card has Show live, which mounts a window object per card in `documents-board.js` (`{id, host, ...}` in a closure, nothing shared): it reads `GET /whiteboard/?board_id=`, draws its own SVG (cards, notes, text, shapes, frames, images, sketches, links), and zooms and pans through `diagramModel.view.wire` (DESIGN.md, a zoom control on a picture that scrolls). It never reads or writes `wbState`, `currentBoardId` or a whiteboard id, and has no selection, undo or save, so two windows and the whiteboard cannot cross; no re-entrancy rule is needed. Edit here (above) is kept; when it closes, every window on that board refetches, and Refresh refetches one.
+
+## 27. Feature matrix against everyday editors (L-documents-248, 2026-12-20)
+
+Measured by call-site grep in `frontend/js` (files that name the feature), then driven where a row says so.
+
+| Feature | State | Where |
+| --- | --- | --- |
+| Smart quotes | built | 11 files, autocorrect |
+| Find and replace, in selection | built | the find bar |
+| Go to heading | built | outline panel, breadcrumbs; a dock command is L-documents-317 |
+| Word count goal | built | status line |
+| Paste as plain, Markdown, code, quote | built | `#doc-paste-special` |
+| Keep with next | partly | print stylesheet breaks after headings (L-documents-246 styles); no on-screen setting |
+| Footnotes | built | Live and Read |
+| Comments | built | `documents-comments.js` |
+| Track changes | built | Suggest changes |
+| Table tools | built | table menu, live table, CSV grid |
+| Headers and footers | built | print dialog title head and page-number foot (L-documents-246) |
+| Page breaks | built | 5 files |
+| Spell check | built | 23 files |
+| Drop caps | missing, not wanted in a notebook | no row |
+| Hyphenation | built | 11 files |
+| Page view (paper, margins on screen) | missing | L-documents-315 |
+| Export formats from the print dialog | missing | L-documents-316 |
+
+The `ux-auditor` and `blind-tester` pass over the result is L-documents-318.

@@ -163,3 +163,11 @@ def test_enter_in_the_title_starts_the_body():
     assert "event.isComposing" in handler, "Enter that ends an IME composition is not a line break"
     assert '"Enter"' in handler and "preventDefault" in handler
     assert "docCmView.focus()" in handler and 'setDocView(' in handler
+
+
+def test_an_open_dock_menu_stands_above_the_sticky_formatting_bar() -> None:
+    """L-documents-240: the bar is sticky at `--layer-stuck + 1`; the dock's menus
+    sat lower, so every open menu was drawn under it (21 points of the ... menu
+    covered by the bar at 1440x900)."""
+    rule = re.search(r"\.doc-dock:has\(\.doc-dock-menu\[open\]\)\s*\{([^}]*)\}", CSS)
+    assert rule and "z-index: calc(var(--layer-stuck) + 2)" in rule.group(1)

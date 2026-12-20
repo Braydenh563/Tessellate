@@ -8270,8 +8270,12 @@ textarea.has-gutter {
      by a few pixels twice a minute while someone types. Left-aligned and
      sitting directly against the stats: right-aligning it inside its own
      reserved box is what produced the empty channel that got reported. */
-  min-width: 4rem;
+  min-width: 6.5rem;
   text-align: left;
+}
+/* L-documents-241, 247: the time of the last save, after the word. */
+.doc-saved[data-at]::after {
+  content: " " attr(data-at);
 }
 .doc-title-input {
   flex: 1 1 12rem;
@@ -20129,3 +20133,70 @@ input[type="color"].wb-mixed {
   }
 }
 
+/* L-documents-245: the page's left and right edges drag its width (documents-focus.js). */
+#tab-documents.doc-measure-edge .doc-editor .cm-editor,
+#tab-documents.doc-measure-edge #doc-preview {
+  cursor: col-resize;
+}
+
+/* L-documents-246: the print dialog's live preview sheet (size, orientation, margin, head and foot, style). */
+.doc-print-page {
+  align-self: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--muted);
+}
+
+.doc-print-page-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  overflow: hidden;
+}
+
+.doc-print-page-text > * {
+  display: block;
+  padding-block: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+
+.doc-print-page-text > b {
+  width: 55%;
+  padding-block: var(--space-1);
+  background: var(--muted);
+}
+
+.doc-print-page[data-style="report"] .doc-print-page-text > b {
+  border-bottom: 1px solid var(--text);
+}
+
+.doc-print-page[data-style="academic"] .doc-print-page-text > i {
+  padding-block: var(--space-1);
+}
+
+.doc-print-page-head,
+.doc-print-page-foot {
+  padding-block: var(--space-1);
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* L-documents-240: the formatting bar is sticky at `--layer-stuck + 1`, and the dock's own
+   menus sat in a lower layer, so every open dock menu (the ... menu, the view menu) was
+   drawn under the bar. The dock stands above the bar for as long as one of its menus is open. */
+.doc-dock:has(.doc-dock-menu[open]) {
+  position: relative;
+  z-index: calc(var(--layer-stuck) + 2);
+}

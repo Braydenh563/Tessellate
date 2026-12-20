@@ -92,6 +92,17 @@ below). Versioning is `0.x` while the app stabilises.
 - Companion: a tea cup tipped by a throw on a cold page no longer reproduces as missing (L-chat-917): on a reload the atlas-lazy sheet was present at 1511 ms and the cup first drawn at 1670 ms, and the tipped rule gave rotate 80deg on every one of 161 samples after the cup existed.
 - Companion: the 2026-10-12 report that a double-click leaves it floating no longer reproduces (L-general-739): perched on the bottom bar, a drag-size then a handle double-click then a face double-click and Escape left x,y at 720,774 and pose stand throughout (scaled about the perch point).
 - Companion: its gaze and shy check follow the pointer five times a second, not ten (owner's slower-gaze choice, L-ui-modernisation-641); style writes on Atlas over 4 s of circling 187 to 96.
+- Documents: an emoji button in the formatting bar opens the icon picker (`:name` completion was already there); the dock's per-document autocorrect title is shortened (L-documents-255).
+- Documents: going to another tab with the editor's full screen on gives the full screen back, in the browser and the desktop window; the app-wide toggle is L-documents-319 (L-documents-258).
+- Documents: the editor's feature matrix against everyday editors is DOCUMENTS_PLAN section 27; gaps are L-documents-315 to 318 (L-documents-248).
+- Documents: versions already had names, times, Changes (compare), View and Restore, and the dock shows the save time (L-documents-241); measured in the app, no code change (L-documents-247).
+- Documents: the print dialog draws a live sheet (size, orientation, margins, head and foot) and offers a Style (plain, report, academic) that reaches the printed page; formats from the same dialog is L-documents-316 (L-documents-246).
+- Documents: text size and page width are kept per document: Ctrl and + / - / 0 over the page, and dragging the page's left or right edge (double-click resets); sidebars were already resizable (L-documents-245; page view for print is L-documents-315).
+- Documents: Backspace right after an autocorrection puts the word back and Ctrl+Z learns it (not corrected again); "Autocorrect in this document" in the ... menu keeps one document as typed (L-documents-242; hit-rate measurement is L-documents-314).
+- Documents: Tab on a numbered item nests it down the 1, a, i cycle and Shift+Tab brings it back carrying on the sibling above; a sublist between two letter items no longer ends the letter run (L-documents-244).
+- Documents: the caret's own list marker keeps the hanging-indent box (the wrapped line lines up under the first line's words while typing, 466 px both), and the save mark reads "Saved 11:30" with the time of the last save (L-documents-241).
+- Documents: an open dock menu (the ... menu, the view menu) stands above the sticky formatting bar; 21 covered points to 0 at 1440x900 (L-documents-240).
+- Graph: the hover card fills after a half-second rest (was 120 ms), so skimming dots behind it is not blocked (L-general-1006).
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.
 - Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).
 - Boards: the History and Present bars are pills like the tools row (999px, 4px 6.4px padding, measured; card radius under 600px) (L-whiteboard-203).
@@ -153,6 +164,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: an edit after the editor was emptied at a lock no longer throws "Position is out of range" from the spelling plugin; findings made for another text are dropped (L-documents-266)
 - Documents: Lua, Perl, PowerShell, Scala, GraphQL, Protocol Buffers, Vue, .env and Makefile files now import and open as code files, and .mts, .cts, .ipynb and .gql map to their types (L-documents-290)
 ## [0.8.0] - 2026-12-13
+- Documents: the / menu no longer opens inside a code block, a code span or the front matter (L-documents-270)
+- Documents: a drawn mermaid diagram is described to a screen reader by the labels in it (L-documents-275)
+- Documents: L-documents-269 (menu covered by a sections bar) does not reproduce at 1440x900 or 1280x720; the small-window case is L-documents-311
+- Documents: the code fence language chip and Copy button are 24 px, and 44 px on a touch screen, side by side (L-documents-274)
+- Documents: Text size, Line spacing and Show formatting toolbar are hidden for code files, where they did nothing (L-documents-280)
+- Documents: the Console keeps a line's const and let for the next line, as a REPL does (L-documents-282)
+- Documents: Shift+Enter runs the selection and Ctrl+Enter runs the cell in runnable code files, and the palette shows those keys (L-documents-284)
+- Documents: a downloaded .md or .zip keeps accented and non-Latin letters in its name, because the browser reads the UTF-8 filename* the server sends (L-documents-271)
+- Documents: Delete saves the words typed inside the autosave pause first, so Undo brings them back (L-documents-273)
+- Documents: a save that succeeds clears the failure sentence left in the status line (L-documents-272)
+- Documents: the palette offers Run, Run tests, Run selection and Run cell only for the file types that can run (L-documents-279)
+- Documents: the list, the history and the AI read a document's words the way the editor dock does (headings, list marks, links, fences and remarks are not words), so the counts agree (L-documents-250)
+- Attachment cards: a file in a note has a Save as a document action that reads it into Documents and links it from the note being edited (L-documents-303)
 
 - Reminders: ticking one off shows a toast with Undo, as snooze and a repeating tick already did (L-general-659).
 

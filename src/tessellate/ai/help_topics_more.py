@@ -1436,7 +1436,7 @@ MORE_TOPICS.append({
         "the toast carries Undo too. A word you put back is left alone for the "
         "rest of the session, and a word in your dictionary never changes. It "
         "never runs in code, links, tags or search boxes. Turn it off in "
-        "Settings, General, Writing; a document has its own switch in the editor's ... menu."
+        "Settings, General, Writing; a document has its own switch in the editor's ... menu, and a second one for that one document."
     ),
     "badge": {"label": "General", "section": "general", "target": "pref-autocorrect"},
 })

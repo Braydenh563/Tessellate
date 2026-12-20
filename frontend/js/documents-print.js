@@ -148,6 +148,16 @@
   const DOC_PRINT_KEY = "docPrintSetup";
   const DOC_PRINT_MARGINS = { narrow: "12mm", normal: "20mm", wide: "28mm" };
 
+  //: Export styles (L-documents-246): plain is the page as it reads on screen; report puts a rule under
+  //: headings; academic sets the body in a serif with open leading and justified lines.
+  const DOC_PRINT_STYLES = {
+    plain: "",
+    report: "#doc-preview h1, #doc-preview h2 { border-bottom: 0.75pt solid #888; padding-bottom: 2pt; }" +
+      " #doc-preview h1, #doc-preview h2, #doc-preview h3 { break-after: avoid; }",
+    academic: '#doc-preview { font-family: Georgia, "Times New Roman", serif; line-height: 1.7; text-align: justify; }' +
+      ' #doc-preview h1, #doc-preview h2, #doc-preview h3 { font-family: Georgia, "Times New Roman", serif; break-after: avoid; }',
+  };
+
   function docPrintSetupRead() {
     const saved = prefs.json(DOC_PRINT_KEY, {});
     //: Letter where the reader's own locale says it (the US and Canada print on
@@ -158,8 +168,12 @@
       orientation: saved.orientation === "landscape" ? "landscape" : "portrait",
       margin: DOC_PRINT_MARGINS[saved.margin] ? saved.margin : "normal",
       numbers: saved.numbers !== false,
+      style: DOC_PRINT_STYLES[saved.style] ? saved.style : "plain",
     };
   }
+
+  //: The dialog's preview reads the margins through the reader, so they are one exported name, not two.
+  docPrintSetupRead.margins = DOC_PRINT_MARGINS;
 
   function docPrintMarginBoxes() {
     return typeof window.CSSMarginRule === "function";
@@ -180,7 +194,7 @@
       ? ` @top-center { content: ${docPrintCssString(title)}; font: 9pt system-ui, sans-serif; color: #555; }` +
         ` @bottom-center { content: counter(page) " / " counter(pages); font: 9pt system-ui, sans-serif; color: #555; }`
       : "";
-    docPhase2State.printSheet.replaceSync(`@media print { @page { size: ${setup.size} ${setup.orientation}; margin: ${DOC_PRINT_MARGINS[setup.margin]};${boxes} } }`);
+    docPhase2State.printSheet.replaceSync(`@media print { @page { size: ${setup.size} ${setup.orientation}; margin: ${DOC_PRINT_MARGINS[setup.margin]};${boxes} } ${DOC_PRINT_STYLES[setup.style] || ""} }`);
     return true;
   }
 

@@ -44,11 +44,12 @@ function docSurface() { return {}; }
 function renderDocPreview() {}
 let text = "a";
 const puts = [], pending = [], kept = [], forgot = [];
-const el = { value: "T", textContent: "", classList: { add() {} } };
+const el = { value: "T", textContent: "", classList: { add() {}, remove() {}, contains() { return false; } } };
 function $() { return el; }
 function docText() { return text; }
 function docNextName() { return "Untitled document 1"; }
 function docSetStatusText(node, t) { node.textContent = t; }
+function docStampSaved() {}
 function toast() {}
 function docRunAfterSave() {}
 function renderDocList() {}

@@ -300,8 +300,8 @@ HELP_TOPICS: list[dict] = [
             "mind map, timeline and the rest) draws as a picture in Read and Live, chat and Ask replies, "
             "prints and the HTML export; press "
             "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Print or "
-            "save as PDF first asks for the page size, orientation, margins and "
-            "page numbers, and a plain Ctrl+P uses the last choice; a code file prints "
+            "save as PDF first asks for the page size, orientation, margins, style and "
+            "page numbers beside a live preview, and a plain Ctrl+P uses the last choice; a code file prints "
             "as monospaced code with line numbers. In Live, in a note's edit box "
             "and in the graph popup, drag the corner of a picture to resize it (or "
             "Tab to the corner and use the arrow keys), and its align button puts it "
@@ -310,7 +310,7 @@ HELP_TOPICS: list[dict] = [
             "The status bar counts characters, words, lines and reading time as "
             "the note composer does (an emoji is one character); a code file "
             "shows lines, characters and the language instead; past 200 lines the "
-            "caret's place adds a percent through. The type button (and New's arrow) lists file types; Markdown is rich text, "
+            "caret's place adds a percent through. The type button lists file types; Markdown is rich text, "
             "a .mmd diagram opens beside its picture (Library, Diagrams). Search "
             'documents reads a time window: "harbor last week".'
         ),

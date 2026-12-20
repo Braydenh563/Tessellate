@@ -324,12 +324,12 @@
     const size = which === "size" ? docCycleChoice(DOC_TEXT_SIZES, now.size) : now.size;
     const spacing = which === "spacing" ? docCycleChoice(DOC_LINE_SPACINGS, now.spacing) : now.spacing;
     try {
-      prefs.set("doc-text-size", size);
       prefs.set("doc-line-spacing", spacing);
     } catch {
       // A private window can refuse storage; the choice still applies for now.
     }
-    applyDocTypography(size, spacing);
+    if (which === "size") docViewSize.set(size);
+    else applyDocTypography(size, spacing);
   }
 
 
@@ -491,12 +491,7 @@
     } else {
       docFocusWatch(false);
       clearTimeout(docFocusIdleTimer);
-      if (docFocusOwnsFullscreen && docDesktopFs().full) {
-        docDesktopFullscreenToggle().then(docFocusSyncFullscreen);
-      } else if (docFocusOwnsFullscreen && document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      }
-      docFocusOwnsFullscreen = false;
+      docViewSize.release();
     }
     //: The caret goes back to the page either way: entering, so the next key
     //: is writing; leaving, because the control that was pressed (the floating
@@ -747,11 +742,6 @@
     //: menu row cycles and wraps; a wheel that wrapped from the largest to the
     //: smallest would be a jolt, so this clamps.
     let lastAt = 0;
-    function docZoomStep(current, delta) {
-      const at = DOC_TEXT_SIZES.indexOf(current);
-      const next = Math.min(DOC_TEXT_SIZES.length - 1, Math.max(0, (at < 0 ? 1 : at) + delta));
-      return DOC_TEXT_SIZES[next];
-    }
 
     //: Ctrl+wheel over a prose document steps the text size. A code file keeps its
     //: own metrics (the gutter is measured from the font), and the browser's page
@@ -763,12 +753,12 @@
       //: A trackpad sends dozens of events in one flick; one step per 150 ms keeps it a step, not a leap to the end.
       if (event.timeStamp - lastAt < 150) return;
       const now = docTypographyNow();
-      const size = docZoomStep(now.size, event.deltaY < 0 ? 1 : -1);
+      const size = docViewSize.zoomStep(now.size, event.deltaY < 0 ? 1 : -1);
       if (size === now.size) return;
       lastAt = event.timeStamp;
-      prefs.set("doc-text-size", size);
-      applyDocTypography(size, now.spacing);
+      docViewSize.set(size);
     }, { passive: false });
+
   })();
 
   $("doc-text-size")?.addEventListener("click", () => docStepTypography("size"));
@@ -787,7 +777,6 @@
   $("doc-focus-toggle")?.addEventListener("click", () => toggleDocFocus());
 
   $("doc-focus-exit")?.addEventListener("click", () => toggleDocFocus(false));
-
   $("doc-focus-fullscreen")?.addEventListener("click", docFocusToggleFullscreen);
 
   $("doc-focus-tools")?.addEventListener("click", () =>
