@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: closed L-whiteboard-181 (alt text field, dropped file name kept; b216d514) and L-whiteboard-182 (library tiles named from content, axe 19 to 0; 76f8f1f0), both built earlier with their rows left open; tests/test_wb_picture_alt.py 6 pass.
 - Hub 8 final pass: the whiteboard grip frame follows its item from the box writes (wbItemTransform, height fits, cull classes, crop frame) instead of a MutationObserver, so the wake-sources seed drops that line (L-whiteboard-121); help names the screensaver setting as the UI does; lint stand-ins and caps fixed after the merge.
 
 - Hub 8 test fixes after the merge: one lock-form function again (busy guard plus prompt, request and open paths), the screensaver sheet loaded and lint-clean (still kind drops `.nm-live` instead of `!important`; the lock cover is a flag the script sets), egress labels for the doctor, model pull and browser reads, date and unit reads in filing routed through the recogniser, Edit and kebab on reminder rows, the Search button named by its visible words, Guide paths that name real Settings groups, and template comments shortened to fit the size caps.
