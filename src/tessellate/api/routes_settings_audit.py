@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import backend_hint
-from tessellate.core import deps, events, events_redo, logbuffer, security
+from tessellate.core import deps, events, events_redo, logbuffer, question_seal, security
 from tessellate.core.database import utcnow
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
@@ -130,7 +130,7 @@ def audit_export_csv(
                     row.action,
                     row.entity_type,
                     row.entity_id if row.entity_id is not None else "",
-                    row.detail or "",
+                    question_seal.QUESTION_HIDDEN if row.action in question_seal.QUESTION_ACTIONS and row.detail else row.detail or "",
                 )
             ]
         )

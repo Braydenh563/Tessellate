@@ -727,7 +727,8 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(50))  # created/edited/deleted/...
     entity_type: Mapped[str] = mapped_column(String(50))  # entry/category/...
     entity_id: Mapped[int | None] = mapped_column(Integer, default=None)
-    detail: Mapped[str | None] = mapped_column(Text, default=None)
+    #: Sealed only when `events.record` marks it (a typed question, L-general-637); locked reads as the placeholder.
+    detail: Mapped[str | None] = mapped_column(SealedText(locked="question hidden"), default=None)
     #: Who did it: `user`, `ai:<tool or skill>`, or `system:<job>`. Free text
     #: rather than an enum because the tail of it (which tool, which job) is
     #: the half a reader actually wants, and an enum would have to be widened
