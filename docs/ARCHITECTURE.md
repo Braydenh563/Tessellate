@@ -1028,7 +1028,10 @@ SQLite via SQLAlchemy 2.0 (`core/database.py`). Main tables:
   on a note's links and redacts the old "linked" rows, un-private restores them
   unless the other end is still private, and `/rotate-vault-key` moves them with
   the notes (`manager.rekey_private_extras`, which also moves the version
-  snapshots and event payloads, left under the old key before).
+  snapshots and event payloads, left under the old key before); the sealed
+  files on disk follow after the commit from a marker written before it
+  (`core/sealed_rekey.py`, L-general-850), so a rotation cut off is finished
+  at the next unlock.
   **Decision, 2026-10-04: a private note's tags stay in the clear**, in
   `entries.tags` and in `entry_revisions.tags` (a copy of the same list). The
   note list, the filter chips and the tag cloud show a private note's tags by

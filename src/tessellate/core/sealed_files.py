@@ -66,6 +66,8 @@ _TAG = 16
 _MAX = FRAME + _TAG
 OPEN_PREFIX = "tessellate-open-"
 TMP_GLOB = ".seal-*.tmp"
+#: The data folder's folders a sealed file can be in (`sweep_leftovers`, `sealed_rekey`).
+ROOTS = ("uploads", "media", "recordings")
 
 
 class SealedError(RuntimeError):
@@ -708,7 +710,7 @@ def sweep_leftovers(data_dir: Path, folders: tuple[Path, ...] = ()) -> int:
     for folder in (data_dir / "tmp").glob(OPEN_PREFIX + "*"):
         shutil.rmtree(folder, ignore_errors=True)
         gone += 1
-    roots = {data_dir / "uploads", data_dir / "media", data_dir / "recordings", *map(Path, folders)}
+    roots = {*(data_dir / name for name in ROOTS), *map(Path, folders)}
     for root in roots:
         for stray in root.rglob(TMP_GLOB) if root.is_dir() else ():
             stray.unlink(missing_ok=True)
