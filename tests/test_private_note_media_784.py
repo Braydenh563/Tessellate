@@ -527,3 +527,35 @@ def test_the_stale_seal_scan_costs_a_bounded_slice_of_a_big_notebook(signed_in):
                 found |= private_files._stale_sealed(session)
     private_files._cursor.clear()
     assert any(kind == "media" for kind, _id in found)
+
+
+def test_a_note_sealed_under_another_key_still_goes_private(signed_in):
+    """Review of 12e3826e: the picture step decrypted the stored text, so a note
+    whose ciphertext this key does not open could no longer be made private."""
+    client = signed_in
+    entry_id = _note(client, "", private=False)
+    foreign = crypto.encrypt(bytes(32), "sealed elsewhere")
+    conn = sqlite3.connect(deps.get_config().db_path)
+    conn.execute("UPDATE entries SET content = ? WHERE id = ?", (foreign, entry_id))
+    conn.commit()
+    conn.close()
+    _privacy(client, entry_id, True)
+
+
+def test_the_scan_starts_again_at_a_stale_file_it_found(signed_in):
+    """Review of 12e3826e: a stale file is settled after the commit; if that
+    fails, the next unlock starts at it instead of waiting for the wrap."""
+    from tessellate.entry import private_files
+
+    _many_files(1200)
+    stale_path = deps.get_config().data_dir / "media" / "p100.png"
+    try:
+        with vault.request_scope(signed_in.token):
+            sealed_files.seal(stale_path)
+            with deps.get_db().session() as session:
+                first = private_files._stale_sealed(session)
+                again = private_files._stale_sealed(session)
+        assert any(kind == "media" for kind, _id in first)
+        assert any(kind == "media" for kind, _id in again)
+    finally:
+        private_files._cursor.clear()

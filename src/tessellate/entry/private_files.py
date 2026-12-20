@@ -387,16 +387,24 @@ def _stale_sealed(session: Session) -> set[tuple[str, int]]:
         ("attachment", "SELECT a.id, a.stored_name FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE e.is_private = 0 AND a.id > :after ORDER BY a.id LIMIT :n"),
         ("media", "SELECT id, filename FROM media_uploads WHERE in_private_note = 0 AND id > :after ORDER BY id LIMIT :n"),
     ):
-        rows = conn.execute(text(query), {"after": _cursor.get(kind, 0), "n": _SLICE}).fetchall()
+        # The cursor is per database: two notebooks in one process do not skip each other's rows.
+        at = (str(conn.engine.url), kind)
+        rows = conn.execute(text(query), {"after": _cursor.get(at, 0), "n": _SLICE}).fetchall()
         # L-general-794: a slice per unlock (a whole 4000-file notebook cost ~110 ms of CPU
         # each time); the cursor wraps, so every file is looked at within a few unlocks.
-        _cursor[kind] = rows[-1][0] if len(rows) == _SLICE else 0
+        _cursor[at] = rows[-1][0] if len(rows) == _SLICE else 0
+        found_here: list[int] = []
         for row_id, name in rows:
             path = _path(name, kind)
             if path is not None and sealed_files.is_sealed(path):
                 found = conn.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()
                 if found is not None and not found[1]:
                     stale.add((kind, row_id))
+                    found_here.append(row_id)
+        if found_here:
+            # Settled only after the commit: if that fails, the next unlock starts at the
+            # first stale file again instead of waiting for the cursor to wrap.
+            _cursor[at] = min(found_here) - 1
     return stale
 
 

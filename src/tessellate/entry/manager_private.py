@@ -352,14 +352,23 @@ def set_private(session: Session, entry: Entry, private: bool) -> bool:
         # on this path; `scrub_private_leftovers` finishes the job after commit.
         session.connection().exec_driver_sql("PRAGMA secure_delete=ON")
         if not crypto.is_encrypted(entry.content):
+            plain: str | None = entry.content
             # Before the text is sealed: the redaction looks for its sentences.
             _redact_answers_quoting(session, entry.id, entry.content)
             scrub_excerpts(session, entry.id)
             scrub_tool_details(session, entry.id)
             entry.content = crypto.encrypt(key, entry.content)
+        else:
+            try:
+                plain = crypto.decrypt(key, entry.content)
+            except crypto.DecryptionError:
+                # Sealed under another key: it still goes private, as before; its
+                # pictures cannot be named from text this key does not open.
+                plain = None
         # Its pictures are sealed whether the text was plain or already ciphertext
         # (a space that seals its notes): L-general-794.
-        private_files.embed_media(session, crypto.decrypt(key, entry.content))
+        if plain is not None:
+            private_files.embed_media(session, plain)
         entry.is_private = True
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
         # Its paragraph vectors too: inert once the note vector is gone

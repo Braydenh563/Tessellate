@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14700, test files 4302, tests 29985, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14700, test files 4302, tests 29987, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -34829,10 +34829,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_seal_link_reasons` | src/tessellate/entry/manager_private.py:75 |
 | `_unseal_link_reasons` | src/tessellate/entry/manager_private.py:94 |
 | `_word_runs` | src/tessellate/entry/manager_private.py:199 |
-| `make_all_private` | src/tessellate/entry/manager_private.py:426 |
+| `make_all_private` | src/tessellate/entry/manager_private.py:435 |
 | `rekey_private_extras` | src/tessellate/entry/manager_private.py:157 |
 | `scrub_excerpts` | src/tessellate/entry/manager_private.py:230 |
-| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:443 |
+| `scrub_private_leftovers` | src/tessellate/entry/manager_private.py:452 |
 | `scrub_tool_details` | src/tessellate/entry/manager_private.py:248 |
 | `set_private` | src/tessellate/entry/manager_private.py:337 |
 
@@ -35008,7 +35008,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_board_writes` | src/tessellate/entry/private_files.py:322 |
 | `_embed` | src/tessellate/entry/private_files.py:155 |
-| `_flag_board_media` | src/tessellate/entry/private_files.py:403 |
+| `_flag_board_media` | src/tessellate/entry/private_files.py:411 |
 | `_forget_after_rollback` | src/tessellate/entry/private_files.py:280 |
 | `_object_write` | src/tessellate/entry/private_files.py:292 |
 | `_path` | src/tessellate/entry/private_files.py:74 |
@@ -35018,15 +35018,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_queue` | src/tessellate/entry/private_files.py:90 |
 | `_readable` | src/tessellate/entry/private_files.py:172 |
 | `_release_board_pictures` | src/tessellate/entry/private_files.py:335 |
-| `_release_unreferenced` | src/tessellate/entry/private_files.py:417 |
+| `_release_unreferenced` | src/tessellate/entry/private_files.py:425 |
 | `_rows` | src/tessellate/entry/private_files.py:85 |
 | `_settings_write` | src/tessellate/entry/private_files.py:305 |
 | `_settle` | src/tessellate/entry/private_files.py:252 |
 | `_settle_after_commit` | src/tessellate/entry/private_files.py:273 |
 | `_stale_sealed` | src/tessellate/entry/private_files.py:378 |
-| `_sweep` | src/tessellate/entry/private_files.py:468 |
+| `_sweep` | src/tessellate/entry/private_files.py:476 |
 | `_uploads` | src/tessellate/entry/private_files.py:143 |
-| `after_grant` | src/tessellate/entry/private_files.py:480 |
+| `after_grant` | src/tessellate/entry/private_files.py:488 |
 | `board_media` | src/tessellate/entry/private_files.py:176 |
 | `edited` | src/tessellate/entry/private_files.py:164 |
 | `embed_media` | src/tessellate/entry/private_files.py:148 |
@@ -35034,7 +35034,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `queue_release` | src/tessellate/entry/private_files.py:286 |
 | `release_media` | src/tessellate/entry/private_files.py:232 |
 | `seal` | src/tessellate/entry/private_files.py:99 |
-| `seal_legacy` | src/tessellate/entry/private_files.py:430 |
+| `seal_legacy` | src/tessellate/entry/private_files.py:438 |
 | `unseal` | src/tessellate/entry/private_files.py:110 |
 
 ### src/tessellate/entry/private_space.py (32)
@@ -36887,7 +36887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29985)
+## Tests (29987)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40039,7 +40039,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_private_link_reason.py | 9 |
 | tests/test_private_media_sweep_race_792.py | 1 |
 | tests/test_private_note_files_643.py | 10 |
-| tests/test_private_note_media_784.py | 21 |
+| tests/test_private_note_media_784.py | 23 |
 | tests/test_private_note_no_ai_offer.py | 2 |
 | tests/test_private_notes.py | 24 |
 | tests/test_private_scrub.py | 3 |
