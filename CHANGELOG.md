@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- The companion gaze sweep waits past the companion's longest random re-aim delay, so its left-side case no longer flakes (L-world-class-1036).
 - Closed the web search history row: the Recent panel with re-run, remove and Clear recent already exists (L-general-733).
 - Closed two stale library and usability ledger rows with their evidence: the library verdicts are applied (rapidfuzz stays by the owner's 2026-12-07 choice) and the usability read was run (L-general-724, L-general-728).
 - Importing from Evernote, Notion or Obsidian keeps a note's files (an Evernote resource, a Markdown image or embed) as its attachments, and the import summary counts them (L-general-716).
