@@ -223,3 +223,13 @@ def test_an_empty_second_put_keeps_the_held_set(client, _clock):
     secret = local.post("/origin-handoff/put", json={"items": {}}).json()["secret"]
     _clock["t"] += 1
     assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {}}
+
+
+def test_the_bridge_page_draws_in_the_systems_colours_and_font(client):
+    """L-general-627: it linked no stylesheet, so it showed the browser's serif on white, even in dark mode.
+    L-general-587 (owner) settled which sheet: the splash's own, so the page wears the splash's colours
+    and type (its dark scheme included) rather than a separate system-colours sheet."""
+    page = client.get("/origin-bridge.html")
+    assert '/css/00-tokens-shell.css' in page.text and 'class="boot-splash"' in page.text
+    css = client.get("/css/00-tokens-shell.css")
+    assert css.status_code == 200 and "prefers-color-scheme: dark" in css.text and "system-ui" in css.text

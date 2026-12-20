@@ -28,6 +28,8 @@ class Said(ValueError):
 #: Field name (the last part of the location) to the words the screen uses.
 #: Only names that differ from the code's own spelling go here.
 LABELS: dict[str, str] = {
+    "start_ms": "start time",
+    "end_ms": "end time",
     "new": "new tag name",
     "old": "tag name",
     "into": "tag name to merge into",
@@ -158,9 +160,11 @@ def describe(errors: list[dict]) -> tuple[str, list[dict]]:
     for error in errors:
         loc = [str(part) for part in error.get("loc", ()) if part not in ("body", "query", "path")]
         field = ".".join(loc)
-        text = sentence(str(error.get("type", "")), field, error.get("ctx") or {}) if field else (
-            "That was not accepted. Check what you entered and try again."
-        )
+        ctx = error.get("ctx") or {}
+        if field or (error.get("type") == "value_error" and isinstance(ctx.get("error"), Said)):
+            text = sentence(str(error.get("type", "")), field, ctx)
+        else:
+            text = "That was not accepted. Check what you entered and try again."
         fields.append({"field": field, "message": text})
     if not fields:
         return "That was not accepted. Check what you entered and try again.", fields

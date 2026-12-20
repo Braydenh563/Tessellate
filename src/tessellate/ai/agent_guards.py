@@ -183,7 +183,12 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "unasked": _unasked(c.state.why), "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+
+
+def _unasked(why: str) -> bool:
+    """The person's typed words ask for no change, so a write card is the model's own idea (L-chat-818)."""
+    return bool(why) and not toolwords.asks_change(why)
 
 
 def _unasked_web(c: _Call) -> bool:

@@ -178,7 +178,7 @@ MID_TOPICS.extend(
                 "week, rename the chat about Paris to Trip plans, pin the chat "
                 "about Paris or move the chat about Paris to the folder Trips; "
                 "each waits for Confirm and has Undo. All in Library opens every chat. "
-                "The agent can also list chats sorted or grouped, or run the Tidy my chats skill."
+                "The agent can also list chats sorted or grouped, or run the Pin the chats I return to skill."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

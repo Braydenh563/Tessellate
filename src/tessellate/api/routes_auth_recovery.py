@@ -365,7 +365,7 @@ def recover(
     """
     _refuse_unless_this_computer(request)
     client = _client_key(request)
-    _refuse_if_throttled(client)
+    _refuse_if_throttled(client, "recovery keys")
     user = _get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
@@ -492,7 +492,7 @@ def reset(
     # terminal, so a local program that can only send requests cannot reset.
     # A wrong one earns the same waits as a wrong password.
     client = _client_key(request)
-    _refuse_if_throttled(client)
+    _refuse_if_throttled(client, "reset codes")
     if not reset_code.check(body.code):
         _unlock_failed(client)
         raise HTTPException(

@@ -30,12 +30,28 @@ def markitdown_available() -> bool:
     return importlib.util.find_spec("markitdown") is not None
 
 
+#: Plain text needs no converter (L-general-613): read as UTF-8 so a .txt, .md
+#: or .csv imports with the add-on absent.
+PLAIN_SUFFIXES = (".txt", ".md", ".markdown", ".csv")
+
+
+def can_read(name: str | None) -> bool:
+    """Whether a file of this name can be read here: plain text always, anything else with the add-on."""
+    return markitdown_available() or is_plain_text(name)
+
+
+def is_plain_text(name: str | None) -> bool:
+    return Path(name or "").suffix.lower() in PLAIN_SUFFIXES
+
+
 @parse_guard.isolated("document", timeout=180)
 def convert_to_markdown(path: Path) -> str:
     """The file's text, as markdown. Raises RuntimeError with the install
     hint when markitdown isn't available, and `parse_guard.ParseStopped`
     when the file hung, crashed or overfilled the reader's child process
     (L-world-class-321)."""
+    if path.suffix.lower() in PLAIN_SUFFIXES:
+        return path.read_text(encoding="utf-8", errors="replace").strip()
     if not markitdown_available():
         raise RuntimeError(INSTALL_HINT)
     from markitdown import MarkItDown  # imported only when present

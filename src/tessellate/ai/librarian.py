@@ -1514,7 +1514,8 @@ def corrections_note(session, categories: list[str]) -> str:
     for item in found:
         excerpt = item["excerpt"][:CORRECTION_EXCERPT_CHARS]
         where = f" from {item['from']}" if item["from"] else ""
-        lines.append(f'- "{excerpt}" was moved{where} to {item["to"]}')
+        #: Another note's words are data, fenced like a neighbour (L-general-610).
+        lines.append(f'- {fence.inline("note", excerpt)} was moved{where} to {item["to"]}')
     return (
         "I have corrected your filing before. Follow these unless the note "
         "clearly says otherwise:\n" + "\n".join(lines)

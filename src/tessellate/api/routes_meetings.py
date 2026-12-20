@@ -178,6 +178,9 @@ def append_to_meeting(
     recording's transcript), the person's own lines untouched."""
     entry = _meeting_entry(session, entry_id)
     content = manager_text.readable_content(entry)
+    #: Appending reshapes the note, so only a meeting is touched (L-general-623).
+    if not shape.is_meeting(content, manager.entry_tags(entry)):
+        raise HTTPException(status_code=422, detail="That note isn't a meeting, so nothing was added to it.")
     lines = [str(line)[:20_000] for line in body.lines]
     updated = shape.append_to_section(content, body.section, lines)
     return routes_entries.update_entry(

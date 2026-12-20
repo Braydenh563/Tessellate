@@ -164,3 +164,12 @@ def test_the_agent_cannot_run_a_skill_held_back_from_the_small_class(app_state, 
     assert tools.validate_run_skill({"name": "Daily review"})["skill"] == "Daily review"
     config.set_preference("small_model_mode", "off")
     assert tools.validate_run_skill({"name": "Fix my links"})["skill"] == "Fix my links"
+
+
+def test_the_two_chat_skills_say_what_differs():
+    """L-chat-816: "Tidy my chat list" edits the list; the other one pins, and its name says so."""
+    from tessellate.ai import skills
+
+    names = [s["name"] for s in skills.BUILTIN_SKILLS]
+    assert "Tidy my chat list" in names and "Pin the chats I return to" in names
+    assert "Tidy my chats" not in names

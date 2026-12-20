@@ -813,16 +813,10 @@ def _answer_views(out: "_Answer", p, question: str, views_list: list, today: dat
 
 # --- the brief a running model reads ------------------------------------------------
 
-#: At most this many sentences quoted for a model, and this many from one note.
-#: Twice an answer's: the model writes the answer, so it is handed the
-#: material for one with room to choose, not the composer's choice alone.
-BRIEF_POINTS = 12
-BRIEF_PER_NOTE = 4
+BRIEF_POINTS, BRIEF_PER_NOTE = composer_brief.BRIEF_POINTS, composer_brief.BRIEF_PER_NOTE  # see there
 #: A note whose quoted parts come to this share of it goes whole: the cut
 #: would save a few characters and cost the model the sentences around them.
 BRIEF_WHOLE = 0.8
-
-
 def _add_matching(by_note: dict, view: NoteView, terms: list[str]) -> None:
     """Every sentence of `view` that holds a word of the question the pick lacks (R9-13)."""
     kept = by_note.setdefault(view.id, [])
@@ -855,6 +849,7 @@ def brief(
     recent: bool = False,
     embed=None,  # noqa: ANN001
     composed: dict | None = None,
+    notes_chars: int | None = None,
 ) -> dict | None:
     """The notes a running model reads, composed (CHAT_PLAN, "the composer
     everywhere" 9 and 10, the owner: "the composer should be used to lessen
@@ -880,6 +875,9 @@ def brief(
     or no sentence chosen at all (the composer has no reading of the question,
     and the notes as they are are the honest fallback).
 
+    `notes_chars` is the notes' share of the model's window (`context.plan`):
+    the sentences quoted grow with it (`brief_limits`).
+
     `composed` is `compose()`'s result for the same question, when the caller
     has it (the route does: it shows it while the model writes).
 
@@ -892,11 +890,12 @@ def brief(
     views = _briefable_views(notes)
     candidates = list(views.values())
     pool = sorted(_score(shape, terms, candidates, carrier=True), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
+    points, per_note = composer_brief.brief_limits(notes_chars)
     chosen = select(
         shape, terms, candidates,
-        limit=BRIEF_POINTS, carrier=True,
+        limit=points, carrier=True,
         meaning=_Meaning(pool, embed, {_stem(t) for t in terms}),
-        per_note=BRIEF_PER_NOTE,
+        per_note=per_note,
     )
     if not chosen:
         return None

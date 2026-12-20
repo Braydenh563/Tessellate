@@ -184,3 +184,14 @@ def test_duplicate_detection_on_save(ai_client):
     # The fake embedder maps both onto the joke axis → similarity 1.0.
     assert second["similar"] is not None
     assert second["similar"]["similarity"] >= 0.9
+
+
+def test_a_repeat_is_noticed_at_save_time_with_no_embedder(client):
+    """L-general-605: the word-overlap check runs when meaning is unavailable."""
+    text = "Golf lesson with the pro: lighter grip pressure, slow down the backswing, finish high"
+    first = _make(client, text)
+    again = client.post("/entries", json={"content": text + " today"}).json()
+    assert again["similar"] is not None
+    assert again["similar"]["id"] == first["id"]
+    other = client.post("/entries", json={"content": "Kayaking in March with the club, book the van early"}).json()
+    assert other["similar"] is None

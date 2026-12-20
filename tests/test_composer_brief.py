@@ -18,7 +18,7 @@ import json
 
 import pytest
 
-from tessellate.ai import composer, librarian
+from tessellate.ai import composer, composer_brief, librarian
 from tessellate.entry import manager
 from tests import _composer_eval as ev
 from tests.test_composer_688 import NOTES
@@ -215,3 +215,28 @@ def test_a_titled_notes_other_sentences_do_not_score_on_its_title():
     assert "The cat sits on the sill." in plain
     assert "The cat sits on the sill." not in carrier
     assert carrier["The boiler service is due on 12 November."] > 0
+
+
+def test_a_bigger_window_quotes_more_of_a_long_note():
+    """L-chat-814: many sentences carry the question's words; the fixed size quotes few."""
+    lines = [
+        "Sam booked the boiler service for the first Monday in March.",
+        "The engineer will bleed every radiator upstairs during the boiler service.",
+        "Pressure on the boiler dropped twice in January, so Sam checked the valve.",
+        "Sam quoted ninety pounds for a boiler service with the flue inspection.",
+        "A carbon monoxide alarm must be fitted before the boiler service happens.",
+        "Parking outside is awkward on Monday, tell Sam to use the side street.",
+        "The boiler warranty lapses in June unless the service is logged by Sam.",
+        "Landlord letters about the boiler service are kept in the blue folder.",
+        "Sam prefers cash for the boiler service, the invoice comes by post later.",
+        "The thermostat beside the boiler needs new batteries before Sam arrives.",
+        "Our boiler service reminder is set for the week before, ask Sam to confirm.",
+        "The service report from Sam goes to the letting agent after the visit.",
+    ]
+    note = {"id": 7, "content": "# Boiler\n\n" + " ".join(lines) + " " + "Unrelated filler about the garden. " * 40, "category": "Home"}
+    question = "When is the boiler service due and who is Sam?"
+    small = composer.brief(question, [note])
+    big = composer.brief(question, [note], notes_chars=8000)
+    assert small and big
+    assert big["quoted"] > small["quoted"] >= 1
+    assert composer_brief.brief_limits(None) == (composer.BRIEF_POINTS, composer.BRIEF_PER_NOTE)

@@ -320,3 +320,20 @@ def asks(text: str) -> bool:
     """The words ask for an edit history ("how many times and when did I edit X", "... and what did I add"): one
     ask the history reader answers whole, never parts (`composer_long.asked_parts`)."""
     return len(text) <= 160 and bool(_ASKED.search(text)) and bool(_EDIT.search(text))
+
+
+#: A message that asks for something to be changed, in any mood: "archive my old notes", "can you rename it",
+#: "I want that moved". A question that only reads ("what are my plain notes about") has none of these, so a
+#: write card for it is the model's own idea and says so (L-chat-818).
+_CHANGE = re.compile(
+    r"\b(?:add|make|create|new|edit|chang\w*|updat\w*|renam\w*|mov\w*|delet\w*|remov\w*|archiv\w*|pin|unpin|tag|untag|"
+    r"fil(?:e|ed|ing)|merg\w*|tidy|sav\w*|writ\w*|set|remind\w*|schedul\w*|clean\w*|organi[sz]\w*|sort|fix|"
+    r"put|turn|link|split|join|trash|bin|restore|reword\w*|rewrit\w*|appen\w*|insert\w*|replac\w*|mark|cop(?:y|ied)|"
+    r"star|colou?r|do it|go ahead)\b",
+    re.I,
+)
+
+
+def asks_change(text: str) -> bool:
+    """Whether the person's own words ask for something to be changed."""
+    return bool(_CHANGE.search(text or ""))

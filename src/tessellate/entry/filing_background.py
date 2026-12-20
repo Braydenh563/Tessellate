@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import janitor, model_category
 from tessellate.core import deps, jobruns, jobs
 from tessellate.core.database import Entry, impersonate_workspace
-from tessellate.entry import app_import, filing_retry, manager, manager_text, tag_suggestions
+from tessellate.entry import app_import, duplicates, filing_retry, manager, manager_text, tag_suggestions
 from tessellate.entry.filing_late import LateFiling as _LateFiling
 from tessellate.search import search_manager
 
@@ -27,18 +27,23 @@ logger = logging.getLogger("tessellate.api.entries")
 def near_duplicate(session: Session, entry):  # noqa: ANN001, ANN201
     """The saved note that says almost the same thing as `entry`, as
     `(other, score)`, or None. Purely informational: the save has already
-    happened."""
+    happened. Meaning first (the embedder), then the words the two share, so
+    a repeat is noticed with no model running (L-general-605)."""
     try:
         results = search_manager.semantic_search(
             session, entry.content, deps.get_embeddings(), limit=3
         )
     except Exception:
         logger.warning("the near-duplicate check failed; the note is saved", exc_info=True)
-        return None
+        results = None
     for other, score in results or []:
         if other.id != entry.id and score >= 0.9:
             return other, score
-    return None
+    try:
+        return duplicates.closest(session, entry)
+    except Exception:
+        logger.warning("the word-overlap duplicate check failed; the note is saved", exc_info=True)
+        return None
 
 
 def _file_entry_now(
