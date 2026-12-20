@@ -100,7 +100,7 @@ def tokens(text: str) -> list[str]:
     out = []
     for run in _CJK.findall(text or ""):
         out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
-    for word in _WORD.findall((text or "").lower()):
+    for word in _WORD.findall(filing_noise.plain_links(text or "").lower()):
         word = word.replace("'", "")
         if len(word) >= 2 and word not in _STOP and not filing_noise.is_noise(word):
             out.append(filing_noise.fold(word))
@@ -580,6 +580,7 @@ class _NoteRead:
     lengths: dict
     profiles: dict
     lexicon: dict
+    proper: frozenset = frozenset()  # the people the note names (`filing_noise.proper_names`)
 
 
 def _take_out_excluded(corpus, scope, names: dict, exclude_entry_id: int | None, held: dict, profiles: dict) -> None:  # noqa: ANN001
@@ -700,7 +701,7 @@ def _candidate_for(name: str, count: int, read: _NoteRead) -> Candidate | None:
         },
         notes=count, named=named, lexicon=list(taught),
     )
-    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums)
+    candidate.evidence = filing_evidence.evidence(name, candidate.words, candidate.topics, named, bool(taught), read.sums, read.proper)
     return candidate
 
 
@@ -728,10 +729,7 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
 
 
 def _word_counts(wanted: list) -> dict:
-    bag: dict[str, float] = {}
-    for word in wanted:
-        bag[word] = bag.get(word, 0.0) + 1.0
-    return bag
+    return {word: float(wanted.count(word)) for word in dict.fromkeys(wanted)}
 
 
 def _note_read(session: Session, note: tuple, query_bag: dict, corpus_side: tuple, stray: dict) -> _NoteRead:
@@ -782,6 +780,7 @@ def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None
     covered = shape is not None and _holds_topic(shape[0], held, profiles)
     note_topics = _shape_said(shape, covered, note_topics, strong)
     read = _note_read(session, (wanted, hits, note_topics, strong, knn_votes), query_bag, (idf, sums, lengths, profiles), stray)
+    read.proper = frozenset(filing_noise.proper_names(content))
     ranked = [c for c in (_candidate_for(name, count, read) for name, count in held.items()) if c is not None]
     ranked.sort(key=lambda c: c.score, reverse=True)
     decision = Decision(ranked=ranked, filed=None, sensitive=sensitive)
@@ -863,6 +862,7 @@ def filing_call(session: Session, content: str, exclude_entry_id: int | None = N
 
 #: A note whose words match nothing in the notebook (another language, a new subject).
 NO_WORDS_WHY = "No words in this note match your notebook yet, so it waits for you to choose."
+NOT_SURE_WHY = "Not sure where this goes, so it waits for you to choose."  # L-general-875
 
 
 def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -> str:
@@ -873,7 +873,7 @@ def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -
         return f"It reads as {held}, so it waits for you to choose."
     if len(choices) > 1:
         return f"A close call between {_and_list([name for name, _ in choices])}, so it waits for you to choose."
-    return "Not sure enough to file it, so it waits for you to choose." if choices else NO_WORDS_WHY
+    return NOT_SURE_WHY if choices else NO_WORDS_WHY
 
 
 def _and_list(names: list[str]) -> str:
