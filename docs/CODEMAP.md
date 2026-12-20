@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9827, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14715, test files 4317, tests 30039, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9827, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14715, test files 4318, tests 30042, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9827)
 
@@ -16951,22 +16951,22 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/mcp-oauth/requests` | GET | `list_requests` | src/tessellate/api/routes_mcp_oauth.py:178 |
 | `/mcp-oauth/requests/{request_id}/approve` | POST | `approve_request` | src/tessellate/api/routes_mcp_oauth.py:183 |
 | `/mcp-oauth/requests/{request_id}/deny` | POST | `deny_request` | src/tessellate/api/routes_mcp_oauth.py:195 |
-| `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1380 |
+| `/media` | GET | `list_media` | src/tessellate/api/routes_files.py:1383 |
 | `/media-link` | POST | `media_link` | src/tessellate/api/routes_auth.py:1150 |
 | `/media-session` | POST | `media_session` | src/tessellate/api/routes_auth.py:1133 |
 | `/media/board-thumb/{board_id}` | GET | `get_thumbnail` | src/tessellate/api/wb_preview.py:919 |
-| `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1528 |
-| `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1503 |
-| `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1472 |
-| `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1650 |
-| `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1681 |
-| `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1671 |
+| `/media/meta/{filename}` | GET | `media_meta` | src/tessellate/api/routes_files.py:1531 |
+| `/media/orphans` | DELETE | `clean_orphaned_media` | src/tessellate/api/routes_files.py:1506 |
+| `/media/orphans` | GET | `list_orphaned_media` | src/tessellate/api/routes_files.py:1475 |
+| `/media/pdf-info/{filename}` | GET | `media_pdf_info` | src/tessellate/api/routes_files.py:1653 |
+| `/media/pdf-page/{filename}/{index}` | GET | `media_pdf_page` | src/tessellate/api/routes_files.py:1684 |
+| `/media/pdf-unlock/{filename}` | POST | `media_pdf_unlock` | src/tessellate/api/routes_files.py:1674 |
 | `/media/recordings/{recording_id}` | GET | `recording_audio` | src/tessellate/api/routes_recordings.py:747 |
-| `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1804 |
-| `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1581 |
+| `/media/restore` | POST | `restore_media` | src/tessellate/api/routes_files.py:1807 |
+| `/media/text/{filename}` | GET | `media_text` | src/tessellate/api/routes_files.py:1584 |
 | `/media/upload` | POST | `upload_media` | src/tessellate/api/routes_files.py:1220 |
-| `/media/{filename}` | GET | `get_media` | src/tessellate/api/routes_files.py:1833 |
-| `/media/{upload_id}` | DELETE | `delete_media` | src/tessellate/api/routes_files.py:1762 |
+| `/media/{filename}` | GET | `get_media` | src/tessellate/api/routes_files.py:1836 |
+| `/media/{upload_id}` | DELETE | `delete_media` | src/tessellate/api/routes_files.py:1765 |
 | `/media/{upload_id}` | PUT | `rename_media` | src/tessellate/api/routes_files_exports.py:202 |
 | `/media/{upload_id}/caption` | POST | `caption_media` | src/tessellate/api/routes_files_exports.py:339 |
 | `/media/{upload_id}/library` | POST | `save_media_to_library` | src/tessellate/api/routes_files_exports.py:259 |
@@ -29249,8 +29249,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `AttachmentGalleryOut` | src/tessellate/api/routes_files.py:268 |
 | `AttachmentRenameBody` | src/tessellate/api/routes_files.py:1109 |
 | `FileTextIn` | src/tessellate/api/routes_files.py:793 |
-| `MediaOrphansOut` | src/tessellate/api/routes_files.py:1455 |
-| `MediaUploadOut` | src/tessellate/api/routes_files.py:1287 |
+| `MediaOrphansOut` | src/tessellate/api/routes_files.py:1458 |
+| `MediaUploadOut` | src/tessellate/api/routes_files.py:1290 |
 | `PdfInfoOut` | src/tessellate/api/routes_files.py:857 |
 | `PdfUnlockIn` | src/tessellate/api/routes_files.py:878 |
 | `RestoreBody` | src/tessellate/api/routes_files.py:1077 |
@@ -29259,22 +29259,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_attachment_size` | src/tessellate/api/routes_files.py:436 |
 | `_caption_with_vision` | src/tessellate/api/routes_files.py:628 |
 | `_describe_from_text` | src/tessellate/api/routes_files.py:551 |
-| `_embed_pattern` | src/tessellate/api/routes_files.py:1718 |
+| `_embed_pattern` | src/tessellate/api/routes_files.py:1721 |
 | `_existing_attachment` | src/tessellate/api/routes_files.py:227 |
 | `_existing_upload` | src/tessellate/api/routes_files.py:233 |
-| `_extracted_text` | src/tessellate/api/routes_files.py:1827 |
-| `_media_size` | src/tessellate/api/routes_files.py:1573 |
-| `_media_upload_path` | src/tessellate/api/routes_files.py:1640 |
+| `_extracted_text` | src/tessellate/api/routes_files.py:1830 |
+| `_media_size` | src/tessellate/api/routes_files.py:1576 |
+| `_media_upload_path` | src/tessellate/api/routes_files.py:1643 |
 | `_pdf_info` | src/tessellate/api/routes_files.py:887 |
 | `_pdf_unlock` | src/tessellate/api/routes_files.py:901 |
 | `_put_notes_back` | src/tessellate/api/routes_files.py:1101 |
 | `_read_locally` | src/tessellate/api/routes_files.py:520 |
 | `_read_with_vision` | src/tessellate/api/routes_files.py:645 |
-| `_readings` | src/tessellate/api/routes_files.py:1368 |
+| `_readings` | src/tessellate/api/routes_files.py:1371 |
 | `_refuse_while_sealed` | src/tessellate/api/routes_files.py:218 |
 | `_save_file_text` | src/tessellate/api/routes_files.py:822 |
 | `_store_typed_reading` | src/tessellate/api/routes_files.py:490 |
-| `_strip_embeds` | src/tessellate/api/routes_files.py:1724 |
+| `_strip_embeds` | src/tessellate/api/routes_files.py:1727 |
 | `_vision_model` | src/tessellate/api/routes_files.py:614 |
 | `_within` | src/tessellate/api/routes_files.py:81 |
 | `_write_upload` | src/tessellate/api/routes_files.py:135 |
@@ -29284,22 +29284,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `attached_file_pdf_page` | src/tessellate/api/routes_files.py:940 |
 | `attached_file_pdf_unlock` | src/tessellate/api/routes_files.py:927 |
 | `attached_file_text` | src/tessellate/api/routes_files.py:751 |
-| `clean_orphaned_media` | src/tessellate/api/routes_files.py:1504 |
+| `clean_orphaned_media` | src/tessellate/api/routes_files.py:1507 |
 | `delete_file` | src/tessellate/api/routes_files.py:1045 |
-| `delete_media` | src/tessellate/api/routes_files.py:1763 |
+| `delete_media` | src/tessellate/api/routes_files.py:1766 |
 | `download_file` | src/tessellate/api/routes_files.py:243 |
-| `get_media` | src/tessellate/api/routes_files.py:1834 |
+| `get_media` | src/tessellate/api/routes_files.py:1837 |
 | `list_attachment_gallery` | src/tessellate/api/routes_files.py:349 |
-| `list_media` | src/tessellate/api/routes_files.py:1381 |
-| `list_orphaned_media` | src/tessellate/api/routes_files.py:1473 |
-| `media_meta` | src/tessellate/api/routes_files.py:1529 |
-| `media_pdf_info` | src/tessellate/api/routes_files.py:1651 |
-| `media_pdf_page` | src/tessellate/api/routes_files.py:1682 |
-| `media_pdf_unlock` | src/tessellate/api/routes_files.py:1672 |
-| `media_text` | src/tessellate/api/routes_files.py:1582 |
+| `list_media` | src/tessellate/api/routes_files.py:1384 |
+| `list_orphaned_media` | src/tessellate/api/routes_files.py:1476 |
+| `media_meta` | src/tessellate/api/routes_files.py:1532 |
+| `media_pdf_info` | src/tessellate/api/routes_files.py:1654 |
+| `media_pdf_page` | src/tessellate/api/routes_files.py:1685 |
+| `media_pdf_unlock` | src/tessellate/api/routes_files.py:1675 |
+| `media_text` | src/tessellate/api/routes_files.py:1585 |
 | `rename_file` | src/tessellate/api/routes_files.py:1114 |
 | `restore_file` | src/tessellate/api/routes_files.py:1082 |
-| `restore_media` | src/tessellate/api/routes_files.py:1805 |
+| `restore_media` | src/tessellate/api/routes_files.py:1808 |
 | `reveal_folder` | src/tessellate/api/routes_files.py:1164 |
 | `safe_filename` | src/tessellate/api/routes_files.py:67 |
 | `save_attached_file_text` | src/tessellate/api/routes_files.py:802 |
@@ -36909,7 +36909,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30039)
+## Tests (30042)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41109,6 +41109,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_stroke_paint_key.py | 3 |
 | tests/test_wb_structure.py | 10 |
 | tests/test_wb_style_tab.py | 6 |
+| tests/test_wb_svg_refusal_143.py | 3 |
 | tests/test_wb_table.py | 9 |
 | tests/test_wb_table_merge.py | 21 |
 | tests/test_wb_table_paste.py | 6 |
@@ -41633,7 +41634,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:623 |
+| Owner calls | docs/roadmap/LEDGER.md:622 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -41875,22 +41876,22 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | chat | docs/roadmap/LEDGER.md:87 |
 | chat | docs/roadmap/LEDGER.md:899 |
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:983 |
-| documents | docs/roadmap/LEDGER.md:312 |
+| documents | docs/roadmap/LEDGER.md:311 |
 | documents | docs/roadmap/LEDGER.md:923 |
-| general | docs/roadmap/LEDGER.md:452 |
+| general | docs/roadmap/LEDGER.md:451 |
 | graph | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:887 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:995 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:380 |
+| mindmap | docs/roadmap/LEDGER.md:379 |
 | mindmap | docs/roadmap/LEDGER.md:935 |
-| timeline | docs/roadmap/LEDGER.md:435 |
+| timeline | docs/roadmap/LEDGER.md:434 |
 | timeline | docs/roadmap/LEDGER.md:959 |
-| ui-modernisation | docs/roadmap/LEDGER.md:385 |
+| ui-modernisation | docs/roadmap/LEDGER.md:384 |
 | ui-modernisation | docs/roadmap/LEDGER.md:947 |
 | whiteboard | docs/roadmap/LEDGER.md:281 |
 | whiteboard | docs/roadmap/LEDGER.md:911 |
-| world-class | docs/roadmap/LEDGER.md:439 |
+| world-class | docs/roadmap/LEDGER.md:438 |
 | world-class | docs/roadmap/LEDGER.md:971 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |

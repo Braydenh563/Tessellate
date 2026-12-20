@@ -137,6 +137,8 @@
       if (wbFmtState.pdf?.isPdf(file)) return wbFmtState.pdf.place(file, x, y);
       if (!file) return;
       //: Said, not dropped silently (L-whiteboard-36): a board takes pictures and PDFs.
+      //: An SVG is an image to the picker and not to the server (L-whiteboard-143): said here, nothing sent.
+      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) return toast("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram.", "info");
       if (!file.type?.startsWith("image/")) return toast(`A board takes pictures and PDFs; ${file.name || "that file"} is neither.`, "info");
       if (file.size > wbPictureCap) return wbPictureTooBig();
       try {

@@ -1241,6 +1241,9 @@ def upload_media(
     media_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = Path(file.filename or "file").suffix[:12].lower()
+    if suffix == ".svg":
+        #: An image to every file picker, and script-bearing markup to this server (L-whiteboard-143).
+        raise HTTPException(status_code=415, detail="An SVG cannot be placed as a picture. Save it as a PNG first.")
     if suffix not in MEDIA_SUFFIXES:
         raise HTTPException(
             status_code=415,
