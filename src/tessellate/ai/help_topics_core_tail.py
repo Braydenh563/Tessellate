@@ -1948,21 +1948,21 @@ TAIL_TOPICS.extend(
                 'priority. Times like "tomorrow at 5pm", "next Friday", '
                 '"tonight", "in 20 minutes" or "every Tuesday" (saved as a weekly repeat) are read with no AI and shown as chips '
                 "under the box before Enter (press one to leave it as words); with no "
-                "day or time it asks for one rather than guessing, and the AI is asked only for a phrasing those rules miss. Or type the reminder, pick a priority (normal, low or "
+                "day or time it asks for one rather than guessing. Or type the reminder, pick a priority (normal, low or "
                 "high) and a repeat (once, daily, weekly or monthly), and use Quick "
                 "set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow 9am, "
                 "tomorrow 2pm, this weekend or next week. A due reminder can be "
-                "snoozed one hour or to tomorrow 9am (ten minutes is on its menu; Undo in the toast puts the time back), "
+                "snoozed one hour or to tomorrow 9am (ten minutes is on its menu), "
                 "edited in place (its early alert too), or ticked "
                 "done (one linked to a note asks for a one-line outcome to add to it); Triage, on Overdue, sorts the late ones: Still matters, Drop or Reschedule; the Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them. Completed ones page at the foot. One that names a person or topic shows its last notes when it fires. Add to calendar (.ics), on "
                 "a reminder's menu, saves it as a calendar file, and Add all to "
                 "calendar (.ics) in the More menu saves every upcoming one (each event "
                 "carries an alert at its due time, or its early alert); Add to Google "
                 "Calendar and Add to Outlook, beside it, open that service's add-event "
-                "page with the reminder's title and time, only when you press them, never the note's text; Import a "
+                "page with the title and time, only when you press them; Import a "
                 "calendar (.ics) there reads a calendar file as reminders and names "
                 "any event it skipped. Calendar beside List opens the Timeline's "
-                "calendar with only reminders, where one drags to another day. Press t then r to jump here from anywhere."
+                "calendar with only reminders, where one drags to another day. Make it an event (More options) adds an end, a place and people, and may be past; the chat adds one too. Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},
         },
