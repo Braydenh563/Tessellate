@@ -830,6 +830,19 @@ def _reminder_set(result: dict, args: dict) -> Said:
     return f"I'll remind you to {_lower_first(str(result.get('text') or args.get('text') or 'do that'))} on {when}{f', then {again}' if again else ''}.", "", _chips(("Open Reminders", REMINDERS))
 
 
+def _event_added(result: dict, args: dict) -> Said:
+    text = str(result.get("text") or args.get("text") or "that event")
+    return f"Added the event “{text}” on {_when(result.get('start'))}.", "", _chips(("Open Reminders", REMINDERS))
+
+
+def _events(result: dict, args: dict) -> Said:
+    rows = [r for r in result.get("events") or [] if isinstance(r, dict)]
+    if not rows:
+        return "You have no events waiting.", "", _chips(("Open Reminders", REMINDERS))
+    table = _table(["Event", "When"], [[r.get("text"), _when(r.get("start"))] for r in rows[:12]])
+    return f"You have {count_noun(len(rows), 'event')} waiting.", table, _chips(("Open Reminders", REMINDERS))
+
+
 def _lower_first(text: str) -> str:
     first = text.split(" ", 1)[0]
     return text if any(c.isupper() for c in first[1:]) else text[:1].lower() + text[1:]
@@ -922,7 +935,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "export_notes": _did, "delete_reminder": _reminder_binned, "render_mermaid": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "export_notes": _did, "delete_reminder": _reminder_binned, "add_event": _event_added, "list_events": _events, "render_mermaid": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),
