@@ -27,3 +27,14 @@ def test_choosing_a_tool_with_no_board_on_screen_does_not_throw() -> None:
     body = _read("whiteboard-render.js")
     fn = body[body.index("function updateWbCursor()"):][:600]
     assert "if (!board) return;" in fn and "boardEl().setAttribute" not in fn
+
+
+def test_escape_ends_a_divider_drag_and_goes_no_further() -> None:
+    """L-ui-modernisation-502: the shared drag ended on Escape but let it on, closing the ER builder underneath. The
+    blur, release, cancel and lost-capture ends were already in `trackSeparatorValue.drag` (INBOX 1921, 1922)."""
+    body = _read("sidebar-resize.js")
+    drag = body[body.index("trackSeparatorValue.drag = (move, after, event)"):][:1800]
+    esc = drag[drag.index("const esc"):][:260]
+    assert "e.stopPropagation();" in esc and "end();" in esc
+    for end in ('"pointerup"', '"pointercancel"', '"blur"', "lostpointercapture"):
+        assert end in drag

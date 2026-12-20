@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 66 | 0 | 2 | 3 | 66 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 41 | 0 | 2 | 25 | 41 |
+| ui-modernisation | 0 | 40 | 0 | 2 | 25 | 40 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 166 | 0 | 12 | 50 | 166 |
-| all | 0 | 547 | 0 | 24 | 231 | 547 |
+| all | 0 | 546 | 0 | 24 | 231 | 546 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -386,7 +386,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-498** `ui-modernisation` open, S: [med] Timeline rows are `li role=button` holding 8 buttons. From deep audit ux 2026-12-19, UX-22, med a11y. Evidence: axe serious `list` x2 in both themes (`section[data-bucket] > .timeline-rows`); timeline.js:1547; nested interactive Verified: run (axe) + code. Fix (the class): keep `li` a listitem with one open button inside, or the Library roving recipe
 - [ ] **L-ui-modernisation-499** `ui-modernisation` open, M: [med] Card lists cost many Tab stops. From deep audit ux 2026-12-19, UX-23, med a11y. Evidence: consist.js: each note card about 12 stops (46 notes about 550), each Timeline row 9, no arrow-key roving; Library already roves (`LIBRARY_CARD_STOPS`, library-cards.js:333) Verified: run. Fix (the class): reuse the Library roving recipe on Notes and Timeline
 - [ ] **L-ui-modernisation-500** `ui-modernisation` open, S: [low] Small fine-pointer targets. From deep audit ux 2026-12-19, UX-24, low a11y. Evidence: switches 32x18 (`.setting-check`, #ask-use-ai, Skills 98, Tools 99), `div.sidebar-resize` 11 px, `.dgm-split-handle` 13 px, digest quoted spans 15 px high, `input.capture-bar-input` 19 px wide (also UX-01); a 157x18 link in Models; touch at 390 passes (0 under 44) Verified: run. Fix (the class): a 24 px `--target-min` for fine pointers; grips widened with a transparent hit area
-- [ ] **L-ui-modernisation-502** `ui-modernisation` open, S: [med] Divider drags have no cancel. From deep audit ux 2026-12-19, UX-26, med bug. Evidence: `.dgm-split-handle`: `body.resizing-sidebar` survives window blur and Escape; Escape mid-drag in ER closed the builder; documents-view.js:20 has no blur, Escape, lostpointercapture or setPointerCapture Verified: run + code. Fix (the class): setPointerCapture plus lostpointercapture, blur and Escape ends in the shared `trackSeparatorValue`; 1922 k open, re-verified
 - [ ] **L-ui-modernisation-503** `ui-modernisation` open, S: [low] A missing data package returns a 500. From deep audit ux 2026-12-19, UX-27, low bug. Evidence: `/timeline/holidays/regions` 500 x10 (ModuleNotFoundError holidays) from Settings > Search index and Timeline; requirements.txt:67 lists it, this venv lacks it Verified: run. Fix (the class): route returns an empty list when the module is absent
 - [ ] **L-ui-modernisation-505** `ui-modernisation` open, M: Settings pane switches under 50 ms via one checkVisibility helper replacing offsetParent checks. From BACKLOG audit 2026-12-19, BL-11-4, area performance, impact 2. Evidence: Two failed attempts and the blocker named in entry (settings-wiring.js:579, settings-find.js:297); L-world-class-622 not open
 - [ ] **L-ui-modernisation-507** `ui-modernisation` open, M: Per-surface font choice (UI, note body, code). From BACKLOG audit 2026-12-19, BL-15-1, area shell-settings, impact 2. Evidence: Atkinson Hyperlegible built (settings.html:2025 value readable); per-surface pair not in 00-tokens-shell.css
