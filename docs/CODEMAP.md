@@ -18717,15 +18717,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `us_to_uk` | src/tessellate/ai/chat_directives_render.py:147 |
 | `whole` | src/tessellate/ai/chat_directives_render.py:276 |
 
-### src/tessellate/ai/chat_recall.py (5)
+### src/tessellate/ai/chat_recall.py (6)
 
 | Name | File:line |
 |---|---|
-| `_by_meaning` | src/tessellate/ai/chat_recall.py:62 |
-| `_by_words` | src/tessellate/ai/chat_recall.py:44 |
-| `_messages` | src/tessellate/ai/chat_recall.py:25 |
-| `_row` | src/tessellate/ai/chat_recall.py:33 |
-| `recall` | src/tessellate/ai/chat_recall.py:91 |
+| `_by_meaning` | src/tessellate/ai/chat_recall.py:90 |
+| `_by_words` | src/tessellate/ai/chat_recall.py:73 |
+| `_excerpts` | src/tessellate/ai/chat_recall.py:45 |
+| `_messages` | src/tessellate/ai/chat_recall.py:26 |
+| `_row` | src/tessellate/ai/chat_recall.py:34 |
+| `recall` | src/tessellate/ai/chat_recall.py:118 |
 
 ### src/tessellate/ai/chunks.py (4)
 
@@ -26303,28 +26304,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_step` | src/tessellate/ai/skills_audit.py:42 |
 
-### src/tessellate/ai/slash.py (18)
+### src/tessellate/ai/slash.py (15)
 
 | Name | File:line |
 |---|---|
 | `Command` | src/tessellate/ai/slash.py:39 |
 | `_count` | src/tessellate/ai/slash.py:57 |
-| `_help` | src/tessellate/ai/slash.py:140 |
-| `_inferred` | src/tessellate/ai/slash.py:234 |
-| `_made` | src/tessellate/ai/slash.py:100 |
+| `_help` | src/tessellate/ai/slash.py:96 |
+| `_inferred` | src/tessellate/ai/slash.py:190 |
 | `_recent` | src/tessellate/ai/slash.py:47 |
-| `_today` | src/tessellate/ai/slash.py:154 |
-| `_untagged` | src/tessellate/ai/slash.py:126 |
-| `_when_said` | src/tessellate/ai/slash.py:93 |
-| `_window` | src/tessellate/ai/slash.py:82 |
-| `_yesterday` | src/tessellate/ai/slash.py:158 |
-| `answer` | src/tessellate/ai/slash.py:258 |
-| `catalogue` | src/tessellate/ai/slash.py:300 |
-| `chips` | src/tessellate/ai/slash.py:276 |
-| `infer` | src/tessellate/ai/slash.py:246 |
-| `parse` | src/tessellate/ai/slash.py:190 |
-| `spoken` | src/tessellate/ai/slash.py:180 |
-| `timeline` | src/tessellate/ai/slash.py:285 |
+| `_today` | src/tessellate/ai/slash.py:110 |
+| `_untagged` | src/tessellate/ai/slash.py:82 |
+| `_yesterday` | src/tessellate/ai/slash.py:114 |
+| `answer` | src/tessellate/ai/slash.py:214 |
+| `catalogue` | src/tessellate/ai/slash.py:256 |
+| `chips` | src/tessellate/ai/slash.py:232 |
+| `infer` | src/tessellate/ai/slash.py:202 |
+| `parse` | src/tessellate/ai/slash.py:146 |
+| `spoken` | src/tessellate/ai/slash.py:136 |
+| `timeline` | src/tessellate/ai/slash.py:241 |
 
 ### src/tessellate/ai/slash_args.py (1)
 
@@ -26339,10 +26337,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_edited` | src/tessellate/ai/slash_extra.py:64 |
 | `_guide` | src/tessellate/ai/slash_extra.py:60 |
 | `_list_said` | src/tessellate/ai/slash_extra.py:38 |
-| `_onthisday` | src/tessellate/ai/slash_extra.py:113 |
-| `_questions` | src/tessellate/ai/slash_extra.py:133 |
-| `_thisweek` | src/tessellate/ai/slash_extra.py:107 |
-| `_with` | src/tessellate/ai/slash_extra.py:88 |
+| `_onthisday` | src/tessellate/ai/slash_extra.py:109 |
+| `_questions` | src/tessellate/ai/slash_extra.py:129 |
+| `_thisweek` | src/tessellate/ai/slash_extra.py:105 |
+| `_with` | src/tessellate/ai/slash_extra.py:86 |
 
 ### src/tessellate/ai/slash_make.py (4)
 
@@ -26353,7 +26351,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_remind` | src/tessellate/ai/slash_make.py:35 |
 | `_tag` | src/tessellate/ai/slash_make.py:24 |
 
-### src/tessellate/ai/slash_more.py (28)
+### src/tessellate/ai/slash_more.py (31)
 
 | Name | File:line |
 |---|---|
@@ -26363,6 +26361,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_due` | src/tessellate/ai/slash_more.py:263 |
 | `_find` | src/tessellate/ai/slash_more.py:104 |
 | `_listed` | src/tessellate/ai/slash_more.py:97 |
+| `_made` | src/tessellate/ai/slash_more.py:364 |
 | `_month` | src/tessellate/ai/slash_more.py:151 |
 | `_more` | src/tessellate/ai/slash_more.py:53 |
 | `_newest` | src/tessellate/ai/slash_more.py:91 |
@@ -26380,6 +26379,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_tags_of` | src/tessellate/ai/slash_more.py:57 |
 | `_todo` | src/tessellate/ai/slash_more.py:243 |
 | `_when` | src/tessellate/ai/slash_more.py:256 |
+| `_when_said` | src/tessellate/ai/slash_more.py:357 |
+| `_window` | src/tessellate/ai/slash_more.py:346 |
 | `category_counts` | src/tessellate/ai/slash_more.py:213 |
 | `count_arg` | src/tessellate/ai/slash_more.py:65 |
 | `empty_timeline` | src/tessellate/ai/slash_more.py:199 |
@@ -27684,14 +27685,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_found_skill` | src/tessellate/ai/tools/tool_skill_args.py:17 |
 | `_skill_values` | src/tessellate/ai/tools/tool_skill_args.py:36 |
 
-### src/tessellate/ai/tools/tool_skills.py (4)
+### src/tessellate/ai/tools/tool_skills.py (3)
 
 | Name | File:line |
 |---|---|
-| `_delete_skill` | src/tessellate/ai/tools/tool_skills.py:101 |
-| `_excerpts` | src/tessellate/ai/tools/tool_skills.py:26 |
-| `_search_chat_history` | src/tessellate/ai/tools/tool_skills.py:54 |
-| `_verify_block` | src/tessellate/ai/tools/tool_skills.py:74 |
+| `_delete_skill` | src/tessellate/ai/tools/tool_skills.py:73 |
+| `_search_chat_history` | src/tessellate/ai/tools/tool_skills.py:26 |
+| `_verify_block` | src/tessellate/ai/tools/tool_skills.py:46 |
 
 ### src/tessellate/ai/tools/tool_table.py (8)
 

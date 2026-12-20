@@ -341,3 +341,47 @@ RUN = {
     "stats": _stats,
     "orphans": _orphans,
 }
+
+
+def _window(arg: str, today: date) -> tuple[date, date, str] | None:
+    """The days `arg` names ("yesterday", "last week", "since 3 October"),
+    read the way a question is (`composer.plan`)."""
+    from tessellate.ai import composer
+
+    plan = composer.plan(f"what did I write {arg}", today)
+    if plan.window:
+        return plan.window[0], plan.window[1], plan.window_phrase or arg
+    return None
+
+
+def _when_said(phrase: str) -> str:
+    """A span as a sentence says it ("last week", "on 3 October"); the one door `slash_extra` reads it through."""
+    from tessellate.ai import composer
+
+    return composer.window_said(phrase)
+
+
+def _made(session: Session, arg: str, now: datetime) -> str:
+    if not arg.strip():
+        return "Say when: /made today, /made yesterday, /made last week or /made since 3 October."
+    span = _window(arg.strip(), now.date())
+    if span is None:
+        return f"I couldn't read “{arg.strip()}” as a day or a span. Try /made yesterday, /made last week or /made in March."
+    start, end, phrase = span
+    entry, visible = _notes()
+    rows = list(session.scalars(
+        select(entry).where(*visible, entry.created_at >= datetime.combine(start, datetime.min.time()),
+                            entry.created_at < datetime.combine(end + timedelta(days=1), datetime.min.time()))
+        .order_by(entry.created_at.desc(), entry.id.desc())
+    ))
+    if not rows:
+        from tessellate.ai import composer
+        from tessellate.ai import composer_empty
+
+        first, last = session.execute(select(func.min(entry.created_at), func.max(entry.created_at)).where(*visible)).one()
+        return composer_empty.empty_window(phrase, first.date() if first else None, last.date() if last else None, seed=arg, today=now.date())
+    from tessellate.ai import composer
+    from tessellate.ai import composer_empty
+
+    lead = f"You wrote {realise.count_noun(len(rows), 'note')} {composer.window_said(phrase)}:"
+    return f"{lead}\n\n{_rows(session, rows)}{_more(len(rows))}"

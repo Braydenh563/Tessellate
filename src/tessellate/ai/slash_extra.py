@@ -21,7 +21,7 @@ from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise, slash_make
-from tessellate.ai.slash_more import SHOWN, _day, _more, _newest, _notes, _pinned, _rows, note_title
+from tessellate.ai.slash_more import SHOWN, _day, _made, _more, _newest, _notes, _pinned, _rows, _when_said, _window, note_title
 
 #: The kinds `/list` names, and the words the composer's own lists answer to.
 LIST_KINDS = {
@@ -64,11 +64,9 @@ def _guide(name: str) -> Callable[[Session, str, datetime], str]:
 def _edited(session: Session, arg: str, now: datetime) -> str:
     """What a person changed in the span: `edited_at`, which a view, a pin or
     the AI's filing never moves (`manager.mark_edited`)."""
-    from tessellate.ai import slash
-
     if not arg.strip():
         return "Say when: /edited today, /edited yesterday, /edited last week or /edited since 3 October."
-    span = slash._window(arg.strip(), now.date())  # noqa: SLF001
+    span = _window(arg.strip(), now.date())  # noqa: SLF001
     if span is None:
         return f"I couldn't read “{arg.strip()}” as a day or a span. Try /edited yesterday, /edited last week or /edited in March."
     start, end, phrase = span
@@ -79,7 +77,7 @@ def _edited(session: Session, arg: str, now: datetime) -> str:
         entry.edited_at < datetime.combine(end + timedelta(days=1), datetime.min.time()),
         order=entry.edited_at.desc(),
     )
-    when = slash._when_said(phrase)  # noqa: SLF001
+    when = _when_said(phrase)  # noqa: SLF001
     if not rows:
         return f"You edited no notes {when}."
     return f"You edited {realise.count_noun(len(rows), 'note')} {when}:\n\n{_rows(session, rows)}{_more(len(rows))}"
@@ -105,9 +103,7 @@ def _with(session: Session, arg: str, now: datetime) -> str:
 
 
 def _thisweek(session: Session, arg: str, now: datetime) -> str:
-    from tessellate.ai import slash
-
-    return slash._made(session, "this week", now)  # noqa: SLF001
+    return _made(session, "this week", now)  # noqa: SLF001
 
 
 def _onthisday(session: Session, arg: str, now: datetime) -> str:

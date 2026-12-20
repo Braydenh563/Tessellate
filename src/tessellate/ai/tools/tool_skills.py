@@ -8,7 +8,7 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 
-from tessellate.ai.tools._common import PREVIEW_CHARS, ToolError, _clip, _limit_arg
+from tessellate.ai.tools._common import ToolError, _clip, _limit_arg
 from sqlalchemy.orm import Session
 from tessellate.core import deps
 from tessellate.ai import skills
@@ -21,34 +21,6 @@ from tessellate.ai import skills
 # to. These tools are the "unless you ask for it by name" half of that rule, 
 # nothing arrives in context unless the model goes and gets it.
 
-
-
-def _excerpts(messages: list, term: str) -> list[dict]:
-    """The matching turns of one chat, or its opening exchange when none match."""
-    # The matching exchanges, not the whole thread: a long conversation
-    # would spend the entire budget on one tool call. Whole turns, though
-    #, a question that matched without the answer that followed it is
-    # useless for "what did we decide?", which is the question this tool
-    # exists to answer.
-    wanted_indexes: set[int] = set()
-    for index, message in enumerate(messages):
-        content = str(message.get("content", ""))
-        if not term or term.lower() in content.lower():
-            turn_start = index - (index % 2)
-            wanted_indexes.update({turn_start, turn_start + 1})
-        if len(wanted_indexes) >= 6:
-            break
-    excerpts = [
-        {
-            "role": messages[i].get("role"),
-            "text": _clip(str(messages[i].get("content", "")), PREVIEW_CHARS),
-        }
-        for i in sorted(wanted_indexes)
-        if i < len(messages)
-    ]
-    return excerpts or [
-        {"role": m.get("role"), "text": _clip(str(m.get("content", "")), PREVIEW_CHARS)} for m in messages[:2]
-    ]
 
 
 def _search_chat_history(session: Session, args: dict) -> dict:
