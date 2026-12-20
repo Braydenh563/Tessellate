@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors, tone
+from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors, model_facts, tone
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -691,7 +691,7 @@ def system_content(
     profile: str = "",
     persona_prompt: str | None = None,
     mode: str | None = None,
-    ask_overview: bool = False,
+    ask_overview: bool = False, drafting: bool = False,
 ) -> str:
     """The system message, on its own.
 
@@ -709,7 +709,7 @@ def system_content(
     # `ASK_OVERVIEW` replaces `GROUNDING` rather than being added to it: both
     # say "use only these notes", and a prompt that says it twice in different
     # words is two chances for a small model to weigh them against each other.
-    brief = ASK_OVERVIEW if ask_overview else GROUNDING
+    brief = model_facts.DRAFTING if drafting else ASK_OVERVIEW if ask_overview else GROUNDING
     return f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"
 
 
@@ -852,7 +852,7 @@ def build_messages(
     messages = [
         {
             "role": "system",
-            "content": system_content(style, profile, persona_prompt, mode, ask_overview),
+            "content": system_content(style, profile, persona_prompt, mode, ask_overview, model_facts.is_drafting(question)),
         }
     ]
     past = history_messages(history)
@@ -896,7 +896,7 @@ def build_messages(
         "role": "user",
         "content": (
             f"{_app_help(question)}My notes:{brief}"
-            f"\n{numbered}{dropped_hint}\n\n"
+            f"\n{numbered}{dropped_hint}\n{model_facts.block(question, notes)}\n"
             f"My question: {question}{attached_hint}"
             #: After the question, where a 1.5B model acts on it: measured
             #: 0 of 12 answers cited from a line above the notes, 3 of 5 here.
