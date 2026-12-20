@@ -652,9 +652,54 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     spans = _spans(facts) + _spans(question) + _dated_spans(facts, now)
     if not _dates_kept(prose, f"{facts} {question}", now):
         return False
+    if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
+        return False
     if not all(_kept(value, noun, counts, every, stated, spans) for value, noun in said):
         return False
     return not needs_figure or _says_asked(said, facts, question, every)
+
+
+_CLAUSE = re.compile(r"[.;!?\n]+")
+_LABEL_WORD = re.compile(r"[a-z][a-z'-]{2,}")
+
+
+def _row_label(line: str) -> set[str]:
+    """The words that name a fact row: the text before its first colon, else its leading words, minus dates."""
+    head = line.lstrip("-*• 0123456789.)").split(":", 1)[0].lower()
+    return {w for w in _LABEL_WORD.findall(head) if w not in _STOPS and w not in _MONTHS and w not in _WEEKDAYS}
+
+
+def _spans_tied(prose: str, facts: str, now: datetime | None) -> bool:
+    """Whether each span a clause of the prose says is one of the row that clause names ("book dentist is in 22 days"
+    is the dentist's own distance, not the gap between two other rows). A clause naming no dated row keeps the pooled check."""
+    if now is None:
+        return True
+    rows = [(_row_label(line), line) for line in facts.splitlines() if line.strip()]
+    for clause in _CLAUSE.split(prose):
+        said = [(v, n) for v, n in _figures(clause) if _is_span(n)]
+        words = set(_LABEL_WORD.findall(clause.lower()))
+        named = [line for label, line in rows if label and label <= words]
+        spans = [x for line in named for x in _spans(line) + _dated_spans(line, now)]
+        if said and spans and not all(_span_kept(v, n, spans) for v, n in said):
+            return False
+    return True
+
+
+_COUNT_CLAUSE = re.compile(r"[.;!?\n,]+|\s(?:and|but|while)\s")
+
+
+def _counts_tied(prose: str, facts: str) -> bool:
+    """Whether each count a clause says is one of the row it names: "python has 7 notes" is travel's 7 where the facts
+    list "python: 4 notes" and "travel: 7 notes". A clause naming no row, or a row with no count, keeps the pooled check."""
+    rows = [(_row_label(line), line) for line in facts.splitlines() if line.strip()]
+    for clause in _COUNT_CLAUSE.split(prose):
+        said = [v for v, n in _figures(clause) if n and n != "*" and not _is_span(n)]
+        words = set(_LABEL_WORD.findall(clause.lower()))
+        named = [line for label, line in rows if label and label <= words]
+        have = {v for line in named for v, n in _figures(line) if n and not _is_span(n)}
+        if said and have and not all(v in have for v in said):
+            return False
+    return True
 
 
 def _dates_kept(prose: str, stated: str, now: datetime | None) -> bool:
