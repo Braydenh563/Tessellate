@@ -195,10 +195,13 @@ def test_a_model_is_handed_the_one_note_that_bears_on_a_remark(ai_client, fake_o
     assert "hot day at the beach" in _sent(fake_ollama) or "Diary" in _sent(fake_ollama)
 
 
-def test_a_model_hello_is_handed_the_casual_line(ai_client, fake_ollama, seeded):
-    _stream(ai_client, "heyy")
-    sent = _sent(fake_ollama)
-    assert "Heyy" in sent and "days running" not in sent, sent[-500:]
+def test_a_model_hello_is_the_casual_line(ai_client, fake_ollama, seeded):
+    # Intent moved with L-chat-791: a bare hello costs no model round, so
+    # the casual line is not handed over, it is the reply (decision 75's parity).
+    out = _stream(ai_client, "heyy")
+    said = "".join(e["delta"] for e in out.get("answer", []))
+    assert "Heyy" in said and "days running" not in said, said
+    assert not _sent(fake_ollama)
 
 
 def test_a_model_remark_has_no_stats_chips(ai_client, fake_ollama, seeded):
