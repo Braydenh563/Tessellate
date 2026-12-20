@@ -55,7 +55,8 @@ SETTING_NAMES = (
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
 #: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
-SETTING_WORDS = "|".join(pattern for _key, pattern in SETTING_NAMES)
+#: Settings `setting_asks` reads (web search is a server pref with its own card), so "turn off web search" is not a phone verb either.
+SETTING_WORDS = "|".join([*(pattern for _key, pattern in SETTING_NAMES), r"web ?search(?:ing)?"])
 
 #: The question repair (`question_noise.repair`), set when that module is
 #: imported (intent, composer and the routes import it), for the Guide: the

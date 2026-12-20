@@ -201,7 +201,7 @@ def test_the_own_name_line_reads_right_for_any_name(who):
     from tessellate.ai import greeting_compose as gc
     from tessellate.ai import greeting_voice as gv
 
-    plain, _ctx = gv._pools(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(), datetime(2026, 12, 19, 9))
+    plain, _ctx = gv._pools(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(total=5), datetime(2026, 12, 19, 9))
     own = [p + m for p, m in plain if who in p]
     assert own and all(not sentence_problems(line) and not re.search(rf"{who} (?:is|are) ", line) for line in own), own
 

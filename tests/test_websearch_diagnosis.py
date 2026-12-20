@@ -366,3 +366,12 @@ def test_the_rate_limit_message_names_the_way_out(monkeypatch):
     assert "Settings" in message and "install" in message, (
         "the message has to name where the way out is, not only that one exists"
     )
+
+
+def test_a_challenge_page_is_named_as_what_was_seen_before_the_guess(monkeypatch):
+    """L-chat-794: the failure line says what came back (a check page), then what it usually means."""
+    page = "<html><body>Our systems have detected unusual traffic.</body></html>"
+    monkeypatch.setattr(websearch, "_private_session", _session_returning(_Response(page)))
+    with pytest.raises(websearch.WebSearchError) as caught:
+        websearch._search_duckduckgo("anything", 5)
+    assert str(caught.value).startswith("DuckDuckGo answered with a check page instead of results")

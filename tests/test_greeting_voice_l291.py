@@ -138,6 +138,7 @@ def no_model(monkeypatch):
 
 def test_route_speaks_as_the_banner_persona_and_regenerate_rotates(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Pirate", "prompt": PIRATE}], "dashboard_persona": "Pirate"})
+    ai_client.post("/entries", json={"content": "a note about gardens"})  # an empty notebook has its own line (L-chat-792)
     pool = _pool("pirate") | {gv._marked(p)[0] for p in tables.ANY["pirate"]} | {"This is Pirate, and you are welcome here"}
     seen = []
     for n in range(4):
@@ -151,6 +152,7 @@ def test_route_speaks_as_the_banner_persona_and_regenerate_rotates(ai_client, no
 
 def test_route_name_placeholder_forces_the_name(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Named", "prompt": "Greet {name} warmly."}], "dashboard_persona": "Named", "display_name": "Sam"})
+    ai_client.post("/entries", json={"content": "a note about gardens"})
     for rotate in range(6):
         body = ai_client.get(f"/insights/greeting?block=morning&rotate={rotate}").json()
         #: Asked for by `{name}`: taken wherever the sentence reads with it, never on a question (L-chat-1102).

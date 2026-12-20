@@ -26,7 +26,7 @@
       //: stronger than the absolute, not weaker: this sentence sits in the same
       //: Settings area as both switches, and a promise the app itself offers to
       //: break is the kind a privacy-minded reader checks and stops trusting.
-      text: "A local notebook where an AI on your computer files your thoughts and answers questions about them. Your notes never leave this computer. The first setup downloads models once, and two features can reach the internet, web search and the update check; both stay off until you turn them on.",
+      text: "A local notebook that files what you write by its words and answers questions from your notes; a model, if you add one, writes the fuller answers. Your notes never leave this computer. The first setup downloads models once, and two features can reach the internet, web search and the update check; both stay off until you turn them on.",
     },
     // §27: "before the person's first capture fails silently into
     // Uncategorised and they assume the AI is broken rather than absent", so
@@ -124,11 +124,12 @@
     if ($("onboarding-overlay").classList.contains("hidden")) return; // or closed it
 
     const lines = [];
+    let keptAt = "";
     lines.push(
       models && models.ollama_running
         ? "Ollama is running, so Atlas will file your notes and answer questions."
         : "No model is running yet, and Tessellate works without one: notes are " +
-            "searched by keyword, and filing catches up once a model is on."
+            "filed and found by their words, and answers are quoted from your notes."
     );
     //: A first install needs the internet once (BACKLOG, Brief 40): said where
     //: the download is offered, with the size of the set that would come down.
@@ -141,11 +142,7 @@
     if (storage) {
       //: Where it lives, and its size once there is one (INBOX 472).
       const mb = (storage.database_bytes || 0) / (1024 * 1024);
-      lines.push(
-        mb >= 0.1
-          ? `Your notebook lives at ${storage.data_dir} (${mb.toFixed(1)} MB).`
-          : `Your notebook lives at ${storage.data_dir}.`
-      );
+      keptAt = mb >= 0.1 ? `Your notebook lives at ${storage.data_dir} (${mb.toFixed(1)} MB).` : `Your notebook lives at ${storage.data_dir}.`;
       // ROADMAP.md's onboarding item named this the one still-open piece: a
       // data-dir writability check. The database opening at all already
       // implies it was writable at boot, but a synced folder, a permissions
@@ -163,7 +160,24 @@
     } else {
       lines.push("Couldn't check where your notebook lives just now.");
     }
-    $("onboarding-text").textContent = lines.join(" ");
+    const text = $("onboarding-text");
+    text.textContent = lines.join(" ");
+    //: The raw path is one press away, not in the welcome's first read (L-chat-775).
+    if (keptAt) {
+      const where = document.createElement("button");
+      where.type = "button";
+      where.className = "ghost disclosure-row";
+      where.setAttribute("aria-expanded", "false");
+      where.textContent = "Where is it kept?";
+      const path = document.createElement("span");
+      path.className = "hidden";
+      path.textContent = keptAt;
+      where.addEventListener("click", () => {
+        const open = path.classList.toggle("hidden") === false;
+        where.setAttribute("aria-expanded", String(open));
+      });
+      text.append(where, path);
+    }
     renderOnboardingActions(models, notebook);
     if (models && models.ollama_running) renderBenchSuggestion(forSlide, models.chat_model);
   }

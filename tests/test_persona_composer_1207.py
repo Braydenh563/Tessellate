@@ -79,8 +79,9 @@ def test_a_persona_opens_and_closes_in_its_voice_around_the_same_facts(client, s
     voiced = _ask(client, persona)
     assert voiced["text"] != plain["text"], persona
     assert plain["text"].strip() in voiced["text"], (persona, voiced["text"])
-    first, *_, last = [p for p in voiced["text"].split("\n\n") if p.strip()]
-    assert first not in plain["text"] and last not in plain["text"], voiced["text"]
+    first = voiced["text"].split("\n\n")[0]
+    #: One line above the facts, none below (L-chat-772).
+    assert first not in plain["text"] and voiced["text"].strip().endswith(plain["text"].strip()), voiced["text"]
     assert _grounding(voiced) == _grounding(plain), persona
 
 

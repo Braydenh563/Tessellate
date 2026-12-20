@@ -379,7 +379,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     chat = str((history[0].get("question") if history else None) or req.question)
     recent, _seed = _reply_seed(req)
     turn = len(history) + int(req.body.attempt or 0)
-    return persona_answer.dressed(text, voice, chat, lead=lead, turn=turn, said=recent)
+    return persona_answer.dressed(text, voice, chat, lead=lead, turn=turn, said=recent, hour=user_now(deps.get_config()).hour)
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001

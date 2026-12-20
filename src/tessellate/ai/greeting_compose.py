@@ -31,11 +31,11 @@ SLOTS = (
 PHRASES: dict[str, tuple[str, ...]] = {
     "small hours": ("Still up", "Working late", "Burning the midnight oil", "The quiet hours",
                     "A late one tonight", "Up past midnight", "Night owl hours", "While the world sleeps"),
-    "early morning": ("Early start", "Up with the sun", "First light", "Before the rush",
+    "early morning": ("Early start", "Up and at it", "First light", "Before the rush",
                       "A fresh start", "An early one", "Good early morning", "The day is all yours"),
     "morning": ("Good morning", "Morning", "Rise and shine", "A fresh page",
                 "Welcome back", "Ready for the day", "Hello again", "Bright and early"),
-    "midday": ("Good afternoon", "Lunchtime already", "Halfway through the day", "A midday pause",
+    "midday": ("Good afternoon", "Midday already", "Halfway through the day", "A midday pause",
                "Hello there", "Midday check-in", "Taking a break"),
     "afternoon": ("Good afternoon", "Afternoon", "Hope today's going well", "Afternoon check-in",
                   "Still going strong", "The afternoon stretch", "Welcome back", "Good to see you"),

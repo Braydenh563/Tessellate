@@ -18,6 +18,7 @@ from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
 from tessellate.core import deps
+from tessellate.core.config import user_now
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
@@ -464,7 +465,8 @@ def persona_talk(question: str, persona: tuple[str, ...], recent: list[str], see
     or any other turn (`ai/persona_smalltalk`)."""
     from tessellate.ai import composer_smalltalk, persona_smalltalk
 
-    return persona_smalltalk.line(composer_smalltalk.social_kind(question), persona, question, recent, seed) if persona else ""
+    hour = user_now(deps.get_config()).hour
+    return persona_smalltalk.line(composer_smalltalk.social_kind(question), persona, question, recent, seed, hour) if persona else ""
 
 
 def casual_greeting(question: str, voice: str, recent: list[str], seed: str, history: list[dict] | None, persona: tuple[str, ...] = ()) -> str:

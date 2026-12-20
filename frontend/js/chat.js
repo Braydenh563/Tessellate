@@ -216,6 +216,12 @@ function chatOpenActTarget(target) {
 //: card and the agent's `set_setting` (L-chat-403) all land here, so each reads the same way. Kept on
 //: `chatOpenActTarget`, as the act's other page-side halves, so the shared scope does not grow (ranked row 37a).
 chatOpenActTarget.setting = function applyPageSetting(key, value) {
+  if (key === "avatar-buddy-size") {
+    //: The companion's size is a scale the companion applies itself (`nameMarkBuddySetSize`), kept as the Settings select keeps it.
+    const before = String(prefs.get("avatar-buddy-size") || "1");
+    nameMarkBuddySetSize(Number(value));
+    return [before, String(value)];
+  }
   const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
   if (key === "theme") {
     applyThemeChoice(value, true);

@@ -317,7 +317,9 @@
   function fillSearchSuggest() {
     const state = searchSuggest;
     const { input, list, foot } = state;
-    const items = state.quiet ? [] : searchSuggestItems(input);
+    //: Find anything draws its own results under the box: a list over them repeated its first rows and took an Escape of its own (L-chat-958).
+    const underResults = input.id === "finder-input" && Boolean($("finder-results")?.querySelector(".finder-row"));
+    const items = state.quiet || underResults ? [] : searchSuggestItems(input);
     const rows = [];
     const nodes = [];
     let group = "";

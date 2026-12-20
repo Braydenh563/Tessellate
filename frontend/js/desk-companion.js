@@ -459,7 +459,25 @@
       .replace(/<[^>]*>/g, "")
       .replace(/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g, "$1")
       .replace(/^#{1,6}\s+/, "")
+      .replace(/(\*\*|__)(.+?)\1/g, "$2")
+      .replace(/(^|[\s(])[*_]([^*_\n]+)[*_](?=$|[\s).,;:!?])/g, "$1$2")
       .trim();
+
+  //: Notes before chats, and a chat that repeats an earlier row's title once (L-chat-804): a search for "gym"
+  //: put six look-alike chat rows above the Gym routine note.
+  function deskOrder(hits) {
+    const rank = (hit) => (hit.kind === "chat" ? 1 : 0);
+    const seen = new Set();
+    return [...hits]
+      .sort((a, b) => rank(a) - rank(b))
+      .filter((hit) => {
+        if (hit.kind !== "chat") return true;
+        const key = plain(hit.title).toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }
 
   function hitRow(hit) {
     const row = document.createElement("li");
@@ -479,7 +497,8 @@
     const kind = document.createElement("span");
     kind.className = "desk-hit-kind";
     kind.textContent = hit.kind;
-    meta.append(kind, document.createTextNode(words));
+    //: A space between the kind and the words, so a reader hears "chat, Go to the gym", not "chatGo".
+    meta.append(kind, document.createTextNode(` ${words}`));
     button.append(meta);
     button.addEventListener("click", () => leave(() => ask("open_hit", hit.kind, hit.id)));
     row.append(button);
@@ -523,7 +542,7 @@
       }
       if (!response.ok) throw new Error("Search is not available right now.");
       const body = await response.json();
-      list.replaceChildren(...(body.hits || []).map(hitRow));
+      list.replaceChildren(...deskOrder(body.hits || []).map(hitRow));
       $("desk-search-status").textContent = "";
       searchEmpty(body.hits?.length ? "hits" : "none", q);
       searching = false;

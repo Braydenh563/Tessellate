@@ -24,11 +24,12 @@ from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade, chat_recent
+from tessellate.api import chat_degrade, chat_pool_linked, chat_recent
 from tessellate.api.chat_agent import _starter_read
+from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
-from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full
+from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
 from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
 from tessellate.core import deps, private_turn
 from tessellate.core.config import user_now
@@ -615,6 +616,21 @@ def _scrubbed_answer(payload: dict, marks, scrubber) -> dict:  # noqa: ANN001
     return {**kept, "delta": marks.feed(scrubber.feed(payload.get("delta") or ""))}
 
 
+def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """Matching records lists the notes a composed answer links in its words (L-chat-962): a date or command
+    reader names its notes and carries no grounding row, so the column read "No matching records" beside
+    an answer that named four. A second meta with every row, after the ones the search found."""
+    if prepared.get("quiz_turn") or not (t.composing or t.composed or prepared["stats"] is not None):
+        return  # a quiz names its own sources (L-chat-690)
+    #: A tool read lists no search hits (`_meta_event`): only the notes its words link are its records.
+    shown = [] if prepared.get("tool_read") else prepared["raw_results"]
+    more = chat_pool_linked.linked_rows(req.session, t.answer_text, {row.id for row in shown if getattr(row, "kind", None) is None})
+    if more:
+        rows = [*shown, *more]
+        prepared.update(search_mode=prepared["search_mode"] if shown else "named")
+        yield _event({**_meta_event(req, prepared, t), "raw_results": [lean_row(r.model_dump(mode="json")) for r in rows]})
+
+
 def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iterator[str]:  # noqa: ANN001
     live_grounder = _live_grounder(req, prepared, t)
     #: The fence markers a small model echoes back are taken out of the answer
@@ -642,6 +658,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
             if live_rows:
                 yield _event({"type": "grounding_live", "sentences": list(live_grounder.rows)})
         yield from _flush_held(marks, scrubber, t)
+        yield from _linked_records(req, prepared, t)
         yield from map(_event, closing.finish(t.answer_text))
         #: A model's answer read from the framed note keeps that frame, so the next "it" is the same subject (L-chat-961).
         if prepared.get("kept_frame") and not framed:

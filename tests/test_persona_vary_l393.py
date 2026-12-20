@@ -115,7 +115,7 @@ def test_a_bare_found_answer_still_opens_on_the_fact_and_says_where_it_is_from()
 
 @pytest.mark.parametrize("name", [n for n in VOICES if n != "none"])
 def test_a_bare_found_answer_in_a_persona_is_dressed_twelve_ways(name):
-    said = {persona_answer.dressed(BARE, VOICES[name], f"chat {i}", lead=True, turn=1, said=[]) for i in range(CHATS)}
+    said = {persona_answer.dressed(BARE, VOICES[name], f"chat {i}", lead=True, turn=0, said=[]) for i in range(CHATS)}
     assert len(said) >= FLOOR, (name, len(said))
     assert all(BARE in text for text in said)
 

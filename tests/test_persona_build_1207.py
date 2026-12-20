@@ -43,7 +43,8 @@ def test_every_voice_says_many_different_lines_over_two_hundred_chats(name: str)
     voice = gv.Voice(names=(name,))
     ends = [_ends(voice, f"chat {s}") for s in range(SEEDS)]
     openings, closings = {o for o, _c in ends}, {c for _o, c in ends}
-    assert len(openings) >= FLOOR_OPEN and len(closings) >= FLOOR_CLOSE, (name, len(openings), len(closings))
+    #: One line above the facts and none below (L-chat-772): the last paragraph is always the answer's own.
+    assert len(openings) >= FLOOR_OPEN and closings == {BODY.split("\n\n")[-1]}, (name, len(openings), len(closings))
 
 
 def _made_up_names(n: int) -> list[str]:
@@ -52,19 +53,20 @@ def _made_up_names(n: int) -> list[str]:
     return [("".join(rng.choice(syllables) for _ in range(rng.randint(2, 3)))).capitalize() for _ in range(n)]
 
 
-def test_fifty_made_up_personas_rarely_sound_alike() -> None:
+def test_fifty_made_up_personas_with_no_cue_are_plain_atlas() -> None:
     names = _made_up_names(50)
     assert len(set(names)) == 50
-    openings = {_ends(gv.voice_of(f"You are {n}.", n), "the same chat")[0] for n in names}
-    assert len(openings) >= FLOOR_NAMES, len(openings)
+    voices = [gv.voice_of(f"You are {n}.", n) for n in names]
+    assert sum(v.names == ("atlas",) for v in voices) >= 40
+    assert all(v.who == "" for v in voices if v.names == ("atlas",))
 
 
 def test_a_blend_and_a_name_change_the_parts() -> None:
     tired, cheerful = set(pb.built("open", ("pirate", "tired"))), set(pb.built("open", ("pirate", "cheerful")))
     assert not tired & cheerful
     assert set(pb.built("open", ("pirate",), "Bob")) - set(pb.built("open", ("pirate",)))
-    #: The other voice of a blend lends its address: a tired pirate calls you sleepyhead.
-    assert any("sleepyhead" in line for line in tired)
+    #: The role owns the address (L-chat-771): a tired pirate calls you what a pirate does, never sleepyhead.
+    assert not any("sleepyhead" in line for line in tired)
 
 
 @pytest.mark.parametrize("names", [(n,) for n in pv.NAMES] + [("pirate", "tired"), ("cheerful", "robot"), ("dry", "coach")])
@@ -89,14 +91,14 @@ def _lexicon(names: tuple[str, ...]) -> set[str]:
     [
         (("You are a grumpy old sea captain.", "Captain"), ("You are a cheerful robot helper.", "Beep")),
         (("You are a frendly coahc.", "Coahc"), ("You are a sarcastik detectiv.", "Sherlok")),
-        (("You are Zorblax.", "Zorblax"), ("You are Mr Whiskers.", "Mr Whiskers")),
+        (("You are a robot helper.", "Zorblax"), ("You are a wise old wizard.", "Mr Whiskers")),
     ],
 )
 def test_two_personas_greet_clearly_differently_on_the_dashboard(first, second) -> None:
     """The owner, 2026-12-07: "personas should also be obvious on dashboard
     greetings as well". Over 50 days at a fixed hour the two never share a
     greeting, and most of each one's greetings carry its own words."""
-    facts = gc.NotebookFacts()
+    facts = gc.NotebookFacts(total=40)
     days = [datetime(2026, 1, 1, 9, 30).replace(day=1 + d % 28, month=1 + d // 28) for d in range(50)]
     voices = [gv.voice_of(*first), gv.voice_of(*second)]
     assert voices[0].names != voices[1].names
@@ -113,12 +115,13 @@ def test_two_personas_greet_clearly_differently_on_the_dashboard(first, second) 
 
 
 def test_greetings_vary_over_regenerates_and_personas_with_a_fixed_clock() -> None:
-    facts = gc.NotebookFacts()
+    facts = gc.NotebookFacts(total=40)
     voice = gv.voice_of("You are a grumpy old sea captain.", "Captain")
     steps = [gv.compose(NOW, facts, voice, rotate=r) for r in range(60)]
     #: A day's pool is reviewed sentences (33 for this voice), so Regenerate walks it without a
     #: repeat inside one cycle and never twice running (was 60 distinct built fragments).
     lines = set(steps)
     assert len(lines) >= 30 and all(a != b for a, b in zip(steps, steps[1:], strict=False))
-    firsts = {gv.compose(NOW, facts, gv.voice_of(f"You are {n}.", n))[0] for n in _made_up_names(50)}
-    assert len(firsts) >= FLOOR_NAMES - 5, len(firsts)
+    #: A made-up name with no cue greets in Atlas's plain voice, not a role-play (L-chat-770).
+    #: (a few names read as a misspelt cue word, "Moka" as "mom": the typo tolerance of L-chat-291)
+    assert sum(gv.voice_of(f"You are {n}.", n).names == ("atlas",) for n in _made_up_names(50)) >= 40

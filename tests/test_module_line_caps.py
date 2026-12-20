@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 #: Lines per file when the split landed. Lower a number when the file
 #: shrinks; never raise one.
 CAPS = {
-    "ai/composer.py": 958,
+    "ai/composer.py": 826,
     "api/routes_chat.py": 83,
     #: The chat turn moved out whole from routes_chat.py (L-world-class-634); the routes there are thin,
     #: the side routes are routes_chat_meta.py (L624).
