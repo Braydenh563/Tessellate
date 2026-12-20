@@ -9214,6 +9214,13 @@ input[type="file"] {
   .dock-identity > #graph-layout-chip:not(.hidden) {
     display: inline-flex;
   }
+  /* The Reminders view segment keeps only its calendar half on a phone. The
+     List half is the view already showing and does nothing when pressed, and
+     with it the row needed 332px of the 288 a 360 window has, so the heading
+     read "Your re..." (74px of its 117). */
+  #reminder-view-toggle > [data-view="list"] {
+    display: none;
+  }
   /* The Chat thread mark is decoration: `aria-hidden`, and it says "this is a
      conversation" on a screen where the conversation is the only thing there.
      It costs 40px of a 330px row, and that is exactly what one height costs
