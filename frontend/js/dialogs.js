@@ -11,15 +11,16 @@
 // the button silently did nothing ("the recycle bin empty now button doesn't
 // work either"). This dialog is styled like the app and can mark danger.
 //: `checkbox` (`{label, title, checked}`) adds one optional second decision ("also take this picture out of the notes that show it") and resolves to `{ok, checked}`; without it callers still get a plain boolean. **The button says what it does**, never "OK" where a verb fits: with no label, the question's first word is used when it is one of these actions.
-const CONFIRM_VERBS = new Set(
-  "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
-);
-function confirmVerb(message) {
+//: A property, not a global (the scope ratchet).
+confirmDialog.verb = (message) => {
+  const verbs = new Set(
+    "delete remove clear discard reset replace archive leave disconnect overwrite restore empty forget unlink stop merge move rename revert undo lock".split(" ")
+  );
   const first = String(message || "").trim().split(/\s+/)[0]?.replace(/[^A-Za-z]/g, "") || "";
-  return CONFIRM_VERBS.has(first.toLowerCase())
+  return verbs.has(first.toLowerCase())
     ? first[0].toUpperCase() + first.slice(1).toLowerCase()
     : "OK";
-}
+};
 
 // One confirm at a time (HR20): a second ask waits for the first to close, so
 // each takes focus and Esc answers the one the person can see.
@@ -29,7 +30,7 @@ confirmDialog.host = () => [...document.querySelectorAll("dialog:modal")].pop() 
 function confirmDialog(message, options = {}) {
   confirmDialog.n = confirmDialog.n || 0;
   const {
-    confirmLabel = confirmVerb(message),
+    confirmLabel = confirmDialog.verb(message),
     cancelLabel = "Cancel",
     danger = true,
     checkbox = null,

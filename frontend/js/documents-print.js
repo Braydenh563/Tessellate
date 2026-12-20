@@ -224,6 +224,9 @@
   }
   // DOC-PRINT-CSS-END
 
+  //: The formats ride on the function, not on `window` (the scope ratchet): the dialog's sheet reads the sample.
+  docPrintExtraControls.formats = DOC_PRINT_FORMATS;
+
   //: The three controls the print dialog adds under "Page numbers and the title": a different first page,
   //: mirrored odd and even pages and the number format. `change` repaints the dialog's sheet. They are dead
   //: while the numbers are off or the browser cannot draw them, which `refresh` re-reads.
@@ -276,7 +279,7 @@
   }
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup, docPrintExtraControls, DOC_PRINT_FORMATS });
+  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup, docPrintExtraControls });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

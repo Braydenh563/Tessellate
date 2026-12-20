@@ -717,14 +717,6 @@ const DOC_JS_MEMBERS = {
 
 const DOC_JS_COMMON_MEMBERS = "map filter reduce forEach find findIndex some every includes join slice splice push pop shift unshift sort reverse indexOf length concat flat flatMap split trim toUpperCase toLowerCase replace replaceAll startsWith endsWith padStart padEnd then catch finally";
 
-//: What an array has, for a receiver declared as an array literal (L-documents-295): not the string and promise names.
-const DOC_JS_ARRAY_MEMBERS = "map filter reduce reduceRight forEach find findIndex findLast some every includes join slice splice push pop shift unshift sort reverse indexOf lastIndexOf length concat flat flatMap fill keys values entries at";
-
-//: True for `const name = [` in the file.
-function docJsIsArrayLiteral(text, name) {
-  return new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\[`).test(text);
-}
-
 //: The keys of `const name = { a: 1, b() {} }` in the file, or an empty list.
 function docJsObjectKeys(text, name) {
   const body = new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\{([^}]*)\\}`).exec(text)?.[1] || "";
@@ -732,6 +724,10 @@ function docJsObjectKeys(text, name) {
 }
 
 function docJsMemberSource() {
+  //: What an array has, for a receiver declared as an array literal (L-documents-295): not the string and promise names.
+  const arrayMembers = "map filter reduce reduceRight forEach find findIndex findLast some every includes join slice splice push pop shift unshift sort reverse indexOf lastIndexOf length concat flat flatMap fill keys values entries at";
+  //: True for `const name = [` in the file.
+  const isArrayLiteral = (text, name) => new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\[`).test(text);
   return (context) => {
     const ext = docFileType().ext;
     if (ext !== "js" && ext !== "ts") return null;
@@ -743,11 +739,11 @@ function docJsMemberSource() {
     const own = /^[\w$]+$/.test(receiver) ? docJsObjectKeys(text, receiver) : [];
     const listed = (DOC_JS_MEMBERS[receiver] || "").split(" ").filter(Boolean);
     const rows = (names, boost, detail) => names.map((label) => ({ label, boost, detail, type: /^[A-Z_0-9]+$/.test(label) ? "constant" : "method" }));
-    const array = !own.length && !listed.length && /^[\w$]+$/.test(receiver) && docJsIsArrayLiteral(text, receiver);
+    const array = !own.length && !listed.length && /^[\w$]+$/.test(receiver) && isArrayLiteral(text, receiver);
     const options = own.length || listed.length
       ? [...rows(own, 3, "this file"), ...rows(listed, 2, receiver)]
       : array
-        ? rows(DOC_JS_ARRAY_MEMBERS.split(" "), 2, "array")
+        ? rows(arrayMembers.split(" "), 2, "array")
         : rows(DOC_JS_COMMON_MEMBERS.split(" "), -2, "array, string or promise");
     return { from: before.from + dot + 1, validFor: /^[\w$]*$/, options };
   };
