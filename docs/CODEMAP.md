@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10052, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15324, test files 4629, tests 31269, plan headings 676, app scripts 44, boot scripts 59, script files 655.
+Counts: frontend functions 10052, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15324, test files 4629, tests 31270, plan headings 676, app scripts 44, boot scripts 59, script files 655.
 
 ## Frontend functions (10052)
 
@@ -2544,15 +2544,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameCharacterFigure` | frontend/js/avatars-state.js:514 |
-| `nameMarkBuddyBody` | frontend/js/avatars-state.js:476 |
-| `nameMarkBuddyColours` | frontend/js/avatars-state.js:461 |
-| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:394 |
-| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:428 |
-| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:447 |
-| `nameMarkBuddyStill` | frontend/js/avatars-state.js:444 |
-| `nameMarkFigure` | frontend/js/avatars-state.js:530 |
-| `nameMarkShade` | frontend/js/avatars-state.js:451 |
+| `nameCharacterFigure` | frontend/js/avatars-state.js:516 |
+| `nameMarkBuddyBody` | frontend/js/avatars-state.js:478 |
+| `nameMarkBuddyColours` | frontend/js/avatars-state.js:463 |
+| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:396 |
+| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:430 |
+| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:449 |
+| `nameMarkBuddyStill` | frontend/js/avatars-state.js:446 |
+| `nameMarkFigure` | frontend/js/avatars-state.js:532 |
+| `nameMarkShade` | frontend/js/avatars-state.js:453 |
 
 ### frontend/js/avatars-sync.js (3)
 
@@ -38326,7 +38326,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31269)
+## Tests (31270)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39115,7 +39115,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_peek_travel.py | 4 |
 | tests/test_companion_peekside_1108.py | 3 |
 | tests/test_companion_perch.py | 3 |
-| tests/test_companion_perch_1674.py | 11 |
+| tests/test_companion_perch_1674.py | 12 |
 | tests/test_companion_physics_cost.py | 9 |
 | tests/test_companion_pointer_state_l367.py | 2 |
 | tests/test_companion_poke_asks_l876.py | 3 |
