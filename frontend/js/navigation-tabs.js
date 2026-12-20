@@ -442,15 +442,20 @@ function activeNotesSection() {
 //: question when an answer lands (ask-compose.js), and without one when Ask is shown.
 async function askReloadAnswer(asked) {
   try {
-    if (asked) return sessionStorage.setItem("ask-open-question", asked);
+    if (asked) return sessionStorage.setItem("ask-open-question", JSON.stringify({ q: asked, at: Date.now() }));
   } catch {
     return;
   }
-  let question = null;
-  try { question = sessionStorage.getItem("ask-open-question"); } catch {}
+  let kept = null;
+  try { kept = JSON.parse(sessionStorage.getItem("ask-open-question") || "null"); } catch {}
+  const question = kept?.q;
   if (!question || $("ai-answer")?.textContent.trim()) return;
   const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
-  const turn = body?.turns?.find((row) => row.question === question);
+  //: Only a turn written for this ask: an answer that was never saved (a quiz reply, a private turn) must not
+  //: bring back an older turn that asked the same words, which read "asked 13h ago" under a fresh answer
+  //: (L-chat-694). A minute of slack for the clocks of the page and the server.
+  const since = (kept.at || 0) - 60000;
+  const turn = body?.turns?.find((row) => row.question === question && (parseServerTime(row.created_at)?.getTime() || 0) >= since);
   if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
