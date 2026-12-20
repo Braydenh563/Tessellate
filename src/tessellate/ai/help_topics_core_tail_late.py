@@ -11,6 +11,35 @@ TAIL_LATE_TOPICS: list[dict] = []
 TAIL_LATE_TOPICS.extend(
     [
         {
+            "id": "documents-align",
+            "keywords": (
+                "align",
+                "alignment",
+                "align left",
+                "align centre",
+                "align center",
+                "align right",
+                "justify",
+                "justified text",
+                "centre text",
+                "center text",
+                "text alignment",
+                "video",
+                "insert a video",
+                "video player",
+            ),
+            "body": (
+                "Align, in a document's formatting bar, and Align left, Align centre, Align right and Justify in the palette "
+                "(Ctrl+K), set the paragraphs your selection touches. Each is saved as a wrapper other Markdown readers honour, "
+                "<p align=\"center\">text</p>; Align left takes the wrapper off, and choosing another side changes it rather "
+                "than adding a second. Headings, lists, tables, quotes and code are left alone, with a note saying so. Read and Live "
+                "draw the alignment, and print and export keep it. Insert, Video picks an mp4 or webm file and puts a plain "
+                "link to it on a line of its own; the video plays in Read view with the browser's own controls, and print and "
+                "export show its name instead."
+            ),
+            "badge": {"label": "Library", "tab": "library"},
+        },
+        {
             "id": "dashboard-controls",
             "keywords": (
                 "quick access",

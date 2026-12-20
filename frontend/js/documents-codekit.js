@@ -741,7 +741,7 @@
     const state = docCmView.state;
     const sel = state.selection.main;
     if (sel.empty) {
-      //: The route takes 200,000 characters (`CodeAssistBody.code`), a document 500,000: past it the first whole lines go (L-documents-229).
+      //: The route takes 200,000 characters (`CodeAssistBody.code`), a document 500,000 (2,000,000 for code): past it the first whole lines go (L-documents-229).
       const all = docStr(state.doc);
       if (all.length <= DOC_ASSIST_MAX) return { from: 0, to: state.doc.length, text: all, whole: true };
       const to = state.doc.lineAt(DOC_ASSIST_MAX).from || DOC_ASSIST_MAX;

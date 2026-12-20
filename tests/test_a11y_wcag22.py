@@ -92,7 +92,8 @@ def test_a_list_of_button_rows_is_a_group():
 
 def test_the_editors_have_names():
     docs = _read("documents.js")
-    assert '"aria-label": "Document text"' in docs
+    assert '"aria-label": docCmEditorName()' in docs
+    assert '`Code editor, ${type.label}`' in docs
     assert '"aria-label": noteSurfaceName(host)' in _function(docs, "noteSurfaceExtensions")
     name = _function(docs, "noteSurfaceName")
     assert 'split("\\n")[0]' in name

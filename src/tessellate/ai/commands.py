@@ -38,7 +38,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, template_acts, topic_acts, when
 from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, recognise
-from tessellate.ai import composer_calendar
+from tessellate.ai import composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
@@ -783,7 +783,7 @@ def _plan_reminder(session: Session, parsed: dict, note_ids: list[int] | None) -
     said = parsed.get("said") or parsed["text"]
     again = _REPEAT_WORDS.get(parsed.get("recurring") or "")
     label = f"{'Add a task due' if parsed.get('task') else 'Remind you'} {when_said}{f', then {again}' if again else ''}: {said}"
-    arguments = {"text": parsed["text"], "due_at": due.isoformat(), **({"recurring": parsed["recurring"]} if again else {})}
+    arguments = {"text": parsed["text"], "due_at": due.isoformat(), **({"recurring": parsed["recurring"]} if again else {}), **reminder_detail.said(parsed)}
     note = _reminder_note(session, said, note_ids)
     if note is not None:
         arguments["note_id"] = note.id

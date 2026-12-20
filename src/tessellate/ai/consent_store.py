@@ -58,7 +58,7 @@ def signed(call: dict | None) -> dict | None:
 
 def tag_matches(name: str, arguments: dict | None, steps: list | None, sig: str | None) -> bool:
     """Whether `sig` is this server's tag for exactly this call."""
-    return bool(sig) and hmac.compare_digest(str(sig), sign_call(name, arguments, steps))
+    return bool(sig) and hmac.compare_digest(str(sig).encode(), sign_call(name, arguments, steps).encode())
 
 
 #: The last pressed card's label and Undo steps: what "undo that" says back for an act whose old value is

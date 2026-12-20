@@ -110,7 +110,6 @@
       return;
     }
     await saveFile(wbExportFileName("whole", "puml"), new Blob([puText(graph)], { type: "text/plain" }));
-    toast("Board exported as PlantUML.");
   }
 
   wbFmtState.plantuml = { text: puText, export: puExport };

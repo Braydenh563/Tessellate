@@ -198,10 +198,15 @@ function editorHintPlaceholder(box) {
   //: open). This was a window width, 800, which knows nothing of the chat
   //: column; the box's own width and the text's measured width do. The
   //: sentence is whole or it is not there, and the box re-decides on a resize.
+  let wired = false;
   if (!tall && !box.dataset.hintBase) {
-    //: One job on the shared size observer (prefs.js), in the next frame: the dock's column changes with a
+    //: One job on the shared size observer (prefs.js): the dock's column changes with a
     //: side panel, a sidebar or a window edge, none of which a one-off check at boot sees.
-    observeSize(box, { read: () => editorHintPlaceholder(box) }, true);
+    //: **In the observer's own pass, not the next frame's callback, and no measure on the first call** (L-general-1108: the
+    //: Settings pane's build measured every box, a style and layout of the new pane, 122ms at 4x; the observer reports a box
+    //: it is newly given before the first paint, with layout clean, and cuts the hint back then if it does not fit).
+    observeSize(box, { read: () => editorHintPlaceholder(box) });
+    wired = true;
   }
   if (!tall) box.dataset.hintBase = current;
   const lead = /[.!?]$/.test(current) ? current : `${current}.`;
@@ -210,6 +215,10 @@ function editorHintPlaceholder(box) {
     : (current ? `${lead} ${EDITOR_MENU_HINT}.` : `${EDITOR_MENU_HINT}.`);
   //: Whether `joined` fits the box's text area on one line, measured in the box's own font so it follows
   //: the user's text size and the theme's face.
+  if (wired) {
+    box.setAttribute("placeholder", joined);
+    return;
+  }
   const fits = () => {
     const cs = getComputedStyle(box);
     const ctx = (editorHintPlaceholder.ctx ||= document.createElement("canvas").getContext("2d"));

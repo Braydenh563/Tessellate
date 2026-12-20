@@ -1041,3 +1041,53 @@ def test_the_guide_says_matching_records_lists_every_kind() -> None:
     assert "The answer reads them too, with a model or without" in text
     for label in chat_items.LABELS.values():
         assert label.lower() in text.lower(), label
+
+
+def test_the_ai_panels_ask_mode_is_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-300: Edit and Ask, the thread, Clear and the no-edit promise are named in the Guide as the panel says them."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "document-ai-ask"))
+    html = index_html_text()
+    js = (FRONTEND / "js" / "documents-ai.js").read_text(encoding="utf-8")
+    for word in ("Edit", "Ask", "Clear", "thread", "never proposes a change"):
+        assert word in body, word
+    assert 'value="ask"' in html and "Clear" in js and "/ai-ask" in js
+def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> None:
+    """L-documents-251: footnote renumbering, citations by key, References, the signature block and the print
+    dialog's first page, mirror and number format are reachable by hand and named in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Renumber footnotes", "Citation by key", "Signature block", "Ctrl+Alt+E", "Mirror odd and even pages", "Different first page"):
+        assert words in text, words
+    assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
+    assert "Different first page" in frontend_text("documents-print.js")
+    assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")
+def test_columns_and_page_break_are_in_the_guide_and_the_app() -> None:
+    """L-documents-254: the Columns and Page break commands, the columns property and the no-key note are in the Guide."""
+    text = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    for words in ("Two columns", "Remove columns", "columns: 2", "Editing stays one column", "Page break has no key"):
+        assert words in text, words
+    commands = with_pieces("documents-commands.js")
+    assert 'id: "columns"' in commands and 'id: "page-break"' in commands
+    assert "Columns for the whole document" in frontend_text("documents-columns.js")
+def test_alignment_and_video_are_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-260: the bar's Align menu, the four palette commands and Insert, Video are named in the Guide as they are labelled."""
+    from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
+
+    assert "documents-align" in TOPIC_META and "documents-align" in dict(HELP_GROUPS)["Documents and code"]
+    commands = (FRONTEND / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    editor = (FRONTEND / "js" / "editor.js").read_text(encoding="utf-8")
+    from tessellate.ai.help_topics_core import HELP_TOPICS
+
+    guide = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-align"))
+    for label in ("Align left", "Align centre", "Align right", "Justify"):
+        assert f'label: "{label}"' in commands and label in guide
+    assert 'id: "video", group: "Media", icon: "ph:video-camera", label: "Video"' in editor and "Insert, Video picks an mp4 or webm" in guide
+
+
+def test_go_to_a_heading_is_in_the_guide_in_the_palette_words() -> None:
+    """L-documents-317: the palette command and the Guide's `documents-replace` topic say the same words."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-replace"))
+    assert "Go to a heading" in body and 'label: "Go to a heading"' in documents_text()

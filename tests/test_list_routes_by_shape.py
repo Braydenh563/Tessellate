@@ -49,6 +49,7 @@ BOUNDED = {
     "/documents/contents": "Replace in every document reads them whole, capped at CONTENTS_READ_MAX (1,000)",
     "/documents/outline": "capped at OUTLINE_DOCUMENTS documents",
     "/documents/{document_id}/ai-edit-log": "one document's AI edits",
+    "/documents/{document_id}/ai-ask": "one document's Ask thread, cut at MAX_TURNS_PER_DOCUMENT (50)",
     "/documents/{document_id}/bookmarks": "the bookmarks attached to one document",
     "/documents/{document_id}/revisions": "one document's revisions",
     "/embedding-models": "the embedding models this app offers, and its own install log",

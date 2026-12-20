@@ -73,7 +73,7 @@ DISPOSITION = {
     "attachments": "private_files.seal: the file, its OCR text and caption",
     "binned_readings": "a binned file's reading; private_files.seal",
     "chunk_vectors": "deleted by set_private",
-    "derived_facts": "OPEN L-general-1010: text and payload stay in the clear",
+    "derived_facts": "set_private: untouched facts deleted, tombstones and edits lose the model's words (L-general-1010)",
     "document_links": "ids only",
     "embeddings": "deleted by set_private",
     "embeddings_staged": "vectors only",
@@ -90,8 +90,8 @@ DISPOSITION = {
     "page_reads": "private_files.seal",
     "recordings": "private_files.seal",
     "reminders": "text stays (fires while locked); search row and audit words go (L-general-638)",
-    "tensions": "OPEN L-general-1010: reason stays in the clear",
-    "whiteboard_nodes": "OPEN L-general-1010: comments stay in the clear",
+    "tensions": "set_private blanks the reason, keeps the status (L-general-1010)",
+    "whiteboard_nodes": "OPEN L-whiteboard-204 (L-general-1105 decided: seal in place): comments stay in the clear until built",
 }
 
 

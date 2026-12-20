@@ -1078,12 +1078,12 @@ TAIL_TOPICS.extend(
                 "Ctrl+; Ctrl+Shift+; Ctrl+' Alt+= and Ctrl+Shift+' open the emoji, "
                 "icon, symbol, equation and calculator, Tab and Shift+Tab "
                 "indent and outdent, Ctrl+/ comments the selection (Enter ends the remark), Alt+Up / "
-                "Alt+Down moves the block at the caret, and typing / opens "
+                "Alt+Down moves the block at the caret, Ctrl+Alt+E adds a footnote, and typing / opens "
                 "the blocks menu (Citation picks a note or an address). Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces (F3 next, "
                 "Shift+Enter previous), Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every "
                 "document. Views: Edit, where Live renders as you write, Source "
                 "is the markdown and Split puts a preview beside it, or Read. The "
-                "sidebar's Outline lists the headings, and they fold. Back to top shows after a screen. Focus mode (the corners button on "
+                "sidebar's Outline lists the headings, and they fold. Focus mode (the corners button on "
                 "the dock, the ⋯ menu on a phone, or F11) hides all but the page, with a "
                 "bar for the title, save state, a Sidebar button and Exit. The formatting toolbar hides: the Formatting "
                 "button in the document's bar, Ctrl+Shift+X or the bar's More "
@@ -1130,7 +1130,7 @@ TAIL_TOPICS.extend(
                 "replace all documents",
                 "replace in all documents",
                 "find and replace everywhere",
-                "bulk replace",
+                "bulk replace", "go to heading",
             ),
             "body": (
                 "Replace in every document (the document's ⋯ menu or Ctrl+K). "
@@ -1140,7 +1140,7 @@ TAIL_TOPICS.extend(
                 "toast's Undo takes every document back at once. A pattern that "
                 "does not read says so before anything runs. The find panel "
                 "(Ctrl+F) has All documents and Replace in all beside its match "
-                "count: they open these with what you typed, its replacement and its options."
+                "count: they open these with what you typed, its replacement and its options. Go to a heading (Ctrl+K) lists the headings: type a few letters, press Enter."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

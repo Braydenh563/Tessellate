@@ -38,6 +38,7 @@ def test_a_following_pane_re_pins_on_a_late_image_and_a_fold_toggle():
         code
         + """
 let chatController = null;
+const markAppScroll = () => {}; // shell-reminders.js owns it
 globalThis.performance = { now: () => 0 };
 function pane() {
   const listeners = {};
@@ -86,6 +87,7 @@ def test_growth_under_a_following_pane_never_lets_go_only_a_scroll_up_does():
         + """
 let chatController = null, chatStreaming = null, chatConv = null; // chat.js declares chatConv before chat-agent.js
 const typingDots = () => ({});
+const markAppScroll = () => {}; // shell-reminders.js owns it
 globalThis.performance = { now: () => 1e6 };
 const pill = { classList: { toggle() {}, add() {}, remove() {} } };
 const pane = {
@@ -142,6 +144,7 @@ def test_a_wheel_up_inside_a_nested_scroller_does_not_release_following():
         code
         + """
 let chatController = null;
+const markAppScroll = () => {}; // shell-reminders.js owns it
 globalThis.performance = { now: () => 0 };
 globalThis.getComputedStyle = (n) => ({ overflowY: n.overflowY || "visible" });
 const node = (props, parent) => Object.assign({ nodeType: 1, scrollTop: 0, scrollHeight: 100, clientHeight: 100, parentElement: parent }, props);

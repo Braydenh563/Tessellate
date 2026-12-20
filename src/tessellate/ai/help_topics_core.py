@@ -163,7 +163,7 @@ HELP_TOPICS: list[dict] = [
             "match and pans to it, Shift and Enter to the one before, and Esc clears the search. "
             "Click a note for its panel: Open, Focus, "
             "Pin and Link are at its foot and the ⋯ holds the rest. Focus narrows the map to the notes near "
-            "that one: its dot keeps a ring and its name, the chip by the count says which note, and Show all returns. The panel stands "
+            "that one: its dot keeps a ring and its name, the chip by the count says which note, and Show all, or Esc on the map, returns. The panel stands "
             "beside its note and follows it as you pan and zoom; drag its title to "
             "put it somewhere else and it stays there until you close it. A hub's lines "
             "run straight and faint until you point at it. The corner strip zooms out, "

@@ -70,6 +70,13 @@
     return docFileTypes.find((t) => t.ext === ext) || DEFAULT_FILE_TYPE;
   }
 
+  //: How long a document may be, by what it is (L-documents-291): prose 500,000, a code file 2,000,000.
+  //: The server's pair is `filetypes.MAX_PROSE_CHARS` and `MAX_CODE_CHARS` (tests/test_document_limits_291.py keeps them equal).
+  const DOC_MAX_CHARS = { prose: 500000, code: 2000000 };
+  function docMaxChars(type = docFileType()) {
+    return type.previewable || type.ext === "mmd" ? DOC_MAX_CHARS.prose : DOC_MAX_CHARS.code;
+  }
+
   //: What the foot's button does: on an open document the type changes and is
   //: saved at once (a mode that has visibly switched but not persisted is one
   //: reload away from silently reverting); on a blank page it is the type the
@@ -584,5 +591,30 @@
   ])];
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docTypeState, loadDocFileTypes, docFileType, docBlankPlaceholder, syncDocFileType });
+  //: **The file's own indent** (L-documents-281): a tab when more lines open with one than with spaces, else the step
+  //: most often seen between one indented line and the next (2, 3, 4 or 8 spaces); the type's unit when the file has no
+  //: indented lines to read, so Enter in a 4-space file inserts 4.
+  function docDetectIndent(text, fallback) {
+    let tabs = 0;
+    let spaces = 0;
+    let before = 0;
+    const steps = {};
+    for (const line of String(text || "").split("\n", 3000)) {
+      if (!line.trim()) continue;
+      if (line[0] === "\t") {
+        tabs += 1;
+        continue;
+      }
+      const width = line.length - line.trimStart().length;
+      if (width > 0) spaces += 1;
+      const step = Math.abs(width - before);
+      if (step >= 2 && step <= 8) steps[step] = (steps[step] || 0) + 1;
+      before = width;
+    }
+    if (tabs > spaces) return "\t";
+    const best = Object.entries(steps).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    return best ? " ".repeat(Number(best[0])) : fallback;
+  }
+
+  Object.assign(window, { docDetectIndent, docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
 })();

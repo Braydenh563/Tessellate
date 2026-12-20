@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
 from tessellate.search import engine
+from tessellate.search import code_literal
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
 from tessellate.search import nearest_title
@@ -133,6 +134,8 @@ def search(
     #: The kinds the index does not hold (spaces, saved searches, templates, study sets, meetings): read when asked
     #: (L-general-183). A filter naming only those leaves the index out.
     extras = search_extras.find(session, deps.get_config(), q, asked, space)
+    #: One-letter and symbol queries reach no word of the index: the code files are read for the characters (L-documents-296).
+    extras = [*extras, *code_literal.find(session, q, asked, space)]
     ctx = _scope_of(entry_id, space)
     #: Paged by ranking deeper and slicing: one more than the page asks for,
     #: so `more` is known without a count of the whole notebook.

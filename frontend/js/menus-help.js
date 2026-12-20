@@ -217,7 +217,7 @@
           //: `visibility: hidden` in its home tree is an element some other
           //: feature will one day show and find invisible.
           panel.style.visibility = "";
-          if (homeParent && panel.parentElement !== homeParent) homeParent.insertBefore(panel, homeNext);
+          if (homeParent && panel.parentElement !== homeParent) homeParent.insertBefore(panel, homeNext && homeNext.parentNode === homeParent ? homeNext : null);
         });
       },
     };

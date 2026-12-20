@@ -8,8 +8,8 @@
   //: of its controls (audit 1031 DC13): `docAiLazy` loads it, then calls the
   //: function of that name the file defines.
   async function docAiLazy(name, ...args) {
-    //: With the diff library beside it: the panel draws its proposal with `docRenderDiff`.
-    if (!(await Promise.all([lazyScript("/js/documents-ai.js"), lazyScript("/js/documents-history.js")])).every(Boolean)) return toast("The Atlas panel could not be loaded.", true, { action: ["Try again", () => docAiLazy(name, ...args)] });
+    //: With the Ask mode's sheet (doc-ai-lazy.css) and the diff library beside it: the panel draws its proposal with `docRenderDiff`.
+    if (!(await Promise.all([lazyScript("/js/documents-ai.js"), lazyScript("/js/documents-history.js"), lazyScript("/css/doc-ai-lazy.css")])).every(Boolean)) return toast("The Atlas panel could not be loaded.", true, { action: ["Try again", () => docAiLazy(name, ...args)] });
     return window[name](...args);
   }
 
@@ -208,6 +208,10 @@
 
   for (const radio of document.querySelectorAll('input[name="doc-ai-verb"]')) {
     radio.addEventListener("change", () => docAiLazy("docAiVerbChanged"));
+  }
+
+  for (const radio of document.querySelectorAll('input[name="doc-ai-mode"]')) {
+    radio.addEventListener("change", () => docAiLazy("docAiModeChanged"));
   }
 
   $("doc-ai-history").addEventListener("click", openDocAiHistory);

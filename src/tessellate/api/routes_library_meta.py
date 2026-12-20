@@ -27,9 +27,18 @@ class BulkBody(BaseModel):
     property_value: str | None = Field(default=None, max_length=library_meta.MAX_VALUE)
 
 
+class RestoreItem(BaseModel):
+    """One row's state as `library_meta.state` writes it, which is what Undo sends back."""
+
+    id: int = Field(ge=1, le=2**63 - 1)
+    tags: list[str] | None = None
+    category: str | None = None
+    properties: dict | None = None
+
+
 class RestoreBody(BaseModel):
     kind: str
-    items: list[dict] = Field(min_length=1, max_length=5000)
+    items: list[RestoreItem] = Field(min_length=1, max_length=5000)
 
 
 @router.get("")
@@ -51,6 +60,6 @@ def bulk(body: BulkBody, session: Session = Depends(get_session)) -> dict:
 
 @router.post("/restore")
 def restore(body: RestoreBody, session: Session = Depends(get_session)) -> dict:
-    before = library_meta.restore(session, body.kind, body.items)
+    before = library_meta.restore(session, body.kind, [i.model_dump() for i in body.items])
     session.commit()
     return {"changed": len(before), "before": before}

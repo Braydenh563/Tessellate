@@ -305,7 +305,13 @@
     applyAppearance();
     renderBrandLogo();
     renderAppearance();
-    toast("Appearance reset to defaults.");
+    //: Sent now, not after the 15 s hold: the removed keys are the notebook's copy too, or the next unlock or focus
+    //: seeds the old theme back from it (L-documents-267).
+    clearTimeout(uiStateSaveTimer);
+    flushUiState();
+    //: After the frame that shows the reset: the toast places itself with a rect read, and read inside the click it paid the
+    //: whole page's restyle (the 40 prefs just written), 205 to 255ms forced at 4x CPU (L-general-564).
+    afterFrames(() => toast("Appearance reset to defaults."));
   }
 
 

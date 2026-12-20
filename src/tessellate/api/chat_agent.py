@@ -37,13 +37,14 @@ def _starter_read(req: _StreamRequest, model_ready: bool) -> tuple[str, dict] | 
     return starter_acts.read(req.question)
 
 
-_DRY_RUN_LEAD = re.compile(r"\s*dry[ -]?run\s*:\s*(?=\S)", re.I)
+_DRY_RUN_LEAD = re.compile(r"dry[ -]?run[ \t]*:[ \t]*", re.I)
 
 
 def with_dry_run(body: ChatRequest) -> ChatRequest:
     """L-chat-841: "dry run: <ask>" is the agent describing what it would change, changing nothing."""
-    if lead := _DRY_RUN_LEAD.match(body.question):
-        body.dry_run, body.question = True, body.question[lead.end() :]
+    q = body.question.lstrip()
+    if (lead := _DRY_RUN_LEAD.match(q)) and (rest := q[lead.end() :].lstrip()):
+        body.dry_run, body.question = True, rest
     return body
 
 

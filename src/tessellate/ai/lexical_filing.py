@@ -100,7 +100,7 @@ def tokens(text: str) -> list[str]:
     out = []
     for run in _CJK.findall(text or ""):
         out.extend([run] if len(run) == 1 else [run[i : i + 2] for i in range(len(run) - 1)])
-    for word in _WORD.findall(filing_noise.plain_links(text or "").lower()):
+    for word in _WORD.findall(filing_noise.without_senses(filing_noise.plain_links(text or "")).lower()):
         word = word.replace("'", "")
         if len(word) >= 2 and word not in _STOP and not filing_noise.is_noise(word):
             out.append(filing_noise.fold(word))
@@ -670,7 +670,7 @@ def _file_if_clear(decision: Decision, sensitive_set: set) -> None:
     hold it when its topic is a sensitive one."""
     ranked = decision.ranked
     best = ranked[0]
-    runner_up = ranked[1].score if len(ranked) > 1 else 0.0
+    runner_up = filing_evidence.rival_score(ranked)
     decision.margin = best.score - runner_up
     if not (best.score >= FILE_SCORE and best.score >= FILE_LEAD * runner_up and (best.notes >= MIN_EXAMPLES or best.named)):
         return

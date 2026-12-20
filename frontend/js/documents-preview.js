@@ -250,7 +250,7 @@
     //: another rule, which is what the preview showed until now for every
     //: document this app's own vault import wrote. They come out of the body
     //: and go back in above it as the same rows the panel draws, read-only.
-    const fm = docFrontmatterParse(text);
+    const fm = docFrontmatterParse(text); docColumnsApply(preview, fm);
     //: The block markers come out here rather than in the renderer: `^abc123`
     //: is what makes a paragraph linkable and it is not what the paragraph
     //: says, and this pane is the one a person reads and prints.

@@ -92,6 +92,15 @@ def test_the_list_says_how_big_each_change_was(client):
     assert row["word_delta"] == 2, "against the version that replaced it"
 
 
+def test_the_list_also_counts_lines_for_a_code_file(client):
+    """L-documents-297: a code file is read in lines, not words."""
+    doc = _make(client, "a = 1\nb = 2\n")
+    client.put(f"/documents/{doc['id']}", json={"content": "a = 1\nb = 2\nc = 3\nd = 4\ne = 5\n"})
+    row = client.get(f"/documents/{doc['id']}/revisions").json()[0]
+    assert row["lines"] == 2
+    assert row["line_delta"] == 3
+
+
 def test_restoring_puts_the_text_back_and_keeps_the_one_it_replaced(client):
     doc = _make(client, "The original.")
     client.put(f"/documents/{doc['id']}", json={"content": "A rewrite nobody wanted."})

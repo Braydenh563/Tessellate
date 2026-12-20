@@ -138,7 +138,12 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
       "if(r&&typeof r.then==='function'){r.then(function(v){postMessage({t:'eval-done',ok:true,text:'Promise resolved: '+S(v)})}," +
       "function(x){postMessage({t:'eval-done',ok:false,text:'Promise rejected: '+E(x)})});return}" +
       "postMessage({t:'eval-done',ok:true,text:S(r)})});";
-    var src = prelude("function(m){postMessage(m)}") + timers + modules + repl + tests + opening + pad(d) + code + after;
+    //: `prompt()` reads the next line of the Input box and answers null once there are none left, as a
+    //: dismissed browser prompt does (L-documents-283). On the first line, so the document's numbering holds.
+    var asked = String(d && d.stdin || "").replace(/\n$/, "");
+    var lines = asked ? asked.split("\n") : [];
+    var promptShim = "(function(){var q=" + JSON.stringify(lines) + ";self.prompt=function(){return q.length?q.shift():null}})();";
+    var src = prelude("function(m){postMessage(m)}") + promptShim + timers + modules + repl + tests + opening + pad(d) + code + after;
     worker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
     workerKind = "js";
     worker.onmessage = function (e) { if (id === current) up(id, e.data); };

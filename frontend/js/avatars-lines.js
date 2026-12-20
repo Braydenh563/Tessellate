@@ -52,6 +52,46 @@
     setTimeout(() => svg.classList.remove("nm-react"), 800);
   }
 
+  //: **The bubble never sits over text** (L-general-877): it opens above the face; when that lands on card text or a
+  //: control, it is tried below, then left, then right of the face, and the place with the fewest covered samples wins, a sample off screen counting as covered
+  //: (the first, on a tie). Samples are a 5 by 3 grid of the bubble's box; the topmost element at each (the bubble and
+  //: the figure ignore the pointer, so they are skipped) counts when it holds a text node of its own or is a control.
+  function nameMarkSayCovered(bubble) {
+    const box = bubble.getBoundingClientRect();
+    let hits = 0;
+    for (let i = 0; i < 5; i += 1) {
+      for (let j = 0; j < 3; j += 1) {
+        const x = box.left + (box.width * (i + 0.5)) / 5;
+        const y = box.top + (box.height * (j + 0.5)) / 3;
+        if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) {
+          hits += 1;
+          continue;
+        }
+        const hit = document.elementsFromPoint(x, y).find((el) => !el.closest("#nm-buddy, .nm-say"));
+        if (!hit) continue;
+        const own = [...hit.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (own || hit.matches("button, a, input, textarea, select, [role=button]")) hits += 1;
+      }
+    }
+    return hits;
+  }
+  function nameMarkSayPlace(bubble) {
+    let best = nameMarkSayCovered(bubble);
+    if (!best || bubble.closest(".nm-viewer-stage")) return;
+    let bestSide = "";
+    for (const side of ["below", "left", "right"]) {
+      bubble.dataset.side = side;
+      const hits = nameMarkSayCovered(bubble);
+      if (hits < best) {
+        best = hits;
+        bestSide = side;
+      }
+      if (!best) break;
+    }
+    if (bestSide) bubble.dataset.side = bestSide;
+    else delete bubble.dataset.side;
+  }
+
   //: A speech bubble beside a face, for a moment.
   function nameMarkSay(anchor, text, ms = 2600) {
     if (!anchor) return;
@@ -67,9 +107,10 @@
     //: page's whole pending restyle to it (INBOX 1716: release 239ms, 106 of them layout).
     afterFrames(() => {
       if (!bubble.isConnected) return;
+      nameMarkSayPlace(bubble);
       const box = bubble.getBoundingClientRect();
       const shift = Math.max(0, box.right - (innerWidth - 8)) || -Math.max(0, 8 - box.left);
-      if (shift) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;
+      if (shift && !bubble.dataset.side) bubble.style.left = `calc(50% - ${Math.ceil(shift)}px)`;
     }, 1);
     setTimeout(() => bubble.remove(), ms);
   }
