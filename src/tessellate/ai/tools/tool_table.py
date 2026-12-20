@@ -37,6 +37,7 @@ from tessellate.ai.tools.tool_chats import EDIT_CHATS
 from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
 from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
 from tessellate.ai.tools.tool_browser import BROWSER_SPECS
+from tessellate.ai.tools.screen_tool import SCREEN_SPECS
 from tessellate.ai.tools.tool_web import _read_url, _web_search
 
 def _tool_group(name: str) -> str:
@@ -1140,6 +1141,7 @@ TOOLS: dict[str, ToolSpec] = {
         *EVERYTHING_SPECS,
         *RECORDS_SPECS,
         *ACTION_SPECS,
+        *SCREEN_SPECS,
         ToolSpec(
             "link_notes",
             "Connect a note to one or more related notes.",

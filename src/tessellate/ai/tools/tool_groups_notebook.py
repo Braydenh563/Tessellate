@@ -32,6 +32,11 @@ GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
         ("export_note", "search_notes"),
         ("export", "download", "as markdown", "save as a file"),
     ),
+    #: The agent takes the person there (L-chat-990): a place in Tools and features, ringed on screen.
+    (
+        ("find_on_screen", "search_help"),
+        ("show me where", "where is the", "where do i find", "where can i find", "take me to", "walk me through", "point me to", "show me around"),
+    ),
     (
         ("set_setting", "search_help"),
         ("turn off", "turn on", "switch off", "switch on", "disable", "enable", "change my persona", "persona", "make the text", "spell check", "companion", "night run"),

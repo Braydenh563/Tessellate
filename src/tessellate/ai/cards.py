@@ -297,6 +297,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "rename_board": (_Where("board", None, "board_id"),), "duplicate_board": (_Where("board", None, "board_id"),),
     #: A file path and a setting name are not things the app opens as a card.
     "export_note": (), "set_setting": (),
+    #: A place on screen is where the page goes (`client.screen`), not a card to open.
+    "find_on_screen": (),
     #: A quiz or a deck is said in the reply, one question at a time.
     "start_quiz": (), "start_flashcards": (),
     "list_boards": (_B("boards"),),

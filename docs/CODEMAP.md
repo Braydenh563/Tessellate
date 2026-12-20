@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9851, frontend ids 2969, CSS sections 557, backend routes 806, backend modules 14858, test files 4336, tests 30203, plan headings 670, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9858, frontend ids 2969, CSS sections 557, backend routes 807, backend modules 14867, test files 4338, tests 30217, plan headings 671, app scripts 42, boot scripts 57, script files 641.
 
-## Frontend functions (9851)
+## Frontend functions (9858)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -416,30 +416,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `CLIP_LIMITS` | frontend/js/chat.js:51 |
-| `applyCompression` | frontend/js/chat.js:577 |
-| `atlasSuggestion` | frontend/js/chat.js:249 |
+| `applyCompression` | frontend/js/chat.js:579 |
+| `atlasSuggestion` | frontend/js/chat.js:251 |
 | `bodyTextWithCitations` | frontend/js/chat.js:83 |
-| `chatEmptySettle` | frontend/js/chat.js:271 |
-| `chatModeLine` | frontend/js/chat.js:290 |
+| `chatEmptySettle` | frontend/js/chat.js:273 |
+| `chatModeLine` | frontend/js/chat.js:292 |
 | `chatOpenActTarget` | frontend/js/chat.js:201 |
-| `chatTranscriptText` | frontend/js/chat.js:508 |
-| `clearChatEmptyState` | frontend/js/chat.js:423 |
+| `chatTranscriptText` | frontend/js/chat.js:510 |
+| `clearChatEmptyState` | frontend/js/chat.js:425 |
 | `clipFor` | frontend/js/chat.js:57 |
 | `compactTokens` | frontend/js/chat.js:97 |
-| `compressChatContext` | frontend/js/chat.js:537 |
-| `compressSizeText` | frontend/js/chat.js:558 |
+| `compressChatContext` | frontend/js/chat.js:539 |
+| `compressSizeText` | frontend/js/chat.js:560 |
 | `copyDone` | frontend/js/chat.js:147 |
 | `copyToClipboard` | frontend/js/chat.js:154 |
 | `copyViaTextarea` | frontend/js/chat.js:106 |
 | `flashCopied` | frontend/js/chat.js:127 |
-| `mountChatActionsMenu` | frontend/js/chat.js:452 |
-| `regenerateFromBubble` | frontend/js/chat.js:237 |
-| `regenerateLastAnswer` | frontend/js/chat.js:242 |
-| `renderChatEmptyState` | frontend/js/chat.js:303 |
-| `renderCompressionState` | frontend/js/chat.js:590 |
+| `mountChatActionsMenu` | frontend/js/chat.js:454 |
+| `regenerateFromBubble` | frontend/js/chat.js:239 |
+| `regenerateLastAnswer` | frontend/js/chat.js:244 |
+| `renderChatEmptyState` | frontend/js/chat.js:305 |
+| `renderCompressionState` | frontend/js/chat.js:592 |
 | `replyOpenNow` | frontend/js/chat.js:192 |
-| `showCompressReview` | frontend/js/chat.js:565 |
-| `syncChatModeLine` | frontend/js/chat.js:295 |
+| `showCompressReview` | frontend/js/chat.js:567 |
+| `syncChatModeLine` | frontend/js/chat.js:297 |
 
 ### frontend/js/chat-model-panel.js (9)
 
@@ -8893,6 +8893,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `screenContext` | frontend/js/screen-context.js:7 |
 
+### frontend/js/screen-driver.js (7)
+
+| Name | File:line |
+|---|---|
+| `build` | frontend/js/screen-driver.js:23 |
+| `driveScreen` | frontend/js/screen-driver.js:70 |
+| `end` | frontend/js/screen-driver.js:39 |
+| `land` | frontend/js/screen-driver.js:61 |
+| `pause` | frontend/js/screen-driver.js:56 |
+| `sound` | frontend/js/screen-driver.js:21 |
+| `theirs` | frontend/js/screen-driver.js:46 |
+
 ### frontend/js/scroll-row.js (1)
 
 | Name | File:line |
@@ -16600,6 +16612,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reply-items-lazy.css | 141 |
 | frontend/css/reply-kit-lazy.css | 1066 |
 | frontend/css/reveal-lazy.css | 19 |
+| frontend/css/screen-driver-lazy.css | 36 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
 | frontend/css/settings-controls-lazy.css | 849 |
@@ -16618,7 +16631,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (806)
+## Backend routes (807)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -17199,6 +17212,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/status` | GET | `status` | src/tessellate/api/routes_models.py:729 |
 | `/status` | GET | `status` | src/tessellate/api/routes_translate.py:22 |
 | `/status` | GET | `status` | src/tessellate/api/routes_voice.py:27 |
+| `/steps` | POST | `log_screen_steps` | src/tessellate/api/routes_screen_acts.py:37 |
 | `/stop` | POST | `stop` | src/tessellate/api/routes_bench.py:260 |
 | `/storage` | GET | `storage_location` | src/tessellate/api/routes_backups.py:46 |
 | `/stream` | POST | `chat_stream` | src/tessellate/api/routes_chat.py:64 |
@@ -17431,7 +17445,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14858)
+## Backend modules (14867)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17506,7 +17520,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Act` | src/tessellate/ai/act_registry.py:98 |
 | `_listing` | src/tessellate/ai/act_registry.py:468 |
-| `act_topic` | src/tessellate/ai/act_registry.py:617 |
+| `act_topic` | src/tessellate/ai/act_registry.py:619 |
 | `app_verb` | src/tessellate/ai/act_registry.py:362 |
 | `app_verb_line` | src/tessellate/ai/act_registry.py:373 |
 | `ask_line` | src/tessellate/ai/act_registry.py:385 |
@@ -18233,8 +18247,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_flat` | src/tessellate/ai/cards.py:81 |
 | `_note_item` | src/tessellate/ai/cards.py:102 |
 | `_reminder_item` | src/tessellate/ai/cards.py:183 |
-| `_rows` | src/tessellate/ai/cards.py:385 |
-| `result_cards` | src/tessellate/ai/cards.py:392 |
+| `_rows` | src/tessellate/ai/cards.py:387 |
+| `result_cards` | src/tessellate/ai/cards.py:394 |
 
 ### src/tessellate/ai/chat_acts.py (7)
 
@@ -23384,9 +23398,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1334 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1328 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1493 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1335 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1329 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1494 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -25528,6 +25542,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `is_act` | src/tessellate/ai/scheduled_acts.py:17 |
 | `lines` | src/tessellate/ai/scheduled_acts.py:43 |
 
+### src/tessellate/ai/screen_places.py (5)
+
+| Name | File:line |
+|---|---|
+| `Place` | src/tessellate/ai/screen_places.py:35 |
+| `_words` | src/tessellate/ai/screen_places.py:57 |
+| `known` | src/tessellate/ai/screen_places.py:61 |
+| `places` | src/tessellate/ai/screen_places.py:45 |
+| `resolve` | src/tessellate/ai/screen_places.py:67 |
+
 ### src/tessellate/ai/sentiment.py (4)
 
 | Name | File:line |
@@ -26757,6 +26781,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `held_reminder` | src/tessellate/ai/tools/reminder_rules.py:26 |
 | `reminder_time` | src/tessellate/ai/tools/reminder_rules.py:39 |
 
+### src/tessellate/ai/tools/screen_tool.py (1)
+
+| Name | File:line |
+|---|---|
+| `_find_on_screen` | src/tessellate/ai/tools/screen_tool.py:16 |
+
 ### src/tessellate/ai/tools/tag_write.py (2)
 
 | Name | File:line |
@@ -27008,14 +27038,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_describe_tool` | src/tessellate/ai/tools/tool_table.py:68 |
-| `_example_value` | src/tessellate/ai/tools/tool_table.py:1452 |
-| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1432 |
-| `_list_skills` | src/tessellate/ai/tools/tool_table.py:81 |
-| `_list_tools` | src/tessellate/ai/tools/tool_table.py:51 |
-| `_save_skill` | src/tessellate/ai/tools/tool_table.py:130 |
-| `_tool_group` | src/tessellate/ai/tools/tool_table.py:42 |
-| `call_example` | src/tessellate/ai/tools/tool_table.py:1400 |
+| `_describe_tool` | src/tessellate/ai/tools/tool_table.py:69 |
+| `_example_value` | src/tessellate/ai/tools/tool_table.py:1454 |
+| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1434 |
+| `_list_skills` | src/tessellate/ai/tools/tool_table.py:82 |
+| `_list_tools` | src/tessellate/ai/tools/tool_table.py:52 |
+| `_save_skill` | src/tessellate/ai/tools/tool_table.py:131 |
+| `_tool_group` | src/tessellate/ai/tools/tool_table.py:43 |
+| `call_example` | src/tessellate/ai/tools/tool_table.py:1402 |
 
 ### src/tessellate/ai/tools/tool_turn.py (13)
 
@@ -30437,6 +30467,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `near` | src/tessellate/api/routes_resurface.py:156 |
 | `ranked` | src/tessellate/api/routes_resurface.py:130 |
 | `today` | src/tessellate/api/routes_resurface.py:107 |
+
+### src/tessellate/api/routes_screen_acts.py (3)
+
+| Name | File:line |
+|---|---|
+| `Step` | src/tessellate/api/routes_screen_acts.py:28 |
+| `Walk` | src/tessellate/api/routes_screen_acts.py:33 |
+| `log_screen_steps` | src/tessellate/api/routes_screen_acts.py:38 |
 
 ### src/tessellate/api/routes_search.py (14)
 
@@ -37168,7 +37206,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30203)
+## Tests (30217)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40584,6 +40622,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_schema_ddl_homes.py | 2 |
 | tests/test_schema_stamp_k35.py | 3 |
 | tests/test_scratchpad_size.py | 1 |
+| tests/test_screen_driver.py | 7 |
+| tests/test_screen_places.py | 7 |
 | tests/test_script_counts_1031.py | 3 |
 | tests/test_script_paths.py | 6 |
 | tests/test_scroll_edge_owner.py | 2 |
@@ -41511,7 +41551,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (670)
+## Plan headings (671)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -41780,6 +41820,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 9. The graph: make it a tool, and give it a look | docs/roadmap/BACKLOG.md:79 |
 | After KG1 to KG9 | docs/roadmap/GRAPH_PLAN.md:500 |
 | After the bugs: the parity programme (the owner, 2026-10-10) | docs/ROADMAP.md:132 |
+| Agent drives the screen, 2026-12-20 (L-chat-990, the owner: border, cancel, audit log) | docs/roadmap/CHAT_PLAN.md:1886 |
 | Asked for by the owner, 2026-12-13 | docs/roadmap/BACKLOG.md:669 |
 | Audio in the notebook: the architecture decided 2026-09-21, built through 28.5 | docs/roadmap/WORLD_CLASS_PLAN.md:1823 |
 | Audit, 2026-09-13 night (INBOX 209: "poke holes in this application") | docs/roadmap/WORLD_CLASS_PLAN.md:759 |

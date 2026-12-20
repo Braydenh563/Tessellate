@@ -10,6 +10,7 @@
     "rename_board": "rename the Kitchen board to Kitchen renovation",
     "export_note": "export the harbor note as markdown",
     "set_setting": "turn off spell check",
+    "find_on_screen": "show me where the graph view is on screen",
     "start_quiz": "quiz me on the harbor note",
     "start_flashcards": "make flashcards from the harbor note",
     "archive_note": "archive the gym note",

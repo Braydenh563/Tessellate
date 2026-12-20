@@ -110,6 +110,7 @@ TOPIC_LEADS: dict[str, str] = {
     "held-directives": "Ask a chat to talk a certain way and it keeps to it until you say stop.",
     "learned": "See what Atlas worked out by itself from reading your notes.",
     "open-questions": "Find the questions your notes asked in passing and mark them answered or dropped.",
+    "screen-driving": "Ask Atlas where something is and it takes you there, in a frame you can stop.",
     "note-tasks": "See every checklist line of your notes as one list, by project, with sub-tasks.",
     "goals-lists": "Track each goal or list as a card with its items and a bar for how far along it is.",
     # Documents and code
