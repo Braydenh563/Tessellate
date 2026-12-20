@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- - Notes: a titled note's card no longer shows its first sentence twice. The gist line is dropped when it repeats the opening of the body the card draws, title line and front matter aside (L-chat-711).
 - - Notes: Show more is on a card only when the fold hides something. A note the list holds as a trimmed preview is read whole and measured when its word count says it may fit; a 320-character note no longer carries a toggle that moved nothing (L-chat-710).
 - - Chat: the Compress button always answers a click. The too-short reply now shows while notifications are muted and counts the exchanges, and with no model running the reply carries a button to Settings, Models (L-chat-705, L-chat-706).
 - Chat: a total over many notes names its 12 largest and counts the rest ("and 388 more notes"), so a 450-note spend question sends a grounding event under 300 KB (it was 3.56 MB) and an answer under 600 characters (L-chat-709).
