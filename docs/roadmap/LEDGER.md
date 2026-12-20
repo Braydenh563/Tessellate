@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 144 | 0 | 1 | 55 | 144 |
+| chat | 0 | 148 | 0 | 1 | 55 | 148 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 91 | 2 | 4 | 51 | 93 |
-| all | 0 | 347 | 2 | 9 | 233 | 349 |
+| all | 0 | 351 | 2 | 9 | 233 | 353 |
 
 ## Dispatch
 
@@ -227,6 +227,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1109** `chat` open, S: A formal hello (good morning, good afternoon) no longer keeps the welcome: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_composer_remark_1749.py::test_a_formal_hello_keeps_the_welcome[good morning|Good afternoon]
 - [ ] **L-chat-1110** `chat` open, S: A miss answers with a bare nothing in the notes: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_chat_measures_l219.py::test_no_miss_is_a_bare_nothing_in_the_notes
+- [ ] **L-chat-1603** `chat` open, M: Pick-up walk: plain-bullet notes say no open items, no offer with a model running, and the chips are unmeasured in the browser. From L-chat-700, worker chatB3 2026-12-20. Evidence: api/chat_service_walk.py open_items reads '- [ ]' lines only; composed answers and greetings carry the offer, a model-on Chat turn has no tip; chips tested over the stream, not in the browser
+- [ ] **L-chat-1604** `chat` open, S: Two more document sort phrasings answer from nothing. From L-chat-708, worker chatB3 2026-12-20. Evidence: 'list my documents by number of words, highest to lowest' says no document matches (kinds find route); 'my documents from most words to fewest' says nothing found
+- [ ] **L-chat-1605** `chat` open, S: Find anything kind counts cap at the first page of results. From L-chat-724, worker chatB3 2026-12-20. Evidence: finder chip counts come from the first ranked page (about 31 hits), so a kind's count caps near 30
+- [ ] **L-chat-1606** `chat` open, S: Measure the template picker row after the glyph moved inside the name. From L-chat-720, worker chatB3 2026-12-20. Evidence: note-templates.js noteTemplateRow: the glyph moved inside the name after the boot CSS cap; not measured in the browser, nor the picker at 360 px
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
