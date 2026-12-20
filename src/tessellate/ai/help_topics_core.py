@@ -299,9 +299,9 @@ HELP_TOPICS: list[dict] = [
             "Flowchart, or any Mermaid diagram: sequence, class, state, ER, Gantt, pie, "
             "mind map, timeline and the rest) draws as a picture in Read and Live, chat and Ask replies, "
             "prints and the HTML export; press "
-            "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Print or "
-            "save as PDF first asks for the page size, orientation, margins, style and "
-            "page numbers beside a live preview, and a plain Ctrl+P uses the last choice; a code file prints "
+            "it in Live to edit its text, and a block Mermaid cannot read stays as code with the reason under it. Download "
+            "as and Print open one dialog (PDF, Word, HTML, Markdown, plain text) with the page and style beside a "
+            "preview; Ctrl+P reuses it; a code file prints "
             "as monospaced code with line numbers. In Live, in a note's edit box "
             "and in the graph popup, drag the corner of a picture to resize it (or "
             "Tab to the corner and use the arrow keys), and its align button puts it "
@@ -496,7 +496,7 @@ HELP_TOPICS: list[dict] = [
             "or Ctrl+K, Appearance, or right-click the theme button) holds the same settings beside the app, with "
             "a strip of sections and a Peek button. The sliders' numbers (Zoom, "
             "Corner rounding, Glass blur) type in too. Settings, Appearance has its own row of "
-            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it."
+            "section buttons (Themes, Colour, Type, Effects, Faces) that opens a section and goes to it. Full screen: the top bar's arrows button, F11 (Focus mode on a document) or Ctrl+K."
         ),
         "badge": {"label": "Appearance", "section": "appearance"},
     },

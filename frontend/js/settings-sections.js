@@ -377,5 +377,11 @@
     showSettingsSection.loadCurrencyRates = loadCurrencyRates;
   })();
 
+  //: Runs `run` as each Settings pane is built. Settings is one surface per pane (L675), so a hook on "settings"
+  //: alone ran before any pane existed: About's logo, the Logs buttons and the remembered folds (2026-12-07).
+  function onSettingsPanes(run) {
+    onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
+  }
+
   Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection, renderJobOverview });
 })();

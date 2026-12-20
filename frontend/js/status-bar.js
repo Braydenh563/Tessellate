@@ -243,7 +243,6 @@ function toggleAiStatusPopup(force) {
   popup.classList.toggle("pinned", open);
 }
 
-
 // What to call the backend on screen. The whole UI was written when there was
 // only Ollama, and the word is in a dozen strings; this is the one place that
 // decides, so the rest read from it (§6).
@@ -323,18 +322,6 @@ async function setChatMode(mode) {
     method: "PUT",
     body: JSON.stringify({ tools_enabled: agent }),
   }).catch(() => {});
-}
-
-//: L-chat-839: after two failed tool requests, one tap makes Chat mode the saved way of working.
-//: Built for renderToolsUnsupportedNotice (reply-kit.js).
-function toolsOffButton() {
-  const off = smallButton("ph:chat-text Chat without tools", "Switch to Chat mode: answers without calling tools", async () => {
-    await setChatMode("chat");
-    off.remove();
-    toast("Chat mode is on. Switch back to Agent any time.");
-  });
-  off.classList.add("quiet");
-  return off;
 }
 
 // True while the user is mid-edit, so a status poll doesn't overwrite the

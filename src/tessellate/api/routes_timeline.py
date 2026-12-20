@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
+from tessellate.api import reminder_events
 from tessellate.core import cjk
 from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.repo import properties as properties_repo
@@ -325,7 +326,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
 
 
 
-def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spaces: dict) -> None:
+def _place_reminders(session: Session, reminders_found: list, placed: list[dict], scale: str, spaces: dict) -> None:
     """One feed row per reminder, placed by the date it is due.
 
     Lifted out of `timeline` unchanged (WORLD_CLASS_PLAN A5).
@@ -356,6 +357,7 @@ def _place_reminders(reminders_found: list, placed: list[dict], scale: str, spac
             "done": reminder.done,
             "priority": reminder.priority,
             "entry_id": reminder.entry_id,
+            **reminder_events.feed_fields(session, reminder),
         }
         for reminder in reminders_found
     )
@@ -701,7 +703,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
     _place_notes(entries, placed, scale, resolved, categories, spaces, links, meetings, every)
 
     _place_documents(documents_found, placed, scale, spaces)
-    _place_reminders(reminders_found, placed, scale, spaces)
+    _place_reminders(session, reminders_found, placed, scale, spaces)
     return placed
 
 

@@ -8,24 +8,18 @@ a private note is refused, and a pinned note made private drops out here rather 
 from __future__ import annotations
 
 from fastapi import HTTPException
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.librarian import PINNED_NOTE_CHARS  # noqa: F401  (re-exported: the one budget, read here and by the prompt)
 from tessellate.core.database import Entry
+from tessellate.repo import notes as notes_repo
 
 MAX_PINNED = 3
 
 
 def entries(session: Session, have: set) -> list[Entry]:
     """The pinned notes that may ride a turn and are not already in it, oldest pin first by id."""
-    rows = session.scalars(
-        select(Entry)
-        .where(Entry.pinned_context.is_(True), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
-        .order_by(Entry.id)
-        .limit(MAX_PINNED)
-    )
-    return [entry for entry in rows if entry.id not in have]
+    return [entry for entry in notes_repo.pinned_context(session, MAX_PINNED) if entry.id not in have]
 
 
 def refuse_if_unpinnable(session: Session, entry: Entry, body) -> None:  # noqa: ANN001
@@ -34,8 +28,7 @@ def refuse_if_unpinnable(session: Session, entry: Entry, body) -> None:  # noqa:
         return
     if entry.is_private:
         raise HTTPException(status_code=400, detail="A private note stays out of the AI, so it cannot be pinned as context.")
-    held = len(session.scalars(select(Entry.id).where(Entry.pinned_context.is_(True), Entry.is_deleted.is_(False))).all())
-    if held >= MAX_PINNED:
+    if notes_repo.pinned_count(session) >= MAX_PINNED:
         raise HTTPException(status_code=409, detail=f"{MAX_PINNED} notes are already pinned as context. Unpin one first.")
 
 

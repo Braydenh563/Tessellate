@@ -1066,9 +1066,7 @@ def document_connections(document_id: int, session: Session = Depends(get_sessio
 
 
 @router.get("/{document_id}/export.md")
-def export_markdown(
-    document_id: int, session: Session = Depends(get_session)
-) -> Response:
+def export_markdown(document_id: int, session: Session = Depends(get_session)) -> Response:
     """The document's own text, as a download.
 
     Still routed at `export.md`, the path is what the frontend and any saved
@@ -1085,14 +1083,7 @@ def export_markdown(
     document = _existing(session, document_id)
     kind = filetypes.get(document.file_type)
     if kind.ext == "md":
-        #: A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the
-        #: remarks in `==words== %%about them%%` are part of the work, and a
-        #: download that dropped them would be the one copy of this document
-        #: that silently says less than the editor does. Markdown only, for the
-        #: same reason the `# Title` preamble is markdown only: `%%` is not a
-        #: comment in python, so in a code file it is text somebody typed.
-        content = docexport.citations_to_footnotes(docexport.comments_to_footnotes(document.content or ""))
-        body = docexport.with_title(content, document.title)
+        body = docexport.markdown_download(document.content, document.title)
         media_type = "text/markdown; charset=utf-8"
     else:
         body = document.content
@@ -1100,12 +1091,21 @@ def export_markdown(
         # the file, not to run or render it, and a specific type here buys
         # nothing while inviting a helpful handler to open it.
         media_type = "text/plain; charset=utf-8"
-    return Response(
-        content=body,
-        media_type=media_type,
-        headers=attachment_headers(document_files.export_name(document.title, kind.ext)),
-    )
+    headers = attachment_headers(document_files.export_name(document.title, kind.ext))
+    return Response(content=body, media_type=media_type, headers=headers)
 
+
+
+@router.get("/{document_id}/export.txt")
+def export_text(document_id: int, session: Session = Depends(get_session)) -> Response:
+    """The words without the markdown marks, as a download (L-documents-316). A code file is its own text."""
+    document = _existing(session, document_id)
+    if filetypes.get(document.file_type).ext == "md":
+        body = docexport.to_plain_text(docexport.markdown_download(document.content, document.title))
+    else:
+        body = document.content
+    headers = attachment_headers(document_files.export_name(document.title, "txt"))
+    return Response(content=body, media_type="text/plain; charset=utf-8", headers=headers)
 
 
 @router.get("/{document_id}/export.zip")

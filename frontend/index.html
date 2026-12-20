@@ -278,6 +278,8 @@
            Settings already went. The header keeps the three that act on the
            window itself: notifications, theme, Settings. -->
       <button id="theme-btn" data-shortcut="toggleTheme" class="ghost small icon-only" title="Toggle light/dark" aria-label="Toggle light or dark theme"><i class="ph ph-circle-half" aria-hidden="true"></i></button>
+      <!-- App-wide full screen (L-documents-319): the browser's, or the desktop window's. Shown once one of them can (`appFullscreenSync`, wiring.js); the editor's own button is `#doc-focus-fullscreen` and shares only the state. -->
+      <button id="fullscreen-btn" class="ghost small icon-only hidden" type="button" title="Full screen (F11)" aria-label="Full screen" aria-pressed="false"><i class="ph ph-arrows-out" aria-hidden="true"></i></button>
       <button id="settings-btn" data-shortcut="settings" class="ghost small icon-only" title="Settings" aria-label="Settings"><i class="ph ph-gear" aria-hidden="true"></i></button>
       </span>
       <span class="header-cluster header-cluster-end">
@@ -5291,7 +5293,7 @@ Link to another note with [[its first few words]]."></textarea>
               <p>The type button in the foot (Markdown, Python and so on) opens the list of file types, Documents, Data and Code, with a filter field; Markdown is the rich text editor. The ⋯ menu holds Connections, History, Replace in
                 every document, Copy app link, Paste special, Model for this feature, Extract
                 notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images,
-                .docx, PDF; a diagram adds .svg, .png and Copy as picture); the page width, text size, line spacing, toolbar row and code switches (wrap,
+                .docx, PDF, which all open the print dialog; a diagram adds .svg, .png and Copy as picture); the page width, Page view (the paper's width and a line where each page ends), text size, line spacing, toolbar row and code switches (wrap,
                 whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line
                 centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps
                 one document as typed), Suggest
@@ -5390,7 +5392,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <button id="doc-export-docx" class="menu-item doc-dock-menu-item" type="button"
                   title="Download as a Word .docx file"><i class="ph ph-file-doc ph-lead" aria-hidden="true"></i> Download as .docx</button>
                 <button id="doc-export-pdf" class="menu-item doc-dock-menu-item" type="button"
-                  title="Choose the page size, margins and page numbers, then print or save as PDF"><i class="ph ph-file-pdf ph-lead" aria-hidden="true"></i> Print or save as PDF</button>
+                  title="Choose the format, page size, margins and style, then print or export"><i class="ph ph-file-pdf ph-lead" aria-hidden="true"></i> Print or export</button>
                 <!-- Asked for directly: "there should be the option to have
                      the tool bar as a horizontal scroll or expanded." Expanded
                      (wrapping) is the default because it is also what stops the
@@ -5410,6 +5412,9 @@ Link to another note with [[its first few words]]."></textarea>
                 <button id="doc-width-menu" class="menu-item doc-dock-menu-item" type="button"
                   aria-pressed="false"
                   title="Switch between a comfortable reading measure and the full width of the pane"><i class="ph ph-arrows-out-line-horizontal ph-lead" aria-hidden="true"></i> <span id="doc-width-menu-label">Use the full width</span></button>
+                <button id="doc-page-view-menu" class="menu-item doc-dock-menu-item doc-prose-only" type="button"
+                  aria-pressed="false"
+                  title="The page as it prints, with page ends"><i class="ph ph-file-text ph-lead" aria-hidden="true"></i> <span id="doc-page-view-label">Page view</span></button>
                 <button id="doc-paste-special" class="menu-item doc-dock-menu-item" type="button"
                   title="Paste what is on the clipboard as plain text, Markdown source, code, a quote, a table, a link or a checklist"><i class="ph ph-clipboard-text ph-lead" aria-hidden="true"></i> <span>Paste special</span></button>
                 <button id="doc-text-size" class="menu-item doc-dock-menu-item" type="button"
@@ -6099,6 +6104,13 @@ Link to another note with [[its first few words]]."></textarea>
           <option value="weekly">Weekly</option>
           <option value="monthly">Monthly</option>
         </select>
+        <label class="row align-center checkbox-label small reminder-event-toggle"><input type="checkbox" id="reminder-is-event"> <span>Make it an event</span></label>
+        <div id="reminder-event-fields" class="reminder-event-fields hidden">
+          <input id="reminder-end-date" type="date" aria-label="Event end date">
+          <input id="reminder-end-time" type="time" aria-label="Event end time" step="300">
+          <input id="reminder-location" type="text" maxlength="200" placeholder="Place" aria-label="Event place">
+          <input id="reminder-people" type="text" maxlength="500" placeholder="People, separated by commas" aria-label="Event people">
+        </div>
         <button id="reminder-add"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
       </div>
       <p id="reminder-form-error" class="status error hidden" role="alert"></p>
@@ -6203,7 +6215,7 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
             title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
           <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders">
-            <p>Reminders are grouped as overdue, today and upcoming. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Write one in plain words: the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words, or its pencil to change it; a dashed chip adds a day, time, repeat or priority the words left out), and Enter adds it; with no time it asks for one. A repeat can be every weekday, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or use Quick set. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu also opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
+            <p>Reminders are grouped as overdue, today and upcoming. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Write one in plain words: the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words, or its pencil to change it; a dashed chip adds a day, time, repeat or priority the words left out), and Enter adds it; with no time it asks for one. A repeat can be every weekday, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or use Quick set. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu also opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. Make it an event in More options for something with an end, a place or people: it can be in the past, shows as a span on the Timeline, and the people link to their pages. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
           </div>
           <details class="doc-dock-menu dock-menu dock-more" id="reminders-more-menu">
             <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
@@ -10655,6 +10667,7 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/phone-dock-folding.js?v=0.8.0"></script>
   <script src="/js/phone-shell.js?v=0.8.0"></script>
   <script src="/js/wiring.js?v=0.8.0"></script>
+  <script src="/js/app-fullscreen.js?v=0.8.0"></script>
   <script src="/js/onboarding-gate.js?v=0.8.0"></script>
   <script src="/js/settings-wiring.js?v=0.8.0"></script>
   <script src="/js/spaces-find.js?v=0.8.0"></script>

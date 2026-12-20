@@ -327,3 +327,16 @@ def move_back(session: Session, merged: list[dict], moved: dict[str, list[int]],
                 .where(table.c.id.in_(ids[start:start + 500]), table.c.workspace_id == move_to)
                 .values(workspace_id=sid)
             )
+
+
+def erase_derived(session: Session, names: tuple[str, ...]) -> None:
+    """Empty the named tables, dependents before parents by the schema's own order."""
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name in names:
+            session.execute(sa_delete(table))
+
+
+def delete_all_but(session: Session, kept_ids) -> None:  # noqa: ANN001
+    """Delete every space row whose id is not in `kept_ids`; contents are purged first."""
+    for space in session.query(Space).filter(Space.id.notin_(kept_ids)).all():
+        session.delete(space)

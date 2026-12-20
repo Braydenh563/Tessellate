@@ -19,7 +19,7 @@ def test_pane_hooks_run_when_their_pane_is_built():
     for wired in (
         'onSurface("settings-logs", lagWireSettings)',
         'onSurface("settings-general", syncNotifBlocked)',
-        '["settings-about", () => afterFrames(() => setTimeout(() => window.drawAboutEmblem?.(), 0))]',
+        '["settings-about", () => afterFrames(() => setTimeout(() => drawAboutEmblem(), 0))]',
         "onSettingsPanes(wireFoldHelps)",
         "onSettingsPanes(restoreSettingsFolds)",
     ):
@@ -35,7 +35,7 @@ def test_no_new_hook_on_the_outer_settings_surface():
 def test_about_emblem_draws_after_the_open_paints_not_in_the_click():
     """L-general-550: its box check took the first layout inside the click (26-41ms at 4x)."""
     text = all_js_text()
-    assert "afterFrames(() => setTimeout(() => window.drawAboutEmblem?.(), 0))" in text
+    assert "afterFrames(() => setTimeout(() => drawAboutEmblem(), 0))" in text
 
 
 def test_document_engine_warm_runs_one_step_per_idle_slot():

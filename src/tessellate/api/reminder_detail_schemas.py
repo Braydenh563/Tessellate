@@ -1,12 +1,14 @@
-"""The detail fields a reminder body carries (L-general-750, 751), shared by create and edit."""
+"""The detail fields a reminder body carries (L-general-750, 751; events, TIMELINE_PLAN 12), shared by create and edit."""
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
 Importance = Literal["normal", "important", "critical"]
+Kind = Literal["reminder", "event"]
 People = Annotated[list[Annotated[str, Field(max_length=80)]], Field(max_length=20)]
 
 
@@ -17,6 +19,9 @@ class DetailIn(BaseModel):
     location: str = Field(default="", max_length=200)
     people: People = []
     importance: Importance = "normal"
+    #: A calendar event (TIMELINE_PLAN 12 rows 7 and 8): `due_at` is its start, `end_at` its end.
+    kind: Kind = "reminder"
+    end_at: datetime | None = None
 
 
 class DetailEdit(BaseModel):
@@ -26,3 +31,6 @@ class DetailEdit(BaseModel):
     location: str | None = Field(default=None, max_length=200)
     people: People | None = None
     importance: Importance | None = None
+    kind: Kind | None = None
+    #: Null clears the end.
+    end_at: datetime | None = None

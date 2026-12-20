@@ -147,6 +147,8 @@
   //: switch says it cannot, rather than printing nothing silently.
   const DOC_PRINT_KEY = "docPrintSetup";
   const DOC_PRINT_MARGINS = { narrow: "12mm", normal: "20mm", wide: "28mm" };
+  //: The sheets in millimetres, the one table the dialog's preview, the Word page and the editor's Page view read (L-documents-315).
+  const DOC_PRINT_PAPER = { A4: [210, 297], Letter: [215.9, 279.4] };
 
   //: Export styles (L-documents-246): plain is the page as it reads on screen; report puts a rule under
   //: headings; academic sets the body in a serif with open leading and justified lines.
@@ -157,6 +159,10 @@
     academic: '#doc-preview { font-family: Georgia, "Times New Roman", serif; line-height: 1.7; text-align: justify; }' +
       ' #doc-preview h1, #doc-preview h2, #doc-preview h3 { font-family: Georgia, "Times New Roman", serif; break-after: avoid; }',
   };
+
+  //: A style's rules for a file that is not the app (the HTML export): the same text the print sheet uses, aimed at the file's
+  //: `main` instead of the preview pane, and applied on screen as well as on paper (L-documents-316).
+  const docPrintStyleCss = (style, scope) => (DOC_PRINT_STYLES[style] || "").replaceAll("#doc-preview", scope);
 
   function docPrintSetupRead() {
     const saved = prefs.json(DOC_PRINT_KEY, {});
@@ -179,6 +185,8 @@
 
   //: The dialog's preview reads the margins through the reader, so they are one exported name, not two.
   docPrintSetupRead.margins = DOC_PRINT_MARGINS;
+  docPrintSetupRead.paper = DOC_PRINT_PAPER;
+  docPrintSetupRead.styleCss = docPrintStyleCss;
 
   function docPrintMarginBoxes() {
     return typeof window.CSSMarginRule === "function";
