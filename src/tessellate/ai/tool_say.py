@@ -349,7 +349,7 @@ def _documents(result: dict, args: dict) -> Said:
     total = int(result.get("total_matching") or len(docs))
     if not docs:
         return "You have no documents" + (f" about “{args['query']}”." if args.get("query") else " yet."), "", _chips(("Open Documents", DOCUMENTS))
-    rows = [[link(d.get("title") or "Untitled", document_at(d.get("id"))), f"{d.get('words') or 0} words"] for d in docs[:10]]
+    rows = [[link(d.get("title") or "Untitled", document_at(d.get("id"))), f"{d.get('words') or 0} word{'' if d.get('words') == 1 else 's'}"] for d in docs[:10]]
     lead = f"You have {count_noun(total, 'document')}" + (", newest first." if total > 1 else ".")
     chips = [("Open " + cut_title(str(docs[0].get("title") or "it"), 30), document_at(docs[0].get("id")))]
     if result.get("has_more"):

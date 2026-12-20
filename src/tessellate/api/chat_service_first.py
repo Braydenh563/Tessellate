@@ -555,6 +555,14 @@ def _offer_taken(req: _StreamRequest) -> bool:
     return taken
 
 
+def _order_them(req: _StreamRequest) -> str | None:
+    """"Order them by words" read against the list the turn before asked for, or None."""
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    turns = [t for t in req.history or [] if str(t.get("question") or "").strip()]
+    return composer_extra.composer_follow_rank.order_them(req.question, str(turns[-1]["question"])) if turns and _reads_follow_ons(req) else None
+
+
 def _follow_up(req: _StreamRequest):
     """The follow-on the turn before gives this one: a spoken act stands in
     for the question itself; a composed turn's "tell me more" is
@@ -570,6 +578,9 @@ def _follow_up(req: _StreamRequest):
         #: name its objects (audit 1030 Z53), "more" after a summary was
         #: rewritten to "tell me more about the Lecture 5 note" and searched.
         return more
+    if ordered := _order_them(req):
+        req.question = req.body.question = ordered  # "order them by words" is "order my documents by words", asked as that (L-chat-708)
+        return None
     if _offer_taken(req):
         return None
     spoken = _spoken_act(req) if req.history and not req.ollama.is_running() else None
