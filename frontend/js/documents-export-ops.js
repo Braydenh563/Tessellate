@@ -73,9 +73,11 @@
   }
 
   //: The same fetch, name and save as the zip and the Word file (audit FE-16:
-  //: this was a second copy of `downloadDocumentExport`).
+  //: this was a second copy of `downloadDocumentExport`). One click, no dialog:
+  //: the print dialog (L-documents-316) can still choose Markdown, but the
+  //: Export submenu's own row is a direct download.
   function exportDocumentMarkdown() {
-    return docExportVia("md");
+    return downloadDocumentExport("export.md", "document.md");
   }
 
 

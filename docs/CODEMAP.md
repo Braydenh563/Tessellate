@@ -4841,34 +4841,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:313 |
-| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:460 |
-| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:245 |
-| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:396 |
+| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:315 |
+| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:462 |
+| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:247 |
+| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:398 |
 | `docCodeExportRefused` | frontend/js/documents-export-ops.js:50 |
-| `docExportClean` | frontend/js/documents-export-ops.js:142 |
+| `docExportClean` | frontend/js/documents-export-ops.js:144 |
 | `docExportName` | frontend/js/documents-export-ops.js:7 |
-| `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:126 |
-| `docExportUnwrapControls` | frontend/js/documents-export-ops.js:101 |
-| `docExportVia` | frontend/js/documents-export-ops.js:231 |
+| `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:128 |
+| `docExportUnwrapControls` | frontend/js/documents-export-ops.js:103 |
+| `docExportVia` | frontend/js/documents-export-ops.js:233 |
 | `docIsCodeFile` | frontend/js/documents-export-ops.js:42 |
-| `docPutFields` | frontend/js/documents-export-ops.js:284 |
-| `docSetBookmark` | frontend/js/documents-export-ops.js:389 |
-| `docSetNoteLink` | frontend/js/documents-export-ops.js:370 |
-| `docShowSaved` | frontend/js/documents-export-ops.js:425 |
-| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:413 |
+| `docPutFields` | frontend/js/documents-export-ops.js:286 |
+| `docSetBookmark` | frontend/js/documents-export-ops.js:391 |
+| `docSetNoteLink` | frontend/js/documents-export-ops.js:372 |
+| `docShowSaved` | frontend/js/documents-export-ops.js:427 |
+| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:415 |
 | `downloadDocumentExport` | frontend/js/documents-export-ops.js:20 |
 | `exportDocumentBundle` | frontend/js/documents-export-ops.js:56 |
 | `exportDocumentDocx` | frontend/js/documents-export-ops.js:70 |
-| `exportDocumentHtml` | frontend/js/documents-export-ops.js:214 |
-| `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:77 |
-| `exportDocumentPdf` | frontend/js/documents-export-ops.js:225 |
-| `offerCreateUndo` | frontend/js/documents-export-ops.js:339 |
-| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:356 |
+| `exportDocumentHtml` | frontend/js/documents-export-ops.js:216 |
+| `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:79 |
+| `exportDocumentPdf` | frontend/js/documents-export-ops.js:227 |
+| `offerCreateUndo` | frontend/js/documents-export-ops.js:341 |
+| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:358 |
 | `openDocReplace` | frontend/js/documents-export-ops.js:63 |
-| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:288 |
-| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:446 |
-| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:383 |
+| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:290 |
+| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:448 |
+| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:385 |
 
 ### frontend/js/documents-export.js (9)
 
@@ -16430,7 +16430,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:7490 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1134 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10164 |
-| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:561 |
+| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:567 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5156 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:260 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5592 |
@@ -16706,7 +16706,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:909 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5541 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:684 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:690 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:20077 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1626 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1314 |
@@ -16862,7 +16862,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | web panel (search + reader) | frontend/css/03-dashboard-widgets.css:985 |
 | what a wide screen is for | frontend/css/00-tokens-shell.css:2804 |
 | what each run can do and say (L-chat-860) | frontend/css/agent-runs-lazy.css:225 |
-| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:385 |
+| what it learned (WORLD_CLASS_PLAN I9; lazy with settings-controls.js, which draws the rows) | frontend/css/settings-controls-lazy.css:391 |
 | what the AI remembers (ROADMAP §39B) | frontend/css/07-whiteboard-misc.css:1461 |
 | what the agent found, as things you can open | frontend/css/07-whiteboard-misc.css:5147 |
 | what the answering model is | frontend/css/02-chat-graph.css:4817 |
@@ -16887,7 +16887,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 641 |
 | frontend/css/agent-runs-lazy.css | 259 |
 | frontend/css/answer-foot-lazy.css | 299 |
-| frontend/css/appearance-panel-lazy.css | 401 |
+| frontend/css/appearance-panel-lazy.css | 407 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
 | frontend/css/atlas-lazy.css | 1533 |
@@ -16952,7 +16952,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/screensaver-lazy.css | 34 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 885 |
+| frontend/css/settings-controls-lazy.css | 891 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
