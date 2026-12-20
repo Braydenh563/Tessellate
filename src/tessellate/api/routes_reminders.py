@@ -106,16 +106,15 @@ class ReminderUpdate(BaseModel):
         return not_blank(text, "reminder")
 
 
-_OFF_THE_CALENDAR = "That date is past the end of the calendar. Pick an earlier one."
-
-
-def _reject_if_off_the_calendar(due_at: datetime) -> None:
+def _reject_if_off_the_calendar(due_at: datetime | None) -> None:
     """A due time whose UTC instant is past year 9999 (the last day, west of
     UTC) cannot be stored: refused here in words, before the store fails on it."""
+    if due_at is None:
+        return
     try:
         _naive_utc(due_at)
     except OverflowError as exc:
-        raise HTTPException(status_code=422, detail=_OFF_THE_CALENDAR) from exc
+        raise HTTPException(status_code=422, detail="That date is past the end of the calendar. Pick an earlier one.") from exc
 
 
 def _reject_if_in_the_past(due_at: datetime) -> None:
@@ -753,8 +752,7 @@ def update_reminder(
         reminder.text = body.text
     #: Its own time handed back (the edit form's minute) changes nothing, so a
     #: rule's chosen day (`repeat_day`) and its seconds stay.
-    if body.due_at is not None:
-        _reject_if_off_the_calendar(body.due_at)
+    _reject_if_off_the_calendar(body.due_at)
     if body.due_at is not None and (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
         if not body.restore:
             _reject_if_in_the_past(body.due_at)
@@ -799,7 +797,7 @@ def _complete_or_refuse(session: Session, reminder, tz_offset_minutes: int) -> N
         reminder_repo.complete(session, reminder, tz_offset_minutes)
     except (ValueError, OverflowError) as exc:
         session.rollback()
-        raise HTTPException(status_code=422, detail=_OFF_THE_CALENDAR.replace("That date", "The next time")) from exc
+        raise HTTPException(status_code=422, detail="The next time is past the end of the calendar. Pick an earlier one.") from exc
 
 
 @router.post("/{reminder_id}/complete")
