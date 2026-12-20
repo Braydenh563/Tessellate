@@ -281,12 +281,21 @@
     return created;
   }
 
+  //: The server's `MAX_PASTE_ITEMS`: one paste is one request, capped (L-whiteboard-142; parity in
+  //: `tests/test_wb_paste_limit_142.py`). Over it nothing is sent: the raw 422 gave no next step.
+  const WB_PASTE_MAX = 500;
+
   //: Make copies of `items` ({kind, payload}) moved by (dx, dy), and return
   //: their "create" undo entries. The one maker behind Alt-drag, Ctrl+D and
   //: paste, so a copy is the same thing however it was asked for: a group
   //: copied whole is a new group, and a shape moves by its path, not its x/y
   //: (see `wbTransformPathD`: a sketch's own x/y do not place it).
   async function wbCreateCopies(items, dx, dy, noComments = false) {
+    if (items.length > WB_PASTE_MAX) {
+      //: A notice, not a fault: nothing broke, so no "Report this".
+      toast(`Paste up to ${WB_PASTE_MAX} items at a time. Select fewer and try again.`, "info", { exempt: true });
+      return [];
+    }
     const groups = new Map();
     const wire = items.map(({ kind, payload, key, src, dst }, i) => {
       const body = { ...payload, board_id: window.currentBoardId ?? null };
