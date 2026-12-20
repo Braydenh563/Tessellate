@@ -37,8 +37,8 @@ def test_the_days_ahead_from_a_saturday_are_not_called_this_week(client, session
     pin_clock(monkeypatch, NOW)
     seed(session)
     said = _chat(client, "what is due this week")["text"]
-    #: Read aloud: "One dated item for the next seven days (Sat 12 Dec to Fri 18 Dec):" then the dentist.
-    assert said.startswith("One dated item for the next seven days (Sat 12 Dec to Fri 18 Dec):"), said
+    #: Read aloud: "Coming up, the next seven days (Sat 12 Dec to Fri 18 Dec): one dated item." then the dentist (the head is the seed's pick, which holds the hour, L-chat-774).
+    assert said.startswith("Coming up, the next seven days (Sat 12 Dec to Fri 18 Dec): one dated item."), said
 
 
 def test_a_review_on_a_monday_says_the_last_seven_days():
