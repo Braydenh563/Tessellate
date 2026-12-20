@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Notes: Questions, Goals and Tasks are built when their section is first shown, not with the Notes page (1,556 to 1,469 elements in the pane; the first style and layout of a tab press are unchanged, because a hidden section never cost them: the rendered 601 are the cost, left in L-general-780).
 - Storage: the notebook folder's size split was measured (audit_log 45.6% of a 1,800-note scratch database, mostly note bodies copied into event payloads) and whole-notebook compression is decided against, with the numbers in ARCHITECTURE.md; storing those bodies once is L-general-1106 (L-general-763).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
