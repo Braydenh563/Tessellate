@@ -4319,6 +4319,13 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   transform: translateY(-50%);
 }
 
+/* The Select tick's hit area on a mouse (L-general-620): the "Hit area" overlay's formula; touch widens it below. */
+#entry-list > li.selectable > input[type="checkbox"].select-check::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target-min)) / 2));
+}
+
 /* 20. The Select tick keeps its 20px box and takes a 44px hit area on a phone (L-ui-modernisation-25; measured at 390:
        the box was 20x20, the touch floor is 44). An invisible `::before` on the input reaches 4px left (the 4px gap
        the chevron leaves), 20px right (over the card's own padding and the start of the title, which the card
