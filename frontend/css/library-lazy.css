@@ -6915,6 +6915,28 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   align-self: flex-start;
 }
 
+/* **The note's own mark on a card** (L-whiteboard-127): a link-looking icon
+   at the top right that opens the note. Shown for a hovered, focused or
+   selected card, and always on touch where there is no hover. */
+.wb-card-open {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--accent);
+  opacity: 0;
+}
+
+.node-card:is(:hover, :focus-within, .wb-selected) > .wb-card-open,
+.wb-card-open:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .wb-card-open {
+    opacity: 1;
+  }
+}
+
 /* from 07-whiteboard-misc.css */
 .wb-object-image > img {
   display: block;

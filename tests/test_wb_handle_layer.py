@@ -12,13 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_selection_hands_a_lone_item_to_the_handle_frame():
     js = all_js_text()
-    assert "function wbSyncHandleFrame(" in js
-    assert "wbSyncHandleFrame(wanted.size === 1 && !inGroup" in js
+    assert "wbArmHandles.frame = function" in js
+    assert "wbArmHandles.frame(wanted.size === 1 && !inGroup" in js
 
 
 def test_drag_code_finds_its_item_through_the_frame():
     js = all_js_text()
-    assert 'wbHandleOwner(this, ".wb-object")' in js
+    assert 'wbArmHandles.owner(this, ".wb-object")' in js
     assert 'closest(".wb-handle-frame")?.parentNode' in js
 
 

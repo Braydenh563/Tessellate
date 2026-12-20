@@ -370,13 +370,13 @@
   //: grips move into `.wb-handle-frame`, the last child of the layer, which
   //: mirrors the item's box (transform, size, the cull classes) as it changes.
   //: Handles keep their datum, so their drags run unchanged; they find the item
-  //: by id, or through `wbHandleOwner`.
+  //: by id, or through `wbArmHandles.owner`.
   const WB_FRAME_MIRROR = ["wb-tiny", "wb-thin-grips"];
-  function wbHandleOwner(node, selector) {
+  wbArmHandles.owner = function owner(node, selector) {
     return node.closest(selector) || node.closest(".wb-handle-frame")?.__owner || null;
   }
-  function wbSyncHandleFrame(solo) {
-    const state = (wbSyncHandleFrame.state ??= { frame: null, owner: null, watch: null });
+  wbArmHandles.frame = function frame(solo) {
+    const state = (wbArmHandles.frame.state ??= { frame: null, owner: null, watch: null });
     const handlesOf = (el) => [...el.children].filter((c) => c.classList.contains("wb-resize-handle") || c.classList.contains("wb-rotate-handle"));
     if (state.frame && (solo !== state.owner || !state.owner?.isConnected)) {
       state.watch?.disconnect();
@@ -756,5 +756,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbHandleOwner, wbSyncHandleFrame, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbLinkData, wbLinkEndWords, wbPictureWords, wbDiagramWords, wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

@@ -90,6 +90,8 @@
       }
       for (const row of rows) item(...row);
     };
+    //: A note on the board opens its note (L-whiteboard-127).
+    if (kind === "node" && wbSelectedItem?.kind === "node") item("Open the note", "Opens it in Notes; the toast brings you back", () => wbMapOpenReference.card(wbSelectedItem.id));
     if (kind !== "node") {
       item("Copy", "Ctrl/Cmd+C", () => wbCopySelection());
       item("Cut", "Ctrl/Cmd+X", () => wbCutSelection());
