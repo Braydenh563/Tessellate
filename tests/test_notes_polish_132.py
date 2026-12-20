@@ -15,9 +15,12 @@ def test_a_title_less_note_exports_its_first_line_once(client):
     assert body.count("just a plain line of text") == 1
 
 
-def test_a_short_first_line_becomes_the_heading_and_is_not_repeated(client):
+def test_a_short_first_line_names_the_file_and_is_not_made_a_heading(client):
+    #: L-general-617 moved the intent: a derived title is a filename, and the note's own words already start with it,
+    #: so the export is the note as written, not "# Buy milk" over a repeat.
     made = client.post("/entries", json={"content": "Buy milk\nand eggs too"}).json()
-    assert client.get(f"/entries/{made['id']}/export.md").text == "# Buy milk\n\nand eggs too"
+    response = client.get(f"/entries/{made['id']}/export.md")
+    assert response.text == "Buy milk\nand eggs too" and "Buy-milk" in response.headers["content-disposition"].replace(" ", "-")
 
 
 def test_search_with_no_hits_counts_zero_per_kind(client):
