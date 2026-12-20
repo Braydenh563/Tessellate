@@ -1062,3 +1062,16 @@ def test_notes_commands_and_print_controls_are_in_the_guide_and_the_app() -> Non
     assert 'id: "insert-footnote"' in with_pieces("documents-commands.js")
     assert "Different first page" in frontend_text("documents-print.js")
     assert 'key: "Mod-Alt-e"' in frontend_text("documents-view.js")
+def test_alignment_and_video_are_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-260: the bar's Align menu, the four palette commands and Insert, Video are named in the Guide as they are labelled."""
+    from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
+
+    assert "documents-align" in TOPIC_META and "documents-align" in dict(HELP_GROUPS)["Documents and code"]
+    commands = (FRONTEND / "js" / "documents-commands.js").read_text(encoding="utf-8")
+    editor = (FRONTEND / "js" / "editor.js").read_text(encoding="utf-8")
+    from tessellate.ai.help_topics_core import HELP_TOPICS
+
+    guide = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "documents-align"))
+    for label in ("Align left", "Align centre", "Align right", "Justify"):
+        assert f'label: "{label}"' in commands and label in guide
+    assert 'id: "video", group: "Media", icon: "ph:video-camera", label: "Video"' in editor and "Insert, Video picks an mp4 or webm" in guide

@@ -118,6 +118,16 @@
       run: () => docRunControl("doc-text-size", "Text size") },
     { id: "line-spacing", icon: "ph:arrows-vertical", label: "Line spacing: compact, comfortable or relaxed", keys: "none", prose: true,
       run: () => docRunControl("doc-line-spacing", "Line spacing") },
+    //: Paragraph alignment (documents-align.js). No chords: Ctrl+Shift+L, E and R are the theme, the selection menu and
+    //: meeting recording app-wide, and Ctrl+Shift+J is the browser's console, which a page cannot take.
+    { id: "align-left", icon: "ph:text-align-left", label: "Align left", keys: "none", prose: true,
+      run: () => applyMarkdown("align-left") },
+    { id: "align-center", icon: "ph:text-align-center", label: "Align centre", keys: "none", prose: true,
+      run: () => applyMarkdown("align-center") },
+    { id: "align-right", icon: "ph:text-align-right", label: "Align right", keys: "none", prose: true,
+      run: () => applyMarkdown("align-right") },
+    { id: "align-justify", icon: "ph:text-align-justify", label: "Justify", keys: "none", prose: true,
+      run: () => applyMarkdown("align-justify") },
     { id: "stats", icon: "ph:chart-bar", label: "Document statistics: words, reading ease, repeated words", keys: "none",
       run: () => docRunTextTool("stats") },
     { id: "case-upper", icon: "ph:text-aa", label: "Selection to UPPER CASE", keys: "none",

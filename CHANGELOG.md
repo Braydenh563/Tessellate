@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: paragraphs align left, centre, right or justified (saved as `<p align>`, drawn in Read and Live, kept in print) from the formatting bar's Align menu and the palette; Insert, Video adds an uploaded mp4 or webm as a plain link that Read plays (L-documents-260).
 - Documents: Footnote (Ctrl+Alt+E) renumbers every numbered footnote in reading order, with Renumber footnotes, Citation by key, a refreshable References list and a Signature block in Insert; the print dialog gains Different first page, Mirror odd and even pages and a Number format (L-documents-251).
 - Documents: the AI panel gets an Ask mode that answers questions from the document alone, with its own per-document thread you can clear, undo and redo (L-documents-300).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.

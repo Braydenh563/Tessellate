@@ -627,9 +627,8 @@ function editorBlockRows(context) {
 
   // --- Media ----------------------------------------------------------------
   add({ id: "image", group: "Media", icon: "ph:image", label: "Image", about: "From a file or a link; pasting or dropping works too", keys: "![](url)", keywords: ["image", "picture", "photo", "figure", "screenshot"], run: (t) => editorApplyNamed(t, "image") });
-  if (inDocument) {
-    add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
-  }
+  if (inDocument) add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
+  if (inDocument) add({ id: "video", group: "Media", icon: "ph:video-camera", label: "Video", about: "Pick a video file; it plays in Read view", keys: "[name](video.mp4)", keywords: ["video", "movie", "clip", "mp4", "webm", "film", "recording"], run: (t) => editorApplyNamed(t, "video") });
   add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { t.codeBlockStart = { text: t.value, from: t.selectionStart, to: t.selectionEnd }; editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
     //: A starter the document's Live view draws at once (OPEN 1119): an empty

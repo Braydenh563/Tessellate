@@ -5563,6 +5563,18 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" class="doc-dock-menu-item" data-md="clearformat" title="Remove highlight or colour"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i> Clear colour</button>
             </div>
           </details>
+          <!-- **Alignment is the Style menu's recipe** (a `<details>` of `data-md` rows, found by `initMarkdownToolbars`): one button, four
+               rows, acting on the paragraphs the selection touches and saved as a `<p align>` wrapper (documents-align.js, L-documents-260). -->
+          <details class="doc-dock-menu doc-toolbar-menu" id="doc-toolbar-align">
+            <summary class="doc-dock-menu-btn doc-toolbar-menu-btn"
+              title="Align the paragraphs" aria-label="Align: left, centre, right or justified"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Align <i class="ph ph-caret-down doc-toolbar-menu-caret" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list">
+              <button type="button" class="doc-dock-menu-item" data-md="align-left" title="Align left"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Align left</button>
+              <button type="button" class="doc-dock-menu-item" data-md="align-center" title="Align centre"><i class="ph ph-text-align-center ph-lead" aria-hidden="true"></i> Align centre</button>
+              <button type="button" class="doc-dock-menu-item" data-md="align-right" title="Align right"><i class="ph ph-text-align-right ph-lead" aria-hidden="true"></i> Align right</button>
+              <button type="button" class="doc-dock-menu-item" data-md="align-justify" title="Justify"><i class="ph ph-text-align-justify ph-lead" aria-hidden="true"></i> Justify</button>
+            </div>
+          </details>
           <!-- **Insert is the "/" menu, opened from a button (DX6).** There was a
                third catalogue here, ten hand-written rows of its own beside
                the Block and "Links and media" menus and the 66-row "/"

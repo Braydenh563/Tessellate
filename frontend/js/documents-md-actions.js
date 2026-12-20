@@ -74,6 +74,13 @@
     //: land between the two `%%` pairs rather than after the whole insertion.
     annotate: { custom: "annotate" },
     image: { custom: "image" },
+    //: A video is a plain link on its own line (the picker takes mp4 and webm); Read draws the player (L-documents-260).
+    video: { custom: "video" },
+    //: Paragraph alignment, saved as a `<p align>` wrapper (documents-align.js); left takes the wrapper off.
+    "align-left": { custom: "align", mode: "left" },
+    "align-center": { custom: "align", mode: "center" },
+    "align-right": { custom: "align", mode: "right" },
+    "align-justify": { custom: "align", mode: "justify" },
     //: Properties (DOCUMENTS_PLAN Phase 3 item 4). `custom`, because the block
     //: goes at the top of the document rather than at the caret: it is the one
     //: markdown construct whose position is fixed by what it means.
@@ -175,18 +182,18 @@
   //: the media store as a pasted or imported picture does (`/media/upload`) and
   //: the embed is written where the caret was. The old stub is the fallback when
   //: the upload fails, so the button never ends in nothing.
-  function docImagePick(box, boxId) {
+  function docImagePick(box, boxId, video = false) {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "image/*,video/mp4,video/webm,.mp4,.webm";
+    input.accept = video ? "video/mp4,video/webm,.mp4,.webm" : "image/*,video/mp4,video/webm,.mp4,.webm";
     input.addEventListener("change", () => {
       const file = input.files && input.files[0];
-      if (file) docImageUpload(box, boxId, file);
+      if (file) docImageUpload(box, boxId, file, "", video);
     });
     input.click();
   }
 
-  async function docImageUpload(box, boxId, file, said = "") {
+  async function docImageUpload(box, boxId, file, said = "", video = false) {
     const { selectionStart: start, selectionEnd: end, value } = box;
     const alt = said || value.slice(start, end) || file.name.replace(/\.[^.]+$/, "") || "image";
     try {
@@ -196,8 +203,11 @@
       if (!uploaded || !uploaded.url) throw new Error("no address");
       docUndoBreak();
       const at = Math.min(start, box.value.length);
-      const embed = `![${alt}](${uploaded.url})`;
-      box.value = `${box.value.slice(0, at)}${embed}${box.value.slice(Math.min(end, box.value.length))}`;
+      //: A video is a link alone in its paragraph (blank lines round it), which is what Read turns into a player.
+      const before = box.value.slice(0, at);
+      const lead = !video || !before.length || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+      const embed = video ? `${lead}[${alt.replace(/[[\]]/g, "")}](${uploaded.url})\n\n` : `![${alt}](${uploaded.url})`;
+      box.value = `${before}${embed}${box.value.slice(Math.min(end, box.value.length))}`;
       box.setSelectionRange(at + embed.length, at + embed.length);
       finishMarkdownEdit(box, boxId);
     } catch {
@@ -211,7 +221,7 @@
           box.value = before;
           box.setSelectionRange(start, end);
         }
-        docImageUpload(box, boxId, file, said);
+        docImageUpload(box, boxId, file, said, video);
       };
       toast(voiceLine("failed", "upload that picture", "add its address by hand"), true, { action: ["Try again", retry] });
     }
@@ -384,8 +394,12 @@
       finishMarkdownEdit(box, boxId);
       return;
     }
-    if (action.custom === "image") {
-      docImagePick(box, boxId);
+    if (action.custom === "image" || action.custom === "video") {
+      docImagePick(box, boxId, action.custom === "video");
+      return;
+    }
+    if (action.custom === "align") {
+      docAlign.run(action, box, boxId);
       return;
     }
     if (action.custom === "properties") {

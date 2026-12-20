@@ -523,6 +523,7 @@
     hide(from, from + match[1].length + 2);
     hide(to - match[1].length - 3, to);
   });
+  window.docAlign?.liveScan(scan, c, d); //: `<p align>` paragraphs (documents-align.js)
   //: A run is drawn by the Read view's `mdRunNode`, which documents.js (this bundle) defines.
   scan(/\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,500}?)\}\}/g, (match, from, to) => {
     if (widgetRevealed(from, to)) return;

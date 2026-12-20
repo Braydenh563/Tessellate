@@ -562,3 +562,37 @@ function showNotesSection(name, { focus = false } = {}) {
   //: In the next frame, where the layout it reads is the one the frame draws, not a second one forced here.
   afterFrames(() => autoGrowVisible($(wanted) || document), 1);
 }
+
+//: **A plain paragraph of `renderMarkdown`**, moved here whole from its loop (its size and branch seeds only shrink) with two
+//: additions (L-documents-260): `<p align="center">text</p>` is drawn as a paragraph with that `align` (only the four values, the
+//: attribute is never copied from the text), and a link on its own line to an uploaded mp4 or webm is a `<video controls>` player.
+//: On the function, not in the shared scope (its name count is capped).
+renderMarkdown.paragraph = function (container, para) {
+  //: A link on a line of its own is a card (CHAT_PLAN.md decision 12): a thing being handed to you deserves a title, its host and a
+  //: hit area; a link inside a sentence stays inline, because a card in the middle of one breaks it.
+  const lone = para.length === 1 ? LONE_LINK.exec(para[0]) : null;
+  if (lone) {
+    const url = lone[2] || lone[3];
+    if (isRenderableUrl(url)) {
+      container.appendChild(linkCard(url, lone[1] || ""));
+      return;
+    }
+  }
+  const clip = para.length === 1 ? /^\s*\[([^\]]{0,300})\]\((\/media\/[^\s)]{1,300})\)\s*$/.exec(para[0]) : null;
+  if (clip && window.imageLayout?.isVideo(clip[2])) {
+    container.appendChild(imageLayout.video(clip[2], clip[1]));
+    return;
+  }
+  const wrapped = /^\s*<p align="(left|center|right|justify)">([\s\S]*)<\/p>\s*$/.exec(para.join("\n"));
+  const p = document.createElement("p");
+  if (wrapped) {
+    p.setAttribute("align", wrapped[1]);
+    para = wrapped[2].trim().split("\n");
+  }
+  //: `<br>` is the one tag models write inside prose that means something (INBOX 172): a line break within the paragraph.
+  para.join(" ").split(/<br\s*\/?>/i).forEach((piece, index) => {
+    if (index) p.appendChild(document.createElement("br"));
+    appendInline(p, piece);
+  });
+  container.appendChild(p);
+};
