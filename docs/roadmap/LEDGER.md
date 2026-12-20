@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 163 | 0 | 0 | 55 | 163 |
+| chat | 0 | 162 | 0 | 0 | 55 | 162 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 362 | 2 | 9 | 231 | 364 |
+| all | 0 | 361 | 2 | 9 | 231 | 363 |
 
 ## Dispatch
 
@@ -191,7 +191,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
 - [ ] **L-chat-859** `chat` open, S: Chat bottom edge cut off. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-20, area chat-ai, impact 2. Evidence: not verified fixed
 - [ ] **L-chat-860** `chat` open, M: Activity panel per-run actions and kebab. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-23, area harness, impact 3. Evidence: no activity_runs table or per-run menu
-- [ ] **L-chat-861** `chat` open, S: Composer probe fixes: didn not write any notes yesterday, appointment synonyms. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-24, area composer, impact 2. Evidence: /oldest exists; the other two not found
 - [ ] **L-chat-862** `chat` open, S: Atlas voice: speaks as Atlas versus as assistant, confirm intent. From BACKLOG audit 2026-12-19, BL-owner-s-list-202-6, area composer, impact 1. Evidence: tests/test_composer_social.py:116 suggests partly reversed
 - [ ] **L-chat-868** `chat` open, S: Space name in AI and composer context. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-12, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
