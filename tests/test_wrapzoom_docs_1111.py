@@ -53,28 +53,16 @@ def test_a_code_documents_dock_folds_its_words_before_it_wraps():
     dock at 1280, so the name took a line and the actions broke in two. Below
     Phase 9's 1100 of dock (test_breakpoints: no width of its own) Back is its
     arrow, Snippets its icon, a code file's Format and Assistant theirs, and the
-    Python line is cut with an ellipsis; while that line is in the row its
-    lesser buttons are icons at any width (the 1100 to 1165 band); under 820 it
-    leaves the row for the card's notice."""
+    Python line is gone from the row (L-documents-294: the card's notice is the
+    one install prompt)."""
     css = _css("library-lazy.css")
     wide = "".join(_at_blocks(css, "@container docdock (max-width: 1099.98px)"))
     assert ".doc-back-label" in wide and "#doc-code-snippets-open > .doc-ai-label" in wide
     assert "#tab-documents.doc-is-code .doc-ai-label" in wide
     assert "#doc-code-format > .toolbar-word" in wide
-    why = _rule(wide, "#doc-code-run-why")
-    assert "text-overflow: ellipsis" in why and "white-space: nowrap" in why and "max-width" in why
     assert "flex-basis: 8rem" in _rule(wide, ".doc-dock > .doc-dock-identity")
     assert "min-width: 5rem" in _rule(wide, ".doc-dock-identity > .doc-title-input")
-    #: A class the dock wears while the Python line shows (docRunSyncAvailability),
-    #: not a `:has()`: test_has_invalidation caps those.
-    state = "#tab-documents.doc-is-code .doc-dock.doc-run-why"
-    assert "display: none" in _rule(css, state + " :is(.doc-ai-label, #doc-code-format > .toolbar-word)")
-    assert "flex-basis: 8rem" in _rule(css, state + " > .doc-dock-identity")
-    narrow = "".join(_at_blocks(css, "@container docdock (max-width: 819.98px)"))
-    assert "display: none" in _rule(narrow, "#doc-code-run-why")
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    # The cut line's tooltip says it whole.
-    assert 'title="Install Python in Settings, Packages, to run Python files">Install Python in Settings, Packages</button>' in html
+    assert "doc-code-run-why" not in css and "doc-run-why" not in css  # L-documents-294: the dock line is gone
 
 
 def test_the_dock_is_one_row_at_a_tablet_and_the_drafts_actions_at_a_phone():
