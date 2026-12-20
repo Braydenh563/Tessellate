@@ -332,7 +332,7 @@ _FREEMIND_PRIVATE = {
     "note": "_note",
     #: Decisions 19 and 20: FreeMind's own `<cloud>` is one shape with no
     #: label, and it has no summary at all, so both ride as private ones.
-    **{f: f"_{f}" for f in ("boundary", "boundary_label", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
+    **{f: f"_{f}" for f in ("boundary", "boundary_label", "boundary_fill", "sticky", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
     #: Markers (decision 34): neither format has a place for them that the
     #: other reads, so all four ride as private attributes.
     **{f: f"_{f}" for f in ("priority", "progress", "flag", "markers", "due", "due_time", "start")},
@@ -367,7 +367,7 @@ _OPML_PRIVATE = {
     #: `_note` is the spelling OmniOutliner and Workflowy already write, so
     #: this one reaches another outliner as a note rather than being dropped.
     "note": "_note",
-    **{f: f"_{f}" for f in ("boundary", "boundary_label", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
+    **{f: f"_{f}" for f in ("boundary", "boundary_label", "boundary_fill", "sticky", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps")},
     #: Markers (decision 34): neither format has a place for them that the
     #: other reads, so all four ride as private attributes.
     **{f: f"_{f}" for f in ("priority", "progress", "flag", "markers", "due", "due_time", "start")},

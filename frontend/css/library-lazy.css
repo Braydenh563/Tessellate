@@ -10280,6 +10280,28 @@ body.printing-doc #doc-preview p,
   stroke-width: 1.5;
 }
 
+/* L-mindmap-46: a named fill (the frame palette) tints the boundary at 0.18; its label sits on a chip; a topic's sticky is paper. */
+.wb-map-boundary[data-fill] {
+  fill-opacity: 0.18;
+}
+
+.wb-map-boundary-chip {
+  fill: var(--card);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.wb-map-sticky {
+  fill: var(--wb-sticky-paper);
+  stroke: color-mix(in srgb, var(--wb-sticky-paper) 70%, black);
+  stroke-width: 1;
+}
+
+.wb-map-sticky-text {
+  font-family: var(--wb-map-font);
+  font-size: var(--text-xs);
+}
+
 .wb-map-summary-brace {
   fill: none;
   stroke: var(--wb-boundary);

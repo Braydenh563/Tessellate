@@ -26,7 +26,7 @@ CANVAS_TOPICS: list[dict] = [
             "or left, or radial, while the rest of the map keeps its layout. The "
             "branch is laid out as one block, so nothing else overlaps it; Follow "
             "the map's layout takes it back. Ctrl+Z undoes it in one step. To find any command of a board or map by name, "
-            "type in the filter field at the top of the More sheet. To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or Ctrl+K."
+            "type in the filter field at the top of the More sheet. To box topics that are not one branch, select them (Ctrl-click or a box) and choose Draw a boundary round the selected topics in the topic's menu or Ctrl+K. Box this branch has a Fill the boundary row that cycles seven colours, and Add a sticky note… pins up to 200 characters beside a topic; both export with the map."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

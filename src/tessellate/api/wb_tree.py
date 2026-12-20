@@ -220,6 +220,8 @@ MAP_STYLE_FIELDS = (
     "note",
     "boundary",
     "boundary_label",
+    "boundary_fill",
+    "sticky",
     "summary",
     "summary_span",
     "branch_layout",

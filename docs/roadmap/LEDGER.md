@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 173 | 0 | 0 | 55 | 173 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
-| mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
+| mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 373 | 2 | 9 | 231 | 375 |
+| all | 0 | 372 | 2 | 9 | 231 | 374 |
 
 ## Dispatch
 
@@ -318,7 +318,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
 - [ ] **L-mindmap-36** `mindmap` open, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open
 - [ ] **L-mindmap-37** `mindmap` open, M: Linked branch drop at 500 topics under 75 ms: trace native restyle and paint. From BACKLOG audit 2026-12-19, BL-11-15, area performance, impact 2. Evidence: Measured 72 to 103 ms; L-mindmap-25 not open
-- [ ] **L-mindmap-46** `mindmap` open, M: Mind map: boundaries as visible frames (fill, title) and stickies pinned to a topic. From owner 2026-12-20 ~09:00Z (chat, to hub 7). Evidence: Owner: 'also should the mind map have frames available as visual ways to spice them up visually?? along with sticky notes'. Exists: branch boundaries (MINDMAP_PLAN decision 19: data.boundary rounded, dashed or cloud, with a label) and summaries; a map hides the board's Insert menu (sticky, text box, shape) because a tree cannot hold free items (MINDMAP_PLAN.md:516). Decision (taken, hub 7): no free frames on a map (the layout owns position; boundaries already are the map's frames): make boundaries the visible way to dress a map (a fill colour from the palette tokens, a title chip, 'Box this branch' on the topic menu and selection bar, not only behind a lasso), and add a sticky that belongs to a topic (a note callout pinned beside it, moving with its topic, kept through tidy, exported with the map) rather than a free sticky. Help, Guide topic and test_manual_parity move with it.
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-469** `ui-modernisation` open, M: Companion act restyle: the act's pose props and the pinned list :is() rules make each act a 450 to 928 element restyle that nameMarkBuddyBlend forces. From owner lag log 2026-12-13, item 1. Evidence: avatars-work.js nameMarkBuddyBlend getAnimations read after change(): UpdateLayoutTree 928 el 87-502ms at 4x (traced); act pose props on .nm-atlas (atlas-lazy.css:1286) restyle ~450 el; list :is() rules pinned by tests/test_atlas_shape.py:253,472 cost 4640 attempts per 5 restyles each

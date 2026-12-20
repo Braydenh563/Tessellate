@@ -6147,3 +6147,13 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     --atl-iris-c: color-mix(in oklab, oklch(from var(--accent) 0.6 clamp(0.06, c, 0.17) h) 30%, #4a62b8);
   }
 }
+
+/* L-mindmap-46: the named fills of a map boundary, the frame palette's own colours. */
+.wb-map-boundary[data-fill="red"] { --wb-boundary: #da5252; }
+.wb-map-boundary[data-fill="amber"] { --wb-boundary: #c99a1c; }
+.wb-map-boundary[data-fill="green"] { --wb-boundary: #15952b; }
+.wb-map-boundary[data-fill="teal"] { --wb-boundary: #159172; }
+.wb-map-boundary[data-fill="blue"] { --wb-boundary: #387fe3; }
+.wb-map-boundary[data-fill="violet"] { --wb-boundary: #9b63e9; }
+.wb-map-boundary[data-fill="pink"] { --wb-boundary: #ce5591; }
+.wb-map-sticky-text { fill: #2b2a1f; }
