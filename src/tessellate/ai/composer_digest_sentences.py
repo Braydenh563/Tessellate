@@ -16,6 +16,7 @@ from tessellate.ai import (
     composer_ahead,
     composer_ask,
     composer_frame,
+    composer_item_words,
     composer_property,
     composer_subject,
     factgraph, filed_name,
@@ -23,6 +24,7 @@ from tessellate.ai import (
     recognise as recogniser, recognise_questions,
     when as when_words,
 )
+from tessellate.ai.composer_spans import day as _day, span as _span  # noqa: F401  # `_span` is read from here by the digest
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led, weekday_alone
@@ -786,6 +788,8 @@ def _fact_names_title(view, fact: str) -> bool:  # noqa: ANN001
 def _when_tail(view, fact: str, today: date) -> str:  # noqa: ANN001
     """", written on 11 August, ..." after a fact, or, for a fact whose own day is still ahead, how far off it
     is (", in 23 days"): the write date is noise beside it (R9-17)."""
+    if tail := composer_item_words.due_tail(view, today, _day):
+        return tail
     ahead = composer_ahead.distance(fact, today)
     if ahead and _TIMED.get() and _WHEN_ASK.get():
         return f", {ahead}"
@@ -807,7 +811,7 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
         return _only_a_title(view, today)
     if noun and view.title:
         return f"{fact}, from your {noun} **{view.title}**."
-    if view.written is None or not _TIMED.get() and not getattr(view, "titled", False):
+    if (view.written is None and not view.due) or not _TIMED.get() and not getattr(view, "titled", False):
         #: The citation mark says which note (INBOX 1483: "chill :D,¹ from
         #: one of your notes" read as a tail on the person's own words).
         return f"{fact}."
@@ -817,25 +821,6 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
     if not getattr(view, "titled", False) or _fact_names_title(view, fact):
         return f"{fact}{when}."
     return PHRASES["from_note"].format(fact=fact, name=_your_note(view), when=when)
-
-
-def _day(d: date | None, today: date) -> str:
-    if d is None:
-        return "an undated day"
-    month = composer_ask._MONTHS[d.month - 1]
-    return f"{d.day} {month}" if d.year == today.year else f"{d.day} {month} {d.year}"
-
-
-def _span(views: list[composer.NoteView], today: date) -> str:
-    days = sorted(v.written for v in views if v.written)
-    if not days:
-        return "undated"
-    first, last = days[0], days[-1]
-    if first == last:
-        return "all from today" if first == today else f"on {_day(first, today)}"
-    if (first.year, first.month) == (last.year, last.month):
-        return f"{first.day} to {_day(last, today)}"
-    return f"{_day(first, today)} to {_day(last, today)}"
 
 
 def _capitalised_inside(views: list[composer.NoteView]) -> set[str]:

@@ -18,6 +18,7 @@ from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _words
+from tessellate.ai.composer_prose_marks import _SALUTATION, _raise_first, _tidy_prose
 from tessellate.core.docmeta import block_end
 from tessellate.core.lazyre import lazy_compile
 
@@ -98,21 +99,12 @@ class NoteView:
     kind: str = "note"
     #: The header cells of the table being read, kept for its rows.
     table_head: tuple = ()
+    #: A reminder's day: the day it is due, not a day it was written (L-chat-735).
+    due: date | None = None
 
     @property
     def id(self) -> int:
         return self.note["id"]
-
-
-#: Only a heading's marks: the text after them is read in code, as a pattern
-#: running on to the line's end backtracks over runs of whitespace (CodeQL).
-_SALUTATION = lazy_compile(r"^(?:dear|hi|hello|hey)\s+(?:diary|journal|notebook)\s*[,:]\s*(?=\S)", re.I)
-_REPEATED_STOP = lazy_compile(r"([!?])[!?]+")
-#: A line of code ("rent = 280", "print(rent + food)") keeps its case: quoted as written, never raised as prose (L-chat-330).
-_CODE_START = lazy_compile(r"^[a-z_][\w.]*(?:\(|\s*[-+*/]?=\s*\S)")
-def _tidy_prose(text: str, kind: str) -> str:
-    """Prose without its salutation and doubled stops (L-chat-331)."""
-    return _REPEATED_STOP.sub(r"\1", _SALUTATION.sub("", text, count=1)) if kind == "prose" else text
 
 
 def as_written(s: Sentence, content: str) -> str:
@@ -120,11 +112,6 @@ def as_written(s: Sentence, content: str) -> str:
     ("Uni is done!!", INBOX 1739); only prose retold drops them (L-chat-331)."""
     text = _SALUTATION.sub("", plain_words(" ".join(content[s.start:s.end].split())), count=1) if s.kind == "prose" else ""
     return _raise_first(text) if text and len(text) <= MAX_QUOTE_CHARS else s.text
-
-
-def _raise_first(text: str) -> str:
-    """The first letter raised, except on a line of code (L-chat-330)."""
-    return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
 
 
 _HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
@@ -678,6 +665,8 @@ def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     titled = bool(title) and body_start > 0
     body_start = front + body_start
     view = NoteView(note=note, rank=rank, title=title, written=_written(note), titled=titled, kind=source_kind(note))
+    if view.kind == "reminder":
+        view.due, view.written = view.written, None
     if view.kind != "note" and not view.titled and title:
         #: A document or a map arrives as its title, a blank line, its text:
         #: its first line is its name, never a sentence of it.
