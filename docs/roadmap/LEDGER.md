@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 216 | 0 | 0 | 55 | 216 |
 | whiteboard | 0 | 22 | 0 | 0 | 6 | 22 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
-| mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
+| mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 597 | 0 | 2 | 230 | 597 |
+| all | 0 | 596 | 0 | 2 | 230 | 596 |
 
 ## Dispatch
 
@@ -401,7 +401,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
 - [ ] **L-mindmap-36** `mindmap` open, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open
 - [ ] **L-mindmap-37** `mindmap` open, M: Linked branch drop at 500 topics under 75 ms: trace native restyle and paint. From BACKLOG audit 2026-12-19, BL-11-15, area performance, impact 2. Evidence: Measured 72 to 103 ms; L-mindmap-25 not open
-- [ ] **L-mindmap-45** `mindmap` open, M: [med] A map built through the nodes route opens with topics stacked on each other until the layout is chosen again. From Fable audit general UI 2026-12-20, V-07, med bug. Evidence: Seeded map 'Portugal trip' (28 topics via POST /whiteboard/boards/{id}/nodes, src/tessellate/api/wb_map.py:96, positions from _next_position :79; the add_map_node act takes the same route): on open 21 overlapping pairs, about 13 topics hidden, all x 550 to 847 although #wb-map-layout says 'Tree, both sides', zoom 46%. Choosing the layout again: 0 overlaps, x 243 to 1093, kept after reload. wbMapTidyFresh (frontend/js/whiteboard-map-tidy.js:733) runs only for boards made in the UI. Verified: run. Fix: tidy on open when a non-free map has overlapping or never-laid-out topics, or lay out server-side in the route. Covers part of the gap in L-general-880.
 - [ ] **L-mindmap-46** `mindmap` open, M: Mind map: boundaries as visible frames (fill, title) and stickies pinned to a topic. From owner 2026-12-20 ~09:00Z (chat, to hub 7). Evidence: Owner: 'also should the mind map have frames available as visual ways to spice them up visually?? along with sticky notes'. Exists: branch boundaries (MINDMAP_PLAN decision 19: data.boundary rounded, dashed or cloud, with a label) and summaries; a map hides the board's Insert menu (sticky, text box, shape) because a tree cannot hold free items (MINDMAP_PLAN.md:516). Decision (taken, hub 7): no free frames on a map (the layout owns position; boundaries already are the map's frames): make boundaries the visible way to dress a map (a fill colour from the palette tokens, a title chip, 'Box this branch' on the topic menu and selection bar, not only behind a lasso), and add a sticky that belongs to a topic (a note callout pinned beside it, moving with its topic, kept through tidy, exported with the map) rather than a free sticky. Help, Guide topic and test_manual_parity move with it.
 
 ## ui-modernisation
