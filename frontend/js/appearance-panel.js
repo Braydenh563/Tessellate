@@ -153,7 +153,8 @@
     peek.type = "button";
     peek.className = "ghost small";
     peek.setAttribute("aria-pressed", "false");
-    peek.title = "Fade the panel so you can see your changes on the app behind it";
+    peek.title = "Fade the panel to see the app";
+    peek.setAttribute("aria-description", "Fade the panel so you can see your changes on the app behind it");
     peek.append(appearanceIcon("eye"), " Peek");
     peek.firstChild.classList.add("ph-lead");
     peek.addEventListener("click", () => appearanceSetPeek(!panel.classList.contains("peeking")));

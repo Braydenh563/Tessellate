@@ -162,7 +162,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `afterMenuExit` | frontend/js/menus.js:592 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1296 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1297 |
 | `buildMenuItemButton` | frontend/js/menus.js:1203 |
 | `cardOpener` | frontend/js/menus.js:211 |
 | `closeActionMenus` | frontend/js/menus.js:131 |
@@ -177,20 +177,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `escapeMenuToBody` | frontend/js/menus.js:562 |
 | `fitActionMenuInWindow` | frontend/js/menus.js:264 |
 | `focusMenuItem` | frontend/js/menus.js:408 |
-| `historyActorLabel` | frontend/js/menus.js:1466 |
-| `isEditConflict` | frontend/js/menus.js:1461 |
+| `historyActorLabel` | frontend/js/menus.js:1467 |
+| `isEditConflict` | frontend/js/menus.js:1462 |
 | `liftMenuToTopLayer` | frontend/js/menus.js:743 |
 | `menuClippingAncestor` | frontend/js/menus.js:422 |
 | `menuExitMs` | frontend/js/menus.js:599 |
-| `menuFocusAnchor` | frontend/js/menus.js:1233 |
-| `menuFocusSettle` | frontend/js/menus.js:1240 |
+| `menuFocusAnchor` | frontend/js/menus.js:1234 |
+| `menuFocusSettle` | frontend/js/menus.js:1241 |
 | `menuFoot` | frontend/js/menus.js:230 |
 | `menuLeftFor` | frontend/js/menus.js:438 |
 | `menuSidePlan` | frontend/js/menus.js:243 |
 | `nearestScrollParent` | frontend/js/menus.js:187 |
 | `openActionMenu` | frontend/js/menus.js:294 |
 | `placeEscapedMenu` | frontend/js/menus.js:471 |
-| `promptSegmentField` | frontend/js/menus.js:1521 |
+| `promptSegmentField` | frontend/js/menus.js:1522 |
 | `refitOpenMenu` | frontend/js/menus.js:286 |
 | `restoreEscapedMenu` | frontend/js/menus.js:606 |
 | `restoreEscapedMenuAfterExit` | frontend/js/menus.js:587 |
@@ -596,36 +596,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1311 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1312 |
 | `annotateSliders` | frontend/js/sheets-selects.js:463 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1410 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1360 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:949 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1411 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1361 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:950 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:493 |
-| `editedMarker` | frontend/js/sheets-selects.js:1229 |
+| `editedMarker` | frontend/js/sheets-selects.js:1230 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:474 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:504 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:125 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1458 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1459 |
 | `focusSelect` | frontend/js/sheets-selects.js:567 |
-| `formatTokens` | frontend/js/sheets-selects.js:1177 |
-| `kebabMenu` | frontend/js/sheets-selects.js:846 |
+| `formatTokens` | frontend/js/sheets-selects.js:1178 |
+| `kebabMenu` | frontend/js/sheets-selects.js:847 |
 | `labelledMenu` | frontend/js/sheets-selects.js:31 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1148 |
-| `listFilter` | frontend/js/sheets-selects.js:665 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1238 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1149 |
+| `listFilter` | frontend/js/sheets-selects.js:666 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1239 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
-| `menuRowFits` | frontend/js/sheets-selects.js:732 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1186 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1317 |
-| `relativeTime` | frontend/js/sheets-selects.js:1196 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1057 |
+| `menuRowFits` | frontend/js/sheets-selects.js:733 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1187 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1318 |
+| `relativeTime` | frontend/js/sheets-selects.js:1197 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1058 |
 | `rowActions` | frontend/js/sheets-selects.js:640 |
 | `selectFaceText` | frontend/js/sheets-selects.js:114 |
-| `shortModelName` | frontend/js/sheets-selects.js:1103 |
-| `stagePrimary` | frontend/js/sheets-selects.js:1431 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1376 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1397 |
+| `shortModelName` | frontend/js/sheets-selects.js:1104 |
+| `stagePrimary` | frontend/js/sheets-selects.js:1432 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1377 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1398 |
 | `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
 ### frontend/js/skills-boot.js (11)
@@ -1824,21 +1824,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `appearanceBuild` | frontend/js/appearance-panel.js:132 |
 | `appearanceHeadButton` | frontend/js/appearance-panel.js:121 |
-| `appearanceHost` | frontend/js/appearance-panel.js:230 |
+| `appearanceHost` | frontend/js/appearance-panel.js:231 |
 | `appearanceIcon` | frontend/js/appearance-panel.js:114 |
 | `appearanceJump` | frontend/js/appearance-panel.js:71 |
 | `appearanceMark` | frontend/js/appearance-panel.js:63 |
 | `appearancePaintRows` | frontend/js/appearance-panel.js:95 |
-| `appearanceReveal` | frontend/js/appearance-panel.js:264 |
+| `appearanceReveal` | frontend/js/appearance-panel.js:265 |
 | `appearanceSchedulePaint` | frontend/js/appearance-panel.js:103 |
 | `appearanceSectionAt` | frontend/js/appearance-panel.js:44 |
 | `appearanceSetPeek` | frontend/js/appearance-panel.js:108 |
 | `appearanceSpy` | frontend/js/appearance-panel.js:83 |
 | `appearanceTarget` | frontend/js/appearance-panel.js:53 |
 | `appearanceTop` | frontend/js/appearance-panel.js:58 |
-| `appearanceUnhost` | frontend/js/appearance-panel.js:252 |
-| `closeAppearancePanel` | frontend/js/appearance-panel.js:302 |
-| `openAppearancePanel` | frontend/js/appearance-panel.js:275 |
+| `appearanceUnhost` | frontend/js/appearance-panel.js:253 |
+| `closeAppearancePanel` | frontend/js/appearance-panel.js:303 |
+| `openAppearancePanel` | frontend/js/appearance-panel.js:276 |
 
 ### frontend/js/ask-browser.js (11)
 
@@ -9135,29 +9135,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `confirmedHost` | frontend/js/settings-controls-lan.js:681 |
-| `confirmedPages` | frontend/js/settings-controls-lan.js:700 |
-| `drawConfirmed` | frontend/js/settings-controls-lan.js:711 |
-| `lanAllowHere` | frontend/js/settings-controls-lan.js:393 |
+| `confirmedHost` | frontend/js/settings-controls-lan.js:682 |
+| `confirmedPages` | frontend/js/settings-controls-lan.js:701 |
+| `drawConfirmed` | frontend/js/settings-controls-lan.js:712 |
+| `lanAllowHere` | frontend/js/settings-controls-lan.js:394 |
 | `lanCall` | frontend/js/settings-controls-lan.js:239 |
 | `lanEmptyRow` | frontend/js/settings-controls-lan.js:232 |
 | `lanListRow` | frontend/js/settings-controls-lan.js:183 |
 | `lanNetworkRows` | frontend/js/settings-controls-lan.js:303 |
-| `lanTrustNetwork` | frontend/js/settings-controls-lan.js:340 |
-| `pickJsonFile` | frontend/js/settings-controls-lan.js:479 |
-| `renderAddressNames` | frontend/js/settings-controls-lan.js:417 |
-| `renderLanAccess` | frontend/js/settings-controls-lan.js:469 |
+| `lanTrustNetwork` | frontend/js/settings-controls-lan.js:341 |
+| `pickJsonFile` | frontend/js/settings-controls-lan.js:480 |
+| `renderAddressNames` | frontend/js/settings-controls-lan.js:418 |
+| `renderLanAccess` | frontend/js/settings-controls-lan.js:470 |
 | `renderLanAddresses` | frontend/js/settings-controls-lan.js:103 |
 | `renderLanFirewall` | frontend/js/settings-controls-lan.js:165 |
 | `renderLanState` | frontend/js/settings-controls-lan.js:9 |
 | `renderLanTrust` | frontend/js/settings-controls-lan.js:248 |
-| `renderMemorySettings` | frontend/js/settings-controls-lan.js:538 |
+| `renderMemorySettings` | frontend/js/settings-controls-lan.js:539 |
 | `renderSessions` | frontend/js/settings-controls-lan.js:204 |
-| `saveAddressNames` | frontend/js/settings-controls-lan.js:436 |
-| `setLanOption` | frontend/js/settings-controls-lan.js:363 |
+| `saveAddressNames` | frontend/js/settings-controls-lan.js:437 |
+| `setLanOption` | frontend/js/settings-controls-lan.js:364 |
 | `showLanQr` | frontend/js/settings-controls-lan.js:67 |
-| `textToInputs` | frontend/js/settings-controls-lan.js:510 |
-| `textToSteps` | frontend/js/settings-controls-lan.js:503 |
+| `textToInputs` | frontend/js/settings-controls-lan.js:511 |
+| `textToSteps` | frontend/js/settings-controls-lan.js:504 |
 
 ### frontend/js/settings-controls-learned.js (24)
 
@@ -9166,9 +9166,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `learnedBulk` | frontend/js/settings-controls-learned.js:227 |
 | `learnedCheckLine` | frontend/js/settings-controls-learned.js:636 |
 | `learnedCheckMark` | frontend/js/settings-controls-learned.js:668 |
-| `learnedCheckPutBack` | frontend/js/settings-controls-learned.js:748 |
-| `learnedCheckRefresh` | frontend/js/settings-controls-learned.js:711 |
-| `learnedCheckRun` | frontend/js/settings-controls-learned.js:719 |
+| `learnedCheckPutBack` | frontend/js/settings-controls-learned.js:749 |
+| `learnedCheckRefresh` | frontend/js/settings-controls-learned.js:712 |
+| `learnedCheckRun` | frontend/js/settings-controls-learned.js:720 |
 | `learnedCheckSentence` | frontend/js/settings-controls-learned.js:631 |
 | `learnedCheckShow` | frontend/js/settings-controls-learned.js:650 |
 | `learnedDelete` | frontend/js/settings-controls-learned.js:438 |
@@ -9211,27 +9211,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:587 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:651 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:588 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:652 |
 | `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:164 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:502 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:278 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:503 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:279 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:363 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:180 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:334 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:488 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:364 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:181 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:335 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:489 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:476 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:450 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:379 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:554 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:511 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:543 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:534 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:687 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:477 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:451 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:380 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:555 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:512 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:544 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:535 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:688 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -9431,43 +9431,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `buildModelCard` | frontend/js/settings-models.js:388 |
-| `checkCustomModel` | frontend/js/settings-models.js:815 |
-| `modelAction` | frontend/js/settings-models.js:354 |
+| `buildModelCard` | frontend/js/settings-models.js:390 |
+| `checkCustomModel` | frontend/js/settings-models.js:818 |
+| `modelAction` | frontend/js/settings-models.js:356 |
 | `modelBase` | frontend/js/settings-models.js:70 |
-| `modelBytes` | frontend/js/settings-models.js:326 |
-| `modelCancel` | frontend/js/settings-models.js:215 |
-| `modelCardFor` | frontend/js/settings-models.js:520 |
+| `modelBytes` | frontend/js/settings-models.js:328 |
+| `modelCancel` | frontend/js/settings-models.js:217 |
+| `modelCardFor` | frontend/js/settings-models.js:523 |
 | `modelDisplayName` | frontend/js/settings-models.js:115 |
-| `modelDownload` | frontend/js/settings-models.js:196 |
+| `modelDownload` | frontend/js/settings-models.js:198 |
 | `modelFacts` | frontend/js/settings-models.js:148 |
 | `modelFitReasonText` | frontend/js/settings-models.js:141 |
 | `modelFitTitle` | frontend/js/settings-models.js:130 |
 | `modelGb` | frontend/js/settings-models.js:120 |
-| `modelGroupOpen` | frontend/js/settings-models.js:547 |
-| `modelHardwareSentence` | frontend/js/settings-models.js:696 |
+| `modelGroupOpen` | frontend/js/settings-models.js:550 |
+| `modelHardwareSentence` | frontend/js/settings-models.js:699 |
 | `modelHidesBig` | frontend/js/settings-models.js:62 |
 | `modelInstalledName` | frontend/js/settings-models.js:80 |
-| `modelMenuItems` | frontend/js/settings-models.js:263 |
-| `modelMenuStub` | frontend/js/settings-models.js:360 |
-| `modelProgressText` | frontend/js/settings-models.js:331 |
-| `modelRemove` | frontend/js/settings-models.js:252 |
+| `modelMenuItems` | frontend/js/settings-models.js:265 |
+| `modelMenuStub` | frontend/js/settings-models.js:362 |
+| `modelProgressText` | frontend/js/settings-models.js:333 |
+| `modelRemove` | frontend/js/settings-models.js:254 |
 | `modelRoles` | frontend/js/settings-models.js:86 |
 | `modelSame` | frontend/js/settings-models.js:74 |
-| `modelSignature` | frontend/js/settings-models.js:339 |
+| `modelSignature` | frontend/js/settings-models.js:341 |
 | `modelState` | frontend/js/settings-models.js:97 |
-| `modelUse` | frontend/js/settings-models.js:227 |
-| `openModelHardwareForm` | frontend/js/settings-models.js:735 |
-| `paintModelHardware` | frontend/js/settings-models.js:711 |
-| `putModelHardware` | frontend/js/settings-models.js:748 |
-| `refreshModelHardware` | frontend/js/settings-models.js:721 |
-| `renderCustomCards` | frontend/js/settings-models.js:787 |
-| `renderEmbeddingPicker` | frontend/js/settings-models.js:888 |
-| `renderInstalledModels` | frontend/js/settings-models.js:569 |
-| `renderSuggested` | frontend/js/settings-models.js:585 |
-| `saveModelHardware` | frontend/js/settings-models.js:754 |
-| `updateModelProgress` | frontend/js/settings-models.js:506 |
-| `wireModelCards` | frontend/js/settings-models.js:366 |
+| `modelUse` | frontend/js/settings-models.js:229 |
+| `openModelHardwareForm` | frontend/js/settings-models.js:738 |
+| `paintModelHardware` | frontend/js/settings-models.js:714 |
+| `putModelHardware` | frontend/js/settings-models.js:751 |
+| `refreshModelHardware` | frontend/js/settings-models.js:724 |
+| `renderCustomCards` | frontend/js/settings-models.js:790 |
+| `renderEmbeddingPicker` | frontend/js/settings-models.js:891 |
+| `renderInstalledModels` | frontend/js/settings-models.js:572 |
+| `renderSuggested` | frontend/js/settings-models.js:588 |
+| `saveModelHardware` | frontend/js/settings-models.js:757 |
+| `updateModelProgress` | frontend/js/settings-models.js:509 |
+| `wireModelCards` | frontend/js/settings-models.js:368 |
 
 ### frontend/js/settings-packages.js (22)
 
@@ -9536,24 +9536,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `allSettingRows` | frontend/js/settings-rows.js:340 |
-| `applyLookSettings` | frontend/js/settings-rows.js:507 |
-| `applySettingsFile` | frontend/js/settings-rows.js:522 |
-| `browserOnlySettings` | frontend/js/settings-rows.js:476 |
-| `exportSettingsFile` | frontend/js/settings-rows.js:492 |
-| `fireSettingEvents` | frontend/js/settings-rows.js:401 |
-| `importSettingsFile` | frontend/js/settings-rows.js:537 |
+| `allSettingRows` | frontend/js/settings-rows.js:341 |
+| `applyLookSettings` | frontend/js/settings-rows.js:509 |
+| `applySettingsFile` | frontend/js/settings-rows.js:524 |
+| `browserOnlySettings` | frontend/js/settings-rows.js:478 |
+| `exportSettingsFile` | frontend/js/settings-rows.js:494 |
+| `fireSettingEvents` | frontend/js/settings-rows.js:403 |
+| `importSettingsFile` | frontend/js/settings-rows.js:539 |
 | `lookBase` | frontend/js/settings-rows.js:210 |
-| `paintPaired` | frontend/js/settings-rows.js:585 |
-| `paintSectionReset` | frontend/js/settings-rows.js:382 |
-| `paintSettingRow` | frontend/js/settings-rows.js:329 |
-| `paintSettingRows` | frontend/js/settings-rows.js:373 |
-| `paintSync` | frontend/js/settings-rows.js:594 |
-| `renderLinkIgnoredRow` | frontend/js/settings-rows.js:353 |
-| `resetSettingRow` | frontend/js/settings-rows.js:408 |
-| `resetSettingSection` | frontend/js/settings-rows.js:430 |
+| `paintPaired` | frontend/js/settings-rows.js:587 |
+| `paintSectionReset` | frontend/js/settings-rows.js:383 |
+| `paintSettingRow` | frontend/js/settings-rows.js:330 |
+| `paintSettingRows` | frontend/js/settings-rows.js:374 |
+| `paintSync` | frontend/js/settings-rows.js:596 |
+| `renderLinkIgnoredRow` | frontend/js/settings-rows.js:354 |
+| `resetSettingRow` | frontend/js/settings-rows.js:410 |
+| `resetSettingSection` | frontend/js/settings-rows.js:432 |
 | `sameSettingValue` | frontend/js/settings-rows.js:204 |
-| `scheduleSettingRowsPaint` | frontend/js/settings-rows.js:438 |
+| `scheduleSettingRowsPaint` | frontend/js/settings-rows.js:440 |
 | `settingDefaultShown` | frontend/js/settings-rows.js:215 |
 | `settingDefaults` | frontend/js/settings-rows.js:163 |
 | `settingIsModified` | frontend/js/settings-rows.js:221 |
@@ -9565,19 +9565,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settingRowEl` | frontend/js/settings-rows.js:238 |
 | `settingRowName` | frontend/js/settings-rows.js:245 |
 | `settingRowShown` | frontend/js/settings-rows.js:255 |
-| `settingRowsIn` | frontend/js/settings-rows.js:344 |
-| `settingRowsWatch` | frontend/js/settings-rows.js:449 |
+| `settingRowsIn` | frontend/js/settings-rows.js:345 |
+| `settingRowsWatch` | frontend/js/settings-rows.js:451 |
 | `settingScopeChip` | frontend/js/settings-rows.js:320 |
 | `settingSegButton` | frontend/js/settings-rows.js:180 |
 | `settingShows` | frontend/js/settings-rows.js:196 |
-| `settingsFileSnapshot` | frontend/js/settings-rows.js:487 |
-| `settingsImportWords` | frontend/js/settings-rows.js:529 |
-| `syncLine` | frontend/js/settings-rows.js:574 |
-| `syncNow` | frontend/js/settings-rows.js:607 |
-| `syncPair` | frontend/js/settings-rows.js:613 |
-| `syncReset` | frontend/js/settings-rows.js:633 |
-| `syncUnpair` | frontend/js/settings-rows.js:627 |
-| `wireSettingsFile` | frontend/js/settings-rows.js:561 |
+| `settingsFileSnapshot` | frontend/js/settings-rows.js:489 |
+| `settingsImportWords` | frontend/js/settings-rows.js:531 |
+| `syncLine` | frontend/js/settings-rows.js:576 |
+| `syncNow` | frontend/js/settings-rows.js:609 |
+| `syncPair` | frontend/js/settings-rows.js:615 |
+| `syncReset` | frontend/js/settings-rows.js:635 |
+| `syncUnpair` | frontend/js/settings-rows.js:629 |
+| `wireSettingsFile` | frontend/js/settings-rows.js:563 |
 
 ### frontend/js/settings-sections.js (8)
 

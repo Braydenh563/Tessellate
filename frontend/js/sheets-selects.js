@@ -645,6 +645,7 @@ function rowActions(actions, ariaLabel) {
     const b = smallButton(action.label, action.title, () => action.run());
     b.classList.add("quiet");
     if (action.danger) b.classList.add("danger");
+    if (action.description) b.setAttribute("aria-description", action.description);
     return b;
   };
   if (actions.length < 3) wrap.append(...actions.map(button));
