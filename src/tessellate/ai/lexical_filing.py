@@ -792,14 +792,14 @@ def _decide_by_vote(session: Session, content: str, exclude_entry_id: int | None
 
 def _shape_said(shape: tuple | None, covered: bool, note_topics: dict, strong: dict) -> dict:
     """A category that holds the shape's topic gets it said; one that does not is judged as before."""
-    if covered and shape[0] in note_shape.HOLDS:
+    if covered and note_shape.holds(shape):
         return _by_shape(shape[0], note_topics, strong)[0]
     return note_topics
 
 
 def _unfile_uncovered(decision: Decision, shape: tuple | None, covered: bool) -> None:
     """A receipt, an event or a garden job no category holds is not the category its items name."""
-    if shape is not None and shape[0] in note_shape.HOLDS and decision.filed is not None and not covered:
+    if note_shape.holds(shape) and decision.filed is not None and not covered:
         decision.filed, decision.confidence = None, 0
 
 
