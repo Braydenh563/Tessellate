@@ -214,6 +214,11 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Where the bubble goes when above the face would cover text (nameMarkSayPlace): below, or left or right of it. */
+.nm-say[data-side="below"] { bottom: auto; top: 100%; translate: -50% var(--space-2); }
+.nm-say[data-side="left"] { bottom: auto; top: 50%; left: auto; right: 100%; translate: calc(-1 * var(--space-2)) -50%; }
+.nm-say[data-side="right"] { bottom: auto; top: 50%; left: 100%; translate: var(--space-2) -50%; }
+
 /* The acts a remark offers (companion-remark.js): their own row under the text, a token gap above, so the
    text lines keep one height and the button never runs on from the full stop. The bubble ignores the
    pointer; its acts do not. */

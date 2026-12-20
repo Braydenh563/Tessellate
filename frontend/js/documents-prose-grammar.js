@@ -135,6 +135,8 @@ const DOC_GRAMMAR_DASH = new RegExp(`\\s*${String.fromCharCode(0x2014)}\\s*`, "g
 
 function docGrammarMessage(message) {
   return String(message || "")
+    //: Harper's "The canonical dictionary spelling is `GitHub`." is its word list talking: said in plain words (L-documents-268).
+    .replace(/^The canonical dictionary spelling is (title case: )?`([^`]+)`\.?$/, (_, kind, word) => `Usually written ${kind ? "in title case: " : ""}\u201c${word}\u201d.`)
     .replace(/`([^`]+)`/g, "“$1”")
     .replace(DOC_GRAMMAR_DASH, ": ")
     .trim();

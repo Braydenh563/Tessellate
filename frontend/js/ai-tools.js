@@ -751,7 +751,9 @@ const lookPull = {
   echoTimer: 0,
 };
 async function pullLookFromNotebook() {
-  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken()) return;
+  //: A change not yet sent (the 15 s hold of `saveUiState`) is this browser's last word, a reset's removed keys included:
+  //: a removed key reads as "this browser has none" to the seed, which then took the notebook's older theme back (L-documents-267).
+  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken() || uiStateSaveTimer) return;
   if (Date.now() - lookPull.at < 5000) return;
   lookPull.busy = true;
   lookPull.at = Date.now();
