@@ -14554,6 +14554,16 @@ button.ghost.doc-template-choice.wb-template-choice {
   }
 }
 
+@media (max-width: 599.98px) {
+  /* L-documents-287: a code document's dock reads Back, title, then the rest
+     (it read the sidebar toggle, more, Run, then Back and a 95px title); the
+     title takes the width the fixed controls leave. */
+  #tab-documents.doc-is-code .doc-dock > .doc-dock-identity {
+    flex: 1 1 0;
+    order: -1;
+  }
+}
+
 /* The breakpoint lane under a finger (Brief 70): the touch floor wide, so a tap
    beside a line number lands on it rather than on the fold arrow or the text.
    The editor theme sets the lane's 0.875rem at three classes, so this names

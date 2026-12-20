@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor on a phone: the dock reads Back, title, then the sidebar toggle and actions (Back x=40, title x=99 width 95 at 390 px; the title took the row's end before) (L-documents-287).
 - Code editor on a phone: the breakpoint lane keeps its width from the first paint, so the first Run no longer moves the code (x 119 and width 244 before and after, was 75/288 then 119/244) (L-documents-286).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
