@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 201 | 0 | 5 | 55 | 201 |
+| chat | 0 | 200 | 0 | 5 | 55 | 200 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 575 | 0 | 24 | 230 | 575 |
+| all | 0 | 574 | 0 | 24 | 230 | 574 |
 
 ## Dispatch
 
@@ -233,7 +233,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-848** `chat` open, S: Harper suggestion UI in plain text boxes. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-7, area composer, impact 2. Evidence: past tense and polish built; plain-box suggestions not found; L-documents-268 is a different panel
-- [ ] **L-chat-850** `chat` open, S: Bell and notice wording when the model server is down. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-37, area chat-ai, impact 2. Evidence: one-line log done; captioning.server_unreachable bell text not found
 - [ ] **L-chat-851** `chat` open, M: Missing slash commands: edited, list, with, time, open, starred, thisweek, onthisday, questions, new. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-7, area composer, impact 3. Evidence: 19 commands in ai/slash.py slash_more.py slash_table.py; these not found
 - [ ] **L-chat-853** `chat` open, S: Typo repair chips for unknown slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-10, area composer, impact 2. Evidence: only slash.py:140 Try suggestions text
 - [ ] **L-chat-854** `chat` open, M: Slash argument helper chips and live preview. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-11, area composer, impact 2. Evidence: chatSlashRows frontend/js/editor.js:274 popup built; chips not found

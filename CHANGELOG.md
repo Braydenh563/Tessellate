@@ -25,6 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+- Closed L-chat-850: the captioning and OCR paths log one line when the model server is down, and no bell is raised for it, so there is no bell wording to change; the offline notice is covered by L-chat-776/777
 - Fixed L-chat-774: the reply seed carries the hour as well as the day, so a greeting in a new chat no longer repeats the same fixed line at every hour
 - Fixed L-chat-867: fact_check reads a counted noun up to five words after the figure, so '3 very old rarely opened notes' is a count of notes, not a bare figure
 - Fixed L-chat-779: the Guide welcome states its scope once ('Here I only answer about the app... ask those in Chat') instead of speaking as a different Atlas
