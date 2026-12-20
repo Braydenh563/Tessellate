@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15082, test files 4474, tests 30672, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15083, test files 4475, tests 30675, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -17597,7 +17597,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15082)
+## Backend modules (15083)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26051,14 +26051,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tag_counts` | src/tessellate/ai/slash_more.py:207 |
 | `timeline_panel` | src/tessellate/ai/slash_more.py:165 |
 
-### src/tessellate/ai/slash_repair.py (4)
+### src/tessellate/ai/slash_repair.py (5)
 
 | Name | File:line |
 |---|---|
-| `asked` | src/tessellate/ai/slash_repair.py:47 |
-| `chips` | src/tessellate/ai/slash_repair.py:53 |
-| `near` | src/tessellate/ai/slash_repair.py:27 |
-| `sure` | src/tessellate/ai/slash_repair.py:38 |
+| `_filled` | src/tessellate/ai/slash_repair.py:64 |
+| `asked` | src/tessellate/ai/slash_repair.py:58 |
+| `chips` | src/tessellate/ai/slash_repair.py:72 |
+| `near` | src/tessellate/ai/slash_repair.py:38 |
+| `sure` | src/tessellate/ai/slash_repair.py:49 |
 
 ### src/tessellate/ai/slash_table.py (2)
 
@@ -37683,7 +37684,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30672)
+## Tests (30675)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41389,6 +41390,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_slash.py | 19 |
 | tests/test_slash_851.py | 10 |
 | tests/test_slash_ai_gate_1102.py | 3 |
+| tests/test_slash_bare_857.py | 3 |
 | tests/test_slash_charts_1333.py | 3 |
 | tests/test_slash_falls_through.py | 1 |
 | tests/test_slash_menu_not_in_code_l270.py | 1 |

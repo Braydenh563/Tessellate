@@ -1,7 +1,7 @@
 """A mistyped slash command put right, and the chips under a command's answer
-(L-chat-853; the owner, 2026-10-12: "There is no /recnt. Did you
+(L-chat-853, L-chat-857; the owner, 2026-10-12: "There is no /recnt. Did you
 mean /recent?" with the nearest as tappable chips, "Read as /recent 5." when
-one reading is clearly right).
+one reading is clearly right, and a bare command "never fails or guesses").
 
 `near` is the one reader of a mistyped name: `slash.answer` words its result
 and `chips` offers it, so the sentence and the chips cannot name different
@@ -16,12 +16,23 @@ from rapidfuzz.distance import DamerauLevenshtein
 from sqlalchemy.orm import Session
 
 from tessellate.ai import slash_extra
+from tessellate.ai.slash_more import _newest, note_title, tag_counts
 
 #: How many names a slip is offered.
 OFFERED = 3
 #: A slip this long with one name a keystroke away is that name; a shorter
 #: one ("/to", "/mad") could be the start of several, so it is only offered.
 SURE_FROM = 5
+
+_SPANS = ("today", "yesterday", "this week", "last week")
+#: What a bare command offers to tap: fixed examples, or a word the notebook
+#: fills in (`_filled`).
+_EXAMPLES = {
+    "made": [f"/made {span}" for span in _SPANS],
+    "edited": [f"/edited {span}" for span in _SPANS],
+    "list": [f"/list {kind}" for kind in dict.fromkeys(slash_extra.LIST_KINDS.values())],
+    "calc": ["/calc 15 * 80 / 100"],
+}
 
 
 def near(typed: str, names: list[str]) -> list[str]:
@@ -50,12 +61,22 @@ def asked(names: list[str]) -> str:
     return said[0] if len(said) == 1 else f"{', '.join(said[:-1])} or {said[-1]}"
 
 
+def _filled(session: Session, name: str) -> list[str]:
+    if name in ("find", "with"):
+        return [f"/{name} {tag}" for tag, _ in tag_counts(session).most_common(1)]
+    if name == "open":
+        return [f"/open {title}" for title in (note_title(row.content or "") for row in _newest(session, limit=2)) if title]
+    return []
+
+
 def chips(session: Session, name: str, arg: str, names: list[str], now: datetime) -> list[str]:
     """The lines to tap under a typed command's answer: the nearest names for
-    a slip (the argument rides along)."""
+    a slip (the argument rides along), the examples for a bare command."""
     if name not in names:
         found = near(name, names)
         if sure(name, names):
             return []
         return [f"/{n} {arg}".strip() for n in found] or ["/help"]
-    return []
+    if arg:
+        return []
+    return _EXAMPLES.get(name) or _filled(session, name)
