@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
-from tessellate.ai import ask_focus, cite_marks, composer_digest_sentences
+from tessellate.ai import cite_marks, composer_digest_sentences
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
@@ -28,14 +28,12 @@ from tessellate.api import chat_degrade, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
-from tessellate.api.chat_extra import _turn_label
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full
 from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
 from tessellate.core import deps, private_turn
 from tessellate.core.config import user_now
 from tessellate.entry import manager
 from tessellate.repo import chat_pool as chat_pool_repo
-from tessellate.repo import visible_notes
 from tessellate.search import chunks as search_chunks
 
 
@@ -377,70 +375,6 @@ def _may_digest(prepared: dict, question: str) -> bool:
     return not str(prepared.get("search_mode") or "").endswith("recent") or composer_lists.computed_kind(question) is not None or composer_digest_sentences.shows_the_lot(question)
 
 
-def _cited_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
-    """The note the last answer led with, when this question only leans on it
-    ("when is it", "how much does it cost", "what time", "what did we decide
-    about it": audit 1030 Z53). It is read like an open note: the follow-on
-    keeps its subject, and the slot runs on that note rather than on
-    whichever note best matches the bare words."""
-    if follow is not None and follow.note_ids and not req.body.note_ids:
-        return _framed_scope(req, follow)
-    objects = ((req.history or [{}])[-1].get("objects") or []) if req.history else []
-    if not objects or req.body.note_ids or (follow is not None and follow.kind != "pronoun") or not composer_dialogue.refers_back(req.question):
-        return []
-    label = str(objects[0]).strip().lower()
-    rows = visible_notes.holding(req.session, label, limit=25)
-    return [row.id for row in rows if _turn_label(row.content).lower() == label][:1]
-
-
-def _framed_scope(req: _StreamRequest, follow) -> list[int]:  # noqa: ANN001
-    """The notes the last answer's frame binds this turn to (fable-composer-1110 F1). The ids are
-    client input, so each is read again: a deleted or private note is never reached through them.
-    Not bound, and searched instead, when the turn's own words are held by another note and not by
-    this one ("what is the standard deviation" after the Harbor answer), or the thing it names is
-    another note's title ("did I finish it" when the answer before cited the wrong note)."""
-    rows = visible_notes.by_ids(req.session, follow.note_ids)
-    ids = [row.id for row in rows]
-    bound = " ".join(row.content or "" for row in rows).lower()
-    if _said_plainly_instead(req, follow, bound):
-        return []
-    asked = composer_dialogue.subject_terms(req.question) if follow.kind == "bound" else []
-    own = _own_words(asked, bound)
-    if follow.kind == "bound" and not own and not _slot_cue(req.question):
-        follow.question = req.question  # "how many sets": the note holds the words, so they are asked as typed
-    if not ids or any(_visible_elsewhere(req.session, t, ids) for t in own) or any(_visible_elsewhere(req.session, t, ids, titled=True) for t in [*asked, *composer_dialogue.subject_terms(follow.question)]):
-        follow.question = req.question if follow.kind == "bound" else follow.question  # let go: the turn's own words, searched
-        return []
-    return ids
-
-
-def _said_plainly_instead(req: _StreamRequest, follow, bound: str) -> bool:  # noqa: ANN001
-    """"who am I going with" after an answer binds to that note; when it has no such line the question is the trip note's (F13 a)."""
-    plain = composer_dialogue.said_plainly(req.question)
-    if follow.kind != "bound" or plain is None or not plain.question.endswith("travelling with") or "going with" in bound:
-        return False
-    follow.question, follow.kind, follow.note_ids = plain.question, "subject", ()
-    return True
-
-
-def _own_words(asked: list[str], bound: str) -> list[str]:
-    """The question's words the bound notes do not hold; a cue ("fast") is never one."""
-    # "what room?": the word asked with is never a thing to find elsewhere (L-chat-938)
-    return [t for t in asked if t.lower() not in bound and t.lower() not in composer_slots.SLOT_CUES and t.lower() not in ask_focus.SLOT_NOUNS]
-
-
-def _slot_cue(question: str) -> bool:
-    """"how fast", "how long": a cue to read on the note before, not words to find in another note;
-    the rewritten question ("how long about banana bread?") is kept, not the bare typed one."""
-    return bool(composer_slots.SLOT_CUES.intersection(question.lower().replace("?", " ").split()))
-
-
-def _visible_elsewhere(session, term: str, ids: list[int], *, titled: bool = False) -> bool:  # noqa: ANN001
-    """Whether a visible note outside `ids` holds `term`, or with `titled`, is titled `term` ("Mia")."""
-    rows = visible_notes.holding(session, term, limit=25 if titled else 1, besides=ids)
-    return any(_turn_label(row.content).lower() == term.lower() for row in rows) if titled else bool(rows)
-
-
 def _composed_support(result: dict) -> dict:
     """The support of an answer no model wrote (`grounding.composed_support`)."""
     return composed_support(result["support"], result.get("grounding") or [])
@@ -468,13 +402,6 @@ def _with_frame(result: dict, follow, req: _StreamRequest, current: list, today)
 
 def _frame_events(result: dict) -> list[dict]:
     return [{"type": "frame", "frame": result["frame"]}] if result.get("frame") else []
-
-
-def _searched_question(req: _StreamRequest, follow) -> str:
-    """A correction ("no, the gym one") searches the question it corrects with the note it names (decision 35);
-    "why" or "what else" to a model searches its follow-on, though the model reads the question (L-chat-637)."""
-    follow = follow or (composer_dialogue.follow_on(req.question, req.history) if req.history and req.ollama.is_running() else None)
-    return req.question if follow is None else f"{follow.question} {follow.prefer}" if follow.prefer else follow.question
 
 
 def _checks_grounding(prepared: dict, agentic: bool, composing: bool, conversational: bool) -> bool:
@@ -691,8 +618,10 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
+        framed = False
         for payload in events:
             kind = payload.get("type")
+            framed = framed or kind == "frame"
             payload = closing.see(payload, t.answer_text)
             _note_kind(t, kind, payload)
             if kind == "answer":
@@ -707,6 +636,9 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
                 yield _event({"type": "grounding_live", "sentences": list(live_grounder.rows)})
         yield from _flush_held(marks, scrubber, t)
         yield from map(_event, closing.finish(t.answer_text))
+        #: A model's answer read from the framed note keeps that frame, so the next "it" is the same subject (L-chat-961).
+        if prepared.get("kept_frame") and not framed:
+            yield _event({"type": "frame", "frame": prepared["kept_frame"]})
     except Exception as exc:  # noqa: BLE001  # a failure partway through rather
         # than before the first event (a later skill step, say): say what
         # happened instead of the stream just stopping.

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 214 | 0 | 5 | 55 | 214 |
+| chat | 0 | 213 | 0 | 5 | 55 | 213 |
 | whiteboard | 0 | 28 | 0 | 2 | 6 | 28 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 586 | 0 | 24 | 230 | 586 |
+| all | 0 | 585 | 0 | 24 | 230 | 585 |
 
 ## Dispatch
 
@@ -299,7 +299,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-958** `chat` open, S: [med] Find anything: the suggestion list covers the kind tabs and the first results, repeats them, and takes its own Escape. From Fable audit general UI 2026-12-20, V-02, med ux. Evidence: openFinder('launch') at 1440: #finder-results suggestion list at 305,387 830x468 over the tabs; its 4 notes are the first 4 results underneath. Escape 1 closes only the list (input still 'launch'), Escape 2 closes the panel. At 390x844 the list covers the first chip row and Sort, the 20 kind chips (L-chat-724) wrap to 5 rows and the first result starts at y 665. Verified: run, light 1440 and 390. Fix (the class): no suggestion list once results are drawn below (or only while the result pane is empty); one Escape closes the panel when the list holds nothing new. Covers part of the gap in L-general-880.
 - [ ] **L-chat-959** `chat` open, S: [low] Find anything result rows repeat the title in the snippet and the same reason on every row. From Fable audit general UI 2026-12-20, V-03, low polish. Evidence: Query 'launch' at 1440: snippets read 'Launch risks Launch risks 1. The store review...', 'Launch metrics Launch metrics Day-one...'; all 8 note rows end 'In Default space · matched the title' with one space in use. Verified: run. Fix (the class): strip a leading title from the snippet (the card gist rule, L-ui-modernisation-495); hide the space when only one exists. Covers part of the gap in L-general-880.
 - [ ] **L-chat-960** `chat` open, S: An act said with one note attached is not read as an act in chat: 'tag it home' or 'tag note 2 home' with a note attached answers "Home is one of the app's own tools", no card. The attached note should be what 'it' means and the act should run through the usual card. From L-chat-944 build 2026-12-20. Evidence: src/tessellate/api/chat_request.py:463 (_bind_it leaves an attached turn alone); tests/test_it_after_made_l944.py::test_an_attached_note_wins_over_the_frame
-- [ ] **L-chat-961** `chat` open, M: [high] With a model on, a follow-up the focus readers do not answer still searches past the framed note: after 'when is my mid sem', 'what time?' fetched all 8 seeded notes and 'what room?' after another answer fetched notes outside the frame; the retrieval query should carry the last frame's subject and note ids (measured with the fake transport). From L-chat-938 leftover, 2026-12-20. Evidence: src/tessellate/api/chat_service_first.py:1
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.

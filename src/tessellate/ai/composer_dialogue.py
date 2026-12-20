@@ -249,7 +249,7 @@ class FollowOn:
     #: property of the subject ("what should I pack"): the subject's own question stays the one.
     stands: str = ""
     #: The notes the last answer's frame says this turn is about ("who is it with" after the
-    #: dentist answer): read like an open note, rechecked by the server (`chat_turn._cited_scope`).
+    #: dentist answer): read like an open note, rechecked by the server (`chat_service_scope._cited_scope`).
     note_ids: tuple = ()
     #: Asked instead when the reading gives the answer before again ("and kyoto?" after the
     #: budget is not the budget twice): the new subject asked plainly (fable-composer-1110 F1).
@@ -341,7 +341,7 @@ def follow_on(question: str, history: list[dict] | None) -> FollowOn | None:
         return None
     standing = _standing(turns)
     #: Said plainly last: after an answer these bind to the framed note first (F13 a); the server
-    #: lets the binding go when that note has no such line (`chat_turn._framed_scope`).
+    #: lets the binding go when that note has no such line (`chat_service_scope._framed_scope`).
     return _follow_one(question, standing) or _follow_one_repaired(question, standing) or said_plainly(question)
 
 
@@ -740,7 +740,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     the note that answer showed, read on that note, not searched for "temperature"
     (fable-composer-1110 F1, step 3). Asked of the note's subject; the server keeps the person's
     own words when the note holds them, and lets go when they are another note's
-    (`chat_turn._framed_scope`)."""
+    (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
     if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
         return _NOT_THIS

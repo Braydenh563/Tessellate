@@ -11,6 +11,7 @@ No model unless a test says so; the clock is fixed at Saturday 19 December 2026,
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 
 import pytest
@@ -163,3 +164,36 @@ def test_with_a_model_up_the_answer_is_the_same(client, ids, fake_ollama, first,
     history = [{"question": first, "answer": "x", "frame": {"note_ids": [ids[{"when": "mid", "how": "insurance", "what": "cars"}[first.split()[0]]]], "subject": "it"}}]
     got = _ask(client, then, history)
     assert _lead(got["text"]).startswith(lead), got["text"]
+
+
+# --- with a model up, a follow-up the readers above do not answer (L-chat-961) ------------------------
+
+
+def _fetched(client, question: str, history: list[dict]) -> tuple[list[int], dict | None]:
+    """The note ids the turn handed the model, and the frame it was sent with."""
+    with client.stream("POST", "/chat/stream", json={"question": question, "history": history}) as response:
+        events = [json.loads(line) for line in response.iter_lines() if line.strip()]
+    meta = next((e for e in events if e.get("type") == "meta"), {})
+    return [r.get("id") for r in meta.get("raw_results") or []], next((e["frame"] for e in events if e.get("type") == "frame"), None)
+
+
+@pytest.mark.parametrize(("key", "subject", "then"), [
+    ("mid", "mid sem", "what time?"),
+    ("mid", "mid sem", "is a calculator allowed?"),
+    ("mid", "mid sem", "how long do I have?"),
+    ("insurance", "car insurance", "what room?"),
+])
+def test_a_model_reads_a_follow_up_from_the_framed_note_alone(client, ids, fake_ollama, key, subject, then):
+    frame = {"note_ids": [ids[key]], "subject": subject}
+    fetched, kept = _fetched(client, then, [{"question": f"tell me about my {subject}", "answer": "x", "frame": frame}])
+    assert fetched == [ids[key]], fetched
+    assert (kept or {}).get("note_ids") == [ids[key]] and (kept or {}).get("subject") == subject, kept
+
+
+def test_a_model_follow_up_that_names_its_own_thing_is_searched(client, ids, fake_ollama):
+    history = [{"question": "when is my mid sem", "answer": "x", "frame": {"note_ids": [ids["mid"]], "subject": "mid sem"}}]
+    fetched, kept = _fetched(client, "and the group assignment?", history)
+    assert fetched[:1] == [ids["group"]] and ids["mid"] not in fetched, fetched
+    assert (kept or {}).get("note_ids") != [ids["mid"]], kept
+    fetched, _ = _fetched(client, "how much is my gym", history)
+    assert fetched[:1] == [ids["gym"]], fetched

@@ -466,7 +466,7 @@ class EntryOut(BaseModel):
 class TurnFrame(BaseModel):
     """What a composed answer showed (`composer_dialogue.turn_frame`), echoed back by the page so
     the next turn binds to it before searching (fable-composer-1110 F1). Client input: bounded
-    here, and its note ids are read only through `chat_turn._cited_scope`, which checks each."""
+    here, and its note ids are read only through `chat_service_scope._cited_scope`, which checks each."""
 
     note_ids: list[int] = Field(default_factory=list, max_length=5)
     subject: str = Field(default="", max_length=80)
