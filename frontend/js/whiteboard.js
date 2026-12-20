@@ -1386,7 +1386,10 @@ async function openWhiteboardBoard(boardId, opts = null) {
   //: Rendered now rather than on the next frame, because the framing below
   //: measures the nodes it is about to fit (a map node is `height: auto`, so
   //: its real size only exists once it is in the document).
-  if (wbIsMap()) renderWhiteboardNow();
+  if (wbIsMap()) {
+    renderWhiteboardNow();
+    await wbMapTidyFresh({ onlyStacked: true });
+  }
   wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
   await listed.wait;
   //: **A board is a place, so opening one is a navigation.** Asked as part of

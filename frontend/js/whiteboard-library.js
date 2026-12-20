@@ -443,14 +443,8 @@
     tile.dataset.ref = entry.ref;
     tile.id = `wb-lib-${entry.ref.replace(/[^a-z0-9]+/gi, "-")}`;
     const kindWord = { element: "", shape: "shape", style: "style", palette: "palette", preset: "preset", branch: "branch", template: "template" }[entry.kind] || "";
-    const said = [entry.name, kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", ");
-    tile.setAttribute("aria-label", said);
-    //: No `title`: the browser's tooltip would sit over the peek, which names the tile and its tags.
-    tile.append(wbLibThumb(entry));
-    const name = document.createElement("span");
-    name.className = "wb-lib-name";
-    name.textContent = entry.name;
-    tile.append(name);
+    //: Named from content, not an aria-label (axe label-content-name-mismatch, L-whiteboard-182); the rest follows hidden.
+    const rest = [kindWord, entry.set, entry.favourite ? "favourite" : ""].filter(Boolean).join(", "); if (rest) tile.append(Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: `, ${rest}` }));
     if (entry.favourite) {
       const star = document.createElement("i");
       star.className = "ph ph-star star-fill wb-lib-star";

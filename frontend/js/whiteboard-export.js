@@ -806,17 +806,23 @@
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(width));
-        canvas.height = Math.max(1, Math.round(height));
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        canvas.toBlob(
-          (result) => (result ? resolve(result) : reject(new Error("Couldn't rasterize the board."))),
-          mime,
-          quality
-        );
+        //: A trusted SVG picture (L-whiteboard-202) can taint the canvas; that is
+        //: a refusal to export, said once, never a promise that hangs.
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(width));
+          canvas.height = Math.max(1, Math.round(height));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(
+            (result) => (result ? resolve(result) : reject(new Error("Couldn't rasterize the board."))),
+            mime,
+            quality
+          );
+        } catch (error) {
+          URL.revokeObjectURL(url);
+          reject(error);
+        }
       };
       img.onerror = () => {
         URL.revokeObjectURL(url);
