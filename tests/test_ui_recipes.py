@@ -4330,7 +4330,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()

@@ -4389,7 +4389,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 .doc-status:empty {
   position: absolute;
   width: 1px;
-  height: 1px;
+  block-size: 1px;
   overflow: hidden;
 }
 

@@ -35,6 +35,13 @@ jobs:
           echo "complexity and perf findings: $found (baseline $BASELINE)"
           if [ "$found" -gt "$BASELINE" ]; then echo "::error::$found findings, baseline $BASELINE: fix the new one"; exit 1; fi
 
+      # L-general-1104: no function is graded D or worse (measured 0 on 2026-12-20; ruff's C901 at 15 is the other gate).
+      - name: Radon D ratchet
+        run: |
+          worst=$(radon cc src -s -n D --exclude "src/tessellate/vendor/*" | grep -cE ' - [DEF] ' || true)
+          echo "functions graded D or worse: $worst (baseline 0)"
+          if [ "$worst" -gt 0 ]; then radon cc src -s -n D --exclude "src/tessellate/vendor/*"; echo "::error::$worst functions graded D or worse"; exit 1; fi
+
       - name: Radon summary
         run: |
           {
