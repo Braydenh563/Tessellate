@@ -10,6 +10,7 @@ note later can find and scrub the rows made before it was sealed (`manager_priva
 from __future__ import annotations
 
 import json
+import re
 
 from sqlalchemy.orm import Session
 
@@ -46,6 +47,26 @@ def touched_note_ids(name: str, arguments: dict | None, result: object) -> list[
     return sorted(found)
 
 
+_SECRET_KEY = re.compile(r"token|passw|secret|api_?key|credential|private_?key|auth", re.I)
+_SECRET_VALUE = re.compile(r"^(sk-|ghp_|hf_|xox|AKIA|eyJ)\S{12,}$|^[A-Za-z0-9+/_=-]{32,}$")
+#: Longer text is cut; the row keeps its length so a reader knows how much there was.
+_CUT = 60
+
+
+def mask_arguments(value: object, key: str = "") -> object:
+    """The arguments as the audit row may keep them: secrets masked, long text cut with its length shown."""
+    if isinstance(value, dict):
+        return {k: mask_arguments(v, str(k)) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [mask_arguments(v, key) for v in value]
+    if isinstance(value, str):
+        if (_SECRET_KEY.search(key) and value) or _SECRET_VALUE.match(value.strip()):
+            return "(masked)"
+        if len(value) > _CUT:
+            return f"{value[:_CUT]}... ({len(value)} chars)"
+    return value
+
+
 def audit_detail(session: Session, name: str, arguments: dict | None, note_ids: list[int], how: str = "") -> str:
     """The row's `detail`: the arguments, unless a private note is among the ones touched."""
     from tessellate.ai.learning import sealed_entry_ids
@@ -53,4 +74,4 @@ def audit_detail(session: Session, name: str, arguments: dict | None, note_ids: 
     suffix = f" ({how})" if how else ""
     if note_ids and sealed_entry_ids(session, note_ids):
         return f"{name} {SEALED_DETAIL}{suffix}"
-    return f"{name} {json.dumps(arguments or {})[:200]}{suffix}"
+    return f"{name} {json.dumps(mask_arguments(arguments or {}))[:300]}{suffix}"

@@ -212,6 +212,23 @@ def _parse_in_place(monkeypatch):
     monkeypatch.setenv("TESSELLATE_PARSE_INLINE", "1")
 
 
+@pytest.fixture(autouse=True)
+def _no_tracer_left_behind():
+    """A test that leaves a tracer, a profiler or tracemalloc on slows every later test in its worker (the CPU-budget
+    tests read thread time: L-general-570). The state before is the baseline, so a coverage run's own tracer stays."""
+    import tracemalloc
+
+    before = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing())
+    yield
+    after = (sys.gettrace(), sys.getprofile(), tracemalloc.is_tracing())
+    if after != before:
+        sys.settrace(before[0])
+        sys.setprofile(before[1])
+        if before[2] is False and after[2]:
+            tracemalloc.stop()
+        pytest.fail("the test left a tracer, profiler or tracemalloc changed: put it back in a finally", pytrace=False)
+
+
 #: The suite's fixed day (a Saturday, the same day `_frozen_clock.FIXED_NOW` uses).
 SUITE_DAY = date(2026, 8, 1)
 

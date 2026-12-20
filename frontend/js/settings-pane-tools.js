@@ -445,5 +445,41 @@
     return fold;
   }
 
+  //: **The Hugging Face token** (L-general-735): one saved secret, two fields (Models and Search and index). The
+  //: server keeps it in the keyring or an owner-only file and never sends it back, so a field only knows "set".
+  const hfTokenPaint = (isSet) => {
+    for (const where of ["models", "search"]) {
+      const clear = $(`hf-token-clear-${where}`);
+      if (clear) clear.classList.toggle("hidden", !isSet);
+      const input = $(`hf-token-${where}`);
+      if (input) input.placeholder = isSet ? "A token is saved" : "hf_... (optional)";
+    }
+  };
+  //: The token never comes back to the page, so Undo and Redo are one server swap of the saved and the previous token.
+  const hfTokenSwap = async () => hfTokenPaint((await apiJson("/models/hf-token/swap", { method: "POST" })).set);
+  const hfTokenSend = async (where, token) => {
+    const note = $(`hf-token-note-${where}`);
+    try {
+      const reply = await apiJson("/models/hf-token", { method: "PUT", body: JSON.stringify({ token }) });
+      $(`hf-token-${where}`).value = "";
+      hfTokenPaint(reply.set);
+      note.textContent = reply.set ? "Saved. Downloads from Hugging Face now send it." : "Removed.";
+      offerUndo("Hugging Face token", reply.set ? "Token saved." : "Token removed.", hfTokenSwap, hfTokenSwap);
+    } catch (e) {
+      note.textContent = e.message || "Could not save the token.";
+    }
+  };
+  for (const where of ["models", "search"]) {
+    SURFACES.wire(`hf-token-save-${where}`, "click", () => hfTokenSend(where, $(`hf-token-${where}`).value));
+    SURFACES.wire(`hf-token-clear-${where}`, "click", () => hfTokenSend(where, ""));
+    SURFACES.wire(`hf-token-${where}`, "keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        hfTokenSend(where, event.target.value);
+      }
+    });
+  }
+  apiJson("/models/hf-token", { silent: true }).then((r) => hfTokenPaint(!!r?.set)).catch(() => {});
+
   Object.assign(window, { collapseLongSettingHints, filterSettings, focusSettingsHeading, helpGroupFold, loadChangelog, loadSamplingSettings, paintIntegrity, settingsSectionText });
 })();

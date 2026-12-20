@@ -1,0 +1,6 @@
+{
+  "note": "Pinned by hand, offline. A row says: this library is vulnerable below fixed_in. Add a row when the weekly dependency-audit run or an advisory feed names a vendored library; raise the vendored copy, never the row.",
+  "advisories": [
+    {"library": "Mammoth", "fixed_in": "1.11.0", "id": "CVE-2025-11849", "summary": "path traversal through an external link in a docx"}
+  ]
+}

@@ -1805,14 +1805,16 @@ kbd {
   transition: none;
 }
 /* The old sky over the new one for a theme change, fading out (dashboard.js,
-   refreshArtForTheme). Three times `--ui-slow`, which is 0 with interface
-   animations off, so that case is instant. */
+   refreshArtForTheme). One and a half times `--ui-slow` (360ms), which is 0
+   with interface animations off, so that case is instant. It was three times:
+   five quick theme switches measured 735ms from the last one to a clear sky,
+   and the owner read that as the constellation loading (L-general-584). */
 .art-holder > .art-veil {
   position: absolute;
   inset: 0;
   opacity: 1;
   pointer-events: none;
-  transition: opacity calc(var(--ui-slow) * 3) var(--ease-in-out);
+  transition: opacity calc(var(--ui-slow) * 1.5) var(--ease-in-out);
 }
 .art-holder > .art-veil.is-leaving {
   opacity: 0;

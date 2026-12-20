@@ -12,6 +12,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Closed without a code change: bar, hero and heatmap already read one count (L-general-470; measured 8, 8, 8 on 8 notes); the AI digest leaves private notes out by design (L-ui-modernisation-491).
 - Category colours: the rail, the map and the constellation share one automatic palette (`categoryAutoDot`), so Travel is one colour everywhere (L-ui-modernisation-487).
 - Short screens: under 650 px tall (600 px wide and up) the status bar hides until the pointer meets the bottom edge and the sub-tab strips thin out; Settings, Appearance, Status bar, Hide until needed does the same at any size (L-ui-modernisation-640; 1093x614 shows 5 whole note cards).
+- Quick theme switches clear the constellation's old sky in 372 ms, not 735: the veil fade is 1.5 times the slow token (L-general-584)
+- Closed L-general-574: tab switches no longer reproduce, 8 to 84 ms synchronous at 4x CPU on 1,200 notes with at most one layout read (L-general-574)
+- Closed L-general-563: nmb-poofing sets no pointer-events anywhere, so a poof never blocks the companion's right-click (L-general-563)
+- Closed L-general-585 as a duplicate: the settings deepflow put-back flake is one row, L-general-788, which now carries both reports (L-general-585)
+- Closed L-general-578: an idle Dashboard in nmb-act-look schedules 0.3 requestAnimationFrame calls a second, not 41 (L-general-578)
+- Closed L-general-564: Appearance Reset no longer reproduces, 96 ms synchronous at 4x CPU with one layout read per consumer (L-general-564)
+- Closed L-general-573: no Settings handler runs while typing in Chat; the per-key cost is the composer's autoGrow fast path (L-general-573)
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.
 - Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).
 - Boards: the History and Present bars are pills like the tools row (999px, 4px 6.4px padding, measured; card radius under 600px) (L-whiteboard-203).
@@ -148,6 +155,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Guide: a Related link needs a word the question shares with it (a persona question no longer lists People and things), and a source label never shows an underscore (L-chat-780)
 - Chat: with no model connected the chat model panel says so and offers Connect a model, and the chat pill's hover text no longer states a running model's name as fact (L-chat-778)
 - Chat: the no-model banner's action sits beside its close (the split wrapper no longer grows with the words), and the Ask banner says the same sentence as the others, with the cause in the action's hover text (L-chat-776, 777)
+- Ledger: another device's save reaching an open list or note is already built (a 15 s visible-tab poll of `/entries/changes`, `notes-sync.js`); the row asked for a stream event and is closed with its tests (L-general-729)
+- Settings: an optional Hugging Face token in Models and in Search and index, kept in the system keychain or an owner-only file (never preferences or backups), sent only to the embedding download (L-general-735)
+- Ledger: the composer's double "Found N notes" no longer reproduces (one meta event per turn in 15 streamed asks) and the search model is already warmed at launch (L-general-580)
+- Tests: an autouse conftest guard fails a test that leaves a tracer, profiler or tracemalloc changed (the cause rule for the topics CPU budget flake); locally 97 to 109 ms, tracer off (L-general-570)
+- Settings, Privacy opens with one line that says the notes stay on this computer and links Export and Clear and forget (L-general-702)
+- Tests: vendored JS version stamps are checked offline against a pinned advisory list, and mammoth has its VERSION.txt (L-general-678)
+- Privacy: an AI tool call's audit row keeps its arguments but masks secret-looking values and cuts long text with its length shown (L-general-781)
 - Search (L-general-797): a first page ranks the notebook once, not twice, and writes snippets and explanations only for the rows it returns (the search share of a request, CPU p50, 17.4 to 12.1 ms on the 500-note fixture; the "30 of 152" count is unchanged).
 - Boards gallery: a large board's thumbnail keeps the board's shape. The sampler keeps one item per cell of a coarse grid laid over the board instead of every Nth item, so a 300-item grid (20 by 15) draws as 36 blocks in 9 columns and 4 rows (before: 40 blocks on diagonal strands, 20 distinct x and 14 distinct y), and an outlier keeps its place (L-whiteboard-146).
 - Whiteboard: an SVG chosen, dropped or pasted as a picture is refused in words that fit it ("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram."), with nothing sent; the upload route has the SVG case for every other caller (before: a 415 and "Only images, PDFs and MP4 or WebM video can be dropped in here"; L-whiteboard-143).
