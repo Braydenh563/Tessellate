@@ -382,6 +382,18 @@
     return `rgb(${mix(t).join(",")})`;
   }
 
+  //: A colour eased toward the ink until it holds `min`:1 on the ground (WCAG
+  //: 1.4.11 asks 3:1 of a mark): the pale category colours as a minimap dot or a
+  //: note's rim. One that already holds it comes back as it was. Pure.
+  function tessReadable(colour, ground, ink, min = 3) {
+    const [c, g, i] = [tessRgb(colour), tessRgb(ground), tessRgb(ink)];
+    if (!c || !g || !i || tessContrast(c, g) >= min) return colour;
+    const mix = (t) => c.map((v, n) => Math.round(v + (i[n] - v) * t));
+    let t = 0.05;
+    while (t < 1 && tessContrast(mix(t), g) < min) t += 0.05;
+    return `rgb(${mix(Math.min(t, 1)).join(",")})`;
+  }
+
   //: Where a horizontal line crosses a convex polygon: [left, right], or null.
   function tessChord(poly, y) {
     let lo = Infinity;
@@ -669,6 +681,7 @@
       title: tessTitle,
       shade: tessShade,
       contrast: tessContrast,
+      readable: tessReadable,
       nodeAt: gcTessNodeAt,
       titleAt: gcCategoryTitleAt,
       arrivePose: tessArrivePose,

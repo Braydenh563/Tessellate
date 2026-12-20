@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Graph: Focus from a note's panel leaves the keyboard on the map, and Esc there leaves Focus mode (after a trace and a selection, before leaving the map) (L-graph-104).
+- Graph: the minimap's map is full strength while it is the overview, and a pale category colour is eased toward the ink so every dot holds 3:1 on the panel (L-graph-103).
 - Graph: a fitted map refits clear of the selection bar when it shows and hides, once Shift is let go, so no note sits under it (L-graph-113).
 - Graph: the note panel's tags box has a visible "Tags" label on its own line of the field (L-graph-108).
 - Graph: the note panel's Save button stands in its head, so the first edit no longer makes the panel 16px taller and clips the tags box (L-graph-107).

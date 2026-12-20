@@ -3637,19 +3637,22 @@ mark.lightbox-hit {
   cursor: crosshair;
   color: var(--accent-text);
 }
-.graph-minimap > * {
+/* **The map inside is full strength while it is the only overview** (L-graph-103): at 0.55 its dots
+   were 1.4 to 2.1:1 on the panel and the viewport frame 2.4:1 (light, zoomed in). The box that shows
+   nothing new still fades whole (`.graph-minimap-redundant`); only the fold button rests quiet. */
+.graph-minimap > :not(#graph-minimap-svg) {
   opacity: 0.55;
   transition: opacity var(--motion-fast) var(--ease-out);
 }
-.graph-minimap:hover > :is(.graph-minimap-toggle, #graph-minimap-svg),
-.graph-minimap:is(:focus-visible, :has(:focus-visible)) > :is(.graph-minimap-toggle, #graph-minimap-svg),
+.graph-minimap:hover > .graph-minimap-toggle,
+.graph-minimap:is(:focus-visible, :has(:focus-visible)) > .graph-minimap-toggle,
 .graph-minimap:focus-within > * {
   opacity: 1;
 }
 
 /* Someone who asked for less motion still gets the full-strength panel on
    hover: only the fade between the two states goes. */
-:where(:root[data-motion="reduced"]) .graph-minimap > * {
+:where(:root[data-motion="reduced"]) .graph-minimap > :not(#graph-minimap-svg) {
   transition: none;
 }
 .graph-minimap.hidden {
