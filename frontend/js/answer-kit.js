@@ -793,6 +793,10 @@
     });
   }
 
+  // Coalesce scroll-to-end into one write per animation frame. It used to run
+  // on every streamed token, forcing a synchronous reflow each time, a big
+  // source of jank on long answers.
+  let chatScrollQueued = false;
   function chatScrollToEnd() {
     if (chatScrollQueued) return;
     chatScrollQueued = true;

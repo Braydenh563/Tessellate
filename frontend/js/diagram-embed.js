@@ -553,7 +553,7 @@
     const go = smallButton("Done", "Keep the diagram", () => finish(true), false);
     go.classList.add("accent");
     //: The door's dialog also opens a diagram that exists (1679 slice 9): `existing.pick()` answers a row or nothing, `existing.open(row)` shows it.
-    const known = existing ? smallButton("ph:folder-open Open...", "Open an existing diagram: leave this one and open a diagram you already made", async () => {
+    const known = existing ? smallButton("ph:folder-open Open…", "Open an existing diagram: leave this one and open a diagram you already made", async () => {
       const row = await existing.pick();
       //: Opening another diagram leaves this one, so it asks as Cancel does (a reviewer found it dropped edits silently).
       if (!row || closing || !(await mayDiscard())) return;

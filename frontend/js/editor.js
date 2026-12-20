@@ -938,8 +938,7 @@ function editorTokenAt(textarea, trigger) {
     const before = open === 0 ? "\n" : upto[open - 1];
     if (!/\s/.test(before)) return null;
     if (doc && window.docCmParts?.caretInCode(textarea.view.state, caret)) return null;
-    // A slash command runs on past a space only while some row still holds the
-    // words typed so far; otherwise a space makes it prose.
+    // A slash command runs on past a space only while some row still holds the words typed so far; else it is prose.
     if (/\s/.test(fragment) && !editorTokenAt.phrase(textarea, fragment)) return null;
   }
   //: The fence is only ever its own line's start, and a language is a word.

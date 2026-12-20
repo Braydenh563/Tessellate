@@ -52,7 +52,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 # functions alone, because every other filing path here (the chat-model
 # attempt, "no AI available") never touches a vector and must not pay to load
 # one.
-from tessellate.core import deps
+from tessellate.core import deps, power
 from tessellate.core.database import Category, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import AUTO_FILED, UNCATEGORISED, WORDS_FILED, record_filing
@@ -860,8 +860,6 @@ def warm_filing_model(model_manager: ModelManager, ollama: OllamaClient) -> None
     chose and nothing installed is never sent to the server. A fresh install
     first chooses from what is there, as the launch step does."""
     try:
-        from tessellate.core import power
-
         if not power.allowed("warmup") or not ollama.is_running():
             return
         from tessellate.ai import model_manager as mm

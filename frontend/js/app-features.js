@@ -416,10 +416,8 @@ function paletteCommands() {
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
     { label: "ph:sparkle New chat", reveal: "chat-new", chord: "newChat" },
     { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
-    // The popup agent (Ctrl+Shift+A) has real capability, it's the same
-    // tool-calling agent as Chat's agent mode, just reachable from anywhere
-    //, but was reachable only by already knowing that chord. This palette
-    // is the app's own "what can I do here" list; it belongs in it.
+    // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
+    // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },
     { label: "ph:palette New sketch", reveal: "sketch", chord: "quickSketch", keywords: "quick sketch draw drawing keep note save picture", about: "Draw something and keep it as a note." },
     //: A command, not a search (INBOX 666: the palette is commands and

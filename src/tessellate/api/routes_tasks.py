@@ -465,9 +465,7 @@ def _mark_cancellable(tasks: list[dict]) -> None:
 
     for task in tasks:
         task["cancellable"] = (
-            task["kind"] in bgpool.CANCELLABLE_KINDS
-            # A model request: its Stop is the model's (`_stop_model_calls`), the same as on Activity (L-chat-809).
-            or task["kind"] in MODEL_CALL_KINDS
+            task["kind"] in bgpool.CANCELLABLE_KINDS | MODEL_CALL_KINDS  # a model request's Stop is `_stop_model_calls` (L-chat-809)
             # A running pass that has a step to stop at (INBOX 713).
             or (task["kind"] == "job-pass" and not task.get("queued") and passes.kind_for_label(task.get("name", "")) in passes.STOPPABLE)
             or task["kind"] in FILING_KINDS

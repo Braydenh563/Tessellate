@@ -3,13 +3,10 @@
    (`.split-button`) but is the Library's, so this notice carries its own
    few lines. One seam: the caret overlaps the action's end edge. */
 .ai-offline-note.notice > .ai-offline-split {
-  /* Not the words: `.notice > :not(.ph, button, .notice-end)` grows every
-     other child, which left a 480px box and the action mid-banner (L-chat-776). */
+  /* One control at its own width: `.notice > :not(.ph, button, .notice-end)` and the `> div` rule grew it to 480px with the label mid-pill (L-chat-776). */
   flex: none;
   display: inline-flex;
   height: auto;
-  /* One control at its own width: the notice's `> div` grow rule stretched it to 480px and the label sat mid-pill. */
-  flex: none;
   margin-inline-start: auto;
 }
 

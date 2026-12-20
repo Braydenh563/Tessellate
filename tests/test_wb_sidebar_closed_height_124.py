@@ -8,7 +8,7 @@ opened, the aside keeps its full height with the panel.
 
 from pathlib import Path
 
-CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
+CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "board-lazy.css").read_text()
 
 
 def test_closed_sidebar_sizes_to_its_tabs():

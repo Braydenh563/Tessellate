@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "07-whiteboard-misc.css").read_text()
+CSS = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "board-lazy.css").read_text()
 
 
 def test_map_chip_gap_is_a_token():

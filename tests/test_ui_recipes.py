@@ -9107,7 +9107,7 @@ def test_the_no_model_banner_action_is_one_control_pushed_to_the_banner_end() ->
     """L-ui-modernisation-472: the Connect split took the notice's grow rule (measured 480px wide at 1440, label
     mid-pill, 6px short of the close only by luck of the text); it is `flex: none` at the end of the row."""
     css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    rule = css.split(".ai-offline-note > .ai-offline-split {", 1)[1].split("}", 1)[0]
+    rule = css.split(".ai-offline-note.notice > .ai-offline-split {", 1)[1].split("}", 1)[0]
     assert "flex: none;" in rule and "margin-inline-start: auto;" in rule
 
 
