@@ -13,16 +13,7 @@ def _save(client, content, **extra):
     return response.json()
 
 
-def _have(client, *names):
-    """The categories the faked model names. Since L-general-600 a name the notebook lacks is a
-    proposal chip, never a write, so the notebook has them first (the test's intent, that the
-    model files into a category, is unchanged)."""
-    for name in names:
-        assert client.post("/categories", json={"name": name}).status_code == 201
-
-
 def test_dad_joke_loop(ai_client):
-    _have(ai_client, "Dad Jokes", "Shopping", "Sport Results")
     joke = _save(ai_client, "Why did the scarecrow win an award? Outstanding in his field!")
     shopping = _save(ai_client, "buy milk, eggs and bread")
     race = _save(ai_client, "Came 2nd in the 100m sprint at the athletics carnival")
@@ -77,7 +68,6 @@ def test_a_second_note_on_the_same_topic_is_still_filed_by_the_model(
     by test_ai_core.py's no-model case, which is the situation the embedding
     paths actually exist for.
     """
-    _have(ai_client, "Dad Jokes")
     _save(ai_client, "Why did the scarecrow win an award? Outstanding in his field!")
     calls_before = len(fake_ollama.chat_calls)
 
@@ -88,7 +78,6 @@ def test_a_second_note_on_the_same_topic_is_still_filed_by_the_model(
 
 
 def test_chat_with_ollama_down_still_returns_raw_results(ai_client, fake_ollama):
-    _have(ai_client, "Dad Jokes")
     _save(ai_client, "Why did the scarecrow win an award? Outstanding in his field!")
 
     fake_ollama.running = False  # kill the chat model, keep embeddings

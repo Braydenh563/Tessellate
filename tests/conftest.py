@@ -365,10 +365,17 @@ def fake_embeddings(app_state):
 
 @pytest.fixture()
 def ai_client(app_state, fake_ollama, fake_embeddings):
-    """TestClient with working (fake) AI: full Phase 2 behaviour."""
+    """TestClient with working (fake) AI: full Phase 2 behaviour.
+
+    The categories the fake model names exist already: since L-general-600 a name the notebook
+    lacks is a chip, never a write, so a test of "the model files it" starts from a notebook
+    that has the category."""
     from tessellate.api.app import create_app
 
-    return TestClient(create_app())
+    client = TestClient(create_app())
+    for name in ("Dad Jokes", "Shopping", "Sport Results", "Misc"):
+        client.post("/categories", json={"name": name})
+    return client
 
 
 # --- a fake OpenAI-compatible transport (§6) ---------------------------------

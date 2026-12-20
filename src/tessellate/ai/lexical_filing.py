@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_evidence, plain_words
+from tessellate.ai import filing_evidence, note_shape, plain_words
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
 
@@ -476,9 +476,13 @@ class Proposal:
     name: str
     phrases: list[str]
     sensitive: bool
+    #: What the note reads as by its shape (`note_shape`), when that is why it is proposed.
+    shape: str = ""
 
     @property
     def why(self) -> str:
+        if self.shape:
+            return f"It reads like {self.shape} ({_quote_list(self.phrases[-1:])}), and none of your categories holds that."
         return f"Nothing you have fits; it mentions {_quote_list(self.phrases[:3])}, which the topic list files as {self.name}."
 
 
@@ -848,6 +852,10 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     note_topics = taxonomy.topic_weights(content, hits)
     sensitive_set = taxonomy.sensitive_topics()
     strong = taxonomy.strong_topics(content, hits)
+    shape = note_shape.shape_of(content)
+    if shape is not None:
+        _unused, strong = _by_shape(shape[0], note_topics, strong)
+        hits = {**hits, shape[0]: [*hits.get(shape[0], []), shape[1]]}
     sensitive = sensitive_subject(content, hits)
     if not wanted and not hits:
         return Decision(ranked=[], filed=None, sensitive=sensitive)
@@ -859,13 +867,20 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     lengths, held, profiles, sums, idf = _corpus_view(session, names, exclude_entry_id, query_bag)
     if not held:
         return _with_proposal(Decision(ranked=[], filed=None, sensitive=sensitive), held, strong, hits, sensitive_set)
+    covered = shape is not None and _holds_topic(shape[0], held, profiles)
+    if covered and shape[0] in note_shape.HOLDS:
+        #: A category that holds the shape's topic gets it said; one that does not is judged as before.
+        note_topics, _unused = _by_shape(shape[0], note_topics, strong)
     read = _note_read(session, (wanted, hits, note_topics, strong, knn_votes), query_bag, (idf, sums, lengths, profiles), stray)
     ranked = [c for c in (_candidate_for(name, count, read) for name, count in held.items()) if c is not None]
     ranked.sort(key=lambda c: c.score, reverse=True)
     decision = Decision(ranked=ranked, filed=None, sensitive=sensitive)
     if ranked:
         _file_if_clear(decision, sensitive_set)
-    return _with_proposal(decision, held, strong, hits, sensitive_set)
+        if shape is not None and shape[0] in note_shape.HOLDS and decision.filed is not None and not covered:
+            #: A receipt, an event or a garden job no category holds is not the category its items name.
+            decision.filed, decision.confidence = None, 0
+    return _with_proposal(decision, held, strong, hits, sensitive_set, shape and shape[0])
 
 
 #: A close call offers the categories within this share of the best one's
@@ -1028,13 +1043,39 @@ def _proposed_topics(held, strong):  # noqa: ANN001, ANN202
     return chosen
 
 
-def _with_proposal(decision, held, strong, hits, sensitive_set):  # noqa: ANN001, ANN202
+def _by_shape(topic: str, note_topics: dict, strong: dict) -> tuple[dict, dict]:
+    """The shape's topic added, the items' topics turned down (`note_shape`)."""
+    factor = note_shape.ITEM_FACTOR[topic]
+    turned = {t: w * factor for t, w in note_topics.items()}
+    turned[topic] = note_topics.get(topic, 0.0) + note_shape.SHAPE_WEIGHT
+    kept = {t: w * factor for t, w in strong.items()}
+    kept[topic] = strong.get(topic, 0.0) + note_shape.SHAPE_WEIGHT
+    return turned, dict(sorted(kept.items(), key=lambda pair: -pair[1]))
+
+
+def _holds_topic(topic: str, held: dict, profiles: dict) -> bool:
+    """Whether a category of the notebook is about `topic`: by its name, or by its notes' own topics."""
+    from tessellate.ai import taxonomy
+
+    for name in held:
+        if topic in taxonomy.name_topics(name):
+            return True
+        profile = profiles.get(name, {})
+        if profile.get(topic, 0.0) >= TOPIC_OWN_SHARE * max(profile.values(), default=0.0) > 0:
+            return True
+    return False
+
+
+def _with_proposal(decision, held, strong, hits, sensitive_set, shape_topic=None):  # noqa: ANN001, ANN202
     """A new category from the pack, only when no existing one scored
     (decision 2): its strongest topic, or two as a composite when they tie
     within `COMPOSITE_WITHIN`. Never a note purpose, never a name the
     notebook already has, never a topic one of its categories already names."""
-    if decision.filed is not None or decision.held or decision.ranked or not strong:
+    #: A shape no category holds is proposed even when another category scored (L-general-598).
+    if decision.held or not strong or (not shape_topic and (decision.filed is not None or decision.ranked)):
         return decision
+    if shape_topic:
+        strong = {shape_topic: strong[shape_topic]}
     have = {name.casefold() for name in held}
     chosen = _proposed_topics(held, strong)
     if not chosen:
@@ -1046,6 +1087,7 @@ def _with_proposal(decision, held, strong, hits, sensitive_set):  # noqa: ANN001
     decision.proposal = Proposal(
         name=name, phrases=list(dict.fromkeys(phrases)),
         sensitive=any(topic in sensitive_set for topic in chosen),
+        shape=note_shape.READS_AS[shape_topic] if shape_topic else "",
     )
     return decision
 
