@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 214 | 0 | 5 | 55 | 214 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
-| documents | 0 | 63 | 0 | 2 | 3 | 63 |
+| documents | 0 | 64 | 0 | 2 | 3 | 64 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 586 | 0 | 24 | 230 | 586 |
+| all | 0 | 587 | 0 | 24 | 230 | 587 |
 
 ## Dispatch
 
@@ -397,6 +397,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only
 - [ ] **L-documents-309** `documents` open, S: Memoise fitDocToolbarRow on strip width and item signature, as ocrFitDock does. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-3, area performance, impact 2. Evidence: frontend/js/documents-toolbar.js:437 has no memo; openDocument first call 185 ms forced; L708
 - [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238
+- [ ] **L-documents-311** `documents` open, M: Editor ... menu taller than the window: cap its height and scroll it. From worker documents 1220, L-documents-269 repro. Evidence: sweep /tmp/sw/kebab.js: at 800x600 the editor's ... menu (#doc-dock-menu, 12 items) has 3 items off-screen or under the status bar, at 390x800 7 of 21; at 1440x900 and 1280x720 none covered (top items not hidden there, so L-documents-269 does not reproduce without the sections bar)
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
