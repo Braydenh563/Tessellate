@@ -204,6 +204,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: an edit after the editor was emptied at a lock no longer throws "Position is out of range" from the spelling plugin; findings made for another text are dropped (L-documents-266)
 - Documents: Lua, Perl, PowerShell, Scala, GraphQL, Protocol Buffers, Vue, .env and Makefile files now import and open as code files, and .mts, .cts, .ipynb and .gql map to their types (L-documents-290)
 ## [0.8.0] - 2026-12-13
+- Appearance Reset no longer freezes the click while it restyles the page. (L-general-564)
 - Documents: the / menu no longer opens inside a code block, a code span or the front matter (L-documents-270)
 - Documents: a drawn mermaid diagram is described to a screen reader by the labels in it (L-documents-275)
 - Documents: L-documents-269 (menu covered by a sections bar) does not reproduce at 1440x900 or 1280x720; the small-window case is L-documents-311
