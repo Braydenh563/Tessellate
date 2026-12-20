@@ -1,4 +1,6 @@
-"""Bookmarks says what it is once (INBOX 464 (19)).
+"""Source text: what the markup says and when a CSS rule hides a line; pytest has no layout engine.
+
+Bookmarks says what it is once (INBOX 464 (19)).
 
 The lede under the dock ("Save links to websites you visit often: a bookmark
 shelf that lives in the notebook instead of the browser") and the empty state
@@ -28,3 +30,16 @@ def test_the_empty_state_does_not_repeat_the_lede():
     )
     assert 'data-empty-action="add-link"' in block
     assert "Save links to websites you visit often" in INDEX
+
+
+def test_the_lede_steps_aside_while_the_empty_state_shows():
+    """L-general-1302: the lede and the empty state's one sentence both say what a bookmark is.
+
+    The lede stays with a list (above); with nothing saved the empty state speaks alone.
+    """
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    assert re.search(
+        r"#library-view-links > \.card:has\(> #bookmark-empty:not\(\.hidden\)\) > \.library-lede \{\s*display: none;", css
+    )

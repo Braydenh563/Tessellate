@@ -325,6 +325,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings: opening it no longer forces layout in the pane tabs, the fold help or the editor hint (L-general-1108)
 - Tabs: a tab switch no longer forces layout in the graph wiring or the page focus (L-general-1107)
 - Appearance Reset no longer freezes the click while it restyles the page. (L-general-564)
+- Bookmarks: with nothing saved, the line under the bar steps aside and the empty state says what a bookmark is once; the line stays when there is a list (L-general-1302)
+- Library, Boards & maps on a phone: a list row has no picture, so the title has the line (69px to 154px of a 307px row at 360 wide; "Untitle..." reads "Untitled board 2"). Cards keep their picture (L-general-1301)
 - Notes: on a card with links the category, confidence and tags are always on their own row under the link pills; pointing at a card could pull them up beside the links, because the two shared a line whenever they fitted (L-general-1300; a card with one short link is 151px tall, as cards with two already were)
 - Lists: an empty state inside a list no longer tints under the pointer as if it were a row; on Questions the "No open questions" block lit up accent blue across the whole panel, with a pointer cursor
 - Reminders: on a phone the view switch in the More menu shows List and Calendar again (List was hidden, 0px wide, so Calendar had no way back); the heading still reads in full, 117 of 117px at 320 and 360 wide, which closes L-world-class-1042

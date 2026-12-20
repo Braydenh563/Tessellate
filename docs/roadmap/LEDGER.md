@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 91 | 4 | 4 | 52 | 95 |
-| all | 0 | 325 | 5 | 8 | 234 | 330 |
+| general | 0 | 90 | 4 | 4 | 52 | 94 |
+| all | 0 | 324 | 5 | 8 | 234 | 329 |
 
 ## Dispatch
 
@@ -383,7 +383,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1116** `general` open, M: Chat typing: autoGrow forces two scrollHeight reads per keystroke. From w-perf-1220 measurements 2026-12-20. Evidence: settings-panes.js bundle autoGrow, 40 to 95 ms each at 4x, keydown events 160 to 264 ms over 11 keys; measured on the pre-merge base, re-measure after 63320a94
 - [ ] **L-general-1117** `general` open, M: Boot and note-open forced layouts found in passing. From w-perf-1220 measurements 2026-12-20. Evidence: phone-shell.js:494 tabFromTop body.focus 108 ms at boot; phone-shell.js:237 renderBrandLogo timer 113 ms; atlas.js:1544 charactersArrivedTask 46 to 210 ms; note-cards.js:385 fitNoteMetas 50 ms (220 el); navigation-tabs.js chat-arrival timer 39 ms; all at 4x
 - [ ] **L-general-1118** `general` open, M: Three tests red on the merged head 579646a3 plus this branch. From w-perf-1220 measurements 2026-12-20. Evidence: tests/test_atlas_idle_cost_1031.py::test_the_shed_holds_like_still_and_a_walk_never_sheds (holds return line changed); tests/test_entry_writers_whole_1525.py (tasks-view.js:202, :24); tests/test_nested_interactive.py::test_each_fold_help_sits_beside_its_fold_over_a_slot (55 wraps against 53); none touch files this branch changed
-- [ ] **L-general-1301** `general` open, S: Phone Library board rows give the title 69px of a 307px row at 360, after the 72px minimap and 44px tick. Decided: drop the minimap from list rows under 600 wide. From polish worker 2026-12-20. Evidence: library-lazy.css about line 11126 (L-ui-modernisation-438 rules)
 - [ ] **L-general-1571** `general` open, M: Stop writing a note's whole body into audit_log payloads twice over: store a revision id or a hash, not the text, where entry_revisions already holds it. From L-general-763 measurement 2026-12-20. Evidence: audit_log is 45.6% of a 27 MB scratch notebook; payloads 8.5 MB hold note bodies in created.after (2.8 MB), edited before/after (3.8 MB), revised.before (1.9 MB) that entries and entry_revisions already hold; core/events.py compact keeps the newest 5 events per entity whole; ARCHITECTURE.md standing decisions
 
 ## Owner calls

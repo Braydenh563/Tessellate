@@ -1108,6 +1108,12 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-sm);
 }
 
+/* With nothing saved the empty state says what a bookmark is, so the line
+   above it said it twice (L-general-1302). */
+#library-view-links > .card:has(> #bookmark-empty:not(.hidden)) > .library-lede {
+  display: none;
+}
+
 /* 16. The Files and Images dock at a phone's width (finding 14): three rows,
        166px, where every other Library dock is two. It has an overflow menu
        now, for `foldDockArrange` to move sort and view into, and that menu
@@ -11140,6 +11146,13 @@ body.printing-doc #doc-preview p,
 
   .library-list .library-board-card .library-card-menu {
     order: 2;
+  }
+
+  /* No picture in a phone's row (L-general-1301): the 72px picture and the
+     44px tick came before the title and left it 69px of a 307px row at 360
+     ("Untitle..."). The icon already says board or map; cards keep theirs. */
+  .library-list .library-board-card > .board-minimap {
+    display: none;
   }
 }
 
