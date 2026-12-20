@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Chat: the friendly tone line belongs to Atlas alone; another persona gets its own prompt plus 'Keep it brief and plain', and the draft and facts briefs no longer say warm (L-chat-788)
 - Guide: a Related link needs a word the question shares with it (a persona question no longer lists People and things), and a source label never shows an underscore (L-chat-780)
 - Chat: with no model connected the chat model panel says so and offers Connect a model, and the chat pill's hover text no longer states a running model's name as fact (L-chat-778)
 - Chat: the no-model banner's action sits beside its close (the split wrapper no longer grows with the words), and the Ask banner says the same sentence as the others, with the cause in the action's hover text (L-chat-776, 777)
