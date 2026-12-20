@@ -1,7 +1,4 @@
-"""Source text for the prose editor's 1220 audit rows (L-documents-277 and the rows after it).
-
-The behaviour is measured in the running app; these hold the wiring a browser-less run can see.
-"""
+"""Source text: the prose editor's 1220 audit rows (L-documents-277 and after) are measured in the running app, which pytest cannot drive; these hold the wiring a browser-less run can see."""
 from __future__ import annotations
 
 from tests._app_js import documents_text
@@ -19,3 +16,15 @@ def test_ctrl_h_puts_the_caret_in_find_with_the_replace_row_shown():
     body = _body("docOpenReplace")
     assert "toggleDocFindBar(true)" in body
     assert "input[name=search]" in body and "input[name=replace]" not in body
+
+
+def test_the_editor_more_menu_is_capped_to_the_room_and_scrolls():
+    #: L-documents-313: measured 800x600 and 390x800 (prose and code): the list is capped to the room between its
+    #: opener and the status bar (`menuSidePlan`), scrolls (`overflow-y: auto`), nothing is covered, arrows keep the row in view.
+    from pathlib import Path
+
+    nav = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    body = nav[nav.index("function placeDockMenuInWindow(") :]
+    body = body[: body.index("\n}\n")]
+    assert "menuSidePlan(" in body and 'list.style.overflowY = "auto"' in body
+
