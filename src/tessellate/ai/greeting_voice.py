@@ -55,16 +55,6 @@ _STOP = frozenset(
     "should would say says always never keep make help know well has have had was were been being our out "
     "per than then there here use using who's you're don".split()
 )
-#: Pet-like and cute names: a warm or playful voice in a gentle role.
-_CUTE = re.compile(
-    r"\b(?:fluffy|mittens|biscuit|cookie|muffin|cupcake|bean|buttons?|snuggles|pudding|peanut|pickles?|sprout|bunny|"
-    r"teddy|honey|sugar|pumpkin|bubbles|daisy|poppy|pip|noodle|nugget|fuzzy|pebble|maple|mochi|boo|sweetpea|"
-    r"waffles?|ziggy|dumpling|marshmallow|sunny|cuddles|ollie|coco|lulu|kiki|bubba)\b"
-)
-_GENTLE = ("cat", "fairy", "grandparent", "parent", "chef", "farmer", "bard", "poet", "monk", "surfer", "hippie", "teacher")
-_MOODS_CUTE = ("warm", "playful")
-
-
 def _nearest_builtin(prompt: str) -> str | None:
     """The built-in persona whose prompt this one plainly echoes (two or more
     of its own words, a third of this prompt's), or None."""
@@ -79,16 +69,6 @@ def _nearest_builtin(prompt: str) -> str | None:
         if shared >= 2 and score >= 0.34 and score > best_score:
             best, best_score = tables.BUILTIN_VOICE.get(str(persona["name"]), "atlas"), score
     return best
-
-
-def _hashed(key: str, roles: tuple[str, ...], moods: tuple[str, ...], plain: bool) -> tuple[str, ...]:
-    """A stable voice for a persona with no word to read (a name such as "Bob"
-    or "Zyx"): its name and prompt hashed to a role and, mostly, a mood, so
-    the same persona always sounds the same and two personas rarely alike."""
-    n = int.from_bytes(hashlib.sha256(key.encode("utf-8")).digest()[:8], "big")
-    role, n = roles[n % len(roles)], n // len(roles)
-    pick = n % (len(moods) + plain)
-    return (role, moods[pick]) if pick < len(moods) else (role,)
 
 
 def voice_of(prompt: str | None, persona: str = "") -> Voice:
@@ -108,7 +88,8 @@ def voice_of(prompt: str | None, persona: str = "") -> Voice:
     if not names and (near := _nearest_builtin(prompt)):
         names = (near,)
     if not names:
-        names = _unread(own, prompt)
+        #: No cue in the prompt or the name: plain Atlas voice, the name only in the title (L-chat-770).
+        names, who = ("atlas",), ""
     mark = hashlib.sha256(f"{own}|{prompt}".encode()).hexdigest()[:12]
     return Voice(names=names, who=who, names_you=NAME_PLACEHOLDER in prompt, mark=mark)
 
@@ -122,15 +103,6 @@ def _cued(text: str, builtin: bool) -> tuple[str, ...]:
         #: grandmother"): the role speaks in that mood.
         names += pv.tone(text)[:1]
     return names or pv.tone(text) or pv.lean_tone(text)
-
-
-def _unread(own: str, prompt: str) -> tuple[str, ...]:
-    """No word to read: never one plain voice for every such persona (the
-    owner, 2026-12-07, "some personas may be names or things that dont have a
-    clear meaning"), but a stable one hashed from it."""
-    cute = _CUTE.search(own.lower())
-    roles = _GENTLE if cute else tuple(n for n in pv.ROLES if n not in tables.BUILTIN_VOICE.values())
-    return _hashed(f"{own}|{prompt}".lower(), roles, _MOODS_CUTE if cute else tuple(pv.MOODS), plain=not cute)
 
 
 def _marked(line: str) -> tuple[str, str]:

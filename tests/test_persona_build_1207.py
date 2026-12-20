@@ -53,11 +53,12 @@ def _made_up_names(n: int) -> list[str]:
     return [("".join(rng.choice(syllables) for _ in range(rng.randint(2, 3)))).capitalize() for _ in range(n)]
 
 
-def test_fifty_made_up_personas_rarely_sound_alike() -> None:
+def test_fifty_made_up_personas_with_no_cue_are_plain_atlas() -> None:
     names = _made_up_names(50)
     assert len(set(names)) == 50
-    openings = {_ends(gv.voice_of(f"You are {n}.", n), "the same chat")[0] for n in names}
-    assert len(openings) >= FLOOR_NAMES, len(openings)
+    voices = [gv.voice_of(f"You are {n}.", n) for n in names]
+    assert sum(v.names == ("atlas",) for v in voices) >= 40
+    assert all(v.who == "" for v in voices if v.names == ("atlas",))
 
 
 def test_a_blend_and_a_name_change_the_parts() -> None:
@@ -90,7 +91,7 @@ def _lexicon(names: tuple[str, ...]) -> set[str]:
     [
         (("You are a grumpy old sea captain.", "Captain"), ("You are a cheerful robot helper.", "Beep")),
         (("You are a frendly coahc.", "Coahc"), ("You are a sarcastik detectiv.", "Sherlok")),
-        (("You are Zorblax.", "Zorblax"), ("You are Mr Whiskers.", "Mr Whiskers")),
+        (("You are a robot helper.", "Zorblax"), ("You are a wise old wizard.", "Mr Whiskers")),
     ],
 )
 def test_two_personas_greet_clearly_differently_on_the_dashboard(first, second) -> None:
@@ -121,5 +122,6 @@ def test_greetings_vary_over_regenerates_and_personas_with_a_fixed_clock() -> No
     #: repeat inside one cycle and never twice running (was 60 distinct built fragments).
     lines = set(steps)
     assert len(lines) >= 30 and all(a != b for a, b in zip(steps, steps[1:], strict=False))
-    firsts = {gv.compose(NOW, facts, gv.voice_of(f"You are {n}.", n))[0] for n in _made_up_names(50)}
-    assert len(firsts) >= FLOOR_NAMES - 5, len(firsts)
+    #: A made-up name with no cue greets in Atlas's plain voice, not a role-play (L-chat-770).
+    #: (a few names read as a misspelt cue word, "Moka" as "mom": the typo tolerance of L-chat-291)
+    assert sum(gv.voice_of(f"You are {n}.", n).names == ("atlas",) for n in _made_up_names(50)) >= 40
