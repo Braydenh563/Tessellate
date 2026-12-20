@@ -123,6 +123,9 @@
       run: () => docRunControl("doc-text-size", "Text size") },
     { id: "line-spacing", icon: "ph:arrows-vertical", label: "Line spacing: compact, comfortable or relaxed", keys: "none", prose: true,
       run: () => docRunControl("doc-line-spacing", "Line spacing") },
+    //: The format painter (documents-painter.js, L-documents-257). Ctrl+Shift+C and V are paste special's, so it has no chord.
+    { id: "painter", icon: "ph:paint-brush", label: "Format painter: pick up the formatting here, then select text to apply it", keys: "none", prose: true,
+      run: () => applyMarkdown("painter") },
     //: Paragraph alignment (documents-md-actions.js). No chords: Ctrl+Shift+L, E and R are the theme, the selection menu and
     //: meeting recording app-wide, and Ctrl+Shift+J is the browser's console, which a page cannot take.
     { id: "align-left", icon: "ph:text-align-left", label: "Align left", keys: "none", prose: true,

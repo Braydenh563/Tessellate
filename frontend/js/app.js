@@ -1319,6 +1319,7 @@ const LAZY_MODULES = {
     "/js/documents-file-kind.js",
     "/js/documents-export-ops.js",
     "/js/documents-md-actions.js",
+    "/js/documents-painter.js",
     "/js/documents-toolbar.js",
     "/js/documents-ai-edit.js",
     "/js/documents-findings.js",

@@ -1460,11 +1460,11 @@ Measured by call-site grep in `frontend/js` (files that name the feature), then 
 | Feature | State | Where |
 | --- | --- | --- |
 | Smart quotes | built | 11 files, autocorrect |
-| Find and replace, in selection | built | the find bar |
+| Find and replace, in selection | missing (measured 2026-12-20: Replace all changes the whole document) | L-documents-1689 |
 | Go to heading | built | outline panel, breadcrumbs; a dock command is L-documents-317 |
 | Word count goal | built | status line |
 | Paste as plain, Markdown, code, quote | built | `#doc-paste-special` |
-| Keep with next | partly | print stylesheet breaks after headings (L-documents-246 styles); no on-screen setting |
+| Keep with next | built in print, no on-screen setting wanted | print stylesheet breaks after headings (L-documents-246 styles) |
 | Footnotes | built | Live and Read |
 | Comments | built | `documents-comments.js` |
 | Track changes | built | Suggest changes |
@@ -1479,6 +1479,8 @@ Measured by call-site grep in `frontend/js` (files that name the feature), then 
 
 The `ux-auditor` and `blind-tester` pass over the result is L-documents-318.
 
+The answer to "anything else I'm missing" (L-documents-257), every candidate marked built, built here, not wanted or a row, is in HISTORY.md under "Moved from the plans, 2026-12-20 (L-documents-257)". Rows left: whole-document style set L-documents-1687, paragraph spacing L-documents-1688, find in selection L-documents-1689.
+
 ### 27a. Design for the rest of the matrix (worker docsA2, 2026-12-20)
 
 Measured first (call-site grep): emoji, paste special (eight forms, Ctrl+Shift+V plain), line spacing, highlight, super and subscript, clear formatting, special characters, table of contents, focus, typewriter and read aloud are built. What is left, one row each, every form saved as plain Markdown that reads elsewhere:
@@ -1489,7 +1491,6 @@ Measured first (call-site grep): emoji, paste special (eight forms, Ctrl+Shift+V
 | L-documents-253 | Image click selects (outline), corner grip keeps the ratio, a menu with small, medium, full width, left, centre, right, wrap; Enter and arrows put the caret above or below, Delete removes | the existing alt form `![name\|300\|center](url)`, wrap as a fourth value |
 | L-documents-254 | "Columns" on a selection wraps it in the existing `:::columns` block; a whole-document setting in properties (`columns: 2`); "Page break" in Insert with Ctrl+Enter, drawn as a rule in Live, honoured in print | `:::columns`, front matter, `\newpage` |
 | L-documents-256 | Pasted and dropped pictures upload private (no OCR, caption, AI read or library entry); the image menu gains "Add to the image library", "Read the text", "Caption it"; one Settings switch, shared with chat (L-chat-1108), restores the old behaviour | a flag on the media row |
-| L-documents-257 | The matrix answer: each candidate marked built, built here, or a row | section 27 |
 | L-documents-260 | Align left, centre, right, justify on the current blocks; video in Insert | `<p align="center">` wrappers, which other Markdown readers honour; a video is a plain link on its own line |
 | L-documents-300 | The AI panel gains an Ask mode: a question about the document answered in a thread kept per document, never an edit | a thread table row per document |
 | L-documents-1103 | Status bar chip "Spaces: 2" (or "Tabs"), a menu to change it for this document only | a per-document setting |
