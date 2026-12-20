@@ -37,7 +37,6 @@ imported note is text from outside for the agent's injection guard.
 
 from __future__ import annotations
 
-import importlib
 from tessellate.core import clock
 import hashlib
 import io
@@ -45,6 +44,7 @@ import logging
 import posixpath
 import re
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, time, timezone
 from typing import BinaryIO
@@ -479,6 +479,14 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
     return result
 
 
+#: Readers a higher module registers (`highlight_import`, imported by the route), so this one need not import it.
+_READERS: dict[str, Callable[[list[tuple[str, bytes]]], ReadResult]] = {}
+
+
+def register_reader(source: str, reader: Callable[[list[tuple[str, bytes]]], ReadResult]) -> None:
+    _READERS[source] = reader
+
+
 def _max_file(source: str) -> int:
     from tessellate.entry import export_folder
 
@@ -497,10 +505,8 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         result = read_obsidian(expanded, parse_frontmatter)
     elif source == "evernote":
         result = read_evernote(expanded)
-    elif source in ("readwise", "kindle"):
-        highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
-
-        result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
+    elif source in _READERS:
+        result = _READERS[source](expanded)
     else:
         result = read_apple(expanded)
     return result

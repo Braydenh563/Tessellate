@@ -12,7 +12,17 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import spelling
 from tessellate.core.lazyre import lazy_compile
+
+#: `question_noise`, handed in by it at import (`set_host`): its word lists are read here and it imports this
+#: module, so this one may not import it back (the cycle lint).
+_host = None
+
+
+def set_host(module) -> None:  # noqa: ANN001
+    global _host
+    _host = module
 
 #: A whitespace-bounded run is one word; the shape check is on that run alone
 #: (letters, then the punctuation typed after them), so no pattern scans a long
@@ -34,10 +44,8 @@ _WORDS = lazy_compile(r"[^\W\d_]+")
 
 
 def _without_filler(run: re.Match[str]) -> str:
-    from tessellate.ai import question_noise
-
     word = _FILLER_SHAPE.fullmatch(run.group(0))
-    return "" if word and question_noise.is_filler(word.group(1)) else run.group(0)
+    return "" if word and _host.is_filler(word.group(1)) else run.group(0)
 
 
 def _spoken_dropped(text: str) -> str:
@@ -58,27 +66,23 @@ def _names_the_aside(rest: str, lead: re.Match[str] | None, tail: re.Match[str] 
     """Whether the words left speak of the aside itself: "what is ig", "my
     ig", "delete ig" (a bare aside needs a request of two words before it),
     "lol is a word"."""
-    from tessellate.ai import question_noise
-
     words = _WORDS.findall(rest.lower())
     if not words or (lead and words[0] in _SAID_OF):
         return True
     bare_tail = bool(tail) and not re.match(r"\s*[,.;:!]", tail.group(0))
-    return bare_tail and (len(words) < 2 or words[-1] in question_noise._OPEN_END or words[-1] in _SAID_OF)
+    return bare_tail and (len(words) < 2 or words[-1] in _host._OPEN_END or words[-1] in _SAID_OF)
 
 
 def _asides_dropped(text: str) -> str:
     """`text` without the asides at its ends; as typed when they are all of it,
     the subject of it, or part of a turn of small talk ("lol ok")."""
-    from tessellate.ai import question_noise
-
     lead = None if _IG_LEAD.match(text) else _ASIDE_LEAD.match(text)
     rest = text[lead.end() :] if lead else text
     tail = _ASIDE_TAIL.search(rest)
     rest = (rest[: tail.start()] if tail else rest).strip(" ,;:")
     if rest == text or not rest or _names_the_aside(rest, lead, tail):
         return text
-    return text if question_noise.social_kind(rest) else rest
+    return text if _host.social_kind(rest) else rest
 
 
 def drop_filler(text: str) -> str:
@@ -94,11 +98,9 @@ def undoubled(text: str) -> str:
     """`text` with a letter doubled at the end of a non-word read once when
     that makes a small-talk phrase ("what upp" is "what up"); a stretch of
     three is `question_noise.destretch`'s."""
-    from tessellate.ai import question_noise, spelling
-
     words = text.split()
     for i, word in enumerate(words):
-        if len(word) > 2 and word[-1] == word[-2] and word not in question_noise.SOCIAL and not spelling.is_word(word):
+        if len(word) > 2 and word[-1] == word[-2] and word not in _host.SOCIAL and not spelling.is_word(word):
             words[i] = word[:-1]
     read = " ".join(words)
-    return read if read != text and any(phrase in read for phrase in question_noise.SOCIAL_PHRASES) else text
+    return read if read != text and any(phrase in read for phrase in _host.SOCIAL_PHRASES) else text

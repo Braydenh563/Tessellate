@@ -26,7 +26,7 @@ from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_focus, realise, recognise
+from tessellate.ai import realise, recognise, study
 
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<aux>is|are|was|were|am|do|does|will)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
 #: Another reader's question: a comparison, the diary, a count, a thing named only by a pronoun, the app itself.
@@ -45,6 +45,19 @@ _TWO_WAY = frozenset({"owe", "pay", "lend", "borrow", "give", "send", "tell", "c
 _BOX = re.compile(r"\s*[-*]\s*\[[ xX]\]")
 _ME = re.compile(r"\b(?:me|us)\b", re.I)
 _I = re.compile(r"\b(?:i|we)\b", re.I)
+
+
+_COST_BEFORE = re.compile(r"(?:costs?|priced at|is|was|for|at|asking)\s+[£$€]?$", re.I)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def _sentences(content: str) -> list[str]:
+    return [s.strip() for s in _SENTENCE.split(content) if s.strip() and not s.lstrip().startswith("#")]
+
+
+def _cited(note_id: int, content: str) -> str:
+    #: The one reader of a note's name (study.note_title, F13), not a ninth.
+    return f"from your [{study.note_title(content, size=60) or 'that'}](#/notes/{note_id}) note"
 
 
 @dataclass(frozen=True)
@@ -191,7 +204,7 @@ def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...
     out = []
     for row in visible_notes.all_rows(session, boards=False):
         content = row.content or ""
-        sentences = ask_focus._sentences(content)
+        sentences = _sentences(content)
         heading = next((line for line in content.splitlines() if line.strip()), "")
         title = tuple(words(heading)) if heading.lstrip().startswith("#") or len(sentences) > 1 else ()
         out.append((row.id, content, title, sentences))
@@ -221,5 +234,5 @@ def said(session: Session, question: str, now: datetime, words: Words) -> tuple[
     _, verdict, sentence, note_id, content = best
     quote = realise.shift_person(sentence).rstrip(".")
     quote = quote[:1].upper() + quote[1:]
-    text = f"{'Yes' if verdict else 'No'}. “{quote}”, {ask_focus._cited(note_id, content)}."
+    text = f"{'Yes' if verdict else 'No'}. “{quote}”, {_cited(note_id, content)}."
     return text, note_id, " ".join(claim.about or claim.slot)

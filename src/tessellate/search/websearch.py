@@ -23,6 +23,7 @@ import ipaddress
 import logging
 import re
 import socket
+import sys
 import time
 from urllib.parse import (
     parse_qs,
@@ -90,6 +91,8 @@ def _private_session() -> requests.Session:
     session.headers.update(PRIVACY_HEADERS)
     session.cookies.clear()
     return session
+
+browser_reads.set_host(sys.modules[__name__])
 
 
 # Small in-process cache so repeating a search (or an agent retrying one)
