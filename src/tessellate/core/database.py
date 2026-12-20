@@ -1505,18 +1505,17 @@ class Reminder(Base, WorkspaceMixin, PermanentIds):
     #: An early alert, minutes before `due_at` ("1 day before"); None for none.
     #: Additive: `_add_missing_columns` puts it on an existing database.
     alert_minutes: Mapped[int | None] = mapped_column(Integer, default=None)
-    #: The day of the month a monthly or yearly repeat means (29 to 31), kept
-    #: when a short month clamps `due_at` to the 28th, so the next long month
-    #: goes back to the 31st. Null: the due day is the day. Cleared when the
-    #: person moves the due time (Brief 101b).
+    #: The day a monthly or yearly repeat means (29 to 31), kept when a short month clamps `due_at`; null: the due day. Cleared on a move (Brief 101b).
     repeat_day: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: L-general-750, 751: detail beyond the words (sealed in a private space); `people` is a JSON list; importance normal|important|critical, apart from `priority`.
+    description: Mapped[str] = mapped_column(SealedText(locked=""), default="")
+    location: Mapped[str] = mapped_column(SealedTitle(200, locked=""), default="")
+    people: Mapped[str] = mapped_column(SealedText(locked="[]"), default="[]")
+    importance: Mapped[str] = mapped_column(String(10), default="normal")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
-    #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live.
-    #: Hidden from every read by `_hide_binned`.
+    #: In the recycle bin since then (WORLD_CLASS_PLAN 5 item 10); null is live, hidden by `_hide_binned`.
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
-    #: When it was ticked off, for the weekly review's "reminders done"
-    #: (UI_MODERNISATION statistics row 2). Stamped by `_stamp_done_at` below,
-    #: so the four places that tick a reminder need not each remember to.
+    #: When it was ticked off, for the weekly review's "reminders done"; stamped by `_stamp_done_at` below, not by each of the four places that tick one.
     done_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
@@ -1848,7 +1847,7 @@ _SEALED_COLUMNS.update(
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
-        Reminder: ("text",),
+        Reminder: ("text", "description", "location", "people"),
         Bookmark: ("url", "title", "note"),
         Recording: ("title", "segments"),
         MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text"),

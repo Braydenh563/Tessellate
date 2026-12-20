@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Reminders: a reminder can carry a description, a place, the people involved and an importance level (normal, important, critical); set by hand through the API, by a model through set_reminder, and by chat sentences ("with Sam; location: the clinic; mark it critical"), which still wait for Confirm; the calendar file carries the place and description (L-general-750, 751).
 - Private notes: a private note's tags are sealed with its text in the note, its revisions, the audit log and the search index, so backups hold them only as ciphertext; locked, the tag list and history show none (L-general-779).
 - Tool-server tokens: Make a link asks for your password when one is set, checked and throttled like an unlock (a current_password field on POST /mcp-clients and a password box in Settings) (L-general-974, 1021).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.

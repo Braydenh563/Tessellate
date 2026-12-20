@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
-| general | 0 | 82 | 2 | 4 | 50 | 84 |
-| all | 0 | 360 | 2 | 9 | 231 | 362 |
+| general | 0 | 80 | 2 | 4 | 50 | 82 |
+| all | 0 | 358 | 2 | 9 | 231 | 360 |
 
 ## Dispatch
 
@@ -421,8 +421,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-747** `general` open, L: Contact record: details, free fields and interaction log, private-notes rules. From BACKLOG audit 2026-12-19, BL-contact-book-own-1, area notes, impact 3. Evidence: no contacts feature or LEDGER row
 - [ ] **L-general-748** `general` open, M: At-mention menu for contacts in notes, documents and chat. From BACKLOG audit 2026-12-19, BL-contact-book-own-3, area notes, impact 3. Evidence: no contacts feature
 - [ ] **L-general-749** `general` open, M: Scheduled briefing setting: time and frequency, written once when due. From BACKLOG audit 2026-12-19, BL-morning-briefing-2, area shell-settings, impact 2. Evidence: not found
-- [ ] **L-general-750** `general` open, M: Reminder fields: description, location, people. From BACKLOG audit 2026-12-19, BL-reminders-detail-1, area notes, impact 3. Evidence: Reminder model database.py:1477 lacks them
-- [ ] **L-general-751** `general` open, M: Reminder importance level, set by hand, AI and composer. From BACKLOG audit 2026-12-19, BL-reminders-detail-3, area notes, impact 3. Evidence: only priority low normal high exists
 - [ ] **L-general-759** `general` open, S: Sweep orphaned attachments on the background pass as vectors and board cards are. From BACKLOG audit 2026-12-19, BL-placed-from-idea-13, area performance, impact 2. Evidence: ai/autonomous.py:760-761 sweeps vectors and board cards only; clean_orphaned_media is a route (api/routes_files.py:1500); not in LEDGER
 - [ ] **L-general-763** `general` open, S: Measure the notebook folder's size split and compress it only if text is a large share. From BACKLOG audit 2026-12-19, BL-placed-from-idea-16, area performance, impact 1. Evidence: Packed vectors built (HISTORY L-world-class-174, tests/test_packed_vectors.py); whole-notebook compression undecided; not in LEDGER (L-general-706 is from the 2026-12-19 audit)
 - [ ] **L-general-772** `general` open, M: Run reach.js depth 3 and 4 in SHARD2 passes of 600 s each on a quiet machine. From BACKLOG audit 2026-12-19, BL-blocked-hardware-5, area tests-ci, impact 1. Evidence: scratchpad/ui-sweeps/reach.js takes SHARD2=i/n; about 40 runs needed; no LEDGER row; L-general-77
