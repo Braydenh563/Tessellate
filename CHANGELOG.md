@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companion: letting go of a thrown companion reads nothing (the ledges and surfaces are read while it is carried, 36 to 81ms of forced layout at 4x gone) and its landing boxes are read in flight (86 to 107ms gone).  (L-general-1005)
 - Appearance: with Faces follow the pointer on, an Atlas head outside the companion now tilts toward the pointer (6deg at the edge of its reach); only the eyes moved before.  (L-general-731)
 - Companion: asleep the aura droops with the figure (atlasaura sleepy hang 4.4 to 5.5% off, now within 4%), and the top-bar peek exit no longer blends peek down into peek back (frame jump 33 to 10-13 px).  (L-world-class-1039)
 - Companion: the lie act's walk steps (L-world-class-1035) measure 1.4 in and 1.1 out in companionacts (limit 12), PASS for the face companion; the 12.3 reading does not reproduce. Atlas's rest layouts there (5 to 49 a second) are the mood-effect cost of L-world-class-1034.

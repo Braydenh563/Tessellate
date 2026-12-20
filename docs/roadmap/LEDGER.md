@@ -9,14 +9,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
-| chat | 0 | 215 | 0 | 0 | 55 | 215 |
+| chat | 0 | 216 | 0 | 0 | 55 | 216 |
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 46 | 0 | 0 | 25 | 46 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 8 | 0 | 0 | 72 | 8 |
-| general | 0 | 156 | 0 | 2 | 49 | 156 |
+| general | 0 | 155 | 0 | 2 | 49 | 155 |
 | all | 0 | 556 | 0 | 2 | 230 | 556 |
 
 ## Dispatch
@@ -302,6 +302,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-961** `chat` open, M: [high] With a model on, a follow-up the focus readers do not answer still searches past the framed note: after 'when is my mid sem', 'what time?' fetched all 8 seeded notes and 'what room?' after another answer fetched notes outside the frame; the retrieval query should carry the last frame's subject and note ids (measured with the fake transport). From L-chat-938 leftover, 2026-12-20. Evidence: src/tessellate/api/chat_service_first.py:1
 - [ ] **L-chat-990** `chat` open, L: Agent drives the app's screen, with a visible border, a cancel and an audit log. From L-chat-830, L-chat-926, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build it: visible border while the agent drives, a cancel that always works, an audit log of every action; tool registry route and activity monitor exist. Opus design first, then build
 - [ ] **L-chat-991** `chat` open, L: In-app browser pane the AI and MCP clients can read and act on, sandboxed. From L-chat-878, owner 2026-12-20 ~09:35Z. Evidence: Owner chose to build it: a sandboxed in-app browser pane the AI and MCP clients can read and act on, after L-chat-990's border, cancel and audit log; Opus design and a security review first
+- [ ] **L-chat-992** `chat` open, M: Companion freeze residuals from L-general-1005: landing blend getAnimations, a dirty-at-pointerup restyle, and the unreproduced tab-switch RO freeze. From comp8 1005 residuals, 2026-12-20. Evidence: tab switch while poofing at 4x: 12 reads, 17.5ms, no layout (owner: RO callback 3964ms forced layout 3864ms at 2586x1530 dpi 192, not reproduced; need the owner's content); landing act's nameMarkBuddyBlend getAnimations 92ms at 4x after the throw landing (avatars-act.js, 1 of 2 landings); pointer-up finds the style already dirty (49-90ms for any first read at 4x) so every release read is a forced restyle of the 747-element rig; prefs.js afterFrames 112ms / RO 71ms after maximise are not companion code
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
@@ -626,7 +627,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-974** `general` open, S: Minting a tool-server token also asks for the password when one is set (second half of L-general-640): a current_password field on POST /mcp-clients, checked like /auth/verify-password, and the Settings form asks for it. From worker w-general-1220, L-general-640. Evidence: src/tessellate/api/routes_mcp.py make_client has no password step; the guard is this-computer-only
 - [ ] **L-general-1003** `general` open, S: In-app Atlas: the blink sits to the right of the eyes. From owner 2026-12-20 ~10:55Z (chat, via the hub). Evidence: Owner: "the in-app atlas companion blinking animation is still off position to the right". Still off after earlier fixes: measure the blink lids' box against the eyes' box (getBoundingClientRect, each look and size, in-app scene and status-bar buddy), fix at the cause, and add a test that the lid's centre sits on the eye's centre
 - [ ] **L-general-1004** `general` open, M: In-app Atlas floats over the notes list, ignores scroll, not perched. From owner 2026-12-20 ~11:00Z (chat with a screenshot, via the hub). Evidence: Owner: "the in app companion is floating regardless of scroll and not perched". Screenshot (hub scratchpad owner-atlas-float.png): Atlas hovers with its swirl rings over the middle of the notes list text, not on an element's edge, and stays put on screen while the list scrolls. Expected: it perches on a surface (a card or bar top edge) and moves with what it sits on, or flies to a new perch when that leaves view; never hovering over text. Measure: its box against the perch element's box before and after a scroll of 300 px
-- [ ] **L-general-1005** `general` open, M: Letting go of Atlas froze the app 7.4 s (forced layout in release). From owner 2026-12-20 ~11:05Z (app log pasted in chat, via the hub; excerpt in hub scratchpad owner-log-1220.txt). Evidence: Windows app, 2560x1504 work area at dpi 192, maximised 2586x1530, dashboard: letting go of Atlas froze the app 7.6 s: 'pointerup on button.nm-buddy-face ... bundle.js release 7411ms (forced layout 7175ms)' (avatars-build.js release handler: nameMarkBuddyWorld / companionThrowPlan / nameMarkBuddyLandNear read the page between writes). Also after maximise 'prefs.js afterFrames 112ms (forced layout 93ms); ResizeObserverCallback 71ms', and three 0.5 to 1 s frames with no script (style or layout) while the companion attends or blinks. Reproduce at 2586x1530 with deviceScaleFactor 2 on the dashboard, 4x CPU, drag and let go Atlas; find which read is forced after which write; target release under 50 ms. Second paste: switching to Chat while Atlas poofs froze 4.1 s, 'bundle.js ResizeObserverCallback 3964ms (forced layout 3864ms); companion: nmb-poofing.nmb-attend'; find which ResizeObserver callback (bundle.js is the minified boot bundle: map it back) and whether it is the companion's
 
 ## Owner calls
 

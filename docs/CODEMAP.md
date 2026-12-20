@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9850, frontend ids 2972, CSS sections 557, backend routes 802, backend modules 14849, test files 4361, tests 30269, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9850, frontend ids 2972, CSS sections 557, backend routes 802, backend modules 14849, test files 4361, tests 30270, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
 ## Frontend functions (9850)
 
@@ -2440,8 +2440,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyBand` | frontend/js/avatars-ride.js:337 |
 | `nameMarkBuddyBodyRecords` | frontend/js/avatars-ride.js:218 |
 | `nameMarkBuddyDrop` | frontend/js/avatars-ride.js:6 |
-| `nameMarkBuddyGlue` | frontend/js/avatars-ride.js:431 |
-| `nameMarkBuddyGlueBand` | frontend/js/avatars-ride.js:480 |
+| `nameMarkBuddyGlue` | frontend/js/avatars-ride.js:443 |
+| `nameMarkBuddyGlueBand` | frontend/js/avatars-ride.js:492 |
 | `nameMarkBuddyLodge` | frontend/js/avatars-ride.js:177 |
 | `nameMarkBuddyMoveBand` | frontend/js/avatars-ride.js:229 |
 | `nameMarkBuddyOverhang` | frontend/js/avatars-ride.js:285 |
@@ -2452,7 +2452,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyRide` | frontend/js/avatars-ride.js:128 |
 | `nameMarkBuddyRideBox` | frontend/js/avatars-ride.js:246 |
 | `nameMarkBuddyScroller` | frontend/js/avatars-ride.js:317 |
-| `nameMarkBuddyScrollsWith` | frontend/js/avatars-ride.js:468 |
+| `nameMarkBuddyScrollsWith` | frontend/js/avatars-ride.js:480 |
 | `nameMarkBuddySeen` | frontend/js/avatars-ride.js:305 |
 | `nameMarkBuddySway` | frontend/js/avatars-ride.js:107 |
 
@@ -2589,27 +2589,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:201 |
-| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:161 |
-| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:175 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:215 |
+| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:175 |
+| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:189 |
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:97 |
-| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:123 |
-| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:297 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:368 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:140 |
+| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:137 |
+| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:311 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:382 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:154 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:215 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:229 |
 | `nameMarkBuddyNear` | frontend/js/avatars-world.js:84 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars-world.js:47 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars-world.js:29 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:282 |
-| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:268 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:296 |
+| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:282 |
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:234 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:362 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:358 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:194 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:248 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:376 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:372 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:208 |
 
 ### frontend/js/avatars.js (15)
 
@@ -3269,30 +3269,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `companionThrowArrive` | frontend/js/companion-throw.js:134 |
 | `companionThrowAt` | frontend/js/companion-throw.js:283 |
 | `companionThrowAtTime` | frontend/js/companion-throw.js:418 |
-| `companionThrowClimb` | frontend/js/companion-throw.js:707 |
+| `companionThrowClimb` | frontend/js/companion-throw.js:711 |
 | `companionThrowDown` | frontend/js/companion-throw.js:255 |
-| `companionThrowFlat` | frontend/js/companion-throw.js:676 |
+| `companionThrowFlat` | frontend/js/companion-throw.js:680 |
 | `companionThrowHold` | frontend/js/companion-throw.js:275 |
 | `companionThrowLedges` | frontend/js/companion-throw.js:101 |
 | `companionThrowLift` | frontend/js/companion-throw.js:363 |
-| `companionThrowMiffed` | frontend/js/companion-throw.js:901 |
+| `companionThrowMiffed` | frontend/js/companion-throw.js:906 |
 | `companionThrowPick` | frontend/js/companion-throw.js:328 |
 | `companionThrowPlan` | frontend/js/companion-throw.js:376 |
 | `companionThrowRng` | frontend/js/companion-throw.js:62 |
 | `companionThrowSettle` | frontend/js/companion-throw.js:299 |
-| `companionThrowSettleSoon` | frontend/js/companion-throw.js:737 |
+| `companionThrowSettleSoon` | frontend/js/companion-throw.js:741 |
 | `companionThrowSide` | frontend/js/companion-throw.js:165 |
 | `companionThrowSlide` | frontend/js/companion-throw.js:206 |
 | `companionThrowStep` | frontend/js/companion-throw.js:79 |
-| `companionThrowTipOver` | frontend/js/companion-throw.js:725 |
+| `companionThrowTipOver` | frontend/js/companion-throw.js:729 |
 | `companionThrowUp` | frontend/js/companion-throw.js:226 |
 | `companionThrowWrapOn` | frontend/js/companion-throw.js:188 |
-| `nameMarkBuddyFlightStep` | frontend/js/companion-throw.js:771 |
-| `nameMarkBuddyShaken` | frontend/js/companion-throw.js:881 |
+| `nameMarkBuddyFlightStep` | frontend/js/companion-throw.js:775 |
+| `nameMarkBuddyShaken` | frontend/js/companion-throw.js:886 |
 | `nameMarkBuddyThrow` | frontend/js/companion-throw.js:551 |
-| `nameMarkBuddyThrowFeel` | frontend/js/companion-throw.js:752 |
-| `nameMarkBuddyThrowLand` | frontend/js/companion-throw.js:856 |
-| `nameMarkBuddyThrowSpot` | frontend/js/companion-throw.js:844 |
+| `nameMarkBuddyThrowFeel` | frontend/js/companion-throw.js:756 |
+| `nameMarkBuddyThrowLand` | frontend/js/companion-throw.js:860 |
+| `nameMarkBuddyThrowSpot` | frontend/js/companion-throw.js:848 |
 
 ### frontend/js/companion-travel.js (7)
 
@@ -37148,7 +37148,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30269)
+## Tests (30270)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37899,7 +37899,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_press_1207.py | 2 |
 | tests/test_companion_quiet_1463.py | 5 |
 | tests/test_companion_read_truncated_413.py | 1 |
-| tests/test_companion_release_warm_1111.py | 3 |
+| tests/test_companion_release_warm_1111.py | 4 |
 | tests/test_companion_remarks_743.py | 3 |
 | tests/test_companion_rest_bars_1111.py | 4 |
 | tests/test_companion_rest_w14.py | 13 |
@@ -42158,22 +42158,22 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | chat | docs/roadmap/LEDGER.md:88 |
 | chat | docs/roadmap/LEDGER.md:884 |
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:968 |
-| documents | docs/roadmap/LEDGER.md:335 |
+| documents | docs/roadmap/LEDGER.md:336 |
 | documents | docs/roadmap/LEDGER.md:908 |
-| general | docs/roadmap/LEDGER.md:473 |
+| general | docs/roadmap/LEDGER.md:474 |
 | graph | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:872 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:980 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:403 |
+| mindmap | docs/roadmap/LEDGER.md:404 |
 | mindmap | docs/roadmap/LEDGER.md:920 |
-| timeline | docs/roadmap/LEDGER.md:458 |
+| timeline | docs/roadmap/LEDGER.md:459 |
 | timeline | docs/roadmap/LEDGER.md:944 |
-| ui-modernisation | docs/roadmap/LEDGER.md:410 |
+| ui-modernisation | docs/roadmap/LEDGER.md:411 |
 | ui-modernisation | docs/roadmap/LEDGER.md:932 |
-| whiteboard | docs/roadmap/LEDGER.md:306 |
+| whiteboard | docs/roadmap/LEDGER.md:307 |
 | whiteboard | docs/roadmap/LEDGER.md:896 |
-| world-class | docs/roadmap/LEDGER.md:462 |
+| world-class | docs/roadmap/LEDGER.md:463 |
 | world-class | docs/roadmap/LEDGER.md:956 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
