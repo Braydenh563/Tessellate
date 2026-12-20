@@ -161,6 +161,10 @@ def describe(errors: list[dict]) -> tuple[str, list[dict]]:
         text = sentence(str(error.get("type", "")), field, error.get("ctx") or {}) if field else (
             "That was not accepted. Check what you entered and try again."
         )
+        #: A fault inside a list item names the list and the item (L-chat-786: "The question is missing."
+        #: for `history[0]` read as though the top-level question were gone).
+        if len(loc) >= 3 and loc[-2].isdigit():
+            text = f"In {label('.'.join(loc[:-2]))}, item {int(loc[-2]) + 1}: {text[:1].lower() + text[1:]}"
         fields.append({"field": field, "message": text})
     if not fields:
         return "That was not accepted. Check what you entered and try again.", fields

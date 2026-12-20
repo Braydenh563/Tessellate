@@ -82,3 +82,11 @@ def test_tag_rename_and_merge_name_the_field_in_the_empty_copy_478(client):
     assert "The new can't" not in renamed.text
     merged = client.post("/tags/merge", json={"names": ["a"], "into": ""})
     assert "tag name to merge into" in merged.text, merged.text
+
+
+def test_a_fault_inside_a_list_item_names_the_list_l_chat_786():
+    from tessellate.core import validation_copy
+
+    said, fields = validation_copy.describe([{"loc": ("body", "history", 0, "question"), "type": "missing"}])
+    assert said == "In history, item 1: the question is missing."
+    assert fields[0]["field"] == "history.0.question"
