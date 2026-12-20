@@ -13,6 +13,7 @@ import re
 
 import pytest
 
+from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_hand as gh
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_build, persona_smalltalk
@@ -70,6 +71,9 @@ def sentence_problems(line: str) -> list[str]:
 def _every_line() -> list[tuple[str, str]]:
     out = [(f"{name} {slot}", line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
     out += [(f"{name} any", line) for name, lines in tables.ANY.items() for line in lines]
+    #: Atlas speaks from `greeting_compose` (L-chat-929): its phrases are stored without the final mark.
+    out += [(f"atlas {slot}", f"{phrase}.") for slot, phrases in gc.PHRASES.items() for phrase in phrases]
+    out += [(f"atlas weekday {day}", f"{phrase}.") for day, phrases in gc.WEEKDAY_PHRASES.items() for phrase in phrases]
     return out
 
 
@@ -91,11 +95,10 @@ def test_the_fragment_builder_is_gone():
     assert not hasattr(pv, "slot_lines") and not hasattr(pv, "any_lines")
 
 
-def test_a_template_has_one_slot_and_a_voice_never_says_two_addresses():
-    for templates in (*gh.SLOT_TEMPLATES.values(), gh.ANY_TEMPLATES):
-        for template in templates:
-            assert template.count("{a}") == 1 and template.endswith(", {a}."), template
-            assert not sentence_problems(template.format(a="matey")), template
+def test_pet_name_templates_are_retired():
+    """The `{a}` address templates are gone: a plain hello carries no pet name (L-chat-954)."""
+    assert not hasattr(gh, "SLOT_TEMPLATES") and not hasattr(gh, "ANY_TEMPLATES")
+    assert not hasattr(tables, "_addresses")
 
 
 def test_every_built_in_persona_slot_has_several_hand_lines():
@@ -141,7 +144,8 @@ def _tail(line: str) -> str:
 
 
 def _lines_with_slot() -> list[tuple[str, str, str]]:
-    return [(name, slot, line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
+    own = [(name, slot, line) for name, slots in tables.SLOTS.items() for slot, lines in slots.items() for line in lines]
+    return own + [("atlas", slot, f"{phrase}.") for slot, phrases in gc.PHRASES.items() for phrase in phrases]
 
 
 def test_no_greeting_speaks_to_a_group_or_an_odd_address():
@@ -151,13 +155,10 @@ def test_no_greeting_speaks_to_a_group_or_an_odd_address():
     assert not plural, plural[:10]
 
 
-def test_a_voice_keeps_a_singular_address_and_every_voice_has_slot_lines():
+def test_every_voice_has_slot_lines():
     for name in pv.NAMES:
-        assert tables._addresses(name), name
         for slot in gh._T:
-            assert len(tables.SLOTS[name][slot]) >= 6, (name, slot)
-        for address in tables._addresses(name):
-            assert not (GROUP & set(_words(address))) and not (address.endswith("s") and not address.endswith("ss")), (name, address)
+            assert tables.SLOTS[name][slot], (name, slot)
 
 
 @pytest.mark.parametrize("slot", gh._T)
@@ -201,7 +202,7 @@ def test_the_own_name_line_reads_right_for_any_name(who):
     from tessellate.ai import greeting_compose as gc
     from tessellate.ai import greeting_voice as gv
 
-    plain, _ctx = gv._pools(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(), datetime(2026, 12, 19, 9))
+    plain = gv._pool(gv.Voice(names=("coach",), who=who), "morning", gc.NotebookFacts(), datetime(2026, 12, 19, 9))
     own = [p + m for p, m in plain if who in p]
     assert own and all(not sentence_problems(line) and not re.search(rf"{who} (?:is|are) ", line) for line in own), own
 
@@ -220,3 +221,23 @@ def test_the_dead_slot_machinery_is_gone():
 
     assert "time" not in inspect.signature(pv.fill).parameters
     assert "t" not in pv._SLOT.pattern and "T" not in pv._SLOT.pattern
+
+
+def test_atlas_pool_is_whole_sentences_with_several_lines_per_slot():
+    for slot, phrases in gc.PHRASES.items():
+        assert len(phrases) >= 7, slot
+        assert all(not sentence_problems(f"{p}.") for p in phrases), slot
+    assert {f"{p}." for p in gc.PHRASES["morning"]} <= {line for _label, line in _every_line()}
+
+
+def test_every_role_says_its_own_sentence_for_each_hour():
+    """L-chat-930: 45 roles, seven hours, 315 hand sentences, none shared between two roles or two hours."""
+    from tessellate.ai import greeting_role_hours as hours
+
+    roles = [n for n in pv.ROLES if n not in gh.HAND_SLOTS]
+    assert len(roles) == 45 and set(hours.ROLE_HOURS) == set(roles)
+    every = [line for role in roles for line in hours.ROLE_HOURS[role]]
+    assert len(every) == 315 and len(set(every)) == 315
+    for role in roles:
+        for i, slot in enumerate(gh._T):
+            assert tables.SLOTS[role][slot][0] == hours.ROLE_HOURS[role][i], (role, slot)

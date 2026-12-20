@@ -61,11 +61,10 @@ def test_the_tidy_button_names_the_count_it_draws() -> None:
 
 
 def test_the_welcome_skip_button_is_named_by_its_own_words() -> None:
-    text = _body(_read("onboarding.js"), 'const skip = $("onboarding-skip");')
-    # L-ui-modernisation-33 folds " the tour" away on phones, so the name is set to the full words, which still
-    # contain what is drawn ("Skip"): the label stays in the name (WCAG 2.5.3); any other aria-label would not.
-    assert text.count("aria-label") == 2 and 'skip.setAttribute("aria-label", "Skip the tour")' in text, "the words name the button"
-    assert "skip.title = last" in text
+    # L-chat-956: the welcome is one card and its button says only "Skip", so the drawn words are the name and no
+    # aria-label is set on it (the "Skip the tour" fold-down is gone with the slides).
+    text = _read("onboarding.js")
+    assert '$("onboarding-skip").textContent = "Skip"' in text and 'skip.setAttribute("aria-label"' not in text
 
 
 def test_a_select_wrapped_in_its_label_is_named_by_the_label_alone() -> None:

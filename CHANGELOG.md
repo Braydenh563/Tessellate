@@ -4,6 +4,11 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The Atlas greeting is a whole sentence for every time of day instead of a short phrase (L-chat-929).
+- Each role voice greets with its own sentence for every time of day (L-chat-930).
+- The greeting is a plain hello plus one true line about your notebook, such as an overdue reminder, in your persona's voice (L-chat-954, L-chat-1106, L-chat-955).
+- The Chat welcome names one assistant, and an empty notebook's dashboard line is a Write your first note button (L-chat-957).
+- The welcome is a single card with your name and where your notes live, and the tour is offered afterwards instead of started (L-chat-956).
 - Opening a board with a mouse click leaves nothing selected; only the hover grips are prepared (L-whiteboard-200).
 - A template zone's sub-writing keeps its text and undoes and redoes correctly (L-whiteboard-155).
 - A board places an SVG cleaned by default, as a PNG when it cannot be cleaned, or as the trusted original shown only as a picture (L-whiteboard-202).

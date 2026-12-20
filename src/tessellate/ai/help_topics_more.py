@@ -721,7 +721,9 @@ MORE_TOPICS: list[dict] = [
             "hide get started", "mark all as done", "show get started", "hide first steps", "show first steps", "three steps to a working notebook", "fold the first steps",
         ),
         "body": (
-            "A new notebook's Dashboard shows First steps, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
+            "A new notebook opens on one welcome card: what Tessellate is, where your notes live, your name, and on a fresh setup Make a recovery key; "
+            "Get started closes it and a note offers the tour, which is never started for you. Settings holds regional choices such as week start and date order. "
+            "Then the Dashboard shows First steps, a card titled Three steps to a working notebook with a checklist: 1. Your name, "
             "2. Write a note, 3. Ask your notebook, with a bar showing how many are done. Each is ticked "
             "when it is done, and none of them needs an AI model: Ask answers from your notes' own "
             "words, and saving your first note offers Ask about it beside "

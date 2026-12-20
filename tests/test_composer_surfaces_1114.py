@@ -58,4 +58,4 @@ def test_the_dashboard_headline_has_twenty_phrases_per_day_and_none_is_false():
     assert len(seen) >= 20, len(seen)
     busy = g.NotebookFacts(total=40, today=3, this_week=12, days_since_last=0, streak=5)
     said = {g.compose(start + timedelta(days=d, hours=h), busy)[0] for d in range(30) for h in range(24)}
-    assert "A fresh page" not in said and "Welcome back" not in said
+    assert "The page is fresh today" not in said and "Welcome back" not in said

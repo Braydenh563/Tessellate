@@ -1470,6 +1470,7 @@
       <div class="dash-hero-text">
         <p class="dash-wordmark">Tessellate</p>
         <h2 id="dash-greeting" class="dash-greeting"></h2>
+        <p id="dash-fact" class="dash-fact" hidden></p>
         <p id="dash-submessage" class="dash-submessage"></p>
       </div>
       <!-- INBOX 675: at the Focused view the hero's one action and a glance
@@ -1532,7 +1533,7 @@
           data-help-for="dash-help" aria-controls="dash-help" aria-expanded="false"
           title="About the dashboard" aria-label="About the dashboard"><i class="ph ph-question" aria-hidden="true"></i></button>
         <div class="help-body hidden" id="dash-help" role="dialog" aria-label="About the dashboard">
-          <p>Today at a glance: your recent notes, reminders and widgets. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. First steps lists the three steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
+          <p>Today at a glance: your recent notes, reminders and widgets. Under the greeting, one true line appears only when there is one: an overdue reminder, what is due today, a checklist left open, or a milestone. Search finds notes, documents, files and app actions, and Ctrl+K opens the command palette for commands and places. First steps lists the three steps, ticked as you finish them; its menu can mark them all done or hide it, and Customise, Show first steps (or the palette's Show first steps) brings it back. Customise, then Edit layout, lets you add, move, resize and remove widgets; drag a card into any column, or use its menu's Move left and Move right. In the Focused view the greeting card shows what is due today, your meetings, the notes to file and the note you were last in.</p>
         </div>
         <span id="dash-more" class="dock-more dash-more"></span>
       </div>
@@ -10433,17 +10434,12 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="onboarding-icon" id="onboarding-icon" aria-hidden="true"></div>
         <h2 id="onboarding-title"></h2>
         <p id="onboarding-text" class="muted"></p>
-        <!-- Populated by loadOnboardingDiagnostics on the "Your setup" slide
-             only: offering to pull a model and/or seed example notes, per
-             ROADMAP.md's onboarding item. Empty and unrendered on every
-             other slide. -->
+        <!-- The name field and, on a fresh setup, the recovery key button (onboarding.js). -->
         <div id="onboarding-actions" class="row onboarding-actions hidden"></div>
       </div>
-      <div class="onboarding-dots" id="onboarding-dots" aria-hidden="true"></div>
       <div class="row space-between onboarding-footer">
         <button id="onboarding-skip" class="ghost small">Skip</button>
         <div class="row">
-          <button id="onboarding-back" class="ghost small">Back</button>
           <button id="onboarding-next" class="small">Next</button>
         </div>
       </div>

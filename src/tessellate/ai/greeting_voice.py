@@ -12,7 +12,7 @@ personas may be names or things that dont have a clear meaning"). The lines are 
 every one is a welcome: the day's counts sit in the sub line under it, never
 in the headline (the owner 2026-12-06, "that is not a welcome message", L-chat-302);
 the prompt is never quoted. `{name}` in a prompt asks to be greeted by name.
-Regenerate rotates through the day's frames: one `rotate` step, one new line.
+Regenerate rotates through the day's hellos: one `rotate` step, one new line.
 """
 
 from __future__ import annotations
@@ -137,36 +137,32 @@ def _marked(line: str) -> tuple[str, str]:
     return (line[:-1], "?") if line.endswith("?") else (line.removesuffix("."), ".")
 
 
-def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+def _pool(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> list[tuple[str, str]]:
+    """The hellos this voice can say now, each a whole sentence as (phrase, mark).
+    The notebook's own news is not here: it is `greeting_fact`'s one named fact."""
     plain: list[tuple[str, str]] = []
-    context: list[tuple[str, str]] = []
     for name in voice.names:
         if name == "atlas":
             plain += [(p, ".") for p in gc.PHRASES[slot] if gc._NEEDS.get(p, lambda _f: True)(facts)]
             if slot in gc._WEEKDAY_SLOTS.get(now.weekday(), set()):
                 plain += [(p, ".") for p in gc.WEEKDAY_PHRASES[now.weekday()]]
-            context += gc._context_phrases(facts, slot)
         else:
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
     if voice.who:
         plain.append((f"This is {voice.who}, and you are welcome here", "."))
-    return list(dict.fromkeys(plain)), list(dict.fromkeys(context))
+    return list(dict.fromkeys(plain))
 
 
 def compose(now: datetime, facts: gc.NotebookFacts, voice: Voice, rotate: int = 0) -> tuple[str, str]:
-    """A greeting phrase (no name, no final mark) and its mark, in this voice.
+    """A hello (no name, no final mark) and its mark, in this voice.
 
-    The day's frames are put in a fixed order for the date, the hour and the
-    voice, the notebook's own and the time of day's alternating, and `rotate`
-    steps along it: consecutive Regenerates never repeat a line."""
+    A plain hello by the clock; what is true of the notebook is said next to it
+    by `greeting_fact` (L-chat-954). The day's hellos are put in a fixed order
+    for the date, the hour and the voice, and `rotate` steps along it:
+    consecutive Regenerates never repeat a line."""
     slot = gc.slot_for(now.hour)
-    plain, context = _pools(voice, slot, facts, now)
+    plain = _pool(voice, slot, facts, now)
     persona = "atlas" not in voice.names
     rng = random.Random(f"{now.date().isoformat()}|{now.hour}|{'+'.join(voice.names)}{'|' + voice.mark if persona else ''}")
     rng.shuffle(plain)
-    rng.shuffle(context)
-    order: list[tuple[str, str]] = []
-    first, second = (context, plain) if rng.random() < 0.5 else (plain, context)
-    for i in range(max(len(first), len(second))):
-        order += first[i:i + 1] + second[i:i + 1]
-    return order[rotate % len(order)]
+    return plain[rotate % len(plain)]

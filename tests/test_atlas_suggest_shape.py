@@ -21,6 +21,9 @@ def test_on_a_phone_the_offer_takes_a_buttons_corner():
     assert m and "border-radius: var(--radius-md)" in m.group(1)
 
 
-def test_chats_offer_names_atlas_once():
+def test_the_chat_welcome_names_one_assistant_and_its_chip_none():
+    """L-chat-957: under a persona the welcome said "Chat with your Analyst" and the chip "Ask Atlas ...", two
+    assistants at once. The title names the active persona; the chip reads "What can you change?"."""
     assert "Ask Atlas: What can Atlas" not in CHAT
-    assert 'atlasSuggestion("What can Atlas change in my notebook?", "Ask Atlas what it can change")' in CHAT
+    assert 'atlasSuggestion("What can Atlas change in my notebook?", "What can you change?")' in CHAT
+    assert "Ask Atlas what it can change" not in CHAT
