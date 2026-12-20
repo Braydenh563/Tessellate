@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Meetings: adding lines to a note that is not a meeting is refused (422) and leaves it untouched (L-general-623)
 - Web clipper: a link with a user name or password is refused by saying so, not as a non-web address (L-general-622)
 - Import: a .txt, .md or .csv file imports without the documents add-on (L-general-613)
 - Filing: the corrections block fences a moved note's words as quoted data, like neighbours (L-general-610)
