@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
-| ui-modernisation | 0 | 20 | 0 | 4 | 25 | 20 |
+| ui-modernisation | 0 | 21 | 0 | 4 | 25 | 21 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 86 | 2 | 4 | 50 | 88 |
-| all | 0 | 359 | 2 | 9 | 231 | 361 |
+| all | 0 | 360 | 2 | 9 | 231 | 362 |
 
 ## Dispatch
 
@@ -333,6 +333,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-644** `ui-modernisation` open, M: Triage anchorsmotion's six FAILs (rowmenu, graph, companion) and time iphone1011 on a quiet machine. From worker w-g2b2 on L-ui-modernisation-537, 2026-12-20. Evidence: anchorsmotion.js at 1440x900 and 1440x600 (light, own data dir): rowmenu and graph place the surface 6 to 187 px apart between reduced and full motion; companion finds no surface in either setting. iphone1011.js had not finished in 400 s on this machine (last line: 390x844 dark sheets). verify1011.js and laptopfold.js pass now.
 - [ ] **L-ui-modernisation-645** `ui-modernisation` open, M: Companion sweeps: perchwords covered-words, perchall resize, locomotion far step, throwfates hang. From worker w-g2b2 on L-world-class-1037, 2026-12-20. Evidence: Run light, 1440x900, own data dir: viewerclash PASS, companionsleeptab PASS. locomotion exit 1: the 640 px walk steps 23.1 px a frame (limit 14), the other three rows pass. perchwords 7 bad of 28: the figure sits on the status bar over 2,624 px of note-card words on the Notes tab at every scroll position, and over 141 px on the dashboard. perchall: one FAIL, the resize case, the bar stand over strong.library-card-title. throwfates did not finish within 280 s after 'found me hang'. Fix or retire each stated check against the current perch rules.
 - [ ] **L-ui-modernisation-647** `ui-modernisation` open, S: First-run dashboard: hero and search land in separate grid cells. From w-design3 2026-12-20, page-width sweep. Evidence: first-run-lazy.css about line 160: .dash-head is display: contents, so its grid-column: 1 / -1 does nothing; hero 380-1272 and search dock 1288-2180 at 2560, 8-712 and 728-1432 at 1440; predates 479; scratchpad/ui-sweeps/page-width.js
+- [ ] **L-ui-modernisation-1240** `ui-modernisation` open, S: Search field recipe leftovers: stale DESIGN.md wording, ocr-find half a pixel short, four fields unmeasured. From w-design3 2026-12-20, after 486. Evidence: DESIGN.md search-field row and the comment above .search-field in 04-chat-dock-appearance.css still name .finder-bar and .web-search-field as private; ocr-find measures 31.5px at 1440 and 43.3px at 390 against 32 and 44, cause not found; quick-pick-search, entity filter, lightbox find and diagram find not measured (lint only); tag-manager.js:110 choose-or-create input is outside the lint; scratchpad/ui-sweeps/search-fields.js
 
 ## timeline
 - [ ] **L-timeline-22** `timeline` open, L: Calendar events: a Reminder kind, event tools, a form control and timeline bands. From BACKLOG audit 2026-12-19, BL-10-1, area timeline, impact 3. Evidence: No events table or add_event tool (grep src empty); routes_timeline.py:18 says so
