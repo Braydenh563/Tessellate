@@ -281,6 +281,11 @@ def app_state(tmp_path, monkeypatch):
     # way the job registry does, and a test asserting "no jobs have finished"
     # would otherwise pass or fail on what ran before it.
     taskhistory.clear()
+    # Entry ids restart at 1 in every test; a model's proposed category
+    # (in memory, by entry id) must not carry over to the next one's note 1.
+    from tessellate.ai import model_category as _model_category
+
+    _model_category._proposals.clear()
     # The app's start enqueues the speller's one-per-process warm-up on the job
     # pool; whichever test first started an app saw it in `/tasks` ("Warm: warm
     # the spelling lists"), so test_tasks passed or failed on the order a worker

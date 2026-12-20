@@ -15,9 +15,9 @@ from collections import OrderedDict
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor, lexical_filing
+from tessellate.ai import janitor, lexical_filing, model_category
 from tessellate.core import deps, jobruns, jobs
-from tessellate.core.database import Entry
+from tessellate.core.database import Category, Entry, impersonate_workspace
 from tessellate.entry import app_import, manager, manager_text, tag_suggestions
 from tessellate.search import search_manager
 
@@ -50,6 +50,7 @@ def _file_entry_now(
 ) -> tuple[str, int, str]:
     """Ask the janitor where a note belongs. Whatever goes wrong in AI land,
     the note still gets saved (plan §4)."""
+    model_category.take_model_proposal()  # a stale one from this thread's last note
     try:
         return janitor.categorise(
             session,
@@ -122,11 +123,29 @@ class _LateFiling:
             raw, "llm", support=None, category_notes=filing_certainty.ESTABLISHED_NOTES
         )
 
+    def _known_or_propose(self, category: str) -> str | None:
+        """The notebook's own spelling of the model's late category, or None
+        (junk, "Uncategorised", or a new name, which is kept as the note's chip)."""
+        try:
+            with deps.get_db().session() as session:
+                with impersonate_workspace(session, self.workspace_id):
+                    existing = [n for n in session.scalars(select(Category.name)) if n != manager.UNCATEGORISED]
+            known, proposed = model_category.known_category(existing, category)
+        except Exception:
+            logger.debug("couldn't check the late category for entry %s", self.entry_id, exc_info=True)
+            return None
+        if known is None and proposed is not None:
+            model_category.remember_proposal(self.entry_id, proposed)
+        return known
+
     def arrived(self, category: str, confidence: int) -> None:
         from tessellate.ai import lexical_filing
 
         if lexical_filing.holds_sensitive(self._content, category):
             return  # decision 6: the model's late answer is held like an early one
+        category = self._known_or_propose(category)
+        if category is None:
+            return  # a name the notebook lacks is a chip, never a write (L-general-600)
         confidence = self._calibrated(category, confidence)
         if lexical_filing.is_unsure(confidence):
             return  # ask when unsure: a late pick under the line waits like an early one
@@ -297,6 +316,9 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 )
                 # The model answered after the deadline but before the
                 # stand-in was decided: its answer is used instead.
+                proposed = model_category.take_model_proposal()
+                if proposed:
+                    model_category.remember_proposal(entry_id, proposed)
                 category, confidence, filed_by = late.stand_in(category, confidence, filed_by)
                 # Stopped by hand while this ran (`stop_filing`): the
                 # person's choice stands, this pass writes nothing.
