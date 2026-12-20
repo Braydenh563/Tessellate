@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed: the palette's count line already says N results (measured: 138 results empty, 27 for "note" at 1440); no code change (L-general-662).
 - The Reminders tab, timeline kind and entity glyph use the alarm so the bell names Notifications only; a lint keeps one top-bar glyph per destination (L-ui-modernisation-612).
 - .start-step tiles align to the start like every other tile (L-ui-modernisation-489).
 - DESIGN.md recipe index: three repeated rows removed and a lint that each need appears once (L-ui-modernisation-490).
