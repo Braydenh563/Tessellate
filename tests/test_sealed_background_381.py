@@ -818,7 +818,7 @@ def test_an_imported_attachment_for_a_private_space_is_written_sealed_670(signed
     note = SimpleNamespace(
         record={"attachments": [{"file": "a.txt", "filename": "a.txt"}]}, files={"a.txt": CANARY}
     )
-    entry = SimpleNamespace(id=1, workspace_id=space)
+    entry = SimpleNamespace(id=1, workspace_id=space, is_private=False)  # an ordinary note: the space seals it
     with vault.request_scope(token), deps.get_db().session() as db:
         export_folder._write_attachments(db, entry, note, uploads)
         db.rollback()

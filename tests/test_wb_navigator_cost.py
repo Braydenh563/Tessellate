@@ -78,7 +78,10 @@ def test_a_render_marks_the_overview_stale() -> None:
 
 def test_frame_reads_the_canvas_size_before_it_writes() -> None:
     frame = code(function_text("wbZoomFrameWork"))
-    read = frame.index("clientWidth")
+    # L-whiteboard-144 keeps the size (`wbZoomFrameWork.size`, read on a resize, not each frame); it is still
+    # taken before the first write, and the helper is where the one layout read lives.
+    read = frame.index("wbZoomFrameWork.size(container)")
+    assert "clientWidth" not in frame
     for write in ("wbSyncGridToTransform(", "wbCullNow(", "wbNavigatorUpdateViewport("):
         assert read < frame.index(write), f"{write} runs before the size read"
     # L-mindmap-17: a zoom step also says it is scaling, so the cull can skip ground it already drew.

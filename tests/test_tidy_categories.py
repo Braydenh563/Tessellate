@@ -76,9 +76,10 @@ def test_a_named_category_is_not_offered_a_rename(session, app_state) -> None:
 
 
 def test_work_not_software_is_learned_from_the_persons_move(session, app_state) -> None:
-    """Decision 7: "Work, not Software". A note filed into Software by its
-    words and moved to Work by hand teaches that Software notes go to Work;
-    nothing is learned from a filing nobody corrected."""
+    """Decision 7: "Work, not Software". Notes filed into Software by their
+    words and moved to Work by hand teach that Software notes go to Work;
+    nothing is learned from a filing nobody corrected. Since L-general-611 one
+    move is a lesson, not yet a rule: the second agreeing move decides."""
     _notes(session, (
         ("Python script refactor and unit tests", "Software"),
         ("Debugging the JavaScript build", "Software"),
@@ -89,11 +90,14 @@ def test_work_not_software_is_learned_from_the_persons_move(session, app_state) 
     ))
     text = "Python script for the deploy, with unit tests"
     assert lexical_filing.decide(session, text).ranked[0].name == "Software"
-    entry = manager.create_entry(session, "Python code for the release, unit tests first", category_name="Software")
-    entry.filing_state = manager.WORDS_FILED
-    session.commit()
-    manager.update_entry(session, entry, category_name="Work")
-    session.commit()
+    for words in ("Python code for the release, unit tests first", "Refactor the JavaScript build script"):
+        entry = manager.create_entry(session, words, category_name="Software")
+        entry.filing_state = manager.WORDS_FILED
+        session.commit()
+        manager.update_entry(session, entry, category_name="Work")
+        session.commit()
+        if words.startswith("Python"):
+            assert lexical_filing.decide(session, text).ranked[0].name == "Software", "one move is not yet a rule"
     decision = lexical_filing.decide(session, text)
     assert decision.ranked[0].name == "Work"
     assert decision.ranked[0].why.endswith("which you file under Work.")

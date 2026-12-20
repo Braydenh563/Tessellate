@@ -178,33 +178,6 @@ _MEDIA_LINK_PATH = re.compile(r"/(?:media|files)/[A-Za-z0-9._~%/-]+")
 register_cache_reset(_active_tokens.clear)
 
 
-class VaultScope:
-    """Serve each request as the session its X-Auth-Token names.
-
-    Pure ASGI rather than `BaseHTTPMiddleware`, so the context variable is set
-    in the request's own task and everything under it (the threadpool a sync
-    route runs in, a streaming body's iterator) reads the same session. What
-    it grants is decided in `core/vault.py`; this only says who is asking.
-    A request with no header is served as a session with no token, which is
-    never granted anything.
-    """
-
-    def __init__(self, app) -> None:  # noqa: ANN001  # an ASGI app
-        self.app = app
-
-    async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        if scope.get("type") != "http":
-            await self.app(scope, receive, send)
-            return
-        token = None
-        for name, value in scope.get("headers") or ():
-            if name == b"x-auth-token":
-                token = value.decode("latin-1")
-                break
-        with vault.request_scope(token):
-            await self.app(scope, receive, send)
-
-
 def _sweep_expired(idle_ttl: int) -> None:
     """Drop dead tokens, and forget the data key once none are left.
 

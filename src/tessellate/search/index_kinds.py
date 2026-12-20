@@ -100,8 +100,11 @@ def _media_is_image(filename: str | None) -> bool:
 
 
 def _media_row(media, want: str = "file") -> Row | None:  # noqa: ANN001
-    #: A picture only a board uses is not searchable until Save to Library (K18).
-    if media is None or getattr(media, "board_only", False) or _in_private_space(media):
+    #: A picture only a board uses is not searchable until Save to Library (K18);
+    #: one a private note embeds is not indexed, as the note is not (L-general-784).
+    if media is None or getattr(media, "board_only", False) or getattr(media, "in_private_note", False):
+        return None
+    if _in_private_space(media):
         return None
     if _media_is_image(getattr(media, "filename", "")) != (want == "image"):
         return None

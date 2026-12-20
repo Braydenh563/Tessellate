@@ -2,132 +2,69 @@
 
 `SLOTS[voice][slot]` is a voice's plain lines for each of the seven times of
 day (`greeting_compose.SLOTS`), each a welcome with no count in it (L-chat-302:
-the counts are the sub line's): the first voices' hand-written ones, then twelve
-composed from the voice's parts (`persona_voices`, the owner 2026-12-07: "lots
-of variety"). A line that ends in a question mark is said as a question. Atlas
+the counts are the sub line's): whole sentences only (L-chat-765): a voice's
+hand-written ones (`greeting_hand`), then one sentence template per slot filled
+with the voice's own addresses. Never a product of parts. A line that ends in a question mark is said as a question. Atlas
 keeps `greeting_compose.PHRASES`.
 """
 
 from __future__ import annotations
 
+from tessellate.ai import greeting_hand as gh
 from tessellate.ai import persona_voices as pv
 
-_T = ("small hours", "early morning", "morning", "midday", "afternoon", "evening", "late evening")
+_T = gh._T
 
 
-def _slots(*lines: tuple[str, str, str]) -> dict[str, tuple[str, ...]]:
-    return dict(zip(_T, lines, strict=True))
-
-
-HAND_SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
-    "coach": _slots(
-        ("Rest is training too", "Late push, then sleep", "Recovery starts soon"),
-        ("Early reps today", "Warm up the mind", "A strong early start"),
-        ("Let's make today count", "Ready to move forward", "A strong start"),
-        ("Half the day done", "Keep the pace steady", "Midday progress check"),
-        ("Keep going, you're doing well", "One more good push", "Steady progress"),
-        ("Time to review your wins", "Good work today", "Reflect on the day"),
-        ("Rest up for tomorrow", "Wrap up and recover", "Finish strong tonight"),
-    ),
-    "analyst": _slots(
-        ("Night session logged", "Low-traffic hours", "Overnight review"),
-        ("Early data pass", "Morning baseline", "Starting figures ready"),
-        ("Morning summary ready", "Notes indexed and ready", "Ready to review"),
-        ("Midday figures", "Midpoint review", "Midday snapshot"),
-        ("Afternoon update", "Progress so far", "Afternoon readings"),
-        ("End-of-day review", "Evening summary", "Totals for the day"),
-        ("Closing figures", "The day's last review", "Final tally"),
-    ),
-    "pirate": _slots(
-        ("Ahoy, night watch", "Midnight on the deck", "Stars still out, matey"),
-        ("Dawn on the horizon", "Up before the gulls", "Ahoy at first light"),
-        ("Ahoy, captain", "Good morrow, matey", "Fair winds this morning"),
-        ("The sun's high, matey", "Midday on the deck", "Ahoy, hearty"),
-        ("Fair winds this afternoon", "Ahoy again", "Steady as she goes"),
-        ("Evening tide, matey", "Sails down for the night", "Ahoy at dusk"),
-        ("Lanterns lit, matey", "Last watch of the night", "Time to drop anchor"),
-    ),
-    "formal": _slots(
-        ("A rather late hour", "Working into the night", "A late evening to you"),
-        ("An early start to the day", "A good early morning", "The day begins early"),
-        ("A good morning to you", "Welcome, this fine morning", "Morning greetings, sir or madam"),
-        ("Salutations at midday", "A good midday to you", "The day at its height, sir or madam"),
-        ("A good afternoon to you", "Welcome, this fine afternoon", "Afternoon greetings, sir or madam"),
-        ("A pleasant evening to you", "Welcome, this fine evening", "Evening greetings, sir or madam"),
-        ("It grows late", "A late evening to you", "A quiet late evening"),
-    ),
-    "cheerful": _slots(
-        ("Late, but smiling", "Night owl, hello", "Sparkling late hours"),
-        ("Rise and shine, early bird", "What a bright start", "Sunrise smiles"),
-        ("Good morning, sunshine", "What a lovely morning", "Hello, bright and early"),
-        ("Happy midday", "Lunchtime cheer", "Hello, sunshine"),
-        ("Happy afternoon", "Lovely to see you", "Sun's out this afternoon"),
-        ("A lovely evening", "Happy evening", "So good to see you"),
-        ("A cosy late evening", "Sweet dreams soon", "One happy thought before bed"),
-    ),
-    "dry": _slots(
-        ("Sleep is optional, apparently", "Another late one", "A bold hour to be writing"),
-        ("Early, aren't we?", "The sun is barely trying", "Dawn, unfortunately"),
-        ("Morning, I suppose", "Another day, another page", "It is morning again"),
-        ("Midday, for what it's worth", "Noon, give or take", "Lunch is a thing, apparently"),
-        ("Afternoon, as predicted", "Still here, then?", "The afternoon drags on"),
-        ("Evening, finally", "The day is nearly over", "Evening, and here you are"),
-        ("Late, and still writing?", "Bedtime is a concept", "Nearly bedtime, allegedly"),
-    ),
-    "tired": _slots(
-        ("Still up, somehow", "Eyes barely open", "Too late for this"),
-        ("Too early, but here we are", "Coffee first, then notes", "Barely awake"),
-        ("Morning, slowly", "Waking up, slowly", "Half awake, hello"),
-        ("Midday slump incoming", "Running on coffee", "Lunch, then a nap"),
-        ("The afternoon slump", "Still going, barely", "Keep going, gently"),
-        ("Almost time to rest", "Evening, at last", "Slowing down for the night"),
-        ("Nearly time for bed", "Bed is calling", "Eyes closing, nearly there"),
-    ),
-    "dramatic": _slots(
-        ("The night holds its breath", "In the dead of night", "A tale told by candlelight"),
-        ("Dawn breaks upon our hero", "The first light rises", "A new chapter dawns"),
-        ("The day begins, as foretold", "Our story resumes this morning", "The morning sun rises at last"),
-        ("The sun stands at its peak", "Noon approaches, fatefully", "At the height of the day"),
-        ("The plot thickens this afternoon", "The afternoon unfolds", "Our tale continues"),
-        ("As the sun sinks low", "The evening shadows gather", "Dusk falls upon the land"),
-        ("The final act draws near", "Darkness falls on our tale", "The curtain begins to fall"),
-    ),
-    "wizard": _slots(
-        ("The witching hour, again", "Moonlight and old spells", "Even wizards sleep, eventually"),
-        ("Too early for spellwork", "The cauldron is still cold", "Dawn, and the owls retire"),
-        ("Morning, young apprentice", "The tower greets the morning", "A fresh page of the spellbook"),
-        ("The sun is high over the tower", "Midday, and the potions simmer", "Noon in the old tower"),
-        ("The afternoon spells await", "Back to the spellbook", "An afternoon of quiet magic"),
-        ("The candles light themselves", "Owls stir in the rafters", "The stars come out for spells"),
-        ("Time to rest the staff", "The tower grows quiet", "One last spell before bed"),
-    ),
+#: Addresses that name a group, or that no one calls a person they welcome: a
+#: greeting is said to one person ("Good afternoon, team." was said to one).
+_NOT_ONE = frozenset("team class everyone everybody folks crew tribe fam patient counsel noob man sister brother".split())
+#: Singular, warm ones for the voices whose own list was mostly a group's.
+#: Each is also read as an address by `address._MORE_ADDRESS`.
+EXTRA_ADDRESSES: dict[str, tuple[str, ...]] = {
+    "anchor": ("dear viewer", "my friend"),
+    "commentator": ("champion", "my friend"),
+    "influencer": ("bestie", "beautiful"),
+    "hippie": ("friend", "good soul"),
+    "teacher": ("dear student",),
+    "astronaut": ("fellow traveller",),
 }
 
-#: Welcomes a voice says at any hour, beside its slot lines, so Regenerate has
-#: a day's worth of frames now that no count is one (L-chat-302).
-HAND_ANY: dict[str, tuple[str, ...]] = {
-    "coach": ("Good to see you", "Ready when you are", "Let's get to it"),
-    "analyst": ("Welcome back", "All notes accounted for", "Ready for review"),
-    "pirate": ("Welcome aboard", "All hands on deck", "Glad to have ye back"),
-    "formal": ("Welcome back", "A pleasure to see you", "At your service"),
-    "cheerful": ("Hello there", "So good to see you", "Welcome back, friend"),
-    "dry": ("Oh, it's you again", "Welcome back, I suppose", "Here we are again"),
-    "tired": ("Oh, hello", "Welcome back, quietly", "Here again, together"),
-    "dramatic": ("Our hero returns", "And so we meet again", "The saga continues"),
-    "wizard": ("Ah, the apprentice returns", "Welcome back to the tower", "The spellbook is open"),
-}
+
+def _one(address: str) -> bool:
+    """Whether `address` calls one person: no group word, no plural last word."""
+    low = address.lower()
+    last = low.split()[-1]
+    return low != "you" and not low.startswith("the ") and not (_NOT_ONE & set(low.split())) and not (last.endswith("s") and not last.endswith("ss")) and " at home" not in low
+
+
+def _addresses(name: str) -> tuple[str, ...]:
+    """A voice's own ways to address one person, fit after a comma: never "you"
+    alone, never "the court", never a group ("team", "viewers", "besties")."""
+    own = tuple(a for a in pv._split(pv._record(name)["a"]) if _one(a))
+    return tuple(dict.fromkeys((*own, *EXTRA_ADDRESSES.get(name, ()))))
+
+
+def _fill(templates: tuple[str, ...], name: str, turn: int = 0) -> tuple[str, ...]:
+    """Each template once, with the voice's addresses taken in turn (a template said
+    with every address would be one line six times over)."""
+    addresses = _addresses(name)
+    return tuple(t.format(a=addresses[(i + turn) % len(addresses)]) for i, t in enumerate(templates)) if addresses else ()
+
+
+def _slot(name: str, slot: str) -> tuple[str, ...]:
+    return tuple(dict.fromkeys((*gh.HAND_SLOTS.get(name, {}).get(slot, ()), *_fill(gh.SLOT_TEMPLATES[slot], name, _T.index(slot)))))
+
+
+def _any(name: str) -> tuple[str, ...]:
+    return tuple(dict.fromkeys((*gh.HAND_ANY.get(name, ()), *gh.ROLE_HELLO.get(name, ()), *_fill(gh.ANY_TEMPLATES, name))))
 
 
 #: Every voice's lines for each time of day: its hand-written ones, then its composed ones.
-SLOTS: dict[str, dict[str, tuple[str, ...]]] = {
-    name: {slot: tuple(dict.fromkeys((*HAND_SLOTS.get(name, {}).get(slot, ()), *pv.slot_lines(name, slot)))) for slot in _T}
-    for name in pv.NAMES
-}
+SLOTS: dict[str, dict[str, tuple[str, ...]]] = {name: {slot: _slot(name, slot) for slot in _T} for name in pv.NAMES}
 
 #: Every voice's welcomes for any hour.
-ANY: dict[str, tuple[str, ...]] = {
-    name: tuple(dict.fromkeys((*HAND_ANY.get(name, ()), *pv.any_lines(name)))) for name in pv.NAMES
-}
+ANY: dict[str, tuple[str, ...]] = {name: _any(name) for name in pv.NAMES}
 
 #: Words in a persona's prompt, or its name, that pick a voice: role nouns
 #: (and a task a role does: "help me study" is a teacher's), famous names of a

@@ -34,7 +34,7 @@ from tessellate.ai import (
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
 from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
-from tessellate.core import activity, deps, model_gate, private_turn
+from tessellate.core import activity, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
@@ -500,7 +500,7 @@ def _asked(body: ChatRequest, session: Session, skill: dict | None) -> tuple:
     paste); the model is given all of it (`_in_full`)."""
     head, tail = body.question[: composer_intent.PLAN_CHARS], body.question[composer_intent.PLAN_CHARS :]
     #: Filler ("errrmmm. hi") is read past before anything reads it (INBOX 1485).
-    question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_filler(question_noise.tidy(head)))) or head, session, skill)
+    question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_courtesy(question_noise.drop_filler(question_noise.tidy(head))))) or head, session, skill)
     question = recognise.spell_asked_days(question, user_now(deps.get_config()).date(), body.locale, not skill)  # W8 B18
     question = question if skill else question_uncategorised.as_category(question)
     return question, address, None if skill else (body.raw_question or (question + tail if tail else None))
@@ -642,7 +642,7 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
     with model_gate.interactive():
         yield from activity.tracked_stream(
             "generation", label, _lines_for(req), title=_run_title(req), stop_event=req.stop,
-            stopped_line=activity.STOPPED_DONE,
+            stopped_line=activity.STOPPED_DONE, log_title=question_seal.run_log_title(_run_title(req), req.body.question),
         )
 
 

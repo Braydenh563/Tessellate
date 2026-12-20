@@ -64,8 +64,11 @@ def _gain(session) -> tuple[int, int, int]:
 def test_twenty_corrections_are_measured_on_notes_they_did_not_teach(session):
     held, before, after = _gain(session)
     print(f"\nFILING EVAL: {before}/{held} ({round(100 * before / held)}%) -> {after}/{held} ({round(100 * after / held)}%)")
-    assert held == len(_tag_eval.NOTES) - TAUGHT
-    assert before == 43, "the baseline moved: re-measure before trusting the gate below"
+    #: 43 of 47 (91%) until L-general-870: a note's opening ("Decided ...", "Idea: ...") and its kind
+    #: (`filing_first`), and times, bare numbers and "works" left out of its words (`filing_noise`),
+    #: file one more of the 20 missed notes, so 19 are taught, 48 are held out and 45 are right (94%).
+    #: Accuracy rose, none of the 43 right before fell: the baseline moved up, not down.
+    assert (held, before) == (48, 45), "the baseline moved: re-measure before trusting the gate below"
     assert after >= before, "corrections must never lower accuracy"
 
 

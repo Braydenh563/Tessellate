@@ -408,8 +408,8 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const button = $("timeline-kinds-btn");
   if (button) {
     button.title = all
-      ? "Which kinds of thing the journal shows: all of them"
-      : `Showing ${words.join(", ")}. Press to change which kinds the journal shows`;
+      ? "Kinds shown: all"
+      : `Kinds shown: ${words.join(", ")}`;
   }
 }
 

@@ -161,7 +161,10 @@
   function nameMarkBuddyAttention() {
     const boxes = [];
     const el = document.activeElement;
-    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host")) {
+    //: **Nor its own menu's focused row** (L-general-798, companionmenu "right-click mid-poof"): the menu escapes to
+    //: `<body>`, out of `.pointer-menu-host`, so its focused row read as a control to keep clear of, the companion went
+    //: click-through under the press that opened it, and the next right-click fell to the page behind.
+    if (el && el !== document.body && !el.closest("#nm-buddy, .nm-viewer, .pointer-menu-host") && !nmb.menu?.contains(el)) {
       const box = nameMarkBuddyShown(el);
       if (box && box.width * box.height <= NMB_FOCUS_AREA) boxes.push(box);
     }
