@@ -1108,6 +1108,12 @@ body.scroll-top-visible #library-view-skills {
   font-size: var(--text-sm);
 }
 
+/* With nothing saved the empty state says what a bookmark is, so the line
+   above it said it twice (L-general-1302). */
+#library-view-links > .card:has(> #bookmark-empty:not(.hidden)) > .library-lede {
+  display: none;
+}
+
 /* 16. The Files and Images dock at a phone's width (finding 14): three rows,
        166px, where every other Library dock is two. It has an overflow menu
        now, for `foldDockArrange` to move sort and view into, and that menu
