@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 31 | 0 | 1 | 7 | 31 |
+| graph | 0 | 30 | 0 | 1 | 7 | 30 |
 | chat | 0 | 192 | 0 | 5 | 55 | 192 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
 | documents | 0 | 66 | 0 | 2 | 3 | 66 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 554 | 0 | 24 | 231 | 554 |
+| all | 0 | 553 | 0 | 24 | 231 | 553 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -48,7 +48,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-116** `graph` open, L: Subway map layout with orthogonal edge routing. From BACKLOG audit 2026-12-19, BL-9-7, area graph, impact 1. Evidence: Not in layout list
 - [ ] **L-graph-117** `graph` open, M: Galaxy skin: notes as stars sized by access count over the existing layout. From BACKLOG audit 2026-12-19, BL-9-8, area graph, impact 1. Evidence: Only the force shape named galaxy exists (graph-forces-worker.js:293), not an access-count skin
 - [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
-- [ ] **L-graph-126** `graph` open, S: Add a write-a-document button to graph and list selection bars. From BACKLOG audit 2026-12-19, BL-26-7, area graph, impact 3. Evidence: Skill built HISTORY.md:6840; no button in frontend/js
 - [ ] **L-graph-127** `graph` open, S: Mark graph nodes that have references. From BACKLOG audit 2026-12-19, BL-106-2, area graph, impact 1. Evidence: no mark found
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
 
