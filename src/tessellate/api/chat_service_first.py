@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_dialogue, composer_study, composer_talk
+from tessellate.ai import composer_dialogue, composer_study, composer_talk, setting_asks
 from tessellate.ai import (
     acts,
     intent,
@@ -435,6 +435,8 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
             "I will not delete everything in one go. Name one note instead, for example “delete the boiler note”: "
             "it waits for your Confirm, and Undo brings it back."
         )}])
+    if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running)) is not None:
+        return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
     own = prepared.get("early_events")
     if own is not None:
         #: The app's own reader wrote it (a plan, a countdown, a quiz): its

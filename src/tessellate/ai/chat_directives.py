@@ -34,7 +34,7 @@ import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
-from tessellate.ai import directive_scope, meaning, variants
+from tessellate.ai import directive_scope, meaning, style_asks, variants
 from tessellate.ai.chat_directives_render import local, whole
 from tessellate.core.lazyre import lazy_compile
 
@@ -55,14 +55,15 @@ class Spec:
 
 SPECS: dict[str, Spec] = {s.key: s for s in (
     Spec("pirate", "pirate talk", "Arr, I'll talk like a pirate", "Talk like a pirate.", "talk like a pirate (ahoy, aye, ye, matey)"),
-    Spec("brief", "short answers", "I'll keep my answers short", "Keep answers short.", "keep every answer to one or two sentences"),
-    Spec("formal", "a formal tone", "I'll keep a formal tone", "Use a formal tone.", "use a formal tone with no contractions"),
+    Spec("brief", "short answers", "I'll keep my answers short", "Keep answers short.", "keep every answer to one or two sentences", "detailed normal"),
+    Spec("formal", "a formal tone", "I'll keep a formal tone", "Use a formal tone.", "use a formal tone with no contractions", "friendly"),
     Spec("clock24", "the 24 hour clock", "I'll give times on the 24 hour clock", "Use 24 hour time.", "write every clock time on the 24 hour clock, as 19:30", "clock12"),
     Spec("clock12", "the 12 hour clock", "I'll give times on the 12 hour clock", "Use 12 hour time.", "write every clock time on the 12 hour clock, as 7:30pm", "clock24"),
     Spec("uk", "British spelling", "I'll use British spelling", "Use British spelling.", "use British spelling (colour, organise, centre)", "us"),
     Spec("us", "American spelling", "I'll use American spelling", "Use American spelling.", "use American spelling (color, organize, center)", "uk"),
     Spec("metric", "metric units", "I'll give measurements in metric units", "Use metric units.", "give measurements in metric units (km, kg, °C)", "imperial"),
     Spec("imperial", "imperial units", "I'll give measurements in imperial units", "Use imperial units.", "give measurements in imperial units (miles, lb, °F)", "metric"),
+    *(Spec(*row) for row in style_asks.SPECS),
     Spec("dayfirst", "dates day first", "I'll write dates day first", "Write dates day first.", "write dates day first, as 7 December", "monthfirst"),
     Spec("monthfirst", "dates month first", "I'll write dates month first", "Write dates month first.", "write dates month first, as December 7", "dayfirst"),
 )}
@@ -80,7 +81,7 @@ def spec(key: str) -> Spec:
 
 _TARGETS = {
     "pirate": r"\b(?:like|as) an? pirate\b|\bpirate (?:mode|talk|speak|voice|style|accent|lingo)\b|\bbe a pirate\b|\bin pirate\b",
-    "brief": r"\b(?:be|keep it|stay|answer|reply|talk|write) (?:more |very )?(?:brief|briefer|briefly|concise|terse|succinct)\b|\b(?:brief|briefer|concise|terse|succinct|short(?:er)?) (?:answers|replies|responses)\b|\bkeep (?:it|things|them|answers|replies|your answers) (?:short|brief)\b|\bless wordy\b|\bin fewer words\b",
+    "brief": r"\b(?:be|keep it|stay|answer|reply|talk|write) (?:more |very )?(?:brief|briefer|briefly|concise|terse|succinct)\b|\b(?:brief|briefer|concise|terse|succinct|short(?:er)?) (?:answers|replies|responses)\b|\bkeep (?:it|things|them|answers|replies|your answers) (?:short|brief)\b|\bless wordy\b|\bin fewer words\b" + style_asks.BRIEF_MORE,
     "formal": r"\b(?:be|sound|stay|talk|speak|write|answer|reply|keep it) (?:more |very )?formal(?:ly)?\b|\bformal (?:tone|voice|style|register|english|language)\b|\bmore formal(?:ly)?\b",
     "clock24": r"\b(?:24|twenty[ -]?four)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bmilitary time\b|\b(?:use|switch to|in) (?:the )?(?:24|twenty[ -]?four)[ -]?(?:hour|hr|h)\b(?!s)(?:[ -]?(?:time|times|clock|format|notation)\b)?",
     "clock12": r"\b(?:12|twelve)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bam (?:and |or |/ ?)pm\b",
@@ -88,6 +89,7 @@ _TARGETS = {
     "us": r"\b(?:american|us) (?:spelling|spellings|english)\b|\bspell(?:ing|s)? (?:it |things |words |everything )?(?:the )?american(?: way)?\b",
     "metric": r"\bmetric (?:system|units?|measurements?)\b|(?<!\bthe )(?<!\ba )(?<!\bmy )(?<!\bthis )(?<!\bthat )(?<!\byour )\bmetric\b(?! tons?\b)",
     "imperial": r"\bimperial (?:units|measurements|system)\b|\b(?:use|in|switch to) imperial\b",
+    **style_asks.TARGETS,
     "dayfirst": r"\b(?:dates? )?day first\b|\bday before (?:the )?month\b|\b(?:british|uk) dates?\b",
     "monthfirst": r"\b(?:dates? )?month first\b|\bmonth before (?:the )?day\b|\b(?:american|us) dates?\b",
 }
@@ -118,6 +120,7 @@ _OBJECT = lazy_compile(
     r"|files?|lists?|pages?|entry|entries|articles?|reports?|projects?|ideas?|party|tours?|recipes?|lessons?|worksheets?"
     r"|charts?|tables?|letters?|emails?|dinners?|templates?|membership|number|chats? (?:log|history))\b"
 )
+_TOLD = lazy_compile(style_asks.TOLD)
 _ANYWHERE = lazy_compile(r"\bfrom now on\b|\bgoing forward\b|\bfor the rest of (?:this|the) (?:chat|conversation|session)\b|\bin this (?:chat|conversation|session)\b|\buntil i say\b|\bfrom here on\b")
 _ALWAYS = lazy_compile(r"\b(?:always|every (?:chat|conversation|time)|all (?:my )?chats|permanently|for good|forever|everywhere|by default)\b")
 _REMEMBER = lazy_compile(r"^(?:please )?(?:remember|note|save|keep in mind)(?: that)?\b")
@@ -125,6 +128,7 @@ _FORGET = lazy_compile(r"^(?:please )?(?:forget|unlearn)(?: that)?\b")
 _STOP = lazy_compile(r"\b(?:stop|quit|drop|cancel|no more|enough|cut out|don'?t|do not|no longer|no need to|turn off|switch off)\b")
 _NAMES = {
     "pirate": r"pirat\w*|\barr+\b", "brief": r"\bbrief\w*|\bshort\w*|\bconcise|\bterse", "formal": r"\bformal\w*",
+    **style_asks.NAMES,
     "clock24": r"\b24\b|twenty[ -]?four|military", "clock12": r"\b12\b|twelve", "uk": r"british|\buk\b|english spelling",
     "us": r"american|\bus spelling", "metric": r"metric|celsius|kilomet\w*", "imperial": r"imperial|fahrenheit",
     "dayfirst": r"day first", "monthfirst": r"month first", "name": r"call(?:ing)? me|my name|nickname",
@@ -183,7 +187,7 @@ def _called(low: str, original: str) -> str:
 
 
 def _is_told(low: str) -> bool:
-    return bool(_CUE.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low))
+    return bool(_CUE.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low) or _TOLD.search(low))
 
 
 def _shaped(low: str, key: str) -> bool:
@@ -196,7 +200,7 @@ def _shaped(low: str, key: str) -> bool:
     if _OBJECT.match(low, found.end()):
         return False
     manner = bool(_SHAPE_BEFORE.search(low, 0, found.start()) or _SHAPE_AT.match(low, found.start()))
-    return manner or bool(_ANYWHERE.search(low) or _MODE_ON.search(low) or not _ASKS.search(low, 0, found.start()) and _CUE.search(low))
+    return manner or bool(_TOLD.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low) or not _ASKS.search(low, 0, found.start()) and _CUE.search(low))
 
 
 def _rest(low: str) -> str:
@@ -230,8 +234,7 @@ def _family(key: str) -> str:
 
 
 def _add(keys: list[str], key: str) -> list[str]:
-    opposite = SPECS[key].opposite if key in SPECS else ""
-    drop = {key, opposite, "-" + key}
+    drop = {key, "-" + key, *(SPECS[key].opposite.split() if key in SPECS else ())}
     return [k for k in keys if k not in drop and not (key.startswith("name=") and _family(k.lstrip("-")) == "name")] + [key]
 
 
@@ -311,7 +314,7 @@ def _save(session, keys: list[str]) -> str:  # noqa: ANN001
     from tessellate.repo import preferences
 
     rows = list(session.scalars(select(UserPreference)))
-    _unsave(session, [SPECS[k].opposite for k in keys if k in SPECS and SPECS[k].opposite])
+    _unsave(session, [o for k in keys if k in SPECS for o in SPECS[k].opposite.split()])
     room = MAX_ACTIVE_PREFERENCES - len(preferences.active(session))
     saved = []
     for key in keys:

@@ -19,7 +19,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry
+from tessellate.ai import act_registry, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
@@ -199,7 +199,7 @@ def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def read(text: str, reminder) -> dict | None:  # noqa: ANN001
     """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
-    for reader in (_read_board, _read_export, _read_study, _toggle, _read_text_size, _read_persona, _read_persona_switch):
+    for reader in (_read_board, _read_export, _read_study, setting_asks.read_act, _toggle, _read_text_size, _read_persona, _read_persona_switch):
         if found := reader(text):
             return found
     return _read_session(text, reminder)
@@ -290,6 +290,8 @@ def _persona(parsed: dict, c: dict) -> dict:
 
 def _plan_setting(parsed: dict, c: dict) -> dict:
     setting = parsed["setting"]
+    if setting in setting_asks.CHOICES:
+        return setting_asks.plan(parsed, c, _say)
     if setting == "persona":
         return _persona(parsed, c)
     if setting == "text":
@@ -416,7 +418,7 @@ def _make_persona(session: Session, persona: dict) -> str:
 
 def _set_setting(session: Session, args: dict) -> dict:
     store, key, value, previous = str(args.get("store") or ""), str(args.get("key") or ""), args.get("value"), args.get("previous")
-    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize")}
+    known = {(m["store"], m["key"]) for m in SETTINGS.values()} | {("server", "active_persona"), ("page", "fontsize")} | setting_asks.known()
     if (store, key) not in known:
         return {"error": "That is not a setting I change."}
     if store == "server":

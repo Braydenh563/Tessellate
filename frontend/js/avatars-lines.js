@@ -17,11 +17,17 @@
     cute: ["Hi.", "Boop."], drunk: ["Heyyy.", "Who moved the floor."], greedy: ["Time is money.", "Stonks."],
   };
 
+  //: Lines any mood may say beside its own, about the work rather than the weather (L-chat-781): with them
+  //: every mood has ten or more to draw from, and a poke is not the same two for ever.
+  const NAME_MARK_COMMON = [
+    "Anything to jot down?", "Your notes are all here.", "Ask me where something went.", "A quick note keeps a thought.",
+    "Try searching for it.", "Tags find things later.", "Ctrl+K finds anything.", "Nothing is lost while it is written down.",
+  ];
   let lastNameMarkLine = "";
 
   function nameMarkLine(seed) {
     const reading = nameMood(seed);
-    const lines = NAME_MARK_LINES[reading.mood] || ["Hello.", "Need anything?", "Still here."];
+    const lines = [...(NAME_MARK_LINES[reading.mood] || ["Hello.", "Need anything?", "Still here."]), ...NAME_MARK_COMMON];
     //: Never the line just said: with two lines a mood, a plain random pick repeated one a poke in two (audit G8).
     const fresh = lines.filter((line) => line !== lastNameMarkLine);
     const pool = fresh.length ? fresh : lines;

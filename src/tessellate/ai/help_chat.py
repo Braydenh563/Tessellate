@@ -581,7 +581,8 @@ def system_answer(topics: list[dict], said: str = "", question: str = "") -> dic
 
 
 def source_names(topics: list[dict]) -> list[str]:
-    return [topic["id"].replace("-", " ").replace("_", " ").capitalize() for topic in topics]
+    #: An act's topic is named by its title ("Change a template"), not its id ("Act template_section", L-chat-806).
+    return [topic_title(t) if t["id"].startswith("act-") else t["id"].replace("-", " ").replace("_", " ").capitalize() for t in topics]
 
 
 def help_listing() -> dict:

@@ -1228,6 +1228,35 @@ function sheetOverOpener(overlay, returnFocus) {
   if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
 }
 
+//: Where focus lands in a sheet that opened without it (see `openSheet`): a field (not on touch), the current
+//: row, the first row or menu row, then any button.
+function sheetLandFocus(card) {
+  const touchOnly = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const field = touchOnly
+    ? [...card.querySelectorAll("input:not([type=hidden], [type=range], [type=checkbox], [type=radio]), textarea")].find(
+        (el) => el.offsetParent !== null
+      )
+    : card.querySelector("input:not([type=hidden]), select, textarea");
+  //: The first of these that actually takes focus: a field inside a closed
+  //: fold is `offsetParent`-visible to nobody and refuses the call, and
+  //: leaving the focus on the opener behind the sheet is the other failure.
+  if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
+  for (const target of [
+    field,
+    card.querySelector('.sheet-row[aria-current="true"]'),
+    card.querySelector(".sheet-row"),
+    //: An action menu in a sheet lands on its chosen row, else its first: not the header's Close (L-chat-787).
+    card.querySelector('.menu-item[aria-checked="true"]'),
+    card.querySelector(".menu-item"),
+    card.querySelector("button, [href]"),
+    card,
+  ]) {
+    if (!target) continue;
+    target.focus?.();
+    if (document.activeElement === target) break;
+  }
+}
+
 // --- a sheet, the phone's own dialog ------------------------------------------
 // DESIGN.md's recipe index, "A sheet". UI_MODERNISATION_PLAN.md Phase 11.
 //
@@ -1418,29 +1447,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: Focus already inside still re-measures below: it came in before the
     //: movable panel re-centred the card, so the focusin check saw Import where it
     //: was not (E2E import, 2026-11-02: the card itself intercepted the first press).
-    if (!card.contains(document.activeElement)) {
-      const touchOnly = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-      const field = touchOnly
-        ? [...card.querySelectorAll("input:not([type=hidden], [type=range], [type=checkbox], [type=radio]), textarea")].find(
-            (el) => el.offsetParent !== null
-          )
-        : card.querySelector("input:not([type=hidden]), select, textarea");
-      //: The first of these that actually takes focus: a field inside a closed
-      //: fold is `offsetParent`-visible to nobody and refuses the call, and
-      //: leaving the focus on the opener behind the sheet is the other failure.
-      if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
-      for (const target of [
-        field,
-        card.querySelector('.sheet-row[aria-current="true"]'),
-        card.querySelector(".sheet-row"),
-        card.querySelector("button, [href]"),
-        card,
-      ]) {
-        if (!target) continue;
-        target.focus?.();
-        if (document.activeElement === target) break;
-      }
-    }
+    if (!card.contains(document.activeElement)) sheetLandFocus(card);
     //: Again once focus has settled the card (a movable panel adopts it and it
     //: re-centres): the focusin check measured Import where it was (E2E import, 2026-11-02).
     toastYield();

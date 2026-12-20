@@ -511,6 +511,8 @@
           else if (offer.surface === "ask-history") { if (!askHistoryOpen) toggleAskHistoryPanel(); }
           else if (offer.surface.startsWith("settings:")) openSettingsModal(offer.surface.slice("settings:".length));
           else if (offer.surface === "web-panel") toggleWebPanel(true);
+          //: The Web button's own press, with its first-time consent (`toggleWebSearch`), for "turn on web search" said in Chat (L-chat-799).
+          else if (offer.surface === "web-search-on") await toggleWebSearch({ openFirst: true });
           //: "chat:<words>" sends those words to Chat: the Ask box's quiz
           //: points there (decision 82), so nothing is typed twice.
           else if (offer.surface.startsWith("chat:")) { await switchTab("chat"); sendChatMessage(offer.surface.slice(5)); }

@@ -129,9 +129,11 @@
     }
     if (!buddy.isConnected) return;
     if (!askRemarks.length) return mood();
-    const next = askRemarks[askNext % askRemarks.length];
+    //: Each remark once, then a mood line, round again: one fact is never said on every poke (L-chat-781).
+    const turn = askNext % (askRemarks.length + 1);
     askNext += 1;
-    nameMarkRemarkShow(buddy, next);
+    if (turn === askRemarks.length) return mood();
+    nameMarkRemarkShow(buddy, askRemarks[turn]);
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

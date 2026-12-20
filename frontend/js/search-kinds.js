@@ -100,5 +100,29 @@
     return ensureModule("replyKit").then(() => openCitationPeek.openAddress(address));
   }
 
-  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
+  //: The row's two-line preview, or null when it has nothing beyond the title. Opens without the row's own title,
+  //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
+  function snippetLine(hit) {
+    let own = hit.snippet || "";
+    while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
+    if (!own || hit.snippet === hit.title) return null;
+    const snippet = document.createElement("span");
+    snippet.className = "finder-row-snippet muted";
+    //: **Rendered, not printed** (reported: "in the universal search, inline md isnt rendered or handled"): `textContent`
+    //: on a note's text prints its asterisks. `compact`, as this is a two-line preview; wiki links are unwrapped first
+    //: because `renderInlineMarkdown` is inline-only. Block markers go too (a heading's `##` lands mid-line in a snippet).
+    renderInlineMarkdown(
+      snippet,
+      own
+        .slice(0, 200)
+        .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
+        .replace(/(^|\s)#{1,6}\s+/g, "$1")
+        .replace(/(^|\s)>\s+/g, "$1"),
+      null,
+      true
+    );
+    return snippet;
+  }
+
+  finderState.kinds = { snippetLine, thumb, kindWord, openChat, openSnippet, openView, kindOffer, dragKey, openUpload };
 })();

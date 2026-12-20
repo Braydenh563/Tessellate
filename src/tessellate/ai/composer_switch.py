@@ -45,7 +45,7 @@ TOOLS: tuple[Tool, ...] = (
        "gives the assistant extra ways of working, one switch each", "Settings, Skills"),
     _t("tools", "Tool permissions", r"\btool permissions?\b|\bpermissions?\b", "settings:tools",
        "chooses which tools the assistant may use and which ask first", "Settings, Tools it can use"),
-    _t("models", "A chat model", r"\b(?:chat )?model\b|\bollama\b|\bllm\b", "settings:models",
+    _t("models", "Chat model", r"\b(?:chat )?model\b|\bollama\b|\bllm\b", "settings:models",
        "adds a local model for open-ended chat; the notes answers need none", "Settings, Models"),
 )
 
@@ -60,7 +60,7 @@ PHRASES = {
     "lead": (
         "I can not switch {name} on for you, but it is one control away.",
         "{name} is off, and the switch is yours to flip: I do not change settings on my own.",
-        "Turning on {name} is your call, so I will point you to it instead of doing it.",
+        "{name} is yours to turn on, so I will point you to it instead of doing it.",
     ),
     "does": (
         "It {does}.",

@@ -48,7 +48,7 @@
     speakers: "Labelling who speaks needs the speaker packages.",
     speakermodels: "Telling voices apart needs the two speaker models.",
     ruff: "Checking Python files for mistakes needs Ruff.",
-    searxng: "Private web search needs SearXNG, which is not installed.",
+    searxng: "Private web search needs SearXNG, which is not installed. Searches go to DuckDuckGo until it is.",
   };
   let cache = { at: 0, rows: null };
   //: Packages this session pressed Install on: id -> "installing" | "installed".

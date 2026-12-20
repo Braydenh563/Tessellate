@@ -539,6 +539,8 @@ function finderRender() {
     rows = [...rows].sort((a, b) => first.get(groupOf(a)) - first.get(groupOf(b)));
   }
   let lastKind = null;
+  //: "In Default space" under every row says nothing when every row says it (L-chat-959).
+  const oneSpace = rows.length > 1 && /^In /.test(rows[0].where || "") && rows.every((row) => row.where === rows[0].where);
   rows.forEach((hit, index) => {
     if (grouped && groupOf(hit) !== lastKind) {
       lastKind = groupOf(hit);
@@ -606,40 +608,15 @@ function finderRender() {
     }
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
-    if (hit.snippet && hit.snippet !== hit.title) {
-      const snippet = document.createElement("span");
-      snippet.className = "finder-row-snippet muted";
-      //: **Rendered, not printed.** Reported: "in the universal search,
-      //: inline md isnt rendered or handled". `textContent` on a note's own
-      //: text prints its asterisks and the literal text of any image it
-      //: holds, which is the same report the chat's source cards had and is
-      //: fixed here the same way. `compact`, because this is a two-line
-      //: preview inside a row rather than a note body, and wiki links are
-      //: unwrapped first since `renderInlineMarkdown` is inline-only and does
-      //: not know `[[…]]`: without that a linked note prints its brackets.
-      renderInlineMarkdown(
-        snippet,
-        //: Block markers go too: the snippet is a note's lines run together,
-        //: so a heading's `##` lands mid-line ("test ## Introduction ... ###
-        //: Adding"), where an inline renderer prints it. Stripped wherever
-        //: one starts a word, the same rule the link labels use.
-        hit.snippet
-          .slice(0, 200)
-          .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")
-          .replace(/(^|\s)#{1,6}\s+/g, "$1")
-          .replace(/(^|\s)>\s+/g, "$1"),
-        null,
-        true
-      );
-      row.appendChild(snippet);
-    }
+    const snippet = finderState.kinds.snippetLine(hit);
+    if (snippet) row.appendChild(snippet);
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
     //: dot separators, `--text-xs`, `--muted`, one rank"). Chips here read as
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const reasons = [hit.where, ...(hit.explain || [])].filter(Boolean);
+    const reasons = [oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";
