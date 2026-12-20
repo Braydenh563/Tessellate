@@ -1,4 +1,4 @@
-"""Source text: the head's buttons are added in the browser; counted in scratchpad/ui-sweeps/headonce721.js.
+"""Source text: the head's buttons are added in the browser; counted in the running app (CHANGELOG, L-chat-721).
 
 L-chat-721: one minimise button on a panel head, however often the panel opens.
 

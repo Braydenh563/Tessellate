@@ -1,5 +1,5 @@
 """Source text: the file picker is a browser dialog that opens only inside a click's user activation,
-which no unit test can hold; the sweep `scratchpad/ui-sweeps/attachpick727.js` measures the dialog.
+which no unit test can hold; the dialog was measured in the running app (CHANGELOG, L-chat-727).
 
 L-chat-727: the capture bar's attach button did nothing on the first click. The click loaded the
 card's file, then the stage's file, and only then called `input.click()`; by then the activation
