@@ -22951,16 +22951,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `First` | src/tessellate/ai/filing_first.py:59 |
-| `_fold` | src/tessellate/ai/filing_first.py:83 |
-| `_home` | src/tessellate/ai/filing_first.py:126 |
-| `_lead_words` | src/tessellate/ai/filing_first.py:88 |
-| `_named_by` | src/tessellate/ai/filing_first.py:95 |
-| `_opened_by` | src/tessellate/ai/filing_first.py:105 |
-| `_opens_a_topic` | src/tessellate/ai/filing_first.py:121 |
-| `file_first` | src/tessellate/ai/filing_first.py:147 |
-| `kind_of` | src/tessellate/ai/filing_first.py:67 |
-| `read_first` | src/tessellate/ai/filing_first.py:131 |
+| `First` | src/tessellate/ai/filing_first.py:60 |
+| `_fold` | src/tessellate/ai/filing_first.py:84 |
+| `_home` | src/tessellate/ai/filing_first.py:127 |
+| `_lead_words` | src/tessellate/ai/filing_first.py:89 |
+| `_named_by` | src/tessellate/ai/filing_first.py:96 |
+| `_opened_by` | src/tessellate/ai/filing_first.py:106 |
+| `_opens_a_topic` | src/tessellate/ai/filing_first.py:122 |
+| `file_first` | src/tessellate/ai/filing_first.py:148 |
+| `kind_of` | src/tessellate/ai/filing_first.py:68 |
+| `read_first` | src/tessellate/ai/filing_first.py:132 |
 
 ### src/tessellate/ai/filing_noise.py (2)
 
@@ -34708,19 +34708,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_already_delivered` | src/tessellate/entry/filing_background.py:331 |
-| `_embed_and_tidy` | src/tessellate/entry/filing_background.py:106 |
-| `_embed_entry_in_background` | src/tessellate/entry/filing_background.py:240 |
-| `_file_entry_in_background` | src/tessellate/entry/filing_background.py:141 |
-| `_file_entry_now` | src/tessellate/entry/filing_background.py:45 |
-| `_filing_label_now` | src/tessellate/entry/filing_background.py:284 |
-| `_mark_filing_failed` | src/tessellate/entry/filing_background.py:129 |
-| `_queue_embedding` | src/tessellate/entry/filing_background.py:267 |
-| `_queue_filing` | src/tessellate/entry/filing_background.py:295 |
-| `_queue_filing_many` | src/tessellate/entry/filing_background.py:308 |
-| `_remember_delivery` | src/tessellate/entry/filing_background.py:348 |
-| `_settle_filed_entry` | src/tessellate/entry/filing_background.py:74 |
-| `near_duplicate` | src/tessellate/entry/filing_background.py:28 |
+| `_already_delivered` | src/tessellate/entry/filing_background.py:330 |
+| `_embed_and_tidy` | src/tessellate/entry/filing_background.py:105 |
+| `_embed_entry_in_background` | src/tessellate/entry/filing_background.py:239 |
+| `_file_entry_in_background` | src/tessellate/entry/filing_background.py:140 |
+| `_file_entry_now` | src/tessellate/entry/filing_background.py:44 |
+| `_filing_label_now` | src/tessellate/entry/filing_background.py:283 |
+| `_mark_filing_failed` | src/tessellate/entry/filing_background.py:128 |
+| `_queue_embedding` | src/tessellate/entry/filing_background.py:266 |
+| `_queue_filing` | src/tessellate/entry/filing_background.py:294 |
+| `_queue_filing_many` | src/tessellate/entry/filing_background.py:307 |
+| `_remember_delivery` | src/tessellate/entry/filing_background.py:347 |
+| `_settle_filed_entry` | src/tessellate/entry/filing_background.py:73 |
+| `near_duplicate` | src/tessellate/entry/filing_background.py:27 |
 
 ### src/tessellate/entry/filing_late.py (1)
 
@@ -36562,7 +36562,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_candidate_rows` | src/tessellate/search/engine.py:1261 |
 | `_candidates` | src/tessellate/search/engine.py:860 |
 | `_compact` | src/tessellate/search/engine.py:689 |
-| `_cosine_scores` | src/tessellate/search/engine.py:1668 |
+| `_cosine_scores` | src/tessellate/search/engine.py:1669 |
 | `_explain` | src/tessellate/search/engine.py:1019 |
 | `_filter_only` | src/tessellate/search/engine.py:891 |
 | `_filter_rows` | src/tessellate/search/engine.py:1319 |
@@ -36583,16 +36583,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_load_all_vectors` | src/tessellate/search/engine.py:273 |
 | `_match_expression` | src/tessellate/search/engine.py:730 |
 | `_matrix_key` | src/tessellate/search/engine.py:243 |
-| `_meaning_rows` | src/tessellate/search/engine.py:1644 |
+| `_meaning_rows` | src/tessellate/search/engine.py:1645 |
 | `_mentions` | src/tessellate/search/engine.py:921 |
 | `_narrow` | src/tessellate/search/engine.py:806 |
-| `_nearest_by_meaning` | src/tessellate/search/engine.py:1610 |
+| `_nearest_by_meaning` | src/tessellate/search/engine.py:1611 |
 | `_own_snippet` | src/tessellate/search/engine.py:1346 |
 | `_plan_terms` | src/tessellate/search/engine.py:1167 |
 | `_put` | src/tessellate/search/engine.py:605 |
 | `_rank_rows` | src/tessellate/search/engine.py:1382 |
 | `_ranked` | src/tessellate/search/engine.py:1463 |
-| `_reach_count` | src/tessellate/search/engine.py:1536 |
+| `_reach_count` | src/tessellate/search/engine.py:1537 |
 | `_readable` | src/tessellate/search/engine.py:342 |
 | `_reconcile` | src/tessellate/search/engine.py:452 |
 | `_remember` | src/tessellate/search/engine.py:583 |
@@ -36607,22 +36607,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_term_groups` | src/tessellate/search/engine.py:707 |
 | `_title_terms` | src/tessellate/search/engine.py:722 |
 | `_unit` | src/tessellate/search/engine.py:362 |
-| `_warm_matrix` | src/tessellate/search/engine.py:1593 |
-| `_with_meaning` | src/tessellate/search/engine.py:1556 |
+| `_warm_matrix` | src/tessellate/search/engine.py:1594 |
+| `_with_meaning` | src/tessellate/search/engine.py:1557 |
 | `_without` | src/tessellate/search/engine.py:1339 |
 | `_without_categories` | src/tessellate/search/engine.py:1250 |
-| `cached_similar_pairs` | src/tessellate/search/engine.py:1773 |
+| `cached_similar_pairs` | src/tessellate/search/engine.py:1774 |
 | `current_matrix` | src/tessellate/search/engine.py:391 |
 | `forget_vector` | src/tessellate/search/engine.py:637 |
 | `index_counts` | src/tessellate/search/engine.py:702 |
 | `match_ids` | src/tessellate/search/engine.py:1422 |
-| `related` | src/tessellate/search/engine.py:1703 |
+| `related` | src/tessellate/search/engine.py:1704 |
 | `rows_for` | src/tessellate/search/engine.py:426 |
-| `search` | src/tessellate/search/engine.py:1488 |
-| `search_with_reach` | src/tessellate/search/engine.py:1513 |
-| `stats` | src/tessellate/search/engine.py:1819 |
+| `search` | src/tessellate/search/engine.py:1489 |
+| `search_with_reach` | src/tessellate/search/engine.py:1514 |
+| `stats` | src/tessellate/search/engine.py:1820 |
 | `vector_view` | src/tessellate/search/engine.py:502 |
-| `vectors_by_id` | src/tessellate/search/engine.py:1727 |
+| `vectors_by_id` | src/tessellate/search/engine.py:1728 |
 | `warm_vectors` | src/tessellate/search/engine.py:369 |
 
 ### src/tessellate/search/explain_words.py (3)

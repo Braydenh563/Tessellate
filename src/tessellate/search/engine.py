@@ -1478,11 +1478,12 @@ def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool
     if not _asks_for_something(terms, asked):
         return [], terms, False
     by_limit = not (terms or asked.phrases or _title_terms(asked))
-    rows, terms = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
-    rows = _filter_rows(session, rows, asked) if rows else rows
+    #: Indexed, not unpacked: CodeQL read every name after an unpacked call here as possibly unset.
+    candidates = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
+    rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
     if not rows:
-        return [], terms, by_limit
-    return _rank_rows(session, rows, subject, q, terms, context, hybrid), terms, by_limit
+        return [], candidates[1], by_limit
+    return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], by_limit
 
 
 def search(
@@ -1506,8 +1507,8 @@ def search(
     FTS-only answer in under 50ms on 5,000 notes) and the mode a notebook with
     no embedding backend is permanently in.
     """
-    ranked, terms, _by_limit = _ranked(session, q, ctx, limit, hybrid, kinds, depth)
-    return [_hit_for(scored, terms) for scored in ranked[:limit]]
+    found = _ranked(session, q, ctx, limit, hybrid, kinds, depth)
+    return [_hit_for(scored, found[1]) for scored in found[0][:limit]]
 
 
 def search_with_reach(

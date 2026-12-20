@@ -19,7 +19,6 @@ from tessellate.core import deps, jobruns, jobs
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import app_import, filing_retry, manager, manager_text, tag_suggestions
 from tessellate.entry.filing_late import LateFiling as _LateFiling
-from tessellate.entry.filing_retry import retry_stand_ins, stand_ins_waiting  # noqa: F401 - kept here for the launch and its tests
 from tessellate.search import search_manager
 
 logger = logging.getLogger("tessellate.api.entries")

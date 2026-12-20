@@ -34,7 +34,8 @@ KIND_CONFIDENCE = 75
 
 _WORD = re.compile(r"[a-z]+")
 _LEAD = re.compile(r"^\W*([A-Za-z][A-Za-z' -]{0,40}?)\s*:\s")
-_CHECK = re.compile(r"^\s*[-*]?\s*\[[ xX]?\]", re.M)
+#: Spaces and tabs only, each run once: `\s*[-*]?\s*` read a run of tabs two ways (CodeQL, polynomial).
+_CHECK = re.compile(r"^[ \t]*(?:[-*][ \t]*)?\[[ xX]?\]", re.M)
 _PHONE = re.compile(r"(?<!\d)\+?\d[\d ()-]{7,}\d(?!\d)")
 _MONEY_PAIR = re.compile(r"\b[A-Za-z]{3,}\s+\$?\d+(?:\.\d{2})?\b")
 _FEELING = (
