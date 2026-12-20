@@ -18,8 +18,8 @@
     const card = captureCard.root;
     if (!card.dataset.stage) {
       card.dataset.stage = "1";
-      const attach = captureCardButton("ghost small icon-only", "Add pictures or files", "ph-paperclip", "picture");
-      const file = captureCardEl("input", "hidden", { type: "file", accept: ATTACH_ACCEPT, multiple: "", tabindex: "-1", "aria-hidden": "true", "aria-label": "Choose pictures or files for this note", "data-cc": "file" });
+      const attach = captureCardButton("ghost small icon-only", "Attach files", "ph-paperclip", "picture");
+      const file = captureCardEl("input", "hidden", { type: "file", accept: ATTACH_ACCEPT, multiple: "", tabindex: "-1", "aria-hidden": "true", "aria-label": "Choose files to attach to this note", "data-cc": "file" });
       card.querySelector(".capture-card-modes").after(attach, file);
       const thumbs = captureCardEl("div", "capture-card-thumbs", { "data-cc": "thumbs", hidden: "" });
       const chips = captureCardEl("div", "chat-attachments capture-card-chips hidden", { "data-cc": "chips", role: "group", "aria-label": "Files for this note" });

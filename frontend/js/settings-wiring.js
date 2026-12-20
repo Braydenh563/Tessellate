@@ -1880,6 +1880,8 @@ function clearStagedImages() {
 
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
 onSurface("notes", () => {
+  //: The one list (attach-accept.js, L-chat-728): a type the note route refuses is greyed out in the picker, as in the capture bar and in Chat.
+  lazyScript("/js/attach-accept.js").then((ok) => { if (ok) $("entry-attach-file-input").accept = ATTACH_ACCEPT; });
   $("entry-attach-file").addEventListener("click", () => $("entry-attach-file-input").click());
   $("entry-attach-file-input").addEventListener("change", async (e) => {
     const files = Array.from(e.target.files);
