@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Sign-offs and fillers ("got it", "no thanks", "hold on", "um", "dunno", "idk") get a short reply instead of a search or a re-answer, and "nvm" or "cancel that" drops an open "What should the note say?" question. L-chat-739.
 - Chat plans "add a step to the golf goal: X", "mark <step> as done" for a goal step with no goal named, and "new document called X" (blank) as acts. L-chat-732.
 - Chat reads "ok", "by the way", "actually" and "back to the trip," as openers rather than topics, and "no, I meant the chess club" asks the turn before again about that note. L-chat-737.
 - An answer to a question the composer just asked (a new note's text, a reminder's wording, a rename) now fills that slot instead of being searched as a question. L-chat-733.

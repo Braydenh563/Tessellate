@@ -887,7 +887,7 @@ def _follow_one(question: str, turns: list[dict]) -> FollowOn | None:
     last = turns[-1]
     previous = str(last.get("question") or "").strip()
     text = (question or "").strip()
-    if composer_follow_rank.app_verb(text):
+    if composer_follow_rank.no_follow(text):
         return None
     for reader in _FOLLOW_READERS:
         got = reader(text, previous, last, turns)

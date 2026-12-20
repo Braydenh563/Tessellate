@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_openers, composer_replies, meaning
+from tessellate.ai import act_registry, composer_openers, composer_replies, meaning, question_noise
 
 log = logging.getLogger(__name__)
 
@@ -302,6 +302,8 @@ _DETAIL_PREFIX = {
 _DETAIL_NEW_ASK = re.compile(r"^(?:(?:what|when|where|who|whom|which|why|how|is|are|do|does|did|can|could|would|show|find|open|list|search|tell|give)\b|no\b|not\b|never mind\b|forget\b|cancel\b|stop\b)", re.I)
 
 
+#: "nvm", "cancel that" after "What should the note say?" drop the open act; nothing is waiting for Confirm yet.
+_DETAIL_DROP = re.compile(r"^(?:nvm|never ?mind|cancel|forget it|drop it|skip it|scrap that)\b", re.I)
 reword_opener = composer_openers.reword
 
 
@@ -312,6 +314,9 @@ def pending_detail(history: list[dict] | None) -> str:
     last = history[-1]
     kind = open_ended(str(last.get("question") or ""))
     answer = " ".join(str(last.get("answer") or "").split())
+    #: "remind me" and "remind me to call Sam" (no day) ask the same thing: what, and when.
+    if answer.startswith("What should I remind you about, and when?"):
+        return "reminder"
     return kind if kind in _DETAIL_PREFIX and answer.startswith(_DETAIL[kind]) else ""
 
 
@@ -319,7 +324,9 @@ def fill_detail(question: str, history: list[dict] | None) -> str | None:
     """The act `question` completes, said whole, or None when it is not the slot's answer."""
     kind = pending_detail(history)
     said = " ".join((question or "").split())
-    if not kind or not said or "?" in said or open_ended(said) or _DETAIL_NEW_ASK.match(said):
+    if kind and _DETAIL_DROP.match(said):
+        return "never mind"
+    if not kind or not said or "?" in said or open_ended(said) or _DETAIL_NEW_ASK.match(said) or question_noise.social_kind(said):
         return None
     return _DETAIL_PREFIX[kind] + said
 
