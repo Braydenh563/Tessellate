@@ -348,6 +348,7 @@ CONTRACTS: dict[str, tuple[tuple[Pre, ...], tuple[Post, ...]]] = {
     "restore_note": ((_pre_restorable,), (_post_binned(False),)),
     "set_reminder": ((), (_post_reminder,)),
     "complete_reminder": ((), (_post_reminder,)),
+    "add_event": ((), (_post_reminder,)),
     "rename_tag": ((_pre_rename_differs, _pre_tag_exists("old")), (_post_tag_gone,)),
     "delete_tag": ((_pre_tag_exists("name"),), (_post_tag_gone,)),
     "create_category": ((), (_post_category_present("name"),)),

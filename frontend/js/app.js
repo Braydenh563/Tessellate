@@ -822,6 +822,7 @@ function startApp() {
   apiJson("/desktop/fullscreen", { silent: true })
     .then((state) => {
       const chrome = state?.available ? "native" : "";
+      appFsSet(state);
       document.documentElement.dataset.chrome = chrome;
       prefs.set("windowChrome", chrome);
     })

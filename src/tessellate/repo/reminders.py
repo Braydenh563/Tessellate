@@ -176,6 +176,29 @@ def twin(session: Session, text: str, due_at: datetime) -> int | None:
     )
 
 
+def people_links(session: Session, names: list[str]) -> list[dict]:
+    """Each name with the entity page it names, or None: a case-folded match on an entity's name or alias,
+    followed through a merge. Nothing is created: the page exists because a note named the person. Read
+    now from the name, never stored beside it."""
+    if not names:
+        return []
+    from tessellate.ai.entities import _survivor
+    from tessellate.core.database import Entity
+
+    rows = list(session.scalars(select(Entity)))
+    by_name: dict[str, Entity] = {}
+    for row in rows:
+        by_name.setdefault((row.name or "").casefold(), row)
+    for row in rows:
+        for alias in row.aliases or []:
+            by_name.setdefault(str(alias).casefold(), row)
+    found = []
+    for name in names:
+        entity = _survivor(session, by_name.get(name.casefold()))
+        found.append({"name": name, "entity_id": entity.id if entity is not None else None})
+    return found
+
+
 def create(session: Session, **fields) -> Reminder:
     reminder = Reminder(**fields)
     session.add(reminder)

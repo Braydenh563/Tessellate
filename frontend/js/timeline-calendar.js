@@ -460,7 +460,7 @@
     }
     const all = day ? day.items : [];
     if (!hourly) return timelineCalFill(cell, key, day, all, place, stop);
-    const items = all.filter((row) => timelineCalTimed(row) && row.when.getHours() === place);
+    const items = [...all.filter((row) => timelineCalTimed(row) && row.when.getHours() === place), ...timelineEvent.hourGhosts(all, place)];
     //: An hour's two lines hold two rows, or one and "+n".
     const shown = items.length <= TIMELINE_CAL_HOUR_ROWS ? items : items.slice(0, TIMELINE_CAL_HOUR_ROWS - 1);
     for (const row of shown) cell.appendChild(timelineCalItem(row, stop));
@@ -597,7 +597,7 @@
   function timelineCalGlyph(row) {
     if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
-    if (row.kind === "reminder") return "ph:bell-simple";
+    if (row.kind === "reminder") return row.event ? "ph:calendar-check" : "ph:bell-simple";
     if (row.kind === "goal") return "ph:target";
     if (row.placedBy === "meeting") return "ph:users-three";
     if (row.kind === "document") return "ph:file-text";
@@ -608,8 +608,8 @@
   function timelineCalItem(row, stop) {
     //: A written note's moment is when it was typed, which is not its time on the grid.
     const clocked = row.kind === "reminder" || row.placedBy === "meeting" || row.placedBy === "mentioned";
-    const time = row.allDay || !clocked ? "" : TIMELINE_CAL_TIME.format(row.when);
-    const item = smallButton(`${timelineCalGlyph(row)} ${time ? `${time} ` : ""}${row.title}`, row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row));
+    const time = row.allDay || row.hourSpan || !clocked ? "" : timelineEvent.clock(row, TIMELINE_CAL_TIME);
+    const item = smallButton(`${timelineCalGlyph(row)} ${time ? `${time} ` : ""}${row.title}`, row.hourSpan ? `Continues until ${TIMELINE_CAL_TIME.format(row.end)}: ${row.title}` : row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row));
     item.classList.toggle("is-also", Boolean(row.also));
     const timed = row.kind === "reminder" || row.placedBy === "meeting";
     item.classList.add("timeline-cal-item", `is-${timed ? row.kind === "reminder" ? "reminder" : "meeting" : "note"}`);
@@ -899,12 +899,12 @@
     const after = timelineCalDate(day);
     after.setHours(hour === null ? row.when.getHours() : hour, row.when.getMinutes(), 0, 0);
     if (after.getTime() === row.when.getTime()) return;
-    if (after < new Date()) {
+    if (after < new Date() && !row.event) {
       toast("A reminder moves only to a time still ahead: drop it on today or later.", "info");
       return;
     }
     const put = (due, restore) => async () => {
-      await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify({ due_at: due, restore }) });
+      await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify({ due_at: due, restore, ...timelineEvent.shift(row, due) }) });
       timelineCal.url = "";
       paintTimeline();
       loadReminders();

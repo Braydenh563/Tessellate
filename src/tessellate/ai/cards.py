@@ -344,6 +344,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "delete_reminder": (),
     # A checked diagram is a verdict and a line number, not a thing the app opens.
     "render_mermaid": (),
+    "add_event": (_R(),),
+    "list_events": (_R("reminders"),),
     # --- everything else: numbers, names and prose ------------------------
     # Each of these returns counts, names or text with nothing behind it that
     # has a page in this app. Listing them here rather than leaving them out

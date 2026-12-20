@@ -24,9 +24,14 @@ _PEOPLE = re.compile(rf"\bwith ({_NAME}(?:(?:,\s*|\s+and\s+|,\s*and\s+){_NAME})*
 
 
 def as_list(value) -> list[str]:  # noqa: ANN001
-    """People as a clean list from a list or a "Sam, Priya" string, at most 20 names of 80 characters."""
+    """People as a clean list from a list or a "Sam, Priya" string, at most 20 names of 80 characters, a repeat (any case) dropped."""
     items = re.split(r"\s*,\s*|\s+and\s+", value) if isinstance(value, str) else (value or [])
-    return [str(p).strip()[:80] for p in items if str(p).strip()][:20]
+    seen: dict[str, str] = {}
+    for item in items:
+        name = " ".join(str(item).split())[:80]
+        if name:
+            seen.setdefault(name.casefold(), name)
+    return list(seen.values())[:20]
 
 
 def people_out(raw) -> list[str]:  # noqa: ANN001

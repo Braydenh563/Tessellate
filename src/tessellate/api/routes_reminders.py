@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import paging
+from tessellate.api import paging, reminder_events
 from tessellate.api.downloads import attachment_headers
 from tessellate.api.reminder_calendar import complete_or_refuse, reject_if_off_the_calendar
 from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
@@ -202,6 +202,7 @@ def _to_out(session: Session, reminder) -> dict:
         #: How the repeat and the alert read back, from the reader that read them.
         "repeat_words": _repeat_words(reminder.recurring),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
+        **reminder_events.fields(reminder),
     }
 
 
@@ -560,7 +561,9 @@ def list_reminders(
 @router.post("", status_code=201)
 def create_reminder(body: ReminderCreate, session: Session = Depends(get_session)) -> dict:
     reject_if_off_the_calendar(body.due_at)
-    if not body.restore:
+    reminder_events.check(body.kind, body.due_at, body.end_at)
+    #: A logged event may already be over (a contact you had); only a reminder must lie ahead.
+    if not body.restore and body.kind != "event":
         _reject_if_in_the_past(body.due_at)
     if body.entry_id is not None and body.document_id is not None:
         raise HTTPException(status_code=422, detail="A reminder is about a note or a document, not both.")
@@ -580,8 +583,9 @@ def create_reminder(body: ReminderCreate, session: Session = Depends(get_session
         priority=body.priority,
         recurring=body.recurring,
         alert_minutes=body.alert_minutes,
-        done=body.restore and body.done,
+        done=(body.restore and body.done) or (body.kind == "event" and reminder_events.has_ended(body.due_at, body.end_at, utcnow())),
         **reminder_detail.stored(body.model_dump()),
+        **reminder_events.stored(body.kind, body.end_at),
     )
     session.commit()
     return {**_to_out(session, reminder), "duplicate": twin is not None}
@@ -747,6 +751,18 @@ def _apply_done(session: Session, reminder, done: bool | None, tz_offset_minutes
         log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")
 
 
+def _move_start(reminder, body: ReminderUpdate) -> None:
+    """A new start. Its own time handed back (the edit form's minute) changes nothing, so a
+    rule's chosen day (`repeat_day`) and its seconds stay."""
+    if body.due_at is None or not (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
+        return
+    if not body.restore and "event" not in (body.kind, reminder.kind):
+        _reject_if_in_the_past(body.due_at)
+    if _naive_utc(body.due_at) != _naive_utc(reminder.due_at):
+        reminder.repeat_day = None
+    reminder.due_at = body.due_at
+
+
 @router.put("/{reminder_id}")
 def update_reminder(
     reminder_id: int,
@@ -757,15 +773,11 @@ def update_reminder(
     reminder = _writable(session, reminder_id)
     if body.text is not None:
         reminder.text = body.text
-    #: Its own time handed back (the edit form's minute) changes nothing, so a
-    #: rule's chosen day (`repeat_day`) and its seconds stay.
     reject_if_off_the_calendar(body.due_at)
-    if body.due_at is not None and (body.restore or not _is_its_own_time(body.due_at, reminder.due_at)):
-        if not body.restore:
-            _reject_if_in_the_past(body.due_at)
-        if _naive_utc(body.due_at) != _naive_utc(reminder.due_at):
-            reminder.repeat_day = None
-        reminder.due_at = body.due_at
+    _move_start(reminder, body)
+    sent = {name: getattr(body, name) for name in ("kind", "end_at") if name in body.model_fields_set}
+    if sent or (body.due_at is not None and reminder.kind == "event"):
+        reminder_events.apply_update(reminder, sent, start=reminder.due_at)
     if body.priority is not None:
         reminder.priority = body.priority
     if body.recurring is not None:
