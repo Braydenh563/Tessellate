@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15072, test files 4481, tests 30672, plan headings 674, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15077, test files 4482, tests 30676, plan headings 675, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15072)
+## Backend modules (15077)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18534,6 +18534,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `uk_to_us` | src/tessellate/ai/chat_directives_render.py:160 |
 | `us_to_uk` | src/tessellate/ai/chat_directives_render.py:147 |
 | `whole` | src/tessellate/ai/chat_directives_render.py:276 |
+
+### src/tessellate/ai/chat_recall.py (5)
+
+| Name | File:line |
+|---|---|
+| `_by_meaning` | src/tessellate/ai/chat_recall.py:62 |
+| `_by_words` | src/tessellate/ai/chat_recall.py:44 |
+| `_messages` | src/tessellate/ai/chat_recall.py:25 |
+| `_row` | src/tessellate/ai/chat_recall.py:33 |
+| `recall` | src/tessellate/ai/chat_recall.py:91 |
 
 ### src/tessellate/ai/chunks.py (4)
 
@@ -23331,10 +23341,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_norm` | src/tessellate/ai/followup_context.py:38 |
-| `named_by_last_answer` | src/tessellate/ai/followup_context.py:42 |
-| `named_ids` | src/tessellate/ai/followup_context.py:49 |
-| `reuses_last_answer` | src/tessellate/ai/followup_context.py:21 |
+| `_norm` | src/tessellate/ai/followup_context.py:41 |
+| `named_by_last_answer` | src/tessellate/ai/followup_context.py:45 |
+| `named_ids` | src/tessellate/ai/followup_context.py:52 |
+| `reuses_last_answer` | src/tessellate/ai/followup_context.py:26 |
 
 ### src/tessellate/ai/followups.py (3)
 
@@ -27318,10 +27328,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_delete_skill` | src/tessellate/ai/tools/tool_skills.py:138 |
-| `_excerpts` | src/tessellate/ai/tools/tool_skills.py:29 |
-| `_search_chat_history` | src/tessellate/ai/tools/tool_skills.py:57 |
-| `_verify_block` | src/tessellate/ai/tools/tool_skills.py:111 |
+| `_delete_skill` | src/tessellate/ai/tools/tool_skills.py:101 |
+| `_excerpts` | src/tessellate/ai/tools/tool_skills.py:26 |
+| `_search_chat_history` | src/tessellate/ai/tools/tool_skills.py:54 |
+| `_verify_block` | src/tessellate/ai/tools/tool_skills.py:74 |
 
 ### src/tessellate/ai/tools/tool_table.py (8)
 
@@ -37665,7 +37675,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30672)
+## Tests (30676)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38253,6 +38263,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_quiz_source_l284.py | 5 |
 | tests/test_chat_quiz_sources_l306.py | 2 |
 | tests/test_chat_recall_kinds_l132.py | 1 |
+| tests/test_chat_recall_meaning.py | 4 |
 | tests/test_chat_recount_b.py | 18 |
 | tests/test_chat_recount_l125.py | 3 |
 | tests/test_chat_recount_l144.py | 12 |
@@ -42153,7 +42164,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (674)
+## Plan headings (675)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -42564,6 +42575,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:651 |
 | Parked from LEDGER, 2026-12-12 | docs/roadmap/BACKLOG.md:657 |
 | Parked from LEDGER, 2026-12-13 | docs/roadmap/BACKLOG.md:663 |
+| Past chats by meaning, 2026-12-20 (L-chat-838) | docs/roadmap/CHAT_PLAN.md:1894 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:536 |
 | Phase 11: the phone, done properly | docs/roadmap/UI_MODERNISATION_PLAN.md:547 |

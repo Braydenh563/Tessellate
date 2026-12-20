@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: past chats are recalled by meaning as well as by words, in agent mode and in "what did we say about X" outside it, through one function (L-chat-838; the newest 40 chats, no stored index).
 - Chat: a follow-up like "why?" no longer re-sends, in full, the notes the last answer already named; the agent prompt carries them short with `get_note` to read the rest (L-chat-825, measured 22 percent fewer prompt characters on a three-note turn).
 - Search: the re-rank pass is confirmed wired in `search` and `search_with_reach` behind the Settings switch, with an engine-level test (L-chat-840, a duplicate of the built L-chat-824).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
