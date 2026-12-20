@@ -1477,13 +1477,18 @@ def _ranked(session: Session, q: str, ctx: dict | None, limit: int, hybrid: bool
     # returns every note is not an answer, it is noise with a scrollbar.
     if not _asks_for_something(terms, asked):
         return [], terms, False
-    by_limit = not (terms or asked.phrases or _title_terms(asked))
-    #: Indexed, not unpacked: CodeQL read every name after an unpacked call here as possibly unset.
+    #: Indexed, not unpacked, and no local for the limit flag: CodeQL read names set
+    #: before these calls as possibly unset at the returns (alerts 2648 to 2656).
     candidates = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
     rows = _filter_rows(session, candidates[0], asked) if candidates[0] else candidates[0]
     if not rows:
-        return [], candidates[1], by_limit
-    return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], by_limit
+        return [], candidates[1], _reads_by_limit(terms, asked)
+    return _rank_rows(session, rows, subject, q, candidates[1], context, hybrid), candidates[1], _reads_by_limit(terms, asked)
+
+
+def _reads_by_limit(terms: list, asked) -> bool:  # noqa: ANN001
+    """Whether `limit` decides how many rows are read: only a filter with no words."""
+    return not (terms or asked.phrases or _title_terms(asked))
 
 
 def search(

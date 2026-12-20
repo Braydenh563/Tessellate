@@ -59,3 +59,14 @@ def test_a_kind_files_in_the_category_the_notebook_keeps_it_in_and_never_makes_o
     assert filing_first.read_first(session, "Felt flat today and skipped the gym").name == "Personal"
     assert filing_first.read_first(session, "- [ ] buy milk\n- [ ] post the card").name == "Personal"
     assert filing_first.read_first(session, '"A line worth keeping."') is None  # no Quotes category: left to the vote
+
+
+@pytest.mark.parametrize("text", ["\t- [ ] milk\n  * [x] eggs", "[] one\n[X] two", " -\t[ ] a\n-[ ] b"])
+def test_a_checklist_is_read_whatever_its_indent_or_marker(text):
+    assert filing_first.kind_of(text) == "checklist"
+
+
+def test_a_long_run_of_tabs_is_read_in_linear_time():
+    # CodeQL flagged the old leading-space regex as polynomial on tab runs.
+    text = ("\t" * 50_000 + "x\n") * 20
+    assert filing_first.kind_of(text) is None
