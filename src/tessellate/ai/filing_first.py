@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import plain_words, recognise
+from tessellate.ai import plain_words, recognise_units
 from tessellate.core.database import Category, Entry
 
 #: A category is chosen by its opening word only when its notes open with it this often.
@@ -82,11 +82,11 @@ def kind_of(content: str) -> str | None:
         return "journal"
     if len(text.split()) <= 8 and _PHONE.search(text):
         return "contact"
-    if recognise.kitchen_measures(text) >= 2:
+    if recognise_units.kitchen_measures(text) >= 2:
         return "recipe"
     if len(_MONEY_PAIR.findall(text)) >= 3:
         return "spending"
-    if recognise.says_bill(text):
+    if recognise_units.says_bill(text):
         return "bill"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"

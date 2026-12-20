@@ -1,5 +1,8 @@
 """Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-150: a Mermaid timeline imports onto a board as frames with stickies."""
-import pathlib, subprocess, json, textwrap
+import pathlib
+import subprocess
+import json
+import textwrap
 
 JS = pathlib.Path("frontend/js")
 

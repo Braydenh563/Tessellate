@@ -3,7 +3,6 @@ Settings, never sent back, left out of backups and handed to the embedding downl
 
 from __future__ import annotations
 
-import json
 
 from tessellate.core import deps, embedmodels, secrets_store
 from tessellate.core.backup_bundle import _NOT_BACKED_UP

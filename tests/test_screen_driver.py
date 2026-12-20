@@ -64,8 +64,6 @@ def test_only_a_tool_result_starts_it():
 
 def test_a_walk_can_be_undone():
     """Source text: the walk puts a step on the undo stack that returns to where it began."""
-    text = (ROOT / "frontend/js/screen-driver.js").read_text() if "ROOT" in globals() else None
-    from pathlib import Path
-    text = text or (Path(__file__).resolve().parents[1] / "frontend/js/screen-driver.js").read_text()
+    text = (JS_DIR / "screen-driver.js").read_text(encoding="utf-8")
     assert "const from = location.hash" in text
     assert "pushUndo(`Walk to ${last.name}`, () => (location.hash = from)" in text
