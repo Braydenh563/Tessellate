@@ -158,8 +158,16 @@ def _table() -> tuple:
 THESAURUS_PER_WORD = 4
 
 
+#: The verbs and adverbs a question is built from: their dictionary senses ("know" is live, "much" is lots)
+#: would match notes the question never named, so the general list leaves them alone.
+_QUESTION_WORDS = frozenset("know save much many have make get see take give find tell say think want need show keep like look put set run go come".split())
+
+
 def _thesaurus(word: str) -> list[str]:
     from tessellate import data
+
+    if word in _QUESTION_WORDS:
+        return []
 
     words = data.table("thesaurus.json")["words"]
     for form in forms(word):
