@@ -210,6 +210,10 @@
     radio.addEventListener("change", () => docAiLazy("docAiVerbChanged"));
   }
 
+  for (const radio of document.querySelectorAll('input[name="doc-ai-mode"]')) {
+    radio.addEventListener("change", () => docAiLazy("docAiModeChanged"));
+  }
+
   $("doc-ai-history").addEventListener("click", openDocAiHistory);
 
   $("doc-extract").addEventListener("click", openDocExtractPreview);

@@ -280,3 +280,24 @@ GAPS_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
 })
 GAPS_META["answer-items"] = {"title": "Tables, pictures and files in answers", "path": "Chat, under an answer"}
+
+#: L-documents-300: the AI panel's Ask mode (documents-ai.js, routes_document_ask.py).
+GAPS_TOPICS.append({
+    "id": "document-ai-ask",
+    "keywords": (
+        "ask the document", "ask about this document", "question about a document", "ai panel ask", "ask mode",
+        "document thread", "answer from the document", "clear the thread",
+    ),
+    "body": (
+        "The AI panel in a document has two modes at the top: Edit and Ask. Edit is the panel as it has always been: "
+        "Atlas proposes a change and you accept or discard it. Ask answers a question about the document and never "
+        "proposes a change. Type the question and press Ask (or Enter). Atlas answers from the document's text only, and "
+        "says so when the document does not say. Each question and answer is kept in a thread for that document, "
+        "newest at the bottom, and is still there when you open the panel again, even after a reload. The ... menu above "
+        "the thread has Clear, which empties it. The mode you chose is remembered for each document until the app is "
+        "closed. Ask needs a model: with none running it says so and keeps nothing. Answers are shown as text with "
+        "Markdown formatting, and the document itself is never changed."
+    ),
+    "badge": {"label": "Documents", "tab": "documents"},
+})
+GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "path": "Library tab, Documents, the AI button, Ask"}

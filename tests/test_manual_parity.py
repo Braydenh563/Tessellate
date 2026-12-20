@@ -1041,3 +1041,15 @@ def test_the_guide_says_matching_records_lists_every_kind() -> None:
     assert "The answer reads them too, with a model or without" in text
     for label in chat_items.LABELS.values():
         assert label.lower() in text.lower(), label
+
+
+def test_the_ai_panels_ask_mode_is_in_the_guide_in_the_controls_words() -> None:
+    """L-documents-300: Edit and Ask, the thread, Clear and the no-edit promise are named in the Guide as the panel says them."""
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "document-ai-ask"))
+    html = index_html_text()
+    js = (FRONTEND / "js" / "documents-ai.js").read_text(encoding="utf-8")
+    for word in ("Edit", "Ask", "Clear", "thread", "never proposes a change"):
+        assert word in body, word
+    assert 'value="ask"' in html and "Clear" in js and "/ai-ask" in js

@@ -143,10 +143,160 @@
     docAiDiffTimer = setTimeout(docAiResultEdited, 300);
   });
 
+  //: **Ask mode** (L-documents-300): the same input sends a question to `/ai-ask` and the panel shows the
+  //: document's thread. Which mode a document was last in is kept for this session only (a Map, not storage).
+  const docAiModes = new Map();
+  function docAiMode() {
+    return $("doc-ai-panel").querySelector('input[name="doc-ai-mode"]:checked')?.value || "edit";
+  }
+
+  //: Newest at the bottom, so the view is scrolled to the end after every draw. An answer is model text, so it
+  //: goes through `renderMarkdown` (the chat's renderer, no raw HTML), a question through textContent.
+  let docAiThread = [];
+  function docAiAskRender(turns) {
+    docAiThread = turns;
+    const thread = $("doc-ai-thread");
+    thread.replaceChildren();
+    if (!turns.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted empty-line";
+      empty.textContent = "No questions yet. Ask one about this document below.";
+      thread.append(empty);
+    }
+    for (const turn of turns) {
+      const question = document.createElement("div");
+      question.className = "doc-ai-turn-q";
+      question.textContent = turn.question;
+      const answer = document.createElement("div");
+      answer.className = "doc-ai-turn-a";
+      renderMarkdown(answer, turn.answer);
+      thread.append(question, answer);
+    }
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  async function docAiAskLoad() {
+    const id = currentDoc?.id;
+    const status = $("doc-ai-status");
+    try {
+      const body = await apiJson(`/documents/${id}/ai-ask`, { silent: true });
+      if (currentDoc?.id !== id) return;
+      docAiAskRender(body.turns || []);
+    } catch (error) {
+      status.classList.add("error");
+      status.textContent = error.message;
+    }
+  }
+
+  //: Undo and Redo of an ask or a Clear: the thread is put back as it was (`PUT /ai-ask`), shown if the panel is on it.
+  function docAiThreadSet(id, turns) {
+    return async () => {
+      const body = await apiJson(`/documents/${id}/ai-ask`, {
+        method: "PUT",
+        body: JSON.stringify({ turns: turns.map(({ question, answer }) => ({ question, answer })) }),
+      });
+      if (currentDoc?.id === id && !$("doc-ai-panel").classList.contains("hidden")) docAiAskRender(body.turns);
+    };
+  }
+
+  async function docAiAskClear() {
+    if (!(await confirmDialog("Clear every question and answer about this document?", { confirmLabel: "Clear" }))) return;
+    const id = currentDoc.id;
+    const before = docAiThread;
+    try {
+      await apiJson(`/documents/${id}/ai-ask`, { method: "DELETE" });
+      docAiAskRender([]);
+      $("doc-ai-status").textContent = "Thread cleared.";
+      pushUndo("Clear the thread", docAiThreadSet(id, before), docAiThreadSet(id, []));
+    } catch (error) {
+      $("doc-ai-status").classList.add("error");
+      $("doc-ai-status").textContent = error.message;
+    }
+  }
+
+  async function runDocAiAsk() {
+    const question = $("doc-ai-instruction").value.trim();
+    const status = $("doc-ai-status");
+    if (!question) {
+      status.classList.add("error");
+      status.textContent = "Type a question first.";
+      return;
+    }
+    const id = currentDoc.id;
+    const before = docAiThread;
+    status.classList.remove("error");
+    setLabel(status, `ph:spin ${progressPhaseText("reaching")}`);
+    docAiController = new AbortController();
+    $("doc-ai-run").classList.add("hidden");
+    $("doc-ai-cancel-run").classList.remove("hidden");
+    try {
+      const body = await apiJson(`/documents/${id}/ai-ask`, {
+        method: "POST",
+        signal: docAiController.signal,
+        body: JSON.stringify({ question }),
+      });
+      if (!body.turn) {
+        status.classList.add("error");
+        status.textContent = body.message;
+        return;
+      }
+      $("doc-ai-instruction").value = "";
+      status.textContent = "";
+      if (currentDoc?.id === id) await docAiAskLoad();
+      pushUndo("Ask about the document", docAiThreadSet(id, before), docAiThreadSet(id, [...before, body.turn]));
+    } catch (error) {
+      if (error.name === "AbortError") {
+        status.textContent = "Stopped. Nothing was kept.";
+      } else {
+        status.classList.add("error");
+        status.textContent = error.message;
+      }
+    } finally {
+      docAiController = null;
+      $("doc-ai-run").classList.remove("hidden");
+      $("doc-ai-cancel-run").classList.add("hidden");
+    }
+  }
+
+  //: The Clear menu is built once, on the first Ask: a ⋯ menu (`kebabMenu`), not a loose button.
+  function docAiAskMenu() {
+    const slot = $("doc-ai-ask-menu");
+    if (slot.firstChild) return;
+    slot.append(kebabMenu([{ label: "ph:trash Clear", danger: true, run: docAiAskClear }], "Thread actions"));
+  }
+
+  function docAiModeChanged() {
+    const mode = docAiMode();
+    if (currentDoc) docAiModes.set(currentDoc.id, mode);
+    $("doc-ai-status").textContent = "";
+    $("doc-ai-status").classList.remove("error");
+    showDocAiResult(null);
+    syncDocAiPanel();
+    if (mode === "ask") {
+      docAiAskMenu();
+      docAiAskLoad();
+    }
+    $("doc-ai-instruction").focus();
+  }
+
   // The run button, the instruction placeholder, and the scope hint all read
   // differently per verb: kept in one place so switching verbs updates all
   // three together rather than three separate change listeners drifting.
   function syncDocAiPanel() {
+    const asking = docAiMode() === "ask";
+    //: Ask has no verbs, no proposal and no Apply: only the thread, the question and the one button.
+    $("doc-ai-verb").classList.toggle("hidden", asking);
+    $("doc-ai-ask-block").classList.toggle("hidden", !asking);
+    //: What the gated controls say when no model is connected follows the mode (`syncModelGatedControls` reads it each pass).
+    $("doc-ai-instruction").dataset.needsModel = asking ? "Asking Atlas needs a model" : "Rewriting with Atlas needs a model";
+    $("doc-ai-run").dataset.needsModel = asking ? "Asking Atlas needs a model" : "AI editing needs the local AI";
+    syncModelGatedControls();
+    if (asking) {
+      setLabel($("doc-ai-run"), "ph:chat-teardrop-text Ask");
+      $("doc-ai-instruction").placeholder = "e.g. “what is the deadline?”, “who is it for?”";
+      $("doc-ai-scope").textContent = "Atlas answers from this document only and never changes it.";
+      return;
+    }
     const verb = docAiVerb();
     const selection = ($("doc-ai-panel").dataset.selection || "").trim();
     const selectionWords = wordCount(selection);
@@ -210,12 +360,20 @@
     if (editRadio) editRadio.checked = true;
     showDocAiResult(null);
     $("doc-ai-status").textContent = "";
+    //: The mode is the document's own for this session; a document not asked about opens on Edit.
+    const mode = docAiModes.get(currentDoc.id) || "edit";
+    $("doc-ai-panel").querySelector(`input[name="doc-ai-mode"][value="${mode}"]`).checked = true;
     syncDocAiPanel();
+    if (mode === "ask") {
+      docAiAskMenu();
+      docAiAskLoad();
+    }
     $("doc-ai-panel").classList.remove("hidden");
     $("doc-ai-instruction").focus();
   }
 
   async function runDocAiEdit() {
+    if (docAiMode() === "ask") return runDocAiAsk();
     const verb = docAiVerb();
     const instruction = $("doc-ai-instruction").value.trim();
     const selection = $("doc-ai-panel").dataset.selection || "";
@@ -399,5 +557,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { acceptDocAiEdit, docAiVerbChanged, openDocAiPanel, runDocAiEdit });
+  Object.assign(window, { acceptDocAiEdit, docAiModeChanged, docAiVerbChanged, openDocAiPanel, runDocAiEdit });
 })();

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 45 | 0 | 1 | 3 | 45 |
+| documents | 0 | 44 | 0 | 1 | 3 | 44 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -286,7 +286,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-297** `documents` open, M: [low] History for code counts words ("You · +4 words", "8 words"). From deep audit code 2026-12-19, K-20, low copy. Evidence: History dialog on a code file. Verified: Lines or characters for code.. Fix (the class): Use lines for code types.
 - [ ] **L-documents-298** `documents` open, M: [low] The palette ">" for a code file lists prose commands: Document statistics (words, reading ease), Paste as plain text, Open the calculator. From deep audit code 2026-12-19, K-21, low ux. Evidence: Palette list on a JS doc. Verified: Commands fit the file type.. Fix (the class): Filter by type.
 - [ ] **L-documents-299** `documents` open, M: [low] Ctrl+Shift+O (VS Code go-to-symbol) leaves the editor for the app's Chats panel; symbols are on Ctrl+Alt+O. From deep audit code 2026-12-19, K-22, low ux. Evidence: Pressed in a code doc. Verified: Not hijacked in the editor.. Fix (the class): Scope the app shortcut out of the code editor.
-- [ ] **L-documents-300** `documents` open, M: Document AI bar that answers questions about the document without proposing an edit, with its own thread. From BACKLOG audit 2026-12-19, BL-5-4, area documents, impact 3. Evidence: Edit half built (doc-ai-panel index.html:5983, #doc-ai-instruction); the conversational ask exists only for code documents (#doc-assist-question index.html:5853); DOCUMENTS_PLAN INBOX 409 row is closed (design kept)
 - [ ] **L-documents-301** `documents` open, L: Per-language autocorrect lists and non-English grammar rules for documents. From BACKLOG audit 2026-12-19, BL-5-11, area documents, impact 1. Evidence: French, German, Spanish spelling packs built (tests/test_spell_packs_1111.py); grammar stays English and autocorrect lists per language are not built (own text)
 - [ ] **L-documents-302** `documents` open, M: Cold first document open under 200 ms by laying out the Documents surface while idle. From BACKLOG audit 2026-12-19, BL-5-13, area performance, impact 2. Evidence: Measured 240 ms median; L-world-class-40 is not an open LEDGER row (grep LEDGER.md empty)
 - [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only

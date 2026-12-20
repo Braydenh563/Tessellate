@@ -5900,6 +5900,27 @@ Link to another note with [[its first few words]]."></textarea>
               title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
           </span>
         </div>
+        <!-- **Edit or Ask** (L-documents-300): Edit is the panel below as it was; Ask answers a question about the
+             document in a thread kept per document and never proposes a change. The same `.segmented-control`
+             radio group as the verbs; its '?' is the help recipe. -->
+        <div class="doc-ai-mode-row">
+          <div id="doc-ai-mode" class="segmented-control" role="radiogroup" aria-label="Edit the document or ask about it">
+            <label><input type="radio" name="doc-ai-mode" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
+            <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i> Ask</label>
+          </div>
+          <button type="button" class="icon-only ghost small dialog-head-btn"
+            data-help-for="doc-ai-mode-help" aria-controls="doc-ai-mode-help"
+            aria-expanded="false" title="About Edit and Ask" aria-label="About Edit and Ask">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="help-body hidden" id="doc-ai-mode-help" role="dialog" aria-label="About Edit and Ask">
+          <p>Edit proposes a change to the document, which you accept or discard.</p>
+          <p>Ask answers a question about the document and never changes it. Atlas answers from the
+            document's text only, and says so when the document does not say.</p>
+          <p>Each question and answer is kept in a thread for this document. Clear, in the menu above
+            the thread, empties it.</p>
+        </div>
         <!-- **The three verbs, with the icon each one already has elsewhere in
              the app** (INBOX 158, "redesign the edit write remove toggle, it is
              ugly"). Still `.segmented-control` and still a radio group: INBOX
@@ -5943,6 +5964,15 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="doc-ai-run" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one."><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Suggest an edit</button>
           <button id="doc-ai-cancel-run" class="ghost hidden" type="button"
             title="Stop Atlas: the document is untouched"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+        </div>
+        <!-- The Ask thread: newest at the bottom, shown only in Ask mode (documents-ai.js builds the turns and the
+             Clear menu; an answer is drawn by `renderMarkdown`, never from raw HTML). -->
+        <div id="doc-ai-ask-block" class="doc-ai-ask-block hidden">
+          <div id="doc-ai-ask-head" class="doc-ai-ask-head">
+            <span class="muted">About this document</span>
+            <span id="doc-ai-ask-menu"></span>
+          </div>
+          <div id="doc-ai-thread" class="doc-ai-thread" role="log" aria-live="polite" aria-label="Questions and answers about this document" data-holds-notebook></div>
         </div>
         <div id="doc-ai-offline" class="ai-offline-note notice hidden"
           data-offline-line="Needs a model. The writing check, find, outline and export work now."></div>

@@ -133,6 +133,7 @@ TOPIC_LEADS: dict[str, str] = {
     "document-base": "Show notes that share a property as a table, board or calendar in a document.",
     "document-query": "Keep a saved search's results as a live list inside a document.",
     "document-synced": "Show one paragraph of another document inside this one, and edit it from either place.",
+    "document-ai-ask": "Ask the AI a question about a document and keep the answers in a thread beside it.",
     "document-subpages": "Put a document under another one and find it again in the Library's tree.",
     "document-board": "Show a whiteboard or a mind map in a document, live to read or in a panel to edit.",
     "document-sections": "Label a document's sections, link them with reasons and draw the links as a graph.",
