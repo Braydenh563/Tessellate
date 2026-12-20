@@ -140,7 +140,7 @@ const DOC_CONSOLE_INTERRUPT_MS = 3000;
 function docConsoleOvertime(seq, lang) {
   if (!docRun || docRun.evalId !== seq) return;
   if (lang !== "python" || docRun.interrupted === seq) {
-    docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the line was still running.`);
+    docRunStop(`Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds: the line was still running.`, "timeout");
     //: The worker is gone with the names the last run left (L293); what the page holds stays and the console says which is which.
     docRunRow("info", `Stopped after ${DOC_RUN_TIMEOUT_MS / 1000} seconds. The output above is kept, and so is Problems; the names the last run left are gone. Run the file again to bring them back.`, null, docRun.consoleLog, false);
     return;
@@ -265,12 +265,12 @@ function docRunExtension(CM) {
   return docRunPanelField;
 }
 
-function docRunSetStatus(text, running) {
+function docRunSetStatus(text, running, outcome = "") {
   if (!docRun) return;
   docRun.status.textContent = text;
   docRun.running = running;
   docRun.stopButton.disabled = !running;
-  if (!running) docRunJobEnd(docRun);
+  if (!running) docRunJobEnd(docRun, outcome);
 }
 
 //: A long run in Activity (25 row 9): listed once it has gone on for two
@@ -315,14 +315,14 @@ function docRunJobArm(id) {
   }, DOC_RUN_JOB_AFTER_MS);
 }
 
-function docRunJobEnd(run) {
+function docRunJobEnd(run, outcome = "") {
   if (!run) return;
   run.jobSeq = (run.jobSeq || 0) + 1;
   clearTimeout(run.jobWait);
   clearInterval(run.jobBeat);
   const job = run.job;
   run.job = null;
-  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}`, { method: "DELETE" });
+  if (job) docRunJobCall(`/documents/run-jobs/${encodeURIComponent(job)}${outcome ? `?outcome=${outcome}` : ""}`, { method: "DELETE" });
 }
 
 function docRunClear() {
@@ -558,7 +558,7 @@ function docRunSend(message) {
   docRun.frame.contentWindow?.postMessage(message, "*");
 }
 
-function docRunStop(why) {
+function docRunStop(why, outcome = "stopped") {
   if (!docRun) return;
   clearTimeout(docRun.timer);
   docRunSend({ type: "stop", mmRun: docRun.id });
@@ -566,7 +566,7 @@ function docRunStop(why) {
   docRun.id = -1;
   docRun.evalId = 0;
   if (docRun.debug) docDebugEnded("stopped", true);
-  docRunSetStatus(why, false);
+  docRunSetStatus(why, false, outcome);
 }
 
 function docRunClose() {
@@ -577,23 +577,12 @@ function docRunClose() {
   docCmView?.focus();
 }
 
-//: The Python prompt, in place of output: what is missing, and the button
-//: that installs it. The button is the Settings row's own, reached.
+//: Run pressed with no Python: the panel repeats the card notice's sentence
+//: and nothing else, so the one install prompt is the notice's (L-documents-294).
 function docRunPythonMissing() {
   if (!docRun) return;
-  docRunRow("info", "Running Python needs the Pyodide extra: a one-time download of about 7 MB, and it works offline from then on.", null);
-  const row = docRun.log.lastElementChild;
-  const install = document.createElement("button");
-  install.type = "button";
-  install.className = "ghost small cm-run-install";
-  const icon = document.createElement("i");
-  icon.className = "ph ph-download-simple ph-lead";
-  icon.setAttribute("aria-hidden", "true");
-  install.append(icon, " Install Python");
-  install.title = "Open Settings, Packages, at Run Python files";
-  install.addEventListener("click", () => docRunOpenPythonExtra());
-  row?.appendChild(install);
-  docRunSetStatus("Not run.", false);
+  docRunRow("info", "Running Python files needs the Python runner.", null);
+  docRunSetStatus("", false);
 }
 
 //: The ten seconds, from now, for run `id`.
@@ -602,7 +591,7 @@ function docRunArmTimeout(id) {
   clearTimeout(docRun.timer);
   docRun.timer = setTimeout(() => {
     if (docRun && docRun.id === id && docRun.running) {
-      docRunStop("Stopped after 10 seconds: the script was still running.");
+      docRunStop("Stopped after 10 seconds: the script was still running.", "timeout");
     }
   }, DOC_RUN_TIMEOUT_MS);
 }

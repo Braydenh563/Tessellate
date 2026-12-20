@@ -99,9 +99,6 @@
       ".cm-run-ask": { flex: "1", display: "flex", alignItems: "baseline", gap: "var(--space-2)", minWidth: "0" },
       ".cm-run-ask .cm-run-text": { flex: "none" },
       ".cm-run-ask-field": { flex: "1", minWidth: "0", fontFamily: "inherit", fontSize: "inherit" },
-      //: Run on a .py file before the Pyodide extra is installed: the row's
-      //: one action, kept whole beside the sentence it answers.
-      ".cm-run-install": { flex: "none", whiteSpace: "nowrap" },
       //: The Debug tab: the five actions and where it stopped, the exception
       //: if that is why, then Variables, Watch, Call stack and Breakpoints as
       //: columns that fold to a stack on a narrow panel.

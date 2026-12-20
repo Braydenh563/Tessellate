@@ -454,14 +454,21 @@ function docCmExtensions(CM) {
     //: Named (WCAG 4.1.2, INBOX 433: axe, aria-input-field-name): the
     //: editable had a role of textbox and no name at all.
     //: And described (W26): Tab indents here, so the way out is said where a screen reader finds it.
-    CM.view.EditorView.contentAttributes.of({ "aria-label": "Document text", "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
+    CM.view.EditorView.contentAttributes.of({ "aria-description": "Tab indents. To leave the editor, press Escape, then Tab." }),
   ];
 }
 
 //: The browser's checker is the fallback, not the default: it is on exactly
 //: while this app has no dictionary of its own to check against.
+//: The editor's name rides with it: a code file says it is code and which language (L-documents-288).
+function docCmEditorName() {
+  const type = docFileType();
+  return type.previewable ? "Document text" : `Code editor, ${type.label}`;
+}
+
 function docCmSpellcheck(CM) {
   return CM.view.EditorView.contentAttributes.of({
+    "aria-label": docCmEditorName(),
     //: A code file never takes the browser's squiggles (`docCodeSpellFindings`).
     spellcheck: docWordlistReady() || !docFileType().previewable ? "false" : "true",
   });
@@ -474,7 +481,7 @@ function docCmSpellcheck(CM) {
 function docCmApplySpellcheck() {
   const CM = window.CM6;
   if (!docCmView || !CM || !docCmParts.spell) return;
-  if (!docCmChanged("spell", String(docWordlistReady() || !docFileType().previewable))) return;
+  if (!docCmChanged("spell", `${docWordlistReady() || !docFileType().previewable}|${docCmEditorName()}`)) return;
   docCmView.dispatch({ effects: docCmParts.spell.reconfigure(docCmSpellcheck(CM)) });
 }
 
