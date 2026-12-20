@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 216 | 0 | 1 | 55 | 216 |
+| chat | 0 | 215 | 0 | 1 | 55 | 215 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 603 | 0 | 4 | 230 | 603 |
+| all | 0 | 602 | 0 | 4 | 230 | 602 |
 
 ## Dispatch
 
@@ -268,7 +268,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
 - [ ] **L-chat-915** `chat` open, M: Give non-Atlas in-app companions the presence spells (tea, stars, knit) with their own props. From BACKLOG audit 2026-12-19, BL-device-and-owner-46, area companions, impact 1. Evidence: frontend/js/avatars-acts.js:279 NMB_SPELLS weights decide for Atlas acts only; props are .nmp-* on the Atlas figure; not in LEDGER; L152b
 - [ ] **L-chat-916** `chat` open, M: Add dangle, kick, hang with one hand and meditate perch frames for companions made from the person's figure. From BACKLOG audit 2026-12-19, BL-device-and-owner-47, area companions, impact 1. Evidence: src/tessellate/core/overlay engine_deskacts.py and sprites.EXTRA_FRAMES fall back to sit and hang; capture.CAPTURED omits them; L185b
-- [ ] **L-chat-917** `chat` open, S: Fix the first tea throw on a cold page showing no tipped cup (suspected lazy CSS race). From BACKLOG audit 2026-12-19, BL-device-and-owner-48, area companions, impact 1. Evidence: Rule .nmb-tip-tea sits in frontend/css/atlas-lazy.css:1430,1445; unproven race; not in LEDGER; L145b
 - [ ] **L-chat-918** `chat` open, S: Give the in-app companion a ledge weight for peekdown so it peeks from window corners. From BACKLOG audit 2026-12-19, BL-device-and-owner-49, area companions, impact 1. Evidence: frontend/js/avatars-acts.js:135 peekdown has no ledge weight; no clock or corner look in the app; L177b
 - [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
 - [ ] **L-chat-927** `chat` open, S: The persona and personas-off phrasings (L-chat-796) have no model-on test: pin that the model-on path reaches the same acts (decision 75), and comment the inverted personas/personas_off mapping in app_acts SETTINGS. From review of L-chat-796, 2026-12-19. Evidence: src/tessellate/ai/commands.py:500; tests/test_composer_router_1219.py has no model-on case

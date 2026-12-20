@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Companion: a tea cup tipped by a throw on a cold page no longer reproduces as missing (L-chat-917): on a reload the atlas-lazy sheet was present at 1511 ms and the cup first drawn at 1670 ms, and the tipped rule gave rotate 80deg on every one of 161 samples after the cup existed.
 - Companion: the 2026-10-12 report that a double-click leaves it floating no longer reproduces (L-general-739): perched on the bottom bar, a drag-size then a handle double-click then a face double-click and Escape left x,y at 720,774 and pose stand throughout (scaled about the perch point).
 - Companion: its gaze and shy check follow the pointer five times a second, not ten (owner's slower-gaze choice, L-ui-modernisation-641); style writes on Atlas over 4 s of circling 187 to 96.
 - Search: the limit flag is read by `_reads_by_limit` at each return, not held in a local CodeQL read as possibly unset (alerts 2655, 2656 on engine.py).
