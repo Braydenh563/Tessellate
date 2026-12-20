@@ -26,8 +26,7 @@
       // `api()` (F5) throws the server's own sentence on a refusal.
       const response = await api(`/documents/${currentDoc.id}/${path}`);
       const disposition = response.headers.get("content-disposition") || "";
-      const match = disposition.match(/filename="([^"]+)"/);
-      await saveFile(match ? match[1] : fallbackName, await response.blob());
+      await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
       const assets = Number(response.headers.get("X-Assets") || 0);
       if (assets > 0) {
         toast(`Saved with ${nounCount(assets, "image")} beside it`);
@@ -243,6 +242,11 @@
   async function deleteDocumentWithUndo(doc, ask = false) {
     //: `ask`: the menus' own question first; false means it was declined and nothing was deleted.
     if (ask && !(await confirmDialog(`Delete "${doc.title || "Untitled"}"? You can undo this straight after.`))) return false;
+    //: Words typed inside the autosave pause are saved first, or Undo restores the text from before them (L-documents-273).
+    if (currentDoc?.id === doc.id && docDirty) {
+      clearTimeout(docSaveTimer);
+      await saveDocument({ silent: true });
+    }
     await apiJson(`/documents/${doc.id}`, { method: "DELETE" });
     const title = doc.title || "Untitled";
     const action = pushUndo(
