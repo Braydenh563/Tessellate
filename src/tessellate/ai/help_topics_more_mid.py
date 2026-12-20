@@ -255,7 +255,7 @@ MID_TOPICS.extend(
                 "it stays in Uncategorised with the closest two or three, and New: "
                 "Fitness when none fits. Health, money and family notes wait unless File "
                 "health, money and family notes by their words too is on in "
-                "Settings, Background tasks. While a "
+                "Settings, Background tasks. File two by hand into one category and the saved line offers that as a rule (Stop is under the switch). While a "
                 "note shows Filing, its chip offers File by meaning now, Leave it "
                 "where it is and File it myself, and Stop in Settings, Background "
                 "tasks files every waiting note by meaning. A note you file "

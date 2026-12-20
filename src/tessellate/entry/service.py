@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category
+from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category, sensitive_rules
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
 from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
@@ -530,8 +530,8 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
         explained, call = _words_pick_first(entry, category, call, explained)
         explained = explained[:3]
         proposal = _proposal_chip(entry, category, call)
-        if call.held and call.choices:
-            held = {"category": call.choices[0][0], "topic": call.held}
+        if call.held:  # L-general-599: the topic is said even with no choice to name
+            held = sensitive_rules.held(session, call, entry.id)
         why = call.why
     except Exception:  # noqa: BLE001 - a hint never fails the status
         logger.debug("no category suggestions for entry %s", entry.id, exc_info=True)

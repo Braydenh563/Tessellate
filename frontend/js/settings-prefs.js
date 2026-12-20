@@ -119,10 +119,37 @@ async function renderPrefs() {
 // getting deleted": not one bad field, but a whole section's worth of
 // settings reset the moment anything on it was touched without the
 // Web-search tab having been opened first in the same session.
+//: **The standing rules a held topic files by** (L-general-599), under the switch they are the
+//: narrow form of: "Health notes file into Health & Fitness", each with a way to stop it.
+function renderSensitiveRules() {
+  const row = $("pref-auto-file-sensitive").closest("label");
+  let list = row.parentNode.querySelector(".sensitive-rules");
+  if (!list) {
+    list = document.createElement("div");
+    list.className = "sensitive-rules";
+    row.after(list);
+  }
+  const rules = Object.entries(prefsCache.sensitive_filing || {});
+  list.hidden = !rules.length;
+  list.replaceChildren(...rules.map(([topic, category]) => {
+    const line = document.createElement("p");
+    line.className = "muted";
+    line.textContent = `${topic} notes file into ${category}. `;
+    line.appendChild(smallButton("Stop", `${topic} notes wait for you to choose again`, async () => {
+      const kept = { ...(prefsCache.sensitive_filing || {}) };
+      delete kept[topic];
+      await setPreference("sensitive_filing", kept);
+      renderSensitiveRules();
+    }));
+    return line;
+  }));
+}
+
 function renderAutonomousSettings() {
   $("pref-autonomous-tasks").checked = Boolean(prefsCache.autonomous_tasks_enabled);
   $("pref-ai-first-filing").checked = prefsCache.ai_first_filing ?? true;
   $("pref-auto-file-sensitive").checked = Boolean(prefsCache.auto_file_sensitive);
+  renderSensitiveRules();
   $("pref-ask-when-unsure").checked = Boolean(prefsCache.ask_when_unsure);
   $("pref-filing-style").value = prefsCache.filing_style || "topic";
   $("pref-background-filing").checked = prefsCache.background_filing ?? true;

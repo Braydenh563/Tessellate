@@ -170,6 +170,21 @@ function settleCaptureStatus(status, from = filedByText({ filing_state: "pending
       const why = status.suggestion_reasons?.[name];
       offer(`ph:folder ${name}`, name, why ? `File it under ${name}. ${why}` : `File it under ${name}`);
     }
+    //: **The way out of the sensitive hold** (L-general-599): two notes of this topic were filed
+    //: by hand into one category, so the same filing is offered as a standing rule.
+    const rule = status.held_sensitive?.offer;
+    if (rule) {
+      const topic = status.held_sensitive.topic;
+      const always = smallButton(`ph:folders File ${topic} notes into ${rule} from now on`, `Notes that read as ${topic} file themselves into ${rule}. Settings, Background tasks lists this rule and can stop it.`, async () => {
+        await setPreference("sensitive_filing", { ...(prefsCache.sensitive_filing || {}), [topic]: rule });
+        if (!(await moveNotesToCategory([status.id], rule))) return;
+        for (const other of line.querySelectorAll(".capture-suggest")) other.remove();
+        line.querySelector(".jump-to-note")?.remove();
+        text.nodeValue = `Filed under “${rule}”. ${topic} notes go there from now on.`;
+      });
+      always.classList.add("capture-suggest");
+      line.appendChild(always);
+    }
     if (status.proposal?.name) {
       offer(`ph:folder-plus New: ${status.proposal.name}`, status.proposal.name, `Make the category ${status.proposal.name} and file it there. ${status.proposal.why}`);
     }
@@ -190,7 +205,7 @@ function filingOutcomeText(status) {
   }
   //: Health, money, family, the law and identity wait for the person
   //: (WORLD_CLASS 23, decision 6; Settings can let them file).
-  if (status.filed_by === "none" && status.held_sensitive?.category) {
+  if (status.filed_by === "none" && status.held_sensitive?.topic && !status.waits_why) {
     return `Saved in “${status.category}”: it reads as ${status.held_sensitive.topic}, so it waits for you to choose.`;
   }
   //: The words' own reason for waiting, the same line the hint said
