@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
-| world-class | 0 | 5 | 0 | 0 | 73 | 5 |
+| world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 357 | 2 | 8 | 233 | 359 |
+| all | 0 | 359 | 2 | 8 | 233 | 361 |
 
 ## Dispatch
 
@@ -666,6 +666,8 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-770** `general` blocked-hardware, S: Retake the README OCR screenshot with Tesseract in the current dark theme. From BACKLOG audit 2026-12-19, BL-blocked-hardware-2.a, area docs-process, impact 1. Evidence: Needs a Tesseract binary (seed-ocr.js removed); L900, L917
 - [ ] **L-ui-modernisation-538** `ui-modernisation` blocked-hardware, S: Verify phone tab scroll-to-top under reduced motion on a device. From BACKLOG audit 2026-12-19, BL-blocked-hardware-2.b, area mobile, impact 1. Evidence: L906 covers safe-area insets only; L-ui-modernisation-18
 - [ ] **L-world-class-1040** `world-class` blocked-hardware, L: Run the remaining world-class device and real-model checks (L916 to L982) one by one. From BACKLOG audit 2026-12-19, BL-blocked-hardware-3.a, area tests-ci, impact 2. Evidence: Each needs a real model, Windows or macOS machine, touch device or a person; the rows are only in BACKLOG (LEDGER has none)
+- [ ] **L-world-class-1041** `world-class` open, M: Boot CSS sits one byte under its budget, so any boot-sheet polish must first win bytes back. From polish worker 2026-12-20. Evidence: tests/test_boot_budget.py measures 150799 of 150800 gzip bytes after 28431187; that fix had to delete a dead margin-left in 03-dashboard-widgets.css to land one rule. Recommendation: move tab-only rules (reminders, whiteboard misc in 07) to a lazy sheet or prune dead declarations to win about 1 kB back; do not raise the cap.
+- [ ] **L-world-class-1042** `world-class` open, S: Reminders heading still clips at 320 wide (82 of 117px). From polish worker 2026-12-20. Evidence: Measured after 4221b7bb: #tab-reminders .dock-identity h2 is 82px wide with scrollWidth 117 at a 320 viewport (117 of 117 at 360, 390 and 599). Recommendation: let the dock's actions fold to icons below 360, or wrap the heading row.
 - [ ] **L-general-771** `general` blocked-hardware, S: Measure ocrScheduleFitDock's forced layout with the real Tesseract engine on a scan at 390 px. From BACKLOG audit 2026-12-19, BL-blocked-hardware-4.a, area performance, impact 1. Evidence: library.js:7682 memoised fit already built; needs the engine and a scanned page; L-general-38
 - [ ] **L-general-773** `general` blocked-hardware, S: Sign in from a real remote client such as claude.ai through a tunnel and approve in Settings. From BACKLOG audit 2026-12-19, BL-blocked-hardware-6, area security-privacy, impact 2. Evidence: Needs the owner's machine and a real remote client; steps in docs/MCP.md; L-general-77 (was L-general-64)
 - [ ] **L-general-774** `general` blocked-hardware, S: Confirm on Windows that the corner loop is gone and the hang to a new title bar does not loop. From BACKLOG audit 2026-12-19, BL-blocked-hardware-7, area companions, impact 2. Evidence: core/overlay/engine.py _step_aside; L-general-104
