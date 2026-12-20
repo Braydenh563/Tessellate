@@ -286,6 +286,31 @@ def test_a_private_board_opens_on_the_other_with_both_keys(pair, monkeypatch):
     assert crypto.is_encrypted(sync_extras.raw(b.session, WhiteboardObject, objects[0].id)["data"])
 
 
+def test_a_private_boards_layers_and_background_open_on_the_other_under_its_own_key(pair, monkeypatch):
+    """L-whiteboard-167: the settings are re-keyed like the rows, not stored as the sender's ciphertext."""
+    from tessellate.entry import private_board
+
+    a, b, pull = pair
+    vault.close()
+    a_key, b_key = crypto.new_dek(), crypto.new_dek()
+    vault.set_key(a_key)
+    note = a.write("Secret garden", 1)
+    board = _board(a, note, 2)
+    board.is_private = True
+    a.session.commit()
+    settings = {"layers": [{"id": "l1", "name": "SECRETLAYERQ"}], "background": {"image": "/media/x.png"}}
+    private_board.store_settings(board, settings)
+    board.updated_at = _at(3)
+    a.session.commit()
+    vault.set_key(b_key)
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: (a_key, b_key))
+    assert pull(b)["error"] == ""
+    copy, *_ = _canvas(b)
+    assert private_board.settings_of(copy) == settings
+    stored = private_board.raw_settings(copy)
+    assert crypto.is_encrypted(stored) and crypto.decrypt(b_key, stored) == json.dumps(settings)
+
+
 def test_the_routes_serve_a_manifest_items_and_a_file(client, app_state):
     entry = client.post("/entries", json={"content": "Ship this one"}).json()
     created = client.post("/documents", json={"title": "Doc", "content": "Body"})

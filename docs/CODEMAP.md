@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14710, test files 4304, tests 29994, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14710, test files 4304, tests 29995, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -34999,18 +34999,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_board_items` | src/tessellate/entry/private_board.py:96 |
-| `_forget_thumb` | src/tessellate/entry/private_board.py:102 |
-| `_item_log` | src/tessellate/entry/private_board.py:138 |
+| `_board_items` | src/tessellate/entry/private_board.py:95 |
+| `_forget_thumb` | src/tessellate/entry/private_board.py:101 |
+| `_item_log` | src/tessellate/entry/private_board.py:137 |
 | `parse_settings` | src/tessellate/entry/private_board.py:35 |
 | `put_settings_text` | src/tessellate/entry/private_board.py:55 |
 | `raw_settings` | src/tessellate/entry/private_board.py:60 |
-| `seal_board_items` | src/tessellate/entry/private_board.py:109 |
-| `seal_plain_settings` | src/tessellate/entry/private_board.py:71 |
+| `seal_board_items` | src/tessellate/entry/private_board.py:108 |
+| `seal_plain_settings` | src/tessellate/entry/private_board.py:70 |
 | `settings_of` | src/tessellate/entry/private_board.py:25 |
 | `settings_text` | src/tessellate/entry/private_board.py:44 |
 | `store_settings` | src/tessellate/entry/private_board.py:49 |
-| `unseal_board_items` | src/tessellate/entry/private_board.py:128 |
+| `unseal_board_items` | src/tessellate/entry/private_board.py:127 |
 
 ### src/tessellate/entry/private_files.py (30)
 
@@ -35226,18 +35226,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Apply` | src/tessellate/entry/sync_extras_apply.py:109 |
-| `_apply_files` | src/tessellate/entry/sync_extras_apply.py:405 |
-| `_apply_kind` | src/tessellate/entry/sync_extras_apply.py:391 |
-| `_gone_files` | src/tessellate/entry/sync_extras_apply.py:383 |
-| `_key` | src/tessellate/entry/sync_extras_apply.py:351 |
+| `_apply_files` | src/tessellate/entry/sync_extras_apply.py:412 |
+| `_apply_kind` | src/tessellate/entry/sync_extras_apply.py:398 |
+| `_gone_files` | src/tessellate/entry/sync_extras_apply.py:390 |
+| `_key` | src/tessellate/entry/sync_extras_apply.py:358 |
 | `_opened` | src/tessellate/entry/sync_extras_apply.py:86 |
 | `_plain` | src/tessellate/entry/sync_extras_apply.py:98 |
 | `_space` | src/tessellate/entry/sync_extras_apply.py:105 |
 | `_theirs_win` | src/tessellate/entry/sync_extras_apply.py:77 |
-| `_wanted` | src/tessellate/entry/sync_extras_apply.py:355 |
+| `_wanted` | src/tessellate/entry/sync_extras_apply.py:362 |
 | `_when` | src/tessellate/entry/sync_extras_apply.py:50 |
 | `checked` | src/tessellate/entry/sync_extras_apply.py:64 |
-| `pull_extras` | src/tessellate/entry/sync_extras_apply.py:415 |
+| `pull_extras` | src/tessellate/entry/sync_extras_apply.py:422 |
 
 ### src/tessellate/entry/sync_keys.py (5)
 
@@ -36897,7 +36897,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29994)
+## Tests (29995)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40608,7 +40608,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sweep_1004_private_entities.py | 1 |
 | tests/test_sweep_boot_quiet_look.py | 1 |
 | tests/test_sweep_hooks_l_ui_75.py | 6 |
-| tests/test_sync_extras.py | 14 |
+| tests/test_sync_extras.py | 15 |
 | tests/test_sync_lan.py | 23 |
 | tests/test_sync_segments.py | 11 |
 | tests/test_sync_settings_group.py | 5 |

@@ -68,7 +68,7 @@ def test_a_locked_vault_shows_a_private_board_with_default_settings(signed_in): 
     shown = _listed(client, board)
     assert shown["layers"] == [] and shown["background"] == {}
     refused = client.put(f"/whiteboard/boards/{board}", json={"layers": [{"id": "l2", "name": "x"}]})
-    assert refused.status_code in (409, 423), refused.text
+    assert refused.status_code == 423, refused.text
     assert LAYER not in _raw_settings(board)
 
 

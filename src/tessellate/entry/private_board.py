@@ -64,7 +64,6 @@ def raw_settings(entry: Entry) -> str | None:
     session = object_session(entry)
     if session is None:
         return None
-    session.flush()
     return session.connection().execute(text("SELECT board_settings FROM entries WHERE id = :i"), {"i": entry.id}).scalar()
 
 

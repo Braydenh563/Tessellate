@@ -256,6 +256,13 @@ class Apply:
             canvas, content = self._opened_canvas(canvas), _opened(content, self.both)
         return None if canvas is None or content is None else (canvas, content)
 
+    def _settings_text(self, item: dict) -> str | None:
+        """The board's settings to store: a private board's opened with the sender's key (the flush seals them with this one's)."""
+        value = item.get("board_settings")
+        if not item.get("is_private") or not isinstance(value, str):
+            return value
+        return _plain(value, self.both[0]) if self.both is not None else value
+
     def board(self, item: dict) -> str:
         if item.get("withheld") is True:
             if item["sid"].partition(":")[0] != self.peer:
@@ -281,7 +288,7 @@ class Apply:
 
     def _write_board(self, board: Entry, item: dict, canvas: dict, content: str) -> None:
         board.content = content
-        private_board.put_settings_text(board, item.get("board_settings"))
+        private_board.put_settings_text(board, self._settings_text(item))
         board.is_private, board.is_deleted = bool(item.get("is_private")), bool(item.get("is_deleted"))
         board.deleted_at, board.archived_at = _when(item.get("deleted_at")), _when(item.get("archived_at"))
         # The bulk deletes below skip the flush hook: what the board showed is looked at before the commit (L-general-789).
