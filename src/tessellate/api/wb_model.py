@@ -690,7 +690,6 @@ class WhiteboardObjectData(BaseModel):
     #: **A sticky note** (the owner, 2026-10-10: "there's no real way to
     #: visually distinguish between a text box and a note"): a text object
     #: drawn as paper, lifted, with a folded corner. Its colour is `bg`.
-    sticky: bool | None = None
     #: A sticky note's own say on its folded corner (INBOX 792), over the
     #: board's default (`background.sticky_fold`). `None` follows the board.
     fold: bool | None = None
@@ -743,7 +742,8 @@ class WhiteboardObjectData(BaseModel):
     boundary_label: str | None = Field(default=None, max_length=80)
     #: Boundary fill (a palette name) and a topic's sticky note (L-mindmap-46).
     boundary_fill: str | None = Field(default=None, pattern="^(red|amber|green|teal|blue|violet|pink)$")
-    sticky: str | None = Field(default=None, max_length=200)
+    #: One name, two shapes: a board's sticky is the flag `true`, a map topic's is its words (a second field here refused every new sticky).
+    sticky: bool | Annotated[str, StringConstraints(max_length=200)] | None = None
     #: **A frame's binding to a note property** (L-whiteboard-12, `FrameBinds`).
     binds: FrameBinds | None = None
     #: **A boundary round a lasso'd set** (MINDMAP_PLAN 12.2 item 1): the ids of
