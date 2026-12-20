@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30655, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15069, test files 4473, tests 30662, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -17597,7 +17597,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15067)
+## Backend modules (15069)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29648,15 +29648,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_note_ids` | src/tessellate/api/routes_entries_list.py:15 |
 | `_semantic_rows` | src/tessellate/api/routes_entries_list.py:28 |
 
-### src/tessellate/api/routes_entries_reevaluate.py (6)
+### src/tessellate/api/routes_entries_reevaluate.py (8)
 
 | Name | File:line |
 |---|---|
+| `_keeps_its_place` | src/tessellate/api/routes_entries_reevaluate.py:103 |
 | `_linked_entry_ids` | src/tessellate/api/routes_entries_reevaluate.py:33 |
-| `_other_categories` | src/tessellate/api/routes_entries_reevaluate.py:161 |
-| `_reevaluate_links` | src/tessellate/api/routes_entries_reevaluate.py:139 |
-| `_reevaluate_refile` | src/tessellate/api/routes_entries_reevaluate.py:86 |
-| `_reevaluate_tags` | src/tessellate/api/routes_entries_reevaluate.py:180 |
+| `_other_categories` | src/tessellate/api/routes_entries_reevaluate.py:193 |
+| `_reevaluate_links` | src/tessellate/api/routes_entries_reevaluate.py:171 |
+| `_reevaluate_refile` | src/tessellate/api/routes_entries_reevaluate.py:115 |
+| `_reevaluate_tags` | src/tessellate/api/routes_entries_reevaluate.py:212 |
+| `_words_found_line` | src/tessellate/api/routes_entries_reevaluate.py:90 |
 | `reevaluate_entry` | src/tessellate/api/routes_entries_reevaluate.py:49 |
 
 ### src/tessellate/api/routes_entries_refs.py (13)
@@ -37653,7 +37655,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30655)
+## Tests (30662)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41012,6 +41014,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_redos_r3_1107.py | 2 |
 | tests/test_reevaluate.py | 4 |
 | tests/test_reevaluate_private.py | 3 |
+| tests/test_reevaluate_words_line.py | 7 |
 | tests/test_refresh_entries.py | 3 |
 | tests/test_regen_never_repeats_write_807.py | 3 |
 | tests/test_regenerate_after_act.py | 1 |
