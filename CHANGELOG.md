@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Filing: the corrections block quotes each moved note's words inside the data fence like its neighbours, so a note cannot pass as an instruction there (L-general-610).
 - Accent per tab: Settings, Appearance gives each tab its own colour (contrast-safe like a custom accent); the open tab's wins and the others keep yours. Measured: Graph #d3460f, back to #2f5bd3 on Notes (L-ui-modernisation-508).
 
 - Packages head is the pane-head size (14.72 to 16 px) and the graph legend entry sits on the 28 px floor (29 to 28); the Graph isolated arc and legend rows no longer reproduce (L-ui-modernisation-488, 481).
