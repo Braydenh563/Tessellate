@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4481, tests 30668, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4482, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9926)
+## Frontend functions (9927)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -782,22 +782,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1500 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
-### frontend/js/navigation-tabs.js (12)
+### frontend/js/navigation-tabs.js (13)
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:435 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:443 |
-| `gistRepeatsOpening` | frontend/js/navigation-tabs.js:327 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:396 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:415 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:474 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:342 |
-| `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:271 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:252 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:262 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:241 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:445 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:453 |
+| `focusArrivingPage` | frontend/js/navigation-tabs.js:7 |
+| `gistRepeatsOpening` | frontend/js/navigation-tabs.js:337 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:406 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:425 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:484 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:352 |
+| `switchTab` | frontend/js/navigation-tabs.js:14 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:281 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:262 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:272 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:251 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -37656,7 +37657,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30668)
+## Tests (30670)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41518,6 +41519,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tab_starters_l118.py | 2 |
 | tests/test_tab_strip_inside_bar_820_1199.py | 2 |
 | tests/test_tab_strip_measure.py | 1 |
+| tests/test_tab_switch_page_focus_deferred_1107.py | 1 |
 | tests/test_tab_tooltips_96.py | 2 |
 | tests/test_table_full_view_1213.py | 6 |
 | tests/test_table_menu_widget.py | 4 |
@@ -41633,7 +41635,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_toast_clear_of_capture_save_314.py | 4 |
 | tests/test_toast_clear_of_settings_94.py | 3 |
 | tests/test_toast_hidden_when_locked.py | 1 |
-| tests/test_toast_lift_no_layout_421.py | 3 |
+| tests/test_toast_lift_no_layout_421.py | 4 |
 | tests/test_toast_over_sheets.py | 2 |
 | tests/test_toast_stack_rest.py | 3 |
 | tests/test_toggle_icons.py | 1 |

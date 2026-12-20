@@ -1,6 +1,16 @@
 // navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
 // Classic script, loaded right after navigation.js, so top-level order is unchanged.
 
+//: **The arriving page takes focus after the frame** (L-general-1107, 1111: `focus()` settles style and layout, and inside
+//: `switchTab` that was the whole arriving page, 49 + 22ms at 4x on a Notes jump from Tasks): checked then, since a field
+//: focused meanwhile keeps it and a tab left meanwhile is not pulled back.
+function focusArrivingPage(name) {
+  afterFrames(() => setTimeout(() => {
+    if (prefs.get("activeTab", null) !== name || (document.activeElement && document.activeElement !== document.body)) return;
+    document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
+  }), 1);
+}
+
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
@@ -33,7 +43,7 @@ async function switchTab(name) {
   //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on
   //: the body (a chord, the palette, a back press) the first Tab began in the chrome, 22 to 23 stops before the page.
   //: The page itself (`tabindex="-1"`, no ring: `.tab-page:focus-visible`) takes it; a press on a tab button keeps its own.
-  if (!document.activeElement || document.activeElement === document.body) document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
+  if (!document.activeElement || document.activeElement === document.body) focusArrivingPage(name);
   //: L-general-689: a screen reader hears which page it landed on; the tab press moves no focus, so nothing else says it.
   const tabLabel = document.querySelector(`#tab-bar [data-tab="${name}"]`)?.textContent.trim();
   if (tabLabel && from !== name) announce(`${tabLabel} page`, { settle: 250 });
