@@ -1425,7 +1425,7 @@ sheet-host[hidden] {
    finger does not have, and in their titles), and the notebook count and the
    palette's keyboard hint gone, as they already are below 600. At 768 that
    is about 520px of controls in 742. */
-@media (min-width: 600px) and (max-width: 819.98px), (min-width: 600px) and (pointer: coarse) {
+@media (max-width: 819.98px), (pointer: coarse) {
   :root {
     --status-bar-h: 3.25rem;
   }
@@ -1443,15 +1443,8 @@ sheet-host[hidden] {
    reserves the tab bar's height, and it comes back as a bar only while it
    has something transient to say: a running job, an activity, offline, or
    power saver, which are things a person has to see without asking. */
-@media (max-width: 599.98px) {
-  /* When it does come back it says only the transient thing, at the band's
-     floor: everything else it holds is in the header or its menu already.
-     Measured after a restart, while the embedding model loaded: the bar back
-     with seven items at 28px, four of them copies of header rows. */
-  :root {
-    --status-bar-h: 3.25rem;
-  }
-}
+/* When it does come back it says only the transient thing, at the band's
+   floor (`--status-bar-h` above, now one rule for the phone and the band). */
 
 /* --- Phase 11 items 2 and 3: no rail on a phone, an opener in the head ------
    See `mountPhoneSidebarOpeners` (phone-shell.js) for the measurement. Below 600 the

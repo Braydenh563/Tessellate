@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Phone top bar (L-ui-modernisation-608): at 420 px and under the dashboard search doorway is its glyph alone (44 px, was 138; the word stays in its `aria-label`), `#space-switcher-btn` is named "Space: <current space>" and kept in step, and `tests/test_frontend_ids.py` refuses an icon-only button with no name (the page has none; the 20 script-filled ones must name an id a script writes).
 - Search: the limit flag is read by `_reads_by_limit` at each return, not held in a local CodeQL read as possibly unset (alerts 2655, 2656 on engine.py).
 - Filing: a checklist is counted by reading each line with string methods, not a leading-space regex, so a pasted run of tabs is read in linear time (CodeQL polynomial regex on filing_first.py:71).
 - Palette (L-general-881): Ctrl+K opens the command palette over Find anything, Settings and every other panel (it sat at the panel layer, 42, under them; now the finder tier, 63) and its input is the one on top when it takes focus.
