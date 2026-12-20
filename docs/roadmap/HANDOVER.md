@@ -96,7 +96,7 @@
 >
 > Read first: CLAUDE.md section 2, .claude/skills/orient/SKILL.md, .claude/skills/orient/agent_common.md (skip its worktree-add step; everything else applies: no push, no merge into the working branch, never git stash, plain `git add <paths>`, report via your hand-back only, never send_message).
 >
-> The machine has 4 cores and 16 GB shared by three workers: pytest `-n 2` at most, never the full suite, never the whole lint set (the hub runs it). Stop your server when done.
+> The machine has 4 cores and 16 GB shared by three workers: pytest `-n 2` at most, never the full suite, never the whole lint set (the hub runs it). Before each commit run the cap lints: `tests/test_file_size_ratchet_l624.py tests/test_module_line_caps.py tests/test_js_function_size.py tests/test_help_controls.py tests/test_undo_coverage.py tests/test_error_toasts.py tests/test_codeql_shapes.py tests/test_source_text_docstrings.py tests/test_lazy_bundle_calls.py`. Stop your server when done.
 >
 > Rules: reproduce first, test first, fix at the cause; never weaken a test or lint, never xfail, never raise a cap (wake-sources seed, size caps, function-size seeds, gzip). One commit per row: close it with `python scripts/ledger.py done <id> "<hash, test>"` plus a CHANGELOG.md line in the same commit. A row already closed in HISTORY or no longer reproducing: close it with measured evidence, do not rebuild. Large rows are still yours: design in a brief row of the plan first when the row is L, then build. A row that truly needs the owner or hardware gets its LEDGER status changed with the reason. Found work you do not finish: `python scripts/ledger.py add`. Other workers own other rows: keep changes in files another package obviously owns minimal.
 >
