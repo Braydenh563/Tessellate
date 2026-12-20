@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, consent_store, librarian, tools
 from tessellate.ai import budget as run_budget
+from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
 from tessellate.ai.agent_policy import (
     _ROW_ICON,
@@ -180,7 +181,7 @@ def _record_call(
         state.outside = True
     if ok and name == "web_search":
         state.result_pages |= _result_urls(result)
-    if ok and name in _WRITE_TOOLS:
+    if ok and name in _WRITE_TOOLS and not result.get("dry_run"):
         state.did_write = True
         state.ran_writes.add(name)
         if name == "create_note" and arguments.get("tags"):
@@ -244,6 +245,8 @@ def _run_and_record(
         result = {"error": "Stopped before this ran: you pressed Stop."}
     elif spend is not None and (over := spend.refusal(name)):
         result = {"error": over}
+    elif state.dry_run and name in tools.WRITE_TOOLS:
+        result = dry_run_result(name, arguments)
     else:
         yield from _query_said(name, arguments)
         with tools_common.tainted_turn(state.outside):
@@ -896,6 +899,7 @@ def run_agent(
     image_context: str | None = None,
     show_plan: bool = True,
     approved: bool = False,
+    dry_run: bool = False,
     must_call: bool = False,
     settle: bool = False,
     why: str = "",
@@ -945,6 +949,7 @@ def run_agent(
         offered=plan.offered,
         named_hosts=_hosts_named(question),
         approved=approved,
+        dry_run=dry_run,
         asked=question or "",
         why=" ".join(str(why or "").split())[:160],
     )

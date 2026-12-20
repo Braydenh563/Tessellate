@@ -298,8 +298,13 @@ def _repeated_read(c: _Call) -> _Verdict | None:
 #: unusable call is refused before a handover, and a handover before the
 #: approval, spent-tool and repeat checks (a copy of a note is refused before it asks).
 #: Read by `agent._dispatch_call` (imported there), so named in `__all__`.
+def _confirm_unless_dry(c: _Call) -> _Verdict | None:
+    """A dry run parks nothing: its writes are described, not asked about (L-chat-841)."""
+    return None if c.state.dry_run and c.name in tools.WRITE_TOOLS else _confirm_gate(c)
+
+
 _BEFORE_HANDOVER = (_not_permitted, _unreadable_arguments)
-_AFTER_HANDOVER = (_note_copy, _confirm_gate, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
+_AFTER_HANDOVER = (_note_copy, _confirm_unless_dry, _tool_spent, _repeated_failure, _repeated_write, _repeated_read)
 
 
 def _first_verdict(c: _Call, guards: tuple) -> _Verdict | None:
