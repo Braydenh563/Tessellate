@@ -84,9 +84,9 @@ def test_no_third_emoji_table():
         for path in JS.glob("*.js")
         if len(re.findall(r"\\u\{1F[0-9A-Fa-f]{3}\}", path.read_text(encoding="utf-8"))) > 40
     )
-    #: avatars.js holds emoji the companion recognises in what a person typed
+    #: avatars-mood.js holds emoji the companion recognises in what a person typed
     #: (matchers, not a table to pick from: test_no_ui_emoji.py says so).
-    assert tables == ["avatars.js", "icon-picker.js"], tables
+    assert tables == ["avatars-mood.js", "icon-picker.js"], tables
 
 
 def test_the_recipe_index_names_it():
