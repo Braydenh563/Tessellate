@@ -7,21 +7,15 @@ import textwrap
 JS = pathlib.Path("frontend/js")
 
 
-def _timeline() -> str:
-    """The timeline reader's own scope: whiteboard-interchange-timeline.js was folded into whiteboard-convert.js (the boards pack's request ratchet), after the converters'."""
-    text = (JS / "whiteboard-convert.js").read_text()
-    return text[text.index("// whiteboard-interchange-timeline.js:") :]
-
-
 def test_kind_dispatch_and_lazy_entry():
     ic = (JS / "whiteboard-interchange.js").read_text()
     assert '/^timeline\\b/i.test(first)) return "timeline"' in ic
     assert 'kind === "timeline"' in ic and "wbImportMermaidTimeline" in ic
-    assert "/js/whiteboard-convert.js" in (JS / "lazy-entries.js").read_text() and "whiteboard-interchange-timeline.js" not in (JS / "lazy-entries.js").read_text()
+    assert "/js/whiteboard-interchange-timeline.js" in (JS / "lazy-entries.js").read_text()
 
 
 def test_parser_reads_sections_periods_events():
-    src = _timeline()
+    src = (JS / "whiteboard-interchange-timeline.js").read_text()
     prog = textwrap.dedent("""
       const window = {}; globalThis.window = window;
       %s
@@ -44,5 +38,5 @@ def test_parser_reads_sections_periods_events():
 
 
 def test_import_makes_frame_per_period_with_stickies():
-    src = _timeline()
+    src = (JS / "whiteboard-interchange-timeline.js").read_text()
     assert 'wbCreateObject("frame"' in src and "sticky: true" in src

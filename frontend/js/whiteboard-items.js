@@ -1271,9 +1271,7 @@
       const turned = pix.turn === 90 || pix.turn === 270;
       //: The border is an outline drawn inside the box, so the picture keeps its size.
       const edge = d.data.border_width > 0 ? d.data.border_width : 0;
-      [this.style.outline, this.style.outlineOffset] = edge
-        ? [`${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}`, `-${edge}px`]
-        : ["", ""];
+      [this.style.outline, this.style.outlineOffset] = edge ? [`${edge}px solid ${d.data.border_color && d.data.border_color !== "transparent" ? d.data.border_color : "#333333"}`, `-${edge}px`] : ["", ""];
       el.select("img").attr("src", mediaSrc(d.data.url) || "").attr("alt", d.data.alt || d.data.name || d.data.title || "Picture").style("border-radius", d.data.radii ? "inherit" : null)
         .style("clip-path", wbCropClip(d.data.crop, d.data.trim) || null)
         .style("transform", pix.transform || null).style("filter", pix.filter || null)

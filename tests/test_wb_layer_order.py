@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def _layers_scope(read=script_file_text) -> str:
     """The layer rows' own scope: whiteboard-layers-more.js was folded into whiteboard-workspace.js (the boards pack's request ratchet)."""
     text = read("whiteboard-workspace.js")
-    return text[re.search(r"\(\(\) => \{\n\s*// whiteboard-layers-more.js:", text).start() :]
+    scope = text[re.search(r"\(\(\) => \{\n\s*// whiteboard-layers-more.js:", text).start() :]
+    return scope[: re.search(r"\(\(\) => \{\n\s*// whiteboard-toolbar.js:", scope).start()]  # the tool rail's scope follows it
 
 
 WB = frontend_text("whiteboard.js")

@@ -107,8 +107,7 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-options.js", //: The Format panel's Board section; reads `wbSetBackground` and `onSurface` at run time only.
     "/js/whiteboard-export-more.js", //: PNG resolution and embedded board, the HTML page; pure, joins `wbFmtState` (whiteboard-format.js).
     "/js/whiteboard-keys.js",
-    "/js/whiteboard-toolbar.js", //: One tab stop per section of the tool rail, arrows inside it; needs `onSurface` and `wbFmtState`.
-    "/js/whiteboard-workspace.js", //: Edit inside a group and saved panel layouts, and the layer order rows (`wbFmtState.layersMore`); names whiteboard.js, whiteboard-library.js and whiteboard-format.js at run time only.
+    "/js/whiteboard-workspace.js", //: Edit inside a group and saved panel layouts, the layer order rows (`wbFmtState.layersMore`) and the tool rail's one tab stop per section, arrows inside it (needs `onSurface` and `wbFmtState`); names whiteboard.js, whiteboard-library.js and whiteboard-format.js at run time only.
     "/js/whiteboard-draw-more.js",
     "/js/whiteboard-arrange-more.js", //: After whiteboard-draw-more.js: it reads that file's loop sides at run time.
     "/js/whiteboard-layouts-more.js", //: After whiteboard-arrange-more.js: the board Layout menu and the lane stack; names whiteboard.js at run time only.
@@ -126,7 +125,8 @@ Object.assign(LAZY_MODULES, {
     "/js/whiteboard-library-more.js", //: The shape picker and Replace with a library shape; names whiteboard.js and whiteboard-library.js at run time only.
     "/js/whiteboard-interchange.js",
     "/js/whiteboard-interchange-drawio.js", //: The draw.io reader and writer, out of whiteboard-interchange.js (L-world-class-914 size cap), sharing `WbInterchangeKit`.
-    "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out, and a Mermaid timeline read onto a board (joins `WbInterchangeKit`); joins `wbFmtState`, names whiteboard-interchange.js at run time only.
+    "/js/whiteboard-interchange-timeline.js", //: A Mermaid timeline read onto a board as frames and stickies; names whiteboard.js at run time only.
+    "/js/whiteboard-convert.js", //: GraphML, Miro, PlantUML and EMF in, through the server, and the board as PlantUML text out; joins `wbFmtState`, names whiteboard-interchange.js at run time only.
     "/js/whiteboard-config.js", //: A board's defaults, palettes and library switches as a checked JSON file; joins `wbFmtState`.
     "/js/whiteboard-history.js",
   ],
