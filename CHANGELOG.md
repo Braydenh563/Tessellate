@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- - Chat: the Compress button always answers a click. The too-short reply now shows while notifications are muted and counts the exchanges, and with no model running the reply carries a button to Settings, Models (L-chat-705, L-chat-706).
 - Chat: a total over many notes names its 12 largest and counts the rest ("and 388 more notes"), so a 450-note spend question sends a grounding event under 300 KB (it was 3.56 MB) and an answer under 600 characters (L-chat-709).
 - Chat: slang hellos ("what upp", "whatsup", "wazzup", "yoo") are greeted, and filler at either end of a request ("erm, recent notes ig", "idk", "lol", "tbh") is read past before routing, so it lists the recent notes and "ig" is never a subject (L-chat-712, L-chat-713).
 - Chat: a thanks ("ok cool ty", "thx", "cheers") is answered as a sign-off and no longer offers more on the question before it; an acknowledgement never quotes a misspelt subject back (L-chat-707).
