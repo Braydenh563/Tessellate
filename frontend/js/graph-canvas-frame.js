@@ -123,6 +123,13 @@
     gcBalanceFit(s, placedLabels, left);
   }
 
+  //: Whether this frame's label canvas may be kept for the next one: the map is at rest on its own canvas, no
+  //: layout, drag or hover is running, the full draw is not dear, and the camera has been still a moment.
+  function gcFrameKeepable(s) {
+    return !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null
+      && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
+  }
+
   function gcDraw(s = gcTab) {
     if (!s.ctx || !s.canvas) return;
     if (gcTabHidden(s)) return;
@@ -244,9 +251,7 @@
     //: visible canvas, which forces the frame's whole raster at once, 603 of 732 ms of draw time on the
     //: opening of 1,100 notes (long frames 2,246 and 1,948 ms summed, 1,014 and 1,531 without it). A
     //: fade on such a map is a few full frames at the draw cost's own pace, and the copy bought nothing.
-    const keepable =
-      !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
-      !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
+    const keepable = gcFrameKeepable(s);
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over) gcFitWhenSeated(s, placedLabels);

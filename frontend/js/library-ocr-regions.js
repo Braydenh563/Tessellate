@@ -1,6 +1,34 @@
 // library-ocr-regions.js: OCR regions: draw, select and the region popover, out of library.js (L-world-class-914 size cap).
 // Classic script, loaded right before library.js, so top-level order is unchanged.
 
+//: A whole page's panel carries a button that moves that page's reading to the bin (undoable), so each stored page
+//: can be deleted from the panel that shows it.
+function ocrPageDeleteButton(region) {
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "ghost small icon-button danger ocr-region-delete";
+  setLabel(remove, "ph:trash");
+  remove.title = `Delete the reading of page ${region.page + 1}`;
+  remove.setAttribute("aria-label", remove.title);
+  remove.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    const image = ocrWorkspaceCurrent;
+    if (!image) return;
+    remove.disabled = true;
+    try {
+      const page = region.page;
+      const again = () => ocrBinPage(image, page);
+      const binnedId = await again();
+      ocrOfferBinUndo(image, `Delete the reading of page ${page + 1}`, `Reading of page ${page + 1} moved to the bin.`, binnedId, again);
+      await ocrLoadPage(image, ocrWorkspacePage);
+    } catch (error) {
+      remove.disabled = false;
+      toast(error.message || voiceLine("failed", "delete that reading"), true);
+    }
+  });
+  return remove;
+}
+
 function ocrRenderRegions(body) {
   ocrRenderOtherReadings(body);
   const boxes = $("ocr-boxes");
@@ -280,31 +308,7 @@ function ocrRenderRegions(body) {
     //: on the row being a whole page rather than on the badge: the badge says
     //: where the *page on screen* was read from, and the other pages in the
     //: list are stored readings whatever it says.
-    if (wholePage && (region.text || "").trim()) {
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "ghost small icon-button danger ocr-region-delete";
-      setLabel(remove, "ph:trash");
-      remove.title = `Delete the reading of page ${region.page + 1}`;
-      remove.setAttribute("aria-label", remove.title);
-      remove.addEventListener("click", async (event) => {
-        event.stopPropagation();
-        const image = ocrWorkspaceCurrent;
-        if (!image) return;
-        remove.disabled = true;
-        try {
-          const page = region.page;
-          const again = () => ocrBinPage(image, page);
-          const binnedId = await again();
-          ocrOfferBinUndo(image, `Delete the reading of page ${page + 1}`, `Reading of page ${page + 1} moved to the bin.`, binnedId, again);
-          await ocrLoadPage(image, ocrWorkspacePage);
-        } catch (error) {
-          remove.disabled = false;
-          toast(error.message || voiceLine("failed", "delete that reading"), true);
-        }
-      });
-      head.appendChild(remove);
-    }
+    if (wholePage && (region.text || "").trim()) head.appendChild(ocrPageDeleteButton(region));
     const text = document.createElement("p");
     text.className = "ocr-region-text";
     //: **A page can now have a description and no reading** (Phase 7.3), which

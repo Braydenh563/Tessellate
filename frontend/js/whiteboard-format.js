@@ -144,6 +144,8 @@
     const kind = wbFmtKind(entry);
     const s = entry.kind === "sketch" ? wbFmtSketch(entry) : null;
     const o = entry.kind === "object" ? entry.item.data || {} : null;
+    //: An arrow's ends are a sketch's caps; any other line's are the link's.
+    const caps = () => (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s));
     switch (field) {
       case "stroke": return s ? s.color || "#888888" : (o.border_color && o.border_color !== "transparent" ? o.border_color : "#8888aa");
       case "width": return s?.width || 3;
@@ -190,10 +192,10 @@
       case "tip": return typeof s?.tip === "string" ? s.tip : "";
       case "gapstart": return wbLinkGap(s)?.start || 0;
       case "gapend": return wbLinkGap(s)?.end || 0;
-      case "startcap": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).startCap;
-      case "endcap": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).endCap;
-      case "startsize": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).startSize || "m";
-      case "endsize": return (kind === "arrow" ? wbSketchCaps(s) : wbLinkCaps(s)).endSize || "m";
+      case "startcap": return caps().startCap;
+      case "endcap": return caps().endCap;
+      case "startsize": return caps().startSize || "m";
+      case "endsize": return caps().endSize || "m";
       case "label-t": return Math.round(wbLinkLabelT(s) * 100);
       case "label2": return typeof s?.label2 === "string" ? s.label2 : "";
       case "label2-t": return Math.round(wbFmtState.drawMore.label2T(s) * 100);
@@ -960,6 +962,18 @@
     return { startCap: caps.startCap, endCap: caps.endCap, endStyle: undefined, ...wbCapSizeFields(caps) };
   }
 
+  //: Escape closes the Format panel; so does its own shortcut (Ctrl or Cmd, Shift, P), which the page must not also act on.
+  function wbFmtPanelKeydown(e) {
+    if (e.key === "Escape" && !e.defaultPrevented) {
+      e.preventDefault();
+      wbFormatClose();
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
+      e.preventDefault();
+      e.stopPropagation();
+      wbFormatClose();
+    }
+  }
+
   onSurface("board", () => {
     const panel = wbFormatPanel();
     if (!panel) return;
@@ -999,16 +1013,7 @@
       wbFormatSync();
       panel.querySelector(`[data-format-tab="${wbFmtState.fmtTab}"]`)?.focus();
     });
-    panel.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !e.defaultPrevented) {
-        e.preventDefault();
-        wbFormatClose();
-      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
-        e.preventDefault();
-        e.stopPropagation();
-        wbFormatClose();
-      }
-    });
+    panel.addEventListener("keydown", wbFmtPanelKeydown);
 
     on("wb-fmt-stroke", "change", (e) => wbFmtApply("stroke", (entry) => (entry.kind === "sketch" ? { color: e.target.value } : { border_color: e.target.value }), "Line colour changed."));
     on("wb-fmt-width", "change", (e) => {

@@ -121,6 +121,12 @@
 
   // --- its behaviours -----------------------------------------------------------
 
+  //: Leaving a peek asks for the act that undoes it (peek down to peek back, a peek out to emerge) unless
+  //: another act was asked or the companion is held still; the caller keeps what this returns.
+  function nameMarkBuddyPeekExit(was, act, from, back) {
+    if (from.includes(was) && act !== back && !nameMarkBuddyStill()) return act || back;
+    return act;
+  }
   const NMB_RECENT_ACTS = 5;
   //: **Never the same twice running** (the owner: "also state variations,
   //: not the exact same animation or mood animation each time"). An act
@@ -167,7 +173,7 @@
       if (![...buddy.classList].some((c) => c.startsWith("nmb-act-") && !NMB_FACELESS_ACTS.includes(c.slice(8)))) buddy.classList.remove("nmb-arms");
     };
     //: Known before the hand-over is planned: the leave and the peek back are one change, not two (below).
-    if (was === "peekdown" && act !== "peekback" && !nameMarkBuddyStill()) act = act || "peekback";
+    act = nameMarkBuddyPeekExit(was, act, ["peekdown"], "peekback");
     let joined = !!was && !!act && act !== was;
     //: **A blink, a glance or a turn is not handed over** (L-ui-modernisation-62, buddylag.js: the act hand-over after
     //: a tab switch forced 24 to 46ms at 4x with Atlas on). Their classes move only the lids (a plain `scale: 0`, or
@@ -186,7 +192,7 @@
     clearTimeout(nmb.shyTimer);
     nmb.timer = 0;
     //: Out from behind the panel before anything else.
-    if ((was === "peek" || was === "peekside") && act !== "emerge" && !nameMarkBuddyStill()) act = act || "emerge";
+    act = nameMarkBuddyPeekExit(was, act, ["peek", "peekside"], "emerge");
     if (NMB_SCENE_ACTS.includes(was)) {
       buddy.classList.add("nmb-unwind");
       clearTimeout(nmb.unwindTimer);
