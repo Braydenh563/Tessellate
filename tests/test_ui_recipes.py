@@ -9262,3 +9262,15 @@ def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> 
     assert not grew, f"a title over {TITLE_MAX} characters (file: found, allowed): {grew}; shorten it and move the sentence behind data-help-for"
     stale = {f: (found.get(f, 0), n) for f, n in baseline.items() if found.get(f, 0) < n}
     assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"
+
+
+def test_the_recipe_index_titles_are_unique():
+    """L-ui-modernisation-490: one row per need; a repeated "You need" cell is a stale copy."""
+    text = (Path(__file__).resolve().parent.parent / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    start = text.index("## The recipe index")
+    end = text.index("\n## ", start + 5)
+    needs = [ln.split("|")[1].strip() for ln in text[start:end].splitlines() if ln.startswith("| ") and ln.count("|") > 3]
+    needs = [n for n in needs if n not in ("You need", "---")]
+    assert len(needs) > 100
+    repeated = sorted({n for n in needs if needs.count(n) > 1})
+    assert not repeated, repeated
