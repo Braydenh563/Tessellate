@@ -1,4 +1,4 @@
-"""Filing accuracy over 30 everyday notes (Fable audit 2026-12-20, L-general-804).
+"""Filing accuracy over 30 everyday notes (Fable audit 2026-12-20, L-general-70).
 
 usage: filing30.py PORT [wait seconds]; expects the 13 categories of the audit's
 seeded notebook (Courses & Study, Work, Hobbies, Money, People, Travel, Health,
