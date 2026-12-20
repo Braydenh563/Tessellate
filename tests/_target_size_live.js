@@ -37,6 +37,19 @@ function survey() {
       await page.waitForTimeout(1200);
       out[`${width} ${t}`] = (await page.evaluate(survey)).bad;
     }
+    // The Notes surface's two states the tab loop does not reach (L-general-620): the Select ticks and the manage-categories count buttons.
+    await page.evaluate(() => { switchTab('notes'); });
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => enterSelectMode());
+    await page.waitForTimeout(600);
+    out[`${width} notes select`] = (await page.evaluate(survey)).bad;
+    await page.evaluate(() => exitSelectMode());
+    await page.evaluate(() => openManageCategories());
+    await page.waitForTimeout(1200);
+    // The sheet is modal: the page's resize handles stay behind it, unreachable and not part of this scene.
+    out[`${width} notes categories`] = (await page.evaluate(survey)).bad.filter((b) => !b.includes('sidebar-resize'));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
     await page.evaluate(() => { prefsCache.web_search_enabled = true; switchTab('chat'); toggleWebPanel(true); });
     await page.waitForTimeout(500);
     await page.fill('#web-query', 'local-first');

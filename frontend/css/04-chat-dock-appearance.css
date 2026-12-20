@@ -6281,6 +6281,17 @@ button.manage-cat-count {
   cursor: pointer;
 }
 
+/* Hit area, as 01-forms-settings.css "Hit area" (L-general-620). */
+button.manage-cat-count {
+  position: relative;
+}
+button.manage-cat-count::after {
+  content: "";
+  position: absolute;
+  inset-block: min(0px, calc((100% - max(var(--target-min), 1.5rem)) / 2));
+  inset-inline: min(0px, calc((100% - max(var(--target-min), 1.5rem)) / 2));
+}
+
 button.manage-cat-count:hover,
 button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
   color: var(--ink);
