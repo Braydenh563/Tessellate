@@ -2914,6 +2914,22 @@ button.answer-figure-open {
   min-width: 0;
 }
 
+/* The event fold's end, place and people: one row under the form's controls, a grid of its own. */
+.reminder-form .reminder-event-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+}
+
+.reminder-form .reminder-event-fields.hidden {
+  display: none;
+}
+
+.reminder-form .reminder-event-toggle {
+  grid-column: 1 / -1;
+}
+
 .reminder-form #reminder-text {
   grid-column: span 2;
 }

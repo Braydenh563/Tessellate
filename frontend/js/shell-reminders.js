@@ -1527,7 +1527,7 @@ function reminderComposeIsPristine() {
     !$("reminder-text").value.trim() &&
     !$("reminder-magic").value.trim() &&
     $("reminder-priority").value === "normal" &&
-    $("reminder-recurring").value === "none"
+    $("reminder-recurring").value === "none" && !$("reminder-is-event").checked
   );
 }
 
@@ -1580,7 +1580,7 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
   //: to the server and came back a 422 in the console). The server's own
   //: minute of slack and its sentence; the callers already say what a thrown
   //: error says.
-  if (new Date(dueValue).getTime() < Date.now() - 60000) {
+  if (!opts.event && new Date(dueValue).getTime() < Date.now() - 60000) {
     throw new Error("That reminder's due time is in the past. Pick a time that hasn't happened yet.");
   }
   const made = await apiJson("/reminders", {
@@ -1591,7 +1591,7 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
       entry_id: entryId,
       document_id: opts.documentId ?? null,
       priority: opts.priority || "normal",
-      recurring: opts.recurring || "none",
+      recurring: opts.recurring || "none", ...opts.event,
     }),
   });
   // Asked here, when a reminder actually lands, and not on first load, a
@@ -1599,7 +1599,7 @@ async function addReminder(text, dueValue, entryId = null, opts = {}) {
   // close to permanent (§36C).
   askNotificationPermission();
   reminderMadeUndo(made);
-  toast("Reminder set.");
+  toast(opts.event ? "Event added." : "Reminder set.");
   //: The card's reminder chip (INBOX 309) reads a cached count, and this is
   //: the moment that count became wrong. Dropped rather than adjusted: the
   //: next render asks, and a number kept in step by hand is a number that

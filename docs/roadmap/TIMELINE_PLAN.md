@@ -414,4 +414,7 @@ reschedule, week view), Google Calendar's agenda on the phone.
 | 5 | expansion | Notes as dots, day notes as heads, meetings on the grid (decision 15) | Built 2026-10-11 (Brief 55): HISTORY.md, "Moved from the plans, 2026-10-11 (TIMELINE Brief 55)" | |
 | 6 | expansion | `N` on a day opens quick add with the day filled (decision 18, CHAT_PLAN decision 50) | Built 2026-10-17 (INBOX 904 B72): HISTORY.md, "Moved from the plans, 2026-10-17 (TIMELINE B72)" | |
 
-**Briefs.** Rows 1 to 6 are built.
+| 7 | expansion | Calendar events (L-timeline-22) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
+| 8 | expansion | People on events (L-timeline-23) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
+
+**Briefs.** Rows 1 to 8 are built.

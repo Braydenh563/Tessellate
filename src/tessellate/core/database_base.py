@@ -231,6 +231,17 @@ class SealedTitle(SealedText):
     cache_ok = True
 
 
+class EventFields:
+    """A reminder that is an event (TIMELINE_PLAN 12 rows 7 and 8): `kind` is "reminder" or "event", an event
+    runs from `due_at` to `end_at`, at `place`, with `people` (names, one per line). Decision 27 holds: no
+    events table. Place and people are sealed in a private space like the reminder's text."""
+
+    kind: Mapped[str] = mapped_column(String(10), default="reminder")
+    end_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    place: Mapped[str | None] = mapped_column(SealedTitle(200, locked=""), default=None)
+    people: Mapped[str | None] = mapped_column(SealedTitle(500, locked=""), default=None)
+
+
 #: Moved from database.py for its size cap (L624); `database` imports it back.
 class PackedText(TypeDecorator):
     """Text stored zlib-compressed when that is smaller (L-world-class-696):

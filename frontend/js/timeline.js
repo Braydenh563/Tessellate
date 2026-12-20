@@ -158,7 +158,8 @@ function timelineRow(entry) {
     board,
     // The first line of a note is what a person calls it, heading or not.
     title,
-    snippet,
+    //: An event's row says where and with whom, in place of repeating its title.
+    snippet: entry.event ? [entry.place, ...(entry.people || []).map((person) => person.name)].filter(Boolean).join(" · ") : snippet,
     when: timelineRowMoment(entry),
     whenIso: entry.at,
     allDay: Boolean(entry.all_day),
@@ -185,8 +186,40 @@ function timelineRow(entry) {
     priority: entry.priority || "",
     fileType: entry.file_type || "",
     entryId: entry.entry_id ?? null,
+    //: An event (L-timeline-22, 23): where it ends, where, and who (names, each with its page's id when one exists).
+    event: Boolean(entry.event),
+    end: entry.end_at ? new Date(entry.end_at) : null,
+    place: entry.place || "",
+    people: Array.isArray(entry.people) ? entry.people : [],
   };
 }
+
+//: **An event is a reminder with an end, a place and people** (L-timeline-22, 23; TIMELINE_PLAN decision 27).
+//: One name for what the feed, the calendar and the detail share: the clock span, an hour a long event also
+//: covers, a moved event's end (it keeps its length, or the server refuses an end before the start), where
+//: and with whom (a name with a page opens it; names only, no contact book).
+const timelineEvent = {
+  clock: (row, format = TIMELINE_ROW_TIME) => (row.event && row.end && !row.until ? `${format.format(row.when)} to ${format.format(row.end)}` : format.format(row.when)),
+  shift: (row, start) => (row.end ? { end_at: new Date(row.end.getTime() + new Date(start).getTime() - row.when.getTime()).toISOString() } : {}),
+  hourGhosts(rows, hour) {
+    const day = (moment) => timelineBucketKey(moment, "day");
+    const covers = (row) => row.event && row.end && day(row.end) === day(row.when) && hour > row.when.getHours() && (hour < row.end.getHours() || (hour === row.end.getHours() && row.end.getMinutes() > 0));
+    return rows.filter(covers).map((row) => ({ ...row, key: `${row.key}@h${hour}`, also: true, span: true, hourSpan: true }));
+  },
+  line(row) {
+    const start = `${TIMELINE_ROW_FULL_DATE.format(row.when)}, ${timelineEvent.clock(row)}`;
+    return row.place ? `${start}. At ${row.place}.` : `${start}.`;
+  },
+  people(people) {
+    const line = document.createElement("div");
+    line.className = "row timeline-row-actions";
+    for (const person of people) {
+      if (person.entity_id) line.appendChild(smallButton(`ph:user ${person.name}`, `Open the page for ${person.name}`, () => openEntityPage(person.entity_id)));
+      else line.appendChild(Object.assign(document.createElement("span"), { className: "tag", textContent: person.name }));
+    }
+    return line;
+  },
+};
 
 //: **A daily note is a convention, not a table** (TIMELINE_PLAN Phase 4,
 //: WORLD_CLASS_PLAN D6). Its first line is the day in ISO form, `# 2026-09-13`,
@@ -1602,7 +1635,7 @@ function timelineRowElement(row, density) {
   // header no longer says.
   when.textContent =
     density === "full"
-      ? row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : TIMELINE_ROW_TIME.format(row.when)
+      ? row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : timelineEvent.clock(row)
       : row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : TIMELINE_ROW_DAY.format(row.when);
   when.title =
     row.until
