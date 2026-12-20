@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10042, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4631, tests 31276, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10042, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4631, tests 31277, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10042)
 
@@ -1145,7 +1145,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `appFsSet` | frontend/js/app-fullscreen.js:11 |
 | `appFsState` | frontend/js/app-fullscreen.js:5 |
 | `appFullscreenSync` | frontend/js/app-fullscreen.js:16 |
-| `appToggleFullscreen` | frontend/js/app-fullscreen.js:41 |
+| `appToggleFullscreen` | frontend/js/app-fullscreen.js:43 |
 
 ### frontend/js/onboarding-gate.js (1)
 
@@ -4948,16 +4948,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `applyDocTypography` | frontend/js/documents-focus.js:304 |
 | `applyDocWidth` | frontend/js/documents-focus.js:94 |
 | `docCycleChoice` | frontend/js/documents-focus.js:300 |
-| `docDesktopFs` | frontend/js/documents-focus.js:613 |
+| `docDesktopFs` | frontend/js/documents-focus.js:612 |
 | `docFocusFill` | frontend/js/documents-focus.js:509 |
-| `docFocusKey` | frontend/js/documents-focus.js:583 |
+| `docFocusKey` | frontend/js/documents-focus.js:582 |
 | `docFocusOn` | frontend/js/documents-focus.js:383 |
-| `docFocusPointer` | frontend/js/documents-focus.js:576 |
-| `docFocusRest` | frontend/js/documents-focus.js:564 |
-| `docFocusSyncFullscreen` | frontend/js/documents-focus.js:617 |
-| `docFocusToggleFullscreen` | frontend/js/documents-focus.js:628 |
-| `docFocusWake` | frontend/js/documents-focus.js:552 |
-| `docFocusWatch` | frontend/js/documents-focus.js:531 |
+| `docFocusPointer` | frontend/js/documents-focus.js:575 |
+| `docFocusRest` | frontend/js/documents-focus.js:563 |
+| `docFocusSyncFullscreen` | frontend/js/documents-focus.js:616 |
+| `docFocusToggleFullscreen` | frontend/js/documents-focus.js:627 |
+| `docFocusWake` | frontend/js/documents-focus.js:551 |
+| `docFocusWatch` | frontend/js/documents-focus.js:530 |
 | `docReadingPlugin` | frontend/js/documents-focus.js:154 |
 | `docRememberReading` | frontend/js/documents-focus.js:264 |
 | `docRestoreReading` | frontend/js/documents-focus.js:274 |
@@ -4967,7 +4967,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTypewriterExtension` | frontend/js/documents-focus.js:201 |
 | `docTypographyNow` | frontend/js/documents-focus.js:314 |
 | `initMarkdownToolbars` | frontend/js/documents-focus.js:60 |
-| `mountDocToolbarControls` | frontend/js/documents-focus.js:668 |
+| `mountDocToolbarControls` | frontend/js/documents-focus.js:667 |
 | `setDocFocusSidebar` | frontend/js/documents-focus.js:425 |
 | `setDocFocusTools` | frontend/js/documents-focus.js:395 |
 | `setDocWidth` | frontend/js/documents-focus.js:118 |
@@ -23677,15 +23677,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Fact` | src/tessellate/ai/greeting_fact.py:29 |
-| `_ago` | src/tessellate/ai/greeting_fact.py:44 |
-| `_clock` | src/tessellate/ai/greeting_fact.py:53 |
-| `_due_today_fact` | src/tessellate/ai/greeting_fact.py:58 |
-| `_milestone_fact` | src/tessellate/ai/greeting_fact.py:103 |
-| `_quoted` | src/tessellate/ai/greeting_fact.py:39 |
-| `_reminder_fact` | src/tessellate/ai/greeting_fact.py:70 |
-| `_thread_fact` | src/tessellate/ai/greeting_fact.py:82 |
-| `_title` | src/tessellate/ai/greeting_fact.py:34 |
-| `pick` | src/tessellate/ai/greeting_fact.py:111 |
+| `_ago` | src/tessellate/ai/greeting_fact.py:45 |
+| `_clock` | src/tessellate/ai/greeting_fact.py:54 |
+| `_due_today_fact` | src/tessellate/ai/greeting_fact.py:59 |
+| `_milestone_fact` | src/tessellate/ai/greeting_fact.py:104 |
+| `_quoted` | src/tessellate/ai/greeting_fact.py:40 |
+| `_reminder_fact` | src/tessellate/ai/greeting_fact.py:71 |
+| `_reminder_words` | src/tessellate/ai/greeting_fact.py:34 |
+| `_thread_fact` | src/tessellate/ai/greeting_fact.py:83 |
+| `pick` | src/tessellate/ai/greeting_fact.py:112 |
 
 ### src/tessellate/ai/greeting_hand.py (1)
 
@@ -38309,7 +38309,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31276)
+## Tests (31277)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38418,7 +38418,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_api_entries.py | 18 |
 | tests/test_api_locked_by_hand_l529.py | 1 |
 | tests/test_app_acts_l389.py | 16 |
-| tests/test_app_fullscreen_l319.py | 4 |
+| tests/test_app_fullscreen_l319.py | 5 |
 | tests/test_app_howto_chat_1207.py | 6 |
 | tests/test_app_import.py | 17 |
 | tests/test_app_import_attachments.py | 5 |

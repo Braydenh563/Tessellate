@@ -519,8 +519,7 @@
       docDesktopFs().asked = true;
       apiJson("/desktop/fullscreen")
         .then((state) => {
-          docDesktopFs().available = !!state?.available;
-          docDesktopFs().full = !!state?.fullscreen;
+          appFullscreen.set(state);
           if (full) full.hidden = !document.fullscreenEnabled && !docDesktopFs().available;
           docFocusSyncFullscreen();
         })

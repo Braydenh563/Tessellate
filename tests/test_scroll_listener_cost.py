@@ -121,7 +121,9 @@ def test_the_constellation_rests_when_unattended_and_resumes_where_it_stopped():
     src = (JS / "dash-art.js").read_text(encoding="utf-8")  # moved, INBOX 1530 d
     draw = src[src.index("p.draw = () => {"):]
     draw = draw[: draw.index("scene(reduceMotion")]
-    assert "performance.now() > attendUntil" in draw
+    # L-general-1764 moved the clock check into `artShouldRest` (complexity ratchet); same rule.
+    assert "artShouldRest(" in draw and "attendUntil)" in draw
+    assert "performance.now() > attendUntil" in src[src.index("function artShouldRest("):][:300]
     assert "!reduceMotion" in draw, "a still sketch must not be woken into motion"
     sketch = src[src.index("const rest = () => {"):src.index("p.draw = () => {")]
     assert "p.noLoop()" in sketch and "p.loop()" in sketch

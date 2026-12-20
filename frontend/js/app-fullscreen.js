@@ -32,6 +32,8 @@
     try {
       const next = await apiJson("/desktop/fullscreen", { method: "POST" });
       Object.assign(appFsState(), { available: !!next?.available, full: !!next?.fullscreen });
+      //: The editor's buttons ask here too; the bar's icon follows every answer, not only its own click.
+      appFullscreenSync();
       return appFsState().available;
     } catch {
       return false;

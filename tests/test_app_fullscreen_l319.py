@@ -32,3 +32,13 @@ def test_the_bar_button_and_the_palette_row_call_the_one_toggle() -> None:
 def test_the_editors_focus_view_gives_back_only_what_it_took() -> None:
     toggle = WIRING[WIRING.index("async function appToggleFullscreen()"):]
     assert "docFocusOwnsFullscreen" not in toggle[: toggle.index("\n  }\n")], "a full screen taken from the bar is not the editor's to release"
+
+
+def test_the_bar_icon_follows_the_editors_full_screen_in_the_desktop_window() -> None:
+    """Owner 2026-12-20: bar full screen, the editor's focus view, its own leave-full-screen button, then Exit left the
+    bar showing "leave full screen". The editor asks the desktop window through `appDesktopFsToggle`, which updated the
+    shared state but never redrew the bar; every answer now redraws it, and the boot answer goes through `appFsSet`."""
+    toggle = WIRING[WIRING.index("async function appDesktopFsToggle()"):]
+    toggle = toggle[: toggle.index("catch")]
+    assert toggle.index("Object.assign(appFsState()") < toggle.index("appFullscreenSync();")
+    assert "docDesktopFs().full =" not in FOCUS, "a state written past appFsSet leaves the bar's icon stale"

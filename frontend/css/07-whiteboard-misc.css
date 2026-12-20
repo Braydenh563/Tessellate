@@ -12799,7 +12799,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .wb-sidebar .wb-side-section .wb-library-list,
   .wb-sidebar .wb-layers-tree,
   .wb-sidebar .wb-outline-tree {
-    flex: 1 0 auto;
+    flex: none;
     overflow-y: visible;
   }
 }

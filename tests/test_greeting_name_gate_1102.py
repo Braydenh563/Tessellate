@@ -12,7 +12,7 @@ def greet(ai_client, monkeypatch):
     ai_client.put("/preferences", json={"personas": [{"name": "Named", "prompt": "Greet {name} warmly."}], "dashboard_persona": "Named", "display_name": "Sam"})
 
     def ask(phrase: str, mark: str = ".") -> dict:
-        monkeypatch.setattr(routes_insights, "_composed_greeting", lambda *_a, **_k: (phrase, mark, "composed", True, True))
+        monkeypatch.setattr(routes_insights, "_composed_greeting", lambda *_a, **_k: (phrase, mark, "composed", True, True, None))
         return ai_client.get("/insights/greeting?block=morning").json()
 
     return ask

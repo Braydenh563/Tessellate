@@ -23,7 +23,7 @@ def _timeline_src():
 def test_parser_reads_sections_periods_events():
     src = _timeline_src()
     prog = textwrap.dedent("""
-      const window = {}; globalThis.window = window;
+      const window = globalThis;  // the browser's window is its global object; the file writes through `globalThis`
       %s
       const r = window.WbInterchangeKit.wbMermaidTimelineParse(`timeline
         title History
