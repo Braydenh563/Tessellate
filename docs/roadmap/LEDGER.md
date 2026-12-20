@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 191 | 0 | 5 | 55 | 191 |
-| whiteboard | 0 | 37 | 0 | 1 | 6 | 37 |
+| whiteboard | 0 | 36 | 0 | 1 | 6 | 36 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 167 | 0 | 13 | 50 | 167 |
-| all | 0 | 554 | 0 | 25 | 231 | 554 |
+| all | 0 | 553 | 0 | 25 | 231 | 553 |
 
 ## Dispatch
 
@@ -314,7 +314,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 - [ ] **L-whiteboard-155** `whiteboard` open, M: Template zone sub-writing edit keeps its text and undoes correctly. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-32, area whiteboard, impact 3. Evidence: no fix found
-- [ ] **L-whiteboard-168** `whiteboard` open, S: Sync: a private board's settings that do not open with the sender key wait like its content, never stored as None. From hub 5, sync166 agent report 2026-12-20. Evidence: src/tessellate/entry/sync_extras_apply.py Apply._settings_text: a failed sender-key decrypt stores the board's settings as None while content and canvas rows wait, so the three can disagree and the settings are lost
 - [ ] **L-whiteboard-169** `whiteboard` open, M: [high] A vault key rotation leaves a private board's settings, objects, sketches and files under the old key, so they stop opening. From fable worker 2026-12-20, found building L-whiteboard-166. Evidence: src/tessellate/api/routes_auth_recovery.py:146 re-encrypts entry.content only and manager_private.rekey_private_extras the revisions, log and link reasons; after POST /auth/rotate-vault-key a private board's next settings write raises DecryptionError at entry/private_files.py:175 (board_settings still under the old key), and its objects, sketches and sealed files stay under the old key too
 
 ## documents

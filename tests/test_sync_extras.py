@@ -311,6 +311,43 @@ def test_a_private_boards_layers_and_background_open_on_the_other_under_its_own_
     assert crypto.is_encrypted(stored) and crypto.decrypt(b_key, stored) == json.dumps(settings)
 
 
+def test_a_private_boards_settings_that_do_not_open_wait_with_its_content(pair, monkeypatch):
+    """L-whiteboard-168: settings the sender's key cannot open hold the whole board back, never stored as none."""
+    from sqlalchemy import text
+
+    from tessellate.entry import private_board
+
+    a, b, pull = pair
+    vault.close()
+    a_key, b_key = crypto.new_dek(), crypto.new_dek()
+    vault.set_key(a_key)
+    note = a.write("Secret garden", 1)
+    board = _board(a, note, 2)
+    board.is_private = True
+    a.session.commit()
+    settings = {"layers": [{"id": "l1", "name": "SECRETLAYERQ"}]}
+    private_board.store_settings(board, settings)
+    board.updated_at = _at(3)
+    a.session.commit()
+    vault.set_key(b_key)
+    monkeypatch.setattr(sync_keys, "keys", lambda data_dir: (a_key, b_key))
+    assert pull(b)["error"] == ""
+    copy, *_ = _canvas(b)
+    assert private_board.settings_of(copy) == settings
+
+    # A later change whose settings lie under a key this pair does not hold (an older vault's).
+    stray = crypto.encrypt(crypto.new_dek(), json.dumps({"layers": []}))
+    a.session.execute(text("UPDATE entries SET board_settings = :v, updated_at = :t WHERE id = :i"),
+                      {"v": stray, "t": _at(5), "i": board.id})
+    a.session.commit()
+    a.session.expire_all()
+    assert pull(b)["error"] == ""
+    b.session.expire_all()
+    copy, *_ = _canvas(b)
+    assert private_board.settings_of(copy) == settings  # it waits; what was here stays
+    assert private_board.raw_settings(copy) is not None
+
+
 def test_the_routes_serve_a_manifest_items_and_a_file(client, app_state):
     entry = client.post("/entries", json={"content": "Ship this one"}).json()
     created = client.post("/documents", json={"title": "Doc", "content": "Body"})
