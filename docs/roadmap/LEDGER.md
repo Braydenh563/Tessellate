@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
-| general | 0 | 178 | 0 | 2 | 49 | 178 |
-| all | 0 | 600 | 0 | 2 | 230 | 600 |
+| general | 0 | 176 | 0 | 2 | 49 | 176 |
+| all | 0 | 598 | 0 | 2 | 230 | 598 |
 
 ## Dispatch
 
@@ -614,9 +614,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-713** `general` open, S: Type a note straight into the Library create picker. From BACKLOG audit 2026-12-19, BL-105-3, area notes, impact 2. Evidence: no text field in the picker
 - [ ] **L-general-717** `general` open, M: Window the notes list for 5000 or more notes. From BACKLOG audit 2026-12-19, BL-111-1, area performance, impact 3. Evidence: notes-list.js:1937 paginate; renderIncrementally chunks only
 - [ ] **L-general-722** `general` open, M: Move the 13 remaining thread modules onto core/jobs.py; add schema-version refusal and workspace scoping. From BACKLOG audit 2026-12-19, BL-116-4, area performance, impact 3. Evidence: B1 B3 B8 built (core/events.py, core/backup_bundle.py); B2 B6 B7 not found built
-- [ ] **L-general-724** `general` open, M: Usability and IA gap list, lightweight pass and architecture review. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-3, area docs-process, impact 2. Evidence: naming .tar.gz .msi built (WORLD_CLASS_PLAN.md:1579, installer.wxs); these three asks not found
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
-- [ ] **L-general-728** `general` open, M: Apply library verdicts: drop rapidfuzz and review the rest of the list. From BACKLOG audit 2026-12-19, BL-placed-from-brie-5, area docs-process, impact 2. Evidence: rapidfuzz still in requirements.txt:69; rest not verified
 - [ ] **L-general-729** `general` open, M: Live refresh of another device open list or note on save (entries event on the job stream). From BACKLOG audit 2026-12-19, BL-expert-audit-202-1, area sync-lan, impact 3. Evidence: INBOX 881; no entries event found
 - [ ] **L-general-731** `general` open, S: Atlas head tilts to the mouse; check persona head and chat avatar look-at path. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-15, area companions, impact 1. Evidence: not verified built
 - [ ] **L-general-733** `general` open, M: Search history panel with re-run and clear, local only. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-25, area search, impact 2. Evidence: only WEB_SEARCH_HISTORY_MAX in web-results.js; no panel
