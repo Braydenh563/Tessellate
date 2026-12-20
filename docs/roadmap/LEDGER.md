@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 67 | 0 | 0 | 3 | 67 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 55 | 0 | 1 | 25 | 55 |
+| ui-modernisation | 0 | 54 | 0 | 2 | 25 | 54 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 600 | 0 | 3 | 230 | 600 |
+| all | 0 | 599 | 0 | 4 | 230 | 599 |
 
 ## Dispatch
 
@@ -450,7 +450,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-508** `ui-modernisation` open, M: Per-surface accent colours. From BACKLOG audit 2026-12-19, BL-15-3, area shell-settings, impact 1. Evidence: Palette builder built (#harmony-base settings.html:1978), look import and export built; per-surface accents not found
 - [ ] **L-ui-modernisation-509** `ui-modernisation` open, S: Pick a free chord letter for View the Stack (s is Settings). From BACKLOG audit 2026-12-19, BL-start-of-the-nex-10, area shell-settings, impact 1. Evidence: CHORD_ACTIONS.s collision, no fix found
 - [ ] **L-ui-modernisation-510** `ui-modernisation` open, M: One loading screen with skeleton and sheen for every main page. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-20, area design-system, impact 3. Evidence: TAB_SKELETONS frontend/js/navigation-tabs.js:200 covers graph library documents only
-- [ ] **L-ui-modernisation-511** `ui-modernisation` open, S: Dashboard default layout beyond the art tile. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-27, area dashboard, impact 2. Evidence: DASH_DEFAULT_WIDE is only art; taste call, best guess
+- [ ] **L-ui-modernisation-511** `ui-modernisation` owner-call, S: Dashboard default layout beyond the art tile. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-27, area dashboard, impact 2. Evidence: DASH_DEFAULT_WIDE is only art; taste call, best guess Worker w-d2a-1220 2026-12-20: a default widget layout is a taste call with no measurement to settle it; the owner picks which widgets fill the wide default (DASH_DEFAULT_WIDE is the art tile only).
 - [ ] **L-ui-modernisation-513** `ui-modernisation` open, L: Run the Escape and conventions pass on documents, notes, chat and the Library, one measured checklist each. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-5, area accessibility, impact 2. Evidence: Board and map half built (canvasconventions.js, wbmarqueeescape.js); other four surfaces not; not in LEDGER; WHITEBOARD_PLAN Placed from INBOX 2026-09-23
 - [ ] **L-ui-modernisation-514** `ui-modernisation` open, M: Stop the companion's Tempo look flushing style on tab flips by batching the timeline rows' class writes. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-1, area performance, impact 1. Evidence: Measured 3 to 11 forced flushes per tab flip (median 17 ms at 4x); three variants changed nothing; related L-ui-modernisation-469; L704
 - [ ] **L-ui-modernisation-515** `ui-modernisation` open, L: Cut the companion's extra layouts on tab switch: step layers on the compositor, remove forced readers. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-2, area performance, impact 2. Evidence: Chat tab: 102 Layout events with Atlas against 25 off; forced readers atlasRigRead, check, autoGrow; L707
