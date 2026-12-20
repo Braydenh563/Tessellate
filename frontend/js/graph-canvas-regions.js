@@ -768,6 +768,28 @@
   }
   graphLate.mapSpread = gcMapSpread;
 
-  Object.assign(GC, { gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcArcDensestCentre });
+  //: **A note with references wears a small mark** (L-graph-127): a quiet ink dot at the upper right of
+  //: the node, with a card-coloured hairline so it holds on any colour. Two pixels of radius on screen
+  //: at every zoom, none where the node itself is under `GC_LOD_PX`, and none for a note the search dims.
+  function gcDrawRefMarks(f, drawn) {
+    const { s, ctx, k } = f;
+    const pixelScale = k * (s.dpr || 1);
+    for (const node of drawn) {
+      if (!node.has_refs || node._dim) continue;
+      const r = GC.gcDotR(node, s);
+      if (r * pixelScale < 3) continue;
+      ctx.globalAlpha = Math.min(0.9, GC.gcLitAlpha(node._lit));
+      ctx.beginPath();
+      ctx.arc(node.x + r * 0.72, node.y - r * 0.72, 2.2 / k, 0, Math.PI * 2);
+      ctx.fillStyle = GC.s.gcTokens.ink;
+      ctx.fill();
+      ctx.lineWidth = 1 / k;
+      ctx.strokeStyle = GC.s.gcTokens.card;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  Object.assign(GC, { gcDrawRefMarks, gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcArcDensestCentre });
   Object.assign(window, { gcCat, gcOpenTopic, gcRenameTopicInline, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
 })();

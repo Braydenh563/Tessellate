@@ -229,6 +229,7 @@
       if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);
       else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
+      if (!tess) GC.gcDrawRefMarks(f, drawn);
     }
     const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
@@ -581,5 +582,45 @@
     return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
   }
 
-  Object.assign(GC, { gcArcSky, gcDraw, gcLodInk, gcTreePath });
+  //: **A treemap's cells are centred on the canvas, not on what the minimap band leaves** (L-graph-130:
+  //: 259 px left against 69 right at 1280x800, the cells' height setting the scale with the width to
+  //: spare). The cells sit in the middle of the width the other overlays leave; only a box that meets the
+  //: minimap's corner moves right, as far as the corner's edge. Returns the x shift from where the band's
+  //: own centring put them, 0 when the corner does not take part or the shift would run off the right.
+  function gcWholeShift(active, box, ins, fullW) {
+    if (!active || !ins) return 0;
+    const free = gcFitInsets(gcTab, false);
+    const w = box.right - box.left;
+    let target = (free.left || 0) + (fullW - (free.left || 0) - (free.right || 0) - w) / 2;
+    const c = free.corner;
+    if (c && box.top < c.bottom && box.bottom > c.top) target = Math.max(target, c.right);
+    if (target + w > fullW - (free.right || 0) + 0.5) return 0;
+    return target - box.left;
+  }
+
+  //: **A treemap name stays in its own group** (L-graph-99: 8 of 10 names crossed their group's right border,
+  //: worst 154 px, so a note looked filed in the neighbour). A name is set beside its dot; when the group's
+  //: right edge cannot hold it, it flips to the dot's left, else it is cut to the wider side, else it is left
+  //: to hover (`false`). Sets the node's text and width; returns where to seat it, or null off a treemap.
+  function gcTreemapSeat(s, node, size, padX) {
+    const group = s.tree.treemap.find((g) => g.category === (node.category || "Unfiled"));
+    if (!group) return null;
+    const r = GC.gcDotR(node, s);
+    const rightX = node.x + r + 7, leftX = node.x - r - 7, pad = padX * 2;
+    const right = group.x1 - rightX - pad, left = leftX - group.x0 - pad;
+    const flip = node._labelWidth > right && left > right;
+    const room = flip ? left : right;
+    if (node._labelWidth > room) {
+      let text = node._labelText.replace(/…$/, "");
+      while (text.length > 3 && GC.gcLabelWidth(`${text}…`, size) > room) text = text.slice(0, -1).trimEnd();
+      if (text.length <= 3 || GC.gcLabelWidth(`${text}…`, size) > room) return false;
+      node._labelText = `${text}…`;
+      node._labelWidth = GC.gcLabelWidth(node._labelText, size);
+    }
+    //: Both sides are left-anchored: the seating treats a name aligned any other way as one with other places to go.
+    const x = flip ? leftX - node._labelWidth : rightX;
+    return { x, left: x - padX, align: "left" };
+  }
+
+  Object.assign(GC, { gcWholeShift, gcTreemapSeat, gcArcSky, gcDraw, gcLodInk, gcTreePath });
 })();
