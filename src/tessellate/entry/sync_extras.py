@@ -39,7 +39,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.entry import export_folder
+from tessellate.entry import export_folder, private_board
 from tessellate.entry.sync_segments import note_sid
 
 FORMAT = 1
@@ -156,7 +156,7 @@ def board_state(session: Session, board: Entry, names: Names) -> dict[str, Any]:
         if isinstance(ref, int):
             refs[str(ref)] = names.note(ref)
     return {"kind": "board", "sid": note_sid(board, names.device), "content": board.content,
-            "board_settings": board.board_settings, "space": board.workspace_id or "default",
+            "board_settings": private_board.raw_settings(board), "space": board.workspace_id or "default",
             "is_private": bool(board.is_private), "is_deleted": bool(board.is_deleted),
             "deleted_at": iso(board.deleted_at), "archived_at": iso(board.archived_at),
             "canvas": canvas, "refs": {k: v for k, v in refs.items() if v}, "updated_at": _stamp(board, canvas),

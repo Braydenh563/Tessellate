@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from sqlalchemy.orm import Session
+from tessellate.entry import private_board
 from tessellate.entry.manager import update_entry
 from tessellate.entry import manager_private
 from tessellate.entry.manager_text import apply_title, extract_title, readable_content
@@ -98,7 +99,7 @@ def list_boards(
 
     `?type=map` (or `board`) narrows it to one kind, the Library's Maps
     chip. Filtered in Python rather than in SQL because a board's type lives
-    inside a JSON settings blob (`Entry.board_settings`), and because this
+    inside a JSON settings blob (`board_settings`), and because this
     function already materialises every board to build its preview: the list
     is tens of rows long, not thousands. An unknown value returns nothing
     rather than everything: a filter that silently ignores itself reads as
@@ -316,7 +317,7 @@ def duplicate_board(board_id: int, db: Session = Depends(get_session)) -> BoardO
     # A copy of a map is a map. Copying the settings blob wholesale (rather
     # than reading the two fields and writing them back) is what keeps that
     # true for every board-level setting added after this line was written.
-    copy.board_settings = source.board_settings
+    private_board.put_settings_text(copy, private_board.settings_text(source))
     whiteboard_repo.add_row(db, copy)  # flushed: the new board needs its id before anything can point at it
     if source.is_private:
         # A copy of a private board is private before any item lands in it, so

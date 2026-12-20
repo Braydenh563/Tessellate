@@ -38,7 +38,7 @@ from tessellate.core.database import (
     impersonate_workspace,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import export_folder, manager, private_files, sync_extras, sync_keys
+from tessellate.entry import export_folder, manager, private_board, private_files, sync_extras, sync_keys
 from tessellate.entry.bin import purge_document
 from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, _find, withdraw, withdraw_verdict
@@ -280,7 +280,8 @@ class Apply:
         return "applied"
 
     def _write_board(self, board: Entry, item: dict, canvas: dict, content: str) -> None:
-        board.content, board.board_settings = content, item.get("board_settings")
+        board.content = content
+        private_board.put_settings_text(board, item.get("board_settings"))
         board.is_private, board.is_deleted = bool(item.get("is_private")), bool(item.get("is_deleted"))
         board.deleted_at, board.archived_at = _when(item.get("deleted_at")), _when(item.get("archived_at"))
         # The bulk deletes below skip the flush hook: what the board showed is looked at before the commit (L-general-789).

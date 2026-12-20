@@ -333,7 +333,7 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str
         if isinstance(obj, MediaUpload):
             return private or bool(obj.in_private_note)
         return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
-    if isinstance(obj, Document):
+    if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
     if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
@@ -769,7 +769,7 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: Nothing queries *inside* it in SQL: `list_boards` already materialises
     #: every board to build its preview, so the `?type=map` filter reads this
     #: in Python over a list that is tens of rows long, not thousands.
-    board_settings: Mapped[str | None] = mapped_column(Text, default=None)
+    board_settings: Mapped[str | None] = mapped_column(SealedText(locked=""), default=None)
 
     @property
     def board_kind(self) -> str | None:
@@ -1844,8 +1844,7 @@ _SEALED_COLUMNS.update(
         Document: ("title", "content", "threads"),
         DocumentRevision: ("title", "content"),
         DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"),
-        WhiteboardSketch: ("data",),
-        WhiteboardObject: ("data",),
+        Entry: ("board_settings",), WhiteboardSketch: ("data",), WhiteboardObject: ("data",),  # L-whiteboard-164
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),
         Reminder: ("text",),

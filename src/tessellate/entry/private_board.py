@@ -6,11 +6,91 @@ importing each other (`tests/test_import_module_cycles.py`)."""
 
 from __future__ import annotations
 
-from sqlalchemy import select, update
-from sqlalchemy.orm import Session
+import json
+
+from sqlalchemy import select, text, update
+from sqlalchemy.orm import Session, object_session
+from sqlalchemy.orm.attributes import InstrumentedAttribute
 
 from tessellate.core.database import Entry, WhiteboardObject, WhiteboardSketch, seal_row, unseal_row
 from tessellate.core.database_models_more import AuditLog
+
+
+#: The column itself, for a query that selects or filters on it. The one name
+#: for it outside `core/database.py` (`tests/test_private_board_settings_164.py`
+#: counts every other `.board_settings`).
+SETTINGS_COLUMN: InstrumentedAttribute = Entry.board_settings
+
+
+def settings_of(entry: Entry | None) -> dict:
+    """A board's settings (type, layout, layers, background, theme, ...) as a
+    dict: sealed in the row while it is private (L-whiteboard-164), so this is
+    the one reader. Empty for a note, for text that does not parse, and while
+    the vault is locked (the column then reads as its locked value)."""
+    if entry is None:
+        return {}
+    return parse_settings(entry.board_settings)
+
+
+def parse_settings(text_value: str | None) -> dict:
+    """A settings column's text as a dict; tolerant of every shape."""
+    try:
+        parsed = json.loads(text_value or "{}")
+    except (TypeError, ValueError):
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def settings_text(entry: Entry) -> str | None:
+    """The settings as the column reads them: the text, `None` for none."""
+    return entry.board_settings
+
+
+def store_settings(entry: Entry, settings: dict) -> None:
+    """Write a board's settings. A private board's go in sealed at the flush
+    (`database._seal_private_writes`); locked, the flush refuses."""
+    entry.board_settings = json.dumps(settings)
+
+
+def put_settings_text(entry: Entry, value: str | None) -> None:
+    """Write the column's text as it came (a copy, a sync, a restore)."""
+    entry.board_settings = value
+
+
+def raw_settings(entry: Entry) -> str | None:
+    """The stored text, ciphertext as it lies for a private board, readable
+    or not: what a sync carries, so a private board's settings never leave
+    in the clear."""
+    session = object_session(entry)
+    if session is None:
+        return None
+    session.flush()
+    return session.connection().execute(text("SELECT board_settings FROM entries WHERE id = :i"), {"i": entry.id}).scalar()
+
+
+def seal_plain_settings(session: Session) -> int:
+    """Existing private boards whose settings still lie in the clear are
+    sealed (L-whiteboard-164). Needs the vault key, which no migration at
+    launch has, so `manager_private` runs it when a session is granted the
+    key; idempotent and one query when there is nothing to do. The caller
+    commits. Returns the boards sealed."""
+    from tessellate.core import crypto, vault
+
+    key = vault.key()
+    if key is None:
+        return 0
+    rows = session.connection().execute(
+        text("SELECT id, board_settings FROM entries WHERE is_private = 1 AND is_board = 1 AND board_settings IS NOT NULL")
+    ).fetchall()
+    sealed = 0
+    for board_id, value in rows:
+        if not value or crypto.is_encrypted(value):
+            continue
+        session.connection().execute(
+            text("UPDATE entries SET board_settings = :v WHERE id = :i"), {"v": crypto.encrypt(key, value), "i": board_id}
+        )
+        sealed += 1
+    return sealed
 
 
 def _board_items(session: Session, board_id: int) -> list:
@@ -32,6 +112,7 @@ def seal_board_items(session: Session, entry: Entry, key: bytes, *, hide_log: bo
     this for every route that makes a board private (L-whiteboard-163).
     `hide_log`: a private space also stops the board's own lines naming it."""
     session.flush()
+    seal_row(entry, every_column=True)  # L-whiteboard-164: its settings
     for item in _board_items(session, entry.id):
         seal_row(item, every_column=True)
     _item_log(session, entry.id, key, seal=True)
@@ -48,6 +129,7 @@ def unseal_board_items(session: Session, entry: Entry, key: bytes) -> None:
     """The reverse: its objects, sketches and their logged states written back
     plain, so an undo or replay never writes a sealed value into an open board."""
     session.flush()
+    unseal_row(entry)
     for item in _board_items(session, entry.id):
         unseal_row(item)
     _item_log(session, entry.id, key, seal=False)
@@ -75,3 +157,4 @@ def _item_log(session: Session, board_id: int, key: bytes, *, seal: bool) -> Non
                 changed[side] = {**state, "data": crypto.decrypt(key, data)}
         if changed:
             row.payload = {**payload, **changed}
+

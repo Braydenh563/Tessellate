@@ -43,6 +43,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
+from tessellate.entry import private_board
 from tessellate.core import events
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
@@ -344,11 +345,7 @@ class SnapshotBody(BaseModel):
 
 
 def _board_settings(entry: Entry) -> dict:
-    try:
-        parsed = json.loads(entry.board_settings or "{}")
-    except (TypeError, ValueError):
-        parsed = {}
-    return parsed if isinstance(parsed, dict) else {}
+    return private_board.settings_of(entry)
 
 
 def _snapshot_board(db: Session, board_id: int) -> Entry:
@@ -393,7 +390,7 @@ def save_snapshot(body: SnapshotBody, db: Session = Depends(get_session)) -> dic
         "at": now.isoformat(timespec="seconds"),
     }
     settings["snapshots"] = (snaps + [snap])[-SNAPSHOTS_MAX:]
-    entry.board_settings = json.dumps(settings)
+    private_board.store_settings(entry, settings)
     db.commit()
     return snap
 
@@ -407,7 +404,7 @@ def delete_snapshot(snapshot_id: int, board_id: int, db: Session = Depends(get_s
     if len(kept) == len(snaps):
         raise HTTPException(status_code=404, detail="That snapshot could not be found.")
     settings["snapshots"] = kept
-    entry.board_settings = json.dumps(settings)
+    private_board.store_settings(entry, settings)
     db.commit()
 
 
