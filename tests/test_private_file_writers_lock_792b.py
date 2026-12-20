@@ -68,7 +68,7 @@ def test_settling_is_never_waited_for_inside_the_write_transaction_796(signed_in
     upload_id, _name = _upload(client)
     db = deps.get_db()
     barrier = threading.Barrier(2, timeout=10)
-    errors: list[BaseException] = []
+    errors: list[Exception] = []
     done = threading.Event()
 
     def writer() -> None:
@@ -81,7 +81,7 @@ def test_settling_is_never_waited_for_inside_the_write_transaction_796(signed_in
                     routes_captions._seal_if_private(session, row, tmp_path / "none.wav")
                     private_space._seal_files([row], False)
                 session.rollback()
-        except BaseException as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 (a worker thread: reported to the main thread, which fails the test)
             errors.append(exc)
         finally:
             done.set()
@@ -91,7 +91,7 @@ def test_settling_is_never_waited_for_inside_the_write_transaction_796(signed_in
             barrier.wait()
             while not done.is_set():
                 private_files._settle(db.engine, {("media", upload_id)})
-        except BaseException as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 (a worker thread: reported to the main thread, which fails the test)
             errors.append(exc)
 
     threads = [threading.Thread(target=writer, daemon=True), threading.Thread(target=settler, daemon=True)]
