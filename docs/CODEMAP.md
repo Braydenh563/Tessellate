@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9840, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4345, tests 30197, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9840, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4346, tests 30198, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
 ## Frontend functions (9840)
 
@@ -5227,45 +5227,45 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeDocProsePanel` | frontend/js/documents-prose-check.js:1006 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1437 |
-| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1429 |
+| `closeDocProsePanel` | frontend/js/documents-prose-check.js:1013 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1444 |
+| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1436 |
 | `docCodeProseMask` | frontend/js/documents-prose-check.js:398 |
 | `docCodeSpellFindings` | frontend/js/documents-prose-check.js:434 |
-| `docCodeWindow` | frontend/js/documents-prose-check.js:686 |
-| `docFindingKind` | frontend/js/documents-prose-check.js:824 |
-| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1017 |
-| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1234 |
+| `docCodeWindow` | frontend/js/documents-prose-check.js:693 |
+| `docFindingKind` | frontend/js/documents-prose-check.js:831 |
+| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1024 |
+| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1241 |
 | `docLongSentences` | frontend/js/documents-prose-check.js:191 |
-| `docProseApply` | frontend/js/documents-prose-check.js:1384 |
-| `docProseDismissed` | frontend/js/documents-prose-check.js:940 |
+| `docProseApply` | frontend/js/documents-prose-check.js:1391 |
+| `docProseDismissed` | frontend/js/documents-prose-check.js:947 |
 | `docProseFindings` | frontend/js/documents-prose-check.js:239 |
-| `docProseFix` | frontend/js/documents-prose-check.js:1387 |
-| `docProseFixAll` | frontend/js/documents-prose-check.js:1406 |
-| `docProseGroupList` | frontend/js/documents-prose-check.js:1263 |
-| `docProseHeader` | frontend/js/documents-prose-check.js:847 |
-| `docProseIgnore` | frontend/js/documents-prose-check.js:1238 |
-| `docProseJump` | frontend/js/documents-prose-check.js:1353 |
+| `docProseFix` | frontend/js/documents-prose-check.js:1394 |
+| `docProseFixAll` | frontend/js/documents-prose-check.js:1413 |
+| `docProseGroupList` | frontend/js/documents-prose-check.js:1270 |
+| `docProseHeader` | frontend/js/documents-prose-check.js:854 |
+| `docProseIgnore` | frontend/js/documents-prose-check.js:1245 |
+| `docProseJump` | frontend/js/documents-prose-check.js:1360 |
 | `docProseOneAnswer` | frontend/js/documents-prose-check.js:35 |
-| `docProsePanelSoon` | frontend/js/documents-prose-check.js:799 |
-| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1156 |
-| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1148 |
-| `docProseRowKeys` | frontend/js/documents-prose-check.js:1254 |
-| `docProseScrolled` | frontend/js/documents-prose-check.js:732 |
-| `docProseSetHidden` | frontend/js/documents-prose-check.js:932 |
-| `docProseSideView` | frontend/js/documents-prose-check.js:954 |
+| `docProsePanelSoon` | frontend/js/documents-prose-check.js:806 |
+| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1163 |
+| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1155 |
+| `docProseRowKeys` | frontend/js/documents-prose-check.js:1261 |
+| `docProseScrolled` | frontend/js/documents-prose-check.js:739 |
+| `docProseSetHidden` | frontend/js/documents-prose-check.js:939 |
+| `docProseSideView` | frontend/js/documents-prose-check.js:961 |
 | `docProseSkipMask` | frontend/js/documents-prose-check.js:162 |
-| `docProseWindow` | frontend/js/documents-prose-check.js:700 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1527 |
+| `docProseWindow` | frontend/js/documents-prose-check.js:707 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1534 |
 | `docSpellConfident` | frontend/js/documents-prose-check.js:49 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
 | `docSpellLookup` | frontend/js/documents-prose-check.js:81 |
 | `docSpellTransposed` | frontend/js/documents-prose-check.js:71 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1519 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1608 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1537 |
-| `renderDocProse` | frontend/js/documents-prose-check.js:742 |
-| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1030 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1526 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1615 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1544 |
+| `renderDocProse` | frontend/js/documents-prose-check.js:749 |
+| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1037 |
 
 ### frontend/js/documents-prose-fill.js (19)
 
@@ -37112,7 +37112,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30197)
+## Tests (30198)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40319,6 +40319,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_prose_false_positives_1102.py | 3 |
 | tests/test_prose_kinds_l333.py | 3 |
 | tests/test_prose_near_1101.py | 6 |
+| tests/test_prose_remap_stale_l266.py | 1 |
 | tests/test_prose_tools.py | 20 |
 | tests/test_provenance_chip.py | 2 |
 | tests/test_provider_redirects.py | 4 |
