@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: the Export submenu's Markdown row downloads in one click again (8cdf536c had routed it through the print dialog; the dialog still offers Markdown)
 - Sweeps: canvasconventions follows the shipped keys (Ctrl+1 is 100%, Ctrl+0 fits) and focuses the canvas before Tab on a topic, as a press does (sweeps-c red on e4bb8c71)
 - Sweeps: the leaks sweep waits for the first Library visit's paced one-time document-editor warm (`libraryWarmDocEngine.settled`), which on a slow runner landed after round one and read as 86 listeners a round; reproduced at 4x CPU (160 a round), now flat
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)

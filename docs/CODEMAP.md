@@ -4839,34 +4839,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:313 |
-| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:460 |
-| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:245 |
-| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:396 |
+| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:315 |
+| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:462 |
+| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:247 |
+| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:398 |
 | `docCodeExportRefused` | frontend/js/documents-export-ops.js:50 |
-| `docExportClean` | frontend/js/documents-export-ops.js:142 |
+| `docExportClean` | frontend/js/documents-export-ops.js:144 |
 | `docExportName` | frontend/js/documents-export-ops.js:7 |
-| `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:126 |
-| `docExportUnwrapControls` | frontend/js/documents-export-ops.js:101 |
-| `docExportVia` | frontend/js/documents-export-ops.js:231 |
+| `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:128 |
+| `docExportUnwrapControls` | frontend/js/documents-export-ops.js:103 |
+| `docExportVia` | frontend/js/documents-export-ops.js:233 |
 | `docIsCodeFile` | frontend/js/documents-export-ops.js:42 |
-| `docPutFields` | frontend/js/documents-export-ops.js:284 |
-| `docSetBookmark` | frontend/js/documents-export-ops.js:389 |
-| `docSetNoteLink` | frontend/js/documents-export-ops.js:370 |
-| `docShowSaved` | frontend/js/documents-export-ops.js:425 |
-| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:413 |
+| `docPutFields` | frontend/js/documents-export-ops.js:286 |
+| `docSetBookmark` | frontend/js/documents-export-ops.js:391 |
+| `docSetNoteLink` | frontend/js/documents-export-ops.js:372 |
+| `docShowSaved` | frontend/js/documents-export-ops.js:427 |
+| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:415 |
 | `downloadDocumentExport` | frontend/js/documents-export-ops.js:20 |
 | `exportDocumentBundle` | frontend/js/documents-export-ops.js:56 |
 | `exportDocumentDocx` | frontend/js/documents-export-ops.js:70 |
-| `exportDocumentHtml` | frontend/js/documents-export-ops.js:214 |
-| `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:77 |
-| `exportDocumentPdf` | frontend/js/documents-export-ops.js:225 |
-| `offerCreateUndo` | frontend/js/documents-export-ops.js:339 |
-| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:356 |
+| `exportDocumentHtml` | frontend/js/documents-export-ops.js:216 |
+| `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:79 |
+| `exportDocumentPdf` | frontend/js/documents-export-ops.js:227 |
+| `offerCreateUndo` | frontend/js/documents-export-ops.js:341 |
+| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:358 |
 | `openDocReplace` | frontend/js/documents-export-ops.js:63 |
-| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:288 |
-| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:446 |
-| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:383 |
+| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:290 |
+| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:448 |
+| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:385 |
 
 ### frontend/js/documents-export.js (9)
 
