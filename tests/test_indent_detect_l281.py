@@ -1,4 +1,4 @@
-"""Source text: the function is cut out of documents-code.js and run in node, because the editor itself needs the CodeMirror bundle and a browser.
+"""Source text: the function is cut out of documents-file-kind.js and run in node, because the editor itself needs the CodeMirror bundle and a browser.
 
 L-documents-281: Enter in a 4-space file inserts 4 spaces, in a 2-space file 2, in a tab file a tab."""
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-SOURCE = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
 
 
 def _detect(texts):
@@ -17,7 +17,7 @@ def _detect(texts):
     if not node:
         pytest.skip("node is not installed")
     start = SOURCE.index("function docDetectIndent")
-    fn = SOURCE[start : SOURCE.index("\n}\n", start) + 3]
+    fn = SOURCE[start : SOURCE.index("\n  }\n", start) + 5]
     script = fn + f"console.log(JSON.stringify({json.dumps(texts)}.map((t) => docDetectIndent(t, 'FB'))));"
     return json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
 
