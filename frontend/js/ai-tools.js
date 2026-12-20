@@ -376,7 +376,9 @@ function syncFeatureModelSelects() {
     //: stale after the other side changed it.
     const wanted = row.overridden ? row.model : "";
     if (select.value !== wanted) select.value = wanted;
-    select.title = row.overridden
+    select.title = modelStatus?.ollama_running === false
+      ? `No model is connected. ${row.label} would use ${row.overridden ? row.model : row.inherits}.`
+      : row.overridden
       ? `${row.label} runs on ${row.model}, its own choice. The same setting as Settings, Models.`
       : `${row.label} runs on ${row.inherits}, inherited. The same setting as Settings, Models.`;
   }
