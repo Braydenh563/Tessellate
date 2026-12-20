@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tasks: the list reads at most 500 notes (`limit`, with `more`), a new project's note files in the background, the list_tasks tool's lead is under twelve words, and the route tests name their paths so the route lint reads them (L-general-992, L-general-1007).
 - Tests: the acts audit's quiz check saves the quiz with "Save this quiz" after the score, as a quiz is kept only on request since L-chat-691.
 - Chat: only a hello's wording moves with the hour (L-chat-774); an answer's wording is the day's again, as the hour had reached every reply's seed.
 - Whiteboard: a sticky note can be made again (it answered 422 "Check the sticky"): a mind map topic's sticky note is stored as `topic_sticky`, apart from a sticky note's own `sticky` flag, which it had replaced in the same model (L-mindmap-46).

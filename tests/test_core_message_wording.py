@@ -103,6 +103,7 @@ SOURCES: tuple[Source, ...] = (
     ),
     Source("repo/tags.py", raises=("ValueError",), functions=("rename",)),
     Source("entry/tidy.py", raises=("ValueError", "LookupError"), functions=("set_auto", "undo")),
+    Source("entry/task_lines.py", raises=("ValueError",), functions=("add",)),
     Source("ai/tools/categories.py", raises=("ToolError",)),
     Source(
         "ai/tools/tool_turn.py",
@@ -338,6 +339,7 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_recordings.py", "_sentence(exc, TRANSCRIBE_FAILED)"): "routes_recordings._sentence: RunFailed, voice.SpeechError or a sealed-file sentence, else TRANSCRIBE_FAILED",
     ("routes_recordings.py", "voice.INSTALL_HINT"): "ai/voice.py INSTALL_HINT",
     ("routes_recordings.py", "exc.sentence"): "TrimError.sentence from core/recording_trim.py: NEEDS_ADDON and its literal sentences (L632)",
+    ("routes_note_tasks.py", "str(exc)"): "ValueError from entry/task_lines.py add and NeedsKey from entry/editing.py, both checked in SOURCES",
     ("routes_entries_history.py", "str(exc)"): "NeedsKey from entry/editing.py stored_form, one fixed sentence (moved from routes_entries, L-world-class-632)",
     ("routes_recordings.py", "diarize.INSTALL_HINT"): "ai/diarize.py INSTALL_HINT",
     ("routes_studio.py", "natural_voice.INSTALL_HINT"): "ai/natural_voice.py INSTALL_HINT",
