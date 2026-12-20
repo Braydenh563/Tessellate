@@ -49,7 +49,7 @@ def test_the_page_says_a_remark_once_through_a_lazy_file_and_a_switch():
     entries = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     # Boot carries a stand-in, not the code: the file is fetched on the first ask.
     assert 'companionRemark: ["/js/companion-remark.js"]' in entries
-    assert 'companionRemark: ["nameMarkBuddyRemark"]' in entries
+    assert 'companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyAsk"]' in entries
     assert "async function nameMarkBuddyRemark" not in boot
     # Asked from the mood tick, rarely, behind its own switch and the reaction gates.
     assert 'nameMarkBuddyActOff("remark") && nameMarkBuddyReact("remark")' in boot

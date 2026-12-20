@@ -91,7 +91,7 @@
   const DOCTOR_REPAIRS = {
     "start-searxng": { label: "Start SearXNG", title: "Start the bundled SearXNG", again: true, run: () => ensureModule("webClip").then(() => startSearxng(false, toast)) },
     "open-models": { label: "Open Models", title: "Settings, Models", again: false, run: async () => openSettingsModal("models") },
-    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: startReindex },
+    reindex: { label: "Re-index", title: "Re-embed every note", again: true, run: () => ensureModule("statusSettings").then(() => startReindex()) },
   };
 
   async function runMaintenanceDoctor() {

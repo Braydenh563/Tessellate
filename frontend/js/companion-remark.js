@@ -84,23 +84,54 @@
     nmb.afterClean(() => {
       if (!buddy.isConnected || nameMarkBuddyStill() || document.hidden) return;
       nameMarkBuddyExpress("happy", 2400);
-      nameMarkSay(buddy, next.text, Math.min(12000, 2500 + 60 * next.text.length) + (next.act ? 8000 : 0));
-      const bubble = buddy.querySelector(".nm-say");
-      //: An act is the bubble's tap; without one, its source is (open the first note it names).
-      const source = (next.sources || []).find((id) => Number.isInteger(id));
-      if (next.act) nameMarkRemarkAct(bubble, next.act);
-      else if (source && bubble) {
-        bubble.classList.add("nm-say-source");
-        bubble.title = "Open the note this is from";
-        bubble.addEventListener("click", (event) => {
-          event.stopPropagation();
-          bubble.remove();
-          switchTab("notes").then(() => flashEntry(source));
-        });
-      }
+      nameMarkRemarkShow(buddy, next);
     });
   }
 
+  //: A remark in the bubble: held as long as it takes to read, its act (or, with none, its source note) as the tap.
+  function nameMarkRemarkShow(buddy, next) {
+    nameMarkSay(buddy, next.text, Math.min(12000, 2500 + 60 * next.text.length) + (next.act ? 8000 : 0));
+    const bubble = buddy.querySelector(".nm-say");
+    //: An act is the bubble's tap; without one, its source is (open the first note it names).
+    const source = (next.sources || []).find((id) => Number.isInteger(id));
+    if (next.act) nameMarkRemarkAct(bubble, next.act);
+    else if (source && bubble) {
+      bubble.classList.add("nm-say-source");
+      bubble.title = "Open the note this is from";
+      bubble.addEventListener("click", (event) => {
+        event.stopPropagation();
+        bubble.remove();
+        switchTab("notes").then(() => flashEntry(source));
+      });
+    }
+  }
+
+  //: A poke asks it something: the notebook's own news (L-general-876), each press the next one and never the same
+  //: twice running, the mood line only when nothing is due. The day's cap is for what it says unprompted, not for this.
+  const NMB_ASK_FRESH_MS = 60000;
+  let askRemarks = [];
+  let askAt = 0;
+  let askNext = 0;
+
+  async function nameMarkBuddyAsk(buddy) {
+    const mood = () => nameMarkSay(buddy, nameMarkLine(buddy.dataset.seed || ""));
+    if (Date.now() - askAt > NMB_ASK_FRESH_MS) {
+      try {
+        const body = await apiJson("/insights/remarks", { silent: true });
+        askRemarks = (body.remarks || []).filter((r) => r.text);
+        askAt = Date.now();
+        askNext = 0;
+      } catch (e) {
+        askRemarks = [];
+      }
+    }
+    if (!buddy.isConnected) return;
+    if (!askRemarks.length) return mood();
+    const next = askRemarks[askNext % askRemarks.length];
+    askNext += 1;
+    nameMarkRemarkShow(buddy, next);
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { nameMarkBuddyRemark });
+  Object.assign(window, { nameMarkBuddyRemark, nameMarkBuddyAsk });
 })();
