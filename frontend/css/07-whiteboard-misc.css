@@ -15195,6 +15195,8 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 .graph-group-add-row > button {
   height: auto;
   min-height: var(--control-h);
+  /* L-graph-109: the field's own block padding made the row 42px beside the panel's 30. */
+  padding-block: 0;
 }
 
 /* --- Phase 11 item 9: 44px targets, the ones the docks sweep cannot see ----
