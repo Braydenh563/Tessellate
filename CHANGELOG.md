@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: a picture pasted or dropped into a chat stays private to it (not in the Library, not searched, not read) until Add to library under it files the picture (L-chat-680).
 - Chat quiz: a quiz is saved to the Library when you say "save this quiz" after the score, not at every start, and is not listed as a document; a quiz or deck lists the notes it was built from as its sources; Ask and Chat answer the same study ask alike (L-chat-690, 691, 692).
 - Chat quiz: a question nobody can answer (a label or a broken gap) is never asked, so a retry is never offered for one (L-chat-693).
 - Ask: reopening the last answer after a reload takes only a turn written for that ask, so a fresh answer never reads "asked 13h ago" from an older turn with the same words (L-chat-694).

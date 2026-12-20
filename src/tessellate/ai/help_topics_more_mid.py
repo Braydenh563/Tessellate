@@ -221,7 +221,10 @@ MID_TOPICS.extend(
                 "returns to the card. The Attach panel's Files tab lists both files "
                 "you uploaded in the Library and files attached to notes, and "
                 "anything you drag in from the tray is already ticked there; "
-                "untick a row to take it off."
+                "untick a row to take it off. A picture you paste or drop into the box "
+                "stays private to that chat: it is not in the Library, not searched and "
+                "not read for text, and the model still sees it for that reply. Add to "
+                "library under it files the picture and starts its readers."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
