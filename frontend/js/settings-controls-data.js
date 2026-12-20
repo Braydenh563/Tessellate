@@ -8,6 +8,41 @@
 
   wire("profile-delete").addEventListener("click", deleteProfile);
 
+  //: Delete everything (L-general-991): a copy offered first, then the word and the password; the
+  //: server takes its own copy before it deletes. The page reloads on an empty notebook.
+  wire("erase-backup").addEventListener("click", async () => {
+    const status = $("erase-backup-status");
+    try {
+      status.textContent = `Saved ${(await apiJson("/backups", { method: "POST" })).name}.`;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+  wire("erase-submit").addEventListener("click", async () => {
+    const status = $("erase-status");
+    status.textContent = "";
+    if ($("erase-word").value.trim().toUpperCase() !== "DELETE") {
+      status.textContent = "Type DELETE to confirm.";
+      return $("erase-word").focus();
+    }
+    if (!$("erase-password").value) {
+      status.textContent = "Enter your password.";
+      return $("erase-password").focus();
+    }
+    try {
+      await apiJson("/notebook/erase", {
+        method: "POST",
+        body: JSON.stringify({ password: $("erase-password").value, word: $("erase-word").value }),
+        ownsAuthErrors: true,
+      });
+      $("erase-password").value = "";
+      status.textContent = "Deleted. A copy was saved first. Reloading.";
+      setTimeout(() => location.reload(), 1200);
+    } catch (error) {
+      status.textContent = error.message || "Nothing was deleted.";
+    }
+  });
+
   // ---- from wiring.js (search-boot-1005): renderDuplicateGroups ----
   // Moved whole. Every use is in this file, so it is not needed before this file loads.
 

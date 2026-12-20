@@ -114,9 +114,11 @@ GAPS_TOPICS.extend([
             "A deleted note, document or reminder goes to the bin first: Undo or the "
             "bin's Restore brings it back, and the bin clears itself after the time "
             "set in Settings, General, Bin (or Empty the bin at once). Everything "
-            "else is in the data folder (Settings, Import & export shows where): to "
-            "erase the notebook, save a backup if you want one, close the app and "
-            "delete that folder, then uninstall. Nothing is kept anywhere else."
+            "else is in the data folder (Settings, Import & export shows where). To "
+            "empty the notebook, press Delete everything in Settings, Import & export: it asks "
+            "for your password and the word DELETE, saves a copy first and keeps your password "
+            "and settings. To remove it all, close the app, delete the data folder, then "
+            "uninstall. Nothing is kept anywhere else."
         ),
         "badge": {"label": "General", "section": "general"},
     },

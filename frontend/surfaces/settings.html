@@ -4544,6 +4544,51 @@
             </details>
             </div>
 
+            <!-- L-general-991 (the owner, 2026-12-20): delete everything, behind the password and a typed word.
+                 The server takes a copy first whatever this screen did (`POST /notebook/erase`). -->
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="erase-help" aria-controls="erase-help" aria-expanded="false"
+                  title="About deleting everything" aria-label="About deleting everything">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" id="erase-box" data-fold-key="data-erase-everything" data-this-computer>
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Delete everything</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Empties the notebook: every note, document, board, reminder, file and chat, in every space.</p>
+              <div class="help-body hidden" id="erase-help" role="dialog" aria-label="About deleting everything">
+                <p>
+                  This removes everything you wrote or saved, the bin included,
+                  and the spaces you made. It keeps your password, your
+                  settings and your backups. A copy of the notebook is saved
+                  first and named when it is done; it is in the backups list
+                  as "Before deleting everything", and restoring it brings
+                  everything back. A later daily backup of the empty notebook
+                  can push old copies out of the list, so take a full backup
+                  from Export if you want one that stays.
+                </p>
+              </div>
+              <div class="row">
+                <button id="erase-backup" class="ghost small" type="button">Back up now</button>
+                <span id="erase-backup-status" class="status" role="status"></span>
+              </div>
+              <div class="row">
+                <label for="erase-word" class="muted">Type DELETE</label>
+                <input id="erase-word" type="text" class="small-select" autocomplete="off" spellcheck="false" maxlength="40">
+              </div>
+              <div class="row">
+                <label for="erase-password" class="muted">Your password</label>
+                <input id="erase-password" type="password" autocomplete="current-password" maxlength="1024">
+              </div>
+              <div class="row">
+                <button id="erase-submit" class="ghost small danger" type="button"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Delete everything</button>
+                <span id="erase-status" class="status" role="alert"></span>
+              </div>
+            </details>
+            </div>
+
             <!-- INBOX 487 ("should there be a way to clear the cache??").
                  Not destructive, so no confirm: it drops only the app's own
                  cached files (the service worker, Cache Storage, the
