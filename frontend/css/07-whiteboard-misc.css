@@ -12737,31 +12737,16 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   margin-bottom: 0;
 }
 
-/* **The link row shares the details line when both fit** (L-world-class-95,
-   the owner's "4 note cards above the fold" at 1093x614). A card with links
-   was 141px there: title, preview, a 26px row of link pills, then the
-   details line under it. The card wraps as rows instead of a column, every
-   part a full row of its own but these two: the links first, then the
-   details at their own max-content width, so when the pair is wider than
-   the card the details drop to the next row, as before, and nothing is
-   hidden or clipped. An open editor keeps the column. */
-#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) {
-  flex-flow: row wrap;
-  align-items: center;
-  column-gap: var(--space-4);
-  --card-part: 0 0 100%;
-}
-
-/* The parts read what the anchor set, so no `:has` rule ends in `*`
-   (tests/test_tab_entry_cost.py). Without links a part keeps the
-   `0 0 auto` it had (measured: every card's height unchanged); `min-width: 0` is the cross axis of the column, so it changes
-   nothing there. The token is paid for by inlining `--cal-hours-min`. */
-#entry-list:not(.is-rows) > li:not(.list-window-sentinel) {
-  --card-part: 0 0 auto;
-}
-
+/* **The details line is always a row of its own** (L-general-1300, the owner
+   with a screenshot, 2026-12-20). For L-world-class-95 the card wrapped as
+   rows and the details shared the link pills' line when the pair fitted, to
+   save a row. Whether it fitted hung on the details' content width, which
+   changes when the date gives way to the actions, so pointing at a card moved
+   its category, confidence and tags up beside the links (measured on one
+   card: links row top 479, details top 480). The card is a column again:
+   pills, then the details under them, in every state. */
 #entry-list:not(.is-rows) > li:not(.list-window-sentinel) > * {
-  flex: var(--card-part);
+  flex: 0 0 auto;
   min-width: 0;
 }
 
@@ -12771,13 +12756,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   margin-top: var(--space-3);
 }
 
-#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) > .entry-meta {
-  /* Shrinks (min-width 0 above): at shrink 0 the line kept its content width
-     inside a 272px card, `fitNoteMetas` saw no overflow to fold, and a
-     suggested tag's buttons sat 43px past the viewport (fonts-a, system
-     font, 1440). */
-  flex: 1 1 auto;
-  width: auto;
+#entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-meta {
   order: 2;
 }
 

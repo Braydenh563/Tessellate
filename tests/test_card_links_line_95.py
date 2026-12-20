@@ -1,12 +1,12 @@
-"""Source text: the card's wrapping is a CSS and JS layout rule and pytest has no layout engine (a sweep measures it).
+"""Source text: the card's layout is a CSS and JS rule and pytest has no layout engine (a sweep measures it).
 
-L-world-class-95: in the Notes list's card view the link row shares the
-details line when both fit, and shows two pills before "+N more links".
-
-Measured by `scratchpad/ui-sweeps/foldfit.js` at 1093x614@1.25 on the
-showcase: a linked card was 141px (title, preview, a 26px row of pills, the
-details line); with two pills 4 of 9 linked cards share one row and are 111px.
-These hold the wiring; the sweep holds the numbers.
+L-general-1300 (the owner, 2026-12-20) replaced half of L-world-class-95: in
+the Notes list's card view the details line is always a row of its own under
+the link pills. For 95 the two shared a line when they fitted, and the fit
+hung on the details' content width, which changes on hover, so pointing at a
+card moved its category and tags up beside the links (measured: links row top
+479, details top 480 on one card; now 479 and 514 in both states).
+What 95 keeps: two pills before "+N more links".
 """
 
 from __future__ import annotations
@@ -28,18 +28,21 @@ def _rule(selector_part: str) -> str:
     raise AssertionError(f"no rule for {selector_part}")
 
 
-def test_the_card_wraps_as_rows_only_when_it_has_links_and_no_editor():
-    body = _rule("li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links)")
-    assert "flex-flow: row wrap" in body
+def test_the_card_never_wraps_as_rows_so_the_details_cannot_share_the_links_line():
+    """The intent moved with the owner's report: a card with links is a column like any other."""
+    for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", CSS):
+        if "#entry-list" in selector and "> li" in selector and ".entry-links" in selector:
+            assert "row wrap" not in body, f"{selector.strip()} wraps the card as rows again"
+    part = _rule("#entry-list:not(.is-rows) > li:not(.list-window-sentinel) > *")
+    assert "flex: 0 0 auto" in part, "every part of the card is a row of its own height"
+    assert "--card-part" not in CSS, "the per-card flex token went with the shared line"
 
 
-def test_the_details_keep_their_width_so_they_drop_a_row_rather_than_squeeze():
-    body = _rule(":has(> .entry-links) > .entry-meta")
-    # Basis auto keeps the drop-a-row decision on the content width; the shrink only
-    # acts on a line of its own, where `fitNoteMetas` needs it (a 272px card, 1440).
-    assert "flex: 1 1 auto" in body, "the details line takes its content width as its basis"
+def test_the_pills_come_first_and_the_details_after_them():
     links = _rule("li:not(.list-window-sentinel, :has(textarea)) > .entry-links")
+    body = _rule("li:not(.list-window-sentinel, :has(textarea)) > .entry-meta")
     assert "order: 1" in links and "order: 2" in body, "the pills come first, the details after them"
+    assert "flex:" not in body, "the details take the card's width; no basis that could put them beside the pills"
 
 
 def test_the_card_view_asks_for_two_pills_and_the_count_replaces_the_rest():
