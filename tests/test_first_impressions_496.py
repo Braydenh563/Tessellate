@@ -45,3 +45,9 @@ def test_a_gist_that_is_the_notes_own_opening_is_not_drawn_twice():
     js = (Path(__file__).resolve().parents[1] / "frontend/js/entry-card.js").read_text()
     assert "function gistRepeatsOpening(gist, content)" in js
     assert "entry.gist && isLong && !gistRepeatsOpening(entry.gist, entry.content)" in js
+
+
+def test_a_connector_label_stays_on_the_targets_line():
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/diagram-lazy.css").read_text()
+    assert 'content: "·\\00a0";' in css
+    assert ".dgm-join-label {\n  flex: none;\n  max-inline-size: 50%;\n  overflow-wrap: break-word;" in css

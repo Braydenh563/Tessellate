@@ -791,11 +791,14 @@
 
 .dgm-join-label {
   flex: none;
-  max-inline-size: 40%;
+  max-inline-size: 50%;
+  overflow-wrap: break-word;
 }
 
+/* A no-break space, not a plain one: `overflow-wrap: anywhere` above let the line break between the dot and a short word, so a label that fit
+   ("· Yes") drew two lines, 38px against its neighbour's 19 (L-ui-modernisation-497). */
 .dgm-join-label::before {
-  content: "· ";
+  content: "·\00a0";
 }
 
 /* A block a flow step under the one that points at it is indented a step (diagram-outline.js, 1679 slice 6). */
