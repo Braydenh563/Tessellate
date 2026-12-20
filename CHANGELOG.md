@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).
+- Boards: the History and Present bars are pills like the tools row (999px, 4px 6.4px padding, measured; card radius under 600px) (L-whiteboard-203).
 - Boards: Present starts on the selected frame (or the frame holding the selected item); View, Present from the start begins at the first (L-whiteboard-201; measured 3 frames: selected frame 1 starts at 1, an item in frame 2 at 2, from the start 0, nothing selected 0).
 - Boards: a phone opens a board at 50% from its top left instead of a 19% fit (L-whiteboard-147; measured 390x844, 8 stickies: k 0.19 to 0.5).
 - Search: the limit flag is read by `_reads_by_limit` at each return, not held in a local CodeQL read as possibly unset (alerts 2655, 2656 on engine.py).

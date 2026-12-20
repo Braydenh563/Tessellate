@@ -19866,6 +19866,24 @@ input[type="color"].wb-mixed {
   transform: translateX(-50%);
   max-width: calc(100% - 2 * var(--space-4));
 }
+/* **The history and present bars are pills, like the tool row and zoom**
+   (L-whiteboard-203, owner 2026-12-20). Doubled class to beat `.card`'s radius
+   and padding without enrolling the bar in a card family; the buttons take the
+   in-pill radius so a hover fill is not a rounded square in a capsule. A narrow
+   window wraps the row, and a wrapped pill reads as a mistake, so it falls
+   back to the card radius there (under 600px). */
+.whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+}
+.whiteboard-floating-panel.wb-present-bar > button {
+  border-radius: var(--radius-in-pill);
+}
+@media (max-width: 599.98px) {
+  .whiteboard-floating-panel.whiteboard-floating-panel.wb-present-bar {
+    border-radius: var(--radius);
+  }
+}
 .wb-present-count {
   /* Fixed, so the arrows beside it never move between pages (INBOX K32). */
   flex: none;
