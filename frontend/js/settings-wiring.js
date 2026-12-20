@@ -246,6 +246,9 @@ new MutationObserver(() => {
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
     lockReturn = lockReturn?.focus(); // focus() returns undefined: forgets it too
+    //: A fresh load has nothing to return to: focus the open tab, not BODY (L-general-655).
+    const held = document.activeElement;
+    if (!held || held === document.body || $("lock-overlay").contains(held)) document.querySelector('#tabs [role="tab"][aria-selected="true"], [role="tab"][aria-selected="true"]')?.focus();
     for (const el of lockStash) {
       try { if (el.isConnected) el.popover ? el.showPopover() : el.showModal ? el.showModal() : el.classList.remove("hidden"); } catch { /* reopened meanwhile */ }
     }

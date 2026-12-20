@@ -145,3 +145,12 @@ def test_onboarding_dialog_is_named_by_its_slide_heading():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     tag = html[html.index('id="onboarding-overlay"') :].split(">", 1)[0]
     assert 'aria-labelledby="onboarding-title"' in tag and "aria-label=" not in tag
+
+
+def test_unlock_focuses_the_open_tab_and_the_more_button_names_its_sheet():
+    """L-general-655: focus is not BODY after unlock; #phone-more-btn has aria-controls."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'id="phone-more-btn" class="phone-tab-more"\n      aria-haspopup="dialog" aria-controls="sheet-more"' in html
+    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    assert '[role="tab"][aria-selected="true"]' in wiring and "L-general-655" in wiring
+    assert "overlay.id = `sheet-${name}`" in (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
