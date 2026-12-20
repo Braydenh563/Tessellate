@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 32 | 0 | 1 | 3 | 32 |
+| documents | 0 | 31 | 0 | 1 | 3 | 31 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 350 | 2 | 9 | 231 | 352 |
+| all | 0 | 349 | 2 | 9 | 231 | 351 |
 
 ## Dispatch
 
@@ -271,7 +271,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-276** `documents` open, M: [low] Drawing mermaid blocks blocks the main thread: 10 small flowcharts in the rendered view gave 13 long tasks at 4x CPU (252, 120, 108, 105, 105, 104, ... ms), about 2.3 s to all drawn. Load average was about 5 on 4 cores, so read it as an upper bound; about 25 ms per diagram unthrottled. From deep audit docs 2026-12-19, D-07, low perf. Evidence: p40.js: `PerformanceObserver longtask` list `[252,120,63,108,53,101,105,66,102,52,105,50,104]`, drawn 2327 ms Verified: No task over 50 ms: one diagram per idle slice, or a placeholder until in view. Fix (the class): Draw a block when it scrolls near the viewport (IntersectionObserver) and yield between blocks (`scheduler.yield` or a MessageChannel hop)
 - [ ] **L-documents-281** `documents` open, M: [medium] No indentation detection, setting or status-bar indicator. Enter inside `{` in a 4-space JS file inserts 2 spaces; in a 2-space Python file it inserts 4. The editor makes the mix the indent-mix lint then reports. From deep audit code 2026-12-19, K-04, medium missing. Evidence: Indent unit fixed by type (documents-code.js:1494 `indentUnit`); `tabSize` 4 versus `documents-cm-theme.js:597` `tabSize "2"`. Verified: Detect the file's indent, show it, allow change.. Fix (the class): Detect on open, store per document, show in the status bar.
 - [ ] **L-documents-283** `documents` open, M: [low] JS runs have no input: `prompt` is not defined and the stdin box is hidden for JS. Python `input()` not verified. From deep audit code 2026-12-19, K-06, low missing. Evidence: Run `prompt('x')`: ReferenceError. Verified: Input available or stated.. Fix (the class): Provide `prompt` backed by the stdin box.
-- [ ] **L-documents-292** `documents` open, M: [low] Opening large files is slow-ish: 5,000 lines in 1.49 s with long tasks 111, 203, 53, 65, 54, 82, 156 ms; a 499,990-char file in 1.48 s with long tasks up to 225 ms; typing 31 to 79 ms per key at 5k lines. From deep audit code 2026-12-19, K-15, low perf. Evidence: Playwright performance timing on a shared 4-core box; no CPU throttle. Verified: Long tasks under about 50 ms.. Fix (the class): Profile open (highlighting, minimap, lint).
 - [ ] **L-documents-295** `documents` open, M: [low] `arr.` completions list `catch`, `finally` and `endsWith` (described as "array, string or promise") alphabetically for an array literal. From deep audit code 2026-12-19, K-18, low bug. Evidence: Typed `arr.` after `const arr=[1]`. Verified: Array members first, others filtered.. Fix (the class): Filter by inferred type.
 - [ ] **L-documents-298** `documents` open, M: [low] The palette ">" for a code file lists prose commands: Document statistics (words, reading ease), Paste as plain text, Open the calculator. From deep audit code 2026-12-19, K-21, low ux. Evidence: Palette list on a JS doc. Verified: Commands fit the file type.. Fix (the class): Filter by type.
 - [ ] **L-documents-300** `documents` open, M: Document AI bar that answers questions about the document without proposing an edit, with its own thread. From BACKLOG audit 2026-12-19, BL-5-4, area documents, impact 3. Evidence: Edit half built (doc-ai-panel index.html:5983, #doc-ai-instruction); the conversational ask exists only for code documents (#doc-assist-question index.html:5853); DOCUMENTS_PLAN INBOX 409 row is closed (design kept)
