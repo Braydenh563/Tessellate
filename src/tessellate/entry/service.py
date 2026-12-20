@@ -638,7 +638,8 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     waits = ""
     if (decided_by == "none" and category == manager.UNCATEGORISED) or unsure_pick:
         suggestions, reasons, proposal, held, waits = _offered_categories(session, entry, category)
-    elif decided_by == "words" and category != manager.UNCATEGORISED:
+    elif (decided_by == "words" or state == manager.STAND_IN) and category != manager.UNCATEGORISED:
+        #: A stand-in while the model answers shows the words' reason too (L-general-602).
         why = _filing_why(session, entry, category)
     return {
         "id": entry.id,

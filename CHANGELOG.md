@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Filing with a slow model: a note stands in under the category your notebook's words point to, with its reason, while the model answers (it sat in Uncategorised for the whole wait), and once an answer has run past the save's wait the next save no longer waits 2 s for it (L-general-602).
 - Tidy's uncategorised list reads the same choices as the note's own filing status, so a note whose card offers Work, Hobbies and People no longer reads "No clear match" in Tidy (L-general-618).
 - Tag and file with no model says what your notebook's words found ("Not sure enough to move it. Closest: Work and Hobbies.") instead of blaming a missing model, and a re-read never moves a filed note on a weaker call than the one that filed it (L-general-607).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.

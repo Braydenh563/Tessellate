@@ -239,7 +239,7 @@ def test_a_stopped_note_stays_open_to_re_evaluation(client, monkeypatch):
         assert s.get(Entry, created["id"]).user_filed is False
 
 
-def test_a_cold_embedding_model_does_not_hold_the_stand_in(monkeypatch, app_state):
+def test_a_cold_embedding_model_does_not_hold_the_stand_in(monkeypatch, session):
     from tessellate.ai import janitor
 
     class _Late:
@@ -255,7 +255,9 @@ def test_a_cold_embedding_model_does_not_hold_the_stand_in(monkeypatch, app_stat
 
     monkeypatch.setattr(janitor, "_ask_llm", lambda *a, **k: (janitor.UNCATEGORISED, 0, "timeout"))
     monkeypatch.setattr(janitor, "_semantic_category", lambda *a, **k: (_ for _ in ()).throw(AssertionError("loaded")))
-    result = janitor.categorise(None, "x", _Emb(), None, None, on_late_llm=_Late())
+    #: A real session since L-general-602: the stand-in now reads the notebook's words
+    #: (milliseconds), still never the cold embedding model.
+    result = janitor.categorise(session, "x", _Emb(), None, None, on_late_llm=_Late())
     assert result == (janitor.UNCATEGORISED, 0, "none")
 
 
