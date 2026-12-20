@@ -15,8 +15,8 @@ undo and redo, and no use counts exist to call one of the rest rarely used. What
 hold today's: a new doorway or dock control has to fold an older one into a menu (the status bar's `tools` zone was
 "the only zone that grows"; it now grows no further than this).
 
-Like the other frontend lints this cannot see the DOM: `scratchpad/ui-sweeps/controlcounts.js` counts the drawn
-controls against a running app.
+Like the other frontend lints this cannot see the DOM; the drawn counts above were taken with Playwright over
+`#status-bar` and `#chat-main .chat-dock` (visible button, select, textarea and input elements).
 """
 
 from __future__ import annotations
