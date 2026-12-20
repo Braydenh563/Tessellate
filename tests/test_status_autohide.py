@@ -28,3 +28,10 @@ def test_search_field_focus_ring_is_the_two_px_ring():
     css = Path("frontend/css/04-chat-dock-appearance.css").read_text()
     block = css.split(".search-field:focus-within {")[1].split("}")[0]
     assert "outline: 2px solid var(--accent)" in block
+
+
+def test_tab_switch_and_reminders_are_announced():
+    """L-general-689: the live region says the page landed on and the reminders count."""
+    nav = Path("frontend/js/navigation-tabs.js").read_text()
+    assert 'announce(`${tabLabel} page`' in nav
+    assert 'announce(`Reminders: ${nounCount(openRows.length, "open reminder")}`' in Path("frontend/js/shell-reminders.js").read_text()

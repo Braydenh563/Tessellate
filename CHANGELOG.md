@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Screen readers: the live region says which page a tab press landed on and how many reminders are open (L-general-689; Notes, Library, Graph, Timeline already said theirs). A real screen reader check stays owner-side.
 - Focus: a search field's ring is the 2 px accent ring every other control wears; the Library card already draws its ring on the card (L-ui-modernisation-485).
 - `.dialog-large` moved from diagram-lazy.css to the boot stylesheet so any builder dialog gets it; its DESIGN.md row left the radius table for its own paragraph (L-ui-modernisation-545).
 - Closed without a code change: the diagram shelf is already nowrap (diagram-lazy.css .dgm-shelf, held by tests/test_diagram_1661klm.py); one row of 8 at 1440, 720 and 360 measured (L-ui-modernisation-544).

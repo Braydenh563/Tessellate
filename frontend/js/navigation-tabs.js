@@ -27,6 +27,9 @@ async function switchTab(name) {
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
   revealTab(name);
+  //: L-general-689: a screen reader hears which page it landed on; the tab press moves no focus, so nothing else says it.
+  const tabLabel = document.querySelector(`#tab-bar [data-tab="${name}"]`)?.textContent.trim();
+  if (tabLabel && from !== name) announce(`${tabLabel} page`, { settle: 250 });
   if (leavingGraph) {
     //: `typeof` first: leaving Graph before its bundle has arrived (a press on
     //: another tab inside the fetch) reads a name graph.js declares, and a
