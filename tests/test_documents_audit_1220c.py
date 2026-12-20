@@ -36,3 +36,19 @@ def test_go_to_heading_is_a_palette_command_on_the_picker_recipe():
     body = _body("docGoToHeading")
     assert "docScanHeadings(" in body and "jumpToDocLine(" in body
     assert "pickerDialog(" in body and "pickerListbox(" in body
+
+
+def test_a_read_view_draws_mermaid_blocks_near_the_viewport_one_task_each():
+    #: L-documents-276: Read holds each block's room and draws it when it is within a screen of the viewport, one diagram
+    #: per task; a print or an HTML export draws what is left before it reads the page.
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "frontend"
+    draw = (root / "js" / "mermaid-lazy-draw.js").read_text(encoding="utf-8")
+    mermaid = (root / "js" / "documents-mermaid.js").read_text(encoding="utf-8")
+    assert "mermaidDrawIn(container, { lazy: true })" in mermaid
+    assert "await mermaidDrawIn.rest();" in mermaid[mermaid.index("async function docMermaidWhenDrawn") :]
+    assert "new IntersectionObserver(" in draw and "await yieldTask();" in draw
+    assert '"/js/mermaid-lazy-draw.js"' in (root / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    assert 'data-mermaid-state="held"' in (root / "css" / "mermaid-lazy.css").read_text(encoding="utf-8")
+

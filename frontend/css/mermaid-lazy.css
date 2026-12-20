@@ -157,3 +157,8 @@
     min-block-size: var(--control-h-lg);
   }
 }
+
+/* A fence of a lazy Read view that is waiting for the viewport: its placeholder figure holds the room. */
+.code-block[data-mermaid-state="held"] {
+  display: none;
+}
