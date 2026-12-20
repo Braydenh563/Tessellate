@@ -365,8 +365,8 @@ def _bare_small_talk(req: _StreamRequest, prepared: dict) -> bool:
 
 def _bare_small_talk_events(req: _StreamRequest, prepared: dict) -> list[dict] | None:
     """A bare hello, thanks or goodbye costs no model round (L-chat-791): the app's own line, instant, in the persona's voice."""
-    if not _bare_small_talk(req, prepared):
-        return None
+    if req.body.notes_only or not _bare_small_talk(req, prepared):
+        return None  # the Ask box's hello is `_small_talk_events`' hint or composed line, not a chat reply
     return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
 
 

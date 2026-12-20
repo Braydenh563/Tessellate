@@ -113,9 +113,13 @@ def test_the_reply_points_somewhere_rather_than_scolding():
 def test_the_chat_tab_is_completely_unaffected(ai_client, fake_ollama):
     """The flag is set by one caller. Without it, nothing changes, which is
     what makes this safe to add to a shared endpoint."""
+    #: A bare hello costs no model round since L-chat-791, so the Chat tab's
+    #: reply is the app's own line; what the flag must not change is that it
+    #: is an answer, never the Ask box's hint.
     fake_ollama.librarian_reply = "Hello there! How are you today?"
-    text = _text(_events(ai_client, "hey"))
-    assert "How are you today" in text
+    events = _events(ai_client, "hey")
+    assert _text(events).strip()
+    assert not [e for e in events if e["type"] == "hint"]
 
 
 def test_a_real_question_still_searches(ai_client, fake_ollama, session):
