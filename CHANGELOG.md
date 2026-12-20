@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Closed L-general-737 with numbers, no code: uploads of an image and a PDF cause no page long task over 50 ms and the server answers within 17 ms (limit 200).
 - Library tiles and the lightbox show a Reading or Captioning chip with the shared ring while OCR or captioning runs for that file (L-general-736).
 - Closed L-general-759 without code: a timed sweep of unused uploads would delete the Library Files tab (files no note names are all "orphans"); the confirmed delete in Settings About stays the only path.
+- Notes: Questions, Goals and Tasks are built when their section is first shown, not with the Notes page (1,556 to 1,469 elements in the pane; the first style and layout of a tab press are unchanged, because a hidden section never cost them: the rendered 601 are the cost, left in L-general-780).
+- Storage: the notebook folder's size split was measured (audit_log 45.6% of a 1,800-note scratch database, mostly note bodies copied into event payloads) and whole-notebook compression is decided against, with the numbers in ARCHITECTURE.md; storing those bodies once is L-general-1106 (L-general-763).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).

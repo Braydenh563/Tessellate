@@ -534,7 +534,8 @@ function showNotesSection(name, { focus = false } = {}) {
   //: it again for the class). A panel loses the class as it is hidden, and an animation starts
   //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
-    const card = $(id);
+    //: A section not wanted and not built yet stays unbuilt (`$` would build it): Questions, Goals and Tasks are templates.
+    const card = id === wanted ? $(id) : document.getElementById(id);
     if (!card) continue;
     card.classList.toggle("hidden", id !== wanted);
     if (id !== wanted) card.classList.remove("section-arriving");

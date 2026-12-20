@@ -1564,7 +1564,7 @@
 
   <!-- ======================= NOTES TAB (the current app) ================== -->
   <div class="tab-page hidden" id="tab-notes" role="tabpanel" aria-labelledby="tab-btn-notes" tabindex="-1">
-  <script type="text/x-surface" data-surface="notes">
+  <script type="text/x-surface" data-surface="notes" data-nests="notesQuestions notesGoals notesTasks">
     <div class="layout">
       <!-- Category sidebar: built from the loaded entries, click to filter -->
       <aside class="card sidebar-panel" id="sidebar">
@@ -2483,6 +2483,7 @@ Link to another note with [[its first few words]]."></textarea>
         <!-- Open questions (WORLD_CLASS_PLAN I3, row 7): every question a
              note asks in passing, found by the night pass, and whether a
              later note answered it. `renderQuestions` in questions.js. -->
+<template data-surface="notesQuestions">
         <section class="card hidden" id="questions" aria-labelledby="questions-heading">
           <div class="dock" data-dock-name="questions" data-dock-more="questions-more-menu" role="toolbar" aria-label="Questions controls">
             <div class="dock-identity">
@@ -2528,9 +2529,11 @@ Link to another note with [[its first few words]]."></textarea>
           <ul class="dash-list questions-list" id="questions-list" aria-labelledby="questions-heading"></ul>
           <button type="button" class="ghost small questions-more hidden" id="questions-more">Show more</button>
         </section>
+</template>
 
         <!-- Goals and lists (Brief 98): a card each, with its progress and
              items; `initGoalsView` in goals-view.js, over `/goals`. -->
+<template data-surface="notesGoals">
         <section class="card hidden" id="goals" aria-labelledby="goals-heading">
           <div class="dock" data-dock-name="goals" data-dock-more="goals-more-menu" role="toolbar" aria-label="Goals controls">
             <div class="dock-identity">
@@ -2579,10 +2582,12 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
           <ul class="goals-list" id="goals-list" aria-labelledby="goals-heading"></ul>
         </section>
+</template>
 
         <!-- Tasks (L-general-992): every checklist line of the notes as one
              list, a card per project (the note that holds the boxes).
              tasks-view.js draws it on `tasks:show`. -->
+<template data-surface="notesTasks">
         <section class="card hidden" id="tasks" aria-labelledby="tasks-heading">
           <div class="dock" data-dock-name="tasks" data-dock-more="tasks-more-menu" role="toolbar" aria-label="Tasks controls">
             <div class="dock-identity">
@@ -2618,6 +2623,7 @@ Link to another note with [[its first few words]]."></textarea>
           </div>
           <ul class="goals-list" id="tasks-list" aria-labelledby="tasks-heading"></ul>
         </section>
+</template>
 
         <!-- Browse: everything you've saved -->
         <section class="card" id="browse">

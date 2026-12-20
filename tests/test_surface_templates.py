@@ -173,9 +173,15 @@ INSIDE_FUNCTIONS = {("meetings.js", "meeting"), ("atlas.js", "chat"), ("answer-k
 
 def _template(name: str) -> tuple[str, str]:
     """(the markup just before the template, the template's body)."""
-    m = re.search(rf'<template data-surface="{name}"[^>]*>(.*?)</template>', INDEX, re.S)
+    m = re.search(rf'<template data-surface="{name}"[^>]*>', INDEX)
     assert m, f"no <template data-surface=\"{name}\"> in index.html"
-    return INDEX[: m.start()], m.group(1)
+    # A surface may hold templates of its own (Notes' Questions, Goals and Tasks): the close is the one that balances the open.
+    depth = 1
+    for tag in re.finditer(r"<template\b|</template>", INDEX[m.end() :]):
+        depth += 1 if tag.group() != "</template>" else -1
+        if depth == 0:
+            return INDEX[: m.start()], INDEX[m.end() : m.end() + tag.start()]
+    raise AssertionError(f"the {name} template is never closed")
 
 
 def _ids(markup: str) -> set[str]:
