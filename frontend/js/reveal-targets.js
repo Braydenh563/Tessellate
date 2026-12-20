@@ -521,6 +521,13 @@
       },
       el: "dash-edit",
     },
+    //: The Quick access tiles' picker, which the Customise menu's first group opens.
+    "dash-quick-access": {
+      tab: "dashboard",
+      open: () => dashCustomiseItems().find((i) => i.group === "quick")?.run(),
+      el: "dash-customise",
+      built: "dashCustomiseItems",
+    },
     //: Below 1100 the form is a sheet opened by New reminder
     //: (`openReminderCompose`); above, it is on the page.
     "reminder-magic": { tab: "reminders", open: () => openReminderCompose(), el: "reminder-magic", focus: true },

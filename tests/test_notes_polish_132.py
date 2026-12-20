@@ -15,9 +15,11 @@ def test_a_title_less_note_exports_its_first_line_once(client):
     assert body.count("just a plain line of text") == 1
 
 
-def test_a_short_first_line_becomes_the_heading_and_is_not_repeated(client):
+def test_a_short_first_line_is_exported_once_with_no_heading_added(client):
+    # L-general-617 moved the intent from "synthesise a heading" to "the note's own words start with it":
+    # the first line is still said once (this test's L-general-132 rule), but no `# ` line is invented.
     made = client.post("/entries", json={"content": "Buy milk\nand eggs too"}).json()
-    assert client.get(f"/entries/{made['id']}/export.md").text == "# Buy milk\n\nand eggs too"
+    assert client.get(f"/entries/{made['id']}/export.md").text == "Buy milk\nand eggs too"
 
 
 def test_search_with_no_hits_counts_zero_per_kind(client):
