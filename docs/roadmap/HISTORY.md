@@ -58,6 +58,11 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-845)
+
+### Tiered memory, 2026-12-20 (L-chat-845, built)
+Reuses `user_preferences` (no second store): `tier` core (persona, 600 chars as before), recall (per turn, word overlap, 3 facts, 450 chars, in the user message so the system prompt stays cacheable) or archive (kept, never sent, not counted in the 40). The person moves a fact in Settings, What it remembers (three-dot menu, undoable); no automatic demotion or expiry, the policy is the owner's after a year of data (L-chat-836).
+
 ## Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-827, 843, 844)
 
 ### Agent tools batch, 2026-12-20 (L-chat-827, L-chat-843, L-chat-844)
@@ -57276,6 +57281,8 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-845** `chat` open, L: Add tiered notebook-level AI memory. From BACKLOG audit 2026-12-19, BL-101-2, area chat-ai, impact 2. Evidence: no tiered memory code Built: tests/test_memory_tiers_l845.py; user_preferences.tier, memory.recalled_for, Settings tier menu
+- [x] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY Built: tests/test_pinned_context_l846.py; Entry.pinned_context, api/chat_pinned.py, note menu row, Guide topic
 - [x] **L-chat-838** `chat` open, M: Recall past chats by meaning, also outside agent mode. From BACKLOG audit 2026-12-19, BL-79b-8, area chat-ai, impact 2. Evidence: chats.py:132 is keyword search in agent mode only Built: chat_recall.recall: words then meaning (board_meaning.by_meaning), shared by search_chat_history and the composer's parity_reads._history; tests/test_chat_recall_meaning.py (fake embeddings)
 - [x] **L-chat-825** `chat` open, M: Do not re-send retrieved notes and whole prior answers on follow-up turns that need no new retrieval. From BACKLOG audit 2026-12-19, BL-11-25, area chat-ai, impact 2. Evidence: No evidence of follow-up skipping in ai/librarian.py or ai/agent_turn.py Built: agent prompt sends notes the last answer named short on no-retrieval follow-ups (ai/followup_context.py, agent_turn._notes_section); measured 2,999 to 2,339 chars; tests/test_followup_context.py
 - [x] **L-chat-840** `chat` open, M: Rerank the top results with the utility model. From BACKLOG audit 2026-12-19, BL-95-4, area search, impact 3. Evidence: search/engine.py only comments Built: Duplicate of built L-chat-824: engine.search and search_with_reach call rerank.apply (engine.py:1516,1539), gated by search_rerank_enabled; tests/test_search_rerank.py (11 pass, engine-level test added)

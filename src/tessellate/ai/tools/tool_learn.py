@@ -58,7 +58,7 @@ def _save_user_preference(session: Session, args: dict) -> dict:
             "message": f"That preference was already saved: {pref}",
         }
     active = [row for row in existing if row.active]
-    if len(active) >= MAX_ACTIVE_PREFERENCES:
+    if sum(1 for row in active if row.tier != "archive") >= MAX_ACTIVE_PREFERENCES:  # an archived fact is kept, not carried (L-chat-845)
         raise _common.ToolError(
             f"There are already {len(active)} saved preferences, which is the "
             "limit. Ask the user which one to drop before saving another."

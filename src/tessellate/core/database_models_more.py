@@ -707,6 +707,9 @@ class UserPreference(Base):
     #: Who proposed it (L-chat-355): "" for Atlas in a chat, "mcp:<client>" for an outside program,
     #: "outside" for a turn that had read outside text. Settings, Memory names it beside the question.
     source: Mapped[str] = mapped_column(String(60), default="")
+    #: Which tier it sits in (L-chat-845): "core" rides every turn's persona (budgeted), "recall" is searched per turn
+    #: and rides only when it bears on the question, "archive" is kept and never sent. Existing rows are core.
+    tier: Mapped[str] = mapped_column(String(8), nullable=False, default="core", server_default="core")
 
 
 class AuditLog(Base):

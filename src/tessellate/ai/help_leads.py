@@ -84,7 +84,7 @@ TOPIC_LEADS: dict[str, str] = {
     "context-window": "Set how much text the chat model holds at once, or leave it on auto.",
     "chat-private": "Chat without anything being saved, kept or remembered.",
     "private-spaces": "A space whose notes, documents and boards stay sealed until you unlock it.",
-    "chat-attach-cards": "Check which notes and files went with a message, and open them from it.",
+    "chat-attach-cards": "Check which notes and files went with a message, and open them from it.", "pinned-chat-context": "Keep a note in every chat, three at most, until you stop it.",
     "chat-model-picker": "Pick which model answers in Chat, Ask or Writing, right beside the box.",
     "chat-list": "Get back to an earlier chat by searching what was said in it.",
     "queued-messages": "Keep typing while Atlas answers, and your next messages wait their turn.",

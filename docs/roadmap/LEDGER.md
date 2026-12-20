@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 159 | 0 | 0 | 55 | 159 |
+| chat | 0 | 160 | 0 | 0 | 55 | 160 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 352 | 2 | 8 | 233 | 354 |
+| all | 0 | 353 | 2 | 8 | 233 | 355 |
 
 ## Dispatch
 
@@ -174,8 +174,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-828** `chat` open, L: Spaced-repetition review queue over notes. From BACKLOG audit 2026-12-19, BL-17-4, area notes, impact 2. Evidence: Quiz and flashcards in chat exist (README, ai/composer_study.py) but no due-date review queue; entry says nothing found
 - [ ] **L-chat-829** `chat` open, M: Opt-in fallback endpoints for chat and agent turns on listed retryable statuses. From BACKLOG audit 2026-12-19, BL-18-5, area harness, impact 2. Evidence: grep fallback_endpoints in src is empty
 - [ ] **L-chat-842** `chat` open, L: Add a Guides feature for long-lived guided material. From BACKLOG audit 2026-12-19, BL-96-4, area chat-ai, impact 3. Evidence: no Guide class in core/database.py
-- [ ] **L-chat-845** `chat` open, L: Add tiered notebook-level AI memory. From BACKLOG audit 2026-12-19, BL-101-2, area chat-ai, impact 2. Evidence: no tiered memory code
-- [ ] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-851** `chat` open, M: Missing slash commands: edited, list, with, time, open, starred, thisweek, onthisday, questions, new. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-7, area composer, impact 3. Evidence: 19 commands in ai/slash.py slash_more.py slash_table.py; these not found
 - [ ] **L-chat-853** `chat` open, S: Typo repair chips for unknown slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-10, area composer, impact 2. Evidence: only slash.py:140 Try suggestions text
@@ -242,6 +240,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1461** `chat` open, M: Chats older than the newest 40 are recalled by words only; give past chats a stored embedding index if that bites. From L-chat-838 follow-up. Evidence: ai/chat_recall.py RECENT_CHATS; on-the-fly vectors, no index
 - [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
 - [ ] **L-chat-1467** `chat` open, M: Agent event tools (add_event, list_events) need an event store first: decide whether a dated Reminder or a new table is the model. From L-chat-827 build, 2026-12-20. Evidence: src/tessellate/core/database.py has no event or calendar model (a dated item is a Reminder; ics export is routes_reminders.py:414)
+- [ ] **L-chat-1462** `chat` open, S: Carry pinned notes into conversational (non-notebook) chat turns. From L-chat-846 build. Evidence: src/tessellate/ai/librarian.py build_conversational_messages: no notes, so a pinned note does not ride a non-notebook message
+- [ ] **L-chat-1463** `chat` open, S: Let the agent read archived memories when the person asks, and choose a tier when it proposes one. From L-chat-845 build. Evidence: src/tessellate/ai/memory.py recalled_for; no tool reads the archive tier
+- [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.

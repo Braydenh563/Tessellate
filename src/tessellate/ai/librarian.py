@@ -359,10 +359,8 @@ def history_messages(history: list[dict] | None) -> list[dict]:
         )
     return messages
 
-# How much of a note goes into the prompt before it is cut short. Most notes
-# are a line or two and are never touched by this; a few are pages, and those
-# few would otherwise crowd out the rest of the notebook, the whole point of
-# retrieving ten notes is that the model sees ten of them.
+# How much of a note goes into the prompt before it is cut short. Most notes are a line or
+# two; a few are pages and would crowd out the rest: retrieving ten is for seeing ten.
 #
 # Cutting is only safe because the model can undo it: `get_note` reads one in
 # full, and the tools guide already tells it to before quoting. That is the
@@ -380,11 +378,9 @@ MAX_NOTE_CHARS = 900
 # no tools at all, so the missing text was simply missing and the instruction
 # was noise.
 #
-# Two things follow. The marker has to stop naming a tool that isn't there,
-# and the allowance can be much larger, because this turn is not paying for
-# any tool schemas: the ~1,400-2,500 tokens the agent spends on those is
-# budget the Ask box has and was not using. Five notes at this size is still
-# far inside the window `ai/context.py` rations for them.
+# So the marker stops naming a tool that isn't there, and the allowance is much
+# larger: this turn pays for no tool schemas (~1,400-2,500 tokens the agent
+# spends), and five notes at this size are far inside `ai/context.py`'s window.
 UNTOOLED_NOTE_CHARS = 2_400
 
 
@@ -401,6 +397,7 @@ CITE_HEADER = "After each sentence of yours, add the [S] mark of the note senten
 #: A note that only arrived by a link did not match the question, so it goes in
 #: as a line, not retold (audit 1030 Z70).
 LINKED_NOTE_CHARS = 240
+PINNED_NOTE_CHARS = 500  # a pinned note rides every turn (L-chat-846), so each is cut short; `api/chat_pinned.py` allows three
 
 
 def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = True) -> str:
@@ -417,6 +414,8 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
     content = str(note.get("content", ""))
     if note.get("connected") and not note.get("attached"):
         limit = min(limit, LINKED_NOTE_CHARS)
+    if note.get("pinned"):
+        limit = min(limit, PINNED_NOTE_CHARS)
     #: A note clipped from a page or brought in by an import says so in its
     #: fence (row 24): the model is told what the text is, not just that it
     #: is quoted, and `from_outside` is the same flag the agent's guard reads.
@@ -797,6 +796,7 @@ def _note_line(i: int, note: dict, notes: list[dict], question: str) -> str:
         f"{' (my newest note)' if note.get('newest') else ''}"
         f"{_pictures_hint(note, i, bool(PICTURE_ASK.search(question or '')))}"
         f"{' (attached by me)' if note.get('attached') else ''}"
+        f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{_match_info_hint(note.get('match_info'))}"
         f"{_shown_hint(note, notes)}"

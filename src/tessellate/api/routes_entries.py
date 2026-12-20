@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.api import paging
+from tessellate.api import chat_pinned, paging
 from tessellate.api.downloads import attachment_headers, safe_filename
 from tessellate.api.edit_conflicts import (
     content_hash,
@@ -730,6 +730,7 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
         current=lambda: entry_out.to_out(session, entry),
         noun="note",
     )
+    chat_pinned.refuse_if_unpinnable(session, entry, body)
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:

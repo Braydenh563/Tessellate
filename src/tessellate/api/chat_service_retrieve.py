@@ -27,7 +27,7 @@ from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
 from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
-from tessellate.api import chat_turn
+from tessellate.api import chat_pinned, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
 
@@ -274,6 +274,7 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         "also_in": ctx.also_in.get(entry.id, []),
         # Marked so the prompt can say which notes the user chose.
         "attached": entry.id in ctx.attached_ids,
+        "pinned": entry.id in ctx.pinned_ids,
         # Clipped from the web or imported (SEC-02): the agent starts the turn
         # tainted, so writes and reaching out ask first.
         "from_outside": manager.came_from_outside(entry) or _holds_read_text(content),
@@ -328,6 +329,7 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         attached = _attached_then(session, attached, as_of, found)
     attached_ids = {entry.id for entry in attached}
     found.entries = attached + [e for e in found.entries if e.id not in attached_ids]
+    pinned_ids = chat_pinned.lead(session, found, attached, as_of)
     if attached:
         found.mode = "attached" if found.mode == "none" else f"attached + {found.mode}"
     now = user_now(deps.get_config())
@@ -337,12 +339,13 @@ def _context_notes(session: Session, found: _Found, attached: list, attached_doc
         manager.entry_dates_bulk(session, ids), _files_on(session, ids), as_of,
         manager.bulk_category_names(session, found.entries),
         memberships.also_in_bulk(session, found.entries),
+        pinned_ids=pinned_ids,
     )
     notes = [_context_note(ctx, entry) for entry in found.entries]
     #: Listed newest first for "my last note": said on the first, which a small
     #: model otherwise ignores the order of (measured on a 1.5B model).
     if found.mode == "recent" and notes:
-        notes[0]["newest"] = True
+        next((n for n in notes if not n["pinned"]), notes[0])["newest"] = True
     notes.extend(_document_row(document, session) for document in attached_docs)
     # Library files, already shaped as context rows by `_attached_files`; mind
     # maps likewise (`_attached_boards` builds the outline).

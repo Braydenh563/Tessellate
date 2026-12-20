@@ -674,6 +674,8 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     )
     # Pinned entries float to the top of lists and the dashboard.
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: Kept in every chat and agent turn until unpinned (L-chat-846), read by `api/chat_pinned.py`; not `pinned` (Favourites).
+    pinned_context: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     #: The colour a person gave this note (INBOX 1479): a swatch key such as
     #: "teal" (`schemas.NOTE_COLOURS`), never a hex, so the theme picks the
     #: shade. Null is no colour. Additive scalar: old rows read as null.
@@ -812,15 +814,10 @@ class Entry(Base, WorkspaceMixin, PermanentIds):
     #: Nullable and additive, a plain integer so a deleted document leaves the
     #: note intact (the chip then says "a document").
     origin_document_id: Mapped[int | None] = mapped_column(default=None)
-    # ROADMAP §87.1's own audit: "double-click pin exists but is never
-    # persisted", a node held in place with a double-click on the Graph
-    # tab (`d.fx`/`d.fy` in graph.js) only ever lived on the in-memory D3
-    # node object, gone the moment `/graph` was refetched. Both null or
-    # both set, never one alone (`routes_graph.py`'s own setter enforces
-    # this): a lone x with no y is a coordinate nobody asked for. Distinct
-    # names from `pinned` above on purpose: that one means "float to the
-    # top of lists", this means "hold still at this point on the map", 
-    # unrelated concepts that happen to share the English word.
+    # ROADMAP §87.1: a node held in place with a double-click on the Graph tab (`d.fx`/`d.fy`)
+    # lived only on the in-memory D3 node, gone when `/graph` was refetched. Both null or both
+    # set (`routes_graph.py`'s setter enforces it). Distinct from `pinned` (floats in lists)
+    # and `pinned_context` (kept in chat): "hold still at this point on the map".
     graph_pin_x: Mapped[float | None] = mapped_column(Float, default=None)
     graph_pin_y: Mapped[float | None] = mapped_column(Float, default=None)
 

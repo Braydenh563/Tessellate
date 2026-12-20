@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
+from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
 from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
@@ -243,6 +243,10 @@ def _meaning_loading() -> bool:
 
 
 def _notes_messages(req: _StreamRequest, prepared: dict) -> list:
+    return memory.with_recalled(_notes_prompt(req, prepared), prepared.get("recalled", ""))
+
+
+def _notes_prompt(req: _StreamRequest, prepared: dict) -> list:
     return librarian.build_messages(
         f"{_in_full(req)}\n\n{req.image_context}" if req.image_context else _in_full(req),
         prepared.get("model_notes", prepared["notes"]),
