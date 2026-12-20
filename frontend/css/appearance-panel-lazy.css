@@ -297,9 +297,6 @@
     flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
   }
 }
-/* A switch's head does not wrap: `.row` wraps, and a label as wide as the row
-   ("Re-rank search results with the helper model" at 390) left the "?" alone
-   on the next line. The words give way and wrap instead. */
 #appearance-panel .row.help-head:has(> .check-row) {
   flex-wrap: nowrap;
 }
