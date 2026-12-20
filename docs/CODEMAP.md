@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15088, test files 4486, tests 30686, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15098, test files 4487, tests 30689, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15088)
+## Backend modules (15098)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20579,6 +20579,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `quoted_listed` | src/tessellate/ai/composer_jokes.py:56 |
 | `wants_all` | src/tessellate/ai/composer_jokes.py:29 |
 | `whole_sentences` | src/tessellate/ai/composer_jokes.py:51 |
+
+### src/tessellate/ai/composer_judge.py (10)
+
+| Name | File:line |
+|---|---|
+| `_afford` | src/tessellate/ai/composer_judge.py:52 |
+| `_first` | src/tessellate/ai/composer_judge.py:47 |
+| `_lines` | src/tessellate/ai/composer_judge.py:28 |
+| `_link` | src/tessellate/ai/composer_judge.py:43 |
+| `_owed` | src/tessellate/ai/composer_judge.py:86 |
+| `_scored` | src/tessellate/ai/composer_judge.py:65 |
+| `_shown` | src/tessellate/ai/composer_judge.py:39 |
+| `_trend` | src/tessellate/ai/composer_judge.py:76 |
+| `_value` | src/tessellate/ai/composer_judge.py:35 |
+| `answer` | src/tessellate/ai/composer_judge.py:99 |
 
 ### src/tessellate/ai/composer_kinds.py (55)
 
@@ -37681,7 +37696,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30686)
+## Tests (30689)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39992,6 +40007,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_js_link_regex_redos.py | 3 |
 | tests/test_js_link_strip_redos.py | 2 |
 | tests/test_json_schema_js.py | 12 |
+| tests/test_judgement_l943.py | 3 |
 | tests/test_jump_echo_keeps_heading_p32.py | 5 |
 | tests/test_jump_gap_1590.py | 3 |
 | tests/test_k3_no_model_1026.py | 22 |
