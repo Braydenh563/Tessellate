@@ -144,3 +144,13 @@ def test_the_table_scan_finds_no_canary_after_sealing(client, session):
         )
     ).scalar()
     assert hits == 0
+
+
+def test_a_scrubbed_row_keeps_how_the_call_was_made(client, session):
+    """L-general-783: a call made by pressing a card or an undo says so after it is scrubbed, as a fresh private row does."""
+    note = client.post("/entries", json={"content": "plain start"}).json()
+    tools.execute_tool(session, "edit_note", {"note_id": note["id"], "content": SECRET}, how="card pressed")
+    assert any(d.endswith("(card pressed)") for d in _details(session))
+    client.post(f"/entries/{note['id']}/privacy", json={"private": True})
+    session.expire_all()
+    assert [d for d in _details(session) if d.startswith("edit_note")] == ["edit_note (private note) (card pressed)"]

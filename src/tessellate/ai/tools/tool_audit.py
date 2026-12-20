@@ -10,6 +10,7 @@ note later can find and scrub the rows made before it was sealed (`manager_priva
 from __future__ import annotations
 
 import json
+import re
 
 from sqlalchemy.orm import Session
 
@@ -44,6 +45,16 @@ def touched_note_ids(name: str, arguments: dict | None, result: object) -> list[
             for key in _NOTE_ARGUMENTS:
                 _collect(undo["arguments"].get(key), found)
     return sorted(found)
+
+
+#: The ways a call is made that `audit_detail` appends (`routes_chat_meta`): kept when an old row is scrubbed.
+_HOW_SUFFIX = re.compile(r" \((?:card pressed|undo or redo|undo)\)$")
+
+
+def sealed_detail(detail: str) -> str:
+    """An existing row's detail with its arguments taken out: `<tool> (private note)`, and how it was made, if said."""
+    how = _HOW_SUFFIX.search(detail or "")
+    return f"{(detail or '').split(' ', 1)[0]} {SEALED_DETAIL}{how.group(0) if how else ''}"
 
 
 def audit_detail(session: Session, name: str, arguments: dict | None, note_ids: list[int], how: str = "") -> str:

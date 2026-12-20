@@ -284,7 +284,7 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
     A tool call logs `<tool> <arguments>`, and an `edit_note` carries the new text. The row's payload names the notes
     it touched (ids only), so sealing a note finds them; the row stays as `<tool> (private note)`.
     """
-    from tessellate.ai.tools.tool_audit import SEALED_DETAIL
+    from tessellate.ai.tools.tool_audit import SEALED_DETAIL, sealed_detail
     from tessellate.core.database_models_more import AuditLog
 
     scrubbed = 0
@@ -292,7 +292,7 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
         ids = row.payload.get("note_ids") if isinstance(row.payload, dict) else None
         if not isinstance(ids, list) or entry_id not in ids or SEALED_DETAIL in (row.detail or ""):
             continue
-        row.detail = f"{(row.detail or '').split(' ', 1)[0]} {SEALED_DETAIL}"
+        row.detail = sealed_detail(row.detail or "")
         scrubbed += 1
     return scrubbed
 
