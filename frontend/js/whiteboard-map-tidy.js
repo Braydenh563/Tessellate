@@ -744,6 +744,24 @@ async function wbMapTidyFresh() {
   wbFrameMapOnOpen();
 }
 
+//: **A map built through the nodes route opens laid out** (L-mindmap-45). The route places a node one column
+//: right of its parent and one row under the last sibling, which stacks a deep or wide map on itself; a map that
+//: names a layout and opens with topics on top of each other is tidied once, as one made from a file is.
+function wbMapStacked() {
+  const boxes = wbMapIndex().roots.length ? (wbState.objects || []).filter((o) => WB_MAP_KINDS.has(o.kind)).map((o) => wbItemBBox("object", o)).filter(Boolean) : [];
+  boxes.sort((a, b) => a.minX - b.minX);
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length && boxes[j].minX < boxes[i].maxX - 2; j += 1) {
+      if (boxes[j].minY < boxes[i].maxY - 2 && boxes[j].maxY > boxes[i].minY + 2) return true;
+    }
+  }
+  return false;
+}
+
+async function wbMapTidyIfStacked() {
+  if (wbIsMap() && wbMapLayout() !== "free" && wbMapStacked()) await wbMapTidyFresh();
+}
+
 //: Re-tidy one branch after a node was added to it, when the layout asks for
 //: it. Silent by design: this runs as part of Tab, and a toast per keystroke
 //: while building a map out is noise, not feedback.

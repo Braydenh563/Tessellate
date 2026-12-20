@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9843, frontend ids 2963, CSS sections 557, backend routes 802, backend modules 14840, test files 4340, tests 30212, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9845, frontend ids 2963, CSS sections 557, backend routes 802, backend modules 14840, test files 4341, tests 30214, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
-## Frontend functions (9843)
+## Frontend functions (9845)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -12168,7 +12168,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRecordedDepth` | frontend/js/whiteboard-map-theme.js:18 |
 | `wbSyncMapFocusChrome` | frontend/js/whiteboard-map-theme.js:497 |
 
-### frontend/js/whiteboard-map-tidy.js (16)
+### frontend/js/whiteboard-map-tidy.js (18)
 
 | Name | File:line |
 |---|---|
@@ -12176,9 +12176,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapEdgeStyle` | frontend/js/whiteboard-map-tidy.js:250 |
 | `wbMapLayoutPositions` | frontend/js/whiteboard-map-tidy.js:477 |
 | `wbMapRestoreRows` | frontend/js/whiteboard-map-tidy.js:18 |
+| `wbMapStacked` | frontend/js/whiteboard-map-tidy.js:750 |
 | `wbMapStructuredPositions` | frontend/js/whiteboard-map-tidy.js:408 |
-| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:750 |
+| `wbMapTidyBranch` | frontend/js/whiteboard-map-tidy.js:768 |
 | `wbMapTidyFresh` | frontend/js/whiteboard-map-tidy.js:733 |
+| `wbMapTidyIfStacked` | frontend/js/whiteboard-map-tidy.js:761 |
 | `wbMapTidyPositions` | frontend/js/whiteboard-map-tidy.js:394 |
 | `wbTidyAncestor` | frontend/js/whiteboard-map-tidy.js:176 |
 | `wbTidyApportion` | frontend/js/whiteboard-map-tidy.js:185 |
@@ -12921,15 +12923,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1659 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1662 |
 | `dragging` | frontend/js/whiteboard.js:1055 |
 | `handleWbZoom` | frontend/js/whiteboard.js:274 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1679 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1682 |
 | `openWhiteboardBoard` | frontend/js/whiteboard.js:1327 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1571 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1439 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1574 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1442 |
 | `renderWhiteboard` | frontend/js/whiteboard.js:870 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1495 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1498 |
 | `wbCancelBoardTimers` | frontend/js/whiteboard.js:1306 |
 | `wbCanvasOpenClass` | frontend/js/whiteboard.js:1235 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
@@ -37132,7 +37134,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30212)
+## Tests (30214)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39659,6 +39661,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_map_shapes_agree.py | 5 |
 | tests/test_map_size_reset.py | 7 |
 | tests/test_map_spine_pinned.py | 2 |
+| tests/test_map_stacked_open.py | 2 |
 | tests/test_map_stamp_toggle.py | 4 |
 | tests/test_map_strip_handle.py | 2 |
 | tests/test_map_strip_over_menu.py | 2 |
