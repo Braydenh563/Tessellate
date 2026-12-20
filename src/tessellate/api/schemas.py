@@ -475,8 +475,11 @@ class TurnFrame(BaseModel):
     ask: str = Field(default="", max_length=200)
     dates: list[Annotated[str, Field(max_length=10)]] = Field(default_factory=list, max_length=5)
     items: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=12)
+    #: The reminders, goals and documents the answer used, as {"kind", "id"} (L-chat-734); not note ids.
+    refs: list[dict] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def _real_days(self):  # noqa: ANN202
+        self.refs = [{"kind": r["kind"], "id": r["id"]} for r in self.refs if r.get("kind") in ("reminder", "goal", "document") and type(r.get("id")) is int]
         self.dates = [d for d in self.dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         return self

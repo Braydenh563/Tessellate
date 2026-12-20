@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_space
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -34,7 +34,7 @@ def stored_form(entry, text: str, session: Session | None = None) -> str:  # noq
     if stored is None:
         raise private_space.NeedsKey("Unlock the app first: this version needs the encryption key.")
     if session is not None and entry.is_private:
-        manager_text.flag_private_media(session, readable(stored))
+        private_files.embed_media(session, readable(stored))
     return stored
 
 

@@ -1149,6 +1149,14 @@ out.afterClear = [pageZoom.children.length, embZoom.children.length];
     assert out["afterClear"] == [1, 0]
 
 
+def _after_stale_save() -> str:
+    """`fetchWhiteboardState.afterStaleSave` as whiteboard-boards.js writes it."""
+    boards = frontend_text("whiteboard-boards.js")
+    found = re.search(r"^fetchWhiteboardState\.afterStaleSave = async \(\) => \{.*?^\};\n", boards, re.MULTILINE | re.DOTALL)
+    assert found, "afterStaleSave is gone"
+    return found.group(0)
+
+
 def test_a_failed_save_many_reloads_the_board_that_is_not_live():
     """L-whiteboard-65: the stale selection belongs to the board that began the
     save. An embed reloads itself; the page board, which has no embed object, is
@@ -1162,6 +1170,9 @@ function recordBrowserLog() {}
 //: A read that succeeds replaces `wbState`, as the real one does: activateInstance
 //: counts a refetch only when it did (L-whiteboard-74).
 async function fetchWhiteboardState() { reloads.push(window.currentBoardId); wbState = { read: reloads.length }; }
+//: The live board's reread is `afterStaleSave` since L-whiteboard-136: the real one, over the stub read.
+const WB_STALE_SAVE_NOTE = ""; const toast = () => {};
+""" + _after_stale_save() + """
 const WB_KIND_INFO = { node: { list: "nodes", payload: () => ({}) } };
 wbScheduleRender = () => { scheduledRenders++; };
 (async () => {

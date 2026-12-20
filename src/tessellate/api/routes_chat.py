@@ -29,7 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from tessellate.ai import acts, consent_store
+from tessellate.ai import acts, consent_store, frame_refs
 from tessellate.api import chat_service, once_routes
 from tessellate.core.deps import get_session
 from tessellate.api.chat_request import ChatRequest, ChatResponse, CommandRunBody
@@ -52,7 +52,7 @@ def run_command(body: CommandRunBody, session: Session = Depends(get_session)) -
     if body.consent_id and not consent_store.peek(body.consent_id):  # expired: the page's steps are not trusted once the parked card is gone
         raise HTTPException(status_code=409, detail="This offer has expired. Ask again to redo it.")
     done = acts.run_confirmed(session, body.steps, body.skipped, body.consent_id)
-    return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "open": done.get("open")}
+    return {"ok": done["ok"], "summary": done["summary"], "undo": done["undo"], "open": done.get("open"), "made": frame_refs.made(body.steps, done["undo"]) if done["ok"] else {}}
 
 
 @router.post("", response_model=ChatResponse)

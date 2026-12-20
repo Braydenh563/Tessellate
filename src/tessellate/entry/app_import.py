@@ -502,6 +502,21 @@ def name_tags(names: dict) -> list[str]:
     return [*names["people"][:NAME_TAGS_PER_KIND], *names["places"][:NAME_TAGS_PER_KIND]]
 
 
+def _sealed_space(session) -> bool:  # noqa: ANN001
+    from tessellate.entry import private_space
+
+    return private_space.is_private_space(session, session.info.get("workspace_id"))
+
+
+def folder_hint(source_path: str | None) -> str:
+    """The folder an Obsidian note sat in (`obsidian:vault/Golf/Bunker.md` -> "Golf"), as
+    words for the filer's name vote; "" at the vault's top and for any other source (the
+    first folder is the vault's own name, not a category)."""
+    app, _, path = (source_path or "").partition(":")
+    parts = path.split("/")
+    return parts[-2] if app == "obsidian" and len(parts) >= 3 else ""
+
+
 def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.entry import manager
 
@@ -517,6 +532,11 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
     entry.source_path = key
     if note.category:
         entry.user_filed = True  # the app it came from said where it belongs
+    elif not _sealed_space(session):
+        #: L-general-612: no category from the app, so the filer settles it in the
+        #: background (`routes_import` queues it). A private space's note is never
+        #: sent to the filer (as `capture._filing_for`).
+        entry.filing_state = "pending"
     created = note.created or written_on(note.title, note.body)
     if created is not None:
         entry.created_at = created

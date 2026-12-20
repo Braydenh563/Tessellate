@@ -366,11 +366,21 @@
     //: from a throw): the blend's reads are two restyles of the rig.
     if (buddy.classList.contains("nmb-poofing") || buddy.classList.contains("nmb-walking")) nameMarkBuddyBlend(buddy, stop);
     K.nameMarkBuddyGo(buddy, dx, dy, spot, poseChanged, was, underway);
+    //: **A move puts it back in the hit test at once** (L-general-798, companionmenu "right-click mid-poof", CI on PR 391).
+    //: `data-nmb-far` is written on the mouse's own moves, so a figure that arrives under a still mouse stayed
+    //: click-through until the next move, and a right-click made that frame went to the page behind it. It is now
+    //: moving, and `away` says no while it is.
+    K.nameMarkBuddyPointer?.mark();
     const overBars = ["bar", "hang", "dock", "corner", "pinned"];
     nameMarkBuddyAloft(!overBars.includes(spot.kind) && !overBars.includes(fromKind));
     K.nameMarkBuddyState(buddy);
     const moving = nmb.anim;
+    //: L-general-799: the move's end looks at the pointer again, so a mouse that stayed far and still while it
+    //: walked puts it back out of the hit test (`away` answers no until every animation has finished).
     moving?.finished.then(() => nmb.anim === moving && K.nameMarkBuddyState(buddy), () => {});
+    moving?.finished.then(() => {
+      K.nameMarkBuddyPointer?.mark();
+    }, () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
       //: The tuck waits for the body's own move too: set while a lean on the char holds `translate`, the sink's
       //: transition never starts and it drops 38px in one frame when the lean ends (companionentry, 1 in 5).

@@ -249,7 +249,8 @@ MID_TOPICS.extend(
                 "categories as one-tap buttons; a note you filed yourself shows "
                 "Filed by you and no percentage. With no AI model running, a "
                 "note is filed by your other notes and a built-in topic list, "
-                "only into a category you have, not by a stray word, and says "
+                "only into a category you have, never on a shared everyday word "
+                "alone such as ask or booked (it needs a telling word or a topic), and says "
                 "why (It mentions squat (Fitness), like the 9 notes in Gym). Unsure, "
                 "it stays in Uncategorised with the closest two or three, and New: "
                 "Fitness when none fits. Health, money and family notes wait unless File "
@@ -439,7 +440,7 @@ MID_TOPICS.extend(
                 "count after a name shows its notes. A category chip on a note opens "
                 "Show notes in the category, Move to another category and Manage "
                 "categories; dragging a note's category label onto another "
-                "category moves it too."
+                "category moves it too. Moving a note Atlas filed teaches it (Learned: X goes to Y); Undo takes it back."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

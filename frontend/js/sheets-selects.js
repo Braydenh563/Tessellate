@@ -867,6 +867,8 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
       if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
     } else closeActionMenus();
   }));
+  //: A title is a short name (L-ui-modernisation-600): a long "Actions for ..." stays the accessible name only.
+  if (ariaLabel && ariaLabel.length > 40) opener.title = "Actions";
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
   //: buttons [should] be square, there should be no rectangle single icon
   //: buttons as that is not consistent with the rest of the application."

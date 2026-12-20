@@ -1,0 +1,338 @@
+[
+ {
+  "category": "Gym",
+  "kind": "voice",
+  "content": "uh so back from the gym did overhead press and chin ups then twenty minutes on the bike my shoulder felt tight so next time warm up with the bands"
+ },
+ {
+  "category": "Cooking",
+  "kind": "voice",
+  "content": "dinner idea for saturday um a mushroom risotto with white wine stock and parmesan and i need to buy arborio rice and thyme"
+ },
+ {
+  "category": "Work",
+  "kind": "voice",
+  "content": "after the meeting with the design team the sprint review is moved to wednesday and i owe dev the spec for the onboarding flow before the demo"
+ },
+ {
+  "category": "Travel",
+  "kind": "voice",
+  "content": "booking the trip to edinburgh in august so look at the sleeper train and a b and b near the castle and check the festival dates"
+ },
+ {
+  "category": "Health",
+  "kind": "voice",
+  "content": "need to ring the doctor about the cough that is not going away and renew my inhaler prescription and book an eye test"
+ },
+ {
+  "category": "Money",
+  "kind": "voice",
+  "content": "pay the credit card before the due date and check whether the mortgage rate is fixed until next year also put two hundred into the isa"
+ },
+ {
+  "category": "Reading",
+  "kind": "voice",
+  "content": "just finished the novel by ishiguro about the android um the last chapter was lovely i want to read his earlier book next and add it to my list"
+ },
+ {
+  "category": "Home",
+  "kind": "voice",
+  "content": "the kitchen tap is dripping again so buy a new washer and the gutters need clearing before winter and the spare room needs a coat of paint"
+ },
+ {
+  "category": "Films & TV",
+  "kind": "voice",
+  "content": "we watched the first episode of the new crime drama last night the lead actor was great and the director did a clever long take at the end"
+ },
+ {
+  "category": "Family",
+  "kind": "voice",
+  "content": "dad's seventieth is in november so ask my sister about a surprise lunch and the twins have parents evening on tuesday"
+ },
+ {
+  "category": "Uni",
+  "kind": "voice",
+  "content": "seminar on macroeconomics today the lecturer set a reading for next week and the dissertation proposal is due to my supervisor by the end of the month"
+ },
+ {
+  "category": "Car",
+  "kind": "voice",
+  "content": "the engine warning light came on this morning so book it into the garage and renew the car insurance and the road tax before the month ends"
+ },
+ {
+  "category": "Gym",
+  "kind": "ocr",
+  "content": "WEEK 3 PROGRAMME\nMon  bench 4x8  rows 4x10\nWed  squat 5x5  lunges 3x12\nFri  deadlift 3x5  pull-ups to failure\nrest 90 sec between sets\nweigh in sat"
+ },
+ {
+  "category": "Cooking",
+  "kind": "ocr",
+  "content": "Grandma's apple crumble\n6 cooking apples, peeled & sliced\n100g butter, 150g flour, 75g sugar\nrub together until like breadcrumbs\nbake 35 min at 190C until golden\nserve w/ custard"
+ },
+ {
+  "category": "Work",
+  "kind": "ocr",
+  "content": "ACTION ITEMS - project kickoff\n- finalise the budget with finance (Dan)\n- send contract to the supplier\n- set up weekly sync w/ stakeholders\n- risks register by Fri\nnext review: 3 Nov"
+ },
+ {
+  "category": "Travel",
+  "kind": "ocr",
+  "content": "Rail ticket\nLONDON KINGS CROSS to EDINBURGH\nAdvance single  Coach C seat 42\nDep 09:00 Arr 13:27\nBooking ref KX72PQ\nhotel check-in after 3pm"
+ },
+ {
+  "category": "Health",
+  "kind": "ocr",
+  "content": "Sunrise Pharmacy\nAmoxicillin 500mg capsules\nTake ONE capsule three times a day\nfinish the whole course\nPatient: allergy to penicillin NOT recorded - ask GP\nRepeat prescription"
+ },
+ {
+  "category": "Money",
+  "kind": "ocr",
+  "content": "BARCLAY BANK\nMortgage statement\nBalance 142,300.00\nMonthly payment 912.40\nInterest rate 4.1% fixed to Mar\nOverpayment allowance 10%\nISA contribution 200.00"
+ },
+ {
+  "category": "Reading",
+  "kind": "ocr",
+  "content": "BOOK CLUB - THIS MONTH\n'Never Let Me Go' by Kazuo Ishiguro\nmeet 2nd Thursday at the library cafe\nquestions: memory, loyalty, what makes a person?\nnext pick: a short story collection"
+ },
+ {
+  "category": "Home",
+  "kind": "ocr",
+  "content": "B&Q receipt\nTap washers x4\nPlumbers tape\nGutter guard 3m x2\nWhite emulsion paint 5L\nFilling knife\nTotal 47.80\nreturns within 30 days"
+ },
+ {
+  "category": "Films & TV",
+  "kind": "ocr",
+  "content": "TV LISTINGS\n21:00 Detective Hartley (new series) ep 1\n22:30 Late night film: The Third Man\nrecord: documentary on the silent era\nIMDb rating 8.1\ndirector's cut on iPlayer"
+ },
+ {
+  "category": "Family",
+  "kind": "ocr",
+  "content": "Parents evening\nTwins - Y4\nTues 4:10pm and 4:30pm\nMrs Okafor, classroom 6\nbring reading folders\nDad's 70th lunch: Sunday 17 Nov, Auntie Jo to bring cake"
+ },
+ {
+  "category": "Uni",
+  "kind": "ocr",
+  "content": "ECON 204 reading list\nweek 5: monetary policy, chapters 11-12\nseminar paper 1500 words\nDissertation proposal due 30 Nov\nsupervisor: Dr Patel, office hours Wed 2-4\nlibrary loan: Mankiw"
+ },
+ {
+  "category": "Car",
+  "kind": "ocr",
+  "content": "Autoglass / Quick Fit\nEngine management light diagnostic\nFault code P0420 catalytic converter\nNew air filter, spark plugs\nInsurance renewal letter attached\nRoad tax due 1 Dec"
+ },
+ {
+  "category": "Gym",
+  "kind": "clip",
+  "content": "Muscles repair during rest, not during the workout. Most people do well training four days a week with sessions split into upper and lower body. Keep your sets heavy but leave a rep or two in reserve, sleep well, and let sore muscles recover before the next session. A foam roller and a good warm-up reduce the risk of injury at the gym.",
+  "title": "How many rest days do you really need?",
+  "url": "https://www.trainsmart.example/rest-days"
+ },
+ {
+  "category": "Cooking",
+  "kind": "clip",
+  "content": "Fry sliced mushrooms and set them aside. Soften an onion in butter, stir in arborio rice, then add white wine and ladle in warm stock a little at a time. After about eighteen minutes fold in the mushrooms, parmesan and a knob of butter. Season with thyme and plenty of pepper before you serve.",
+  "title": "Creamy mushroom risotto without the stress",
+  "url": "https://www.foodnotes.example/mushroom-risotto"
+ },
+ {
+  "category": "Work",
+  "kind": "clip",
+  "content": "A good spec states the problem, the users affected and the success metric. List the requirements for the sprint, flag risks and dependencies, and agree an owner before development starts. Hold a review with stakeholders and keep the document short. The design team should attach mockups for the onboarding flow.",
+  "title": "Writing a product spec that engineers will actually read",
+  "url": "https://www.productcraft.example/writing-a-spec"
+ },
+ {
+  "category": "Travel",
+  "kind": "clip",
+  "content": "Book accommodation months ahead because the festival fills every hotel. The Caledonian Sleeper from London is a charming way to arrive. Walk the Royal Mile, climb Arthur's Seat and visit the castle early. Reserve tickets for popular shows and carry a rain jacket for the changeable weather.",
+  "title": "Edinburgh in August: surviving the festival",
+  "url": "https://www.cityescapes.example/edinburgh-festival"
+ },
+ {
+  "category": "Health",
+  "kind": "clip",
+  "content": "A cough that lasts more than three weeks should be checked by a doctor. Tell them about any wheezing, and ask whether your inhaler dose is right. Pharmacists can advise on repeat prescriptions. Rest, fluids and a visit to the optician for yearly eye tests are part of looking after your health.",
+  "title": "Persistent cough: when to see your doctor",
+  "url": "https://www.symptomguide.example/persistent-cough"
+ },
+ {
+  "category": "Money",
+  "kind": "clip",
+  "content": "A fixed rate protects your monthly payment while rates rise, but you may pay an early repayment charge. Check when your deal ends and start comparing lenders six months ahead. Paying down a credit card first usually beats saving at a low interest rate, and an ISA keeps your returns tax free.",
+  "title": "Fixed or tracker mortgage: which is cheaper in the long run?",
+  "url": "https://www.personalfinance.example/fixed-vs-tracker-mortgage"
+ },
+ {
+  "category": "Reading",
+  "kind": "clip",
+  "content": "Kazuo Ishiguro's novel about an artificial friend is a quiet, moving read about loyalty and loneliness. Other standouts include a sweeping family saga and a debut short story collection. A good book list rewards slow reading, and the library's paperback shelf is a fine place to start your next novel.",
+  "title": "The best literary fiction of the decade",
+  "url": "https://www.bookreviews.example/best-literary-fiction"
+ },
+ {
+  "category": "Home",
+  "kind": "clip",
+  "content": "Turn off the water at the isolation valve, unscrew the tap head and replace the worn washer. Wrap the thread in plumber's tape before reassembly. While you are at it, clear the gutters before winter and repaint any damp patches on the spare room wall with a stain blocker and two coats of emulsion.",
+  "title": "Fix a dripping tap in ten minutes",
+  "url": "https://www.homerepair.example/fix-dripping-tap"
+ },
+ {
+  "category": "Films & TV",
+  "kind": "clip",
+  "content": "The first episode of Detective Hartley is gripping, with a superb lead actor and a long single take that ends the hour. The director borrows from classic film noir like The Third Man, and the writers keep the plot moving. Season one is on iPlayer now and the series is already a hit with critics.",
+  "title": "Why the new detective drama is the best thing on TV",
+  "url": "https://www.telly-talk.example/detective-hartley-review"
+ },
+ {
+  "category": "Family",
+  "kind": "clip",
+  "content": "Ask siblings to share the work: one books the venue for a lunch, another collects photos, someone keeps the guest list. Tell the grandchildren to keep the secret. Check relatives' travel plans, and make a plan for the cake. A parents' seventieth deserves a day the whole family can enjoy.",
+  "title": "Planning a surprise party for a parent's milestone birthday",
+  "url": "https://www.familyhub.example/surprise-milestone-birthday"
+ },
+ {
+  "category": "Uni",
+  "kind": "clip",
+  "content": "Your proposal should state a research question, review the literature and explain the method. Agree the topic with your supervisor before you submit, and respect the deadline. Keep your reading list organised and attend seminars to test your arguments. Macroeconomics students often start from a lecture reading.",
+  "title": "How to write a strong dissertation proposal",
+  "url": "https://www.studentlife.example/dissertation-proposal"
+ },
+ {
+  "category": "Car",
+  "kind": "clip",
+  "content": "An amber engine management light means the computer has found a fault, often in the catalytic converter or a sensor. Have the garage read the fault code soon. Keep your insurance and road tax up to date, replace the air filter and spark plugs on schedule, and never ignore a red oil or brake warning.",
+  "title": "What your car's warning lights mean",
+  "url": "https://www.carcare.example/warning-lights"
+ },
+ {
+  "category": "Gym",
+  "kind": "import",
+  "content": "# Shoulder warm-up\n\nOverhead press felt tight today. Do band pull-aparts and light dumbbell raises first, then chin-ups and twenty minutes on the bike.\n\nSets: 3x8, rest 90 seconds.",
+  "file": "Shoulder warm-up.md"
+ },
+ {
+  "category": "Cooking",
+  "kind": "import",
+  "content": "# Mushroom risotto\n\nArborio rice, white wine, stock added a ladle at a time, parmesan and thyme. Fry the mushrooms separately. Serves four.\n\nShopping: rice, thyme, wine.",
+  "file": "Mushroom risotto.md"
+ },
+ {
+  "category": "Work",
+  "kind": "import",
+  "content": "# Sprint review prep\n\nReview moved to Wednesday. I owe the spec for the onboarding flow to the dev team before the demo. Stakeholders want the roadmap update.\n\n- [ ] draft agenda\n- [ ] send invite",
+  "file": "Sprint review prep.md"
+ },
+ {
+  "category": "Travel",
+  "kind": "import",
+  "content": "# Edinburgh in August\n\nSleeper train from London, a B&B near the castle, festival tickets. Check the dates and book accommodation early.\n\nPack a rain jacket.",
+  "file": "Edinburgh in August.md"
+ },
+ {
+  "category": "Health",
+  "kind": "import",
+  "content": "# Doctor to-do\n\nRing the surgery about the cough that will not clear. Renew the inhaler prescription. Book an eye test at the optician.",
+  "file": "Doctor to-do.md"
+ },
+ {
+  "category": "Money",
+  "kind": "import",
+  "content": "# Money admin\n\nPay the credit card before the due date. Mortgage is fixed until next year, compare lenders in the spring. Put 200 into the ISA each month.",
+  "file": "Money admin.md"
+ },
+ {
+  "category": "Reading",
+  "kind": "import",
+  "content": "# Klara and the Sun\n\nFinished it last night. The last chapter is lovely. Ishiguro's earlier novel goes on the reading list next, then a short story collection.",
+  "file": "Klara and the Sun.md"
+ },
+ {
+  "category": "Home",
+  "kind": "import",
+  "content": "# Kitchen tap\n\nDripping again. Buy a new washer and plumber's tape. Clear the gutters before winter and paint the spare room.",
+  "file": "Kitchen tap.md"
+ },
+ {
+  "category": "Films & TV",
+  "kind": "import",
+  "content": "# Detective Hartley\n\nWatched episode one. Great lead actor and a clever long take at the end. Worth following the series. Next: The Third Man on late night TV.",
+  "file": "Detective Hartley.md"
+ },
+ {
+  "category": "Family",
+  "kind": "import",
+  "content": "# Dad's 70th\n\nSurprise lunch in November, ask my sister to help. The twins have parents evening on Tuesday. Auntie Jo is bringing the cake.",
+  "file": "Dad's 70th.md"
+ },
+ {
+  "category": "Uni",
+  "kind": "import",
+  "content": "# Dissertation proposal\n\nDue to my supervisor by the end of the month. Macroeconomics seminar reading for next week. Outline the research question and the method.",
+  "file": "Dissertation proposal.md"
+ },
+ {
+  "category": "Car",
+  "kind": "import",
+  "content": "# Warning light\n\nEngine light came on this morning. Book the garage for the fault code. Renew the car insurance and the road tax before the month ends.",
+  "file": "Warning light.md"
+ },
+ {
+  "category": "Gym",
+  "kind": "chat",
+  "content": "Training note: overhead press and chin-ups, then 20 minutes on the bike. Shoulder tight, warm up with bands next time."
+ },
+ {
+  "category": "Cooking",
+  "kind": "chat",
+  "content": "Recipe idea: mushroom risotto with white wine, stock and parmesan. Buy arborio rice and thyme."
+ },
+ {
+  "category": "Work",
+  "kind": "chat",
+  "content": "Follow-up from the design team meeting: sprint review moves to Wednesday, spec for the onboarding flow due before the demo."
+ },
+ {
+  "category": "Travel",
+  "kind": "chat",
+  "content": "Trip: Edinburgh in August. Look at the sleeper train, a B&B near the castle and the festival dates."
+ },
+ {
+  "category": "Health",
+  "kind": "chat",
+  "content": "To do: ring the doctor about the lingering cough, renew the inhaler prescription, book an eye test."
+ },
+ {
+  "category": "Money",
+  "kind": "chat",
+  "content": "Pay the credit card before the due date, check the mortgage fix runs until next year, and pay 200 into the ISA."
+ },
+ {
+  "category": "Reading",
+  "kind": "chat",
+  "content": "Finished Klara and the Sun by Ishiguro. Add his earlier novel to the reading list next."
+ },
+ {
+  "category": "Home",
+  "kind": "chat",
+  "content": "Fix the dripping kitchen tap with a new washer, clear the gutters before winter, and paint the spare room."
+ },
+ {
+  "category": "Films & TV",
+  "kind": "chat",
+  "content": "Watched episode one of the new detective drama. Strong lead actor, and the long take at the end was clever."
+ },
+ {
+  "category": "Family",
+  "kind": "chat",
+  "content": "Dad's seventieth is in November: ask my sister about a surprise lunch. The twins have parents evening on Tuesday."
+ },
+ {
+  "category": "Uni",
+  "kind": "chat",
+  "content": "Macroeconomics seminar today, reading set for next week. Dissertation proposal due to my supervisor by month end."
+ },
+ {
+  "category": "Car",
+  "kind": "chat",
+  "content": "Engine warning light came on. Book the garage, and renew the car insurance and road tax this month."
+ }
+]

@@ -48,6 +48,7 @@ from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
+from tessellate.entry import private_board
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of
@@ -634,7 +635,7 @@ def _board_count(session: Session, text: str) -> StatAnswer:
     whose settings say so)."""
     maps = bool(re.search(r"\bmaps?\b", text))
     rows = session.scalars(
-        select(Entry.board_settings).where(
+        select(private_board.SETTINGS_COLUMN).where(
             Entry.is_board.is_(True), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.archived_at.is_(None)
         )
     ).all()

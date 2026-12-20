@@ -1086,9 +1086,9 @@ function appendInlineRun(element, text, terms, compact, options) {
         // Only dismisses the placeholder from this render; the note's own
         // markdown line is left alone; editing it back out is a further,
         // separate feature.
-        img.addEventListener("error", () => {
-          const placeholder = document.createElement("span");
-          placeholder.className = "entry-image-note";
+        img.addEventListener("error", async () => {
+          if (await keptAsLockedPicture(img)) return; // sealed, not deleted (L-general-790)
+          const placeholder = Object.assign(document.createElement("span"), { className: "entry-image-note" });
           placeholder.append(document.createTextNode(`${imageAlt || "Image"} deleted`));
           const dismiss = document.createElement("span");
           dismiss.className = "unlink";

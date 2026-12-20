@@ -12,6 +12,8 @@ import time
 
 import pytest
 
+from tessellate.core.database import Category
+
 from tessellate.entry import filing_background
 from tessellate.core import jobs
 from tessellate.core.database import Entry
@@ -102,6 +104,8 @@ def _category_of(client, entry_id):
 
 
 def test_the_models_late_answer_replaces_the_stand_in(client):
+    # A category the notebook lacks is a chip, not a write (L-general-600).
+    client.post("/entries", json={"content": "a recipe note", "category": "Recipes"})
     created = client.post("/entries", json={"content": "late one", "category": "Stand in"}).json()
     client.put(f"/entries/{created['id']}", json={"content": "late one"})
     late = filing_background._LateFiling(created["id"], "default")
@@ -131,7 +135,10 @@ def test_a_note_moved_by_hand_keeps_its_place(client):
     assert _category_of(client, created["id"]) == "Mine"
 
 
-def test_an_answer_before_the_stand_in_is_used_instead(app_state):
+def test_an_answer_before_the_stand_in_is_used_instead(app_state, session):
+    # The category must exist: a model's new name is a chip, not a write (L-general-600).
+    session.add(Category(name="Recipes"))
+    session.commit()
     late = filing_background._LateFiling(1, "default")
     late.arrived("Recipes", 90)
     assert late.stand_in("Stand in", 40, "semantic-match") == ("Recipes", 90, "llm")
@@ -440,3 +447,22 @@ def test_an_inline_create_holds_no_database_connection_while_the_model_thinks(cl
     made = client.post("/entries", json={"content": "an inline note about the garden beds"})
     assert made.status_code == 201
     assert during == [False]
+
+
+def test_a_late_answer_naming_a_new_category_is_a_chip_not_a_write(client):
+    created = client.post("/entries", json={"content": "late two", "category": "Stand in"}).json()
+    late = filing_background._LateFiling(created["id"], "default")
+    from tessellate.ai import model_category
+    from tessellate.core import deps
+
+    with deps.get_db().session() as s:
+        row = s.get(Entry, created["id"])
+        row.user_filed = False
+        row.filing_state = "standin"
+        s.commit()
+    late.stand_in("Stand in", 40, "semantic-match")
+    late.arrived("Brand New Things", 90)
+    assert _category_of(client, created["id"]) == "Stand in"
+    with deps.get_db().session() as s:
+        assert model_category.proposal_for(s.get(Entry, created["id"])) == "Brand New Things"
+    assert "Brand New Things" not in [c["name"] for c in client.get("/categories").json()]

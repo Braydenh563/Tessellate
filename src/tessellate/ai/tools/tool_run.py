@@ -226,7 +226,6 @@ def execute_tool(
             return {"error": broken}
     #: L-general-646: ids only in the payload, so sealing a note later finds this row and scrubs it.
     touched = tool_audit.touched_note_ids(name, arguments, result)
-    touched = tool_audit.touched_note_ids(name, arguments, result)  # ids only: sealing a note later finds the row
     detail = tool_audit.audit_detail(session, name, arguments, touched, how)
     manager.log_action(session, "ai_tool", "chat", detail=detail, payload={"note_ids": touched} if touched else None, actor=_ai_actor(name, model))
     session.commit()

@@ -225,7 +225,8 @@ function renderAiOfflineNotice(container, what, { dismissible = false, detail = 
   link.type = "button";
   link.className = "ghost small";
   link.textContent = AI_OFFLINE_HINT;
-  link.title = `Open Settings at Models, where a local or remote model is connected.${detail ? ` ${detail}` : ""}`;
+  link.title = "Open Settings at Models";
+  if (detail) link.setAttribute("aria-description", detail);
   link.addEventListener("click", () => openSettingsModal("models"));
   //: **Connect a model is a split button** (INBOX 904 B05): offline-split.js wraps
   //: it and adds the caret that hides these notices.

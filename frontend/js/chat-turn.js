@@ -863,7 +863,8 @@
         // An upload deleted from the Library long after this message was sent
         // resolves to a row that no longer has a file. Hiding the broken tile
         // is what the gallery does; saying so is better than a grey box.
-        img.addEventListener("error", () => {
+        img.addEventListener("error", async () => {
+          if (await keptAsLockedPicture(img)) return; // sealed, not deleted (L-general-970)
           figure.classList.add("msg-attachment-missing");
           img.remove();
           const gone = document.createElement("p");
