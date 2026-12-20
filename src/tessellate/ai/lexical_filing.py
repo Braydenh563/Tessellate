@@ -10,7 +10,7 @@ has already done:
 
 * every filed note is a labelled example of its category (its words and its
   tags, a tag counting as three words because it is a deliberate label);
-* a note the person filed or moved by hand counts twice, because that is the
+* a note the person filed or moved by hand counts 2.8 times (a filer-placed one, once), because that is the
   strongest statement anyone made about where a note belongs;
 * a category's own name, said in the note, is evidence for it ("gym: 5x5
   squats" belongs in Gym whatever else it says).
@@ -61,7 +61,13 @@ _WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
 #: A tag is a label the person chose, so it says more than a word in passing.
 TAG_WEIGHT = 3
 #: A note filed or moved by hand: the strongest evidence there is.
-USER_FILED_WEIGHT = 2
+USER_FILED_WEIGHT = 2.8
+#: A note the filer placed and nobody confirmed is a guess, and a wrong guess
+#: must not teach the next one (L-general-597). Its vote is a fraction of a
+#: confirmed note's (1 against `USER_FILED_WEIGHT`), set on the confirmed side so a
+#: notebook the filer filled alone scores as it always did; an unconfirmed copy of
+#: the very text being filed does not vote at all (`_twin_ids`).
+AUTO_FILED_WEIGHT = 1
 #: A category needs this many notes before it can be chosen.
 MIN_EXAMPLES = 2
 #: How many nearest notes vote.
@@ -312,6 +318,21 @@ def _taxonomy_votes(content: str, notes_in: dict[str, int], votes: dict[str, flo
             supporters[name] = supporters.get(name, 0) + 1
 
 
+def _twin_ids(corpus, counts: dict[str, float]) -> set[int]:  # noqa: ANN001
+    """Notes the filer placed that say exactly what is being filed (L-general-597):
+    saving the same text again must not be voted for by the first copy's guess."""
+    bag = {word: 1.0 + math.log(n) for word, n in counts.items()}
+    if not bag:
+        return set()
+    postings = corpus.postings["tagged"]  # every note is in it; "words" holds the tagged ones only
+    rarest = min(bag, key=lambda word: len(postings.get(word, ())))
+    return {
+        holder
+        for holder in postings.get(rarest, ())
+        if (doc := corpus.docs.get(holder)) is not None and not doc.by_hand and doc.words == bag
+    }
+
+
 def _tally(
     session: Session, content: str, exclude_entry_id: int | None, stray: dict
 ) -> tuple[dict[str, float], dict[str, int]] | None:
@@ -324,10 +345,11 @@ def _tally(
     with _corpus_lock:
         corpus = _corpus_for(session)
         scope = _scope(session)
+        skip = {exclude_entry_id, *_twin_ids(corpus, _word_counts(wanted))}
         docs = [
             (entry_id, doc)
             for entry_id, doc in corpus.docs.items()
-            if entry_id != exclude_entry_id and _fileable(doc, names, scope)
+            if entry_id not in skip and _fileable(doc, names, scope)
         ]
         if not docs:
             return None
@@ -346,7 +368,7 @@ def _tally(
             name = names[doc.category_id]
             notes_in[name] = notes_in.get(name, 0) + 1
         scored = [
-            (similarity, names[doc.category_id], USER_FILED_WEIGHT if doc.by_hand else 1)
+            (similarity, names[doc.category_id], USER_FILED_WEIGHT if doc.by_hand else AUTO_FILED_WEIGHT)
             for similarity, doc in corpus.nearest(query_bag, "tagged", docs, stray)
         ]
     scored.sort(reverse=True)
@@ -662,7 +684,7 @@ def _take_out_excluded(corpus, scope, names: dict, exclude_entry_id: int | None,
             profiles[name][topic] = profiles[name].get(topic, 0.0) - weight
 
 
-def _category_sums(corpus, scope, names: dict, exclude_entry_id: int | None, query_bag: dict) -> dict:  # noqa: ANN001
+def _category_sums(corpus, scope, names: dict, skip: set, query_bag: dict) -> dict:  # noqa: ANN001
     """The query's words summed per category through the inverted index: only
     the notes that share a word are read."""
     sums: dict[str, dict[str, float]] = {}
@@ -670,7 +692,7 @@ def _category_sums(corpus, scope, names: dict, exclude_entry_id: int | None, que
     for word in query_bag:
         for holder in postings.get(word, ()):
             doc = corpus.docs.get(holder)
-            if doc is None or holder == exclude_entry_id or doc.board or not scope(doc):
+            if doc is None or holder in skip or doc.board or not scope(doc):
                 continue
             name = names.get(doc.category_id, UNCATEGORISED)
             if name == UNCATEGORISED:
@@ -689,8 +711,10 @@ def _corpus_view(session: Session, names: dict, exclude_entry_id: int | None, qu
         lengths, kept_profiles, kept_held = _category_aggregates(corpus, names, scope, _scope_key(session))
         held = dict(kept_held)
         profiles = {name: dict(profile) for name, profile in kept_profiles.items()}
-        _take_out_excluded(corpus, scope, names, exclude_entry_id, held, profiles)
-        sums = _category_sums(corpus, scope, names, exclude_entry_id, query_bag)
+        skip = {exclude_entry_id, *_twin_ids(corpus, query_bag)}
+        for gone in skip:
+            _take_out_excluded(corpus, scope, names, gone, held, profiles)
+        sums = _category_sums(corpus, scope, names, skip, query_bag)
         idf = {word: corpus._idf("tagged", word) for word in query_bag}
     return lengths, held, profiles, sums, idf
 
