@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9941, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4492, tests 30698, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9942, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15070, test files 4493, tests 30700, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9941)
+## Frontend functions (9942)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6236,19 +6236,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcArcSky` | frontend/js/graph-canvas-frame.js:577 |
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:421 |
+| `gcArcSky` | frontend/js/graph-canvas-frame.js:578 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:422 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:126 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:287 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:288 |
 | `gcDrawUnder` | frontend/js/graph-canvas-frame.js:101 |
 | `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:119 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:80 |
 | `gcLodInk` | frontend/js/graph-canvas-frame.js:67 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:269 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:270 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
-| `gcTreePath` | frontend/js/graph-canvas-frame.js:563 |
+| `gcTreePath` | frontend/js/graph-canvas-frame.js:564 |
 
 ### frontend/js/graph-canvas-legend.js (16)
 
@@ -6383,7 +6383,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcWorldPoint` | frontend/js/graph-canvas-pointer.js:47 |
 | `gcZoomLimits` | frontend/js/graph-canvas-pointer.js:219 |
 
-### frontend/js/graph-canvas-regions.js (24)
+### frontend/js/graph-canvas-regions.js (25)
 
 | Name | File:line |
 |---|---|
@@ -6391,6 +6391,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcCat` | frontend/js/graph-canvas-regions.js:643 |
 | `gcDrawMeaningNames` | frontend/js/graph-canvas-regions.js:307 |
 | `gcDrawNebulae` | frontend/js/graph-canvas-regions.js:17 |
+| `gcDrawRefMarks` | frontend/js/graph-canvas-regions.js:773 |
 | `gcDrawTopicHulls` | frontend/js/graph-canvas-regions.js:225 |
 | `gcDrawTreemap` | frontend/js/graph-canvas-regions.js:95 |
 | `gcHideTopic` | frontend/js/graph-canvas-regions.js:382 |
@@ -17056,20 +17057,20 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/forget` | POST | `forget` | src/tessellate/api/routes_hello.py:200 |
 | `/from-notes` | POST | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:48 |
 | `/grammar/languagetool` | POST | `post_languagetool` | src/tessellate/api/routes_spelling.py:78 |
-| `/graph` | GET | `graph` | src/tessellate/api/routes_graph.py:797 |
-| `/graph/local/{entry_id}` | GET | `graph_local` | src/tessellate/api/routes_graph.py:1359 |
+| `/graph` | GET | `graph` | src/tessellate/api/routes_graph.py:798 |
+| `/graph/local/{entry_id}` | GET | `graph_local` | src/tessellate/api/routes_graph.py:1366 |
 | `/graph/match` | GET | `graph_match` | src/tessellate/api/routes_graph.py:454 |
 | `/graph/path` | GET | `graph_path` | src/tessellate/api/routes_graph_paths.py:26 |
 | `/graph/pin/{node_id}` | PUT | `pin_node` | src/tessellate/api/routes_graph_paths.py:282 |
 | `/graph/pins` | PUT | `pin_nodes` | src/tessellate/api/routes_graph_paths.py:339 |
 | `/graph/projection` | GET | `graph_projection` | src/tessellate/api/routes_graph_projection.py:111 |
-| `/graph/structure` | GET | `graph_structure` | src/tessellate/api/routes_graph.py:1442 |
-| `/graph/topics/edits` | PUT | `set_topic_edits` | src/tessellate/api/routes_graph.py:1588 |
-| `/graph/topics/merge` | POST | `merge_topics` | src/tessellate/api/routes_graph.py:1571 |
-| `/graph/topics/name` | PUT | `name_topic` | src/tessellate/api/routes_graph.py:1545 |
-| `/graph/topics/of` | GET | `graph_topics_of` | src/tessellate/api/routes_graph.py:1507 |
-| `/graph/topics/remove` | POST | `remove_topic` | src/tessellate/api/routes_graph.py:1580 |
-| `/graph/topics/summary` | POST | `topic_summary` | src/tessellate/api/routes_graph.py:1616 |
+| `/graph/structure` | GET | `graph_structure` | src/tessellate/api/routes_graph.py:1449 |
+| `/graph/topics/edits` | PUT | `set_topic_edits` | src/tessellate/api/routes_graph.py:1595 |
+| `/graph/topics/merge` | POST | `merge_topics` | src/tessellate/api/routes_graph.py:1578 |
+| `/graph/topics/name` | PUT | `name_topic` | src/tessellate/api/routes_graph.py:1552 |
+| `/graph/topics/of` | GET | `graph_topics_of` | src/tessellate/api/routes_graph.py:1514 |
+| `/graph/topics/remove` | POST | `remove_topic` | src/tessellate/api/routes_graph.py:1587 |
+| `/graph/topics/summary` | POST | `topic_summary` | src/tessellate/api/routes_graph.py:1623 |
 | `/graph/unpin-all` | POST | `unpin_all_nodes` | src/tessellate/api/routes_graph_paths.py:367 |
 | `/greeting` | GET | `greeting` | src/tessellate/api/routes_insights.py:187 |
 | `/groups` | GET | `list_groups` | src/tessellate/api/routes_groups.py:39 |
@@ -17614,7 +17615,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15068)
+## Backend modules (15070)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29945,71 +29946,71 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `TopicEditsBody` | src/tessellate/api/routes_graph.py:1561 |
-| `TopicIdsBody` | src/tessellate/api/routes_graph.py:1557 |
-| `TopicNameBody` | src/tessellate/api/routes_graph.py:1540 |
-| `TopicSummaryBody` | src/tessellate/api/routes_graph.py:1596 |
+| `TopicEditsBody` | src/tessellate/api/routes_graph.py:1568 |
+| `TopicIdsBody` | src/tessellate/api/routes_graph.py:1564 |
+| `TopicNameBody` | src/tessellate/api/routes_graph.py:1547 |
+| `TopicSummaryBody` | src/tessellate/api/routes_graph.py:1603 |
 | `_add_attachment_nodes` | src/tessellate/api/routes_graph.py:723 |
-| `_add_degree` | src/tessellate/api/routes_graph.py:1021 |
+| `_add_degree` | src/tessellate/api/routes_graph.py:1028 |
 | `_add_document_nodes` | src/tessellate/api/routes_graph.py:537 |
 | `_add_entity_nodes` | src/tessellate/api/routes_graph.py:477 |
 | `_add_map_edges` | src/tessellate/api/routes_graph.py:585 |
 | `_add_map_member_edges` | src/tessellate/api/routes_graph.py:632 |
-| `_add_optional_layers` | src/tessellate/api/routes_graph.py:1057 |
-| `_add_sealed_link_nodes` | src/tessellate/api/routes_graph.py:993 |
+| `_add_optional_layers` | src/tessellate/api/routes_graph.py:1064 |
+| `_add_sealed_link_nodes` | src/tessellate/api/routes_graph.py:1000 |
 | `_add_tag_nodes` | src/tessellate/api/routes_graph.py:672 |
 | `_add_unresolved_nodes` | src/tessellate/api/routes_graph.py:686 |
 | `_age_days` | src/tessellate/api/routes_graph.py:52 |
-| `_build_graph` | src/tessellate/api/routes_graph.py:1122 |
-| `_build_structure` | src/tessellate/api/routes_graph.py:1711 |
-| `_build_topics` | src/tessellate/api/routes_graph.py:1672 |
+| `_build_graph` | src/tessellate/api/routes_graph.py:1129 |
+| `_build_structure` | src/tessellate/api/routes_graph.py:1718 |
+| `_build_topics` | src/tessellate/api/routes_graph.py:1679 |
 | `_cached` | src/tessellate/api/routes_graph.py:135 |
-| `_category_of` | src/tessellate/api/routes_graph.py:1699 |
+| `_category_of` | src/tessellate/api/routes_graph.py:1706 |
 | `_centrality` | src/tessellate/api/routes_graph.py:408 |
-| `_extractive_summary` | src/tessellate/api/routes_graph.py:1602 |
-| `_graph_entries` | src/tessellate/api/routes_graph.py:840 |
+| `_extractive_summary` | src/tessellate/api/routes_graph.py:1609 |
+| `_graph_entries` | src/tessellate/api/routes_graph.py:841 |
 | `_graph_fingerprint` | src/tessellate/api/routes_graph.py:114 |
-| `_iso_or_none` | src/tessellate/api/routes_graph.py:836 |
+| `_iso_or_none` | src/tessellate/api/routes_graph.py:837 |
 | `_label` | src/tessellate/api/routes_graph.py:181 |
 | `_layer_fingerprint` | src/tessellate/api/routes_graph.py:396 |
 | `_layer_members` | src/tessellate/api/routes_graph.py:337 |
 | `_layer_similarity_edges` | src/tessellate/api/routes_graph.py:352 |
-| `_link_edges` | src/tessellate/api/routes_graph.py:947 |
-| `_load_entries` | src/tessellate/api/routes_graph.py:1246 |
-| `_local_topology` | src/tessellate/api/routes_graph.py:1251 |
-| `_local_walk` | src/tessellate/api/routes_graph.py:1307 |
+| `_link_edges` | src/tessellate/api/routes_graph.py:954 |
+| `_load_entries` | src/tessellate/api/routes_graph.py:1253 |
+| `_local_topology` | src/tessellate/api/routes_graph.py:1258 |
+| `_local_walk` | src/tessellate/api/routes_graph.py:1314 |
 | `_mark_board_nodes` | src/tessellate/api/routes_graph.py:609 |
-| `_note_nodes` | src/tessellate/api/routes_graph.py:873 |
+| `_note_nodes` | src/tessellate/api/routes_graph.py:874 |
 | `_note_texts` | src/tessellate/api/routes_graph.py:198 |
 | `_note_vectors` | src/tessellate/api/routes_graph.py:328 |
-| `_path_node` | src/tessellate/api/routes_graph.py:1431 |
+| `_path_node` | src/tessellate/api/routes_graph.py:1438 |
 | `_payload_key` | src/tessellate/api/routes_graph.py:744 |
 | `_preview` | src/tessellate/api/routes_graph.py:248 |
 | `_preview_line` | src/tessellate/api/routes_graph.py:273 |
-| `_ring_edges` | src/tessellate/api/routes_graph.py:1293 |
-| `_save_edits` | src/tessellate/api/routes_graph.py:1566 |
+| `_ring_edges` | src/tessellate/api/routes_graph.py:1300 |
+| `_save_edits` | src/tessellate/api/routes_graph.py:1573 |
 | `_similarity_edges` | src/tessellate/api/routes_graph.py:282 |
-| `_slim` | src/tessellate/api/routes_graph.py:1234 |
-| `_slim_note` | src/tessellate/api/routes_graph.py:1220 |
-| `_stamp_layer_nodes` | src/tessellate/api/routes_graph.py:1041 |
+| `_slim` | src/tessellate/api/routes_graph.py:1241 |
+| `_slim_note` | src/tessellate/api/routes_graph.py:1227 |
+| `_stamp_layer_nodes` | src/tessellate/api/routes_graph.py:1048 |
 | `_tags_of` | src/tessellate/api/routes_graph.py:60 |
-| `_thread_edges` | src/tessellate/api/routes_graph.py:1010 |
-| `_topics_laid` | src/tessellate/api/routes_graph.py:1479 |
+| `_thread_edges` | src/tessellate/api/routes_graph.py:1017 |
+| `_topics_laid` | src/tessellate/api/routes_graph.py:1486 |
 | `_vector_fingerprint` | src/tessellate/api/routes_graph.py:321 |
 | `_word_count` | src/tessellate/api/routes_graph.py:739 |
 | `_words` | src/tessellate/api/routes_graph.py:191 |
-| `graph` | src/tessellate/api/routes_graph.py:798 |
-| `graph_local` | src/tessellate/api/routes_graph.py:1360 |
+| `graph` | src/tessellate/api/routes_graph.py:799 |
+| `graph_local` | src/tessellate/api/routes_graph.py:1367 |
 | `graph_match` | src/tessellate/api/routes_graph.py:455 |
-| `graph_structure` | src/tessellate/api/routes_graph.py:1443 |
-| `graph_topics_of` | src/tessellate/api/routes_graph.py:1508 |
-| `merge_topics` | src/tessellate/api/routes_graph.py:1572 |
-| `name_topic` | src/tessellate/api/routes_graph.py:1546 |
-| `remove_topic` | src/tessellate/api/routes_graph.py:1581 |
+| `graph_structure` | src/tessellate/api/routes_graph.py:1450 |
+| `graph_topics_of` | src/tessellate/api/routes_graph.py:1515 |
+| `merge_topics` | src/tessellate/api/routes_graph.py:1579 |
+| `name_topic` | src/tessellate/api/routes_graph.py:1553 |
+| `remove_topic` | src/tessellate/api/routes_graph.py:1588 |
 | `reset_graph_cache` | src/tessellate/api/routes_graph.py:161 |
-| `set_topic_edits` | src/tessellate/api/routes_graph.py:1589 |
-| `topic_summary` | src/tessellate/api/routes_graph.py:1617 |
-| `topics_now` | src/tessellate/api/routes_graph.py:1491 |
+| `set_topic_edits` | src/tessellate/api/routes_graph.py:1596 |
+| `topic_summary` | src/tessellate/api/routes_graph.py:1624 |
+| `topics_now` | src/tessellate/api/routes_graph.py:1498 |
 
 ### src/tessellate/api/routes_graph_paths.py (16)
 
@@ -36604,42 +36605,44 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `update` | src/tessellate/repo/goals.py:177 |
 | `update_item` | src/tessellate/repo/goals.py:219 |
 
-### src/tessellate/repo/graph_layers.py (32)
+### src/tessellate/repo/graph_layers.py (34)
 
 | Name | File:line |
 |---|---|
-| `attached_note_ids` | src/tessellate/repo/graph_layers.py:230 |
-| `attachments_on` | src/tessellate/repo/graph_layers.py:218 |
-| `embedding_coverage` | src/tessellate/repo/graph_layers.py:122 |
-| `embedding_fingerprint` | src/tessellate/repo/graph_layers.py:52 |
-| `entities_by_id` | src/tessellate/repo/graph_layers.py:193 |
-| `entity_ids_in` | src/tessellate/repo/graph_layers.py:298 |
-| `entity_name` | src/tessellate/repo/graph_layers.py:78 |
-| `entity_name_mentions` | src/tessellate/repo/graph_layers.py:290 |
-| `fingerprint_attachments` | src/tessellate/repo/graph_layers.py:244 |
-| `fingerprint_embeddings` | src/tessellate/repo/graph_layers.py:256 |
-| `fingerprint_map_objects` | src/tessellate/repo/graph_layers.py:248 |
-| `fingerprint_note_types` | src/tessellate/repo/graph_layers.py:260 |
-| `fingerprint_notes` | src/tessellate/repo/graph_layers.py:235 |
-| `graph_note_rows` | src/tessellate/repo/graph_layers.py:264 |
-| `live_by_ids_chunked` | src/tessellate/repo/graph_layers.py:274 |
-| `live_count_and_newest` | src/tessellate/repo/graph_layers.py:162 |
-| `live_entries_by_ids` | src/tessellate/repo/graph_layers.py:286 |
-| `live_note_ids` | src/tessellate/repo/graph_layers.py:27 |
-| `map_note_rows` | src/tessellate/repo/graph_layers.py:197 |
-| `maps_of` | src/tessellate/repo/graph_layers.py:84 |
-| `mention_fingerprint` | src/tessellate/repo/graph_layers.py:69 |
-| `mention_pairs` | src/tessellate/repo/graph_layers.py:64 |
-| `mentions_in` | src/tessellate/repo/graph_layers.py:184 |
-| `note_types_of` | src/tessellate/repo/graph_layers.py:104 |
-| `pin_targets` | src/tessellate/repo/graph_layers.py:302 |
-| `pinned_notes` | src/tessellate/repo/graph_layers.py:307 |
-| `similarity_note_ids` | src/tessellate/repo/graph_layers.py:171 |
-| `texts_of` | src/tessellate/repo/graph_layers.py:311 |
-| `type_colours` | src/tessellate/repo/graph_layers.py:269 |
-| `vector_note_ids` | src/tessellate/repo/graph_layers.py:32 |
-| `vectors_for` | src/tessellate/repo/graph_layers.py:47 |
-| `wiki_sources` | src/tessellate/repo/graph_layers.py:209 |
+| `attached_note_ids` | src/tessellate/repo/graph_layers.py:231 |
+| `attachments_on` | src/tessellate/repo/graph_layers.py:219 |
+| `embedding_coverage` | src/tessellate/repo/graph_layers.py:123 |
+| `embedding_fingerprint` | src/tessellate/repo/graph_layers.py:53 |
+| `entities_by_id` | src/tessellate/repo/graph_layers.py:194 |
+| `entity_ids_in` | src/tessellate/repo/graph_layers.py:308 |
+| `entity_name` | src/tessellate/repo/graph_layers.py:79 |
+| `entity_name_mentions` | src/tessellate/repo/graph_layers.py:300 |
+| `fingerprint_attachments` | src/tessellate/repo/graph_layers.py:254 |
+| `fingerprint_embeddings` | src/tessellate/repo/graph_layers.py:266 |
+| `fingerprint_map_objects` | src/tessellate/repo/graph_layers.py:258 |
+| `fingerprint_note_types` | src/tessellate/repo/graph_layers.py:270 |
+| `fingerprint_notes` | src/tessellate/repo/graph_layers.py:245 |
+| `fingerprint_references` | src/tessellate/repo/graph_layers.py:241 |
+| `graph_note_rows` | src/tessellate/repo/graph_layers.py:274 |
+| `live_by_ids_chunked` | src/tessellate/repo/graph_layers.py:284 |
+| `live_count_and_newest` | src/tessellate/repo/graph_layers.py:163 |
+| `live_entries_by_ids` | src/tessellate/repo/graph_layers.py:296 |
+| `live_note_ids` | src/tessellate/repo/graph_layers.py:28 |
+| `map_note_rows` | src/tessellate/repo/graph_layers.py:198 |
+| `maps_of` | src/tessellate/repo/graph_layers.py:85 |
+| `mention_fingerprint` | src/tessellate/repo/graph_layers.py:70 |
+| `mention_pairs` | src/tessellate/repo/graph_layers.py:65 |
+| `mentions_in` | src/tessellate/repo/graph_layers.py:185 |
+| `note_types_of` | src/tessellate/repo/graph_layers.py:105 |
+| `pin_targets` | src/tessellate/repo/graph_layers.py:312 |
+| `pinned_notes` | src/tessellate/repo/graph_layers.py:317 |
+| `referenced_note_ids` | src/tessellate/repo/graph_layers.py:236 |
+| `similarity_note_ids` | src/tessellate/repo/graph_layers.py:172 |
+| `texts_of` | src/tessellate/repo/graph_layers.py:321 |
+| `type_colours` | src/tessellate/repo/graph_layers.py:279 |
+| `vector_note_ids` | src/tessellate/repo/graph_layers.py:33 |
+| `vectors_for` | src/tessellate/repo/graph_layers.py:48 |
+| `wiki_sources` | src/tessellate/repo/graph_layers.py:210 |
 
 ### src/tessellate/repo/inbox.py (3)
 
@@ -37671,7 +37674,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30698)
+## Tests (30700)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39728,7 +39731,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_pane_collapse.py | 3 |
 | tests/test_graph_parity_514.py | 9 |
 | tests/test_graph_paths.py | 34 |
-| tests/test_graph_payload_cache.py | 8 |
+| tests/test_graph_payload_cache.py | 9 |
 | tests/test_graph_phone_part_fit.py | 3 |
 | tests/test_graph_phone_plates_lgraph68.py | 2 |
 | tests/test_graph_physics_layouts_175.py | 6 |
@@ -39751,6 +39754,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_popup_tags_label_l108.py | 2 |
 | tests/test_graph_popup_toggle_1471.py | 3 |
 | tests/test_graph_projection_1112.py | 8 |
+| tests/test_graph_references_mark_l127.py | 1 |
 | tests/test_graph_release_step.py | 1 |
 | tests/test_graph_reload_line_1029.py | 2 |
 | tests/test_graph_rest_bands_l16.py | 3 |
@@ -42568,12 +42572,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:436 |
+| Needs hardware | docs/roadmap/LEDGER.md:435 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:428 |
+| Owner calls | docs/roadmap/LEDGER.md:427 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42756,7 +42760,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:667 |
+| Plan session briefs | docs/roadmap/LEDGER.md:666 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42813,26 +42817,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:71 |
-| chat | docs/roadmap/LEDGER.md:683 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:767 |
-| documents | docs/roadmap/LEDGER.md:246 |
-| documents | docs/roadmap/LEDGER.md:707 |
-| general | docs/roadmap/LEDGER.md:338 |
+| chat | docs/roadmap/LEDGER.md:70 |
+| chat | docs/roadmap/LEDGER.md:682 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:766 |
+| documents | docs/roadmap/LEDGER.md:245 |
+| documents | docs/roadmap/LEDGER.md:706 |
+| general | docs/roadmap/LEDGER.md:337 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:671 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:779 |
+| graph | docs/roadmap/LEDGER.md:670 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:778 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:292 |
-| mindmap | docs/roadmap/LEDGER.md:719 |
-| timeline | docs/roadmap/LEDGER.md:325 |
-| timeline | docs/roadmap/LEDGER.md:743 |
-| ui-modernisation | docs/roadmap/LEDGER.md:297 |
-| ui-modernisation | docs/roadmap/LEDGER.md:731 |
-| whiteboard | docs/roadmap/LEDGER.md:238 |
-| whiteboard | docs/roadmap/LEDGER.md:695 |
-| world-class | docs/roadmap/LEDGER.md:329 |
-| world-class | docs/roadmap/LEDGER.md:755 |
+| mindmap | docs/roadmap/LEDGER.md:291 |
+| mindmap | docs/roadmap/LEDGER.md:718 |
+| timeline | docs/roadmap/LEDGER.md:324 |
+| timeline | docs/roadmap/LEDGER.md:742 |
+| ui-modernisation | docs/roadmap/LEDGER.md:296 |
+| ui-modernisation | docs/roadmap/LEDGER.md:730 |
+| whiteboard | docs/roadmap/LEDGER.md:237 |
+| whiteboard | docs/roadmap/LEDGER.md:694 |
+| world-class | docs/roadmap/LEDGER.md:328 |
+| world-class | docs/roadmap/LEDGER.md:754 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

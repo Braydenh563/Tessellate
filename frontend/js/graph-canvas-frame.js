@@ -227,6 +227,7 @@
       if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);
       else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
+      if (!tess) GC.gcDrawRefMarks(f, drawn);
     }
     const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.

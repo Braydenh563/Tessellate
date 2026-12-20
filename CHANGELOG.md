@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
+- Graph: a note with saved links attached (its References) wears a small dark spot on the map, and the map help says so; the payload gains `has_refs` only when true (L-graph-127).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).
 - Documents: the suggestions panel stacks a row at its narrowest width with the flagged word in full and the reason on up to two lines (it showed "c..." and "prog..."), and Harper's "canonical dictionary spelling" message reads "Usually written ..." (L-documents-268).
