@@ -46,7 +46,8 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 def test_each_poke_says_the_next_thing_due_and_wraps_without_repeating_twice_running():
     remarks = [{"text": "One", "key": "a"}, {"text": "Two", "key": "b"}, {"text": "Three", "key": "c"}]
     said = _run(remarks, 5)
-    assert said == ["One", "Two", "Three", "One", "Two"]
+    # L-chat-781 moved the wrap: each remark once, then a mood line, round again, so one fact is never said on every poke.
+    assert said == ["One", "Two", "Three", "MOOD", "One"]
     assert all(a != b for a, b in zip(said, said[1:]))
 
 
