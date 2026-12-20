@@ -58,6 +58,24 @@ that answers "has this been done?" before anyone starts.
 
 - **Built:** the host thread given up on after the 10 s wait closes its window without firing ready (Windows and X11), `_on_event_inner` drops events once stopped, `_apply` returns on a torn-down runner; a no answer from the app window returns the saved look even after an Atlas fallback start. Tests: `test_overlay_late_start_114.py`, `test_desk_look_fallback_114.py`, `test_overlay_x11.py`. Not verified on Windows (blocked-hardware row).
 
+## Moved from the plans, 2026-12-20 (CHAT_PLAN L-chat-825, 831, 834, 838)
+
+### Follow-ups that need no new retrieval, 2026-12-20 (L-chat-825)
+
+Design. Measured first (`tests/test_followup_context.py`, agent prompt, three 1,700-character notes, fake history): turn 2 "why?" re-sent every note in full, 2,999 characters against 3,026 on turn 1. Decisions: (1) only the notes the last answer named (`objects` on its history turn) go in short (240 characters, the cut marker names `get_note`), and only on the agent path, where the model can undo it; the tool-less Ask prompt keeps its larger allowance for the reason in `librarian.UNTOOLED_NOTE_CHARS`. (2) A turn counts as needing no new retrieval only when it is short, points back ("that", "it", "why") and brings no term the turn before lacks (`ai/followup_context.py`); anything else is built as before. (3) Past answers keep `MAX_HISTORY_ANSWER_CHARS` and `LAST_ANSWER_CHARS` unchanged: the latest answer travels near whole so "save that as a note" saves what was shown; shortening it needs a real-model check first (the standing Next in HISTORY, "Agent continuation quality").
+
+### Past chats by meaning, 2026-12-20 (L-chat-838)
+
+Design. One function, `ai/chat_recall.py` `recall`, behind both doors: the agent's `search_chat_history` tool and the composer's "what did we say about X" (`parity_reads._history` runs that tool, so it needs no second path). Words first (the old SQL prefilter plus `conversation_matches`, no embedding cost); when they find fewer chats than asked for, the newest 40 chats' exchanges (12 each) are read by meaning through `board_meaning.by_meaning` (vectors cached by exact text, the search's own similarity floor, nothing while the embedding model is not ready). Each row says `by: words` or `by: meaning`. No stored chat index: a chat is a JSON column and a second index is a second thing to keep true; chats older than the newest 40 are found by words only.
+
+### Model suggestion in the welcome, 2026-12-20 (L-chat-834)
+
+Design. The model bench measures installed models on the owner's own filed notes, so a first run has no report; the welcome's setup step therefore reads the last finished report (`GET /models/bench/suggestion`, `bench.suggestion`): its recommended model, if installed and not already the chat model, with one line of scores. It offers only: "Use this one" posts `/models/chat-model`, "Not now" drops the line, nothing downloads. A first run with no report has no suggestion; bench-on-sample-notes is a new ledger row.
+
+### Run again on a finished skill run, 2026-12-20 (L-chat-831)
+
+Design. A finished skill run (not stopped, paused or out of rounds) ends with the run-continue row's "Run again" (`appendRunResumeControls`), the same recipe as Resume. It reopens `askSkillInputs`, the dialog the first run used, filled with that run's `skillInputs` (the scope is the skill's own inputs); Cancel leaves the offer standing, OK calls `startSkill` with the new values. A skill with no inputs runs as it was. The turn is saved with its run state whenever a skill ran, so reopening the chat keeps the control.
+
 ## Moved from the plans, 2026-12-20 (L-general-992, tasks)
 
 Built 1ea8d741 (backend), 91ec8247 (UI). Brief. Decisions (do not re-decide): (1) a task is a checklist line in a note, no table of its own, so the editor, export and search read the same line; (2) a sub-task is a box indented under a box; (3) a project is the note that holds the boxes, named by its first line, and New project makes a note; (4) someday is the word `#someday` on a line (it and what is under it) or the note's `someday` tag; (5) a reminder on the note whose words are a task's is that task's due time, and ticking either ticks the other (one-off reminders only); (6) a write names its line and its words, saves through `editing.update` under the note's save lock (a revision, undoable), and answers 409 when the words are gone; (7) private notes stay out of the list. Files: `entry/task_lines.py`, `api/routes_note_tasks.py` (`/note-tasks`), `frontend/js/tasks-view.js`, `frontend/css/tasks-lazy.css`, Notes sub-tab Tasks. Recipes: `.dock` with a values select, `data-help-for`, `.reminder-group-head` group heads, `dash-list` rows. Tests: `tests/test_task_lines.py`, `tests/test_tasks_view.py`.
