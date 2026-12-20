@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9839, frontend ids 2971, CSS sections 557, backend routes 802, backend modules 14832, test files 4341, tests 30198, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9840, frontend ids 2971, CSS sections 557, backend routes 802, backend modules 14832, test files 4341, tests 30199, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
-## Frontend functions (9839)
+## Frontend functions (9840)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8618,56 +8618,57 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stripStagedUrls` | frontend/js/quick-note.js:85 |
 | `writeNoteOutbox` | frontend/js/quick-note.js:43 |
 
-### frontend/js/quickadd.js (46)
+### frontend/js/quickadd.js (47)
 
 | Name | File:line |
 |---|---|
-| `magicAddReminder` | frontend/js/quickadd.js:453 |
-| `noteOfferCalendar` | frontend/js/quickadd.js:843 |
-| `noteOfferKey` | frontend/js/quickadd.js:724 |
-| `noteOfferReplace` | frontend/js/quickadd.js:820 |
-| `noteOfferTake` | frontend/js/quickadd.js:848 |
-| `noteOfferWindow` | frontend/js/quickadd.js:764 |
-| `noteOffersAttach` | frontend/js/quickadd.js:730 |
-| `noteOffersDraw` | frontend/js/quickadd.js:799 |
-| `noteOffersFetch` | frontend/js/quickadd.js:769 |
-| `noteOffersSchedule` | frontend/js/quickadd.js:756 |
+| `magicAddReminder` | frontend/js/quickadd.js:523 |
+| `noteOfferCalendar` | frontend/js/quickadd.js:913 |
+| `noteOfferKey` | frontend/js/quickadd.js:794 |
+| `noteOfferReplace` | frontend/js/quickadd.js:890 |
+| `noteOfferTake` | frontend/js/quickadd.js:918 |
+| `noteOfferWindow` | frontend/js/quickadd.js:834 |
+| `noteOffersAttach` | frontend/js/quickadd.js:800 |
+| `noteOffersDraw` | frontend/js/quickadd.js:869 |
+| `noteOffersFetch` | frontend/js/quickadd.js:839 |
+| `noteOffersSchedule` | frontend/js/quickadd.js:826 |
 | `qaChipValue` | frontend/js/quickadd.js:146 |
 | `qaChipWords` | frontend/js/quickadd.js:160 |
 | `qaDateTime` | frontend/js/quickadd.js:86 |
 | `qaDayWords` | frontend/js/quickadd.js:140 |
-| `qaDraw` | frontend/js/quickadd.js:262 |
-| `qaDue` | frontend/js/quickadd.js:363 |
+| `qaDraw` | frontend/js/quickadd.js:263 |
+| `qaDue` | frontend/js/quickadd.js:431 |
+| `qaEditChips` | frontend/js/quickadd.js:378 |
 | `qaFetch` | frontend/js/quickadd.js:60 |
-| `qaHold` | frontend/js/quickadd.js:410 |
-| `qaIntent` | frontend/js/quickadd.js:258 |
-| `qaIsOn` | frontend/js/quickadd.js:249 |
+| `qaHold` | frontend/js/quickadd.js:478 |
+| `qaIntent` | frontend/js/quickadd.js:259 |
+| `qaIsOn` | frontend/js/quickadd.js:250 |
 | `qaKey` | frontend/js/quickadd.js:170 |
-| `qaMissing` | frontend/js/quickadd.js:370 |
+| `qaMissing` | frontend/js/quickadd.js:438 |
 | `qaNow` | frontend/js/quickadd.js:51 |
 | `qaPad` | frontend/js/quickadd.js:82 |
-| `qaPaletteRemind` | frontend/js/quickadd.js:635 |
-| `qaPrewarm` | frontend/js/quickadd.js:666 |
+| `qaPaletteRemind` | frontend/js/quickadd.js:705 |
+| `qaPrewarm` | frontend/js/quickadd.js:736 |
 | `qaRange` | frontend/js/quickadd.js:133 |
 | `qaRead` | frontend/js/quickadd.js:217 |
 | `qaRecurring` | frontend/js/quickadd.js:120 |
-| `qaResume` | frontend/js/quickadd.js:416 |
+| `qaResume` | frontend/js/quickadd.js:484 |
 | `qaSchedule` | frontend/js/quickadd.js:204 |
 | `qaSeconds` | frontend/js/quickadd.js:107 |
-| `qaSetAsk` | frontend/js/quickadd.js:294 |
-| `qaSlotsOf` | frontend/js/quickadd.js:303 |
-| `qaSpans` | frontend/js/quickadd.js:231 |
+| `qaSetAsk` | frontend/js/quickadd.js:296 |
+| `qaSlotsOf` | frontend/js/quickadd.js:305 |
+| `qaSpans` | frontend/js/quickadd.js:232 |
 | `qaStart` | frontend/js/quickadd.js:208 |
-| `qaTimelineEnter` | frontend/js/quickadd.js:564 |
-| `quickAddAsk` | frontend/js/quickadd.js:396 |
+| `qaTimelineEnter` | frontend/js/quickadd.js:634 |
+| `quickAddAsk` | frontend/js/quickadd.js:464 |
 | `quickAddAttach` | frontend/js/quickadd.js:179 |
-| `quickAddClear` | frontend/js/quickadd.js:432 |
-| `quickAddPaletteRow` | frontend/js/quickadd.js:585 |
-| `quickAddSlots` | frontend/js/quickadd.js:385 |
-| `reminderComposeAdd` | frontend/js/quickadd.js:525 |
-| `reminderComposeAddOnce` | frontend/js/quickadd.js:535 |
-| `reminderFormClear` | frontend/js/quickadd.js:514 |
-| `reminderFormError` | frontend/js/quickadd.js:503 |
+| `quickAddClear` | frontend/js/quickadd.js:500 |
+| `quickAddPaletteRow` | frontend/js/quickadd.js:655 |
+| `quickAddSlots` | frontend/js/quickadd.js:453 |
+| `reminderComposeAdd` | frontend/js/quickadd.js:595 |
+| `reminderComposeAddOnce` | frontend/js/quickadd.js:605 |
+| `reminderFormClear` | frontend/js/quickadd.js:584 |
+| `reminderFormError` | frontend/js/quickadd.js:573 |
 
 ### frontend/js/reminder-edit.js (6)
 
@@ -16580,7 +16581,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/popup-anatomy-lazy.css | 189 |
 | frontend/css/questions-lazy.css | 103 |
 | frontend/css/quick-access-lazy.css | 105 |
-| frontend/css/quickadd-lazy.css | 41 |
+| frontend/css/quickadd-lazy.css | 63 |
 | frontend/css/recovery-lazy.css | 112 |
 | frontend/css/reply-items-lazy.css | 141 |
 | frontend/css/reply-kit-lazy.css | 1066 |
@@ -37113,7 +37114,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30198)
+## Tests (30199)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40338,7 +40339,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_quick_access.py | 28 |
 | tests/test_quick_access_phone.py | 1 |
 | tests/test_quick_note_reminder_held_l497.py | 2 |
-| tests/test_quickadd.py | 13 |
+| tests/test_quickadd.py | 14 |
 | tests/test_quickadd_rows_415_447.py | 2 |
 | tests/test_quote_plain_1602.py | 6 |
 | tests/test_rank4_1101.py | 6 |

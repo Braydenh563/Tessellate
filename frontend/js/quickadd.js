@@ -194,7 +194,7 @@
     ask.setAttribute("role", "status");
     row.appendChild(ask);
     (opts.after || field).after(row);
-    state = { field, surface, opts, row, ask, text: "", reading: null, off: new Set(), on: new Set(), seq: 0, wait: null, pending: null, asked: false };
+    state = { field, surface, opts, row, ask, text: "", reading: null, off: new Set(), on: new Set(), edits: {}, seq: 0, wait: null, pending: null, asked: false };
     qaFields.set(field, state);
     field.addEventListener("input", () => qaSchedule(state));
     if (field.value.trim()) qaSchedule(state);
@@ -223,6 +223,7 @@
     if (seq !== state.seq) return state.reading;
     state.text = text;
     state.reading = reading;
+    state.edits = {};
     for (const k of [...state.off]) if (!reading?.spans?.some((s) => qaKey(s) === k)) state.off.delete(k);
     qaDraw(state);
     return reading;
@@ -287,7 +288,8 @@
     }
     //: A question asked stays until the slot it asked for is there.
     if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
-    row.classList.toggle("hidden", !spans.length && ask.classList.contains("hidden"));
+    qaEditChips(state);
+    row.classList.toggle("hidden", !spans.length && ask.classList.contains("hidden") && !row.querySelector(".qa-edit"));
     state.opts.onSlots?.(qaSlotsOf(state));
   }
 
@@ -356,8 +358,74 @@
     }
     const given = allOn && qaIntent(state.reading, "remind") ? own.text : null;
     slots.title = typeof given === "string" && given.trim() ? given.trim() : rest.replace(/\s+/g, " ").replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "");
+    //: What was set by hand on the editable chips wins over the words (reminders only).
+    const edits = state.edits || {};
+    if (state.surface === "reminder") {
+      if (edits.date !== undefined) slots.date = edits.date || null;
+      if (edits.time !== undefined) slots.time = edits.time || null;
+      if (edits.date !== undefined || edits.time !== undefined) slots.seconds = null;
+      if (edits.recurring !== undefined && edits.recurring !== "custom") slots.recurring = edits.recurring === "none" ? null : edits.recurring;
+      slots.priority = edits.priority || "normal";
+    }
     slots.due = qaDue(slots);
     return slots;
+  }
+
+  //: **Editable chips** (L-ui-modernisation-621): what the plain-words box
+  //: understood, as four controls under it (day, time, repeat, priority) that
+  //: hold the reading's values and let a wrong one be set by hand. A value set
+  //: here is kept until the words change, and is what the save carries.
+  function qaEditChips(state) {
+    const old = state.row.querySelector(".qa-edit");
+    const slots = state.surface === "reminder" && state.reading ? qaSlotsOf(state) : null;
+    if (!slots) {
+      old?.remove();
+      return;
+    }
+    const row = old || document.createElement("div");
+    if (!old) {
+      row.className = "qa-edit";
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", "Edit what was read");
+      state.row.appendChild(row);
+    }
+    //: A control being typed in is left alone: redrawing under a finger drops the value.
+    if (row.contains(document.activeElement)) return;
+    const recurring = slots.recurring && !["daily", "weekly", "monthly"].includes(slots.recurring) ? "custom" : slots.recurring || "none";
+    const make = (key, icon, label, control, value) => {
+      const wrap = document.createElement("label");
+      wrap.className = "chip qa-edit-chip";
+      wrap.dataset.edit = key;
+      const glyph = document.createElement("i");
+      glyph.className = `ph ph-${icon}`;
+      glyph.setAttribute("aria-hidden", "true");
+      control.setAttribute("aria-label", label);
+      control.value = value;
+      control.addEventListener("change", () => {
+        (state.edits ||= {})[key] = control.value;
+        state.opts.onSlots?.(qaSlotsOf(state));
+        //: The question under the chips is answered by the chips.
+        if (state.asked && !qaMissing(state)) qaSetAsk(state, "");
+      });
+      wrap.append(glyph, control);
+      return wrap;
+    };
+    const input = (type) => Object.assign(document.createElement("input"), { type });
+    const select = (options) => {
+      const el = document.createElement("select");
+      for (const [value, text] of options) el.add(new Option(text, value));
+      return el;
+    };
+    const repeat = [["none", "Once"], ["daily", "Daily"], ["weekly", "Weekly"], ["monthly", "Monthly"]];
+    if (recurring === "custom") repeat.push(["custom", "Custom repeat"]);
+    const time = input("time");
+    time.step = 300;
+    row.replaceChildren(
+      make("date", "calendar-blank", "Due date", input("date"), slots.date || ""),
+      make("time", "clock", "Due time", time, slots.time || ""),
+      make("recurring", "repeat", "Repeat", select(repeat), recurring),
+      make("priority", "flag", "Priority", select([["normal", "Normal"], ["low", "Low priority"], ["high", "High priority"]]), slots.priority || "normal"),
+    );
   }
 
   function qaDue(slots) {
@@ -439,6 +507,8 @@
     state.pending = null;
     state.off.clear();
     state.on.clear();
+    state.edits = {};
+    state.row.querySelector(".qa-edit")?.remove();
     state.answered = false;
     state.held = null;
     for (const old of state.row.querySelectorAll(".qa-chip")) old.remove();
@@ -474,7 +544,7 @@
       const reminder = slots
         ? await apiJson("/reminders", {
             method: "POST",
-            body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
+            body: JSON.stringify({ text: slots.title || text, due_at: slots.due.toISOString(), priority: slots.priority || "normal", recurring: slots.recurring || "none", alert_minutes: slots.alert }),
           })
         : await apiJson("/reminders/parse", {
             method: "POST",
