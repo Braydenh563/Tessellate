@@ -52,3 +52,13 @@ def test_a_read_view_draws_mermaid_blocks_near_the_viewport_one_task_each():
     assert '"/js/mermaid-lazy-draw.js"' in (root / "js" / "lazy-entries.js").read_text(encoding="utf-8")
     assert 'data-mermaid-state="held"' in (root / "css" / "mermaid-lazy.css").read_text(encoding="utf-8")
 
+
+
+def test_the_toolbar_fit_is_memoised_on_width_and_tools_and_a_late_font_clears_it():
+    """L-documents-309: a refit at the same strip width over the same tools is skipped, as `ocrFitDock` does."""
+    src = DOCS
+    fit = src[src.index("function fitDocToolbarRow(bar) {"):]
+    fit = fit[: fit.index("\n  function ", 10)]
+    assert "bar.dataset.fitKey === fitKey" in fit and "docToolbarLayoutSignature(bar)" in fit
+    assert "delete bar.dataset.fitKey" in src
+    assert 'if (late) for (const bar of document.querySelectorAll(".doc-toolbar")) delete bar.dataset.fitKey' in src
