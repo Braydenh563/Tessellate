@@ -362,6 +362,8 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "search_chat_history": (),  # conversations, which the Library lists
     "list_skills": (),  # skills, which Settings lists
     "list_goals": (),  # goals and lists, which the Goals tab lists
+    "list_tasks": (),  # checklist tasks, which the Tasks tab lists
+    "edit_tasks": (),  # a task added, ticked or parked, said in the card's own label
     "edit_goals": (),  # a goal, a line or a tick, said in the card's own label
     "edit_chats": (),  # a sort, a rename or a folder, said in the card's own label
     "save_skill": (),

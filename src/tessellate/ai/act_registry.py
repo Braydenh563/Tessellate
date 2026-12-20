@@ -527,6 +527,9 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     #: reminders are the app's task list (decision 75: with a model up too).
     #: A checklist on one note (the open-items ask, `composer_body._STILL_OPEN`) is the composer's.
     #: "what can the reminders tab do": about the part, Help's (L-chat-256), not a list of them.
+    #: The checklist lines of the notes (L-general-1007), not the reminders the line below calls tasks.
+    ("list_tasks", r"\bchecklist (?:tasks|items|boxes)\b|\btasks\b.*\b(?:in|across) my notes\b"),
+    ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
      #: "what's my next reminder" reads the reminders, not notes that say "reminder" (L-chat-480).
      r"|^(?:what|when|which)(?:'s|s| is)? (?:my |the )?(?:next|upcoming|first|soonest|latest|last) (?:reminder|alarm)\b"

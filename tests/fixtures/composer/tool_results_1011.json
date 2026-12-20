@@ -2703,6 +2703,48 @@
     }
    }
   ],
+  "edit_tasks": [
+   {
+    "args": {
+     "action": "tick",
+     "note_id": 4,
+     "task": "book flights"
+    },
+    "result": {
+     "id": 4,
+     "action": "tick",
+     "task": "book flights",
+     "label": "ph:check-square Ticked “book flights” in note #4"
+    }
+   }
+  ],
+  "list_tasks": [
+   {
+    "args": {},
+    "result": {
+     "tasks": [
+      {
+       "note_id": 4,
+       "title": "Trip",
+       "tasks": [
+        {
+         "text": "book flights",
+         "status": "open"
+        },
+        {
+         "text": "pack",
+         "status": "open"
+        }
+       ],
+       "more": 0
+      }
+     ],
+     "count": 2,
+     "status": "open",
+     "note": ""
+    }
+   }
+  ],
   "edit_goals": [
    {
     "args": {

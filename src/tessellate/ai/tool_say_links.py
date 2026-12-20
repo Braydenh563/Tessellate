@@ -24,6 +24,7 @@ FILES = "#/library/files"
 DOCUMENTS = "#/docs"
 CHATS = "#/chat"
 GOALS = "#/notes/goals"
+TASKS = "#/notes/tasks"
 
 
 def note_at(note_id: object) -> str:
