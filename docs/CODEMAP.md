@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9934, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4473, tests 30661, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9935, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4474, tests 30663, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9934)
+## Frontend functions (9935)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6736,7 +6736,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initGraphKeyboard` | frontend/js/graph-render.js:371 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
-### frontend/js/graph-search.js (9)
+### frontend/js/graph-search.js (10)
 
 | Name | File:line |
 |---|---|
@@ -6747,6 +6747,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphSearchCountText` | frontend/js/graph-search.js:88 |
 | `graphSearchFor` | frontend/js/graph-search.js:71 |
 | `graphSearchNodes` | frontend/js/graph-search.js:83 |
+| `graphSearchPlaceholder` | frontend/js/graph-search.js:198 |
 | `graphSearchRefresh` | frontend/js/graph-search.js:117 |
 | `graphSearchTyped` | frontend/js/graph-search.js:178 |
 
@@ -37664,7 +37665,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30661)
+## Tests (30663)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39743,6 +39744,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_search_budget_97.py | 2 |
 | tests/test_graph_search_keys_1029.py | 6 |
 | tests/test_graph_search_list_901.py | 2 |
+| tests/test_graph_search_placeholder_l112.py | 2 |
 | tests/test_graph_seat_slices_l67.py | 2 |
 | tests/test_graph_settles.py | 3 |
 | tests/test_graph_shape_refit.py | 1 |
@@ -42542,12 +42544,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:453 |
+| Needs hardware | docs/roadmap/LEDGER.md:452 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:446 |
+| Owner calls | docs/roadmap/LEDGER.md:445 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42730,7 +42732,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:684 |
+| Plan session briefs | docs/roadmap/LEDGER.md:683 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42787,26 +42789,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:533 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:83 |
-| chat | docs/roadmap/LEDGER.md:700 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:784 |
-| documents | docs/roadmap/LEDGER.md:258 |
-| documents | docs/roadmap/LEDGER.md:724 |
-| general | docs/roadmap/LEDGER.md:354 |
+| chat | docs/roadmap/LEDGER.md:82 |
+| chat | docs/roadmap/LEDGER.md:699 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:783 |
+| documents | docs/roadmap/LEDGER.md:257 |
+| documents | docs/roadmap/LEDGER.md:723 |
+| general | docs/roadmap/LEDGER.md:353 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:688 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:796 |
+| graph | docs/roadmap/LEDGER.md:687 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:795 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:307 |
-| mindmap | docs/roadmap/LEDGER.md:736 |
-| timeline | docs/roadmap/LEDGER.md:341 |
-| timeline | docs/roadmap/LEDGER.md:760 |
-| ui-modernisation | docs/roadmap/LEDGER.md:312 |
-| ui-modernisation | docs/roadmap/LEDGER.md:748 |
-| whiteboard | docs/roadmap/LEDGER.md:250 |
-| whiteboard | docs/roadmap/LEDGER.md:712 |
-| world-class | docs/roadmap/LEDGER.md:345 |
-| world-class | docs/roadmap/LEDGER.md:772 |
+| mindmap | docs/roadmap/LEDGER.md:306 |
+| mindmap | docs/roadmap/LEDGER.md:735 |
+| timeline | docs/roadmap/LEDGER.md:340 |
+| timeline | docs/roadmap/LEDGER.md:759 |
+| ui-modernisation | docs/roadmap/LEDGER.md:311 |
+| ui-modernisation | docs/roadmap/LEDGER.md:747 |
+| whiteboard | docs/roadmap/LEDGER.md:249 |
+| whiteboard | docs/roadmap/LEDGER.md:711 |
+| world-class | docs/roadmap/LEDGER.md:344 |
+| world-class | docs/roadmap/LEDGER.md:771 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
