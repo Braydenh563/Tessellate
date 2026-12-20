@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 173 | 0 | 0 | 55 | 173 |
-| whiteboard | 0 | 10 | 0 | 0 | 6 | 10 |
+| whiteboard | 0 | 9 | 0 | 0 | 6 | 9 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 4 | 0 | 0 | 7 | 4 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 377 | 2 | 9 | 231 | 379 |
+| all | 0 | 376 | 2 | 9 | 231 | 378 |
 
 ## Dispatch
 
@@ -265,7 +265,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-155** `whiteboard` open, M: Template zone sub-writing edit keeps its text and undoes correctly. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-32, area whiteboard, impact 3. Evidence: no fix found
 - [ ] **L-whiteboard-200** `whiteboard` open, S: [med] Opening a board with a mouse click selects whatever object lands under the pointer. From Fable audit general UI 2026-12-20, V-06, med bug. Evidence: Library, Boards & maps, click the card title 'Harbor launch board' at 437,240 (1440x900): the board opens with its banner text selected, 8 .wb-resize-handle and 1 .wb-rotate-handle drawn; elementFromPoint(437,240) is .wb-text-content. Opening the same board with Enter selects nothing. openWhiteboardBoard is frontend/js/whiteboard.js:1327. Verified: run. Fix: ignore the pointerup or click that opened the board (arm selection on the next pointerdown). Covers part of the gap in L-general-880.
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open.
-- [ ] **L-whiteboard-181** `whiteboard` open, S: [low] A picture on a board has no alt text field, and a dropped file's name is not kept, so an unnamed picture is still announced as Picture. From L-whiteboard-139 remainder, 2026-12-20. Evidence: src/tessellate/api/wb_model.py:503 WhiteboardObjectData keeps name (the Layers name) and no alt; frontend/js/whiteboard-items.js:1038 reads data.alt, which nothing writes; a dropped file's name is not kept. p139.js: a picture with no Layers name is announced Picture
 - [ ] **L-whiteboard-182** `whiteboard` open, S: [low] Library template tiles fail axe label-content-name-mismatch: the thumbnail's svg text is read as the tile's visible label. From L-whiteboard-140 sweep, 2026-12-20. Evidence: axe 4.x on #library-view-whiteboard with the library open: serious label-content-name-mismatch on 19 .wb-lib-tile; the tile's aria-label is 'Kanban, Templates' while the thumbnail svg text (To do, Doing, Done) counts as its visible text although the svg is aria-hidden
 - [ ] **L-whiteboard-202** `whiteboard` open, M: Board places an SVG: cleaned by default, PNG fallback, optional trust prompt for the original. From L-whiteboard-183, owner 2026-12-20 ~09:15Z. Evidence: Owner: clean the SVG by default (stays sharp), fall back to PNG when cleaning fails; an optional prompt lets the owner trust an SVG and keep the original, still shown only as an image and served with a sandbox CSP so it never runs script; routes_files.py MEDIA_SUFFIXES has no .svg
 
