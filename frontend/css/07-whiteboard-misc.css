@@ -1238,8 +1238,8 @@ textarea.drag-over {
   }
   #reminder-groups .entry-meta > .entry-date {
     grid-area: when;
-    padding-inline-end: 2rem;
     white-space: normal;
+    padding-inline-end: 2rem;
   }
   /* The repeat chip is a painted box on the time's line; the row centres it. */
   #reminder-groups .entry-meta > .chip {
