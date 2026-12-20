@@ -3,6 +3,31 @@
 (() => {
   const K = window.AvatarKit;
   const { nmMix } = K;
+  //: **The presence spells' props** (L-chat-915), the plain figures' own: a mug with steam in the right hand (`nmp-mug`, in the
+  //: arm, upright at whatever angle the arm sips at), two crossed needles with a ball of yarn and a strip of knitting over the
+  //: lap (`nmp-knitting`, in the body, between the hands), and a crescent with three stars over the head (`nmp-skyline`, in the
+  //: head-top slot). Drawn hidden like every slot; `nmb-act-tea`, `-knit` and `-stars` show them (characters-lazy.css).
+  function nameCharacterSpellProps(ctx, arm) {
+    const { LW, body, make, star, top } = ctx;
+    const mug = make("g", { class: "nmp nmp-mug", transform: "rotate(112 56.5 67)" }, arm);
+    make("rect", { x: 52.5, y: 62, width: 8.5, height: 9.5, rx: 1.8, fill: "#f6f1e7", stroke: "#8a6d4a", "stroke-width": LW }, mug);
+    make("path", { d: "M52.5 64.5 Q48 64.5 48 67.5 Q48 70.5 52.5 70.5", fill: "none", stroke: "#8a6d4a", "stroke-width": 1.4, "stroke-linecap": "round" }, mug);
+    make("ellipse", { cx: 56.75, cy: 62.6, rx: 3.6, ry: 1, fill: "#9a6338" }, mug);
+    for (const x of [55, 58.6]) {
+      make("path", { d: `M${x} 60 Q${x - 2} 57.5 ${x} 55 Q${x + 2} 52.5 ${x} 50`, fill: "none", stroke: "#b8bcc4", "stroke-width": 1.2, "stroke-linecap": "round" }, mug);
+    }
+    const knit = make("g", { class: "nmp nmp-knitting" }, body);
+    make("rect", { x: 26, y: 70, width: 12, height: 8, rx: 1, fill: "#e9a23b", stroke: "#a86a14", "stroke-width": 0.8 }, knit);
+    for (const y of [72.5, 75]) make("path", { d: `M26.6 ${y} L37.4 ${y}`, stroke: "#a86a14", "stroke-width": 0.6, "stroke-dasharray": "1.6 1" }, knit);
+    for (const d of ["M18 59 L46 77", "M46 59 L18 77"]) make("path", { d, stroke: "#c9a46a", "stroke-width": 1.8, "stroke-linecap": "round" }, knit);
+    for (const x of [18, 46]) make("circle", { cx: x, cy: 59, r: 1.5, fill: "#8a6d4a" }, knit);
+    make("circle", { cx: 49, cy: 81, r: 5, fill: "#e2574c", stroke: "#9b2f26", "stroke-width": LW }, knit);
+    make("path", { d: "M45 79 Q49 77 53 80 M45.5 83 Q49 81 52.5 84 M43 82 Q40 80 36 77", fill: "none", stroke: "#9b2f26", "stroke-width": 0.7, "stroke-linecap": "round" }, knit);
+    const sky = make("g", { class: "nmp nmp-skyline", transform: "translate(0 5)" }, top);
+    make("path", { d: "M10 -3 A6 6 0 1 0 17 -11 A4.6 4.6 0 1 1 10 -3 Z", fill: "#f5e7a8", stroke: "#a8923a", "stroke-width": 0.8, "stroke-linejoin": "round" }, sky);
+    [[28, -9, 3.2], [40, -4, 2.4], [52, -11, 2.8]].forEach(([x, y, r]) => star(x, y, r, "#ffd84a", sky));
+  }
+
   //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
   function drawCharacterFront(ctx) {
     const { LW, base, beast, body, capSlot, cuff, eyes, eyewear, full, head, heart, line, make, mini, outlined, reading, shape, star, stroke, svg, top } = ctx;
@@ -29,6 +54,7 @@
           const bell = make("g", { class: "nmp nmp-bell" }, arm);
           make("path", { d: "M51.5 73 C51.5 64 61.5 64 61.5 73 L63 75 L50 75 Z", fill: "#f5c518", stroke: "#8a6d00", "stroke-width": LW, "stroke-linejoin": "round" }, bell);
           make("circle", { cx: 56.5, cy: 77, r: 1.6, fill: "#8a6d00" }, bell);
+          nameCharacterSpellProps(ctx, arm);
           const lantern = make("g", { class: "nmp nmp-lantern" }, arm);
           make("circle", { class: "nmp-lantern-glow", cx: 56.5, cy: 74, r: 9, fill: "#ffd84a", "fill-opacity": 0.35 }, lantern);
           make("rect", { x: 52.5, y: 69, width: 8, height: 10, rx: 2, fill: "#ffe9a3", stroke: "#6b4a2f", "stroke-width": LW }, lantern);

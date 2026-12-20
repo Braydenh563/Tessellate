@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15071, test files 4485, tests 30683, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9928, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15079, test files 4491, tests 30699, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9926)
+## Frontend functions (9928)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2113,10 +2113,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `atlasPropLoops` | frontend/js/atlas-props.js:52 |
 | `atlasPropsFrame` | frontend/js/atlas-props.js:80 |
 
-### frontend/js/atlas-toss.js (5)
+### frontend/js/atlas-toss.js (6)
 
 | Name | File:line |
 |---|---|
+| `atlasRestHold` | frontend/js/atlas-toss.js:138 |
 | `atlasStarsFade` | frontend/js/atlas-toss.js:124 |
 | `atlasTossAt` | frontend/js/atlas-toss.js:16 |
 | `atlasTossBob` | frontend/js/atlas-toss.js:30 |
@@ -2127,41 +2128,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1104 |
+| `atlasApply` | frontend/js/atlas.js:1108 |
 | `atlasAuraAt` | frontend/js/atlas.js:476 |
-| `atlasAvatar` | frontend/js/atlas.js:986 |
+| `atlasAvatar` | frontend/js/atlas.js:990 |
 | `atlasBodyMasks` | frontend/js/atlas.js:234 |
 | `atlasBuildDefs` | frontend/js/atlas.js:263 |
 | `atlasDefs` | frontend/js/atlas.js:174 |
-| `atlasDraw` | frontend/js/atlas.js:922 |
-| `atlasDrawFigure` | frontend/js/atlas.js:581 |
-| `atlasDressMarks` | frontend/js/atlas.js:990 |
-| `atlasDrift` | frontend/js/atlas.js:1387 |
-| `atlasFigure` | frontend/js/atlas.js:1035 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1083 |
-| `atlasJoinBox` | frontend/js/atlas.js:563 |
+| `atlasDraw` | frontend/js/atlas.js:926 |
+| `atlasDrawFigure` | frontend/js/atlas.js:585 |
+| `atlasDressMarks` | frontend/js/atlas.js:994 |
+| `atlasDrift` | frontend/js/atlas.js:1391 |
+| `atlasFigure` | frontend/js/atlas.js:1039 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1087 |
+| `atlasJoinBox` | frontend/js/atlas.js:567 |
 | `atlasLevelFor` | frontend/js/atlas.js:452 |
-| `atlasLids` | frontend/js/atlas.js:890 |
-| `atlasLowerIntoBreath` | frontend/js/atlas.js:553 |
+| `atlasLids` | frontend/js/atlas.js:894 |
+| `atlasLowerIntoBreath` | frontend/js/atlas.js:557 |
 | `atlasMoveFx` | frontend/js/atlas.js:537 |
-| `atlasOn` | frontend/js/atlas.js:1331 |
-| `atlasOrbits` | frontend/js/atlas.js:756 |
-| `atlasPlay` | frontend/js/atlas.js:1308 |
-| `atlasRepaint` | frontend/js/atlas.js:1123 |
-| `atlasRestingMood` | frontend/js/atlas.js:1175 |
-| `atlasRings` | frontend/js/atlas.js:828 |
-| `atlasStreak` | frontend/js/atlas.js:1410 |
+| `atlasOn` | frontend/js/atlas.js:1335 |
+| `atlasOrbits` | frontend/js/atlas.js:760 |
+| `atlasPlay` | frontend/js/atlas.js:1312 |
+| `atlasRepaint` | frontend/js/atlas.js:1127 |
+| `atlasRestingMood` | frontend/js/atlas.js:1179 |
+| `atlasRings` | frontend/js/atlas.js:832 |
+| `atlasStreak` | frontend/js/atlas.js:1414 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
-| `atlasTailWake` | frontend/js/atlas.js:1000 |
+| `atlasTailWake` | frontend/js/atlas.js:1004 |
 | `atlasTuneStyle` | frontend/js/atlas.js:460 |
-| `atlasUnturnBox` | frontend/js/atlas.js:574 |
-| `atlasWake` | frontend/js/atlas.js:1443 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1070 |
-| `atlasWhenShown` | frontend/js/atlas.js:1015 |
+| `atlasUnturnBox` | frontend/js/atlas.js:578 |
+| `atlasWake` | frontend/js/atlas.js:1447 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1074 |
+| `atlasWhenShown` | frontend/js/atlas.js:1019 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1539 |
-| `setAtlasMood` | frontend/js/atlas.js:1196 |
+| `charactersArrived` | frontend/js/atlas.js:1543 |
+| `setAtlasMood` | frontend/js/atlas.js:1200 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -2254,13 +2255,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyActOff` | frontend/js/avatars-acts.js:375 |
-| `nameMarkBuddyActions` | frontend/js/avatars-acts.js:399 |
-| `nameMarkBuddyActivitiesOff` | frontend/js/avatars-acts.js:368 |
-| `nameMarkBuddyEmote` | frontend/js/avatars-acts.js:385 |
-| `nameMarkBuddySpellFactor` | frontend/js/avatars-acts.js:289 |
-| `nameMarkBuddySpellMs` | frontend/js/avatars-acts.js:297 |
-| `nameMarkBuddyToggles` | frontend/js/avatars-acts.js:379 |
+| `nameMarkBuddyActOff` | frontend/js/avatars-acts.js:383 |
+| `nameMarkBuddyActions` | frontend/js/avatars-acts.js:407 |
+| `nameMarkBuddyActivitiesOff` | frontend/js/avatars-acts.js:376 |
+| `nameMarkBuddyEmote` | frontend/js/avatars-acts.js:393 |
+| `nameMarkBuddySpellFactor` | frontend/js/avatars-acts.js:293 |
+| `nameMarkBuddySpellMs` | frontend/js/avatars-acts.js:301 |
+| `nameMarkBuddyToggles` | frontend/js/avatars-acts.js:387 |
 
 ### frontend/js/avatars-build.js (6)
 
@@ -2290,13 +2291,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `drawCharacterMouth` | frontend/js/avatars-draw-face.js:155 |
 | `drawCharacterSpecs` | frontend/js/avatars-draw-face.js:272 |
 
-### frontend/js/avatars-draw-held.js (3)
+### frontend/js/avatars-draw-held.js (4)
 
 | Name | File:line |
 |---|---|
-| `drawCharacterFront` | frontend/js/avatars-draw-held.js:7 |
-| `nameCharacterHeld` | frontend/js/avatars-draw-held.js:92 |
-| `nameMarkSushi` | frontend/js/avatars-draw-held.js:83 |
+| `drawCharacterFront` | frontend/js/avatars-draw-held.js:32 |
+| `nameCharacterHeld` | frontend/js/avatars-draw-held.js:118 |
+| `nameCharacterSpellProps` | frontend/js/avatars-draw-held.js:10 |
+| `nameMarkSushi` | frontend/js/avatars-draw-held.js:109 |
 
 ### frontend/js/avatars-draw.js (5)
 
@@ -2403,17 +2405,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `nameMarkBuddyBellErrand` | frontend/js/avatars-notice.js:214 |
 | `nameMarkBuddyChatErrand` | frontend/js/avatars-notice.js:224 |
-| `nameMarkBuddyContext` | frontend/js/avatars-notice.js:354 |
+| `nameMarkBuddyContext` | frontend/js/avatars-notice.js:357 |
 | `nameMarkBuddyErrand` | frontend/js/avatars-notice.js:196 |
 | `nameMarkBuddyHeadAt` | frontend/js/avatars-notice.js:21 |
 | `nameMarkBuddyLean` | frontend/js/avatars-notice.js:151 |
 | `nameMarkBuddyLeanSide` | frontend/js/avatars-notice.js:146 |
-| `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:322 |
+| `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:325 |
 | `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:71 |
-| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:414 |
-| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:480 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:469 |
-| `nameMarkBuddySound` | frontend/js/avatars-notice.js:332 |
+| `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:417 |
+| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:483 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:472 |
+| `nameMarkBuddySound` | frontend/js/avatars-notice.js:335 |
 
 ### frontend/js/avatars-place.js (21)
 
@@ -3219,14 +3221,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `companionMenuStopWalk` | frontend/js/companion-menu.js:212 |
-| `companionPathAt` | frontend/js/companion-menu.js:1181 |
-| `companionPathEase` | frontend/js/companion-menu.js:1173 |
-| `companionPathKind` | frontend/js/companion-menu.js:1197 |
-| `companionPathPeak` | frontend/js/companion-menu.js:1204 |
-| `companionPathPlan` | frontend/js/companion-menu.js:1214 |
+| `companionPathAt` | frontend/js/companion-menu.js:1184 |
+| `companionPathEase` | frontend/js/companion-menu.js:1176 |
+| `companionPathKind` | frontend/js/companion-menu.js:1200 |
+| `companionPathPeak` | frontend/js/companion-menu.js:1207 |
+| `companionPathPlan` | frontend/js/companion-menu.js:1217 |
 | `mountBuddyPresets` | frontend/js/companion-menu.js:667 |
 | `nameMarkBuddyApplyPreset` | frontend/js/companion-menu.js:647 |
-| `nameMarkBuddyHome` | frontend/js/companion-menu.js:1125 |
+| `nameMarkBuddyHome` | frontend/js/companion-menu.js:1128 |
 | `nameMarkBuddyKeepPresets` | frontend/js/companion-menu.js:616 |
 | `nameMarkBuddyMenu` | frontend/js/companion-menu.js:248 |
 | `nameMarkBuddyPresets` | frontend/js/companion-menu.js:608 |
@@ -16148,7 +16150,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17278 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17100 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2827 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4199 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4255 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14697 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5604 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6287 |
@@ -16324,11 +16326,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13492 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3534 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3094 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1500 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1530 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3062 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:754 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15239 |
-| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1387 |
+| a generated face that moves (the owner: "can they be animated as a | frontend/css/characters-lazy.css:1417 |
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15132 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11287 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4391 |
@@ -16700,11 +16702,11 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/appearance-panel-lazy.css | 398 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
-| frontend/css/atlas-lazy.css | 1468 |
+| frontend/css/atlas-lazy.css | 1533 |
 | frontend/css/board-lazy.css | 215 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4631 |
+| frontend/css/characters-lazy.css | 4688 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -17599,7 +17601,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15071)
+## Backend modules (15079)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -33629,37 +33631,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Activity` | src/tessellate/core/overlay/behaviour.py:173 |
-| `Chain` | src/tessellate/core/overlay/behaviour.py:418 |
-| `Mind` | src/tessellate/core/overlay/behaviour.py:472 |
-| `Pose` | src/tessellate/core/overlay/behaviour.py:49 |
-| `SecondOrder` | src/tessellate/core/overlay/behaviour.py:60 |
-| `Trail` | src/tessellate/core/overlay/behaviour.py:629 |
-| `Variation` | src/tessellate/core/overlay/behaviour.py:128 |
-| `__getattr__` | src/tessellate/core/overlay/behaviour.py:702 |
-| `_amplitude` | src/tessellate/core/overlay/behaviour.py:694 |
-| `_from_catalogue` | src/tessellate/core/overlay/behaviour.py:306 |
-| `_k` | src/tessellate/core/overlay/behaviour.py:190 |
-| `_perch_boost` | src/tessellate/core/overlay/behaviour.py:465 |
-| `activity_frame` | src/tessellate/core/overlay/behaviour.py:616 |
-| `catalogue_factor` | src/tessellate/core/overlay/behaviour.py:339 |
-| `cell` | src/tessellate/core/overlay/behaviour.py:98 |
-| `curve` | src/tessellate/core/overlay/behaviour.py:448 |
-| `idle_tier` | src/tessellate/core/overlay/behaviour.py:404 |
-| `mood_of` | src/tessellate/core/overlay/behaviour.py:371 |
-| `phase_of` | src/tessellate/core/overlay/behaviour.py:331 |
-| `quantise` | src/tessellate/core/overlay/behaviour.py:87 |
-| `quantised` | src/tessellate/core/overlay/behaviour.py:104 |
-| `sample` | src/tessellate/core/overlay/behaviour.py:166 |
-| `sample3` | src/tessellate/core/overlay/behaviour.py:149 |
-| `scaled` | src/tessellate/core/overlay/behaviour.py:141 |
-| `shift_every` | src/tessellate/core/overlay/behaviour.py:354 |
-| `sine_ease` | src/tessellate/core/overlay/behaviour.py:119 |
-| `smooth` | src/tessellate/core/overlay/behaviour.py:109 |
-| `smoother` | src/tessellate/core/overlay/behaviour.py:114 |
-| `tier_factor` | src/tessellate/core/overlay/behaviour.py:409 |
-| `utility` | src/tessellate/core/overlay/behaviour.py:454 |
-| `vary` | src/tessellate/core/overlay/behaviour.py:136 |
+| `Activity` | src/tessellate/core/overlay/behaviour.py:171 |
+| `Chain` | src/tessellate/core/overlay/behaviour.py:419 |
+| `Mind` | src/tessellate/core/overlay/behaviour.py:473 |
+| `Pose` | src/tessellate/core/overlay/behaviour.py:47 |
+| `SecondOrder` | src/tessellate/core/overlay/behaviour.py:58 |
+| `Trail` | src/tessellate/core/overlay/behaviour.py:630 |
+| `Variation` | src/tessellate/core/overlay/behaviour.py:126 |
+| `__getattr__` | src/tessellate/core/overlay/behaviour.py:703 |
+| `_amplitude` | src/tessellate/core/overlay/behaviour.py:695 |
+| `_from_catalogue` | src/tessellate/core/overlay/behaviour.py:307 |
+| `_k` | src/tessellate/core/overlay/behaviour.py:188 |
+| `_perch_boost` | src/tessellate/core/overlay/behaviour.py:466 |
+| `activity_frame` | src/tessellate/core/overlay/behaviour.py:617 |
+| `catalogue_factor` | src/tessellate/core/overlay/behaviour.py:340 |
+| `cell` | src/tessellate/core/overlay/behaviour.py:96 |
+| `curve` | src/tessellate/core/overlay/behaviour.py:449 |
+| `idle_tier` | src/tessellate/core/overlay/behaviour.py:405 |
+| `mood_of` | src/tessellate/core/overlay/behaviour.py:372 |
+| `phase_of` | src/tessellate/core/overlay/behaviour.py:332 |
+| `quantise` | src/tessellate/core/overlay/behaviour.py:85 |
+| `quantised` | src/tessellate/core/overlay/behaviour.py:102 |
+| `sample` | src/tessellate/core/overlay/behaviour.py:164 |
+| `sample3` | src/tessellate/core/overlay/behaviour.py:147 |
+| `scaled` | src/tessellate/core/overlay/behaviour.py:139 |
+| `shift_every` | src/tessellate/core/overlay/behaviour.py:355 |
+| `sine_ease` | src/tessellate/core/overlay/behaviour.py:117 |
+| `smooth` | src/tessellate/core/overlay/behaviour.py:107 |
+| `smoother` | src/tessellate/core/overlay/behaviour.py:112 |
+| `tier_factor` | src/tessellate/core/overlay/behaviour.py:410 |
+| `utility` | src/tessellate/core/overlay/behaviour.py:455 |
+| `vary` | src/tessellate/core/overlay/behaviour.py:134 |
 
 ### src/tessellate/core/overlay/behaviour_flow.py (8)
 
@@ -33674,25 +33676,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tail_bend` | src/tessellate/core/overlay/behaviour_flow.py:176 |
 | `tail_points` | src/tessellate/core/overlay/behaviour_flow.py:184 |
 
-### src/tessellate/core/overlay/capture.py (15)
+### src/tessellate/core/overlay/capture.py (16)
 
 | Name | File:line |
 |---|---|
-| `CaptureError` | src/tessellate/core/overlay/capture.py:77 |
-| `_frame_of` | src/tessellate/core/overlay/capture.py:97 |
-| `_frames_of` | src/tessellate/core/overlay/capture.py:81 |
-| `_started` | src/tessellate/core/overlay/capture.py:114 |
-| `cache_root` | src/tessellate/core/overlay/capture.py:161 |
-| `common_box` | src/tessellate/core/overlay/capture.py:213 |
-| `complete` | src/tessellate/core/overlay/capture.py:166 |
-| `decode` | src/tessellate/core/overlay/capture.py:198 |
-| `draw_card` | src/tessellate/core/overlay/capture.py:172 |
-| `fetch_frames` | src/tessellate/core/overlay/capture.py:126 |
-| `is_key` | src/tessellate/core/overlay/capture.py:157 |
-| `key_for` | src/tessellate/core/overlay/capture.py:148 |
-| `prune` | src/tessellate/core/overlay/capture.py:270 |
-| `touches_edge` | src/tessellate/core/overlay/capture.py:227 |
-| `write_set` | src/tessellate/core/overlay/capture.py:233 |
+| `CaptureError` | src/tessellate/core/overlay/capture.py:80 |
+| `_cropped` | src/tessellate/core/overlay/capture.py:236 |
+| `_frame_of` | src/tessellate/core/overlay/capture.py:100 |
+| `_frames_of` | src/tessellate/core/overlay/capture.py:84 |
+| `_started` | src/tessellate/core/overlay/capture.py:117 |
+| `cache_root` | src/tessellate/core/overlay/capture.py:164 |
+| `common_box` | src/tessellate/core/overlay/capture.py:216 |
+| `complete` | src/tessellate/core/overlay/capture.py:169 |
+| `decode` | src/tessellate/core/overlay/capture.py:201 |
+| `draw_card` | src/tessellate/core/overlay/capture.py:175 |
+| `fetch_frames` | src/tessellate/core/overlay/capture.py:129 |
+| `is_key` | src/tessellate/core/overlay/capture.py:160 |
+| `key_for` | src/tessellate/core/overlay/capture.py:151 |
+| `prune` | src/tessellate/core/overlay/capture.py:281 |
+| `touches_edge` | src/tessellate/core/overlay/capture.py:230 |
+| `write_set` | src/tessellate/core/overlay/capture.py:254 |
+
+### src/tessellate/core/overlay/capture_acts.py (7)
+
+| Name | File:line |
+|---|---|
+| `_drawn` | src/tessellate/core/overlay/capture_acts.py:31 |
+| `_held_hand` | src/tessellate/core/overlay/capture_acts.py:81 |
+| `_legs_let_down` | src/tessellate/core/overlay/capture_acts.py:65 |
+| `_runs` | src/tessellate/core/overlay/capture_acts.py:35 |
+| `_shut_eyes` | src/tessellate/core/overlay/capture_acts.py:95 |
+| `derive` | src/tessellate/core/overlay/capture_acts.py:119 |
+| `leg_row` | src/tessellate/core/overlay/capture_acts.py:45 |
 
 ### src/tessellate/core/overlay/catalogue.py (5)
 
@@ -37664,7 +37679,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30683)
+## Tests (30699)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38436,12 +38451,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_release_warm_1111.py | 4 |
 | tests/test_companion_remarks_743.py | 3 |
 | tests/test_companion_rest_bars_1111.py | 4 |
+| tests/test_companion_rest_mood_1034.py | 2 |
 | tests/test_companion_rest_w14.py | 13 |
 | tests/test_companion_ride_late_scroller.py | 2 |
 | tests/test_companion_scan_1716.py | 11 |
 | tests/test_companion_screen_1107.py | 4 |
 | tests/test_companion_shaken_1107.py | 12 |
 | tests/test_companion_side_lean_step_aside_1004.py | 3 |
+| tests/test_companion_small_acts_743.py | 2 |
+| tests/test_companion_spell_props_915.py | 3 |
 | tests/test_companion_spot_pingpong_113.py | 2 |
 | tests/test_companion_stacking.py | 8 |
 | tests/test_companion_state_1463.py | 8 |
@@ -40642,6 +40660,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_back_no_rerender.py | 2 |
 | tests/test_overlay_bob_1670.py | 3 |
 | tests/test_overlay_bounce_variety_l148.py | 3 |
+| tests/test_overlay_capture_acts_916.py | 6 |
 | tests/test_overlay_capture_pixels.py | 2 |
 | tests/test_overlay_caret_in_place_1205.py | 2 |
 | tests/test_overlay_catalogue_1108.py | 9 |
@@ -41052,6 +41071,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_related_topics.py | 4 |
 | tests/test_relation_types_kg3.py | 11 |
 | tests/test_relations_kg2.py | 15 |
+| tests/test_release_no_active_restyle_992.py | 2 |
 | tests/test_release_smoke_step.py | 22 |
 | tests/test_released_picture_reread_791.py | 5 |
 | tests/test_relocated_phrases.py | 6 |
@@ -41810,6 +41830,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_verdicts_b31.py | 5 |
 | tests/test_version_agreement.py | 5 |
 | tests/test_view_transition_skipped_475.py | 2 |
+| tests/test_viewer_arms_at_rest_1033.py | 1 |
 | tests/test_viewer_hop_speed_l137.py | 3 |
 | tests/test_vision_ocr.py | 27 |
 | tests/test_vision_rows_row11.py | 10 |
@@ -42554,12 +42575,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:449 |
+| Needs hardware | docs/roadmap/LEDGER.md:446 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:441 |
+| Owner calls | docs/roadmap/LEDGER.md:438 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42742,7 +42763,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:688 |
+| Plan session briefs | docs/roadmap/LEDGER.md:685 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42800,25 +42821,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:704 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:788 |
-| documents | docs/roadmap/LEDGER.md:259 |
-| documents | docs/roadmap/LEDGER.md:728 |
-| general | docs/roadmap/LEDGER.md:351 |
+| chat | docs/roadmap/LEDGER.md:701 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:785 |
+| documents | docs/roadmap/LEDGER.md:257 |
+| documents | docs/roadmap/LEDGER.md:725 |
+| general | docs/roadmap/LEDGER.md:349 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:692 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:800 |
+| graph | docs/roadmap/LEDGER.md:689 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:797 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:305 |
-| mindmap | docs/roadmap/LEDGER.md:740 |
-| timeline | docs/roadmap/LEDGER.md:338 |
-| timeline | docs/roadmap/LEDGER.md:764 |
-| ui-modernisation | docs/roadmap/LEDGER.md:310 |
-| ui-modernisation | docs/roadmap/LEDGER.md:752 |
-| whiteboard | docs/roadmap/LEDGER.md:251 |
-| whiteboard | docs/roadmap/LEDGER.md:716 |
-| world-class | docs/roadmap/LEDGER.md:342 |
-| world-class | docs/roadmap/LEDGER.md:776 |
+| mindmap | docs/roadmap/LEDGER.md:303 |
+| mindmap | docs/roadmap/LEDGER.md:737 |
+| timeline | docs/roadmap/LEDGER.md:335 |
+| timeline | docs/roadmap/LEDGER.md:761 |
+| ui-modernisation | docs/roadmap/LEDGER.md:308 |
+| ui-modernisation | docs/roadmap/LEDGER.md:749 |
+| whiteboard | docs/roadmap/LEDGER.md:249 |
+| whiteboard | docs/roadmap/LEDGER.md:713 |
+| world-class | docs/roadmap/LEDGER.md:339 |
+| world-class | docs/roadmap/LEDGER.md:773 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
