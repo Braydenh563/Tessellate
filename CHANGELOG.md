@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Tests: an autouse conftest guard fails a test that leaves a tracer, profiler or tracemalloc changed (the cause rule for the topics CPU budget flake); locally 97 to 109 ms, tracer off (L-general-570)
 - Settings, Privacy opens with one line that says the notes stay on this computer and links Export and Clear and forget (L-general-702)
 - Tests: vendored JS version stamps are checked offline against a pinned advisory list, and mammoth has its VERSION.txt (L-general-678)
 - Privacy: an AI tool call's audit row keeps its arguments but masks secret-looking values and cuts long text with its length shown (L-general-781)
