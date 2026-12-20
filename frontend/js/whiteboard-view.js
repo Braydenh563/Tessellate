@@ -550,6 +550,15 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-embed .wb-map-node[data-flow=down] .wb-map-actions",
   ".wb-map-collapse",
   ".wb-map-count",
+  //: Their 44 px touch areas on a phone (L-whiteboard-138): listed as readers, but they take the value from the
+  //: row or chevron they belong to, so `wbInvZoomRules` leaves them out of the sheet.
+  ".wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-map-actions > button:not(#wb-map-actions-row).wb-map-add::after",
+  ".wb-map-actions > button:not(#wb-map-actions-row).wb-map-ref::after",
+  "#whiteboard-container .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-embed .wb-map-node[data-flow=down] .wb-map-actions > button:not(#wb-map-actions-row)::after",
+  ".wb-map-collapse::after",
+  ".wb-map-down .wb-map-collapse::after",
   //: A task box's and a note mark's reach (L-ui-modernisation-442).
   ".wb-map-task::after",
   ".wb-map-note::after",
@@ -609,7 +618,10 @@ function wbInvZoomRules() {
     ".wb-map-node:is(:hover, .wb-selected, :focus-visible) .wb-map-actions",
     ".wb-map-actions:focus-within",
   ];
-  const all = [...WB_INV_ZOOM_GRIPS.filter((sel) => !sel.endsWith(".wb-map-actions")), ...WB_INV_ZOOM_SHOWN];
+  //: A row's buttons and the chevron's touch area inherit from the row or chevron, so naming them would re-style
+  //: every hidden row's buttons too.
+  const inherits = (sel) => sel.includes(".wb-map-actions") || sel.includes(".wb-map-collapse::");
+  const all = [...WB_INV_ZOOM_GRIPS.filter((sel) => !inherits(sel)), ...WB_INV_ZOOM_SHOWN];
   const grips = all.join(", ");
   //: `:is()` drops a pseudo-element, so an embed names a `::after` outside it.
   const parts = all.filter((sel) => sel.includes("::"));

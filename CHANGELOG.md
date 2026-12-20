@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Tests: the inverse-zoom readers list names the mind map's 44 px touch areas (L-whiteboard-138), which take the value from their row or chevron and stay out of the zoom sheet, and the frame test follows L-whiteboard-144's kept canvas size.
 - Filing: the first note of an empty notebook no longer says "No words in this note match your notebook yet" (there is nothing to match yet); its save line says no AI model is running again, as before L-general-606 (E2E first-run on 24e7af37).
 - Filing: notes in other languages: accented words stay whole, Japanese, Chinese and Korean text is read as pairs of characters so such notes find each other, a note with no matching words says "No words in this note match your notebook yet", and recent categories offered beside it are labelled as recents (L-general-606).
 - Filing: one hand move out of a named category counts 2, not 3, so one odd move no longer outweighs sixteen examples (Money 3.51 over Hobbies 1.85 before, Hobbies first now); two agreeing moves still decide; the move toast says "Learned: Sports goes to Money" and its Undo takes the lesson back too (L-general-611).

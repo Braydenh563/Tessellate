@@ -12850,7 +12850,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbAlignTol` | frontend/js/whiteboard-view.js:656 |
+| `wbAlignTol` | frontend/js/whiteboard-view.js:668 |
 | `wbApplyZoomTransform` | frontend/js/whiteboard-view.js:248 |
 | `wbBoardToScreen` | frontend/js/whiteboard-view.js:306 |
 | `wbCanvasOrigin` | frontend/js/whiteboard-view.js:288 |
@@ -12861,19 +12861,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbClientToBoard` | frontend/js/whiteboard-view.js:311 |
 | `wbCompanionHeld` | frontend/js/whiteboard-view.js:41 |
 | `wbFlushZoomFrame` | frontend/js/whiteboard-view.js:466 |
-| `wbGridType` | frontend/js/whiteboard-view.js:621 |
-| `wbInvZoomRules` | frontend/js/whiteboard-view.js:601 |
+| `wbGridType` | frontend/js/whiteboard-view.js:633 |
+| `wbInvZoomRules` | frontend/js/whiteboard-view.js:610 |
 | `wbIsBareCanvas` | frontend/js/whiteboard-view.js:58 |
 | `wbMarkMoving` | frontend/js/whiteboard-view.js:346 |
-| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:576 |
-| `wbRefreshRaster` | frontend/js/whiteboard-view.js:567 |
-| `wbRotatedBounds` | frontend/js/whiteboard-view.js:664 |
+| `wbPublishInvZoom` | frontend/js/whiteboard-view.js:585 |
+| `wbRefreshRaster` | frontend/js/whiteboard-view.js:576 |
+| `wbRotatedBounds` | frontend/js/whiteboard-view.js:676 |
 | `wbSaveExpandedNodes` | frontend/js/whiteboard-view.js:127 |
 | `wbScheduleCardClampSync` | frontend/js/whiteboard-view.js:185 |
 | `wbScreenToBoard` | frontend/js/whiteboard-view.js:283 |
 | `wbShowZoomLevel` | frontend/js/whiteboard-view.js:439 |
-| `wbSnap` | frontend/js/whiteboard-view.js:638 |
-| `wbSnapOn` | frontend/js/whiteboard-view.js:625 |
+| `wbSnap` | frontend/js/whiteboard-view.js:650 |
+| `wbSnapOn` | frontend/js/whiteboard-view.js:637 |
 | `wbStartPanShield` | frontend/js/whiteboard-view.js:332 |
 | `wbSyncCardClamps` | frontend/js/whiteboard-view.js:157 |
 | `wbSyncGridToTransform` | frontend/js/whiteboard-view.js:478 |
