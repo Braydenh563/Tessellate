@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9941, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15093, test files 4498, tests 30741, plan headings 673, app scripts 42, boot scripts 57, script files 647.
+Counts: frontend functions 9941, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15095, test files 4498, tests 30741, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9941)
 
@@ -8095,8 +8095,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteTemplateListKeys` | frontend/js/note-templates.js:163 |
 | `noteTemplateRow` | frontend/js/note-templates.js:185 |
 | `noteTemplateRows` | frontend/js/note-templates.js:100 |
-| `openNoteTemplateDialog` | frontend/js/note-templates.js:213 |
-| `placeTemplateCaret` | frontend/js/note-templates.js:238 |
+| `openNoteTemplateDialog` | frontend/js/note-templates.js:214 |
+| `placeTemplateCaret` | frontend/js/note-templates.js:239 |
 | `showNoteTemplatePreview` | frontend/js/note-templates.js:124 |
 | `templateCatalogue` | frontend/js/note-templates.js:23 |
 | `useNoteTemplate` | frontend/js/note-templates.js:133 |
@@ -8966,34 +8966,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `scrollRowArrows` | frontend/js/scroll-row.js:9 |
 
-### frontend/js/search-filters.js (11)
+### frontend/js/search-kinds.js (19)
 
 | Name | File:line |
 |---|---|
-| `chipFor` | frontend/js/search-filters.js:42 |
-| `fit` | frontend/js/search-filters.js:148 |
-| `kindUse` | frontend/js/search-filters.js:13 |
-| `moreItems` | frontend/js/search-filters.js:94 |
-| `noteUse` | frontend/js/search-filters.js:17 |
-| `paintChip` | frontend/js/search-filters.js:56 |
-| `paintMore` | frontend/js/search-filters.js:114 |
-| `pick` | frontend/js/search-filters.js:23 |
-| `ranked` | frontend/js/search-filters.js:31 |
-| `render` | frontend/js/search-filters.js:126 |
-| `visibleKeys` | frontend/js/search-filters.js:70 |
-
-### frontend/js/search-kinds.js (8)
-
-| Name | File:line |
-|---|---|
+| `chipFor` | frontend/js/search-kinds.js:146 |
 | `dragKey` | frontend/js/search-kinds.js:87 |
+| `fit` | frontend/js/search-kinds.js:252 |
 | `kindOffer` | frontend/js/search-kinds.js:68 |
+| `kindUse` | frontend/js/search-kinds.js:117 |
 | `kindWord` | frontend/js/search-kinds.js:19 |
+| `moreItems` | frontend/js/search-kinds.js:198 |
+| `noteUse` | frontend/js/search-kinds.js:121 |
 | `openChat` | frontend/js/search-kinds.js:27 |
 | `openSnippet` | frontend/js/search-kinds.js:46 |
 | `openUpload` | frontend/js/search-kinds.js:97 |
 | `openView` | frontend/js/search-kinds.js:57 |
+| `paintChip` | frontend/js/search-kinds.js:160 |
+| `paintMore` | frontend/js/search-kinds.js:218 |
+| `pick` | frontend/js/search-kinds.js:127 |
+| `ranked` | frontend/js/search-kinds.js:135 |
+| `render` | frontend/js/search-kinds.js:230 |
 | `thumb` | frontend/js/search-kinds.js:7 |
+| `visibleKeys` | frontend/js/search-kinds.js:174 |
 
 ### frontend/js/search-suggest.js (24)
 
@@ -16170,10 +16165,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2827 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4199 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14689 |
-| Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5629 |
+| Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5605 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6287 |
-| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5436 |
-| Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:6022 |
+| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5412 |
+| Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5998 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:14137 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:15319 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2276 |
@@ -16191,7 +16186,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Find anything | frontend/css/07-whiteboard-misc.css:11710 |
 | Find anything, de-vibecoded | frontend/css/search-lazy.css:128 |
 | Find anything: group heads read as heads | frontend/css/search-lazy.css:140 |
-| Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5802 |
+| Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5778 |
 | GLASS THAT DOES NOT COST WHAT IT USED TO | frontend/css/03-dashboard-widgets.css:534 |
 | GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/07-whiteboard-misc.css:11674 |
 | Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:8996 |
@@ -16220,7 +16215,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:17180 |
 | PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:8112 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3094 |
-| Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5949 |
+| Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5925 |
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1262 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:813 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:943 |
@@ -16281,7 +16276,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The bordered card | frontend/css/popup-anatomy-lazy.css:63 |
 | The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:13630 |
 | The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:16708 |
-| The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6131 |
+| The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6107 |
 | The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:9459 |
 | The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:14239 |
 | The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2) | frontend/css/09-editor.css:1 |
@@ -16374,8 +16369,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1923 |
 | activity log | frontend/css/01-forms-settings.css:2783 |
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:12944 |
-| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5485 |
-| and inside a small phone | frontend/css/05-sidebars-themes.css:5353 |
+| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5461 |
+| and inside a small phone | frontend/css/05-sidebars-themes.css:5329 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2005 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4335 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2999 |
@@ -16406,7 +16401,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3329 |
 | compressing a long conversation (§35I) | frontend/css/02-chat-graph.css:886 |
 | curated themes | frontend/css/01-forms-settings.css:3549 |
-| dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5979 |
+| dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5955 |
 | dashboard + reminders (Wave D) | frontend/css/01-forms-settings.css:3714 |
 | dashboard quick links | frontend/css/03-dashboard-widgets.css:1558 |
 | dashboard widgets, de-vibecoded | frontend/css/07-whiteboard-misc.css:5157 |
@@ -16643,7 +16638,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:11620 |
 | the page shell (§35L) | frontend/css/00-tokens-shell.css:2794 |
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1230 |
-| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5322 |
+| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5298 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3653 |
 | the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:10611 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
@@ -16710,7 +16705,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/02-chat-graph.css | 5521 |
 | frontend/css/03-dashboard-widgets.css | 5295 |
 | frontend/css/04-chat-dock-appearance.css | 6729 |
-| frontend/css/05-sidebars-themes.css | 6207 |
+| frontend/css/05-sidebars-themes.css | 6183 |
 | frontend/css/06-timeline-dialogs.css | 3755 |
 | frontend/css/07-whiteboard-misc.css | 17913 |
 | frontend/css/09-editor.css | 1720 |
@@ -17619,7 +17614,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15093)
+## Backend modules (15095)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28593,22 +28588,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_guarded_slash_lines` | src/tessellate/api/chat_service_slash.py:18 |
 | `_slash_lines` | src/tessellate/api/chat_service_slash.py:32 |
 
-### src/tessellate/api/chat_service_walk.py (13)
+### src/tessellate/api/chat_service_walk.py (15)
 
 | Name | File:line |
 |---|---|
-| `_act` | src/tessellate/api/chat_service_walk.py:86 |
-| `_last_frame` | src/tessellate/api/chat_service_walk.py:40 |
-| `_note` | src/tessellate/api/chat_service_walk.py:46 |
-| `_rewritten` | src/tessellate/api/chat_service_walk.py:80 |
-| `_step_events` | src/tessellate/api/chat_service_walk.py:65 |
-| `_titled` | src/tessellate/api/chat_service_walk.py:56 |
-| `_walk_turn` | src/tessellate/api/chat_service_walk.py:122 |
-| `events` | src/tessellate/api/chat_service_walk.py:100 |
-| `greeting_events` | src/tessellate/api/chat_service_walk.py:146 |
-| `open_items` | src/tessellate/api/chat_service_walk.py:51 |
+| `_act` | src/tessellate/api/chat_service_walk.py:91 |
+| `_asked_note` | src/tessellate/api/chat_service_walk.py:123 |
+| `_last_frame` | src/tessellate/api/chat_service_walk.py:45 |
+| `_note` | src/tessellate/api/chat_service_walk.py:51 |
+| `_rewritten` | src/tessellate/api/chat_service_walk.py:85 |
+| `_step_events` | src/tessellate/api/chat_service_walk.py:70 |
+| `_titled` | src/tessellate/api/chat_service_walk.py:61 |
+| `_walk_turn` | src/tessellate/api/chat_service_walk.py:132 |
+| `events` | src/tessellate/api/chat_service_walk.py:105 |
+| `greeting_events` | src/tessellate/api/chat_service_walk.py:156 |
+| `offer_chips` | src/tessellate/api/chat_service_walk.py:40 |
+| `open_items` | src/tessellate/api/chat_service_walk.py:56 |
 | `pickup_frame` | src/tessellate/api/chat_service_walk.py:30 |
-| `rewrite` | src/tessellate/api/chat_service_walk.py:93 |
+| `rewrite` | src/tessellate/api/chat_service_walk.py:98 |
 | `with_pickup` | src/tessellate/api/chat_service_walk.py:34 |
 
 ### src/tessellate/api/chat_turn.py (44)

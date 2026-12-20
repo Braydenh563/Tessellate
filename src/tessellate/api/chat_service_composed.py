@@ -255,7 +255,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]
-    suggested = [*(chat_service_walk.CHIPS if req.tip_note else ()), *suggested]
+    suggested = [*chat_service_walk.offer_chips(req), *suggested]
     if result["grounding"]:
         _name_documents(req.session, result["grounding"])
         chat_items.sourced(result["grounding"], prepared["notes"])

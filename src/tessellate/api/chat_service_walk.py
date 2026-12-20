@@ -37,6 +37,11 @@ def with_pickup(req, result: dict) -> None:  # noqa: ANN001
         result["frame"] = {**(result.get("frame") or {}), **pickup_frame(req.tip_note)}
 
 
+def offer_chips(req) -> tuple[str, ...]:  # noqa: ANN001
+    """The offer's chips, on the turn that makes it."""
+    return CHIPS if req.tip_note else ()
+
+
 def _last_frame(req) -> dict:  # noqa: ANN001
     """The frame of the turn just before: an offer is taken up by the next turn only."""
     last = (req.history or [{}])[-1] if req.history else {}
@@ -107,16 +112,21 @@ def events(req) -> list[dict] | None:  # noqa: ANN001
     note = _note(req, int(pick.get("note_id") or 0)) if pick else None
     if note is not None and _NOT_NOW.match(question):
         return [{"type": "answer", "delta": f"Okay, I will leave “{composer_frame.note_title(note.content or '')}” for now."}]
-    if note is not None and (composer_talk.is_yes(question) or (go := _GO.match(question)) and go.group("t").lower() in _IT):
-        return _step_events(note, 0)
     go = _GO.match(question)
-    if go and go.group("t").lower() in _IT and not req.body.note_ids and req.body.open_note_id:
-        note = _note(req, req.body.open_note_id)
-    elif go and go.group("t").lower() not in _IT:
-        note = _titled(req, go.group("t"))
-    else:
-        note = None
-    return _step_events(note, 0) if go and note is not None else None
+    target = go.group("t").lower() if go else ""
+    if note is not None and (composer_talk.is_yes(question) or target in _IT):
+        return _step_events(note, 0)
+    note = _asked_note(req, go.group("t"), target) if go else None
+    return _step_events(note, 0) if note is not None else None
+
+
+def _asked_note(req, said: str, target: str):  # noqa: ANN001, ANN202
+    """The note a typed "go through ..." names: the open one for "it", else the one titled so."""
+    if target not in _IT:
+        return _titled(req, said)
+    if not req.body.note_ids and req.body.open_note_id:
+        return _note(req, req.body.open_note_id)
+    return None
 
 
 def _walk_turn(req, walk: dict, question: str) -> list[dict] | None:  # noqa: ANN001

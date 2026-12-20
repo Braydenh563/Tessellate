@@ -13,7 +13,7 @@ def test_the_kind_row_is_one_nowrap_row_with_a_more_menu() -> None:
     block = css.split(".finder-filters {", 1)[1].split("}", 1)[0]
     block += css.split(".finder-filters {", 2)[2].split("}", 1)[0]
     assert "flex-wrap: nowrap" in block
-    js = _read("frontend/js/search-filters.js")
+    js = _read("frontend/js/search-kinds.js")
     assert 'labelledMenu("More"' in js
     assert "EMPTY_SHOWN = 5" in js
     # zero-match kinds sit greyed at the bottom of More, and a pick takes the last visible slot
@@ -22,7 +22,7 @@ def test_the_kind_row_is_one_nowrap_row_with_a_more_menu() -> None:
 
 
 def test_the_row_is_built_by_the_lazy_search_bundle_and_search_calls_it() -> None:
-    assert '"/js/search-filters.js"' in _read("frontend/js/app.js")
+    assert '"/js/search-kinds.js"' in _read("frontend/js/app.js")
     assert "finderState.filters.render()" in _read("frontend/js/search.js")
 
 

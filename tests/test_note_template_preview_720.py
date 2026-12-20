@@ -25,6 +25,7 @@ def test_every_built_in_has_a_glyph_and_a_description() -> None:
 
 def test_a_row_is_a_glyph_a_name_and_a_line_and_the_bar_is_not_drawn() -> None:
     assert "note-template-glyph" in JS and "note-template-choice" in JS
-    assert "button.ghost.doc-template-choice.note-template-choice {" in CSS
+    #: The glyph leads the name from inside it, so the row needs no layout rule of its own (boot CSS budget).
+    assert "name.append(glyph, ` ${template.name}`)" in JS
     assert ".note-template-page .code-bar {\n  display: none;" in CSS
     assert "note-template-text" not in CSS and "note-template-text" not in JS

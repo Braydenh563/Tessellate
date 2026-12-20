@@ -11879,13 +11879,13 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
    they arrive at `--control-h` with the right ground and the right `.active`
    treatment. Only the size changes here: they lose a step of horizontal
    padding rather than a step of height. A row that does not hold them all
-   puts the rest in a More menu (search-filters.js). */
+   puts the rest in a More menu (search-kinds.js). */
 .finder-filters .library-chip {
   padding-inline: var(--space-3);
   flex: none;
 }
 /* **One row, at every width, that never wraps and never scrolls** (L-chat-724, the owner: the kind tabs wrapping over
-   three rows were "messy and unprofessional"). search-filters.js shows as many kind chips as the row holds and puts
+   three rows were "messy and unprofessional"). search-kinds.js shows as many kind chips as the row holds and puts
    the rest in a More menu, so nothing here overflows. **Room for the ring**: the padding gives every focus ring and
    the active chip's edge somewhere to be, and the negative margin gives it back so the row still starts on the
    card's own inset. */

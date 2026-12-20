@@ -419,7 +419,7 @@ async function finderFeatureOffer(query) {
   };
 }
 
-//: The kind row (Everything, the kinds found by count, More) is drawn by search-filters.js (L-chat-724).
+//: The kind row (Everything, the kinds found by count, More) is drawn by search-kinds.js (L-chat-724).
 const finderRenderFilters = () => finderState.filters.render();
 
 //: Where a row's group goes when grouped by kind: a place named in full first

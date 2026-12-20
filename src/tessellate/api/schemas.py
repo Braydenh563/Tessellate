@@ -481,10 +481,14 @@ class TurnFrame(BaseModel):
     pickup: dict = Field(default_factory=dict)
     walk: dict = Field(default_factory=dict)
 
-    @model_validator(mode="after")
-    def _real_days(self):  # noqa: ANN202
+    def _real_walk(self) -> None:
+        """Only the fields `chat_service_walk` writes come back in: a client cannot plant others."""
         self.pickup = {k: v for k, v in self.pickup.items() if k == "note_id" and type(v) is int and v > 0}
         self.walk = {k: v for k, v in self.walk.items() if (k in ("note_id", "skip") and type(v) is int and v >= 0) or (k == "editing" and v is True)}
+
+    @model_validator(mode="after")
+    def _real_days(self):  # noqa: ANN202
+        self._real_walk()
         self.refs = [{"kind": r["kind"], "id": r["id"]} for r in self.refs if r.get("kind") in ("reminder", "goal", "document") and type(r.get("id")) is int]
         self.dates = [d for d in self.dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)]
         return self

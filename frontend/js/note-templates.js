@@ -193,7 +193,8 @@
     glyph.className = `ph ph-${NOTE_TEMPLATE_ICONS[template.name] || "note"} note-template-glyph`;
     glyph.setAttribute("aria-hidden", "true");
     const name = document.createElement("strong");
-    name.textContent = template.name;
+    //: The glyph leads the name from inside it: the name's colour and weight carry it, chosen or not.
+    name.append(glyph, ` ${template.name}`);
     //: The row's one line: the template's own description when it has one,
     //: else which group it is in, so a row never repeats its preview.
     const hint = document.createElement("span");
@@ -204,7 +205,7 @@
     const check = document.createElement("i");
     check.className = "ph ph-check doc-template-check";
     check.setAttribute("aria-hidden", "true");
-    button.append(glyph, name, hint, check);
+    button.append(name, hint, check);
     button.addEventListener("click", () => chooseNoteTemplate(template));
     button.addEventListener("dblclick", useNoteTemplate);
     return button;
