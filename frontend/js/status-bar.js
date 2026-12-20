@@ -388,6 +388,7 @@ async function refreshBackgroundTasks() {
   }
   const body = await apiJson("/tasks", { silent: true }).catch(() => null);
   backgroundTasks = body?.tasks || [];
+  document.dispatchEvent(new Event("mm-tasks")); // the media chips (MediaBusy, lightbox.js) repaint
   //: While anything runs, the slot keeps its own beat (INBOX 805, B77): on
   //: the status loop alone it waited behind `/models/status`, which a busy
   //: runner makes slow exactly while jobs run, and it said "running" for 12 s

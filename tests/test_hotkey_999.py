@@ -40,9 +40,10 @@ def test_bad_combination_reports_not_registered(monkeypatch):
 
 
 def test_unsupported_platform_says_so(monkeypatch):
-    monkeypatch.setattr(sys, "platform", "linux")
+    # L-general-1100: Linux under X11 now has a backend, so the "no backend" case is macOS.
+    monkeypatch.setattr(sys, "platform", "darwin")
     s = hotkey.apply("Ctrl+Alt+N")
-    assert not s.supported and not s.registered and "Windows" in s.reason
+    assert not s.supported and not s.registered and "macOS" in s.reason
 
 
 def test_clash_is_detected_and_named(monkeypatch):

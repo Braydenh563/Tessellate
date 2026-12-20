@@ -148,6 +148,11 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # for en-AU, en-NZ, en-ZA and the other southern regions), or the person's
     # pick, "north" or "south" (ai/recognise.py `configure_hemisphere`).
     "season_hemisphere": "auto",
+    # The scheduled briefing (`ai/briefing.py`): off, daily, weekdays or weekly at `briefing_time`;
+    # `briefing_last_slot` is the newest slot written, kept so one slot is one briefing.
+    "briefing_frequency": "off",
+    "briefing_time": "08:00",
+    "briefing_last_slot": "",
     "season_locale": "",
     # Whose public holidays the calendar and holiday phrases use (L-timeline-20): "AU-QLD", a country and one of its
     # subdivisions in the `holidays` library; empty is the day most states keep (ai/recognise_holidays.py).

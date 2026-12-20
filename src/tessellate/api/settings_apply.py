@@ -246,6 +246,13 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
         recognise.configure_hemisphere(
             config.get_preference("season_hemisphere", "auto"), config.get_preference("season_locale", "")
         )
+    if key in ("briefing_frequency", "briefing_time"):
+        from tessellate.ai import briefing
+
+        if key == "briefing_frequency":
+            #: A new choice arms from now: switching it on at three o'clock writes nothing for this morning.
+            config.set_preference("briefing_last_slot", "")
+        briefing.configure(config)
     if key == "currency_rates":
         from tessellate.ai import currency_rates
 

@@ -35,7 +35,7 @@ from starlette.routing import BaseRoute, Match, NoMatchFound, get_route_path
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from tessellate import __version__
-from tessellate.ai import autonomous, embeddings
+from tessellate.ai import autonomous, briefing, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
 from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update, vault_scope
@@ -955,6 +955,7 @@ def _start_services() -> Path:
     startup_status.set_phase("Starting local services…")
     _start_searxng_if_asked()
     _start_autonomous_loop()
+    briefing.configure(deps.get_config())  # the scheduled briefing's check, only when it is on (L-general-749)
     startup_status.set_phase("Warming up search…")
     # The session factory is handed in so embeddings never has to import the
     # dependency container that imports it.

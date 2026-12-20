@@ -694,6 +694,7 @@
   );
   wire("pref-writing-style").addEventListener("change", (e) => setPreference("writing_style", e.target.value));
   wire("pref-week-start").addEventListener("change", (e) => setPreference("week_start", e.target.value));
+  for (const [id, key] of [["pref-briefing-frequency", "briefing_frequency"], ["pref-briefing-time", "briefing_time"]]) wire(id).addEventListener("change", (e) => e.target.value && setPreference(key, e.target.value));
   wire("pref-date-order").addEventListener("change", (e) => setPreference("date_order", e.target.value));
   wire("pref-time-format").addEventListener("change", (e) => setPreference("time_format", e.target.value));
   wire("pref-before-includes-day").addEventListener("change", (e) => setPreference("before_includes_day", e.target.checked));

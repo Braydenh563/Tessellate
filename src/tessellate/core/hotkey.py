@@ -81,12 +81,32 @@ def normalise(combo: str) -> str:
 _lock = threading.Lock()
 _action: Callable[[], None] | None = None
 #: The listening thread's id, for the quit message that ends its loop (0: none).
-_listener = {"tid": 0}
+_listener: dict = {"tid": 0, "stop": None}
 _status = Status(False, DEFAULT, False, "The desktop window is not running.")
 
 
+def _backend() -> str:
+    """"win32" (RegisterHotKey), "x11" (XGrabKey, `hotkey_x11`) or "" when this desktop has no way."""
+    if sys.platform == "win32":
+        return "win32"
+    return "x11" if sys.platform.startswith("linux") and not _why_not() else ""
+
+
+def _why_not() -> str:
+    """The sentence for a desktop with no backend (empty on Windows and on a usable X11 session)."""
+    if sys.platform == "win32":
+        return ""
+    if sys.platform == "darwin":
+        return "A global hotkey is not available on macOS yet. Use the capture button in the app."
+    if sys.platform.startswith("linux"):
+        from tessellate.core import hotkey_x11
+
+        return hotkey_x11.unavailable()
+    return "A global hotkey is not available on this system."
+
+
 def supported() -> bool:
-    return sys.platform == "win32"
+    return bool(_backend())
 
 
 def status() -> Status:
@@ -94,6 +114,17 @@ def status() -> Status:
 
 
 def _listen(mods: int, vk: int, combo: str, done: dict, ready: threading.Event) -> None:
+    if _backend() == "x11":
+        from tessellate.core import hotkey_x11
+
+        stop = threading.Event()
+        done["stop"] = stop.set
+        hotkey_x11.listen(mods, combo.split("+")[-1], done, ready, _action, stop)
+        return
+    _listen_windows(mods, vk, done, ready)
+
+
+def _listen_windows(mods: int, vk: int, done: dict, ready: threading.Event) -> None:
     """One thread owns the registration: the system delivers WM_HOTKEY to the thread that asked."""
     import ctypes.wintypes
 
@@ -117,11 +148,14 @@ def _listen(mods: int, vk: int, combo: str, done: dict, ready: threading.Event) 
 
 
 def _stop() -> None:
-    if _listener["tid"] and supported():
+    if _listener.get("stop"):
+        _listener["stop"]()  # the X11 loop wakes within a quarter second and ungrabs
+    elif _listener["tid"] and sys.platform == "win32":
         import ctypes
 
         ctypes.windll.user32.PostThreadMessageW(_listener["tid"], _WM_QUIT, 0, 0)
     _listener["tid"] = 0
+    _listener["stop"] = None
 
 
 def apply(combo: str, enabled: bool = True) -> Status:
@@ -135,7 +169,7 @@ def apply(combo: str, enabled: bool = True) -> Status:
             return _status
         _stop()
         if not supported():
-            _status = Status(False, text, False, "A global hotkey works in the Windows app for now.")
+            _status = Status(False, text, False, _why_not())
         elif _action is None:
             _status = Status(True, text, False, "The desktop window is not running.")
         elif not enabled:
@@ -146,9 +180,11 @@ def apply(combo: str, enabled: bool = True) -> Status:
             threading.Thread(target=_listen, args=(mods, vk, text, done, ready), daemon=True, name="hotkey").start()
             ready.wait(5)
             if "error" in done:
-                _status = Status(True, text, False, f"{text} is already used by another program. Pick another combination.")
+                why = done["error"] if isinstance(done["error"], str) and done["error"] != "" and not done["error"].isdigit() else ""
+                _status = Status(True, text, False, why and f"{text} could not be set: {why}." or f"{text} is already used by another program. Pick another combination.")
             else:
                 _listener["tid"] = done.get("tid", 0)
+                _listener["stop"] = done.get("stop")
                 _status = Status(True, text, True, "")
         return _status
 

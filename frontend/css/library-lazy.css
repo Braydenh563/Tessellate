@@ -20241,3 +20241,23 @@ input[type="color"].wb-mixed {
   flex: 1;
   border-top: 1px dashed var(--border);
 }
+
+/* A file a job is reading or captioning (MediaBusy, lightbox.js): on a tile the
+   host floats over the picture's corner, and the chip outranks the tile's
+   grey, wrapping chip rule by name. An empty host has no box to show. */
+.library-image-tile .media-busy-host > .chip.chip-busy.media-busy-chip {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.media-busy-host:empty {
+  display: none;
+}
+.library-image-frame > .media-busy-host {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 2;
+  background: var(--modal-bg-opaque);
+  border-radius: var(--radius-sm);
+}

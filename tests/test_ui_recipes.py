@@ -9364,3 +9364,16 @@ def test_one_top_bar_glyph_names_one_destination():
     bell = re.search(r'id="notif-btn".*?<i class="ph (ph-[a-z-]+)"', html, re.S).group(1)
     assert len(set(tabs)) == len(tabs), tabs
     assert bell not in tabs, bell
+
+
+def test_a_file_under_a_job_wears_the_media_busy_chip():
+    """L-general-736: one chip, the shared ring, a polite live host, repainted from the polled tasks."""
+    js = (ROOT / "frontend/js/lightbox.js").read_text(encoding="utf-8")
+    assert 'setLabel(next, `ph:spin ${word}…`)' in js and '"chip chip-busy media-busy-chip"' in js
+    assert 'setAttribute("aria-live", "polite")' in js and '"mm-tasks"' in js
+    assert 'new Event("mm-tasks")' in (ROOT / "frontend/js/status-bar.js").read_text(encoding="utf-8")
+    assert "MediaBusy.host(" in (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
+    assert "MediaBusy.host(" in (ROOT / "frontend/js/lightbox-view.js").read_text(encoding="utf-8")
+    # The tile-only rules live in the Library's lazy sheet: in the boot sheets they put boot CSS over its gzip cap.
+    css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
+    assert ".media-busy-host:empty" in css and "var(--space-2)" in css.split(".library-image-frame > .media-busy-host")[1][:200]
