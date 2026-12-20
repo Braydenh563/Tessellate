@@ -3262,7 +3262,7 @@ span > .chip {
    flush on it. A 2px outline on top of the accent edge drew 3px, the
    "thick" ring of the picker's report (INBOX 572). */
 .search-field:focus-within {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent);
   border-color: var(--accent);
 }
 

@@ -21,3 +21,10 @@ def test_bar_drops_in_on_hover_and_focus():
 def test_settings_toggle_wired():
     assert 'id="status-autohide-toggle"' in SETTINGS
     assert '"status-autohide-toggle"' in ROWS
+
+
+def test_search_field_focus_ring_is_the_two_px_ring():
+    """L-ui-modernisation-485: a search well's focus ring is the app's 2 px accent ring, not a 1 px one."""
+    css = Path("frontend/css/04-chat-dock-appearance.css").read_text()
+    block = css.split(".search-field:focus-within {")[1].split("}")[0]
+    assert "outline: 2px solid var(--accent)" in block
