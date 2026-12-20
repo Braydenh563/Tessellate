@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Filing: a words-filed note's second opinion keeps the model's new category as a chip on the note (`janitor.review_words_filed` takes and remembers the proposal, as capture does), where it used to stay on the pass's thread (L-general-972).
 - Search: a typo-corrected first page counts its total for the corrected query; measured over nine typos of "dentist" in a 5-note notebook the engine's own correction already supplies the hits and the total reads 5 each time, so no code changed, and `tests/test_search_total_typo_l884.py` holds it (L-general-884).
 - Filing: each word's weight over every category is summed once per note, not once per candidate (`filing_evidence.evidence` takes the note's memo), so 300 categories no longer square the work (L-general-787).
 - Security: making or bringing back a tool-server token (`POST /mcp-clients`, `/mcp-clients/{id}/restore`) is this computer only; a device on the network can still list and revoke (L-general-640; the password step is left to its own row).

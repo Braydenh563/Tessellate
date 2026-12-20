@@ -30,5 +30,6 @@ def test_the_guard_refuses_a_device_on_the_network():
 
 def test_this_computer_still_mints_and_restores(client):
     cid = client.post("/mcp-clients", json={"name": "Editor"}).json()["client"]["id"]
-    assert client.delete(f"/mcp-clients/{cid}").status_code == 200
-    assert client.post(f"/mcp-clients/{cid}/restore").status_code == 200
+    revoked = client.delete(f"/mcp-clients/{cid}")
+    restored = client.post(f"/mcp-clients/{cid}/restore")
+    assert (revoked.status_code, restored.status_code) == (200, 200)
