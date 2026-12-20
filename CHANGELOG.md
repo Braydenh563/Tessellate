@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Audit: only the week digest card and the focus note render markdown on the dashboard; every other widget shows stripped text; a test pins the set (L-general-698).
 - Closed: Quick access already offers every tab and every palette command as a tile (measured: 85 catalogue tiles, 8 of 8 tabs), so no button is missing (L-general-686).
 - A reload no longer reopens Settings from its address (measured: after reload settings-modal hidden, address #/dashboard; was open on #/settings/general); a pasted address still opens it (L-general-663).
 - Export JSON and CSV tooltips name goals and lists among what is not in them (L-general-661).
