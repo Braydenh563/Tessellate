@@ -14,6 +14,12 @@ def test_fields_are_stored():
     assert d.boundary_fill == "blue" and d.topic_sticky == "check the budget"
 
 
+def test_a_board_sticky_still_saves():
+    """A topic's note once shared the board sticky's field name and every new board sticky was refused with a 422."""
+    d = WhiteboardObjectData(content="", sticky=True, bg="#fff4a3")
+    assert d.sticky is True
+
+
 def test_fill_pattern_and_sticky_length_rejected():
     import pytest
 

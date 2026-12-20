@@ -55,10 +55,11 @@ function wbCompanionHeld(event, why) {
 //: is not one, its hit band is canvas), an object or a handle. One test for
 //: the touch pan above and the area select in initWhiteboard, which must
 //: agree about what a press on nothing is.
+//: `.wb-handle-frame`: a lone item's grips sit there, outside the item (L-whiteboard-121).
 function wbIsBareCanvas(target) {
   return !target?.closest?.(
     ".node-card, .sketch-group:not(.wb-link-sketch), .wb-object,"
-    + " .wb-sketch-handle-group, .wb-resize-handle",
+    + " .wb-sketch-handle-group, .wb-resize-handle, .wb-handle-frame",
   );
 }
 
