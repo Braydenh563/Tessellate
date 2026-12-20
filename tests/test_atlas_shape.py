@@ -1453,7 +1453,10 @@ def test_an_act_is_eased_into_as_well_as_out_of():
     # nothing in every probed run yet paid the hand-over's reads, so it changes
     # straight; every other act is still eased in.)
     assert 'if (act === "land" && nmb.afterLand) {' in AVATARS
-    assert "const change = joined ? () => (leave(), into()) : into;\n    if (lidsOnly) change();\n    else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
+    # L-world-class-1039 added one more straight change (peek down into peek back is one keyframe run), with its reason between the lines.
+    assert "const change = joined ? () => (leave(), into()) : into;" in AVATARS
+    assert 'if (lidsOnly || (was === "peekdown" && act === "peekback")) change();' in AVATARS
+    assert "else nameMarkBuddyBlend(buddy, change, NMB_CURVE.blend);" in AVATARS
     assert "const leave = () => {\n    if (easeOut) nameMarkBuddyEase(buddy, 1800);\n    buddy.classList.remove(`nmb-act-${was}`);" in AVATARS
     ms = int(re.search(r"NMB_CURVE = \{\s*blend: (\d+),", AVATARS).group(1))
     assert 250 <= ms <= 500

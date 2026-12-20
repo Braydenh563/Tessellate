@@ -2577,8 +2577,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* A prop's own motion holds still (INBOX 623): the bell's ring too. */
 /* The sky of the stars and the arms of tea and knitting hold their pose too, not a slowed loop. */
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy :is(.nmp-bell, .nmp-skyline),
-:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) :is(.nmb-arm-l, .nmb-arm-r) { animation: none !important; }
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-skyline,
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy:is(.nmb-act-tea, .nmb-act-knit) :is(.nmb-arm-l, .nmb-arm-r),
+:where(:root[data-motion="reduced"]:not([data-buddy-motion="full"])) #nm-buddy .nmp-bell { animation: none !important; }
 
 /* Its hands over its face, so drawn over its head (the figure keeps its
    drawing's order, arms under the head, and raised they were hidden). */
