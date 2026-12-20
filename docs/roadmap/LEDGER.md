@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 66 | 0 | 0 | 3 | 66 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 57 | 0 | 0 | 25 | 57 |
+| ui-modernisation | 0 | 56 | 0 | 1 | 25 | 56 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 181 | 0 | 2 | 49 | 181 |
-| all | 0 | 600 | 0 | 2 | 230 | 600 |
+| all | 0 | 599 | 0 | 3 | 230 | 599 |
 
 ## Dispatch
 
@@ -446,7 +446,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-505** `ui-modernisation` open, M: Settings pane switches under 50 ms via one checkVisibility helper replacing offsetParent checks. From BACKLOG audit 2026-12-19, BL-11-4, area performance, impact 2. Evidence: Two failed attempts and the blocker named in entry (settings-wiring.js:579, settings-find.js:297); L-world-class-622 not open
 - [ ] **L-ui-modernisation-507** `ui-modernisation` open, M: Per-surface font choice (UI, note body, code). From BACKLOG audit 2026-12-19, BL-15-1, area shell-settings, impact 2. Evidence: Atkinson Hyperlegible built (settings.html:2025 value readable); per-surface pair not in 00-tokens-shell.css
 - [ ] **L-ui-modernisation-508** `ui-modernisation` open, M: Per-surface accent colours. From BACKLOG audit 2026-12-19, BL-15-3, area shell-settings, impact 1. Evidence: Palette builder built (#harmony-base settings.html:1978), look import and export built; per-surface accents not found
-- [ ] **L-ui-modernisation-509** `ui-modernisation` open, S: Pick a free chord letter for View the Stack (s is Settings). From BACKLOG audit 2026-12-19, BL-start-of-the-nex-10, area shell-settings, impact 1. Evidence: CHORD_ACTIONS.s collision, no fix found
+- [ ] **L-ui-modernisation-509** `ui-modernisation` owner-call, S: Pick a free chord letter for View the Stack (s is Settings). Owner call 2026-12-20: no "Stack" view exists in the app (grep of frontend finds none), so there is nothing to bind; say which feature is meant. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-10, area shell-settings, impact 1. Evidence: CHORD_ACTIONS.s collision, no fix found
 - [ ] **L-ui-modernisation-510** `ui-modernisation` open, M: One loading screen with skeleton and sheen for every main page. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-20, area design-system, impact 3. Evidence: TAB_SKELETONS frontend/js/navigation-tabs.js:200 covers graph library documents only
 - [ ] **L-ui-modernisation-511** `ui-modernisation` open, S: Dashboard default layout beyond the art tile. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-27, area dashboard, impact 2. Evidence: DASH_DEFAULT_WIDE is only art; taste call, best guess
 - [ ] **L-ui-modernisation-513** `ui-modernisation` open, L: Run the Escape and conventions pass on documents, notes, chat and the Library, one measured checklist each. From BACKLOG audit 2026-12-19, BL-whiteboard-parke-5, area accessibility, impact 2. Evidence: Board and map half built (canvasconventions.js, wbmarqueeescape.js); other four surfaces not; not in LEDGER; WHITEBOARD_PLAN Placed from INBOX 2026-09-23
