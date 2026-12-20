@@ -14,7 +14,7 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -289,6 +289,7 @@ class _Answer:
         #: a sentence with nothing to shift stays a quote, and a quote keeps its words (L-chat-330).
         shifted = realise.pin_deictic(realise.mend_splice(shifted), note.written, self.today)
         shifted = realise.past_plan(shifted, _due(note.note, s), self.today)
+        shifted = composer_stale.mend_how(shifted)  # the writer's slip, "how busy with assignments you have been relaxing" (L-chat-671)
         if text[:1].isupper():
             shifted = shifted[:1].upper() + shifted[1:]
         return shifted
