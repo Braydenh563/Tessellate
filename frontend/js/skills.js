@@ -473,8 +473,7 @@ async function downloadFromApi(path, fallbackName, unlocked = false) {
   try {
     const response = await api(path);
     const disposition = response.headers.get("Content-Disposition") || "";
-    const named = /filename="([^"]+)"/i.exec(disposition);
-    await saveFile(named ? named[1] : fallbackName, await response.blob());
+    await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
   } catch (error) {
     //: A locked private note answers 409 "Unlock first." (INBOX 1437): ask for
     //: the password through the usual prompt, then download once.

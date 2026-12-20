@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 
-
 from tessellate.core.lazyre import lazy_compile
 
 #: Han, kana, and the scripts that put no space between words (Thai, Lao,

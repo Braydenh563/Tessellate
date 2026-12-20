@@ -128,6 +128,11 @@
       }
       forgetDocEditLocally(saved.id);
       docSaveFailedSaid = false;
+      //: A failure's sentence ("Kept on this device until Tessellate answers.") goes when a save succeeds (L-documents-272).
+      if ($("doc-status").classList.contains("error")) {
+        $("doc-status").classList.remove("error");
+        $("doc-status").textContent = "";
+      }
       $("doc-saved").textContent = "Saved";
       if (!silent) toast("Document saved.");
       //: An open preview shows what was saved (D6).

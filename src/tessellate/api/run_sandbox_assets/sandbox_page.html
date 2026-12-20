@@ -127,12 +127,14 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
     }
     //: The console's listener (D8), on the same first line: an indirect
     //: `eval` runs at the worker's global scope, so it sees the script's own
-    //: top-level names, `let` and `const` included.
+    //: top-level names. A line's own `let` and `const` become `var`, which an
+    //: indirect eval keeps in that scope, so the next line still sees it (L-documents-282).
     var repl = "self.addEventListener('message',function(e){var m=e.data;if(!m||typeof m.mmEval!=='number')return;" +
       "function S(v){if(typeof v==='string')return JSON.stringify(v);if(typeof v==='function')return 'function '+(v.name||'(anonymous)');" +
       "if(v instanceof Error)return v.name+': '+v.message;try{var s=JSON.stringify(v);return s===undefined?String(v):s}catch(x){return String(v)}}" +
       "function E(x){return x instanceof Error?x.name+': '+x.message:'Uncaught '+S(x)}" +
-      "var r;try{r=(0,eval)(String(m.source))}catch(x){postMessage({t:'eval-done',ok:false,text:E(x)});return}" +
+      "var q=String(m.source).replace(/(^|[;\\n])(\\s*)(?:const|let)\\s+/g,'$1$2var ');" +
+      "var r;try{r=(0,eval)(q)}catch(x){postMessage({t:'eval-done',ok:false,text:E(x)});return}" +
       "if(r&&typeof r.then==='function'){r.then(function(v){postMessage({t:'eval-done',ok:true,text:'Promise resolved: '+S(v)})}," +
       "function(x){postMessage({t:'eval-done',ok:false,text:'Promise rejected: '+E(x)})});return}" +
       "postMessage({t:'eval-done',ok:true,text:S(r)})});";

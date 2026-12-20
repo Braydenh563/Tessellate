@@ -647,6 +647,13 @@
     //: drawn; the start moves right of an insertion at it and the end stays left.
     remap(changes) {
       const was = docProseFound;
+      //: A list made for another text (the editor was emptied at a lock and given the document again, `setState`, which no transaction
+      //: maps) reaches past this edit's start: none of it is this text's, and `mapPos` throws on it (L-documents-266).
+      if (was.some((finding) => finding.end > changes.length)) {
+        docProseFound = [];
+        if (this.painted === was) this.painted = docProseFound;
+        return;
+      }
       docProseFound = was.map((finding) => ({
         ...finding,
         start: changes.mapPos(finding.start, 1),

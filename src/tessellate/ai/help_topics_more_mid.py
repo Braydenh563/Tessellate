@@ -136,7 +136,7 @@ MID_TOPICS.extend(
                 "Timeline): the picture or a kind icon, its name, kind, size and "
                 "date. Click the card to open it; its ... menu has Open, Download, "
                 "Rename, Describe with AI, Edit description, Annotate a copy, Copy "
-                "as a link and Remove. Removing a file can be undone, and the "
+                "as a link, Save as a document and Remove. Removing a file can be undone, and the "
                 "upload is only deleted once nothing else uses it."
             ),
             "badge": {"label": "Notes", "tab": "notes"},

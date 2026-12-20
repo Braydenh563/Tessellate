@@ -223,6 +223,9 @@
     //: Wrapping and whitespace are about a file that does not wrap by itself:
     //: every type but prose, plain text and CSV included (INBOX 402).
     for (const id of ["doc-code-wrap-row", "doc-whitespace-row", "doc-minimap-row"]) $(id)?.classList.toggle("hidden", type.previewable);
+    //: Text size, line spacing and the formatting toolbar act on prose only (a code file's gutter is measured from its font, and the toolbar
+    //: is markdown): hidden, not left to do nothing (L-documents-280).
+    for (const id of ["doc-text-size", "doc-line-spacing", "doc-toolbar-mode"]) $(id)?.classList.toggle("hidden", !type.previewable);
 
     // Line numbers, and the monospace/tab behaviour that goes with them.
     //: On the fallback textarea only. CodeMirror owns its own `class` and

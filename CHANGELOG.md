@@ -82,6 +82,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Privacy (review of L-general-637 and L-general-791): with no vault a chat question is kept as before and Ask again works (hub decision 2026-12-20: no key, and the notes are plain too); with a vault the Ask history question is sealed too, older plain questions are sealed by the sweep after the next unlock and read as hidden while locked (L-general-804), a lock between the log write and the commit stores 'question hidden' instead of failing the turn, Activity and Ask history search read sealed questions while unlocked and never match the placeholder, a question is never folded into a write's payload, and the chat and run log lines give the question's length, not its words; a rolled-back picture release is not read again and a read still running is not queued twice
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
+- Documents: the editor is no longer blank after an idle lock and unlock; the lock watcher purged once per curtain change and emptied the freshly reopened document, now once per lock, and the caret returns where it was (L-documents-262, also 263 and 249)
+- Documents: an edit after the editor was emptied at a lock no longer throws "Position is out of range" from the spelling plugin; findings made for another text are dropped (L-documents-266)
+- Documents: Lua, Perl, PowerShell, Scala, GraphQL, Protocol Buffers, Vue, .env and Makefile files now import and open as code files, and .mts, .cts, .ipynb and .gql map to their types (L-documents-290)
 ## [0.8.0] - 2026-12-13
 
 - Reminders: ticking one off shows a toast with Undo, as snooze and a repeating tick already did (L-general-659).
@@ -172,6 +175,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings, Privacy opens with one line that says the notes stay on this computer and links Export and Clear and forget (L-general-702)
 - Tests: vendored JS version stamps are checked offline against a pinned advisory list, and mammoth has its VERSION.txt (L-general-678)
 - Privacy: an AI tool call's audit row keeps its arguments but masks secret-looking values and cuts long text with its length shown (L-general-781)
+- Documents: the / menu no longer opens inside a code block, a code span or the front matter (L-documents-270)
+- Documents: a drawn mermaid diagram is described to a screen reader by the labels in it (L-documents-275)
+- Documents: L-documents-269 (menu covered by a sections bar) does not reproduce at 1440x900 or 1280x720; the small-window case is L-documents-311
+- Documents: the code fence language chip and Copy button are 24 px, and 44 px on a touch screen, side by side (L-documents-274)
+- Documents: Text size, Line spacing and Show formatting toolbar are hidden for code files, where they did nothing (L-documents-280)
+- Documents: the Console keeps a line's const and let for the next line, as a REPL does (L-documents-282)
+- Documents: Shift+Enter runs the selection and Ctrl+Enter runs the cell in runnable code files, and the palette shows those keys (L-documents-284)
+- Documents: a downloaded .md or .zip keeps accented and non-Latin letters in its name, because the browser reads the UTF-8 filename* the server sends (L-documents-271)
+- Documents: Delete saves the words typed inside the autosave pause first, so Undo brings them back (L-documents-273)
+- Documents: a save that succeeds clears the failure sentence left in the status line (L-documents-272)
+- Documents: the palette offers Run, Run tests, Run selection and Run cell only for the file types that can run (L-documents-279)
+- Documents: the list, the history and the AI read a document's words the way the editor dock does (headings, list marks, links, fences and remarks are not words), so the counts agree (L-documents-250)
+- Attachment cards: a file in a note has a Save as a document action that reads it into Documents and links it from the note being edited (L-documents-303)
 - Search (L-general-797): a first page ranks the notebook once, not twice, and writes snippets and explanations only for the rows it returns (the search share of a request, CPU p50, 17.4 to 12.1 ms on the 500-note fixture; the "30 of 152" count is unchanged).
 - Boards gallery: a large board's thumbnail keeps the board's shape. The sampler keeps one item per cell of a coarse grid laid over the board instead of every Nth item, so a 300-item grid (20 by 15) draws as 36 blocks in 9 columns and 4 rows (before: 40 blocks on diagonal strands, 20 distinct x and 14 distinct y), and an outlier keeps its place (L-whiteboard-146).
 - Whiteboard: an SVG chosen, dropped or pasted as a picture is refused in words that fit it ("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram."), with nothing sent; the upload route has the SVG case for every other caller (before: a 415 and "Only images, PDFs and MP4 or WebM video can be dropped in here"; L-whiteboard-143).
