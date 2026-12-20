@@ -46,7 +46,7 @@
 
   function qaEditWords(field, value) {
     if (field === "date") return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-    if (field === "time") return new Date(`2000-01-01T${value}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    if (field === "time") return new Date(`2000-01-01T${value}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
     const options = field === "recurring" ? QA_EDIT_REPEATS : QA_EDIT_PRIORITIES;
     return options.find(([key]) => key === value)?.[1] || "Custom repeat";
   }

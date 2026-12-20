@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- The reminder chip's time and a document's "Saved" time follow the 12 or 24 hour setting; the Settings id list and the Appearance panel's copied rules are current again, and two kebab sheet tests read the function where it now sits (five tests that were red on the base).
 - The status bar and Chat's dock row cannot gain controls without folding one away: measured on the showcase notebook at 1440 the status bar draws 14 controls and Chat 13, and a lint and a sweep now hold those counts (L-ui-modernisation-646).
 - The large dialog size stays in the diagram bundle's stylesheet while the diagram builder is the only dialog that wears it; a lint fails the day a second one does, so the rule moves to a shared sheet instead of the boot cap rising (L-ui-modernisation-545).
 - Names: the Notes sub-tab that answers from your notes is "Ask your notes" everywhere (its heading, the first steps, the palette and the Guide said "Ask your notebook", which was cut in the Dashboard tile at 390 and 768 wide), and an empty state's button for a new note says "New note" with the plus, as the dock's button does, not "Capture a note"; both names are in DESIGN.md's glossary and held by tests/test_terms.py (L-ui-modernisation-610).
