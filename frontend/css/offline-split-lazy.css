@@ -5,6 +5,8 @@
 .ai-offline-note > .ai-offline-split {
   display: inline-flex;
   height: auto;
+  /* One control at its own width: the notice's `> div` grow rule stretched it to 480px and the label sat mid-pill. */
+  flex: none;
   margin-inline-start: auto;
 }
 
