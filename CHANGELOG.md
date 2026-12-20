@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Closed the web search history row: the Recent panel with re-run, remove and Clear recent already exists (L-general-733).
 - Closed two stale library and usability ledger rows with their evidence: the library verdicts are applied (rapidfuzz stays by the owner's 2026-12-07 choice) and the usability read was run (L-general-724, L-general-728).
 - Importing from Evernote, Notion or Obsidian keeps a note's files (an Evernote resource, a Markdown image or embed) as its attachments, and the import summary counts them (L-general-716).
 - Web search: an optional switch (Settings, Web search, off by default) also sends up to two rule-based rewrites of a query and fuses the answers by URL (L-general-684).
