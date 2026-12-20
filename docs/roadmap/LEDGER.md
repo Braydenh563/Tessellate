@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 357 | 2 | 8 | 233 | 359 |
+| general | 0 | 84 | 2 | 4 | 51 | 86 |
+| all | 0 | 358 | 2 | 8 | 233 | 360 |
 
 ## Dispatch
 
@@ -437,6 +437,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1103** `general` open, M: Companion direction, rest of L-general-876: after a save the in-app figure says where the note was filed with Move; both figures pause timers when the tab is hidden or the person is typing; the desktop figure says the top remark on a click (with L-chat-804). From L-general-876 leftover, worker g2b2 2026-12-20. Evidence: In-app click now asks /insights/remarks (companion-remark.js nameMarkBuddyAsk); the desk overlay and the after-save line are not built
 - [ ] **L-general-1009** `general` open, S: Still open from the W34 list: note titles and tags as known words for the document grammar filter (documents-prose-grammar.js:195-206); Tesseract and captioning re-run after restart for pictures that gave nothing; a drag-to-top-edge hang assertion (engine_consts.py:290 HANG_REACH, engine_input.py:237 _grab_edge) and a left versus right facing frame test; 866 :has( rules in frontend/css with no per-selector profile at 4x. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: grep results 2026-12-20, none referenced in tests/
 - [ ] **L-general-1104** `general` open, S: Tooling left from L-general-1008: radon D-grade functions graph_path, graph_local, _tool_sources, _dispatch_call, _run_and_record with no ratchet; two lazy import cycles; sealed refusal status 403 on /media and entries history against 409 on newer routes. From L-general-1008 remainder, worker g2bleft 2026-12-20. Evidence: complexity.yml:44 non-blocking; routes_files.py:1128; tests/test_import_module_cycles.py:130
+- [ ] **L-general-1106** `general` open, M: Stop writing a note's whole body into audit_log payloads twice over: store a revision id or a hash, not the text, where entry_revisions already holds it. From L-general-763 measurement 2026-12-20. Evidence: audit_log is 45.6% of a 27 MB scratch notebook; payloads 8.5 MB hold note bodies in created.after (2.8 MB), edited before/after (3.8 MB), revised.before (1.9 MB) that entries and entry_revisions already hold; core/events.py compact keeps the newest 5 events per entity whole; ARCHITECTURE.md standing decisions
 
 ## Owner calls
 
