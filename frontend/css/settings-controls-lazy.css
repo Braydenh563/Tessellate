@@ -847,3 +847,39 @@
 #settings-modal .settings-section :is(.settings-group, .fold-help-wrap, [id]) {
   scroll-margin-top: calc(var(--pane-stick-h, 0px) + var(--space-2));
 }
+
+/* Packages has no dock: its one fold's title is the pane's head, at the same size (L-ui-modernisation-488: 14.72 against 16). */
+#settings-modal #settings-extras .fold-help-wrap > .settings-fold > summary > .help-head > .inline-h3 {
+  font-size: var(--text-body);
+}
+
+/* The prose measure for the two Settings notes that are not `p.muted` (00-tokens-shell.css, L-ui-modernisation-606). */
+.log-dropped,
+.extras-caveat {
+  max-inline-size: 72ch;
+}
+
+/* The Settings heads' rhythm, moved here from 01-forms-settings.css for the boot budget: the pane draws after this sheet loads. */
+#settings-modal .settings-group > .help-head {
+  margin: var(--space-6) 0 var(--space-3);
+}
+#settings-modal .settings-group > .help-head:first-child {
+  margin-top: 0;
+}
+/* Same proximity rule the bare-heading case already has: the one short line
+   left under a heading belongs to it, so it sits tight underneath and the
+   next control keeps its distance. */
+#settings-modal .settings-group .help-head + p.muted:not(.empty-line) {
+  margin-top: calc(var(--space-2) * -1);
+  margin-bottom: var(--space-4);
+}
+
+#settings-modal details.settings-group[data-fold-key] > summary > h3,
+#settings-modal details.settings-group[data-fold-key] > summary > .help-head {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+#settings-modal details.settings-group[data-fold-key][open] {
+  padding-bottom: var(--space-6);
+}

@@ -779,7 +779,7 @@ window.addEventListener("storage", lookFromOtherWindow);
 // Which manual overrides are currently sitting on top of the theme. Shown in
 // the UI so "why isn't the theme's colour showing?" has a visible answer.
 const OVERRIDABLE_KEYS = [
-  "theme", "palette", "accent", "accent-custom", "page-bg", "font", "fontsize",
+  "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
   "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
   "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "zoom",
   "read-leading", "read-measure",

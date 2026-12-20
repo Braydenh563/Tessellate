@@ -1520,14 +1520,6 @@ function settleUndoFromToast(action) {
   renderUndoBar();
 }
 
-//: The toast "Undo" for an action already on the stack: it comes off the stack, then its inverse runs.
-function toastUndoOf(message, action) {
-  toastAction(message, "Undo", async () => {
-    settleUndoFromToast(action);
-    await action.undo().catch((e) => toast(e.message, true));
-  });
-}
-
 // A `PUT /entries/{id}` before/after snapshot: the shared inverse for every
 // kind of note-content edit (a manual text correction, an image attached or
 // removed from the body, a tag/category change from the edit form), since

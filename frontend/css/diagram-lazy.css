@@ -258,10 +258,19 @@
 }
 
 .dgm-split-handle.sidebar-resize {
-  position: static;
+  position: relative;
+  z-index: 1;
   height: auto;
   width: auto;
   align-self: stretch;
+}
+
+/* The divider is 13 px between the panes (the grid gap it replaces); the hit area is `--target-min` across (24 with a mouse, 44 under touch),
+   centred on it and reaching over the edges of both panes (L-ui-modernisation-500). */
+.dgm-split-handle.sidebar-resize::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc((var(--space-5) - var(--target-min)) / 2);
 }
 
 .dgm-plain .dgm-split-handle {
@@ -2224,18 +2233,6 @@
      20 + 24 = 44 across (measured: 8 gave 36, 10 gave 40). */
   .dgm-handle::after {
     inset: -12px;
-  }
-
-  /* The divider is 13 px between the panes (the grid gap it replaces); a finger gets 44 across, over the edges of both. */
-  .dgm-split-handle.sidebar-resize {
-    position: relative;
-    z-index: 1;
-  }
-
-  .dgm-split-handle.sidebar-resize::after {
-    content: "";
-    position: absolute;
-    inset: 0 calc((var(--space-5) - 44px) / 2);
   }
 }
 

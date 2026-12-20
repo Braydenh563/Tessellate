@@ -7848,7 +7848,8 @@ def test_a_split_inside_a_dialog_or_page_is_the_sidebar_handle_on_a_grid():
         assert needle in split, needle
     # A grid item, not the sidebars' absolute strip, and a variable on the grid, not a width on a panel.
     start = css.index(".dgm-split-handle.sidebar-resize {")
-    assert "position: static;" in css[start : css.index("}", start)]
+    # Relative since L-ui-modernisation-500 (its `::after` hit area needs a positioned box); still a grid item, never the sidebars' absolute strip.
+    assert "position: relative;" in css[start : css.index("}", start)] and "position: absolute;" not in css[start : css.index("}", start)]
     assert "--dgm-list" in css and "minmax(14rem, min(var(--dgm-list)" in css and "240px" in css
     # The diagram files never build a second handle of their own.
     for js in JS:

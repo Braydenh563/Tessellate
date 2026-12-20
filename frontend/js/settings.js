@@ -636,7 +636,11 @@ function currentAccentHex() {
 // visible after "clear my changes".
 function applyEffectiveAccent() {
   const root = document.documentElement;
-  const custom = prefs.get("accent-custom", null);
+  //: **A tab's own accent** (L-ui-modernisation-508): `accent-tabs` is `{tab: "#rrggbb"}`; the open tab's colour wins over the
+  //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
+  const tab = prefs.get("activeTab", null);
+  const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
+  const custom = (typeof own === "string" && hexToRgbParts(own) ? own : null) || prefs.get("accent-custom", null);
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's

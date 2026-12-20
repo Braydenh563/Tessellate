@@ -108,6 +108,7 @@
   function renderAppearance() {
     //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
     window.renderThemePresets();
+    document.dispatchEvent(new Event("appearance-rendered")); // the per-tab colours redraw on it (settings-controls-appearance.js)
     const holder = $("accent-swatches");
     holder.replaceChildren();
     for (const accent of ACCENTS) {
@@ -290,7 +291,7 @@
       "fontsize", "font", "density", "glass", "perf", "motion", "ui-motion", "reply-motion", "progress-motion", "avatar-motion", "avatar-follow", "avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark", "avatar-buddy-motion", "avatar-buddy-rest", "avatar-buddy-entrances", "bg-intensity", "accent",
       "contrast", "bgArt", "theme", "radius", "glass-blur", "glass-opacity",
       "glass-sheen", "glass-sheen-strength", "glass-controls", "page-wash", "bg-style", "bg-motion", "palette", "themePreset",
-      "accent-custom", "page-bg", "custom-css", "zoom",
+      "accent-custom", "accent-tabs", "page-bg", "custom-css", "zoom",
     ]) {
       prefs.remove(key);
     }

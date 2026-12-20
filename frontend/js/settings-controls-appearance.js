@@ -202,7 +202,7 @@
   function setCustomAccent(hex) {
     $("accent-offer").classList.add("hidden");
     prefs.set("accent-custom", hex);
-    applyCustomAccent(hex);
+    applyEffectiveAccent();
     renderAppearance();
     if (bgArtOn()) startBgArt();
     renderBrandLogo();
@@ -229,11 +229,50 @@
   wire("accent-custom-clear").addEventListener("click", () => {
     $("accent-offer").classList.add("hidden");
     prefs.remove("accent-custom");
-    applyCustomAccent(null);
+    applyEffectiveAccent();
     renderAppearance();
     if (bgArtOn()) startBgArt();
     renderBrandLogo();
   });
+  //: **Accent per tab** (L-ui-modernisation-508): one colour input and a Clear for each tab, stored as `accent-tabs`.
+  const ACCENT_TABS = [["dashboard", "Dashboard"], ["notes", "Notes"], ["chat", "Chat"], ["graph", "Graph"], ["library", "Library"], ["timeline", "Timeline"], ["reminders", "Reminders"]];
+  function renderAccentTabs() {
+    const holder = $("accent-tabs");
+    if (!holder) return;
+    const chosen = prefs.json("accent-tabs", {});
+    const save = (tab, hex) => {
+      const next = { ...prefs.json("accent-tabs", {}) };
+      if (hex) next[tab] = hex;
+      else delete next[tab];
+      if (Object.keys(next).length) prefs.set("accent-tabs", JSON.stringify(next));
+      else prefs.remove("accent-tabs");
+      applyEffectiveAccent();
+      if (bgArtOn()) startBgArt();
+      renderBrandLogo();
+    };
+    holder.replaceChildren(...ACCENT_TABS.map(([tab, label]) => {
+      const row = document.createElement("div");
+      row.className = "row setting-control";
+      const input = document.createElement("input");
+      input.type = "color";
+      input.value = chosen[tab] || "#4664f0";
+      input.setAttribute("aria-label", `${label} accent colour`);
+      const name = document.createElement("span");
+      name.textContent = label;
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "ghost small quiet";
+      clear.textContent = "Clear";
+      clear.setAttribute("aria-label", `Clear the ${label} accent`);
+      clear.hidden = !chosen[tab];
+      input.addEventListener("input", () => { clear.hidden = false; save(tab, input.value); });
+      clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); });
+      row.append(input, name, clear);
+      return row;
+    }));
+  }
+  document.addEventListener("appearance-rendered", renderAccentTabs);
+  renderAccentTabs();
   wire("page-bg-custom").addEventListener("input", (e) => {
     prefs.set("page-bg", e.target.value);
     applyPageBackground(e.target.value);

@@ -55,6 +55,14 @@ below). Versioning is `0.x` while the app stabilises.
 - Skills: a run that can write takes one silent snapshot first (Backups lists it as "Before a skill run", kept a day, not repeated inside 30 minutes) (L-chat-832).
 - Search: an optional re-rank of the top 20 hits by the helper model, blended with the fused order by reciprocal rank, off by default behind Settings, Search "Re-rank search results" (`search/rerank.py`, L-chat-824).
 - Sweeps: deepflows `clickSwitch` waits until the switch is the hit target at its own middle (and names what covers it) instead of timing out on #settings-modal (L-general-788).
+- Markdown: importing your own export back into the same notebook adds nothing (same date and words are the same note, reported as "already in"; a binned note still comes back), and a board's stub is no longer written as an empty note (L-general-660).
+- Filing: the corrections block quotes each moved note's words inside the data fence like its neighbours, so a note cannot pass as an instruction there (L-general-610).
+- Accent per tab: Settings, Appearance gives each tab its own colour (contrast-safe like a custom accent); the open tab's wins and the others keep yours. Measured: Graph #d3460f, back to #2f5bd3 on Notes (L-ui-modernisation-508).
+
+- Packages head is the pane-head size (14.72 to 16 px) and the graph legend entry sits on the 28 px floor (29 to 28); the Graph isolated arc and legend rows no longer reproduce (L-ui-modernisation-488, 481).
+
+- Prose capped at 72 characters wide (Settings, Library and Reminders notes were 118 to 238 at 1920); the diagram divider's hit area is `--target-min` across for a mouse too; the Doctor's Re-index button no longer breaks the Settings bundle at load (L-ui-modernisation-500, 606).
+
 - Diagram list: a connector label ("· Yes") no longer breaks onto two lines (38px to 19px, same line as its target). The Chat header New chat card no longer reproduces: ghost buttons, transparent border, one 1px panel.
 - Note cards draw the gist only when it is not the note's own opening line (no more title-twice). The rail's Search everything and the dock's Filter notes differ in scope and label, so both stay.
 - Narrow docks keep their title whole (no find zone: identity never shrinks below its text, controls wrap only if needed); pointer phones drop the empty reminder action row (card 106px to about 80px).

@@ -56,7 +56,12 @@
   margin-bottom: var(--space-5);
 }
 
+#library-empty-text {
+  max-inline-size: 72ch;
+}
+
 .library-overview-note {
+  max-inline-size: 72ch; /* the prose measure (L-ui-modernisation-606) */
   flex-basis: 100%;
   margin: 0;
   font-size: var(--text-sm);
