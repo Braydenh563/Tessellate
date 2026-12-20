@@ -14,6 +14,9 @@
     if (!roots.length) return;
     //: Unseen, the lids take each new place at once (their transitions off, the CSS, L-ui-modernisation-201), so a blink
     //: first waits out the face's own move under them (a turn of the head, under 300ms), at most three times.
+    //: A page still arriving (`uiSettlingUntil`) is waited out first: the read below would restyle all of it.
+    const arriving = waited < 3 ? (globalThis.uiSettlingUntil || 0) - performance.now() : 0;
+    if (arriving > 0) return void setTimeout(() => atlasBlinkMay(box) && atlasBlink(box, slow, waited + 1), arriving + 16);
     const wait = waited < 3 ? atlasBlink.settling(box) : 0;
     if (wait) {
       setTimeout(() => atlasBlinkMay(box) && atlasBlink(box, slow, waited + 1), wait);
@@ -82,6 +85,10 @@
       atlasState.blinkTimer = setTimeout(atlasBlinkTick, ATLAS_BLINK_TYPING_MS);
       return;
     }
+    //: **Nor while a page is arriving** (L-general-1110: `atlasBlink.settling`'s `getAnimations` and `atlasBlinkMay`'s style read paid
+    //: a flipped tab's or Settings' restyle inside this timer, 12.8ms median and 23 max at 4x): the next tick finds it drawn.
+    const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
+    if (arriving > 0) return void (atlasState.blinkTimer = setTimeout(atlasBlinkTick, arriving + 16));
     const boxes = [...document.querySelectorAll(".atl-figure-box")];
     for (const box of boxes) {
       if (!atlasBlinkMay(box)) continue;

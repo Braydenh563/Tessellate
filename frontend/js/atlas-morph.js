@@ -296,6 +296,14 @@
       clearTimeout(m.timer);
       const box = rig.box;
       if (!box.isConnected) return;
+      //: **Not while a page is arriving** (L-general-1106; `uiSettlingUntil`, as `atlasRigWake.look`): `rest.sync` below asks
+      //: `getAnimations`, which restyles the whole page, and the first step after Settings closed paid that (105ms at 4x).
+      const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
+      if (arriving > 0) {
+        m.at = 0;
+        m.timer = setTimeout(step, arriving + 16);
+        return;
+      }
       const root = document.documentElement;
       const shown = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
       const lite = root.hasAttribute("data-atlas-lite");
@@ -361,6 +369,13 @@
     atlasTailCalm.rest.wake.delete(m.wake);
     m.wake = () => {
       if (!rig.box.isConnected) return;
+      //: An input's wake in the window waits it out, as the step does (it syncs the rest by the same `getAnimations`).
+      const arriving = (globalThis.uiSettlingUntil || 0) - performance.now();
+      if (arriving > 0) {
+        clearTimeout(m.wakeLater);
+        m.wakeLater = setTimeout(m.wake, arriving + 16);
+        return;
+      }
       atlasTailCalm.rest.sync(rig.box, low.state);
       //: The pacer (avatars.js) sleeps a second at a time while it rests; input starts its next beat now.
       atlasTailCalm.rest.pacer?.();

@@ -28,9 +28,10 @@ def test_the_fold_help_placement_reads_every_wrap_before_it_writes_any():
     # No style write outside the returned closure.
     before_write = place[: place.index("return () => {")]
     assert "help.style" not in before_write
-    wire = SECTIONS[SECTIONS.index("function wireFoldHelps()") :][:1400]
-    assert "writes.push(placeFoldHelp(wrap));" in wire
-    assert wire.index("writes.push(placeFoldHelp(wrap));") < wire.index("for (const write of writes) write?.();")
+    # The job's read returns the write; the shared observer runs every read before any write (L-general-1106 moved it there).
+    wire = SECTIONS[SECTIONS.index("function wireFoldHelps()") :][:900]
+    assert "read: () => placeFoldHelp(wrap)" in wire
+    assert "write: (write) => write?.()" in wire
 
 
 def test_a_new_composer_box_is_judged_by_the_size_observer_not_measured_at_its_build():

@@ -359,6 +359,9 @@ function closeSettingsModal() {
   //: Focus first, then hide (INBOX 1726: 123ms, 105 forced layout at 4x): the reads find a clean page.
   focusBackTo(overlayReturnFocus, "#settings-btn");
   overlayReturnFocus = null;
+  //: The page is arriving as it is when Settings opens (L-general-1106): the companion's timers read after this hide
+  //: (`getAnimations` flushes all style), and held 105ms of it at 4x on the Dashboard; they wait out the window.
+  window.uiSettlingUntil = performance.now() + 400;
   $("settings-modal").classList.add("hidden");
   document.body.classList.remove("settings-open");
 }
