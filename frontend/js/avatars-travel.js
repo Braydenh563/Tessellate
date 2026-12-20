@@ -377,8 +377,8 @@
     const moving = nmb.anim;
     //: L-general-799: the move's end looks at the pointer again, so a mouse that stayed far and still while it
     //: walked puts it back out of the hit test (`away` answers no until every animation has finished).
+    moving?.finished.then(() => nmb.anim === moving && K.nameMarkBuddyState(buddy), () => {});
     moving?.finished.then(() => {
-      if (nmb.anim === moving) K.nameMarkBuddyState(buddy);
       K.nameMarkBuddyPointer?.mark();
     }, () => {});
     if (buddy.dataset.legs !== (spot.legs || "")) {
