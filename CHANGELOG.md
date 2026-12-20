@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Help popovers: closing one whose place in the page had moved no longer raises a page error; it goes back to the end of its section.
 - Reminders: a due time or a repeat that would land past the calendar's last year (31 December 9999 west of UTC, or a monthly repeat rolling into year 10000) is refused in plain words and left as it was, instead of a server error
 - Library: restoring a selection's tags with an item that has no id, or a non-numeric one, answers 422 instead of a server error; Undo of a bulk edit is unchanged
 - Insights: confirming a pattern whose notes are gone now answers 422 in plain words, instead of a server error and a half-written fact
