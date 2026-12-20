@@ -31,6 +31,7 @@ def _web_search(session: Session, args: dict) -> dict:
             limit=5,
             searxng_url=searxng_url or None,
             provider=provider,
+            **websearch.expansion(config),
         )
     except websearch.WebSearchError as exc:
         raise ToolError(str(exc), reason=exc.reason) from exc

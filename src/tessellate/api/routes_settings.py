@@ -463,6 +463,7 @@ class PreferencesBody(BaseModel):
     # copy still says two.
     web_search_enabled: bool | None = None
     web_store_enabled: bool | None = None
+    web_search_expand: bool | None = None
     # Q22 (audit 1028 K13): whether an outside MCP client may change notes.
     mcp_writes_enabled: bool | None = None
     # The other opt-in network call (Settings -> About): see core.config.
@@ -883,6 +884,7 @@ def _prefs_web_updates_voice(config) -> dict:
     return {
         "web_search_enabled": config.get_preference("web_search_enabled", False),
         "web_store_enabled": config.get_preference("web_store_enabled", True),
+        "web_search_expand": config.get_preference("web_search_expand", False) is True,
         "update_check_enabled": config.get_preference("update_check_enabled", False),
         "auto_update_enabled": config.get_preference("auto_update_enabled", False),
         "show_update_bar": config.get_preference("show_update_bar", True),

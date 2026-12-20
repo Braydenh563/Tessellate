@@ -88,6 +88,7 @@ def web_search(
             limit=max(1, min(limit, 20)),
             searxng_url=searxng or None,
             provider=provider,
+            **websearch.expansion(deps.get_config()),
         )
     except websearch.WebSearchError as exc:
         #: The cause travels as `code` (INBOX 1556), so the panel offers to start

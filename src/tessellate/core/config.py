@@ -66,6 +66,8 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # Pages read in a chat are kept here for a week, on this computer only
     # (search/webstore.py); off keeps nothing new.
     "web_store_enabled": True,
+    # Also send rule-based variants of a web query, fused by URL (search/websearch.py). Off: more requests to the engine.
+    "web_search_expand": False,
     # Asked for directly, alongside the Windows installer: since a release
     # only ships when someone remembers to tag one, nothing ever told a
     # person running an installed build that a newer version existed. The

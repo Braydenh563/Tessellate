@@ -709,6 +709,7 @@ HELP_TOPICS: list[dict] = [
             "search, or with the Web button in Chat (it asks first; with web on, a click "
             "opens the panel, or turns web off if it is open): only your search words are sent out, "
             "never your notes, and never a question about your own notes or records. "
+            "The switch Also search a shorter wording of my question (off until you turn it on) sends up to two rewrites too and merges the answers by page. "
             "It runs in Agent mode: there the assistant looks something up online "
             "when asked, and a Chat question your notes do not answer is answered "
             "from the pages found, a line a page, cited by its address. In Ask and in Chat's Ask "

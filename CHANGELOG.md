@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Web search: an optional switch (Settings, Web search, off by default) also sends up to two rule-based rewrites of a query and fuses the answers by URL (L-general-684).
 - Find by meaning with no model: an offline general thesaurus (9,580 everyday words, WordNet, 383 KB) adds up to four synonyms after the curated lists (L-general-682).
 - Skills: a run that can write takes one silent snapshot first (Backups lists it as "Before a skill run", kept a day, not repeated inside 30 minutes) (L-chat-832).
 - Search: an optional re-rank of the top 20 hits by the helper model, blended with the fused order by reciprocal rank, off by default behind Settings, Search "Re-rank search results" (`search/rerank.py`, L-chat-824).

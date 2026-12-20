@@ -51,6 +51,7 @@ LABELS: dict[str, str] = {
 PREFERENCE_LABELS: dict[str, str] = {
     "web_search_enabled": "Web search",
     "web_store_enabled": "Keeping web pages",
+    "web_search_expand": "Wider web searches",
     "mcp_writes_enabled": "Writes from other apps",
     "update_check_enabled": "Update checks",
     "auto_update_enabled": "Automatic updates",
