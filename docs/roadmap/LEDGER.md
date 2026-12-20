@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 205 | 0 | 5 | 55 | 205 |
+| chat | 0 | 204 | 0 | 5 | 55 | 204 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 579 | 0 | 24 | 230 | 579 |
+| all | 0 | 578 | 0 | 24 | 230 | 578 |
 
 ## Dispatch
 
@@ -190,7 +190,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-781** `chat` open, M: [med] The in-app companion has almost nothing to say. A click gives one of two lines per mood for ever; none is about the notebook; idle for 25 s gives one pout and no words. It is absent (`nmb-away`) on Notes and Chat, where the work happens. From deep audit ai 2026-12-19, A17, med ux. Evidence: 10 clicks on `.nm-buddy-face`: only "All is well." and "Breathe." (plus "Hmph." after a drag). `frontend/js/avatars-lines.js` NAME_MARK_LINES: 2 lines per mood. Remarks come from `/insights/remarks`, capped at 3 a day (`frontend/js/companion-remark.js`). Verified: run (companion.js, companion2.js). Fix (the class): Poke lines come from the same fact bank as the dashboard (due today, newest note, streak, a "did you know" from help), 10+ per mood per persona, never the same twice running. Compare Duolingo's Duo or Finch: each tap says something about your day.
 - [ ] **L-chat-782** `chat` open, S: [low] Companion eyes with "follow the pointer" on: 7 of 30 pointer positions left both eyes looking away from the pointer. INBOX 1905a (one eye only) was not reproduced: 0 of 30. Follow is off by default. From deep audit ai 2026-12-19, A18, low ux. Evidence: `#avatar-follow` on, 1440x900: e.g. pointer 500px left of the face, pupils offset right. `audit/ai/companion2.js` output. Verified: run. Fix (the class): open (1905a), not reproduced at 1440x900@1; the 7 of 30 is a new row; cause not traced.
 - [ ] **L-chat-783** `chat` open, S: [low] INBOX 1919 (right-click mid-poof opens no menu): not reproduced. 25 poofs caught mid-animation, 25 menus opened. From deep audit ai 2026-12-19, A19, low broken. Evidence: 1440x900 @1x only; the report's sizes (800x600 @1.5, 1280x800 @1.5) were not rerun. `frontend/js/avatars-go.js:660`. Verified: run. Fix (the class): open, not reproduced at this size; rerun at the reported sizes before closing.
-- [ ] **L-chat-784** `chat` open, S: [low] Small targets on the ai surface (WCAG 2.5.8 wants 24x24). From deep audit ai 2026-12-19, A20, low a11y. Evidence: 1440 light: `#ask-use-ai` 32x18; Next chips under an answer 173x20 and 95x20; persona menu rows and companion menu rows 35px (44px at 390, fine). Citation links 14x18 are inline (exempt). Verified: run. Fix (the class): The chip recipe's min-height token (24px desktop, 44px touch).
 - [ ] **L-chat-787** `chat` open, S: [low] Persona choice at 390 is two levels down with no hint: the pill is not in the dock; it is inside "More chat settings" (sheet "How it answers"). The pill menu there opens without moving focus into it (at 1440 focus lands on the current row). From deep audit ai 2026-12-19, A23, low ux. Evidence: 390x844: `#chat-voice-pill` hidden until `#chat-dock-more-btn` is tapped; menu rect 14,404 362x427, rows 44px; `document.activeElement` text empty after open. Verified: run (pill.js). Fix (the class): Show the persona mark on the "More" button at phone width, or a line in the welcome ("Answering as Coach, change").
 - [ ] **L-chat-790** `chat` open, S: [low] With a model on, "what can you do" under Coach hands the model "Atlas here. ... With your model running, Atlas can also write drafts", and help text headed "Atlas, the guide". Same root as A5. From deep audit ai 2026-12-19, A26, low ai. Evidence: System prompt read from the fake: "You are an encouraging personal coach ... The app's own answer to this, a fact to use in your reply: Atlas here. Without a model I can still answer ..." Verified: run (why.js). Fix (the class): Capability text is written without a name ("Without a model the app can still ...") and the persona's own name is filled in.
 - [ ] **L-chat-791** `chat` open, S: [low] A bare "hi" with a model on costs a model round to rephrase one fixed line. From deep audit ai 2026-12-19, A27, low perf. Evidence: "hi" under Coach: one `/api/chat` with user message "<<<data app facts>>> Game face on, champ. What shall we look up? <<<end data>>> My question: hi". Verified: run (fake). Fix (the class): Greetings and thanks are answered by the composer even with a model on (instant), or the model greets from the persona prompt alone.
