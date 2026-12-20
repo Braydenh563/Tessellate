@@ -717,9 +717,26 @@ const DOC_JS_MEMBERS = {
 
 const DOC_JS_COMMON_MEMBERS = "map filter reduce forEach find findIndex some every includes join slice splice push pop shift unshift sort reverse indexOf length concat flat flatMap split trim toUpperCase toLowerCase replace replaceAll startsWith endsWith padStart padEnd then catch finally";
 
+//: What a `const name = ...` holds when the right side says so (L-documents-295): an array
+//: literal, a string literal or a promise. Its own members come first and the other kinds'
+//: are dropped; anything else keeps the shared list.
+const DOC_JS_TYPE_MEMBERS = {
+  array: "map filter reduce forEach find findIndex some every includes join slice splice push pop shift unshift sort reverse indexOf length concat flat flatMap",
+  string: "split trim toUpperCase toLowerCase replace replaceAll startsWith endsWith padStart padEnd includes indexOf slice length concat",
+  promise: "then catch finally",
+};
+
+function docJsInferType(text, name) {
+  const rhs = new RegExp(`\\b(?:const|let|var)\\s+${name.replace(/\$/g, "\\$")}\\s*=\\s*([^;\\n]*)`).exec(text)?.[1] || "";
+  if (/^\[/.test(rhs) || /^new\s+Array\b/.test(rhs) || /^Array\.(?:from|of)\b/.test(rhs)) return "array";
+  if (/^(["'`])/.test(rhs) || /^String\(/.test(rhs)) return "string";
+  if (/^new\s+Promise\b/.test(rhs) || /^(?:fetch|Promise\.\w+)\(/.test(rhs) || /\.(?:then|catch|finally)\(/.test(rhs)) return "promise";
+  return "";
+}
+
 //: The keys of `const name = { a: 1, b() {} }` in the file, or an empty list.
 function docJsObjectKeys(text, name) {
-  const body = new RegExp(`\\b(?:const|let|var)\\s+${name}\\s*=\\s*\\{([^}]*)\\}`).exec(text)?.[1] || "";
+  const body = new RegExp(`\\b(?:const|let|var)\\s+${name.replace(/\$/g, "\\$")}\\s*=\\s*\\{([^}]*)\\}`).exec(text)?.[1] || "";
   return [...body.matchAll(/(?:^|,)\s*(\w+)\s*[:(]/g)].map((m) => m[1]);
 }
 
@@ -733,9 +750,11 @@ function docJsMemberSource() {
     const receiver = before.text.slice(0, dot).replace(/\?$/, "");
     const own = /^[\w$]+$/.test(receiver) ? docJsObjectKeys(docStr(context.state.doc), receiver) : [];
     const listed = (DOC_JS_MEMBERS[receiver] || "").split(" ").filter(Boolean);
+    const kind = /^[\w$]+$/.test(receiver) && !own.length && !listed.length ? docJsInferType(docStr(context.state.doc), receiver) : "";
     const rows = (names, boost, detail) => names.map((label) => ({ label, boost, detail, type: /^[A-Z_0-9]+$/.test(label) ? "constant" : "method" }));
     const options = own.length || listed.length
       ? [...rows(own, 3, "this file"), ...rows(listed, 2, receiver)]
+      : kind ? rows(DOC_JS_TYPE_MEMBERS[kind].split(" "), 1, kind)
       : rows(DOC_JS_COMMON_MEMBERS.split(" "), -2, "array, string or promise");
     return { from: before.from + dot + 1, validFor: /^[\w$]*$/, options };
   };
