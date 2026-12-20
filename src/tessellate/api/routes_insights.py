@@ -203,7 +203,7 @@ def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), s
         "punctuation": mark,
         #: Composed phrases are name-free; the server decides which take the
         #: name (`ai/address.py`: the first of the day, about one in three, never a question).
-        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block, phrase, persona) or (names_you and mark != "?"),
+        "append_name": address.dashboard_append(address.name_of(config), mark, user_now(config).date(), block, phrase, persona) or (names_you and mark != "?" and address.name_fits(phrase)),
         "source": source,
     }
 

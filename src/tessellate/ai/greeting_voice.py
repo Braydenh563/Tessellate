@@ -23,6 +23,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from tessellate.ai import address
 from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_voices as pv
@@ -150,6 +151,9 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]
     if voice.who:
         plain.append((f"This is {voice.who}, and you are welcome here", "."))
+    if voice.names_you:
+        #: A prompt that asks for the name gets lines the name can end with one comma (L-chat-766).
+        plain = [(p, m) for p, m in plain if address.name_fits(p)] or plain
     return list(dict.fromkeys(plain)), list(dict.fromkeys(context))
 
 
