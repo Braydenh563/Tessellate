@@ -26,6 +26,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
 
+- Command palette result count (L-general-662): already built (`#palette-count`, `app-palette.js`); measured "27 results" after typing "note", closed.
+
 - Reminders API: `PUT` with `done: true` rolls a repeating reminder to its next time, as `/complete` does (L-general-664).
 
 - Lock screen: the password rule reads "Use at least 8 characters" in both the setup note and the error (L-ui-modernisation-494).
