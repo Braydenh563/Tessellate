@@ -50,7 +50,7 @@ def test_tab_closes_an_open_menu_and_letters_find_a_row():
 
 
 def test_the_confirm_and_prompt_dialogs_are_named_and_described():
-    app = _js("app.js")
+    app = _js("dialogs.js")
     confirm = app[app.index("function confirmDialog") : app.index("function promptDialog")]
     assert 'overlay.setAttribute("aria-labelledby"' in confirm
     assert 'overlay.setAttribute("aria-describedby", text.id)' in confirm

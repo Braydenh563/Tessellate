@@ -405,11 +405,14 @@
 
   function gcLegendSizeKey() {
     const legend = document.getElementById("graph-legend");
-    const words = GC_SIZE_KEY[graphSizeMode()];
+    //: In the Tessellation view the cell is the note (L-graph-131): its area (Cells) and its depth of colour follow links, whatever Size says.
+    //: Asked of the picker, not the laid-out tree: the legend is built before the layout runs.
+    const tess = graphLayout() === "tessellation";
+    const words = tess ? (prefs.get("graph-tess-look", null) === "hexes" ? "Deeper cell, more links" : "Bigger, deeper cell, more links") : GC_SIZE_KEY[graphSizeMode()];
     if (!legend || !words) return;
     const key = document.createElement("span");
     key.className = "legend-item legend-edge-key legend-size-key";
-    key.title = "Change what size means under Size, in the graph's options";
+    if (!tess) key.title = "Change what size means under Size, in the graph's options";
     //: Styled here, not in boot CSS (at its byte cap): the muted ink, the
     //: first dot at six tenths of the second.
     for (const scale of [0.6, 1]) {
@@ -417,6 +420,7 @@
       dot.className = "legend-dot";
       dot.style.background = GC.s.gcTokens.muted;
       dot.style.transform = `scale(${scale})`;
+      if (tess) dot.style.borderRadius = "2px";
       dot.setAttribute("aria-hidden", "true");
       key.appendChild(dot);
     }
@@ -470,7 +474,7 @@
               : layoutKind === "treemap"
                 ? "each category's area in proportion to its links."
                 : layoutKind === "tessellation"
-                  ? "every note a cell, a bigger one for more links; categories are the framed regions."
+                  ? "every note a cell, bigger and deeper for more links, named when the name fits; categories are the framed regions."
                   : layoutKind === "map"
                     ? "placed by meaning: notes about the same thing sit together."
                     : "";

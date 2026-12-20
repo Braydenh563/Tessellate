@@ -23,7 +23,7 @@ MOVED = {
     "reminders": {"Reminder"},
     "properties": {"EntryProperty"},
     "relations": {"EntryLink"},
-    "documents": {"Document", "DocumentLink", "DocumentRevision", "DocumentAiEdit"},
+    "documents": {"Document", "DocumentLink", "DocumentRevision", "DocumentAiEdit", "DocumentAskTurn"},
 }
 
 #: A route that deletes every row of a space walks every model at once; the

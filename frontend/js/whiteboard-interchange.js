@@ -800,7 +800,6 @@
   async function wbExportOutline() {
     const text = wbBoardOutline(wbState, { frames: wbFramesInOrder(), title: wbBoardTitleForExport(), cardTitle: wbCardTitleForExport });
     await saveFile(wbExportFileName("whole", "md"), new Blob([text], { type: "text/markdown" }));
-    toast("Board exported as an outline.");
   }
 
   //: The Import dialog: paste a Mermaid flowchart, or choose a .mmd file or a board SVG this app exported.

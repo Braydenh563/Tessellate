@@ -699,7 +699,7 @@
   // --- Boundaries as frames, a sticky on a topic (L-mindmap-46) -------------
   //
   //: A boundary's label is a chip (a rounded rect behind the words) and its fill a palette name
-  //: (`boundary_fill`); a topic's sticky (`sticky`) is a paper note above-right of the topic, drawn
+  //: (`boundary_fill`); a topic's sticky (`topic_sticky`) is a paper note above-right of the topic, drawn
   //: in the structure layer, so it moves with the topic, is outside the layout, and is exported with
   //: the boundaries and summaries (`structure(".wb-map-summaries > *")`).
   const WB_STICKY_W = 150;
@@ -744,10 +744,10 @@
   }
 
   async function wbMapEditSticky(node) {
-    const current = String(node.data?.sticky || "");
+    const current = String(node.data?.topic_sticky || "");
     const next = String((await promptDialog("What should the sticky note on this topic say?", current, { confirmLabel: current ? "Change the sticky" : "Add the sticky" })) ?? "").trim().slice(0, 200);
     if (!next || next === current) return;
-    await wbMapSetStructure(node, { sticky: next }, current ? "Sticky changed." : "Sticky added.");
+    await wbMapSetStructure(node, { topic_sticky: next }, current ? "Sticky changed." : "Sticky added.");
   }
 
   //: The boundary's fill: a named colour from the frame palette, or the branch colour again.
@@ -758,9 +758,9 @@
 
   //: The context menu's sticky entries (L-mindmap-46); here so wbBuildContextMenu stays within its size seed.
   function wbMapStickyMenuItems(sub, node) {
-    const has = Boolean(node.data?.sticky);
+    const has = Boolean(node.data?.topic_sticky);
     sub(has ? "Change the sticky note…" : "Add a sticky note…", "A paper note beside this topic that moves with it", () => wbMapEditSticky(node));
-    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { sticky: null }, "Sticky removed."));
+    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { topic_sticky: null }, "Sticky removed."));
   }
 
   //: The last entries of a drawn boundary's menu: its fill (the next colour round) and Remove.

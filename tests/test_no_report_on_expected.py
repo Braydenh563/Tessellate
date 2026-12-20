@@ -34,7 +34,9 @@ def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
 
 def test_nothing_to_compress_is_not_an_error():
     body = _function(with_pieces("chat.js"), "async function compressChatContext(")
-    assert 'toast("There isn\'t enough conversation to compress yet.")' in body
+    # The copy now counts the exchanges and shows while muted (L-chat-706); still not an error.
+    line = next(ln for ln in body.splitlines() if "Compress needs" in ln)
+    assert line.strip().startswith("toast(`") and ", false, { exempt: true }" in line
 
 
 def test_a_reminder_with_a_field_left_empty_is_not_an_error():

@@ -28,14 +28,15 @@
   //: a 4px dot at k=0.3 is a one-pixel target otherwise.
   function gcNodeAtWorld(x, y, s = gcTab, dotOnly = false) {
     if (!s.nodes.length) return null;
+    //: Q31, L-graph-131: in the Tessellation view the cell is the note and no
+    //: dot is drawn, so the whole cell answers a hover and a click. A gesture
+    //: (`dotOnly`: the pan filter, the lasso) finds no note at all: cells tile
+    //: the whole view, so a cell that refused the pan left only borders to drag
+    //: by (the owner, 2026-11-11: "it's hard to drag pan on the tessellation view").
+    if (s.tree && s.tree.tess) return dotOnly ? null : gcTess.nodeAt(x, y, s);
     const slop = GC_SLOP_PX / ((s.transform && s.transform.k) || 1);
     const found = gcTreeIndex(s).find(x, y, GC_MAX_RADIUS + slop + 8);
-    if (found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop) return found;
-    //: Q31: in the Tessellation view the whole cell answers, not only its dot.
-    //: A gesture asks for the dot alone (`dotOnly`): cells tile the whole view,
-    //: so a cell that refused the pan left only borders to drag by (the owner,
-    //: 2026-11-11: "it's hard to drag pan on the tessellation view").
-    return !dotOnly && s.tree && s.tree.tess ? gcTess.nodeAt(x, y, s) : null;
+    return found && gcVisibleAtTime(found, s) && Math.hypot(found.x - x, found.y - y) <= gcDotR(found, s) + slop ? found : null;
   }
 
   //: **A finger has its own point** (L-graph-35): `d3.pointer` follows

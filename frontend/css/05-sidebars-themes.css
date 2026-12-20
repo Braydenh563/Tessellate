@@ -1324,8 +1324,6 @@ button.rich-picker-row:is(:hover, :focus-visible) .rich-picker-tile {
 .rich-picker-sample .md-toc,
 .rich-picker-sample .doc-cols {
   margin-block: 0;
-}
-.rich-picker-sample .doc-cols {
   gap: var(--space-4);
 }
 /* --- callouts ("specialised boxes and frames") -------------------------------
@@ -1950,9 +1948,6 @@ math .math-xcancel {
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-}
-
-#skills-sidebar {
   max-height: 100cqh;
 }
 #skills-sidebar #skills-logs-list {
@@ -2024,8 +2019,6 @@ math .math-xcancel {
 .sidebar-resize:focus-visible {
   background: var(--accent);
   opacity: 0.5;
-}
-.sidebar-resize:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }

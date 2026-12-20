@@ -42,6 +42,7 @@ def enabled() -> bool:
 
         return deps.get_config().get_preference(PREFERENCE, False) is True
     except Exception:  # noqa: BLE001  # a bare session with no app state: no re-rank
+        logger.debug("re-rank setting unreadable: searching without it", exc_info=True)
         return False
 
 

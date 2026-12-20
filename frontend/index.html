@@ -4133,16 +4133,14 @@ Link to another note with [[its first few words]]."></textarea>
             <li><strong>Hover a note</strong> to see its dates, links and tags
               (move onto the card to use it); click it to edit.</li>
             <li><strong>Hold Alt and drop one note onto another</strong> to link them.
-              Double-click empty space to add a note there; its Private button seals it.</li>
+              Double-click empty space to add a note; Private seals it.</li>
+            <li><strong>Select several</strong>: Shift-click, or Shift-drag a box (touch: hold, then drag).</li>
             <li><strong>Trace</strong> shows how any two notes connect.</li>
-            <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it: click to centre, Show all to leave.</li>
-            <li>Solid lines are links you made, dashed are trains of
-              thought, dotted are notes that mean similar things.</li>
+            <li><strong>Focus</strong> shows a note's neighbours; the chip beside the count names it. Show all or Esc leaves.</li>
+            <li>Solid lines are links you made, dashed trains of thought, dotted similar notes.</li>
             <li>A bigger dot has more links. Click a legend colour to hide it.</li>
             <li>Layouts other than Organic stay still; the ? by Options, Layout says what each shows.</li>
-            <li>In Treemap and Tessellation, click a category's name bar to
-              select its notes, double-click to zoom, right-click for its
-              menu; C steps through them.</li>
+            <li>In Treemap and Tessellation a category's name bar selects its notes (double-click zooms, right-click for more; C steps).</li>
             <li>To draw a map yourself, use <strong>mind map</strong>
               in the toolbar.</li>
           </ul>
@@ -4224,7 +4222,7 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="What each layout shows">
               <p>Map of meaning: the closer two notes sit, the more alike they are in meaning, and a name over a group says what its notes share. Faint lines join each note to its nearest by meaning.</p>
               <p>With no search model installed it places notes by the words they share instead; Settings, Search and index installs one for the real map.</p>
-              <p>Treemap sizes categories by their links; Tessellation gives each note a cell.</p>
+              <p>Treemap sizes categories by their links; Tessellation makes each note a cell, named when the name fits.</p>
             </div>
             <!-- Q31: the Tessellation view's two looks; shown under that layout only
  (`setGraphPhysicsEnabled`). -->
@@ -4779,6 +4777,10 @@ Link to another note with [[its first few words]]."></textarea>
               <i class="ph ph-note pop-glyph" aria-hidden="true"></i><strong id="graph-popup-title" class="dialog-head-title">Note</strong>
               <span class="graph-popup-filed"><span id="graph-popup-category" class="chip tag hidden"></span><span id="graph-popup-confidence" class="graph-popup-confidence hidden"></span></span>
             </span>
+            <!-- Save stands in the head, shown once the note is edited: in the row
+ under the body it made the panel 16px taller on the first keystroke and
+ clipped the tags box (L-graph-107). -->
+            <button id="graph-popup-save" class="small hidden" type="button">Save</button>
             <button id="graph-popup-close" class="icon-only ghost small dialog-head-btn" type="button" aria-label="Close" title="Close (Esc)"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
           <!-- The body is the one part that scrolls (INBOX 1630): the head above and
@@ -4801,16 +4803,16 @@ Link to another note with [[its first few words]]."></textarea>
  the graph"). Any image attachment previews here. -->
           <div id="graph-popup-media" class="graph-popup-media hidden"></div>
           <textarea id="graph-popup-content" data-autocorrect class="autogrow" rows="4" aria-label="Note content"></textarea>
-          <input id="graph-popup-tags" type="text" placeholder="Tags, comma separated"
-            aria-label="Tags">
+          <!-- A visible name: once the box held text nothing said it was the tags
+ (L-graph-108). -->
+          <div class="graph-popup-tags-row">
+            <label for="graph-popup-tags" class="graph-popup-props-label">Tags</label>
+            <input id="graph-popup-tags" type="text" placeholder="Comma separated">
           </div>
-          <!-- The button is hidden until the note is actually edited: a Save
- that is always there is a permanent call to action on a panel
- you mostly open to read. The status line stays in the row
- either way, because "couldn't load this note" has to be able to
- speak before anything has been changed. -->
+          </div>
+          <!-- The status line only: "couldn't load this note" has to be able to
+ speak before anything has been changed. Save itself is in the head. -->
           <div class="row graph-popup-saverow" id="graph-popup-saverow">
-            <button id="graph-popup-save" class="small hidden">Save</button>
             <span id="graph-popup-status" class="status" role="status"></span>
           </div>
           <!-- Everything you can do with this note, without leaving the map -->
@@ -5228,11 +5230,6 @@ Link to another note with [[its first few words]]."></textarea>
                  Shown for that type only (syncDocFileType); every edit is a change to the editor's own text. -->
             <button id="doc-csv-grid" class="ghost small hidden" type="button" aria-pressed="false"
               title="Edit this file as a table of cells" aria-label="Grid"><i class="ph ph-table ph-lead" aria-hidden="true"></i><span class="toolbar-word"> Grid</span></button>
-            <!-- A .py document before Python is installed: Run is disabled
-                 and this one line says what it needs and goes there
-                 (DOCUMENTS_PLAN 25 row 2, docRunSyncAvailability). -->
-            <button id="doc-code-run-why" class="linklike small hidden" type="button"
-              title="Install Python in Settings, Packages, to run Python files">Install Python in Settings, Packages</button>
             <!-- The code panel's ways in (INBOX 788): the Assistant is a code
                  file's (`.doc-code-only`, hidden for prose by library-lazy.css);
                  Snippets is for every document, and reads Sections beside
@@ -5561,6 +5558,18 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" class="doc-dock-menu-item" data-md="sup" title="Superscript"><i class="ph ph-text-superscript ph-lead" aria-hidden="true"></i> Superscript</button>
               <button type="button" class="doc-dock-menu-item" data-md="sub" title="Subscript"><i class="ph ph-text-subscript ph-lead" aria-hidden="true"></i> Subscript</button>
               <button type="button" class="doc-dock-menu-item" data-md="clearformat" title="Remove highlight or colour"><i class="ph ph-eraser ph-lead" aria-hidden="true"></i> Clear colour</button>
+            </div>
+          </details>
+          <!-- **Alignment is the Style menu's recipe** (a `<details>` of `data-md` rows, found by `initMarkdownToolbars`): one button, four
+               rows, acting on the paragraphs the selection touches and saved as a `<p align>` wrapper (documents-md-actions.js, L-documents-260). -->
+          <details class="doc-dock-menu doc-toolbar-menu" id="doc-toolbar-align">
+            <summary class="doc-dock-menu-btn doc-toolbar-menu-btn"
+              title="Align the paragraphs" aria-label="Align: left, centre, right or justified"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Align <i class="ph ph-caret-down doc-toolbar-menu-caret" aria-hidden="true"></i></summary>
+            <div class="doc-dock-menu-list">
+              <button type="button" class="doc-dock-menu-item" data-md="align-left" title="Align left"><i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> Align left</button>
+              <button type="button" class="doc-dock-menu-item" data-md="align-center" title="Align centre"><i class="ph ph-text-align-center ph-lead" aria-hidden="true"></i> Align centre</button>
+              <button type="button" class="doc-dock-menu-item" data-md="align-right" title="Align right"><i class="ph ph-text-align-right ph-lead" aria-hidden="true"></i> Align right</button>
+              <button type="button" class="doc-dock-menu-item" data-md="align-justify" title="Justify"><i class="ph ph-text-align-justify ph-lead" aria-hidden="true"></i> Justify</button>
             </div>
           </details>
           <!-- **Insert is the "/" menu, opened from a button (DX6).** There was a
@@ -5900,6 +5909,27 @@ Link to another note with [[its first few words]]."></textarea>
               title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
           </span>
         </div>
+        <!-- **Edit or Ask** (L-documents-300): Edit is the panel below as it was; Ask answers a question about the
+             document in a thread kept per document and never proposes a change. The same `.segmented-control`
+             radio group as the verbs; its '?' is the help recipe. -->
+        <div class="doc-ai-mode-row">
+          <div id="doc-ai-mode" class="segmented-control" role="radiogroup" aria-label="Edit the document or ask about it">
+            <label><input type="radio" name="doc-ai-mode" value="edit" checked><i class="ph ph-pencil-simple ph-lead" aria-hidden="true"></i> Edit</label>
+            <label><input type="radio" name="doc-ai-mode" value="ask"><i class="ph ph-chat-teardrop-text ph-lead" aria-hidden="true"></i> Ask</label>
+          </div>
+          <button type="button" class="icon-only ghost small dialog-head-btn"
+            data-help-for="doc-ai-mode-help" aria-controls="doc-ai-mode-help"
+            aria-expanded="false" title="About Edit and Ask" aria-label="About Edit and Ask">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="help-body hidden" id="doc-ai-mode-help" role="dialog" aria-label="About Edit and Ask">
+          <p>Edit proposes a change to the document, which you accept or discard.</p>
+          <p>Ask answers a question about the document and never changes it. Atlas answers from the
+            document's text only, and says so when the document does not say.</p>
+          <p>Each question and answer is kept in a thread for this document. Clear, in the menu above
+            the thread, empties it.</p>
+        </div>
         <!-- **The three verbs, with the icon each one already has elsewhere in
              the app** (INBOX 158, "redesign the edit write remove toggle, it is
              ugly"). Still `.segmented-control` and still a radio group: INBOX
@@ -5943,6 +5973,15 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="doc-ai-run" data-needs-model="AI editing needs the local AI" data-model-offer="The writing check, find, outline, export and history work without one."><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Suggest an edit</button>
           <button id="doc-ai-cancel-run" class="ghost hidden" type="button"
             title="Stop Atlas: the document is untouched"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
+        </div>
+        <!-- The Ask thread: newest at the bottom, shown only in Ask mode (documents-ai.js builds the turns and the
+             Clear menu; an answer is drawn by `renderMarkdown`, never from raw HTML). -->
+        <div id="doc-ai-ask-block" class="doc-ai-ask-block hidden">
+          <div id="doc-ai-ask-head" class="doc-ai-ask-head">
+            <span class="muted">About this document</span>
+            <span id="doc-ai-ask-menu"></span>
+          </div>
+          <div id="doc-ai-thread" class="doc-ai-thread" role="log" aria-live="polite" aria-label="Questions and answers about this document" data-holds-notebook></div>
         </div>
         <div id="doc-ai-offline" class="ai-offline-note notice hidden"
           data-offline-line="Needs a model. The writing check, find, outline and export work now."></div>
@@ -10560,6 +10599,7 @@ Link to another note with [[its first few words]]."></textarea>
   <script src="/js/app.js?v=0.8.0"></script>
   <script src="/js/prefs.js?v=0.8.0"></script>
   <script src="/js/store.js?v=0.8.0"></script>
+  <script src="/js/dialogs.js?v=0.8.0"></script>
   <script src="/js/lazy-entries.js?v=0.8.0"></script>
   <script src="/js/att-chip.js?v=0.8.0"></script>
   <script src="/js/note-cards.js?v=0.8.0"></script>

@@ -50,7 +50,9 @@ def test_rapidocr_sentence_says_quickest() -> None:
 def test_the_ocr_workspace_shows_it_when_nothing_can_read() -> None:
     area = LIBRARY[LIBRARY.index("Nothing can read text (no Tesseract") :][:900]
     assert 'extraNoticeMount(ocrHead, "rapidocr"' in area
-    assert "needed: !ocrReaders.vision && !ocrReaders.ocr" in area
+    #: L-general-883: with no reader at all the empty state is the one notice, so the banner
+    #: is kept only for an install pressed here (it read `needed: !vision && !ocr` before).
+    assert 'extraNoticeMount(ocrHead, "rapidocr", { fresh: true, needed: false })' in area
     #: Not gated on RapidOCR being absent: an install pressed here keeps its Undo.
     assert "!rapidReady" not in area.split("} else {")[0]
 

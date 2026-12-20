@@ -17,7 +17,7 @@
  "avatars-go.js::nameMarkBuddyGo": 88,
  "avatars-mind.js::nameMarkBuddyDecide": 87,
  "avatars-spots.js::nameMarkBuddyChoose": 77,
- "avatars.js::nameMood": 162,
+ "avatars-mood.js::nameMood": 162,
  "bg-art-microbes.js::microbes": 105,
  "bg-art-webs.js::constellation": 61,
  "chat-turn-agent.js::agentTimeline": 89,

@@ -586,6 +586,8 @@ The owner: "make sure all the vendored repositories are made full use of. I want
 
 Built 2026-11-10 (q31-1110): the Tessellation layout with Cells and Hexes, and the Map's link-weighted tiles and uncut names; see HISTORY.md, "Moved from the plans, 2026-11-10 (q31-1110)". Left: `q31-1110.md` (git history).
 
+Brief, 2026-12-20 (L-graph-131, built in the same commit; the owner: one dot in each section "looks weird"): the cell is the note. No dot is drawn in this view; each tile is filled with its category colour mixed opaquely into the ground, deeper for more links (`tessShade`, eased until ink on it holds 4.5:1), and carries its name inside its own polygon on up to three centred lines of whole words (`tessTitle`; nothing under six characters, so a small tile is plain and the hover card names it). Hover, the keyboard's ring, a match and a selection are strokes on the tile's edge; a hovered note's links are thin edges on the linked tiles. A drag anywhere pans (no invisible dot refuses it). Measured at 1440 by 900 (`tessnote.js`): 60 notes 58 named at the fit, 500 notes 479 named at 5x, 2,000 notes 610 named at 5x, no name corner outside its own cell in any read, a whole repaint 1.6, 4.2 and 11.7 ms.
+
 ## Decisions made, 2026-11-12 (graph-plan session)
 
 1. **No balance pass riding the layer paint** (the owner, 2026-11-12: no).

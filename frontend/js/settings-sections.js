@@ -219,7 +219,7 @@
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
     const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
-    //: Returns the write, so a report of many wraps reads them all first: one layout, not one per wrap (L-general-650).
+    //: Returns the write, so a report of many wraps reads them all first: one layout, not one per wrap (L-general-650, L-general-1108).
     return () => {
       help.style.top = `${(at.top - box.top) / scale}px`;
       help.style.left = `${(at.left - box.left) / scale}px`;

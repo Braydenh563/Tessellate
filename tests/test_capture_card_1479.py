@@ -177,11 +177,12 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     assert row.index('id="capture-bar-input"') < row.index('id="capture-bar-picture"')
     button = re.search(r'<button[^>]*id="capture-bar-picture"[^>]*>', row).group(0)
     assert 'aria-label="Add pictures' in button and 'title="Add pictures or files"' in button
-    # the picker opens from the lazy file, on the click that fetched it: no boot bytes
+    # the picker opens on the click itself (L-chat-727): the lazy file's fetch spent the click's
+    # activation, so the browser refused the picker it opened afterwards
     notes = frontend_text("notes-list.js")
     assert "openCaptureCard(event.target, event.type)" in notes
     # a class, not an id: the dashboard's Quick capture carries a copy of the bar (INBOX 1592)
-    assert 'from?.closest?.(".capture-bar-picture")' in _function_body(CARD, "openCaptureCard")
+    assert 'event.target.closest?.(".capture-bar-picture")) captureBarPick(bar)' in notes
 
 
 def test_pictures_are_uploaded_on_save_and_written_as_the_markdown_the_editor_writes():

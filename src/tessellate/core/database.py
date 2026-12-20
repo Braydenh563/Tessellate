@@ -335,7 +335,7 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set | N
         return private or (isinstance(obj, Attachment) and note_private(session, obj.entry_id))
     if isinstance(obj, (Document, Entry)):
         return bool(obj.is_private)
-    if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
+    if isinstance(obj, (DocumentRevision, DocumentAiEdit, DocumentAskTurn)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
     return note_private(session, getattr(obj, "board_id", None) or getattr(obj, "entry_id", None), boards)  # a board item, or a note's revision (L-general-779)
@@ -1817,7 +1817,7 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
     AuditLog,
     BinnedReading,
     Document,
-    DocumentAiEdit,
+    DocumentAiEdit, DocumentAskTurn,
     DocumentLink,
     DocumentRevision,
     DurableJob,
@@ -1843,7 +1843,7 @@ _SEALED_COLUMNS.update(
     {
         Document: ("title", "content", "threads"),
         DocumentRevision: ("title", "content"),
-        DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"),
+        DocumentAiEdit: ("instruction", "selection_excerpt", "before_content", "after_content"), DocumentAskTurn: ("question", "answer"),
         Entry: ("board_settings", "tags", "suggested_tags", "discarded_tags"), WhiteboardSketch: ("data",), WhiteboardObject: ("data",), EntryRevision: ("tags",),  # L-whiteboard-164, L-general-779
         Conversation: ("title", "messages"),
         AskTurn: ("question", "answer"),

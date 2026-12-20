@@ -1255,8 +1255,7 @@ function dashboardMarkSeed() {
 }
 
 function paintDashFace(holder, face, size) {
-  //: The logo's sketch stops first: a p5 loop on a canvas that is no
-  //: longer in the page still draws every frame.
+  //: The logo's sketch stops first: a p5 loop on a canvas no longer in the page still draws every frame.
   const sketch = typeof emblemInstances !== "undefined" ? emblemInstances.get(holder) : null;
   if (sketch) {
     sketch.remove();
@@ -1270,7 +1269,7 @@ function paintDashFace(holder, face, size) {
 function paintDashEmblem() {
   const holder = $("dash-hero-emblem");
   if (!holder) return;
-  dashEmblemDrawn = true;
+  dashEmblemDrawn = true; paintDashEmblem.drawnFor = paintDashEmblem.key(); //: `applyDashDensity` redraws only when this moved (L-general-564)
   const size = DASH_EMBLEM_SIZE[dashDensity()] ?? DASH_EMBLEM_SIZE.full;
   //: A sketch drawn into a hidden holder measures zero (the holder is
   //: `display: none` at Focused), so the level that does not carry the mark
@@ -1290,6 +1289,7 @@ function paintDashEmblem() {
   holder.querySelector(".nm-live")?.remove();
   renderEmblem(holder, size, { animate: true });
 }
+paintDashEmblem.key = () => `${DASH_EMBLEM_SIZE[dashDensity()] ?? DASH_EMBLEM_SIZE.full}|${dashboardMarkSeed() || ""}`;
 
 //: **The mark chooses itself where it is** (the owner: "I want to be able to
 //: right click the dashboard widget and be able to change it between atlas,
@@ -1367,7 +1367,7 @@ function applyDashDensity(value, { persist = true } = {}) {
   //: `DASH_EMBLEM_SIZE`), so the level change redraws it, but only once the
   //: dashboard has drawn one: this function also runs at wiring time, before
   //: the first render, and drawing there would race the render's own call.
-  if (page && dashEmblemDrawn) paintDashEmblem();
+  if (page && dashEmblemDrawn && paintDashEmblem.drawnFor !== paintDashEmblem.key()) paintDashEmblem();
 }
 
 //: Once: the level is applied to the page before the first render reads it.
