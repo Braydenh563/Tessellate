@@ -16,8 +16,7 @@ window.onDomReady = (fn) => {
 
 //: A script or stylesheet on demand, as app.js's `lazyScript` does it (the
 //: rig and tail files Atlas loads when a figure mounts).
-const deskFileLoads = new Map();
-window.lazyScript = (file) => {
+window.lazyScript = ((deskFileLoads) => (file) => {
   if (!deskFileLoads.has(file)) {
     deskFileLoads.set(
       file,
@@ -34,17 +33,16 @@ window.lazyScript = (file) => {
     );
   }
   return deskFileLoads.get(file);
-};
+})(new Map());
 
 //: The lazy modules the drawing asks for by name. Atlas's blink rig and tail
 //: are loaded with the page (desktop-companion.html), so they answer true; the
 //: companion's menu and throws are the wandering companion's, which this
 //: window does not have. The capture card (Quick note) is the app's own, fetched
 //: on first use as the app fetches it (`LAZY_MODULES`, lazy-entries.js).
-const DESK_MODULES = ["atlasMotion", "atlasLife", "atlasFaces"];
 window.ensureModule = (name) => {
   const files = { captureCard: ["/css/capture-card-lazy.css", "/js/att-chip.js", "/js/capture-card.js"] }[name];
-  return files ? Promise.all(files.map((file) => window.lazyScript(file))).then((done) => done.every(Boolean)) : Promise.resolve(DESK_MODULES.includes(name));
+  return files ? Promise.all(files.map((file) => window.lazyScript(file))).then((done) => done.every(Boolean)) : Promise.resolve(["atlasMotion", "atlasLife", "atlasFaces"].includes(name));
 };
 
 //: The card's second file (colours, the bell, Draw, tag suggestions) needs the app's

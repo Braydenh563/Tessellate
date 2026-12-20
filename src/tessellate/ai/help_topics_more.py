@@ -913,8 +913,7 @@ MORE_TOPICS: list[dict] = [
             "any other, and the box closes. On a phone, Share to Tessellate does the same. "
             "In the Windows app and on Linux under X11 the same row has a capture hotkey, "
             "Ctrl+Alt+N until you type another: it raises the window on a new note from "
-            "any app. Wayland and macOS have none yet, and the row says so. If another "
-            "program already uses the keys, the row says so; type a different combination."
+            "any app. Wayland and macOS have none yet, and the row says so. If another program already uses the keys, the row says so; type a different combination."
         ),
         "badge": {"label": "Capture from anywhere", "section": "shortcuts", "target": "capture-anywhere-box"},
     },

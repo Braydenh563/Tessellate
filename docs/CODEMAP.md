@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9998, frontend ids 3032, CSS sections 558, backend routes 818, backend modules 15161, test files 4539, tests 30930, plan headings 675, app scripts 43, boot scripts 58, script files 651.
+Counts: frontend functions 9998, frontend ids 3032, CSS sections 558, backend routes 818, backend modules 15161, test files 4539, tests 30930, plan headings 675, app scripts 43, boot scripts 58, script files 652.
 
 ## Frontend functions (9998)
 
@@ -45,18 +45,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chip` | frontend/js/app.js:1064 |
 | `chipWords` | frontend/js/app.js:1059 |
 | `clearApiCache` | frontend/js/app.js:475 |
-| `ensureModule` | frontend/js/app.js:1399 |
+| `ensureModule` | frontend/js/app.js:1400 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:740 |
 | `initAuth` | frontend/js/app.js:753 |
-| `installStandIns` | frontend/js/app.js:1585 |
-| `lazyAssetStamp` | frontend/js/app.js:1356 |
-| `lazyScript` | frontend/js/app.js:1374 |
+| `installStandIns` | frontend/js/app.js:1586 |
+| `lazyAssetStamp` | frontend/js/app.js:1357 |
+| `lazyScript` | frontend/js/app.js:1375 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:712 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1431 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1432 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
 | `refreshActiveTab` | frontend/js/app.js:948 |
@@ -73,7 +73,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:802 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1337 |
+| `whenScriptsLoaded` | frontend/js/app.js:1338 |
 
 ### frontend/js/prefs.js (9)
 
@@ -23777,9 +23777,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1337 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1331 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1498 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1336 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1330 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1497 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -31926,14 +31926,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `WhiteboardComment` | src/tessellate/api/wb_model.py:264 |
 | `WhiteboardNodeBase` | src/tessellate/api/wb_model.py:317 |
 | `WhiteboardNodeOut` | src/tessellate/api/wb_model.py:340 |
-| `WhiteboardObjectBase` | src/tessellate/api/wb_model.py:1021 |
+| `WhiteboardObjectBase` | src/tessellate/api/wb_model.py:1020 |
 | `WhiteboardObjectData` | src/tessellate/api/wb_model.py:502 |
-| `WhiteboardObjectOut` | src/tessellate/api/wb_model.py:1036 |
-| `WhiteboardObjectPlace` | src/tessellate/api/wb_model.py:1008 |
+| `WhiteboardObjectOut` | src/tessellate/api/wb_model.py:1035 |
+| `WhiteboardObjectPlace` | src/tessellate/api/wb_model.py:1007 |
 | `WhiteboardSketchBase` | src/tessellate/api/wb_model.py:349 |
 | `WhiteboardSketchIn` | src/tessellate/api/wb_model.py:452 |
 | `WhiteboardSketchOut` | src/tessellate/api/wb_model.py:462 |
-| `WhiteboardStateOut` | src/tessellate/api/wb_model.py:1147 |
+| `WhiteboardStateOut` | src/tessellate/api/wb_model.py:1146 |
 | `_bad_effect` | src/tessellate/api/wb_model.py:405 |
 | `_bad_port` | src/tessellate/api/wb_model.py:388 |
 | `_bad_ports` | src/tessellate/api/wb_model.py:401 |
@@ -31942,10 +31942,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_clamp` | src/tessellate/api/wb_model.py:300 |
 | `_is_one_emoji` | src/tessellate/api/wb_model.py:217 |
 | `_number` | src/tessellate/api/wb_model.py:384 |
-| `_object_to_out` | src/tessellate/api/wb_model.py:1090 |
-| `_require_object_data` | src/tessellate/api/wb_model.py:1118 |
-| `_require_table_cells` | src/tessellate/api/wb_model.py:1095 |
-| `_require_table_merges` | src/tessellate/api/wb_model.py:1105 |
+| `_object_to_out` | src/tessellate/api/wb_model.py:1089 |
+| `_require_object_data` | src/tessellate/api/wb_model.py:1117 |
+| `_require_table_cells` | src/tessellate/api/wb_model.py:1094 |
+| `_require_table_merges` | src/tessellate/api/wb_model.py:1104 |
 | `check_sketch_data` | src/tessellate/api/wb_model.py:432 |
 
 ### src/tessellate/api/wb_narrate.py (8)
