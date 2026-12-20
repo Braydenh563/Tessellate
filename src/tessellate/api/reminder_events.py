@@ -72,6 +72,20 @@ def fields(session: Session, reminder) -> dict:  # noqa: ANN001
     }
 
 
+def feed_fields(session: Session, reminder) -> dict:  # noqa: ANN001
+    """What a timeline row adds for a reminder: whether it is an event, and for one its end, the last day
+    when that is not the start's (the calendar's multi-day span), place and people."""
+    event = (reminder.kind or "reminder") == "event"
+    end = reminder.end_at if event else None
+    return {
+        "event": event,
+        "end_at": end.isoformat() if end else None,
+        "until": end.date().isoformat() if end and end.date() > reminder.due_at.date() else None,
+        "place": reminder.place or None,
+        "people": reminder_repo.people_links(session, reminder.people) if event else [],
+    }
+
+
 def apply_update(reminder, sent: dict, *, start: datetime) -> None:  # noqa: ANN001
     """Apply an edit's event fields (only those the body named, so null clears the end)."""
     kind = sent.get("kind", reminder.kind or "reminder")

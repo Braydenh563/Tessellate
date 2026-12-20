@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Calendar events, step 5 (L-timeline-22, L-timeline-23): the timeline's calendar draws an event as a span (12:00 PM to 1:30 PM, repeated in each hour it covers), its row and detail show the place and people (a name with a page opens it), and a dragged event keeps its length.
 - Calendar events, step 4 (L-timeline-22, L-timeline-23): the reminder form's More options has Make it an event, with an end, a place and people; an event may start in the past. The guide and the reminders help say so.
 - Calendar events, step 2 (L-timeline-22): `POST` and `PATCH /reminders` take `kind`, `end_at`, `place` and `people`; people come back as names with an entity id where a page exists, and a past event is stored done.
 - Calendar events, step 3 (L-timeline-22, L-timeline-23): chat tools `add_event` and `list_events` (start, end, place, people) share the API's writer.

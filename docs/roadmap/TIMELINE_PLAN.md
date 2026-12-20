@@ -414,13 +414,7 @@ reschedule, week view), Google Calendar's agenda on the phone.
 | 5 | expansion | Notes as dots, day notes as heads, meetings on the grid (decision 15) | Built 2026-10-11 (Brief 55): HISTORY.md, "Moved from the plans, 2026-10-11 (TIMELINE Brief 55)" | |
 | 6 | expansion | `N` on a day opens quick add with the day filled (decision 18, CHAT_PLAN decision 50) | Built 2026-10-17 (INBOX 904 B72): HISTORY.md, "Moved from the plans, 2026-10-17 (TIMELINE B72)" | |
 
-| 7 | expansion | Calendar events (L-timeline-22): a reminder with `kind=event`, `end_at`, `place`; chat `add_event` and `list_events`; the reminder form's "Make it an event"; the band draws start to end | Steps: migration, API, tools, form, bands | Decision 27 stands: no table, the `reminders` row carries it |
-| 8 | expansion | People on events (L-timeline-23): `people`, names as text, each linked to its entity page where one exists | Settable from the form and the tool; shown on the band and the detail | No contact book |
+| 7 | expansion | Calendar events (L-timeline-22) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
+| 8 | expansion | People on events (L-timeline-23) | Built 2026-12-20: HISTORY.md, "Moved from the plans, 2026-12-20 (L-timeline-22 and 23, calendar events)" | |
 
-**Briefs.** Rows 1 to 6 are built. **Design for 7 and 8 (2026-12-20).** Four additive columns on `reminders`
-(`kind` reminder|event, `end_at`, `place`, `people`; place and people sealed like `text`), so undo, bin, notifications,
-ICS and the list keep working; an event is due at its start and its `end_at` must not precede it. `people` is names
-as newline-joined text; the API returns each as `{name, entity_id}`, matched case-folded to an entity name or alias
-(`repo/reminders.people_links`), never created. The feed row carries `until`, `place` and `people`; the calendar
-and line bands draw a span from `at` to `until`, as a multi-day note's span already is. One chat tool pair
-(`add_event`, `list_events`) shares `_set_reminder`'s writer.
+**Briefs.** Rows 1 to 8 are built.

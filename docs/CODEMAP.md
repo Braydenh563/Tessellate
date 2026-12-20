@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3027, CSS sections 557, backend routes 814, backend modules 15085, test files 4483, tests 30687, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3027, CSS sections 557, backend routes 814, backend modules 15086, test files 4484, tests 30690, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -10198,7 +10198,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `renderTimelineRowMedia` | frontend/js/timeline-detail.js:132 |
+| `renderTimelineRowMedia` | frontend/js/timeline-detail.js:133 |
 | `timelineRowDetail` | frontend/js/timeline-detail.js:7 |
 
 ### frontend/js/timeline-late.js (2)
@@ -10250,62 +10250,62 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendTimelineRows` | frontend/js/timeline.js:868 |
-| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1500 |
-| `closeTimelineRow` | frontend/js/timeline.js:1701 |
-| `dailyNoteTitle` | frontend/js/timeline.js:198 |
-| `fillTimelineBandOptions` | frontend/js/timeline.js:920 |
-| `focusTimelineRow` | frontend/js/timeline.js:1651 |
-| `newTimelineWindow` | frontend/js/timeline.js:827 |
-| `openDayPage` | frontend/js/timeline.js:1167 |
-| `openTimelineRowDetail` | frontend/js/timeline.js:1714 |
-| `openTimelineTab` | frontend/js/timeline.js:1952 |
-| `paintTimeline` | frontend/js/timeline.js:983 |
-| `paintTimelineFeed` | frontend/js/timeline.js:1027 |
-| `renderTimeline` | frontend/js/timeline.js:582 |
-| `renderTimelineDayStrip` | frontend/js/timeline.js:1255 |
-| `renderTimelineKinds` | frontend/js/timeline.js:343 |
-| `renderTimelineMonthPop` | frontend/js/timeline.js:1411 |
-| `renderTimelineRecall` | frontend/js/timeline.js:669 |
-| `startDayNote` | frontend/js/timeline.js:1201 |
-| `startTodaysNote` | frontend/js/timeline.js:1197 |
-| `syncTimelineFilterChip` | frontend/js/timeline.js:950 |
-| `syncTimelineKindsLabel` | frontend/js/timeline.js:399 |
-| `syncTimelineYears` | frontend/js/timeline.js:722 |
-| `timelineAheadBuckets` | frontend/js/timeline.js:1083 |
-| `timelineAutoScale` | frontend/js/timeline.js:454 |
-| `timelineBodyEmpty` | frontend/js/timeline.js:578 |
-| `timelineBucketLabel` | frontend/js/timeline.js:224 |
-| `timelineBucketSection` | frontend/js/timeline.js:1097 |
-| `timelineCountLine` | frontend/js/timeline.js:799 |
-| `timelineDailyNote` | frontend/js/timeline.js:215 |
-| `timelineDayKeys` | frontend/js/timeline.js:1355 |
-| `timelineDayLabel` | frontend/js/timeline.js:1250 |
-| `timelineDayPages` | frontend/js/timeline.js:1234 |
-| `timelineDensitySpan` | frontend/js/timeline.js:1807 |
-| `timelineFocusFirstIn` | frontend/js/timeline.js:859 |
-| `timelineIsDailyNote` | frontend/js/timeline.js:309 |
-| `timelineJumpToDay` | frontend/js/timeline.js:1398 |
-| `timelineKindChoice` | frontend/js/timeline.js:287 |
-| `timelineKindsText` | frontend/js/timeline.js:788 |
-| `timelineLoadMore` | frontend/js/timeline.js:747 |
-| `timelineMonthKeys` | frontend/js/timeline.js:1465 |
-| `timelineMonthShift` | frontend/js/timeline.js:1392 |
-| `timelineMonthStart` | frontend/js/timeline.js:1388 |
-| `timelineQuery` | frontend/js/timeline.js:547 |
-| `timelineResolvedScale` | frontend/js/timeline.js:481 |
+| `appendTimelineRows` | frontend/js/timeline.js:901 |
+| `applyTimelineRowTabOrder` | frontend/js/timeline.js:1533 |
+| `closeTimelineRow` | frontend/js/timeline.js:1734 |
+| `dailyNoteTitle` | frontend/js/timeline.js:231 |
+| `fillTimelineBandOptions` | frontend/js/timeline.js:953 |
+| `focusTimelineRow` | frontend/js/timeline.js:1684 |
+| `newTimelineWindow` | frontend/js/timeline.js:860 |
+| `openDayPage` | frontend/js/timeline.js:1200 |
+| `openTimelineRowDetail` | frontend/js/timeline.js:1747 |
+| `openTimelineTab` | frontend/js/timeline.js:1985 |
+| `paintTimeline` | frontend/js/timeline.js:1016 |
+| `paintTimelineFeed` | frontend/js/timeline.js:1060 |
+| `renderTimeline` | frontend/js/timeline.js:615 |
+| `renderTimelineDayStrip` | frontend/js/timeline.js:1288 |
+| `renderTimelineKinds` | frontend/js/timeline.js:376 |
+| `renderTimelineMonthPop` | frontend/js/timeline.js:1444 |
+| `renderTimelineRecall` | frontend/js/timeline.js:702 |
+| `startDayNote` | frontend/js/timeline.js:1234 |
+| `startTodaysNote` | frontend/js/timeline.js:1230 |
+| `syncTimelineFilterChip` | frontend/js/timeline.js:983 |
+| `syncTimelineKindsLabel` | frontend/js/timeline.js:432 |
+| `syncTimelineYears` | frontend/js/timeline.js:755 |
+| `timelineAheadBuckets` | frontend/js/timeline.js:1116 |
+| `timelineAutoScale` | frontend/js/timeline.js:487 |
+| `timelineBodyEmpty` | frontend/js/timeline.js:611 |
+| `timelineBucketLabel` | frontend/js/timeline.js:257 |
+| `timelineBucketSection` | frontend/js/timeline.js:1130 |
+| `timelineCountLine` | frontend/js/timeline.js:832 |
+| `timelineDailyNote` | frontend/js/timeline.js:248 |
+| `timelineDayKeys` | frontend/js/timeline.js:1388 |
+| `timelineDayLabel` | frontend/js/timeline.js:1283 |
+| `timelineDayPages` | frontend/js/timeline.js:1267 |
+| `timelineDensitySpan` | frontend/js/timeline.js:1840 |
+| `timelineFocusFirstIn` | frontend/js/timeline.js:892 |
+| `timelineIsDailyNote` | frontend/js/timeline.js:342 |
+| `timelineJumpToDay` | frontend/js/timeline.js:1431 |
+| `timelineKindChoice` | frontend/js/timeline.js:320 |
+| `timelineKindsText` | frontend/js/timeline.js:821 |
+| `timelineLoadMore` | frontend/js/timeline.js:780 |
+| `timelineMonthKeys` | frontend/js/timeline.js:1498 |
+| `timelineMonthShift` | frontend/js/timeline.js:1425 |
+| `timelineMonthStart` | frontend/js/timeline.js:1421 |
+| `timelineQuery` | frontend/js/timeline.js:580 |
+| `timelineResolvedScale` | frontend/js/timeline.js:514 |
 | `timelineRow` | frontend/js/timeline.js:127 |
-| `timelineRowByKey` | frontend/js/timeline.js:852 |
-| `timelineRowElement` | frontend/js/timeline.js:1528 |
-| `timelineRowEls` | frontend/js/timeline.js:847 |
-| `timelineRowGroups` | frontend/js/timeline.js:906 |
+| `timelineRowByKey` | frontend/js/timeline.js:885 |
+| `timelineRowElement` | frontend/js/timeline.js:1561 |
+| `timelineRowEls` | frontend/js/timeline.js:880 |
+| `timelineRowGroups` | frontend/js/timeline.js:939 |
 | `timelineRowMoment` | frontend/js/timeline.js:102 |
-| `timelineScaleChoice` | frontend/js/timeline.js:438 |
-| `timelineStepScale` | frontend/js/timeline.js:1734 |
-| `timelineUnitText` | frontend/js/timeline.js:782 |
-| `timelineVisibleRows` | frontend/js/timeline.js:963 |
-| `toggleTimelineKind` | frontend/js/timeline.js:418 |
-| `toggleTimelineRow` | frontend/js/timeline.js:1675 |
+| `timelineScaleChoice` | frontend/js/timeline.js:471 |
+| `timelineStepScale` | frontend/js/timeline.js:1767 |
+| `timelineUnitText` | frontend/js/timeline.js:815 |
+| `timelineVisibleRows` | frontend/js/timeline.js:996 |
+| `toggleTimelineKind` | frontend/js/timeline.js:451 |
+| `toggleTimelineRow` | frontend/js/timeline.js:1708 |
 
 ### frontend/js/tool-consent.js (10)
 
@@ -16816,7 +16816,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `state` | src/tessellate/api/routes_bench.py:254 |
 |  | GET | `suggestions` | src/tessellate/api/routes_inbox.py:119 |
 |  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:55 |
-|  | GET | `timeline` | src/tessellate/api/routes_timeline.py:445 |
+|  | GET | `timeline` | src/tessellate/api/routes_timeline.py:447 |
 |  | GET | `today` | src/tessellate/api/routes_resurface.py:106 |
 |  | POST | `chat` | src/tessellate/api/routes_chat.py:58 |
 |  | POST | `count` | src/tessellate/api/routes_usage.py:30 |
@@ -16957,7 +16957,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/desktop/fullscreen` | POST | `desktop_fullscreen_toggle` | src/tessellate/api/routes_tasks.py:893 |
 | `/diagnostics` | GET | `diagnostics` | src/tessellate/api/routes_diag.py:76 |
 | `/diagram-ask` | POST | `diagram_ask_ops` | src/tessellate/api/routes_drafts.py:229 |
-| `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:868 |
+| `/digest` | GET | `span_digest` | src/tessellate/api/routes_timeline.py:870 |
 | `/digest` | POST | `weekly_digest` | src/tessellate/api/routes_insights.py:942 |
 | `/digest/stream` | POST | `weekly_digest_stream` | src/tessellate/api/routes_insights.py:863 |
 | `/dismiss` | POST | `dismiss_insight` | src/tessellate/api/routes_insights.py:557 |
@@ -17087,8 +17087,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/history/{event_id}` | GET | `board_at` | src/tessellate/api/routes_board_history.py:411 |
 | `/history/{event_id}/narrate` | POST | `narrate_change` | src/tessellate/api/routes_board_history.py:433 |
 | `/history/{event_id}/restore` | POST | `restore_board` | src/tessellate/api/routes_board_history.py:587 |
-| `/holidays` | GET | `public_holidays` | src/tessellate/api/routes_timeline.py:842 |
-| `/holidays/regions` | GET | `holiday_regions` | src/tessellate/api/routes_timeline.py:827 |
+| `/holidays` | GET | `public_holidays` | src/tessellate/api/routes_timeline.py:844 |
+| `/holidays/regions` | GET | `holiday_regions` | src/tessellate/api/routes_timeline.py:829 |
 | `/hotkey/status` | GET | `hotkey_status` | src/tessellate/api/routes_settings.py:1139 |
 | `/image` | POST | `fetch_topic_image` | src/tessellate/api/routes_webclip.py:89 |
 | `/images` | GET | `list_images` | src/tessellate/api/wb_boards.py:185 |
@@ -17605,7 +17605,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15085)
+## Backend modules (15086)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28802,13 +28802,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `build` | src/tessellate/api/remarks_proactive.py:84 |
 | `on_this_day` | src/tessellate/api/remarks_proactive.py:96 |
 
-### src/tessellate/api/reminder_events.py (8)
+### src/tessellate/api/reminder_events.py (9)
 
 | Name | File:line |
 |---|---|
 | `Fields` | src/tessellate/api/reminder_events.py:24 |
-| `apply_update` | src/tessellate/api/reminder_events.py:75 |
+| `apply_update` | src/tessellate/api/reminder_events.py:89 |
 | `check` | src/tessellate/api/reminder_events.py:41 |
+| `feed_fields` | src/tessellate/api/reminder_events.py:75 |
 | `fields` | src/tessellate/api/reminder_events.py:65 |
 | `has_ended` | src/tessellate/api/reminder_events.py:60 |
 | `naive_utc` | src/tessellate/api/reminder_events.py:33 |
@@ -31178,42 +31179,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_MeetingAt` | src/tessellate/api/routes_timeline.py:271 |
-| `_add_goal_density` | src/tessellate/api/routes_timeline.py:439 |
-| `_add_source_density` | src/tessellate/api/routes_timeline.py:658 |
-| `_also_on` | src/tessellate/api/routes_timeline.py:261 |
-| `_bucket_start` | src/tessellate/api/routes_timeline.py:157 |
-| `_check_params` | src/tessellate/api/routes_timeline.py:574 |
-| `_cut_page` | src/tessellate/api/routes_timeline.py:708 |
-| `_dates_of` | src/tessellate/api/routes_timeline.py:673 |
-| `_decode_cursor` | src/tessellate/api/routes_timeline.py:71 |
-| `_decode_marks` | src/tessellate/api/routes_timeline.py:127 |
-| `_density` | src/tessellate/api/routes_timeline.py:809 |
-| `_encode_marks` | src/tessellate/api/routes_timeline.py:110 |
-| `_entries_in_window` | src/tessellate/api/routes_timeline.py:780 |
-| `_first_line` | src/tessellate/api/routes_timeline.py:731 |
-| `_goal_days_in` | src/tessellate/api/routes_timeline.py:401 |
-| `_goal_page` | src/tessellate/api/routes_timeline.py:416 |
-| `_in_range` | src/tessellate/api/routes_timeline.py:606 |
-| `_marks_from` | src/tessellate/api/routes_timeline.py:429 |
-| `_meeting_dates` | src/tessellate/api/routes_timeline.py:282 |
-| `_naive` | src/tessellate/api/routes_timeline.py:742 |
-| `_older_than` | src/tessellate/api/routes_timeline.py:149 |
-| `_page_of` | src/tessellate/api/routes_timeline.py:621 |
-| `_place_documents` | src/tessellate/api/routes_timeline.py:292 |
-| `_place_goals` | src/tessellate/api/routes_timeline.py:364 |
-| `_place_notes` | src/tessellate/api/routes_timeline.py:168 |
-| `_place_reminders` | src/tessellate/api/routes_timeline.py:328 |
-| `_placed_rows` | src/tessellate/api/routes_timeline.py:685 |
-| `_ranged_entries` | src/tessellate/api/routes_timeline.py:767 |
-| `_requested_kinds` | src/tessellate/api/routes_timeline.py:89 |
-| `_source_pages` | src/tessellate/api/routes_timeline.py:636 |
-| `_window` | src/tessellate/api/routes_timeline.py:588 |
-| `_with_placement` | src/tessellate/api/routes_timeline.py:750 |
-| `holiday_regions` | src/tessellate/api/routes_timeline.py:828 |
-| `public_holidays` | src/tessellate/api/routes_timeline.py:843 |
-| `span_digest` | src/tessellate/api/routes_timeline.py:869 |
-| `timeline` | src/tessellate/api/routes_timeline.py:446 |
+| `_MeetingAt` | src/tessellate/api/routes_timeline.py:272 |
+| `_add_goal_density` | src/tessellate/api/routes_timeline.py:441 |
+| `_add_source_density` | src/tessellate/api/routes_timeline.py:660 |
+| `_also_on` | src/tessellate/api/routes_timeline.py:262 |
+| `_bucket_start` | src/tessellate/api/routes_timeline.py:158 |
+| `_check_params` | src/tessellate/api/routes_timeline.py:576 |
+| `_cut_page` | src/tessellate/api/routes_timeline.py:710 |
+| `_dates_of` | src/tessellate/api/routes_timeline.py:675 |
+| `_decode_cursor` | src/tessellate/api/routes_timeline.py:72 |
+| `_decode_marks` | src/tessellate/api/routes_timeline.py:128 |
+| `_density` | src/tessellate/api/routes_timeline.py:811 |
+| `_encode_marks` | src/tessellate/api/routes_timeline.py:111 |
+| `_entries_in_window` | src/tessellate/api/routes_timeline.py:782 |
+| `_first_line` | src/tessellate/api/routes_timeline.py:733 |
+| `_goal_days_in` | src/tessellate/api/routes_timeline.py:403 |
+| `_goal_page` | src/tessellate/api/routes_timeline.py:418 |
+| `_in_range` | src/tessellate/api/routes_timeline.py:608 |
+| `_marks_from` | src/tessellate/api/routes_timeline.py:431 |
+| `_meeting_dates` | src/tessellate/api/routes_timeline.py:283 |
+| `_naive` | src/tessellate/api/routes_timeline.py:744 |
+| `_older_than` | src/tessellate/api/routes_timeline.py:150 |
+| `_page_of` | src/tessellate/api/routes_timeline.py:623 |
+| `_place_documents` | src/tessellate/api/routes_timeline.py:293 |
+| `_place_goals` | src/tessellate/api/routes_timeline.py:366 |
+| `_place_notes` | src/tessellate/api/routes_timeline.py:169 |
+| `_place_reminders` | src/tessellate/api/routes_timeline.py:329 |
+| `_placed_rows` | src/tessellate/api/routes_timeline.py:687 |
+| `_ranged_entries` | src/tessellate/api/routes_timeline.py:769 |
+| `_requested_kinds` | src/tessellate/api/routes_timeline.py:90 |
+| `_source_pages` | src/tessellate/api/routes_timeline.py:638 |
+| `_window` | src/tessellate/api/routes_timeline.py:590 |
+| `_with_placement` | src/tessellate/api/routes_timeline.py:752 |
+| `holiday_regions` | src/tessellate/api/routes_timeline.py:830 |
+| `public_holidays` | src/tessellate/api/routes_timeline.py:845 |
+| `span_digest` | src/tessellate/api/routes_timeline.py:871 |
+| `timeline` | src/tessellate/api/routes_timeline.py:448 |
 
 ### src/tessellate/api/routes_translate.py (2)
 
@@ -37689,7 +37690,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30687)
+## Tests (30690)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41631,6 +41632,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_timeline_cal_span_glide.py | 1 |
 | tests/test_timeline_calendar_loadmore.py | 1 |
 | tests/test_timeline_calendar_window.py | 7 |
+| tests/test_timeline_events_band.py | 3 |
 | tests/test_timeline_feed_ahead.py | 3 |
 | tests/test_timeline_future_reach_l14.py | 1 |
 | tests/test_timeline_gap_marker.py | 3 |
