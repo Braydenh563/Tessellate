@@ -35,7 +35,6 @@ KIND_CONFIDENCE = 75
 _WORD = re.compile(r"[a-z]+")
 _LEAD = re.compile(r"^\W*([A-Za-z][A-Za-z' -]{0,40}?)\s*:\s")
 #: Spaces and tabs only, each run once: `\s*[-*]?\s*` read a run of tabs two ways (CodeQL, polynomial).
-_CHECK = re.compile(r"^[ \t]*(?:[-*][ \t]*)?\[[ xX]?\]", re.M)
 _PHONE = re.compile(r"(?<!\d)\+?\d[\d ()-]{7,}\d(?!\d)")
 _MONEY_PAIR = re.compile(r"\b[A-Za-z]{3,}\s+\$?\d+(?:\.\d{2})?\b")
 _FEELING = (
@@ -68,7 +67,7 @@ class First:
 def kind_of(content: str) -> str | None:
     """The note's kind from its shape, or None."""
     text = content.strip()
-    if len(_CHECK.findall(text)) >= 2:
+    if _checkbox_lines(text) >= 2:
         return "checklist"
     if _QUOTE.match(text):
         return "quote"
@@ -79,6 +78,20 @@ def kind_of(content: str) -> str | None:
     if len(_MONEY_PAIR.findall(text)) >= 3:
         return "spending"
     return None
+
+
+def _checkbox_lines(text: str) -> int:
+    """Lines that open with a box ("[ ]", "[x]", "- [ ]"). Read by string
+    methods, not a regex: a leading-space pattern over pasted text backtracks
+    on long runs of tabs (CodeQL, polynomial regex)."""
+    count = 0
+    for line in text.splitlines():
+        rest = line.lstrip(" \t")
+        if rest[:1] in ("-", "*"):
+            rest = rest[1:].lstrip(" \t")
+        if rest.startswith(("[ ]", "[x]", "[X]", "[]")):
+            count += 1
+    return count
 
 
 def _fold(word: str) -> str:
