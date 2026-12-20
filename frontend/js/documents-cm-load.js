@@ -564,8 +564,12 @@
     //: Kept (audit 1028 D37), and let go before a second one is made.
     docWatchLock.observer?.disconnect();
     docWatchLock.observer = new MutationObserver(() => {
-      if (overlay.classList.contains("hidden")) return docLockPurged(false);
+      if (overlay.classList.contains("hidden")) return (docWatchLock.locked = false, docLockPurged(false));
       if (overlay.dataset.mode === "prompt") return;
+      //: Once per lock (L-documents-262): the opening curtain keeps the overlay up, still changing its class and mode, while the page opens the
+      //: document again; each of those changes purged what had just been opened, and the editor came back blank.
+      if (docWatchLock.locked) return;
+      docWatchLock.locked = true;
       docLockPurged(true);
       if (!docCmView) return;
       //: `setState`, not a change transaction: the history is part of the
@@ -587,7 +591,10 @@
   function docLockPurged(locked) {
     if (window.docSaveQueue) docSaveQueue.purged = locked;
     if (!locked) return;
+    const first = docWatchLock.reopen == null;
     docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;
+    //: The caret and scroll too (L-documents-262): written down while the editor still holds the text, so the open after the unlock puts them back.
+    if (first && currentDoc) window.docRememberPositionNow?.();
     clearTimeout(docSaveTimer);
     docDirty = false;
     currentDoc = null;
