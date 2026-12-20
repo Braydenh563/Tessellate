@@ -454,7 +454,22 @@ def cards(content: str, *, facts: bool = False) -> list[Card]:
             out.append(card)
     #: One fact is no quiz: a note needs two to be asked from.
     more = _fact_cards(content, title) if facts and len(out) < _FACT_BELOW else []
-    return out + more if len(more) >= 2 else out
+    return [c for c in (out + more if len(more) >= 2 else out) if answerable(c)]
+
+
+def answerable(card: Card) -> bool:
+    """A question a person can answer: it has an answer that is not a label, and a gap has exactly one blank in a
+    sentence that is not itself a label (L-chat-693: three gaps blanked "Frequency:", each marked wrong, and a retry
+    of them was offered). Authored Q and A pairs are the note's own words and stay."""
+    if card.kind == "pair":
+        return True
+    answer = card.a.strip()
+    if not answer or answer.endswith(":"):
+        return False
+    if card.kind == "gap":
+        said = card.q.split(":", 1)[1] if card.q.startswith("Fill the gap:") else card.q
+        return said.count("____") == 1 and len(said.replace("____", " ").split()) >= 3 and not said.rstrip().endswith(":")
+    return True
 
 
 def pool_needs_facts(contents: list[str]) -> bool:

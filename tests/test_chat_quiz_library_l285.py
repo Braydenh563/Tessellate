@@ -15,8 +15,20 @@ def _library(client, kind: str) -> list[dict]:
     return [i for i in client.get("/library").json()["items"] if i["kind"] == kind]
 
 
-def _quiz(client, words: str, count: int = 3) -> list[str]:
-    """A whole quiz in Chat, every question skipped; the answers said."""
+def _chat_asks(client) -> list:
+    """The chips the finish of a whole quiz offers."""
+    history: list[dict] = []
+    question = "quiz me on lecture 5 with 3 questions"
+    said = _chat(client, question)
+    while "Quiz finished" not in said["text"]:
+        history.append({"question": question, "answer": said["text"]})
+        question = "skip"
+        said = _chat(client, question, history)
+    return [e.get("label") or e for e in said.get("offer", [])] + [said["said"]]
+
+
+def _quiz(client, words: str, count: int = 3, *, save: bool = False) -> list[str]:
+    """A whole quiz in Chat, every question skipped; the answers said. `save`: then "Save this quiz" (L-chat-691)."""
     history: list[dict] = []
     question = f"{words} with {count} questions"
     said = _chat(client, question)["text"]
@@ -26,22 +38,29 @@ def _quiz(client, words: str, count: int = 3) -> list[str]:
         question = "skip"
         said = _chat(client, question, history)["text"]
         out.append(said)
+    if save:
+        history.append({"question": question, "answer": said})
+        out.append(_chat(client, "Save this quiz", history)["text"])
     return out
 
 
-def test_a_quiz_started_in_chat_is_kept_in_the_library(client, session, monkeypatch):
+def test_a_quiz_is_kept_in_the_library_when_the_person_saves_it_not_at_the_start(client, session, monkeypatch):
     _seed(session, monkeypatch)
-    _chat(client, "quiz me on lecture 5")
+    started = _chat(client, "quiz me on lecture 5")
+    assert not _library(client, "quiz") and "Saved to your Library" not in started["text"]
+    said = _quiz(client, "quiz me on lecture 5", save=True)
+    assert "Save this quiz" in " ".join(str(e) for e in _chat_asks(client)), "the finish offers the save"
+    assert "Saved to your Library as “Quiz: Lecture 5: Operating systems”" in said[-1], said[-1]
     quizzes = _library(client, "quiz")
     assert len(quizzes) == 1, quizzes
     assert quizzes[0]["title"] == "Quiz: Lecture 5: Operating systems"
-    assert quizzes[0]["retake"] == "Quiz me on lecture 5"
+    assert quizzes[0]["retake"] == "Quiz me on Lecture 5: Operating systems"
     assert quizzes[0]["preview"] and "A:" not in quizzes[0]["preview"], quizzes[0]["preview"]
 
 
 def test_retaking_a_quiz_keeps_one_item_with_the_last_score(client, session, monkeypatch):
     _seed(session, monkeypatch)
-    _quiz(client, "quiz me on lecture 5")
+    _quiz(client, "quiz me on lecture 5", save=True)
     said = _quiz(client, "quiz me on lecture 5")[-1]
     got = re.search(r"you got (\d+) of (\d+)", said)
     assert got, said
@@ -52,8 +71,8 @@ def test_retaking_a_quiz_keeps_one_item_with_the_last_score(client, session, mon
 
 def test_a_group_quiz_is_its_own_item(client, session, monkeypatch):
     _seed(session, monkeypatch)
-    _chat(client, "quiz me on lecture 5")
-    _chat(client, "quiz me on my Uni notes")
+    _quiz(client, "quiz me on lecture 5", save=True)
+    _quiz(client, "quiz me on my Uni notes", save=True)
     titles = sorted(i["title"] for i in _library(client, "quiz"))
     assert titles == ["Quiz: Lecture 5: Operating systems", "Quiz: Uni notes"], titles
 
@@ -78,7 +97,7 @@ def test_a_bare_ask_keeps_nothing(client, session, monkeypatch):
 
 def test_deleting_a_quiz_removes_it(client, session, monkeypatch):
     _seed(session, monkeypatch)
-    _chat(client, "quiz me on lecture 5")
+    _quiz(client, "quiz me on lecture 5", save=True)
     item = _library(client, "quiz")[0]
     gone = client.delete(f"/documents/{item['id']}")
     assert gone.status_code in (200, 204)
@@ -96,3 +115,10 @@ def test_the_guide_and_the_library_name_the_two_kinds():
     assert '{ key: "deck", icon: "ph:cards", label: "Flashcards" }' in kinds
     body = next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "studyhelp")
     assert "opens in Chat again" in body
+
+
+def test_a_saved_quiz_is_not_listed_as_a_document_691(client, session, monkeypatch):
+    _seed(session, monkeypatch)
+    _quiz(client, "quiz me on lecture 5", save=True)
+    listed = _chat(client, "list all my documents")["text"]
+    assert "Quiz:" not in listed, listed
