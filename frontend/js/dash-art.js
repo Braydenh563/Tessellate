@@ -531,8 +531,7 @@
       !live ||
       reducedMotionWanted() ||
       (typeof perfModeOn === "function" && perfModeOn()) ||
-      batteryModeOn() ||
-      !powerAllows("art");
+      (batteryModeOn() || !Power.allows("art"));
     // data-mode is always resolved to light or dark, including under "System",
     // so this no longer has to re-derive it from two sources.
     const dark = resolvedTheme() === "dark";

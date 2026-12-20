@@ -93,3 +93,27 @@ def get(url: str, addresses: list):  # noqa: ANN001, ANN201
             session.close()
             raise
     raise websearch.WebSearchError("That page redirected too many times.")
+
+
+def read(url: str):  # noqa: ANN201
+    """`(response, bytes)` as `websearch._fetch_page` returns them, or None when the page is still walled."""
+    from tessellate.search import websearch
+
+    try:
+        response, final = get(url, websearch._assert_external(url))
+    except StillWalled:
+        return None
+    try:
+        raw = b""
+        for chunk in response.iter_content():
+            raw += chunk
+            if len(raw) >= websearch._READER_MAX_BYTES:
+                raw = raw[: websearch._READER_MAX_BYTES]
+                break
+    finally:
+        response.close()
+    content_type = response.headers.get("content-type", "")
+    if "html" not in content_type and "text" not in content_type:
+        raise websearch.WebSearchError("That link isn't a readable page.")
+    response._memorymap_url = final
+    return response, raw

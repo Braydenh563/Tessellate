@@ -1,4 +1,5 @@
-"""L-general-995: an optional extra (curl_cffi) reads bot-walled pages with a browser-like
+"""Source text: the Settings wiring is read from the files (a lazy template).
+L-general-995: an optional extra (curl_cffi) reads bot-walled pages with a browser-like
 handshake. Off by default, turned on in Settings; with it off, or the extra missing, the
 named-wall message stays."""
 

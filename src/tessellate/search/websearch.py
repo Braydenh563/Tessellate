@@ -862,10 +862,9 @@ def _fetch_page(url: str):  # noqa: ANN202
         # reader can pass. Say so, instead of leaving a raw status to explain.
         status = exc.response.status_code if exc.response is not None else 0
         if status in (403, 429, 503) and browser_reads.enabled():
-            try:
-                return _read_like_a_browser(url)
-            except browser_reads.StillWalled:
-                pass
+            walled = browser_reads.read(url)
+            if walled:
+                return walled
         if status in (403, 429, 503):
             raise WebSearchError(
                 f"{domain_of(url)} refused the reader ({status}): its bot "
@@ -883,25 +882,6 @@ def _fetch_page(url: str):  # noqa: ANN202
         raise WebSearchError(
             "Couldn't open that page. Check the address and your internet connection."
         ) from exc
-    return response, raw
-
-
-def _read_like_a_browser(url: str):  # noqa: ANN202
-    """The optional browser-like retry (`search/browser_reads.py`); same (response, bytes) as `_fetch_page`."""
-    response, final = browser_reads.get(url, _assert_external(url))
-    try:
-        raw = b""
-        for chunk in response.iter_content():
-            raw += chunk
-            if len(raw) >= _READER_MAX_BYTES:
-                raw = raw[:_READER_MAX_BYTES]
-                break
-    finally:
-        response.close()
-    content_type = response.headers.get("content-type", "")
-    if "html" not in content_type and "text" not in content_type:
-        raise WebSearchError("That link isn't a readable page.")
-    response._memorymap_url = final
     return response, raw
 
 

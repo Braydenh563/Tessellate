@@ -1,4 +1,5 @@
-"""L-general-997: a Low power section (what runs on battery and on mains), and the ring and
+"""Source text: the pane and the loops are lazy templates and a page-side script, so their wiring is read from the files.
+L-general-997: a Low power section (what runs on battery and on mains), and the ring and
 orbit loops resting when idle on any power."""
 
 from __future__ import annotations
@@ -42,9 +43,11 @@ def test_a_switch_off_for_battery_holds_only_on_battery(client):
 
 
 def test_the_state_route_and_the_settings_round_trip(client):
-    assert client.post("/power/state", json={"on_battery": True}).status_code == 200
+    posted = client.post("/power/state", json={"on_battery": True})
+    assert posted.status_code == 200
     assert power.on_battery() is True
-    assert client.put("/preferences", json={"power_art_battery": False}).json()["power_art_battery"] is False
+    put = client.put("/preferences", json={"power_art_battery": False})
+    assert put.json()["power_art_battery"] is False
     prefs = client.get("/preferences").json()
     assert all(f"power_{item}_{src}" in prefs for item in power.ITEMS for src in power.SOURCES)
     assert power.allowed("art") is False
@@ -86,7 +89,7 @@ def test_the_pane_and_the_loops_read_it():
             assert f'key: "power_{item}_{src}"' in rows
     life = (JS / "atlas-life.js").read_text(encoding="utf-8")
     progress = (JS / "chat-progress.js").read_text(encoding="utf-8")
-    assert 'powerAllows("animations")' in life
+    assert 'Power?.allows("animations")' in life
     for name in ("settings.js", "dash-art.js"):
-        assert 'powerAllows("art")' in (JS / name).read_text(encoding="utf-8"), name
-    assert "/power/state" in progress and "chargingchange" in progress
+        assert 'Power.allows("art")' in (JS / name).read_text(encoding="utf-8"), name
+    assert "/power/state" in progress and "chargingchange" in progress and "sendBeacon" in progress
