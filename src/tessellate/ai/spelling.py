@@ -607,10 +607,10 @@ def _fix_short(word: str, after: str, before: str, distance):  # noqa: ANN001
 _CLOCK_SLIPS = {"thre": "three", "tree": "three", "fiev": "five", "fve": "five", "sevn": "seven", "eigth": "eight", "nien": "nine", "tewlve": "twelve", "twelv": "twelve", "elevn": "eleven"}
 
 
-def _fixed_phrase(word: str, after: str) -> tuple[str, None] | None:
+def _fixed_phrase(word: str, after: str, distance=None, known=()) -> tuple[str, None] | None:  # noqa: ANN001
     """The readings that need no scoring: the article run into a noun
     ("abutton"), "the" before a date, and a mistyped acronym before a word it leads."""
-    if len(word) >= 6 and word[0] == "a" and _is_word(word[1:]):
+    if len(word) >= 6 and word[0] == "a" and _is_word(word[1:]) and not _word_one_slip_away(word, distance, known):
         return "a " + word[1:], None
     #: "as ther 17th": no "there" is followed by a date, so it is "the".
     if word in ("ther", "thre", "teh", "hte") and after[:1].isdigit():
@@ -623,6 +623,15 @@ def _fixed_phrase(word: str, after: str) -> tuple[str, None] | None:
         if len(word) == 3 and word != acronym and sorted(word) == sorted(acronym) and after.lower() in leads:
             return acronym, None
     return None
+
+
+def _word_one_slip_away(word: str, distance, known) -> bool:  # noqa: ANN001
+    """A word of the notebook's own or the lists a slip (0.5 or less) from `word`: "acounting" is "accounting", not "a counting"
+    (L-chat-747). The article is run into a noun only when no such word is near."""
+    if distance is None:
+        return False
+    near = [*_own(word, known, distance), *_candidates(word, distance)]
+    return any(d <= 0.5 for d, _, base in near if base != word)
 
 
 def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None):  # noqa: ANN001
@@ -638,7 +647,7 @@ def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None
         distance = _default_distance
     if _is_word(word):
         return _respelt(word, distance) or _rare_real(word, distance)
-    special = _fixed_phrase(word, after)
+    special = _fixed_phrase(word, after, distance, known)
     if special:
         return special
     read = _fix(word, after.lower(), before.lower(), distance, known)
