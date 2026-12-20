@@ -73,3 +73,50 @@ MCP_LINKS_META = {
     "path": "Settings, Tools it can use, Use these tools from another app",
     "target": "mcp-config-group",
 }
+
+#: Switches that sit beside a larger topic, kept apart so that topic stays inside the Guide's reply budget.
+EXTRA_TOPICS: list[dict] = [
+    {
+        "id": "search-wording-rerank",
+        "keywords": (
+            "also search a shorter wording",
+            "shorter wording of my question",
+            "web search variants",
+            "re-rank search results",
+            "rerank search",
+            "order the search results",
+        ),
+        "badge": {"label": "Web search", "section": "websearch"},
+        "body": (
+            "Two switches sharpen a search, both off until you turn them on. Settings, Web search, "
+            "Also search a shorter wording of my question sends up to two rewrites to the web engine "
+            "(filler words cut, the main word swapped for a close one) and merges the answers by page. "
+            "Settings, Search, Re-rank search results with the helper model has the helper model order the "
+            "top 20 hits with one short call; the first answer is never held back if it cannot."
+        ),
+    },
+    {
+        "id": "import-files",
+        "keywords": ("import attachments", "evernote attachments", "images from notion", "files from obsidian", "import files"),
+        "badge": {"label": "Import & export", "section": "data"},
+        "body": (
+            "Importing from another app keeps the files a note carries: an Evernote attachment, or an image or "
+            "file a Notion or Obsidian note points at when it is in the same export. They come along as the "
+            "note's attachments, and the import summary counts them."
+        ),
+    },
+    {
+        "id": "skill-backup",
+        "keywords": ("backup before a skill", "skill snapshot", "undo a skill", "skill run backup"),
+        "badge": {"label": "Import & export", "section": "data"},
+        "body": (
+            "Before a skill that can write to your notes runs, the app takes a backup (Settings, Import & export, "
+            "Backups, labelled Before a skill run). It keeps at most one every 30 minutes and drops them after a day."
+        ),
+    },
+]
+EXTRA_META: dict = {
+    "search-wording-rerank": {"title": "Sharper search switches", "path": "Settings, Web search and Settings, Search"},
+    "skill-backup": {"title": "Backup before a skill", "path": "Settings, Import & export, Backups"},
+    "import-files": {"title": "Files in an import", "path": "Settings, Import & export, Import from another app"},
+}

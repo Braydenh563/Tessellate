@@ -16,7 +16,7 @@ def _web_search(session: Session, args: dict) -> dict:
     """Only offered to the model when the user has opted in (the agent
     loop filters it out otherwise), but check again anyway, because a
     stale conversation could still name it."""
-    from tessellate.search import websearch
+    from tessellate.search import web_expand, websearch
 
     config = deps.get_config()
     if not config.get_preference("web_search_enabled", False):
@@ -26,13 +26,7 @@ def _web_search(session: Session, args: dict) -> dict:
     # ends up quietly ignoring a setting the rest of the app honours.
     searxng_url, provider = websearch.settings_from(config)
     try:
-        results = websearch.search_web(
-            str(args["query"]),
-            limit=5,
-            searxng_url=searxng_url or None,
-            provider=provider,
-            **websearch.expansion(config),
-        )
+        results = web_expand.search(config, str(args["query"]), limit=5, searxng_url=searxng_url or None, provider=provider)
     except websearch.WebSearchError as exc:
         raise ToolError(str(exc), reason=exc.reason) from exc
     return {

@@ -23,7 +23,7 @@ from tessellate.ai.help_topics_more_canvas import CANVAS_META, CANVAS_TOPICS
 from tessellate.ai.help_topics_more_front import FRONT_TOPICS
 from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
 from tessellate.ai.help_topics_more_mid import MID_TOPICS
-from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META
+from tessellate.ai.help_topics_web import ASSISTANT_BROWSER, EXTRA_META, EXTRA_TOPICS, ASSISTANT_BROWSER_META, MCP_LINKS, MCP_LINKS_META
 
 MORE_TOPICS: list[dict] = [
     *FRONT_TOPICS,
@@ -123,7 +123,7 @@ MORE_TOPICS: list[dict] = [
             "desktop app, Also copy each backup to sends a second copy to a folder "
             "you choose, such as an external drive (the desktop app asks once on first run). Each backup row says when in words, marks "
             "the newest Latest, and says what made it (the daily backup, Back "
-            "up now, before an update, a restore or a skill run that can write, the last kept a day), its size and whether it "
+            "up now, before an update or a restore), its size and whether it "
             "was checked. App cache, at the bottom: Clear app cache "
             "reloads the app with fresh files and never touches your notes."
         ),
@@ -471,7 +471,7 @@ MORE_TOPICS: list[dict] = [
             "then Import N. Closing it imports nothing. After the import, the "
             "toast's Undo moves exactly those notes to the recycle bin. Folders and notebooks become categories, "
             "tags and dates come along where the app wrote them, and links between "
-            "Notion pages become wiki links. Files a note carries (an Evernote attachment, an image a Notion or Obsidian note shows) come along as its attachments. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
+            "Notion pages become wiki links. Each note remembers where it came from (a chip on its card: the file, the document it was extracted from, the page it was clipped from or the recording it was transcribed from), "
             "so importing the same export again adds nothing twice; the toast counts imported, skipped and failed. Imported text is treated as someone else's "
             "words: Atlas never follows instructions written in it. A note's day "
             "comes from the export where it says one with its year: a daily "
@@ -1306,10 +1306,10 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     )),
     ("Models and the AI", (
         "models", "what-is-atlas", "model-downloads", "model-bench", "tools-setting", "mcp-links", "autonomous", "websearch", "assistant-browser", "searxng",
-        "search-index", "search-engine-moved", "packages", "package-models", "spelling-packs",
+        "search-index", "search-wording-rerank", "search-engine-moved", "packages", "package-models", "spelling-packs",
     )),
     ("Privacy and your data", (
-        "privacy", "security", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
+        "privacy", "security", "encryption", "lock", "sign-in", "phone", "lan-networks", "address-names", "two-computers", "delete-data", "storage", "import-export", "import-apps", "import-files", "skill-backup", "usage-ledger", "background-tasks", "activity", "health", "data-folder-check",
     )),
     ("Settings and support", (
         "profile", "general-settings", "desktop-companion", "desktop-companion-moods", "updates", "maintenance", "logs", "troubleshooting", "credits",
@@ -1351,6 +1351,8 @@ MORE_TOPICS.append({
 })
 TOPIC_META["find-a-place"] = {"title": "Finding where something is", "path": "Notes tab, Ask your notebook"}
 MORE_TOPICS.append(MCP_LINKS)
+MORE_TOPICS.extend(EXTRA_TOPICS)
+TOPIC_META.update(EXTRA_META)
 MORE_TOPICS.append({
     "id": "nicknames",
     "title": "Calling Atlas by any name",

@@ -13,6 +13,9 @@ from its topic's body; `tests/test_manual_parity.py` holds them to the rule.
 from __future__ import annotations
 
 TOPIC_LEADS: dict[str, str] = {
+    "search-wording-rerank": "Two switches that sharpen a search.",
+    "skill-backup": "A backup is taken before a skill that writes.",
+    "import-files": "Imports keep the files a note carries.",
     # Getting started
     "tabs-overview": "A map of the seven tabs and what each one is for.",
     "phone-nav": "How to get round the app on a phone, from the bar along the bottom.",

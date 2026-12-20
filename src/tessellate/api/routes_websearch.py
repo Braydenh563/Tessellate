@@ -19,7 +19,7 @@ from tessellate.ai import backend_hint
 from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.search import websearch
+from tessellate.search import web_expand, websearch
 from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
@@ -77,7 +77,8 @@ def web_search(
     searxng, chosen = websearch.settings_from(deps.get_config())
     provider = provider or chosen
     try:
-        results = websearch.search_web(
+        results = web_expand.search(
+            deps.get_config(),
             q,
             # Matches this route's own `le=20` bound. Used to clamp to 10
             # regardless of what was asked for: both providers already fetch
@@ -88,7 +89,6 @@ def web_search(
             limit=max(1, min(limit, 20)),
             searxng_url=searxng or None,
             provider=provider,
-            **websearch.expansion(deps.get_config()),
         )
     except websearch.WebSearchError as exc:
         #: The cause travels as `code` (INBOX 1556), so the panel offers to start

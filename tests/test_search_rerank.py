@@ -1,4 +1,6 @@
-"""L-chat-824: the helper model may re-rank a search's top hits, behind a Settings switch."""
+"""Source text: the Settings switch is checked as markup (the row must exist in settings.html); the rest asserts behaviour.
+
+L-chat-824: the helper model may re-rank a search's top hits, behind a Settings switch."""
 
 from __future__ import annotations
 
@@ -93,7 +95,8 @@ def test_apply_reads_the_switch(app_state, monkeypatch):
 
 def test_preference_round_trips(client):
     assert client.get("/preferences").json()["search_rerank_enabled"] is False
-    assert client.put("/preferences", json={"search_rerank_enabled": True}).status_code == 200
+    put = client.put("/preferences", json={"search_rerank_enabled": True})
+    assert put.status_code == 200
     assert client.get("/preferences").json()["search_rerank_enabled"] is True
     client.put("/preferences", json={"search_rerank_enabled": False})
 

@@ -360,81 +360,8 @@ def settings_from(config) -> tuple[str, str]:
     )
 
 
-#: Most extra queries one search may send (L-general-684): each is one more request to the engine.
-MAX_VARIANTS = 2
-_FILLER = frozenset(
-    """a an and are as at be been but by can could did do does for from had has have how i if in into is it its
-    me my of on or our please should so than that the their them then there these they this to was we were what
-    when where which who why will with would you your""".split()
-)
-
-
-def query_variants(query: str) -> list[str]:
-    """Rule-based rewrites of `query` to send beside it, never the query itself: the words
-    that name things (filler cut), and the same with its main word swapped for its first
-    everyday synonym. Empty for a query already that short. No model, nothing new leaves
-    the computer beyond these few words."""
-    words = [w for w in (query or "").split() if w]
-    keep = [w for w in words if w.lower().strip("?.,!") not in _FILLER]
-    keep = [w.strip("?.,!") for w in keep if w.strip("?.,!")]
-    if len(keep) < 2 or len(keep) == len(words):
-        return []
-    out = [" ".join(keep)]
-    main = max(keep, key=len)
-    try:
-        from tessellate.ai import related_terms
-
-        close = related_terms.close(main.lower())
-    except Exception:  # noqa: BLE001  # a variant is a courtesy
-        close = ()
-    if close:
-        out.append(" ".join(close[0] if w == main else w for w in keep))
-    return [v for v in dict.fromkeys(out) if v.lower() != query.strip().lower()][:MAX_VARIANTS]
-
-
-def fuse_by_url(lists: list[list[dict]], limit: int) -> list[dict]:
-    """The lists as one, ranked by reciprocal rank summed over lists, one row per URL:
-    a page two phrasings both found comes first."""
-    score: dict[str, float] = {}
-    first: dict[str, dict] = {}
-    for rows in lists:
-        for place, row in enumerate(rows):
-            url = row.get("url") or ""
-            score[url] = score.get(url, 0.0) + 1 / (10 + place)
-            first.setdefault(url, row)
-    return [first[url] for url in sorted(score, key=lambda u: -score[u])][:limit]
-
-
 @egress.labelled(lambda query, *a, **k: f"Web search for '{egress.short(query)}'")
 def search_web(
-    query: str,
-    limit: int = 5,
-    searxng_url: str | None = None,
-    provider: str = DEFAULT_PROVIDER,
-    expand: bool = False,
-) -> list[dict]:
-    """`_search_plain`, and with `expand` (Settings, Web search; off by default) the same
-    query's `query_variants` too, fused by URL. A variant that fails is dropped; the query
-    itself failing is the search failing, as before."""
-    first = _search_plain(query, limit, searxng_url, provider)
-    variants = query_variants(query) if expand else []
-    if not variants:
-        return first
-    lists = [first]
-    for variant in variants:
-        try:
-            lists.append(_search_plain(variant, limit, searxng_url, provider))
-        except WebSearchError:
-            continue
-    return fuse_by_url(lists, limit)
-
-
-def expansion(config) -> dict:  # noqa: ANN001
-    """`{"expand": True}` to splat into a `search_web` call when the switch is on, else nothing."""
-    return {"expand": True} if config.get_preference("web_search_expand", False) is True else {}
-
-
-def _search_plain(
     query: str,
     limit: int = 5,
     searxng_url: str | None = None,
