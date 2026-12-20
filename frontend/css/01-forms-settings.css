@@ -4133,8 +4133,8 @@ html.modal-open body {
   margin-block: min(0px, calc((1lh - var(--target-min)) / 2));
 }
 @media (hover: hover) {
-  .dash-list li:not(.digest-day-said, .empty-state):hover,
-  .dash-list li:not(.digest-day-said, .empty-state):is(:focus-visible, :has(:focus-visible)) {
+  .dash-list li:not(.digest-day-said):not(.empty-state):hover,
+  .dash-list li:not(.digest-day-said):not(.empty-state):is(:focus-visible, :has(:focus-visible)) {
     background: var(--accent-soft);
   }
 }
