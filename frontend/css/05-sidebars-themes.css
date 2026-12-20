@@ -5130,12 +5130,37 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-/* A note template's page (INBOX 410) is its text as the Capture box will hold
-   it: plain, with its own line breaks, not rendered markdown. */
-.note-template-text {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* A note template's page (INBOX 410, L-chat-720) is the note as it will read,
+   drawn by the note renderer: headings, checklists, callouts and tables as
+   themselves. The row beside it leads with a glyph, then the name over its one
+   line (the grid keeps the line under the name, not under the glyph). */
+button.ghost.doc-template-choice.note-template-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: 0;
+  align-items: center;
+}
+.note-template-glyph {
+  grid-row: 1 / span 2;
+  font-size: var(--text-lg);
+  color: var(--muted);
+}
+.note-template-choice[aria-checked="true"] > .note-template-glyph {
+  color: var(--accent-text);
+}
+/* A picture, not a table to use: the renderer's Copy bar has nothing to offer here. */
+.note-template-page .code-bar {
+  display: none;
+}
+.note-template-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.note-template-page th,
+.note-template-page td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
 }
 .doc-template-page .md-h1,
 .doc-template-page .md-h2,

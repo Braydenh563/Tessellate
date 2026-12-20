@@ -1129,8 +1129,8 @@
     </div>
   </sheet-host>
   <!-- The Capture box's own template picker (INBOX 410), the same recipe as
-       the dialog above: radio rows, the chosen template's text beside them
-       (`showNoteTemplatePreview`, through the `noteTemplateFill` the button
+       the dialog above: rows with a glyph and a line each, the chosen template
+       drawn by the note renderer beside them (`showNoteTemplatePreview`, through the `noteTemplateFill` the button
        uses), and only Use this template, Enter or a double click fills the
        box. Built by `openNoteTemplateDialog` in app.js. -->
   <sheet-host id="note-template-dialog" class="space-dialog doc-ai-history-dialog doc-template-dialog"
@@ -1141,7 +1141,7 @@
         <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="note-template-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <p class="muted">Fills the Capture box; every line is yours to change. Today's date is filled in.</p>
+    <p class="muted">The preview shows the note as it will read. It fills the Capture box; every line is yours to change, and today's date is filled in.</p>
     <div class="doc-template-body">
       <ul id="note-template-list" class="doc-ai-history-list" role="radiogroup" aria-label="Templates"></ul>
       <div id="note-template-preview" class="doc-template-preview" aria-hidden="true" inert></div>

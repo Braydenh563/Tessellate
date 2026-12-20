@@ -56,9 +56,11 @@ def test_choosing_is_not_making() -> None:
     #: fill adds the clipboard and the caret (WORLD_CLASS_PLAN 5 item 4).
     assert "noteTemplateForUse(" in use and "entry-content" in use
     assert "noteTemplateText(" in _body("noteTemplateFill") and "noteTemplateText(" in _body("noteTemplateForUse")
-    opener = _body("openNoteTemplateDialog")
-    assert 'addEventListener("dblclick", useNoteTemplate)' in opener
-    assert 'addEventListener("click", () => chooseNoteTemplate(' in opener
+    #: The row is built by `noteTemplateRow` since L-chat-720 (the opener only lists them).
+    row = _body("noteTemplateRow")
+    assert 'addEventListener("dblclick", useNoteTemplate)' in row
+    assert 'addEventListener("click", () => chooseNoteTemplate(' in row
+    assert "noteTemplateRow(template)" in _body("openNoteTemplateDialog")
 
 
 def test_the_preview_is_the_text_the_button_would_write() -> None:
