@@ -1078,7 +1078,7 @@
    boxes at the figure's top left, so its turn is the compositor's. The
    frame's transform (the ring's centre, tilt and flattening) is set
    inline; each ring has its own slow period, the outer ones slower. */
-.atl-orbits, .atl-orbit, .atl-orbit-arm { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.atl-orbits, .atl-orbit, .atl-orbit-arm, .atl-orbit-slot { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
 
 /* A calm-down mood dims the rings (`--atl-halo-o`); the planets with them. */
 .atl-figure-box:is([data-atlas-mood="sleepy"], [data-atlas-mood="sad"]) > .atl-orbits { opacity: 0.6; }
@@ -2852,7 +2852,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy.nmb-act-look .nm-atlas .atl-iris { translate: none; }
 
-.atl-orbit, .atl-orbit-arm { transform-origin: 0 0; }
+.atl-orbit, .atl-orbit-arm, .atl-orbit-slot { transform-origin: 0 0; }
 
 .atl-orbit {
   --atl-orbit-t: 38s;

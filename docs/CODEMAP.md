@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9928, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15079, test files 4491, tests 30699, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9928, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15079, test files 4492, tests 30702, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9928)
 
@@ -2128,41 +2128,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasApply` | frontend/js/atlas.js:1108 |
+| `atlasApply` | frontend/js/atlas.js:1115 |
 | `atlasAuraAt` | frontend/js/atlas.js:476 |
-| `atlasAvatar` | frontend/js/atlas.js:990 |
+| `atlasAvatar` | frontend/js/atlas.js:997 |
 | `atlasBodyMasks` | frontend/js/atlas.js:234 |
 | `atlasBuildDefs` | frontend/js/atlas.js:263 |
 | `atlasDefs` | frontend/js/atlas.js:174 |
-| `atlasDraw` | frontend/js/atlas.js:926 |
+| `atlasDraw` | frontend/js/atlas.js:933 |
 | `atlasDrawFigure` | frontend/js/atlas.js:585 |
-| `atlasDressMarks` | frontend/js/atlas.js:994 |
-| `atlasDrift` | frontend/js/atlas.js:1391 |
-| `atlasFigure` | frontend/js/atlas.js:1039 |
-| `atlasHiddenSync` | frontend/js/atlas.js:1087 |
+| `atlasDressMarks` | frontend/js/atlas.js:1001 |
+| `atlasDrift` | frontend/js/atlas.js:1398 |
+| `atlasFigure` | frontend/js/atlas.js:1046 |
+| `atlasHiddenSync` | frontend/js/atlas.js:1094 |
 | `atlasJoinBox` | frontend/js/atlas.js:567 |
 | `atlasLevelFor` | frontend/js/atlas.js:452 |
-| `atlasLids` | frontend/js/atlas.js:894 |
+| `atlasLids` | frontend/js/atlas.js:901 |
 | `atlasLowerIntoBreath` | frontend/js/atlas.js:557 |
 | `atlasMoveFx` | frontend/js/atlas.js:537 |
-| `atlasOn` | frontend/js/atlas.js:1335 |
+| `atlasOn` | frontend/js/atlas.js:1342 |
 | `atlasOrbits` | frontend/js/atlas.js:760 |
-| `atlasPlay` | frontend/js/atlas.js:1312 |
-| `atlasRepaint` | frontend/js/atlas.js:1127 |
-| `atlasRestingMood` | frontend/js/atlas.js:1179 |
-| `atlasRings` | frontend/js/atlas.js:832 |
-| `atlasStreak` | frontend/js/atlas.js:1414 |
+| `atlasPlay` | frontend/js/atlas.js:1319 |
+| `atlasRepaint` | frontend/js/atlas.js:1134 |
+| `atlasRestingMood` | frontend/js/atlas.js:1186 |
+| `atlasRings` | frontend/js/atlas.js:839 |
+| `atlasStreak` | frontend/js/atlas.js:1421 |
 | `atlasTailJoinMasks` | frontend/js/atlas.js:218 |
 | `atlasTailMasks` | frontend/js/atlas.js:140 |
-| `atlasTailWake` | frontend/js/atlas.js:1004 |
+| `atlasTailWake` | frontend/js/atlas.js:1011 |
 | `atlasTuneStyle` | frontend/js/atlas.js:460 |
 | `atlasUnturnBox` | frontend/js/atlas.js:578 |
-| `atlasWake` | frontend/js/atlas.js:1447 |
-| `atlasWatchFigure` | frontend/js/atlas.js:1074 |
-| `atlasWhenShown` | frontend/js/atlas.js:1019 |
+| `atlasWake` | frontend/js/atlas.js:1454 |
+| `atlasWatchFigure` | frontend/js/atlas.js:1081 |
+| `atlasWhenShown` | frontend/js/atlas.js:1026 |
 | `atlasWispMasks` | frontend/js/atlas.js:192 |
-| `charactersArrived` | frontend/js/atlas.js:1543 |
-| `setAtlasMood` | frontend/js/atlas.js:1200 |
+| `charactersArrived` | frontend/js/atlas.js:1550 |
+| `setAtlasMood` | frontend/js/atlas.js:1207 |
 
 ### frontend/js/attach-to.js (4)
 
@@ -37679,7 +37679,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30699)
+## Tests (30702)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37884,6 +37884,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_morph_tick_rest_idle.py | 3 |
 | tests/test_atlas_named_face_l_ui_101.py | 3 |
 | tests/test_atlas_one_blink_owner_315.py | 2 |
+| tests/test_atlas_orbit_targets_588.py | 3 |
 | tests/test_atlas_rest_1402.py | 10 |
 | tests/test_atlas_rest_beat_l184.py | 3 |
 | tests/test_atlas_rest_faces.py | 6 |
