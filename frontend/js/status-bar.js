@@ -754,3 +754,16 @@ let lastAnswerFacts = null;
 //: needs counts, and holding the reminders themselves here would be a second
 //: copy of state the Reminders tab already owns.
 let reminderCounts = { open: 0, due: 0 };
+
+//: L-ui-modernisation-640. The bar hides (`:root[data-status-hide]`, 10-responsive.css) on a short wide screen
+//: (under 650px tall from 600px wide) and, whatever the size, when Settings asks for it (`status-autohide`).
+const statusHideShort = window.matchMedia("(min-width: 600px) and (max-height: 649.98px)");
+const statusHideWide = window.matchMedia("(min-width: 600px)");
+function syncStatusHide() {
+  const on = statusHideShort.matches || (statusHideWide.matches && prefs.get("status-autohide", "off") === "on");
+  if (on) lazyScript("/css/status-hide.css");
+  document.documentElement.dataset.statusHide = on ? "on" : "off";
+}
+statusHideShort.addEventListener("change", syncStatusHide);
+statusHideWide.addEventListener("change", syncStatusHide);
+syncStatusHide();

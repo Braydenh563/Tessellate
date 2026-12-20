@@ -511,7 +511,7 @@ HELP_TOPICS: list[dict] = [
         "id": "statusbar",
         "keywords": ("status bar", "statusbar", "bottom bar", "bottom strip", "the strip"),
         "body": (
-            "The status bar is the strip along the bottom of every screen. It "
+            "The status bar is the strip along the bottom of every screen. Under 650 pixels tall, or with Settings, Appearance, Hide until needed, it hides until the pointer meets the bottom edge. It "
             "shows what the local model is doing (a grey sparkle with a slash "
             "means no model is connected and the notebook works without one), "
             "then one of three states: at rest your note count and open "

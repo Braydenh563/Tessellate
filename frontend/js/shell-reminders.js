@@ -989,7 +989,7 @@ async function loadReminders() {
   clearSkeletons($("reminder-groups"));
   if (!openRows || !donePage) return surfaceFailed($("reminders-empty"), "your reminders", loadReminders);
   loadReminders.loaded = true;
-  surfaceRecovered($("reminders-empty"));
+  surfaceRecovered($("reminders-empty")), announce(`Reminders: ${nounCount(openRows.length, "open reminder")}`, { settle: 600, once: true });
   remindersDone.cursor = wantDone ? donePage.cursor : null;
   reminderCountsCache.clear();
   const groupsBox = $("reminder-groups");

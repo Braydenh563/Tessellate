@@ -6,6 +6,12 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 - Graph: the hover card fills after a half-second rest (was 120 ms), so skimming dots behind it is not blocked (L-general-1006).
+- Screen readers: the live region says which page a tab press landed on and how many reminders are open (L-general-689; Notes, Library, Graph, Timeline already said theirs). A real screen reader check stays owner-side.
+- Focus: a search field's ring is the 2 px accent ring every other control wears; the Library card already draws its ring on the card (L-ui-modernisation-485).
+- Closed without a code change: the diagram shelf is already nowrap (diagram-lazy.css .dgm-shelf, held by tests/test_diagram_1661klm.py); one row of 8 at 1440, 720 and 360 measured (L-ui-modernisation-544).
+- Closed without a code change: bar, hero and heatmap already read one count (L-general-470; measured 8, 8, 8 on 8 notes); the AI digest leaves private notes out by design (L-ui-modernisation-491).
+- Category colours: the rail, the map and the constellation share one automatic palette (`categoryAutoDot`), so Travel is one colour everywhere (L-ui-modernisation-487).
+- Short screens: under 650 px tall (600 px wide and up) the status bar hides until the pointer meets the bottom edge and the sub-tab strips thin out; Settings, Appearance, Status bar, Hide until needed does the same at any size (L-ui-modernisation-640; 1093x614 shows 5 whole note cards).
 - CI red on 1f126817 fixed at the cause: money totals read a figure after "and" as the next clause's ("$84 on groceries this week and $35 on fuel", gold 15); the Ask focus line names a note through `composer_frame.note_title` only (f13); the install notice and the no-AI status line say their longer text as `aria-description` (L-ui-modernisation-600 keeps titles short); the board's picture refusals sit in `wbPictureRefusal`; the surface template is back under its budget; vendor provenance regenerated for the Phosphor subset.
 - Boards: the map's Board menu row reads "Write map as a document" (the board keeps "Write as a document"), and a greyed Snap to grid says "Turn a grid on first" (L-whiteboard-148).
 - Boards: the History and Present bars are pills like the tools row (999px, 4px 6.4px padding, measured; card radius under 600px) (L-whiteboard-203).

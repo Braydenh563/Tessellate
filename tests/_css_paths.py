@@ -55,6 +55,8 @@ CSS_FILES = [
     CSS_DIR / "icon-picker.css",
     #: The typeable number (value-field.js), loaded with the viewer, the diagram view and the Library bundle.
     CSS_DIR / "value-field.css",
+    #: The hidden status bar (status-bar.js loads it the first time the bar hides).
+    CSS_DIR / "status-hide.css",
     #: Loaded with "Forgot your password?" and the recovery key
     #: (`LAZY_MODULES.accountRecovery`, INBOX 663).
     CSS_DIR / "recovery-lazy.css",

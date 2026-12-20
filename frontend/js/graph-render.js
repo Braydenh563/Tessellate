@@ -158,8 +158,8 @@ function graphCalmScheme() {
 }
 
 function graphCategoryScale(categories) {
-  const scale = d3.scaleOrdinal(categories, graphCalmScheme());
-  return (name) => categoryColour(name, scale(name));
+  //: One automatic palette for every surface (L-ui-modernisation-487): the rail's `categoryAutoDot`, so Travel is the same colour on the rail, the map and the constellation.
+  return (name) => categoryDotColour(name);
 }
 
 async function renderGraph() {

@@ -31,6 +31,9 @@ async function switchTab(name) {
   //: the body (a chord, the palette, a back press) the first Tab began in the chrome, 22 to 23 stops before the page.
   //: The page itself (`tabindex="-1"`, no ring: `.tab-page:focus-visible`) takes it; a press on a tab button keeps its own.
   if (!document.activeElement || document.activeElement === document.body) document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
+  //: L-general-689: a screen reader hears which page it landed on; the tab press moves no focus, so nothing else says it.
+  const tabLabel = document.querySelector(`#tab-bar [data-tab="${name}"]`)?.textContent.trim();
+  if (tabLabel && from !== name) announce(`${tabLabel} page`, { settle: 250 });
   if (leavingGraph) {
     //: `typeof` first: leaving Graph before its bundle has arrived (a press on
     //: another tab inside the fetch) reads a name graph.js declares, and a
