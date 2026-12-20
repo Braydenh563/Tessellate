@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Menus: the long tooltips on a note's kebab rows, the category and tag menu rows and the table column menu are short names (40 characters at most); the full sentence is the row's description for screen readers (L-ui-modernisation-620).
 - Settings: long tooltips on the answer length, voice, date, time, holiday and export rows, the theme and log buttons, the model rows and the network rows are short names now (40 characters at most), with the sentence kept as the control's description for screen readers; a menu or row action may carry a `description` beside its `title` (L-ui-modernisation-620).
 - Quick add: each chip under the plain-words box has a pencil that opens the day, time, repeat or priority it read in the app's own picker, a dashed chip adds one the words left out, and a chip set by hand goes back to what was read when pressed; nothing is shown twice. The editor is its own lazy file, quickadd-edit.js, so quickadd.js stays within its cap (L-ui-modernisation-642).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.

@@ -596,37 +596,37 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1312 |
-| `annotateSliders` | frontend/js/sheets-selects.js:463 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1411 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1361 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:950 |
-| `dateFieldFace` | frontend/js/sheets-selects.js:493 |
-| `editedMarker` | frontend/js/sheets-selects.js:1230 |
-| `enhanceAllSelects` | frontend/js/sheets-selects.js:474 |
-| `enhanceDateField` | frontend/js/sheets-selects.js:504 |
-| `enhanceSelect` | frontend/js/sheets-selects.js:125 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1459 |
-| `focusSelect` | frontend/js/sheets-selects.js:567 |
-| `formatTokens` | frontend/js/sheets-selects.js:1178 |
-| `kebabMenu` | frontend/js/sheets-selects.js:847 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1314 |
+| `annotateSliders` | frontend/js/sheets-selects.js:464 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1413 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1363 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:952 |
+| `dateFieldFace` | frontend/js/sheets-selects.js:494 |
+| `editedMarker` | frontend/js/sheets-selects.js:1232 |
+| `enhanceAllSelects` | frontend/js/sheets-selects.js:475 |
+| `enhanceDateField` | frontend/js/sheets-selects.js:505 |
+| `enhanceSelect` | frontend/js/sheets-selects.js:126 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1461 |
+| `focusSelect` | frontend/js/sheets-selects.js:568 |
+| `formatTokens` | frontend/js/sheets-selects.js:1180 |
+| `kebabMenu` | frontend/js/sheets-selects.js:849 |
 | `labelledMenu` | frontend/js/sheets-selects.js:31 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1149 |
-| `listFilter` | frontend/js/sheets-selects.js:666 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1239 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1151 |
+| `listFilter` | frontend/js/sheets-selects.js:667 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1241 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
-| `menuRowFits` | frontend/js/sheets-selects.js:733 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1187 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1318 |
-| `relativeTime` | frontend/js/sheets-selects.js:1197 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1058 |
-| `rowActions` | frontend/js/sheets-selects.js:640 |
-| `selectFaceText` | frontend/js/sheets-selects.js:114 |
-| `shortModelName` | frontend/js/sheets-selects.js:1104 |
-| `stagePrimary` | frontend/js/sheets-selects.js:1432 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1377 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1398 |
-| `watchForSelects` | frontend/js/sheets-selects.js:579 |
+| `menuRowFits` | frontend/js/sheets-selects.js:734 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1189 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1320 |
+| `relativeTime` | frontend/js/sheets-selects.js:1199 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1060 |
+| `rowActions` | frontend/js/sheets-selects.js:641 |
+| `selectFaceText` | frontend/js/sheets-selects.js:115 |
+| `shortModelName` | frontend/js/sheets-selects.js:1106 |
+| `stagePrimary` | frontend/js/sheets-selects.js:1434 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1379 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1400 |
+| `watchForSelects` | frontend/js/sheets-selects.js:580 |
 
 ### frontend/js/skills-boot.js (11)
 

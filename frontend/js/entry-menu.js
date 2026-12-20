@@ -12,7 +12,7 @@
   const entryDownloads = (entry) => [
     {
       label: "ph:download-simple Download .md",
-      title: "Save a copy of this note as a markdown file",
+      title: "Save as a markdown file", description: "Save a copy of this note as a markdown file",
       run: () => downloadFromApi(`/entries/${entry.id}/export.md`, "note.md"),
     },
     {
@@ -31,7 +31,7 @@
       // `selectedIds`) and seeds it with this note already checked.
       {
         label: "ph:check-square Select",
-        title: "Start selecting multiple notes, beginning with this one",
+        title: "Select several notes from here", description: "Start selecting multiple notes, beginning with this one",
         run: () => {
           enterSelectMode();
           selectedIds.add(entry.id);
@@ -43,7 +43,7 @@
       //: the note is an action on it, found where the note's other actions are.
       {
         label: "ph:copy Duplicate",
-        title: "Make a copy of this note, opens ready to edit",
+        title: "Copy this note and edit the copy", description: "Make a copy of this note, opens ready to edit",
         run: async () => {
           closeActionMenus();
           try {
@@ -102,7 +102,7 @@
         // read, and "what did it used to say?" only when something looks
         // wrong.
         label: "ph:graph Connections",
-        title: "Everything this note is joined to, links both ways, documents, boards and files",
+        title: "Everything this note is joined to", description: "Everything this note is joined to, links both ways, documents, boards and files",
         // The note's own title when it wrote one, and its first words
         // otherwise: `notePreviewText` alone hands back both lines of a
         // titled note ("Probe A\nrelates to sourdough"), which reads as
@@ -116,7 +116,7 @@
       },
       {
         label: "ph:clock-counter-clockwise History",
-        title: "See earlier versions of this note, and put one back",
+        title: "Earlier versions of this note", description: "See earlier versions of this note, and put one back",
         run: () => openEntryHistory(entry),
       },
       ...entryDownloads(entry),
@@ -136,7 +136,7 @@
         //: apply. "Re-evaluate" named the smallest part of that, and tags,
         //: the part it is actually reached for, were not in the name at all.
         label: off ? "ph:tag Tag and file" : "ph:sparkle Tag and file with Atlas",
-        title: "Atlas re-reads the note, suggests tags and links, and may refile it",
+        title: "Atlas re-reads and suggests", description: "Atlas re-reads the note, suggests tags and links, and may refile it",
         run: () => reevaluateEntry(entry),
       },
       {
@@ -163,7 +163,7 @@
         ? [
             {
               label: "ph:x Remove title",
-              title: "Take the title back out, the note's text is unchanged",
+              title: "Take the title back out", description: "Take the title back out, the note's text is unchanged",
               run: () => removeEntryTitle(entry),
             },
           ]
@@ -173,12 +173,12 @@
       //: N20): reading, mapping, asking and translating, with no model where
       //: the app does it itself.
       //: Section 17 row 6: the note read aloud, then what it links to and why.
-      { label: "ph:speaker-high Explain this note", title: "Read it aloud, then what it links to and why", run: () => explainNote(entry) },
+      { label: "ph:speaker-high Explain this note", title: "Read it aloud with its links", description: "Read it aloud, then what it links to and why", run: () => explainNote(entry) },
       //: OPEN row 566: the note's headings and lists as a mind map, the same
       //: build as the agent's `map_from_note`, so no model is needed.
       ...(entry.is_private ? [] : [{
         label: "ph:tree-structure Make a mind map",
-        title: "A mind map of this note: its title in the centre, its headings and lists as branches",
+        title: "A mind map of this note", description: "A mind map of this note: its title in the centre, its headings and lists as branches",
         run: async () => {
           try {
             const board = await apiJson(`/whiteboard/maps/from-note/${entry.id}`, { method: "POST" });
@@ -191,7 +191,7 @@
       }]),
       {
         label: "ph:chat-circle Ask Atlas about this note",
-        title: "Start a chat about this note and what it connects to",
+        title: "Chat about this note", description: "Start a chat about this note and what it connects to",
         run: () => askAtlasAboutNote(entry),
       },
       //: **One rule per group** (L763, the owner 2026-11-12): AI actions holds
@@ -215,7 +215,7 @@
       //: Left off with no model: translating needs one (INBOX 1488).
       ...(aiIsOff() ? [] : [{
         label: "ph:translate Translate",
-        title: "Open this note in the Writing room, set to translate",
+        title: "Translate in the Writing room", description: "Open this note in the Writing room, set to translate",
         run: () => translateNoteInDesk(entry),
       }]),
     ];
@@ -223,7 +223,7 @@
     const connectItems = [
       {
         label: "ph:file-text Add to a document",
-        title: "Attach this note to a document you have already started",
+        title: "Attach to a started document", description: "Attach this note to a document you have already started",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "document")
             ? null
@@ -236,7 +236,7 @@
         //: it is the same act on the other kind of surface, and the note
         //: stays exactly where it is either way.
         label: "ph:squares-four Add to a board or map",
-        title: "Put this note on a whiteboard or a mind map",
+        title: "Put on a whiteboard or mind map", description: "Put this note on a whiteboard or a mind map",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "board")
             ? null
@@ -246,7 +246,7 @@
       },
       {
         label: "ph:file-text Expand into a document",
-        title: "Start a document from this note, the note stays where it is",
+        title: "Start a document from this note", description: "Start a document from this note, the note stays where it is",
         run: () => expandNoteIntoDocument(entry),
       },
       { label: "ph:link Link to another", run: () => beginOrCompleteLink(entry) },
@@ -255,7 +255,7 @@
       //: it, the title or the first words.
       {
         label: "ph:brackets-square Copy wiki link",
-        title: "Copy a [[wiki link]] to this note, to paste into another note or document",
+        title: "Copy a wiki link to this note", description: "Copy a [[wiki link]] to this note, to paste into another note or document",
         run: async () => {
           const name = noteNamePlain(entry.title || entry.content).slice(0, 80).trim();
           if (await copyToClipboard(`[[${name}]]`)) toast("Link copied. Paste it into any note.");
@@ -264,12 +264,12 @@
       appLinkMenuItem("note", entry.id),
       {
         label: "ph:arrow-u-up-left Referenced by",
-        title: "Documents, notes, boards and maps that point at this note",
+        title: "What points at this note", description: "Documents, notes, boards and maps that point at this note",
         run: () => toggleReferences(entry),
       },
       {
         label: "ph:hourglass-medium Forgotten notes like this",
-        title: "Notes you have not looked at in a long time that are close to this one",
+        title: "Close notes you have not seen lately", description: "Notes you have not looked at in a long time that are close to this one",
         run: () => toggleFaded(entry),
       },
       //: **The note's two other homes, one press away** (INBOX 393: "there
@@ -279,7 +279,7 @@
       //: answers about it.
       {
         label: "ph:graph Show in graph",
-        title: "Open the graph centred on this note, its links lit",
+        title: "Open the graph at this note", description: "Open the graph centred on this note, its links lit",
         run: () => showNoteInGraph(entry.id),
       },
     ];
@@ -293,7 +293,7 @@
       //: KG4: the note's properties and type, as a table.
       {
         label: "ph:list-bullets Properties",
-        title: "Fields at the top of this note (status, due, a type's fields), kept in its text",
+        title: "Fields at the top of this note", description: "Fields at the top of this note (status, due, a type's fields), kept in its text",
         run: () => openNotePropertiesSheet(entry),
       },
       //: Section 17 row 1: settle a filing from the note itself.

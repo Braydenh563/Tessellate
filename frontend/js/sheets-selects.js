@@ -68,6 +68,7 @@ function labelledMenu(label, items, ariaLabel, openerClass = "ghost small") {
     button.setAttribute("role", "menuitem");
     setLabel(button, item.label);
     if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description);
     menuRowFits(button, item.title || "");
     button.addEventListener("click", async (event) => {
       event.stopPropagation();
@@ -827,6 +828,7 @@ kebabMenu.rows = (menu, items) => {
     //: `current`: the chosen row of a choice menu.
     if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true");
     if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description);
     menuRowFits(button, item.title || "");
     // Muted, not `disabled`, a native disabled button also blocks its own
     // title tooltip on some platforms, which is the one piece of information
