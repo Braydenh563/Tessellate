@@ -309,6 +309,7 @@ FAULTS = {
     },
     'chat-turn.js': {
         'voiceLine("failed", "delete that message")': 'delete request failed',
+        '"The picture could not be added to the Library."': "the request filing a chat picture failed (a server error); Try again repeats it",
     },
     'chat-turn-after.js': {
         'voiceLine("failed", "save this chat turn")': 'saving a chat turn failed after the model answered: lost data',

@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from tests._app_js import frontend_text
-from tests.test_chat_attachments import _conversation_with, _upload
-
+from tests.test_chat_attachments import _conversation_with
 
 
 def _private_upload(client):
@@ -28,9 +27,17 @@ def test_a_private_picture_is_flagged_on_its_message_and_unlisted_until_added(cl
     assert card["private"] is False
     assert up["url"].split("/")[-1] in str(client.get("/media").json())
 
+    # Undo of Add to library: private to the chat again.
+    assert client.delete(f"/media/{up['id']}/library").status_code == 204
+    card = client.get(f"/conversations/{conv['id']}").json()["messages"][0]["attachments"][0]
+    assert card["private"] is True
+    assert up["url"].split("/")[-1] not in str(client.get("/media").json())
+
 
 def test_the_chat_uploads_private_and_offers_add_to_library():
     js = frontend_text("chat-turn.js")
     assert 'form.append("board", "true")' in js
     assert "ph:images Add to library" in js
-    assert "/library`, { method: \"POST\"" in js
+    # One request both ways: POST files it, DELETE (the Undo) makes it private again.
+    assert '/library`, { method: on ? "POST" : "DELETE" }' in js
+    assert 'offerUndo("Added a picture to the Library"' in js

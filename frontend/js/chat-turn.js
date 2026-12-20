@@ -945,16 +945,14 @@
         const actions = document.createElement("div");
         actions.className = "msg-attachment-actions";
         if (item.private) {
-          const keep = smallButton("ph:images Add to library", "Keep this picture in your Library: it is then searched and read", async () => {
-            try {
-              await apiJson(`/media/${item.id}/library`, { method: "POST" });
-              item.private = false;
+          // DELETE is the Undo: the picture is private to the chat again (L-chat-680).
+          const put = (on) => apiJson(`/media/${item.id}/library`, { method: on ? "POST" : "DELETE" }).then(() => (item.private = !on));
+          const keep = smallButton("ph:images Add to library", "Keep this picture in your Library: it is then searched and read", () =>
+            put(true).then(() => {
               keep.remove();
-              toast("Added to your Library. Its caption is written in the background.");
-            } catch (err) {
-              toast(err?.message || "The picture could not be added to the Library.", true);
-            }
-          });
+              offerUndo("Added a picture to the Library", "Added to your Library. Its caption is written in the background.", () => put(false).then(() => actions.prepend(keep)), () => put(true).then(() => keep.remove()));
+            }, () => toast("The picture could not be added to the Library.", true, { retry: () => keep.click() }))
+          );
           actions.appendChild(keep);
         } else actions.appendChild(
           smallButton("ph:image Library", `Find “${item.name}” in your library`, () =>

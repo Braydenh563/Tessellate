@@ -9,6 +9,7 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
+import contextlib
 import contextvars
 import functools
 import re
@@ -358,7 +359,7 @@ ALIASES: contextvars.ContextVar[dict] = contextvars.ContextVar("composer_aliases
 
 
 #: "when did I buy my phone": a contact word after a determiner is the device or the message, not the act, so it
-#: does not meet a note that says "Called mum" (the question's own, set by `composer_digest.answer`).
+#: does not meet a note that says "Called mum" (the question's own, set by `asked_nouns`).
 CONTACT_NOUN = re.compile(r"\b(?:my|your|the|a|an|his|her|their|our|new)\s+(" + "|".join(CONTACT_VERBS) + r")s?\b", re.I)
 NOUNS: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar("composer_contact_nouns", default=frozenset())
 
@@ -366,6 +367,16 @@ NOUNS: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar("composer
 def contact_nouns(question: str) -> frozenset[str]:
     """The stems of the contact words `question` uses as things."""
     return frozenset(_stem(m.group(1).lower()) for m in CONTACT_NOUN.finditer(question))
+
+
+@contextlib.contextmanager
+def asked_nouns(question: str):  # noqa: ANN201
+    """`NOUNS` for one question, reset after it is answered (`composer_digest.answer`)."""
+    token = NOUNS.set(contact_nouns(question))
+    try:
+        yield
+    finally:
+        NOUNS.reset(token)
 
 
 @functools.lru_cache(maxsize=1)

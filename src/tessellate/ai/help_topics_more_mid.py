@@ -208,23 +208,20 @@ MID_TOPICS.extend(
                 "notebook card", "attachment card in chat", "preview an attachment", "chat attachment",
             ),
             "body": (
-                "What you attach to a chat message from the notebook (a note, a "
-                "document, a mind map or a library file) is one card: a glyph for "
-                "what it is, its name in words, and one line under it (a note's "
-                "age, or its next words once sent). In the box it is a small pill, the glyph, the name, "
-                "its kind in brackets and an x to take it off (hover it for the full "
-                "name); a passage you asked about and a web page you cited are the same "
-                "pill. Once sent, the cards sit above your message, on its side, "
-                "and a reopened chat draws the same. Press a card, or Tab to it and "
-                "press Enter, for a preview with an Open button (Open note, Open "
-                "document, Open mind map, Open file); Escape closes the preview and "
-                "returns to the card. The Attach panel's Files tab lists both files "
-                "you uploaded in the Library and files attached to notes, and "
-                "anything you drag in from the tray is already ticked there; "
-                "untick a row to take it off. A picture you paste or drop into the box "
-                "stays private to that chat: it is not in the Library, not searched and "
-                "not read for text, and the model still sees it for that reply. Add to "
-                "library under it files the picture and starts its readers."
+                "What you attach to a chat message from the notebook (a note, a document, a mind "
+                "map or a library file) is one card: a glyph for what it is, its name in words, and"
+                " one line under it (a note's age, or its next words once sent). In the box it is a"
+                " small pill, the glyph, the name, its kind in brackets and an x to take it off "
+                "(hover it for the full name); a passage you asked about and a web page you cited "
+                "are the same pill. Once sent, the cards sit above your message, on its side, and a"
+                " reopened chat draws the same. Press a card, or Tab to it and press Enter, for a "
+                "preview with an Open button (Open note, Open document, Open mind map, Open file); "
+                "Escape closes the preview and returns to the card. The Attach panel's Files tab "
+                "lists both files you uploaded in the Library and files attached to notes, and "
+                "anything you drag in from the tray is already ticked there; untick a row to take "
+                "it off. A picture pasted or dropped into the box stays private to that chat (not "
+                "in the Library, not searched, not read for text; the model still sees it); Add to "
+                "library under it files it, with Undo."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

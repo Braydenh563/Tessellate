@@ -724,8 +724,7 @@ def _media_cards(session: Session, ids: set) -> dict:
             # picture reads the same way wherever it appears.
             "caption": upload.caption or "",
             "text": (upload.vision_ocr_text or upload.ocr_text or "").strip(),
-            # Pasted into the chat and not yet filed (L-chat-680): the bubble offers "Add to library".
-            "private": bool(upload.board_only),
+            "private": bool(upload.board_only),  # not yet filed: "Add to library" (L-chat-680)
         }
         for upload in uploads_repo.by_ids(session, ids)
     }
