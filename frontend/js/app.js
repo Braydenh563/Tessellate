@@ -860,6 +860,7 @@ function startApp() {
     // preferences arrived grew from the placeholder name; regrow it from the
     // real one. A no-op for every other style and when nothing changed.
     bgArtRefreshSeed();
+    powerReport();
     // Always check battery efficient mode regardless of ui_state seeding
     const indicator = $("power-saver-indicator");
     indicator?.classList.toggle("hidden", !prefsCache?.battery_efficient_mode);

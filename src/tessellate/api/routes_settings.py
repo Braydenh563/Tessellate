@@ -464,6 +464,14 @@ class PreferencesBody(BaseModel):
     web_search_enabled: bool | None = None
     web_store_enabled: bool | None = None
     web_browser_reads: bool | None = None
+    power_animations_battery: bool | None = None
+    power_animations_mains: bool | None = None
+    power_art_battery: bool | None = None
+    power_art_mains: bool | None = None
+    power_jobs_battery: bool | None = None
+    power_jobs_mains: bool | None = None
+    power_warmup_battery: bool | None = None
+    power_warmup_mains: bool | None = None
     # Q22 (audit 1028 K13): whether an outside MCP client may change notes.
     mcp_writes_enabled: bool | None = None
     # The other opt-in network call (Settings -> About): see core.config.
@@ -884,6 +892,14 @@ def _prefs_web_updates_voice(config) -> dict:
         "web_search_enabled": config.get_preference("web_search_enabled", False),
         "web_store_enabled": config.get_preference("web_store_enabled", True),
         "web_browser_reads": config.get_preference("web_browser_reads", False),
+        "power_animations_battery": config.get_preference("power_animations_battery", True),
+        "power_animations_mains": config.get_preference("power_animations_mains", True),
+        "power_art_battery": config.get_preference("power_art_battery", True),
+        "power_art_mains": config.get_preference("power_art_mains", True),
+        "power_jobs_battery": config.get_preference("power_jobs_battery", True),
+        "power_jobs_mains": config.get_preference("power_jobs_mains", True),
+        "power_warmup_battery": config.get_preference("power_warmup_battery", True),
+        "power_warmup_mains": config.get_preference("power_warmup_mains", True),
         "update_check_enabled": config.get_preference("update_check_enabled", False),
         "auto_update_enabled": config.get_preference("auto_update_enabled", False),
         "show_update_bar": config.get_preference("show_update_bar", True),
@@ -1099,6 +1115,19 @@ def update_preferences(
     session.commit()
     _wake_autonomous(config, changed_keys)
     return get_preferences()
+
+
+class PowerStateBody(BaseModel):
+    on_battery: bool
+
+
+@router.post("/power/state")
+def power_state(body: PowerStateBody) -> dict:
+    """The browser's battery reading (core/power.py): the server cannot read it itself."""
+    from tessellate.core import power
+
+    power.report(body.on_battery)
+    return {"on_battery": power.on_battery()}
 
 
 @router.get("/preferences/defaults")

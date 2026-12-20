@@ -69,6 +69,16 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # Read bot-walled pages with a browser-like handshake: needs the optional
     # curl_cffi extra too (search/browser_reads.py). Off by default.
     "web_browser_reads": False,
+    # Low power (core/power.py): what may run on battery and on mains.
+    "power_last_on_battery": False,
+    "power_animations_battery": True,
+    "power_animations_mains": True,
+    "power_art_battery": True,
+    "power_art_mains": True,
+    "power_jobs_battery": True,
+    "power_jobs_mains": True,
+    "power_warmup_battery": True,
+    "power_warmup_mains": True,
     # Asked for directly, alongside the Windows installer: since a release
     # only ships when someone remembers to tag one, nothing ever told a
     # person running an installed build that a newer version existed. The

@@ -139,6 +139,7 @@ function renderAutonomousSettings() {
   $("pref-autonomous-interval").value = prefsCache.autonomous_tasks_interval_hours || 6;
   $("pref-autonomous-model").value = prefsCache.autonomous_tasks_model || "";
   $("pref-battery-mode").checked = Boolean(prefsCache.battery_efficient_mode);
+  for (const [item, source] of POWER_SWITCHES) $(`pref-power-${item}-${source}`).checked = prefsCache[`power_${item}_${source}`] !== false;
   $("pref-smart-model-routing").checked = prefsCache.smart_model_routing_enabled ?? true;
   toggleAutonomousPanel();
 }

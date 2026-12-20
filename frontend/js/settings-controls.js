@@ -445,6 +445,11 @@
   wire("pref-searxng").addEventListener("change", saveWebSearchSettings);
 
   wire("pref-web-store").addEventListener("change", (e) => setPreference("web_store_enabled", e.target.checked));
+  for (const [item, source] of POWER_SWITCHES) {
+    wire(`pref-power-${item}-${source}`).addEventListener("change", (e) => {
+      setPreference(`power_${item}_${source}`, e.target.checked).then(() => powerApply());
+    });
+  }
   wire("pref-web-browser-reads").addEventListener("change", (e) => setPreference("web_browser_reads", e.target.checked));
   wire("web-store-clear").addEventListener("click", async () => {
     let done;

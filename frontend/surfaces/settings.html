@@ -3658,6 +3658,7 @@
               <button type="button" data-target="#job-runs-group"><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Last runs</button>
               <button type="button" data-target="#tasks-ai-group"><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Background AI</button>
               <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery</button>
+              <button type="button" data-target='[data-fold-key="tasks-low-power"]'><i class="ph ph-plug-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Low power</button>
               <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit</button>
             </nav>
             <!-- Boxed like the settings-groups below it (§ reported: a live
@@ -3967,6 +3968,71 @@
                 <input type="checkbox" id="pref-battery-mode">
                 <span>Enable battery-efficient mode</span>
               </label>
+            </details>
+            </div>
+
+            <div class="fold-help-wrap">
+              <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
+                  data-help-for="low-power-help" aria-controls="low-power-help" aria-expanded="false"
+                  title="About low power" aria-label="About low power">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+            <details class="settings-group settings-fold" data-fold-key="tasks-low-power">
+              <summary><div class="row help-head">
+                <h3 class="inline-h3">Low power</h3>
+                <span class="fold-help-slot" aria-hidden="true"></span>
+              </div></summary>
+              <p class="muted">Choose what may run on battery and what may run when plugged in.</p>
+              <div class="help-body hidden" id="low-power-help" role="dialog" aria-label="About low power">
+                <p>
+                  A ticked item is allowed to run on that power source; an
+                  unticked one rests until the power changes. Animations
+                  are the companion and Atlas loops, the moving art is the
+                  animated background, background jobs are the tidying
+                  passes, and model warm-up loads the search and filing
+                  models early. The companion and its rings and orbits rest
+                  two seconds after your last touch on any power, unless
+                  you chose otherwise under Appearance, Motion at rest;
+                  unticking Animations makes them rest whatever you chose
+                  there. Your browser reports whether the
+                  computer is on battery; a computer that cannot say counts
+                  as plugged in.
+                </p>
+              </div>
+              <p class="muted"><strong>On battery</strong></p>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-animations-battery">
+                  <span>Animations</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-art-battery">
+                  <span>Moving background art</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-jobs-battery">
+                  <span>Background jobs</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-warmup-battery">
+                  <span>Model warm-up</span>
+                </label>
+              <p class="muted"><strong>Plugged in</strong></p>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-animations-mains">
+                  <span>Animations</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-art-mains">
+                  <span>Moving background art</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-jobs-mains">
+                  <span>Background jobs</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="pref-power-warmup-mains">
+                  <span>Model warm-up</span>
+                </label>
             </details>
             </div>
 
