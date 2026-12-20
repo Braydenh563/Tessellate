@@ -410,7 +410,7 @@
     }
     const before = WB_KIND_INFO.object.payload(item);
     item.height = next;
-    el.style.height = `${next}px`;
+    el.style.height = `${next}px`; wbArmHandles.mirror(el);
     await wbSaveObject(item);
     wbPushUndo({ action: "move", kind: "object", id: item.id, before });
     wbScheduleRender();
@@ -506,7 +506,7 @@
     }
     const before = WB_KIND_INFO[isNode ? "node" : "object"].payload(item);
     item.height = next;
-    el.style.height = `${next}px`;
+    el.style.height = `${next}px`; wbArmHandles.mirror(el);
     if (isNode) await wbSaveNode(item);
     else await wbSaveObject(item);
     wbPushUndo({ action: "move", kind: isNode ? "node" : "object", id: item.id, before });

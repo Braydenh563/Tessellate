@@ -53,4 +53,4 @@ def test_settings_choice_and_help_line():
     assert 'id="screensaver-kind"' in html and 'value="still"' in html and 'value="off"' in html
     rows = (ROOT / "frontend/js/settings-rows.js").read_text()
     assert 'prefs.get("screensaver", "home")' in rows and 'prefs.remove("screensaver")' in rows
-    assert "Screensaver chooses home, still or off" in (ROOT / "src/tessellate/ai/help_topics_more_front.py").read_text()
+    assert "Screensaver after the lock screen: companion home, companion at rest or off" in (ROOT / "src/tessellate/ai/help_topics_more_front.py").read_text()

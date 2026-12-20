@@ -701,7 +701,8 @@
   }
 
   function wbItemTransform(d) {
-    const rot = d.rotation ? ` rotate(${d.rotation}deg)` : "";
+    const rot = d.rotation ? ` rotate(${d.rotation}deg)` : ""; //: every box write asks here; the lone selected item's grip frame follows once it lands
+    if (window.wbArmHandles?.frame.state?.frame) queueMicrotask(() => wbArmHandles.mirror(d));
     return `translate(${d.x}px, ${d.y}px)${rot}`;
   }
 

@@ -368,7 +368,10 @@
   //: one, 5 of the 8 sizes and none of the turn grip were the topmost thing at
   //: their centre. While one card or text box is selected alone, its built
   //: grips move into `.wb-handle-frame`, the last child of the layer, which
-  //: mirrors the item's box (transform, size, the cull classes) as it changes.
+  //: mirrors the item's box (transform, size, the cull classes). No observer:
+  //: `wbArmHandles.mirror` runs from the places that change the box
+  //: (`wbItemTransform`, the height fits, the cull classes, the crop frame,
+  //: the selection pass).
   //: Handles keep their datum, so their drags run unchanged; they find the item
   //: by id, or through `wbArmHandles.owner`.
   const WB_FRAME_MIRROR = ["wb-tiny", "wb-thin-grips"];
@@ -376,15 +379,15 @@
     return node.closest(selector) || node.closest(".wb-handle-frame")?.__owner || null;
   }
   wbArmHandles.frame = function frame(solo) {
-    const state = (wbArmHandles.frame.state ??= { frame: null, owner: null, watch: null });
+    const state = (wbArmHandles.frame.state ??= { frame: null, owner: null, mirror: null });
     const handlesOf = (el) => [...el.children].filter((c) => c.classList.contains("wb-resize-handle") || c.classList.contains("wb-rotate-handle"));
     if (state.frame && (solo !== state.owner || !state.owner?.isConnected)) {
-      state.watch?.disconnect();
       const home = state.owner?.isConnected ? state.owner : null;
       for (const handle of [...state.frame.children]) home ? home.append(handle) : handle.remove();
       state.frame.remove();
-      state.frame = state.owner = state.watch = null;
+      state.frame = state.owner = state.mirror = null;
     }
+    if (solo && state.frame) state.mirror();
     if (!solo || state.frame || !solo.isConnected || !(solo.classList.contains("wb-object") || solo.classList.contains("node-card"))) return;
     wbEnsureHandles(solo);
     const handles = handlesOf(solo);
@@ -407,9 +410,14 @@
     mirror();
     for (const handle of handles) frame.append(handle);
     solo.parentNode.append(frame);
-    const watch = new MutationObserver(mirror);
-    watch.observe(solo, { attributes: true, attributeFilter: ["style", "class"], childList: true });
-    Object.assign(state, { frame, owner: solo, watch });
+    Object.assign(state, { frame, owner: solo, mirror });
+  }
+  //: Cheap no-op unless a frame is up. `item` (a node or its data) limits it to the selected one.
+  wbArmHandles.mirror = function mirror(item) {
+    const state = wbArmHandles.frame.state;
+    if (!state?.frame) return;
+    if (item && item !== state.owner && item !== state.owner.__data__) return;
+    state.mirror();
   }
 
   function wbPlaceBox(start, x, y) {

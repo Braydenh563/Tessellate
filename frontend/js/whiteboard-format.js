@@ -1105,8 +1105,7 @@
       }
     };
     const cropClose = () => {
-      cropBox.frame?.remove();
-      cropBox.frame = null;
+      const cropHost = cropBox.frame?.parentNode; cropBox.frame?.remove(); cropBox.frame = null; if (cropHost) wbArmHandles.mirror(cropHost);
       wbFmtState.cropEdit = null;
       document.getElementById("wb-fmt-cropbox")?.setAttribute("aria-pressed", "false");
       document.removeEventListener("keydown", cropKey, true);
@@ -1128,7 +1127,7 @@
         grip.setAttribute("aria-label", `Crop handle ${name.toUpperCase()}`);
         rect.append(grip);
       }
-      el.append(frame);
+      el.append(frame); wbArmHandles.mirror(el);
       cropBox.frame = frame;
       wbFmtState.cropEdit = { id: entry.id, close: cropClose };
       document.getElementById("wb-fmt-cropbox")?.setAttribute("aria-pressed", "true");
