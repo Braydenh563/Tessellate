@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 81 | 2 | 4 | 51 | 83 |
-| all | 0 | 355 | 2 | 8 | 233 | 357 |
+| general | 0 | 80 | 2 | 4 | 51 | 82 |
+| all | 0 | 354 | 2 | 8 | 233 | 356 |
 
 ## Dispatch
 
@@ -409,7 +409,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-717** `general` open, M: Window the notes list for 5000 or more notes. From BACKLOG audit 2026-12-19, BL-111-1, area performance, impact 3. Evidence: notes-list.js:1937 paginate; renderIncrementally chunks only
 - [ ] **L-general-722** `general` open, M: Move the 13 remaining thread modules onto core/jobs.py; add schema-version refusal and workspace scoping. From BACKLOG audit 2026-12-19, BL-116-4, area performance, impact 3. Evidence: B1 B3 B8 built (core/events.py, core/backup_bundle.py); B2 B6 B7 not found built
 - [ ] **L-general-727** `general` open, L: Parity programme leftovers: presenter view and speaker notes, EXIF date and GPS, rating and flag, chart this table. From BACKLOG audit 2026-12-19, BL-placed-from-brie-4, area documents, impact 3. Evidence: built: OPML FreeMind draw.io export, SRT VTT routes_recordings.py:721, wbPasteTableItem, wb_boards.py:417 layers, routes_files.py:867 PDF password, table SUM; the four named not found
-- [ ] **L-general-737** `general` open, M: UI stalls while OCR and captioning start. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-36, area performance, impact 2. Evidence: uploads parsed in child process (CHANGELOG 1846); startup stall not verified
 - [ ] **L-general-743** `general` open, M: More companion biological actions. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-11, area companions, impact 1. Evidence: poses done (CHANGELOG 4192); open-ended
 - [ ] **L-general-744** `general` open, S: Theme paragraph relative time. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-13, area notes, impact 1. Evidence: not verified
 - [ ] **L-general-746** `general` partly, S: E2E flake on held answers: reproduced 2 of 16 and 3 of 24 (`--repeat-each`, 3 workers, notebook project); the form's row is rebuilt by a list redraw landing in the first ~100 ms after Edit (the element handle is detached, or focus sits on body and `restoreFocusTo` then gives it to the CodeMirror body), so the typed tag goes nowhere. Next: find which redraw (the capture's filing finishing) and carry the edit row through it; a rAF guard in the body focus alone did not clear it. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-30, area tests-ci, impact 2. Evidence: not verified fixed

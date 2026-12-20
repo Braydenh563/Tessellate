@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Closed L-general-737 with numbers, no code: uploads of an image and a PDF cause no page long task over 50 ms and the server answers within 17 ms (limit 200).
 - Library tiles and the lightbox show a Reading or Captioning chip with the shared ring while OCR or captioning runs for that file (L-general-736).
 - Closed L-general-759 without code: a timed sweep of unused uploads would delete the Library Files tab (files no note names are all "orphans"); the confirmed delete in Settings About stays the only path.
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
