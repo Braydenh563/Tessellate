@@ -9,10 +9,17 @@ import zipfile
 
 import pytest
 
+from tests._clock import SUITE_NOW, pin_clock
+
 from tessellate.ai import tools
 from tessellate.core import crypto, vault
 from tessellate.core.database import Entry, Reminder, utcnow
 
+
+
+@pytest.fixture(autouse=True)
+def _fixed_clock(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
 
 @pytest.fixture()
 def unlocked_vault():

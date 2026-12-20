@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tessellate.api import routes_reminders
+from tests._clock import pin_clock
 from tessellate.core.database import Entity, Reminder
 
 #: The module's one clock, fixed (the past-time rule and the done mark both read it).
@@ -15,7 +15,7 @@ NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
 
 @pytest.fixture(autouse=True)
 def fixed_clock(monkeypatch):
-    monkeypatch.setattr(routes_reminders, "utcnow", lambda: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 def _event(client, **over):
