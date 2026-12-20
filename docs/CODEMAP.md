@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4473, tests 30658, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4473, tests 30659, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -12147,25 +12147,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMapInsertBetween` | frontend/js/whiteboard-map-record.js:301 |
 | `wbMapMoveAmongSiblings` | frontend/js/whiteboard-map-record.js:100 |
 | `wbMapOutdent` | frontend/js/whiteboard-map-record.js:642 |
-| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:941 |
-| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:945 |
-| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1079 |
-| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1083 |
-| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1113 |
-| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1119 |
+| `wbMapRemoveKeepingBranch` | frontend/js/whiteboard-map-record.js:942 |
+| `wbMapRemoveKeepingBranchNow` | frontend/js/whiteboard-map-record.js:946 |
+| `wbMapReverseEdge` | frontend/js/whiteboard-map-record.js:1080 |
+| `wbMapReverseEdgeNow` | frontend/js/whiteboard-map-record.js:1084 |
+| `wbMapSetLayout` | frontend/js/whiteboard-map-record.js:1114 |
+| `wbMapSetLayoutNow` | frontend/js/whiteboard-map-record.js:1120 |
 | `wbMapSetNumbered` | frontend/js/whiteboard-map-record.js:163 |
 | `wbMapSetNumberedNow` | frontend/js/whiteboard-map-record.js:167 |
 | `wbMapSetTheme` | frontend/js/whiteboard-map-record.js:19 |
 | `wbMapSetThemeNow` | frontend/js/whiteboard-map-record.js:23 |
-| `wbMapSever` | frontend/js/whiteboard-map-record.js:995 |
-| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:999 |
+| `wbMapSever` | frontend/js/whiteboard-map-record.js:996 |
+| `wbMapSeverNow` | frontend/js/whiteboard-map-record.js:1000 |
 | `wbMapSortChildren` | frontend/js/whiteboard-map-record.js:140 |
 | `wbMapSpillsOffCanvas` | frontend/js/whiteboard-map-record.js:821 |
 | `wbMapTidy` | frontend/js/whiteboard-map-record.js:734 |
 | `wbMapTidyBranchPlan` | frontend/js/whiteboard-map-record.js:840 |
 | `wbMapTidyOrigin` | frontend/js/whiteboard-map-record.js:768 |
 | `wbMapToggleCollapse` | frontend/js/whiteboard-map-record.js:717 |
-| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1033 |
+| `wbMapUseLookForLevel` | frontend/js/whiteboard-map-record.js:1034 |
 
 ### frontend/js/whiteboard-map-stamps.js (38)
 
@@ -37653,7 +37653,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30658)
+## Tests (30659)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40335,7 +40335,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_mindmap_dashed_bar.py | 1 |
 | tests/test_mindmap_enter_l32.py | 2 |
 | tests/test_mindmap_fill.py | 3 |
-| tests/test_mindmap_frames_sticky.py | 4 |
+| tests/test_mindmap_frames_sticky.py | 5 |
 | tests/test_mindmap_fresh_topic_undo_l672.py | 2 |
 | tests/test_misspelling_provenance.py | 3 |
 | tests/test_model_call_named_by_cause_l559.py | 3 |

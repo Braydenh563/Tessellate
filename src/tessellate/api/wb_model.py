@@ -743,7 +743,7 @@ class WhiteboardObjectData(BaseModel):
     boundary_label: str | None = Field(default=None, max_length=80)
     #: Boundary fill (a palette name) and a topic's sticky note (L-mindmap-46).
     boundary_fill: str | None = Field(default=None, pattern="^(red|amber|green|teal|blue|violet|pink)$")
-    sticky: str | None = Field(default=None, max_length=200)
+    sticky_note: str | None = Field(default=None, max_length=200)  # not `sticky`: that is the board sticky flag
     #: **A frame's binding to a note property** (L-whiteboard-12, `FrameBinds`).
     binds: FrameBinds | None = None
     #: **A boundary round a lasso'd set** (MINDMAP_PLAN 12.2 item 1): the ids of

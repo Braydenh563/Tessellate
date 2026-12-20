@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Boards: a new sticky note saves again. L-mindmap-46 stored a topic's note as a second `sticky` field on the object data, which replaced the board sticky's yes or no flag, so every new sticky was refused (422); the topic's note is `sticky_note` now.
 - UI sweeps: phoneshare answers the "Keep it in Capture?" ask a share from a browser tab now makes (L-general-628), and checks that it asks; it read #capture before the ask was answered and threw.
 - UI sweeps: diskspace.js is back (the sweeps-a CI leg still runs it; dbbf1c7b removed it for the scratchpad cap), and the one-off screen990.js goes instead (L-chat-990 is closed in HISTORY); the scratchpad stays at its cap.
 - Boards: a lone card's or text box's grips work again from their own top layer (L-whiteboard-121): a click on the turn grip no longer clears the selection, so double-click resets the rotation and saves it, and the rotation reset and the fit-to-text double-click find the item through the grip frame; canvasconventions and wbgroupguides read the grips where they now live.

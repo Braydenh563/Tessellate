@@ -367,7 +367,7 @@ function wbMapStructureText(cls, x, y, anchor, words, colour) {
 function wbRenderMapStructure() {
   const zoomGroup = wbInstances.layer("wb-zoom-group");
   if (!zoomGroup) return;
-  const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary || o.data?.sticky);
+  const marked = wbIsMap() && (wbState.objects || []).some((o) => o.data?.boundary || o.data?.summary || o.data?.sticky_note);
   if (!marked) {
     zoomGroup.querySelector(":scope > .wb-map-boundaries")?.remove();
     zoomGroup.querySelector(":scope > .wb-map-summaries")?.remove();
@@ -410,7 +410,7 @@ function wbRenderMapStructure() {
         if (label) shapes.push(wbMapLazy.labelChip(x + 6, labelY, label), wbMapStructureText("wb-map-boundary-label", x + 6, labelY, "start", label, null));
       }
     }
-    const sticky = String(node.data?.sticky || "").trim();
+    const sticky = String(node.data?.sticky_note || "").trim();
     if (sticky) marks.push(...wbMapLazy.stickyMarks(node, sticky));
     const words = String(node.data?.summary || "").trim();
     const parent = node.parent_id != null ? index.byId.get(node.parent_id) : null;

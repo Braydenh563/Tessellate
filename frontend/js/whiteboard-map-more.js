@@ -744,10 +744,10 @@
   }
 
   async function wbMapEditSticky(node) {
-    const current = String(node.data?.sticky || "");
+    const current = String(node.data?.sticky_note || "");
     const next = String((await promptDialog("What should the sticky note on this topic say?", current, { confirmLabel: current ? "Change the sticky" : "Add the sticky" })) ?? "").trim().slice(0, 200);
     if (!next || next === current) return;
-    await wbMapSetStructure(node, { sticky: next }, current ? "Sticky changed." : "Sticky added.");
+    await wbMapSetStructure(node, { sticky_note: next }, current ? "Sticky changed." : "Sticky added.");
   }
 
   //: The boundary's fill: a named colour from the frame palette, or the branch colour again.
@@ -758,9 +758,9 @@
 
   //: The context menu's sticky entries (L-mindmap-46); here so wbBuildContextMenu stays within its size seed.
   function wbMapStickyMenuItems(sub, node) {
-    const has = Boolean(node.data?.sticky);
+    const has = Boolean(node.data?.sticky_note);
     sub(has ? "Change the sticky note…" : "Add a sticky note…", "A paper note beside this topic that moves with it", () => wbMapEditSticky(node));
-    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { sticky: null }, "Sticky removed."));
+    if (has) sub("Remove the sticky note", "The topic stays; Ctrl+Z brings it back", () => wbMapSetStructure(node, { sticky_note: null }, "Sticky removed."));
   }
 
   //: The last entries of a drawn boundary's menu: its fill (the next colour round) and Remove.

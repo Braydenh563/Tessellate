@@ -9,9 +9,16 @@ JS = ROOT / "frontend" / "js"
 
 
 def test_fields_are_stored():
-    assert {"boundary_fill", "sticky"} <= set(MAP_CONTENT_FIELDS)
-    d = WhiteboardObjectData(boundary_fill="blue", sticky="check the budget")
-    assert d.boundary_fill == "blue" and d.sticky == "check the budget"
+    assert {"boundary_fill", "sticky_note"} <= set(MAP_CONTENT_FIELDS)
+    d = WhiteboardObjectData(boundary_fill="blue", sticky_note="check the budget")
+    assert d.boundary_fill == "blue" and d.sticky_note == "check the budget"
+
+
+def test_a_board_sticky_still_saves():
+    """The topic's note was first stored as `sticky`, a second field of that name, which replaced the board sticky's
+    `sticky: bool`: every new board sticky was refused with a 422 (deepflows SHARD=2, "wanted one new object, found 0")."""
+    d = WhiteboardObjectData(content="", sticky=True, bg="#fff4a3")
+    assert d.sticky is True
 
 
 def test_fill_pattern_and_sticky_length_rejected():
@@ -20,7 +27,7 @@ def test_fill_pattern_and_sticky_length_rejected():
     with pytest.raises(Exception):
         WhiteboardObjectData(boundary_fill="chartreuse")
     with pytest.raises(Exception):
-        WhiteboardObjectData(sticky="x" * 201)
+        WhiteboardObjectData(sticky_note="x" * 201)
 
 
 def test_menu_palette_and_lazy_rows():
