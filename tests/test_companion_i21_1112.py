@@ -23,8 +23,8 @@ def test_the_app_marks_a_press_on_a_flight_and_answers_the_next_landing_once() -
     down = AV[at - 300 : at + 120]
     assert "drag = { box: null" in down and "nmb.grabbed = true;" in down  # in the face's pointerdown, before the capture
     assert "nmb.caughtMid = nmb.flight ? performance.now() : 0;" in down  # a press on a flight; any other press clears an old mark
-    land = AV[AV.index('if (act === "land" && nmb.carriedMs >= 2500)') :]
-    land = land[: land.index("if (act === \"land\") nmb.carriedMs = 0;")]
+    land = AV[AV.index('if (nmb.carriedMs >= 2500) setTimeout(() => nameMarkBuddyReact("carried")') :]
+    land = land[: land.index("nmb.carriedMs = 0;")]
     assert "nmb.caughtMid" in land and 'nameMarkBuddyReact("caught")' in land
     assert "performance.now() - nmb.caughtMid < 15000" in land  # a stale mark never answers a later landing
     assert "nmb.caughtMid = 0" in land

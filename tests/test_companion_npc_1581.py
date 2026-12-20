@@ -307,7 +307,7 @@ def test_the_app_tells_it_what_happened() -> None:
     # Measured: a fixed 1.1 s after the release fell inside the landing when
     # it dropped first, and was refused; the landing's own end plays it now.
     act = _fn(AV, "nameMarkBuddyAct")
-    assert 'act === "land" && nmb.carriedMs >= 2500' in act and 'nameMarkBuddyReact("carried")' in act
+    assert 'if (act === "land") {' in act and "nmb.carriedMs >= 2500" in act and 'nameMarkBuddyReact("carried")' in act
     assert "nmb.carriedMs = (event?.timeStamp" in AV
 
 

@@ -276,10 +276,12 @@
       if (act === "land") nmb.afterLand = false;
       nameMarkBuddyAct(next);
       //: Held a while, it shakes itself off once it has landed (INBOX 1581).
-      if (act === "land" && nmb.carriedMs >= 2500) setTimeout(() => nameMarkBuddyReact("carried"), 250);
-      if (act === "land" && nmb.caughtMid && performance.now() - nmb.caughtMid < 15000) setTimeout(() => nameMarkBuddyReact("caught"), 250);
-      if (act === "land") nmb.caughtMid = 0;
-      if (act === "land") nmb.carriedMs = 0;
+      if (act === "land") {
+        if (nmb.carriedMs >= 2500) setTimeout(() => nameMarkBuddyReact("carried"), 250);
+        if (nmb.caughtMid && performance.now() - nmb.caughtMid < 15000) setTimeout(() => nameMarkBuddyReact("caught"), 250);
+        nmb.caughtMid = 0;
+        nmb.carriedMs = 0;
+      }
     }), (ms || spec?.ms || 1200) * (act === "land" ? 1 : 1 + Math.random() * 0.3)));
   }
 
