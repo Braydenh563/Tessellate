@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 3 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
-| general | 0 | 88 | 3 | 4 | 51 | 91 |
-| all | 0 | 323 | 3 | 9 | 233 | 326 |
+| general | 0 | 89 | 3 | 4 | 51 | 92 |
+| all | 0 | 324 | 3 | 9 | 233 | 327 |
 
 ## Dispatch
 
@@ -378,7 +378,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1116** `general` open, M: Chat typing: autoGrow forces two scrollHeight reads per keystroke. From w-perf-1220 measurements 2026-12-20. Evidence: settings-panes.js bundle autoGrow, 40 to 95 ms each at 4x, keydown events 160 to 264 ms over 11 keys; measured on the pre-merge base, re-measure after 63320a94
 - [ ] **L-general-1117** `general` open, M: Boot and note-open forced layouts found in passing. From w-perf-1220 measurements 2026-12-20. Evidence: phone-shell.js:494 tabFromTop body.focus 108 ms at boot; phone-shell.js:237 renderBrandLogo timer 113 ms; atlas.js:1544 charactersArrivedTask 46 to 210 ms; note-cards.js:385 fitNoteMetas 50 ms (220 el); navigation-tabs.js chat-arrival timer 39 ms; all at 4x
 - [ ] **L-general-1118** `general` open, M: Three tests red on the merged head 579646a3 plus this branch. From w-perf-1220 measurements 2026-12-20. Evidence: tests/test_atlas_idle_cost_1031.py::test_the_shed_holds_like_still_and_a_walk_never_sheds (holds return line changed); tests/test_entry_writers_whole_1525.py (tasks-view.js:202, :24); tests/test_nested_interactive.py::test_each_fold_help_sits_beside_its_fold_over_a_slot (55 wraps against 53); none touch files this branch changed
-- [ ] **L-general-1760** `general` open, S: An owner-shaped filing set as a test with a floor: label about 60 notes in the owner's own style and run them leave one out and in arrival order. From L-general-608 close, 2026-12-20. Evidence: tests/test_filing_online_eval.py and test_filing_accuracy.py use the 120-note fixture, written tidy; the audit's 69 owner-shaped notes (short, lower case, mixed topics) are not in the repo, so nothing holds a floor on notes written the way the owner writes
+- [ ] **L-general-1770** `general` open, M: The words filer leaves a note waiting when its words are everyday but unseen in the notebook. From L-general-1760, owner-shaped set 2026-12-20. Evidence: tests/test_filing_owner_shaped_l1760.py leave one out: 30 of 64 right, 30 wait, 12 of those wait with the right first chip. Waits with no shared word: 'golf sat 7am with dave and mick' (Hobbies has golf notes under other words), 'restring the guitar, buy 10s', 'paid the electricty bill 212 dollars' (typo, no due), 'slept badly, 5 hours', 'mow the lawn and trim the hedge sat', 'get the aircon serviced before summer'. Fix the class: topic words for everyday verbs and objects the notebook has not used yet, and a typo fold before the vote.
+- [ ] **L-general-1771** `general` open, M: A single shared everyday word still files a note confidently in the wrong category. From L-general-1760, owner-shaped set 2026-12-20. Evidence: tests/test_filing_owner_shaped_l1760.py: 5 wrong in 69 leave one out, 8 in arrival order. 'asdf test' -> Health 65 on 'test' (the right answer is to wait), 'chess club thursday, practise the sicilian' -> People on 'club', 'dave from the club moved to perth' -> Hobbies on 'club', 'meeting with karen re the q3 budget' -> Courses & Study on 'q3', 'called uncle pete, he is ok' -> Personal. Fix the class: one shared common word alone is not enough to file, generic words (test, club, ok) carry no vote; same family as L-general-873 left items.
 
 ## Owner calls
 

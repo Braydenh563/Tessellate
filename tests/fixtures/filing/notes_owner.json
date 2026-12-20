@@ -1,0 +1,281 @@
+{
+ "about": "Owner-shaped notes (L-general-1760): short, lower case, mixed, typos, checklists, contacts. A null category means the right answer is to hold the note.",
+ "notes": [
+  {
+   "category": "Money",
+   "content": "coffee 5 lunch 13.50 petrol 58"
+  },
+  {
+   "category": "Money",
+   "content": "paid the electricty bill 212 dollars"
+  },
+  {
+   "category": "Money",
+   "content": "rent went out today 2100"
+  },
+  {
+   "category": "Money",
+   "content": "need to move 500 into savings fri"
+  },
+  {
+   "category": "Money",
+   "content": "tax return due 31 october, gather the payg summary"
+  },
+  {
+   "category": "Money",
+   "content": "bought headphones 189 on the cc"
+  },
+  {
+   "category": "Money",
+   "content": "afterpay payment due thursday 45"
+  },
+  {
+   "category": "Money",
+   "content": "car insurance renewal 840 a year, compare quotes"
+  },
+  {
+   "category": "People",
+   "content": "0412 555 198 raj mobile"
+  },
+  {
+   "category": "People",
+   "content": "mums birthday is the 3rd of march"
+  },
+  {
+   "category": "People",
+   "content": "dave from the club moved to perth"
+  },
+  {
+   "category": "People",
+   "content": "sarah's number 0433 221 907"
+  },
+  {
+   "category": "People",
+   "content": "nonna turns 90 in june, family dinner"
+  },
+  {
+   "category": "People",
+   "content": "called uncle pete, he is ok"
+  },
+  {
+   "category": "People",
+   "content": "jess and tom are expecting a baby in may"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "lecture 4 stats, sampling and standard error"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "assignment 2 due friday week 7"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "read ch 5 before the tutorial"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "exam on 12 nov, revise past papers"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "accounting tute q3 depreciation straigth line"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "lab report needs a conclusion and refs"
+  },
+  {
+   "category": "Courses & Study",
+   "content": "econ essay outline: supply, demand, price floors"
+  },
+  {
+   "category": "Hobbies",
+   "content": "shot 88 at riverside, putter was hot"
+  },
+  {
+   "category": "Hobbies",
+   "content": "new driver arrived, hit 20 balls at the range"
+  },
+  {
+   "category": "Hobbies",
+   "content": "golf sat 7am with dave and mick"
+  },
+  {
+   "category": "Hobbies",
+   "content": "restring the guitar, buy 10s"
+  },
+  {
+   "category": "Hobbies",
+   "content": "finished the second coat on the model plane"
+  },
+  {
+   "category": "Hobbies",
+   "content": "fishing at the jetty sunday, bream were biting"
+  },
+  {
+   "category": "Hobbies",
+   "content": "chess club thursday, practise the sicilian"
+  },
+  {
+   "category": "Home",
+   "content": "the plumber is coming on tuesday"
+  },
+  {
+   "category": "Home",
+   "content": "smoke alarm battery needs replacing"
+  },
+  {
+   "category": "Home",
+   "content": "landlord fixing the oven thursday"
+  },
+  {
+   "category": "Home",
+   "content": "dripping tap in the bathroom again"
+  },
+  {
+   "category": "Home",
+   "content": "mow the lawn and trim the hedge sat"
+  },
+  {
+   "category": "Home",
+   "content": "get the aircon serviced before summer"
+  },
+  {
+   "category": "Home",
+   "content": "buy globes for the hallway"
+  },
+  {
+   "category": "Home",
+   "content": "washing machine is leaking at the back"
+  },
+  {
+   "category": "Health",
+   "content": "physio said stretch hamstrings twice a day"
+  },
+  {
+   "category": "Health",
+   "content": "dentist 2pm friday"
+  },
+  {
+   "category": "Health",
+   "content": "slept badly, 5 hours"
+  },
+  {
+   "category": "Health",
+   "content": "blood test results back monday"
+  },
+  {
+   "category": "Health",
+   "content": "knee sore after the run, rest 3 days"
+  },
+  {
+   "category": "Health",
+   "content": "gp referral for the skin check"
+  },
+  {
+   "category": "Health",
+   "content": "script for the antibiotics, pick up from chemist"
+  },
+  {
+   "category": "Work",
+   "content": "roster next week saturday 7 to 3 sunday off"
+  },
+  {
+   "category": "Work",
+   "content": "meeting with karen re the q3 budget"
+  },
+  {
+   "category": "Work",
+   "content": "send the timesheet by 5pm"
+  },
+  {
+   "category": "Work",
+   "content": "kpmg interview tues 10am bring id"
+  },
+  {
+   "category": "Work",
+   "content": "boss wants the slides by wednesday"
+  },
+  {
+   "category": "Work",
+   "content": "performance review 1:1 next thursday"
+  },
+  {
+   "category": "Travel",
+   "content": "booked flights to tokyo 1 july jetstar"
+  },
+  {
+   "category": "Travel",
+   "content": "kyoto: book the ryokan"
+  },
+  {
+   "category": "Travel",
+   "content": "passport expires in march, renew"
+  },
+  {
+   "category": "Travel",
+   "content": "packing list for bali: sunscreen, adapter, thongs"
+  },
+  {
+   "category": "Travel",
+   "content": "hotel in melbourne 3 nights, check in friday"
+  },
+  {
+   "category": "Travel",
+   "content": "need travel insurance before the trip"
+  },
+  {
+   "category": "Travel",
+   "content": "tokyo itinerary: shibuya, teamlab, tsukiji"
+  },
+  {
+   "category": null,
+   "content": "remember"
+  },
+  {
+   "category": null,
+   "content": "ok"
+  },
+  {
+   "category": null,
+   "content": "???"
+  },
+  {
+   "category": null,
+   "content": "asdf test"
+  },
+  {
+   "category": null,
+   "content": "to think about"
+  },
+  {
+   "category": "Home",
+   "content": "- [ ] buy milk\n- [ ] post mum's card\n- [ ] renew rego"
+  },
+  {
+   "category": "Money",
+   "content": "https://www.ato.gov.au/calculators tax return due 31 october"
+  },
+  {
+   "category": "Travel",
+   "content": "https://www.skyscanner.com.au/transport/flights/mel/hnd cheap flights to tokyo"
+  },
+  {
+   "category": "Personal",
+   "content": "felt flat today, skipped the gym and watched tv. need an earlier night"
+  },
+  {
+   "category": "Personal",
+   "content": "good day. long walk, called mum, feeling lighter"
+  },
+  {
+   "category": "Personal",
+   "content": "cant stop thinking about the move, anxious but excited"
+  },
+  {
+   "category": "Personal",
+   "content": "tired after work, just want to sleep"
+  }
+ ]
+}
