@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Quick theme switches clear the constellation's old sky in 372 ms, not 735: the veil fade is 1.5 times the slow token (L-general-584)
 - Closed L-general-574: tab switches no longer reproduce, 8 to 84 ms synchronous at 4x CPU on 1,200 notes with at most one layout read (L-general-574)
 - Closed L-general-563: nmb-poofing sets no pointer-events anywhere, so a poof never blocks the companion's right-click (L-general-563)
 - Closed L-general-585 as a duplicate: the settings deepflow put-back flake is one row, L-general-788, which now carries both reports (L-general-585)
