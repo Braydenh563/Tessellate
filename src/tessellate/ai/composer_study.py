@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study
+from tessellate.ai import composer_cards, composer_frame, composer_rank, filed_name, realise, recognise, study, composer_study_settings
 from tessellate.ai import composer_compose as compose
 from tessellate.ai.composer_decks import (
     _RETRY,
@@ -28,7 +28,9 @@ from tessellate.ai.composer_decks import (
     _last_header,
     _retry_quiz,
     _save_quiz,
+    _COUNT_ASK,
     _start_quiz,
+    count_reply,
     saving,
     deck_text_titled as deck_text_titled,
 )
@@ -58,6 +60,9 @@ def owns(question: str, history: list[dict]) -> bool:
     if (found is not None and found[0] in ("quiz", "flash")) or composer_cards.owns(question, history):
         return True
     last = str((history or [{}])[-1].get("answer") or "") if history else ""
+    #: A setting said after a quiz or deck ("harder", "10 more") and a number said to "how many questions" are this flow's (L-chat-701, 702).
+    if composer_study_settings.redo(history or [], question) is not None or (_COUNT_ASK.search(last) and count_reply_said(question)):
+        return True
     if "Quiz finished" in last:
         return bool(_RETRY.match(question.strip())) or saving(question, last)
     return _last_header(last) is not None
@@ -71,10 +76,21 @@ def answer(ctx: Ctx) -> Reply | None:
     return got or _answer(ctx)
 
 
+def count_reply_said(question: str) -> bool:
+    """Whether `question` is a number or an "all" said to the quiz's count question."""
+    from tessellate.ai.composer_decks import _COUNT_SAID
+
+    return bool(_COUNT_SAID.match(" ".join((question or "").split())))
+
+
 def _answer(ctx: Ctx) -> Reply | None:
     question, brief, detail = _length_ask(ctx)
     if saving(question, ctx.last_answer):
         return _save_quiz(ctx)
+    if (counted := count_reply(ctx)) is not None:
+        return counted
+    if (again := composer_study_settings.redo(ctx.history, ctx.asked or question)) is not None:
+        return _flashcards(ctx, again[1]) if again[0] == "flash" else _start_quiz(ctx, again[1], again[2])
     found = None if _retrying(ctx, question) else match(question)
     if found:
         kind, topic, count = found
