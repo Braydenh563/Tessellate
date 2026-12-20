@@ -86,6 +86,8 @@ def test_one_shared_name_alone_does_not_file_and_is_offered(app_state, session):
     assert lone.filed is None and [c.name for c in lone.ranked][:1] == ["Courses & Study"]
     call = lexical_filing.filing_call(session, "Dinner with Raj on Sunday")
     assert call.category is None and call.choices and call.choices[0][0] == "Courses & Study"
+    # L-general-875: an abstention says so in plain words, with its chips.
+    assert call.why == "Not sure where this goes, so it waits for you to choose."
     # A name beside the category's own word still files.
     assert lexical_filing.decide(session, "Raj and the accounting tutorial").filed.name == "Courses & Study"
 

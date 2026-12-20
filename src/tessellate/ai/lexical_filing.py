@@ -862,6 +862,7 @@ def filing_call(session: Session, content: str, exclude_entry_id: int | None = N
 
 #: A note whose words match nothing in the notebook (another language, a new subject).
 NO_WORDS_WHY = "No words in this note match your notebook yet, so it waits for you to choose."
+NOT_SURE_WHY = "Not sure where this goes, so it waits for you to choose."  # L-general-875
 
 
 def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -> str:
@@ -872,7 +873,7 @@ def _waits_why(unsure: bool, held: str | None, choices: list[tuple[str, str]]) -
         return f"It reads as {held}, so it waits for you to choose."
     if len(choices) > 1:
         return f"A close call between {_and_list([name for name, _ in choices])}, so it waits for you to choose."
-    return "Not sure enough to file it, so it waits for you to choose." if choices else NO_WORDS_WHY
+    return NOT_SURE_WHY if choices else NO_WORDS_WHY
 
 
 def _and_list(names: list[str]) -> str:

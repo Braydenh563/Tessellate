@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Filing: a note that waits says "Not sure where this goes, so it waits for you to choose."; a note left unfiled at its save that the words would file by now says the same, with that category as the first chip, instead of the category's reason after "Saved in Uncategorised" (`entry/service.py` `_offered_categories`, `ai/lexical_filing.py` `NOT_SURE_WHY`, L-general-875).
 - Filing: a link note files where the notebook already keeps that site's links, or in Links or Bookmarks, and "http", "www" and "com" no longer count as its words; a recipe (two measured ingredients) files in the category kept for recipes (`ai/filing_first.py`, `ai/filing_noise.py` `plain_links`, L-general-874 in part).
 - Filing: a person's name is no reason to file alone: "Dinner with Raj" is offered Courses & Study as a chip instead of filed there at 65% because one study note names Raj; a name beside a topic or a second shared word still files (`ai/filing_noise.py` `proper_names`, L-general-873 in part).
 - Filing: 26 of 30 everyday notes file right with no model, from 22 (`tests/test_filing30.py`, target 24): an interview reads as Career and uni as Education (`memorymap_everyday.json`), an amount beside "due" is a bill kept with money notes (`ai/filing_first.py`), and a price a night is a stay, not the household budget (`taxonomy.in_context`), L-general-870.

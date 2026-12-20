@@ -512,9 +512,12 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
         explained = _choices_filled(session, content, entry.id, category, call.choices)
         #: A pick the person asked to be asked about (a model's, or by
         #: meaning) is first among the choices, with the words' reason.
-        if call.category and call.category != category and lexical_filing.ask_when_unsure():
+        #: L-general-875: so is one the words would file by now, on a note left
+        #: unfiled at its save; the line says it waits, never the category's reason.
+        asked = lexical_filing.ask_when_unsure()
+        if call.category and call.category != category and (asked or category == manager.UNCATEGORISED):
             explained = [(call.category, call.why)] + [row for row in explained if row[0] != call.category]
-            call = dataclasses.replace(call, why=lexical_filing.ASK_WHY)
+            call = dataclasses.replace(call, why=lexical_filing.ASK_WHY if asked else lexical_filing.NOT_SURE_WHY)
         explained = explained[:3]
         proposal = _proposal_chip(entry, category, call)
         if call.held and call.choices:

@@ -59,3 +59,22 @@ def test_filing_with_no_model_scores_at_least_the_floor(app_state, session):
         print(mark, got, confidence, method, "|", want, "|", content[:50].replace("\n", " / "))
     print(f"\nFILING30: {right} of {len(rows)}")
     assert right >= FLOOR
+
+
+def test_a_note_left_unfiled_that_the_words_would_now_file_says_it_waits(app_state, session):
+    """L-general-875: a note that waited at its save is read again later, by
+    which time the notebook may file it. The line then said the category's
+    reason ("Saved in Uncategorised: it shares sleep with ... Health"), which
+    is no reason to wait. It says it is not sure, with that category first."""
+    from tessellate.entry import service
+
+    _file_all(session)
+    content = FIXTURE["notes"][0]["content"]
+    entry = manager.create_entry(session, content, category_name=None, tags=[])
+    session.commit()
+    would = lexical_filing.filing_call(session, content, exclude_entry_id=entry.id)
+    assert would.category == "Courses & Study"
+    status = service.filing_status(session, entry)
+    assert (status["filed_by"], status["category"]) == ("none", manager.UNCATEGORISED)
+    assert status["suggestions"][0] == "Courses & Study"
+    assert status["waits_why"] == lexical_filing.NOT_SURE_WHY == "Not sure where this goes, so it waits for you to choose."
