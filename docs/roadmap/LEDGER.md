@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 203 | 0 | 5 | 55 | 203 |
+| chat | 0 | 202 | 0 | 5 | 55 | 202 |
 | whiteboard | 0 | 29 | 0 | 2 | 6 | 29 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 172 | 0 | 11 | 49 | 172 |
-| all | 0 | 577 | 0 | 24 | 230 | 577 |
+| all | 0 | 576 | 0 | 24 | 230 | 576 |
 
 ## Dispatch
 
@@ -248,7 +248,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-862** `chat` open, S: Atlas voice: speaks as Atlas versus as assistant, confirm intent. From BACKLOG audit 2026-12-19, BL-owner-s-list-202-6, area composer, impact 1. Evidence: tests/test_composer_social.py:116 suggests partly reversed
 - [ ] **L-chat-865** `chat` open, S: fact_check.keeps: tie a span to the row it names, not any date gap. From BACKLOG audit 2026-12-19, BL-placed-from-revi-1, area chat-ai, impact 3. Evidence: ai/fact_check.py; not verified fixed
 - [ ] **L-chat-866** `chat` open, S: fact_check.keeps: tie a count to its label, not pooled per noun. From BACKLOG audit 2026-12-19, BL-placed-from-revi-2, area chat-ai, impact 3. Evidence: not verified fixed
-- [ ] **L-chat-867** `chat` open, S: fact_check.keeps: widen the noun look-ahead to the clause. From BACKLOG audit 2026-12-19, BL-placed-from-revi-3, area chat-ai, impact 2. Evidence: not verified fixed
 - [ ] **L-chat-868** `chat` open, S: Space name in AI and composer context. From BACKLOG audit 2026-12-19, BL-placed-from-inbo-12, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
 - [ ] **L-chat-870** `chat` open, M: Brief me on request: reminders, changed notes, open questions in Chat. From BACKLOG audit 2026-12-19, BL-morning-briefing-1, area chat-ai, impact 3. Evidence: only act_synonyms.py brief me on
