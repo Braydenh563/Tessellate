@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15068, test files 4480, tests 30667, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9926, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15070, test files 4481, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9926)
 
@@ -17599,7 +17599,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15068)
+## Backend modules (15070)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21633,11 +21633,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `subject` | src/tessellate/ai/composer_records.py:259 |
 | `table_of` | src/tessellate/ai/composer_records.py:285 |
 
-### src/tessellate/ai/composer_refer.py (1)
+### src/tessellate/ai/composer_refer.py (3)
 
 | Name | File:line |
 |---|---|
-| `resolved` | src/tessellate/ai/composer_refer.py:14 |
+| `named_lead` | src/tessellate/ai/composer_refer.py:30 |
+| `resolved` | src/tessellate/ai/composer_refer.py:36 |
+| `titled_for` | src/tessellate/ai/composer_refer.py:19 |
 
 ### src/tessellate/ai/composer_remark.py (18)
 
@@ -22127,11 +22129,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_pasts` | src/tessellate/ai/composer_subject.py:42 |
-| `as_you` | src/tessellate/ai/composer_subject.py:71 |
-| `did` | src/tessellate/ai/composer_subject.py:49 |
-| `give_subject` | src/tessellate/ai/composer_subject.py:78 |
-| `subjectless` | src/tessellate/ai/composer_subject.py:61 |
+| `_pasts` | src/tessellate/ai/composer_subject.py:44 |
+| `as_you` | src/tessellate/ai/composer_subject.py:73 |
+| `did` | src/tessellate/ai/composer_subject.py:51 |
+| `give_subject` | src/tessellate/ai/composer_subject.py:80 |
+| `subjectless` | src/tessellate/ai/composer_subject.py:63 |
 
 ### src/tessellate/ai/composer_suggest.py (17)
 
@@ -37656,7 +37658,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30667)
+## Tests (30670)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40814,6 +40816,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_perf_rows_1212.py | 8 |
 | tests/test_perf_w25_1110.py | 3 |
 | tests/test_perf_w30_1110.py | 2 |
+| tests/test_person_shift_l939.py | 3 |
 | tests/test_persona_atlas.py | 6 |
 | tests/test_persona_build_1207.py | 6 |
 | tests/test_persona_composer_1207.py | 9 |

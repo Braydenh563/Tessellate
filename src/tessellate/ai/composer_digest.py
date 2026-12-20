@@ -776,9 +776,9 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     fact = _titled_body(view, name, s) or _who_fact(view, s)
     if len({v.id for v, _ in found}) == 1:
         role = _role_line(view, name, fact)
-        out.lines.append(role or PHRASES["who_once"].format(name=_name_said(name), day=_day(view.written, today), fact=fact))
+        out.lines.append(role or PHRASES["who_once"].format(name=_name_said(composer_casing.own_casing(name, [view.note.get("content")])), day=_day(view.written, today), fact=fact))
         if not role:
-            out.closing.append(PHRASES["only_names"].format(name=_name_said(name, first=not name.lower().startswith("my "))))
+            out.closing.append(PHRASES["only_names"].format(name=_name_said(composer_casing.own_casing(name, [view.note.get("content")]), first=not name.lower().startswith("my "))))
             if line := composer_entity.card(name, found, today):
                 out.closing.append(line)
     else:

@@ -16,7 +16,7 @@ from tessellate.ai import (
     composer_ahead,
     composer_ask,
     composer_frame,
-    composer_property,
+    composer_property, composer_refer,
     composer_subject,
     factgraph, filed_name,
     realise,
@@ -802,7 +802,7 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
     noun = _KIND_NOUN.get(getattr(view, "kind", "note") or "note")
     #: "... that work in most settings:, from your note" (INBOX 1420).
     fact = fact.rstrip().rstrip(":;,").rstrip()
-    fact = _clause_list(fact) or fact
+    fact = composer_refer.named_lead(_clause_list(fact) or fact, view)
     if not noun and _title_only(view) and fact.lower() == view.title.strip().lower():
         return _only_a_title(view, today)
     if noun and view.title:

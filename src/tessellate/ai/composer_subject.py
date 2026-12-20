@@ -35,6 +35,8 @@ _SET_FOR = lazy_compile(r"^[a-z]+ed\s+(?:in\s+)?(?:for|to)\s+(?:the\s+|next\s+|t
 WEATHER_VERBS = frozenset("rained snowed poured drizzled hailed stormed thundered sleeted misted".split())
 _FIRST = re.compile(r"\s*([A-Za-z]+)\b(?!:)")
 _DESCRIBED = re.compile(r"\s*[A-Za-z]+,\s*([\w-]+)")
+#: "Accrued expenses are liabilities": an "-ed" word, a noun or two and a linking verb is a subject phrase, no act.
+_SUBJECT_PHRASE = re.compile(r"\s*[A-Za-z]+\s+(?:[\w'-]+\s+){0,2}(?:is|are|was|were|comes|come|means|mean)\b")
 _JOINT = re.compile(r", ([a-z]+)\b")
 
 
@@ -61,7 +63,7 @@ def did(word: str) -> bool:
 def subjectless(text: str) -> bool:
     """Whether `text` opens on what the writer did, with no subject ("Slept 5 hours")."""
     first = _FIRST.match(text or "")
-    if not first or not did(first.group(1)) or first.group(1).lower() in WEATHER_VERBS or _SET_FOR.match(text.lstrip()):
+    if not first or not did(first.group(1)) or first.group(1).lower() in WEATHER_VERBS or _SET_FOR.match(text.lstrip()) or _SUBJECT_PHRASE.match(text):
         return False
     #: "Refined, non-corny pickup lines" describes its subject, it is no act (L-chat-379).
     nx = _DESCRIBED.match(text)
