@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 15 | 0 | 0 | 7 | 15 |
 | chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
-| documents | 0 | 19 | 0 | 1 | 3 | 19 |
+| documents | 0 | 18 | 0 | 1 | 3 | 18 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 23 | 0 | 3 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 328 | 3 | 9 | 233 | 331 |
+| all | 0 | 327 | 3 | 9 | 233 | 330 |
 
 ## Dispatch
 
@@ -239,7 +239,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-256** `documents` open, M: INBOX 1921 (m.4): Pasted and dropped images stay private to the document by default: no OCR, caption, AI read or image library entry. A right-click "Add to the image . From INBOX 1921 (m.4), owner 2026-12-16. Evidence: Pasted and dropped images stay private to the document by default: no OCR, caption, AI read or image library entry. A right-click "Add to the image library" (and "Read the text", "Caption it") does that later, one at a time. A Settings switch keeps the old behaviour for those who want it. Boards and maps follow the same rule (1922 (j)).
 - [ ] **L-documents-257** `documents` open, M: INBOX 1921 (m.5): "Anything else I'm missing": the (i) matrix answers this; candidates to check include a table of contents block, styles (Title, Heading 1 to 3, . From INBOX 1921 (m.5), owner 2026-12-16. Evidence: "Anything else I'm missing": the (i) matrix answers this; candidates to check include a table of contents block, styles (Title, Heading 1 to 3, Quote) that restyle the whole document, format painter, line and paragraph spacing, text colour and highlight, alignment and justify, special characters, drop caps, find in selection, word count goals, focus and typewriter modes, keep-with-next, comments and track changes, mail merge fields, and spelling language per document.
 - [ ] **L-documents-301** `documents` open, L: Per-language autocorrect lists and non-English grammar rules for documents. From BACKLOG audit 2026-12-19, BL-5-11, area documents, impact 1. Evidence: French, German, Spanish spelling packs built (tests/test_spell_packs_1111.py); grammar stays English and autocorrect lists per language are not built (own text)
-- [ ] **L-documents-302** `documents` open, M: Cold first document open under 200 ms by laying out the Documents surface while idle. From BACKLOG audit 2026-12-19, BL-5-13, area performance, impact 2. Evidence: Measured 240 ms median; L-world-class-40 is not an open LEDGER row (grep LEDGER.md empty)
 - [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only
 - [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238. Measured 2026-12-20 (1440x900, 60-heading doc, trace, unthrottled): enter 4.4-5.9 ms style (about 250 elements, one pass) plus 0.4-0.6 layout; exit 2.0-3.4 style (265 elements) plus 4.0-6.2 layout (root is the whole document, 79 of 510 dirty). 4x throttle is noisy (exit 22-62 ms). Forced passes on enter come from CodeMirror focus() and docProseApplyWidth reads. Tried: coalescing docProseApplyWidth into one rAF (no gain, reverted); contain/content-visibility and :has() removal per L-documents-238. Next: find which selectors make a 250-element recalc cost 3-6 ms
 - [ ] **L-documents-311** `documents` open, L: Own incremental flowchart layout: add a block under 50 ms, pan p95 under 16 ms. From L-documents-305, L-documents-306, owner 2026-12-20 ~09:45Z. Evidence: Owner chose our own incremental layout for flowcharts: add a block to a 40-block flowchart in one task under 50 ms, pan p95 under 16 ms at 1440 and 4x CPU; Mermaid stays for other diagram kinds; Opus design first
