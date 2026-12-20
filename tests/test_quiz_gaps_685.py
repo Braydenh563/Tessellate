@@ -26,3 +26,13 @@ def test_naming_the_subject_is_close_and_the_sentence_is_shown_whole_689():
     assert study.grade("gym", card) == "close"
     assert study.grade("pizza", card) == "wrong"
     assert study.whole(card) == "Go to the gym 4-5 days a week."
+
+
+def test_a_question_nobody_can_answer_is_never_asked_nor_retried_693():
+    from tessellate.ai.study import Card, answerable
+
+    assert not answerable(Card("Fill the gap: ____", "Frequency:", "gap"))
+    assert not answerable(Card("Fill the gap: Train ____ and ____ often", "twice", "gap"))
+    assert not answerable(Card("Fill the gap: Schedule: ____", "gym", "gap"))
+    assert answerable(Card("Fill the gap: Go to the ____ 4-5 days a week.", "gym", "gap"))
+    assert answerable(Card("What is a primary key?", "A column that identifies each row.", "pair"))
