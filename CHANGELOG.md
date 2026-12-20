@@ -25,6 +25,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Private pictures: a picture released from privacy (its last private note made ordinary or edited out) has its caption and vision read queued again if they were dropped while it was private (L-general-791)
 - Privacy: a chat question in the activity log is sealed with the vault key (readable in Ask again and Activity while unlocked, 'question hidden' locked, never in the audit CSV; nothing in the clear with no vault) (L-general-637)
 ## [0.8.0] - 2026-12-13
+- Fixed L-chat-779: the Guide welcome states its scope once ('Here I only answer about the app... ask those in Chat') instead of speaking as a different Atlas
 - Closed L-chat-784: measured at 1440, the Ask switch's label target is 66x28 (the 32x18 is the inner track) and chips are 28px tall, both on the 28px --target-min floor; no change needed
 - Closed: the holidays regions route already answers an empty list when the package is missing (L-general-648)
 - API: a fault inside a list item names the list and the item ('In history, item 1: the question is missing') (L-chat-786)
