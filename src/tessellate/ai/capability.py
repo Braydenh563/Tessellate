@@ -140,17 +140,18 @@ _LONG = lazy_compile(
     r"\b(?:everything|all (?:of )?(?:it|your|the)|in detail|detailed|full|complete|list|every|properly|fully|explain)\b", re.I
 )
 
+#: No opening names a speaker: the voice that says it is the active persona's (L-chat-769, 790), so none says "Atlas here" under Coach.
 _OPENING = {
     "natural": (
-        "I'm Atlas. I work without a model: I answer from your notes, do sums, times and dates, and act on the app for you.",
-        "I'm Atlas, the one that comes with Tessellate. On my own I read your notes, work things out and do small jobs.",
-        "Atlas here. Without a model I can still answer from your notes, do the maths and dates, and run the app for you.",
-        "I'm Atlas. With no model connected I still cover your notes, quick sums and dates, and jobs in the app.",
+        "I work without a model: I answer from your notes, do sums, times and dates, and act on the app for you.",
+        "On my own I read your notes, work things out and do small jobs in the app.",
+        "Without a model I can still answer from your notes, do the maths and dates, and run the app for you.",
+        "With no model connected I still cover your notes, quick sums and dates, and jobs in the app.",
     ),
     "professional": (
-        "I am Atlas. Without a model I answer from your notes, calculate times and dates, and carry out tasks in the app.",
-        "I am Atlas. On my own I search your notes, perform calculations and act on the app on request.",
-        "This is Atlas. It answers from your notes, works out sums and dates, and performs small tasks in the app.",
+        "Without a model I answer from your notes, calculate times and dates, and carry out tasks in the app.",
+        "On my own I search your notes, perform calculations and act on the app on request.",
+        "I answer from your notes, work out sums and dates, and perform small tasks in the app.",
     ),
 }
 _GROUPS = (
@@ -195,9 +196,9 @@ _MODEL = {
         "Connect a model in Settings, Models and I add writing and translating.",
     ),
     True: (
-        "Atlas, the model you connected, can also write and translate.",
-        "A model is connected, so Atlas can write and translate as well.",
-        "With your model running, Atlas can also write drafts and translate.",
+        "With the model you connected I can also write and translate.",
+        "A model is connected, so I can write and translate as well.",
+        "With your model running I can also write drafts and translate.",
     ),
 }
 _TRY = (
