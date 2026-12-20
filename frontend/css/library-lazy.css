@@ -11150,6 +11150,13 @@ body.printing-doc #doc-preview p,
   .library-list .library-board-card .library-card-menu {
     order: 2;
   }
+
+  /* No picture in a phone's row (L-general-1301): the 72px picture and the
+     44px tick came before the title and left it 69px of a 307px row at 360
+     ("Untitle..."). The icon already says board or map; cards keep theirs. */
+  .library-list .library-board-card > .board-minimap {
+    display: none;
+  }
 }
 
 .library-image-usage-lead {
