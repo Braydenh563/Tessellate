@@ -7154,7 +7154,10 @@ def test_close_is_the_last_control_of_every_popup_head() -> None:
     js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "panel-movable.js").read_text(encoding="utf-8"))
     settle = js[js.index("function panelHeadSettle") : js.index("function panelCloseBtn")]
     assert "tail.insertBefore(st.min, closeBtn)" in settle, "minimise goes directly before Close"
-    assert '"[data-help-for], .menu-wrap, .atlas-menu"' in settle, "reset and push go before the head's help and more"
+    # The owner, 2026-12-16 (L-chat-725), moved this order: reset and push no longer go before the head's help, which
+    # put them left of the title on Find anything. They open the right-hand group that holds Close.
+    assert "tail.insertBefore(st.reset, ref);\n  tail.insertBefore(st.push, ref);" in settle, "reset and push open the group that holds Close"
+    assert "own[own.indexOf(lead) + 1] || st.min || closeBtn" in settle, "a group that holds the title starts after it"
     assert js.count("panelHeadSettle(panel, st);") == 1 and "panelHeadSettle(panel, st);\n  if (st.min) {" in js, "every adopt settles the head"
 
     # No head button has a fill of its own at rest (hover, focus and pressed may).
