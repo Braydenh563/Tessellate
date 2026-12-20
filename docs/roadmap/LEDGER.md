@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 164 | 0 | 0 | 55 | 164 |
+| chat | 0 | 165 | 0 | 0 | 55 | 165 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
-| general | 0 | 77 | 2 | 4 | 50 | 79 |
-| all | 0 | 355 | 2 | 9 | 231 | 357 |
+| general | 0 | 80 | 2 | 4 | 50 | 82 |
+| all | 0 | 359 | 2 | 9 | 231 | 361 |
 
 ## Dispatch
 
@@ -247,6 +247,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1106** `chat` open, M: Greeting rewrite, slice 1 of L-chat-670: build the fact picker (overdue, due today, unfinished thread, milestone) and the persona voice sheet, then retire the pet-name pleasantries. From chatA-1220. Evidence: ai/greeting_voice.py; direction in L-chat-954 (plain clock hello plus one named true fact, per-persona voice sheet)
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
+- [ ] **L-chat-1109** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
@@ -435,6 +436,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1105** `general` open, S: Gzip the rolling backups. From worker filing 2026-12-20, measured for L-general-763. Evidence: core/backup.py:26 KEEP_BACKUPS=10 full uncompressed copies; whole-DB gzip took a 4000-note notebook from 23.9 to 10.7 MB
 - [ ] **L-general-1106** `general` open, M: The audit log copies note state. From worker filing 2026-12-20, measured for L-general-763. Evidence: audit_log is 19.7% of a 4000-note DB
 - [ ] **L-general-1107** `general` open, M: The search index stores note text a second time. From worker filing 2026-12-20, measured for L-general-763. Evidence: search_index_content is 16.4% of a 4000-note DB
+- [ ] **L-general-1108** `general` open, M: Reminder form fields and help for description, place, people and importance. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: 79be00e6 built the model, API, set_reminder tool, chat sentences and ICS export only; no form field, Settings or Help entry; help_topics_core.py is at its caps
+- [ ] **L-general-1109** `general` open, S: Import a reminder's description, place, people and importance from an ICS file. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: core/ics_import.py and repo/reminders.py import_event do not read them
+- [ ] **L-general-1110** `general` open, S: Check a private note is still found by tag while unlocked now that its tags are sealed. From worker sec 2026-12-20, not verified on L-general-779. Evidence: 13429d4e seals a private note's tags; tag search and the tag filter on an unlocked private note were not driven; backups made before it keep plain tags
 
 ## Owner calls
 
