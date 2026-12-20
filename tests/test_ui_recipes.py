@@ -9159,6 +9159,26 @@ def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
     assert "`.dialog-large`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
 
 
+def test_the_large_dialog_rule_is_loaded_wherever_a_dialog_wears_it() -> None:
+    """Source text: which stylesheet a class is declared in against which scripts name it; nothing runs.
+
+    L-ui-modernisation-545 (a reviewer's follow-up, decided 2026-12-20 with the owner's authority): `.dialog-large`
+    stays in diagram-lazy.css while the diagram builder is its only wearer, because the boot sheet had 35 bytes of
+    headroom under its cap and the rule costs about 40 gzipped. The day a second dialog wears the class, a dialog
+    opened without the diagram bundle would get no size at all, so this fails and the rule moves to a sheet both
+    load (never by raising the boot cap)."""
+
+    wearers = sorted(
+        path.name
+        for folder, pattern in (("frontend/js", "*.js"), ("frontend", "*.html"), ("frontend/surfaces", "*.html"))
+        for path in (ROOT / folder).glob(pattern)
+        if "dialog-large" in path.read_text(encoding="utf-8")
+    )
+    assert wearers == ["diagram-embed.js"], f"move .dialog-large out of diagram-lazy.css: {wearers} wear it"
+    declared = sorted(p.name for p in (ROOT / "frontend" / "css").glob("*.css") if re.search(r"\.dialog-large\s*\{", p.read_text(encoding="utf-8")))
+    assert declared == ["diagram-lazy.css"], declared
+
+
 def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
     """L-general-790 (and its review): a picture shared with a private note stays sealed; while the vault is
     locked a readable note shows one tile with the way in, built from tokens, never an inline style.
