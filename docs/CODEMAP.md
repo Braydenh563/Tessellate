@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4287, tests 29843, plan headings 705, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4287, tests 29844, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9820)
 
@@ -270,61 +270,61 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendInline` | frontend/js/notes-list.js:1237 |
-| `appendInlineRun` | frontend/js/notes-list.js:1000 |
-| `appendPictureBox` | frontend/js/notes-list.js:930 |
-| `appendPlainText` | frontend/js/notes-list.js:1714 |
+| `appendInline` | frontend/js/notes-list.js:1238 |
+| `appendInlineRun` | frontend/js/notes-list.js:1001 |
+| `appendPictureBox` | frontend/js/notes-list.js:931 |
+| `appendPlainText` | frontend/js/notes-list.js:1715 |
 | `attachmentCard` | frontend/js/notes-list.js:668 |
 | `attachmentFacts` | frontend/js/notes-list.js:637 |
 | `attachmentKind` | frontend/js/notes-list.js:628 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1317 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1337 |
-| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1254 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1318 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1338 |
+| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1255 |
 | `engineQueryIds` | frontend/js/notes-list.js:274 |
 | `entryNeedsReview` | frontend/js/notes-list.js:297 |
-| `expandAngleAutolinks` | frontend/js/notes-list.js:876 |
-| `fileCard` | frontend/js/notes-list.js:742 |
+| `expandAngleAutolinks` | frontend/js/notes-list.js:877 |
+| `fileCard` | frontend/js/notes-list.js:743 |
 | `fillCategoryOptions` | frontend/js/notes-list.js:161 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:88 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1735 |
-| `highlightInto` | frontend/js/notes-list.js:1762 |
-| `isRemoteImage` | frontend/js/notes-list.js:936 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1736 |
+| `highlightInto` | frontend/js/notes-list.js:1763 |
+| `isRemoteImage` | frontend/js/notes-list.js:937 |
 | `isRenderableUrl` | frontend/js/notes-list.js:588 |
-| `linkAppAddresses` | frontend/js/notes-list.js:890 |
+| `linkAppAddresses` | frontend/js/notes-list.js:891 |
 | `liveQueryIds` | frontend/js/notes-list.js:225 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1450 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1451 |
 | `matchesSearch` | frontend/js/notes-list.js:466 |
 | `matchesTagCount` | frontend/js/notes-list.js:443 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:321 |
-| `noteEditedTime` | frontend/js/notes-list.js:1798 |
+| `noteEditedTime` | frontend/js/notes-list.js:1799 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
 | `noteQueryIsEmpty` | frontend/js/notes-list.js:425 |
-| `noteRowFor` | frontend/js/notes-list.js:1864 |
+| `noteRowFor` | frontend/js/notes-list.js:1865 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:460 |
-| `noteSortName` | frontend/js/notes-list.js:1802 |
-| `notesScroller` | frontend/js/notes-list.js:1845 |
+| `noteSortName` | frontend/js/notes-list.js:1803 |
+| `notesScroller` | frontend/js/notes-list.js:1846 |
 | `openNoteEditor` | frontend/js/notes-list.js:106 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1971 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1937 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1972 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1938 |
 | `parseNoteQuery` | frontend/js/notes-list.js:331 |
-| `readableUrl` | frontend/js/notes-list.js:906 |
-| `remoteImageNote` | frontend/js/notes-list.js:940 |
-| `renderInlineMarkdown` | frontend/js/notes-list.js:956 |
-| `renderNoteInline` | frontend/js/notes-list.js:1626 |
-| `renderNoteText` | frontend/js/notes-list.js:1465 |
-| `renderWindowed` | frontend/js/notes-list.js:1875 |
+| `readableUrl` | frontend/js/notes-list.js:907 |
+| `remoteImageNote` | frontend/js/notes-list.js:941 |
+| `renderInlineMarkdown` | frontend/js/notes-list.js:957 |
+| `renderNoteInline` | frontend/js/notes-list.js:1627 |
+| `renderNoteText` | frontend/js/notes-list.js:1466 |
+| `renderWindowed` | frontend/js/notes-list.js:1876 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:189 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1345 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1346 |
 | `restoreFocusTo` | frontend/js/notes-list.js:72 |
 | `restoreNoteControl` | frontend/js/notes-list.js:94 |
-| `safeHref` | frontend/js/notes-list.js:851 |
+| `safeHref` | frontend/js/notes-list.js:852 |
 | `showNotesFilter` | frontend/js/notes-list.js:308 |
-| `sortEntries` | frontend/js/notes-list.js:1806 |
+| `sortEntries` | frontend/js/notes-list.js:1807 |
 | `swapNoteRows` | frontend/js/notes-list.js:136 |
-| `unlatex` | frontend/js/notes-list.js:786 |
-| `wikiForms` | frontend/js/notes-list.js:1283 |
-| `wikiStem` | frontend/js/notes-list.js:1301 |
+| `unlatex` | frontend/js/notes-list.js:787 |
+| `wikiForms` | frontend/js/notes-list.js:1284 |
+| `wikiStem` | frontend/js/notes-list.js:1302 |
 
 ### frontend/js/notes-list-view.js (30)
 
@@ -2166,7 +2166,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `attachmentAction` | frontend/js/attachment-actions.js:394 |
+| `attachmentAction` | frontend/js/attachment-actions.js:417 |
 | `attachmentBlob` | frontend/js/attachment-actions.js:36 |
 | `attachmentFileId` | frontend/js/attachment-actions.js:30 |
 | `attachmentLabel` | frontend/js/attachment-actions.js:26 |
@@ -36783,7 +36783,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29843)
+## Tests (29844)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37008,7 +37008,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_attach_pair_one_shape_l441.py | 1 |
 | tests/test_attach_radius_l441.py | 1 |
 | tests/test_attached_no_model_a44.py | 2 |
-| tests/test_attachment_cards.py | 14 |
+| tests/test_attachment_cards.py | 15 |
 | tests/test_attachment_path_containment.py | 3 |
 | tests/test_attachment_rename_route.py | 4 |
 | tests/test_audio_section.py | 4 |

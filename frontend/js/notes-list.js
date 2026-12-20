@@ -726,6 +726,7 @@ function attachmentCard(spec) {
     add("describe", "ph:sparkle Describe with AI", off ? `Describing a file needs the local AI. ${AI_OFFLINE_HINT}.` : "Write a short description of this file with the local AI", "edit", { disabled: off });
     add("caption", "ph:text-align-left Edit description…", "Type or change this file's description yourself", "edit");
   }
+  if (stored && !playable && kind !== "image") add("to-document", "ph:file-text Save as a document", "Read this file into your documents" + (spec.textarea ? " and link it from this note" : ""), "share");
   if (kind === "image" && url) add("annotate", "ph:pencil-simple Annotate a copy", "Draw on a copy of this picture, saved as a new note", "edit");
   if (kind === "image" && url) add("copy-image", "ph:image Copy image", "Put this picture on the clipboard", "share");
   if (stored) add("copy", "ph:link Copy as a link", "Copy the markdown that shows this file in a note or document", "share");

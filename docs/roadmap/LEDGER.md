@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 192 | 0 | 5 | 55 | 192 |
 | whiteboard | 0 | 35 | 0 | 1 | 6 | 35 |
-| documents | 0 | 66 | 0 | 2 | 3 | 66 |
+| documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 47 | 0 | 2 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 168 | 0 | 12 | 50 | 168 |
-| all | 0 | 554 | 0 | 24 | 231 | 554 |
+| all | 0 | 553 | 0 | 24 | 231 | 553 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -348,7 +348,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-300** `documents` open, M: Document AI bar that answers questions about the document without proposing an edit, with its own thread. From BACKLOG audit 2026-12-19, BL-5-4, area documents, impact 3. Evidence: Edit half built (doc-ai-panel index.html:5983, #doc-ai-instruction); the conversational ask exists only for code documents (#doc-assist-question index.html:5853); DOCUMENTS_PLAN INBOX 409 row is closed (design kept)
 - [ ] **L-documents-301** `documents` open, L: Per-language autocorrect lists and non-English grammar rules for documents. From BACKLOG audit 2026-12-19, BL-5-11, area documents, impact 1. Evidence: French, German, Spanish spelling packs built (tests/test_spell_packs_1111.py); grammar stays English and autocorrect lists per language are not built (own text)
 - [ ] **L-documents-302** `documents` open, M: Cold first document open under 200 ms by laying out the Documents surface while idle. From BACKLOG audit 2026-12-19, BL-5-13, area performance, impact 2. Evidence: Measured 240 ms median; L-world-class-40 is not an open LEDGER row (grep LEDGER.md empty)
-- [ ] **L-documents-303** `documents` open, S: Note editor attach path that imports a file as a document and links it to the note in one click. From BACKLOG audit 2026-12-19, BL-5-15, area documents, impact 3. Evidence: POST /documents/import exists (routes_documents.py:489); grep documents/import in attachment-actions.js and note-edit-panels.js is empty
 - [ ] **L-documents-308** `documents` open, M: Add figure menu actions to chat and document diagrams. From BACKLOG audit 2026-12-19, BL-96-13, area documents, impact 2. Evidence: no chat figure menu found; diagram-embed.js:685 has export only
 - [ ] **L-documents-309** `documents` open, S: Memoise fitDocToolbarRow on strip width and item signature, as ocrFitDock does. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-3, area performance, impact 2. Evidence: frontend/js/documents-toolbar.js:437 has no memo; openDocument first call 185 ms forced; L708
 - [ ] **L-documents-310** `documents` open, M: Cut the 14 to 37 ms page reflow when focus mode toggles. From BACKLOG audit 2026-12-19, BL-parked-from-ledg-5, area documents, impact 1. Evidence: contain and content-visibility tried without effect; not in LEDGER; L-documents-238
