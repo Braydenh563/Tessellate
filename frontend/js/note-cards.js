@@ -551,6 +551,9 @@ function entryListSetStop(items, stop) {
   for (const li of items) writes.push(...entryCardControlWrites(li, li === stop));
   for (const li of items) li.tabIndex = li === stop ? 0 : -1;
   for (const write of writes) write();
+  //: The id outlives the `<li>`: a render builds new rows, and the stop goes back to this note (`applyEntryListTabOrder`).
+  const host = stop?.parentElement;
+  if (host && stop.dataset.id) host.dataset.stopId = stop.dataset.id;
 }
 
 // The `.unlink` "×" spans (detach/remove/dismiss) predate chip()'s own

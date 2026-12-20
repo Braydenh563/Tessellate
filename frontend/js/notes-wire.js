@@ -29,6 +29,11 @@ function initEntryListKeyboardNav() {
   const navKeys = ["Tab", "ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"];
   document.addEventListener("keydown", (e) => { if (navKeys.includes(e.key)) navKeyAt = e.timeStamp; }, true);
   list.addEventListener("pointerdown", () => { chosen = null; navKeyAt = -Infinity; }, true);
+  //: A click or a Tab into a card makes it the stop, as a key does, so a render keeps it there.
+  list.addEventListener("focusin", (e) => {
+    const card = e.target.closest?.("#entry-list > li[data-id]");
+    if (card && card.tabIndex !== 0 && !e.target.closest(".action-menu")) entryListSetStop(entryListItems(list), card);
+  });
   list.addEventListener("focusin", (e) => { chosen = e.target.matches?.("#entry-list > li") && e.timeStamp - navKeyAt < 300 ? e.target : null; });
   list.addEventListener("keydown", (event) => {
     //: Home/End, Delete (to the bin, with Undo) and F2 (edit) on a focused

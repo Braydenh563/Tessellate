@@ -484,7 +484,8 @@ function applyEntryListTabOrder(list) {
   // previously-focused note is still present, keep it as the one Tab stop
   // instead of silently resetting focus back to the top of the list.
   const holder = current && items.find((li) => li === current || li.contains(current));
-  entryListSetStop(items, holder || items[0] || null);
+  const remembered = items.find((li) => li.dataset.id === list.dataset.stopId);
+  entryListSetStop(items, holder || remembered || items[0] || null);
 }
 
 //: **A category's colour, from one function.** The one the person chose
