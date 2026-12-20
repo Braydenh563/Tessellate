@@ -9,9 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 160 | 0 | 0 | 57 | 160 |
-| chat | 0 | 159 | 0 | 0 | 55 | 159 |
-| chat | 0 | 150 | 0 | 0 | 57 | 150 |
+| chat | 0 | 163 | 0 | 0 | 57 | 163 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -19,9 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 359 | 2 | 9 | 233 | 361 |
-| all | 0 | 358 | 2 | 9 | 231 | 360 |
-| all | 0 | 349 | 2 | 9 | 233 | 351 |
+| all | 0 | 362 | 2 | 9 | 233 | 364 |
 
 ## Dispatch
 
@@ -247,8 +243,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1384** `chat` open, S: [low] Atlas answers a 'good morning' hello at the wrong hour (composer small talk ignores the clock). From greet worker, L-chat-768. Evidence: composer_replies.SOCIAL_NATURAL morning and composer_smalltalk answer 'good morning' with 'Good morning, good to have you here' at 22:30 under Atlas; the persona path is clock-checked (persona_clock), the composer's own Atlas lines are not. Fix: pass the fixed clock into the composer's morning/night replies.
 - [ ] **L-chat-1385** `chat` open, S: [low] An empty-notebook first hello does not name the person in its first sentence (composer_lines welcome pool). From greet worker, L-chat-791. Evidence: tests/test_address_g7_1110.py::test_the_first_hello_names_you_unless_the_voice_is_professional[natural-True] fails at the branch head with the empty notebook: reply 'Welcome. Write your first note and I will start filing it. What shall we look at?' (composer_lines.py:282) has no name in the first sentence. Not caused by the greeting rows (fails with greeting_voice at HEAD).
 - [ ] **L-chat-1386** `chat` open, S: [low] Chat act 'add example notes' (adds the sample notebook) so the empty-chat starter can offer it. From greet worker, L-chat-792. Evidence: EMPTY_STARTERS offers 'Write my first note', 'What can you do?', 'How do I get started?'; the ledger's 'Add example notes' chip is not offered because chat answers 'You have no notes yet' to it: chat has no act that adds the sample notebook (routes_entries example-notes offer exists).
-- [ ] **L-chat-1112** `chat` open, S: Chat edit-a-fact asks ('change my X to Y') answer with the old fact. From acts worker, L-chat-732. Evidence: 'change my handicap to 22' answers 'Your handicap is 24.' (a read of the fact it was asked to change); wants one honest line naming the note and where to edit it. Also 'create a document named Trip plan' hits the generative list on the word 'plan' (utilities.GENERATIVE_THINGS) before board_acts.
-- [ ] **L-chat-1113** `chat` open, S: test_f13_h wording after a recent-notes line moved. From acts worker, L-chat-739. Evidence: tests/test_composer_pa_dialogue_1112.py::test_f13_h fails on base too: 'and the week before' answers 'Five notes from 26 October to 1 November, newest first' not 'You wrote ...'
+- [ ] **L-chat-1387** `chat` open, S: Chat edit-a-fact asks ('change my X to Y') answer with the old fact. From acts worker, L-chat-732. Evidence: 'change my handicap to 22' answers 'Your handicap is 24.' (a read of the fact it was asked to change); wants one honest line naming the note and where to edit it. Also 'create a document named Trip plan' hits the generative list on the word 'plan' (utilities.GENERATIVE_THINGS) before board_acts.
+- [ ] **L-chat-1388** `chat` open, S: test_f13_h wording after a recent-notes line moved. From acts worker, L-chat-739. Evidence: tests/test_composer_pa_dialogue_1112.py::test_f13_h fails on base too: 'and the week before' answers 'Five notes from 26 October to 1 November, newest first' not 'You wrote ...'
 - [ ] **L-chat-1390** `chat` open, S: Day asks with possessive today's, jot down, and named-day predicate. From reads worker 2026-12-20. Evidence: today's/jot down not read as a day ask; 'am I on shift on christmas day' needs a predicate word; 'what is due this week' and 'last 7 days' recall tests fail on base (pre-existing)
 - [ ] **L-chat-1391** `chat` open, M: Title reads before search (L-chat-742 left). From reads worker 2026-12-20. Evidence: Partly seen: 'find the note where I mention X' needs open_acts._is_a_topic to treat where/with/that-mentions as a topic; 'first line of About me' returns Golf lesson; 'summarise <document>' gives notes overview; 'last thing I wrote' lists five
 
