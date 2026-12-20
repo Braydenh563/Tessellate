@@ -61,7 +61,8 @@ def test_oauth_token_with_a_non_ascii_client_id_is_refused_not_a_500(client):
         {"grant_type": "authorization_code", "code": "nope", "client_id": ODD, "code_verifier": "x" * 50},
         {"grant_type": "refresh_token", "refresh_token": "nope", "client_id": ODD},
     ):
-        assert client.post("/oauth/token", data=form).status_code == 400
+        reply = client.post("/oauth/token", data=form)
+        assert reply.status_code == 400
 
 
 def test_oauth_code_exchange_with_a_non_ascii_client_id_is_invalid_grant(client, monkeypatch):

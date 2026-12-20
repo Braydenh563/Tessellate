@@ -26,6 +26,7 @@ def test_confirm_with_note_ids_that_do_not_exist_is_a_422(client):
 
 def test_confirm_with_a_deleted_note_is_a_422(client):
     note = client.post("/entries", json={"content": "gym on monday"}).json()
-    assert client.delete(f"/entries/{note['id']}").status_code in (200, 204)
+    gone = client.delete(f"/entries/{note['id']}")
+    assert gone.status_code in (200, 204)
     reply = client.post("/insights/confirm", json={"rule": "recurrence", "text": "gym", "note_ids": [note["id"]], "slots": {}})
     assert reply.status_code == 422, reply.text

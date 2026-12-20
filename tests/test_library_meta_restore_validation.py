@@ -21,7 +21,8 @@ def doc_id(app_state):
 
 @pytest.mark.parametrize("item", [{}, {"tags": ["a"]}, {"id": "abc"}, {"id": None}, {"id": [1]}, {"id": 2**70}])
 def test_a_bad_id_is_a_422(client, item):
-    assert client.post("/library/meta/restore", json={"kind": "document", "items": [item]}).status_code == 422
+    reply = client.post("/library/meta/restore", json={"kind": "document", "items": [item]})
+    assert reply.status_code == 422
 
 
 def test_undo_of_a_bulk_edit_still_restores(client, doc_id):
