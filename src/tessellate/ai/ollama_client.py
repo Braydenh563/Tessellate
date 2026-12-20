@@ -15,9 +15,7 @@ can do, because those are handed a model that is already on disk.
 from __future__ import annotations
 
 import json
-import queue
 import re
-import threading
 import time
 
 from collections.abc import Iterator
@@ -25,7 +23,7 @@ from collections.abc import Iterator
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
 
-from tessellate.ai import sampling
+from tessellate.ai import ollama_pull, sampling
 from tessellate.ai.provider import (
     Provider,
     ProviderError,
@@ -154,8 +152,6 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
 
 #: How long a model request may take to *connect* (ARCH-17): a reachable
 #: server accepts in milliseconds; past this it is off or unreachable.
-#: How often a download that has gone quiet wakes its reader (Stop, the stalled line).
-PULL_BEAT = 1.0
 CONNECT_TIMEOUT_SECONDS = 1.0
 #: `/api/show` is on the turn's path: a short read, and a failure is not asked again for a minute (L-chat-356).
 SHOW_READ_SECONDS = 2.0
@@ -648,60 +644,9 @@ class OllamaClient(Provider):
             raise OllamaError(f"Could not list Ollama models: {exc}") from exc
 
     def pull(self, name: str) -> Iterator[dict]:
-        """Download a model. Ollama streams JSON lines with 'status' and
-        'completed'/'total' bytes: yield each so a progress bar can be
-        driven from them (used by the Model Manager).
-
-        The socket is read on a helper thread, so this generator wakes every
-        second even while Ollama is silent and yields `{"idle": seconds}`:
-        the caller can then see a Stop (closing this generator closes the
-        connection) and show that nothing has arrived (L-chat-812, 813)."""
-        lines: queue.Queue = queue.Queue()
-        stop = threading.Event()
-        open_response: list = []
-        threading.Thread(target=self._read_pull, args=(name, lines, stop, open_response), daemon=True, name="pull-reader").start()
-        quiet_since = time.monotonic()
-        try:
-            while True:
-                try:
-                    kind, value = lines.get(timeout=PULL_BEAT)
-                except queue.Empty:
-                    yield {"idle": int(time.monotonic() - quiet_since)}
-                    continue
-                quiet_since = time.monotonic()
-                if kind == "end":
-                    return
-                if kind == "error":
-                    raise OllamaError(f"Downloading '{name}' failed: {value}") from value
-                yield value
-        finally:
-            stop.set()  # a closed generator (Stop) drops the connection, quiet or not
-            for response in open_response:
-                response.close()
-
-    def _read_pull(self, name: str, lines: queue.Queue, stop: threading.Event, open_response: list) -> None:
-        try:
-            with requests.post(
-                f"{self.base_url}/api/pull",
-                json={"name": name},
-                stream=True,
-                #: No total timeout (a multi-GB download takes what it takes),
-                #: but a connection silent for five minutes is dead: it froze
-                #: the progress bar for good (audit 1028 E39). Ollama's
-                #: slowest quiet step, the digest check, is well inside it.
-                timeout=(10, 300),
-            ) as response:
-                open_response.append(response)
-                response.raise_for_status()
-                for line in response.iter_lines():
-                    if stop.is_set():
-                        return  # leaving the `with` closes the connection
-                    if line:
-                        lines.put(("line", json.loads(line)))
-            lines.put(("end", None))
-        except (requests.RequestException, ValueError, OSError) as exc:
-            if not stop.is_set():
-                lines.put(("error", exc))
+        """Download a model: Ollama's progress lines, plus `{"idle": seconds}`
+        beats while it is quiet (`ollama_pull`; L-chat-812, 813)."""
+        return ollama_pull.stream(self.base_url, name)
 
     def delete(self, name: str) -> None:
         """Uninstall a model from Ollama (frees the disk it used). Raises

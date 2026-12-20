@@ -18,7 +18,7 @@ import json
 
 import pytest
 
-from tessellate.ai import composer, librarian
+from tessellate.ai import composer, composer_brief, librarian
 from tessellate.entry import manager
 from tests import _composer_eval as ev
 from tests.test_composer_688 import NOTES
@@ -239,4 +239,4 @@ def test_a_bigger_window_quotes_more_of_a_long_note():
     big = composer.brief(question, [note], notes_chars=8000)
     assert small and big
     assert big["quoted"] > small["quoted"] >= 1
-    assert composer.brief_limits(None) == (composer.BRIEF_POINTS, composer.BRIEF_PER_NOTE)
+    assert composer_brief.brief_limits(None) == (composer.BRIEF_POINTS, composer.BRIEF_PER_NOTE)

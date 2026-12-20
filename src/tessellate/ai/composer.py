@@ -813,29 +813,10 @@ def _answer_views(out: "_Answer", p, question: str, views_list: list, today: dat
 
 # --- the brief a running model reads ------------------------------------------------
 
-#: At most this many sentences quoted for a model, and this many from one note.
-#: Twice an answer's: the model writes the answer, so it is handed the
-#: material for one with room to choose, not the composer's choice alone.
-BRIEF_POINTS = 12
-BRIEF_PER_NOTE = 4
+BRIEF_POINTS, BRIEF_PER_NOTE = composer_brief.BRIEF_POINTS, composer_brief.BRIEF_PER_NOTE  # see there
 #: A note whose quoted parts come to this share of it goes whole: the cut
 #: would save a few characters and cost the model the sentences around them.
 BRIEF_WHOLE = 0.8
-#: A quoted sentence costs about this many characters of the notes' share of the window.
-BRIEF_SENTENCE_CHARS = 250
-BRIEF_POINTS_MAX = 48
-
-
-def brief_limits(notes_chars: int | None) -> tuple[int, int]:
-    """`(points, per note)` for a model whose window leaves `notes_chars` for the
-    notes: a long note is not cut to four sentences when the window holds forty
-    (L-chat-814). No window known: the fixed 12 and 4."""
-    if not notes_chars:
-        return BRIEF_POINTS, BRIEF_PER_NOTE
-    points = min(BRIEF_POINTS_MAX, max(BRIEF_POINTS, notes_chars // BRIEF_SENTENCE_CHARS))
-    return points, max(BRIEF_PER_NOTE, points // 3)
-
-
 def _add_matching(by_note: dict, view: NoteView, terms: list[str]) -> None:
     """Every sentence of `view` that holds a word of the question the pick lacks (R9-13)."""
     kept = by_note.setdefault(view.id, [])
@@ -909,7 +890,7 @@ def brief(
     views = _briefable_views(notes)
     candidates = list(views.values())
     pool = sorted(_score(shape, terms, candidates, carrier=True), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
-    points, per_note = brief_limits(notes_chars)
+    points, per_note = composer_brief.brief_limits(notes_chars)
     chosen = select(
         shape, terms, candidates,
         limit=points, carrier=True,

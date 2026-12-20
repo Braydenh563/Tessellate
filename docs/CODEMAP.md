@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14842, test files 4337, tests 30205, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14844, test files 4338, tests 30206, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9837)
 
@@ -17402,7 +17402,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14842)
+## Backend modules (14844)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18525,19 +18525,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_when_words` | src/tessellate/ai/commands_when.py:11 |
 | `reminder_when` | src/tessellate/ai/commands_when.py:40 |
 
-### src/tessellate/ai/composer.py (46)
+### src/tessellate/ai/composer.py (45)
 
 | Name | File:line |
 |---|---|
 | `_acknowledged` | src/tessellate/ai/composer.py:427 |
-| `_add_matching` | src/tessellate/ai/composer.py:839 |
-| `_add_spanned` | src/tessellate/ai/composer.py:858 |
+| `_add_matching` | src/tessellate/ai/composer.py:820 |
+| `_add_spanned` | src/tessellate/ai/composer.py:839 |
 | `_answer_dict` | src/tessellate/ai/composer.py:684 |
 | `_answer_turn` | src/tessellate/ai/composer.py:453 |
 | `_answer_views` | src/tessellate/ai/composer.py:790 |
 | `_best_dated_title` | src/tessellate/ai/composer.py:575 |
 | `_best_sentences` | src/tessellate/ai/composer.py:157 |
-| `_briefable_views` | src/tessellate/ai/composer.py:847 |
+| `_briefable_views` | src/tessellate/ai/composer.py:828 |
 | `_by_the_day` | src/tessellate/ai/composer.py:644 |
 | `_called` | src/tessellate/ai/composer.py:201 |
 | `_checklist_or_until` | src/tessellate/ai/composer.py:475 |
@@ -18570,11 +18570,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_window_gate` | src/tessellate/ai/composer.py:557 |
 | `_write_body` | src/tessellate/ai/composer.py:618 |
 | `_written_when` | src/tessellate/ai/composer.py:588 |
-| `brief` | src/tessellate/ai/composer.py:864 |
-| `brief_limits` | src/tessellate/ai/composer.py:829 |
+| `brief` | src/tessellate/ai/composer.py:845 |
 | `compose` | src/tessellate/ai/composer.py:274 |
 | `focus` | src/tessellate/ai/composer.py:109 |
-| `open_note_answer` | src/tessellate/ai/composer.py:947 |
+| `open_note_answer` | src/tessellate/ai/composer.py:928 |
 
 ### src/tessellate/ai/composer_aboutme.py (2)
 
@@ -18863,13 +18862,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `style_length` | src/tessellate/ai/composer_body.py:715 |
 | `subject_first` | src/tessellate/ai/composer_body.py:1029 |
 
-### src/tessellate/ai/composer_brief.py (5)
+### src/tessellate/ai/composer_brief.py (6)
 
 | Name | File:line |
 |---|---|
 | `_count` | src/tessellate/ai/composer_brief.py:35 |
 | `_whole_head` | src/tessellate/ai/composer_brief.py:45 |
 | `brief` | src/tessellate/ai/composer_brief.py:75 |
+| `brief_limits` | src/tessellate/ai/composer_brief.py:126 |
 | `matching` | src/tessellate/ai/composer_brief.py:103 |
 | `unjoined` | src/tessellate/ai/composer_brief.py:39 |
 
@@ -24338,26 +24338,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `OllamaClient` | src/tessellate/ai/ollama_client.py:304 |
-| `_failed` | src/tessellate/ai/ollama_client.py:265 |
-| `_is_down` | src/tessellate/ai/ollama_client.py:180 |
-| `_is_refusal` | src/tessellate/ai/ollama_client.py:275 |
-| `_mark_down` | src/tessellate/ai/ollama_client.py:171 |
-| `_mark_up` | src/tessellate/ai/ollama_client.py:176 |
-| `_normalised_tool_calls` | src/tessellate/ai/ollama_client.py:279 |
-| `_note_failure` | src/tessellate/ai/ollama_client.py:258 |
-| `_quiet_key` | src/tessellate/ai/ollama_client.py:208 |
-| `_recovered_text_calls` | src/tessellate/ai/ollama_client.py:294 |
-| `_up_key` | src/tessellate/ai/ollama_client.py:228 |
-| `describe_http_error` | src/tessellate/ai/ollama_client.py:68 |
-| `forget_quiet` | src/tessellate/ai/ollama_client.py:245 |
-| `held_off` | src/tessellate/ai/ollama_client.py:195 |
-| `hold_off` | src/tessellate/ai/ollama_client.py:190 |
-| `is_quiet` | src/tessellate/ai/ollama_client.py:241 |
-| `mark_quiet` | src/tessellate/ai/ollama_client.py:212 |
-| `note_online` | src/tessellate/ai/ollama_client.py:249 |
-| `recently_up` | src/tessellate/ai/ollama_client.py:237 |
-| `remember_up` | src/tessellate/ai/ollama_client.py:232 |
+| `OllamaClient` | src/tessellate/ai/ollama_client.py:300 |
+| `_failed` | src/tessellate/ai/ollama_client.py:261 |
+| `_is_down` | src/tessellate/ai/ollama_client.py:176 |
+| `_is_refusal` | src/tessellate/ai/ollama_client.py:271 |
+| `_mark_down` | src/tessellate/ai/ollama_client.py:167 |
+| `_mark_up` | src/tessellate/ai/ollama_client.py:172 |
+| `_normalised_tool_calls` | src/tessellate/ai/ollama_client.py:275 |
+| `_note_failure` | src/tessellate/ai/ollama_client.py:254 |
+| `_quiet_key` | src/tessellate/ai/ollama_client.py:204 |
+| `_recovered_text_calls` | src/tessellate/ai/ollama_client.py:290 |
+| `_up_key` | src/tessellate/ai/ollama_client.py:224 |
+| `describe_http_error` | src/tessellate/ai/ollama_client.py:66 |
+| `forget_quiet` | src/tessellate/ai/ollama_client.py:241 |
+| `held_off` | src/tessellate/ai/ollama_client.py:191 |
+| `hold_off` | src/tessellate/ai/ollama_client.py:186 |
+| `is_quiet` | src/tessellate/ai/ollama_client.py:237 |
+| `mark_quiet` | src/tessellate/ai/ollama_client.py:208 |
+| `note_online` | src/tessellate/ai/ollama_client.py:245 |
+| `recently_up` | src/tessellate/ai/ollama_client.py:233 |
+| `remember_up` | src/tessellate/ai/ollama_client.py:228 |
+
+### src/tessellate/ai/ollama_pull.py (2)
+
+| Name | File:line |
+|---|---|
+| `_read` | src/tessellate/ai/ollama_pull.py:48 |
+| `stream` | src/tessellate/ai/ollama_pull.py:23 |
 
 ### src/tessellate/ai/open_acts.py (14)
 
@@ -37113,7 +37120,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30205)
+## Tests (30206)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37413,6 +37420,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bg_art_probe_894.py | 2 |
 | tests/test_bg_art_styles.py | 27 |
 | tests/test_bg_slider_restyles_only.py | 2 |
+| tests/test_bgart_device_only_635.py | 1 |
 | tests/test_bgtasks.py | 23 |
 | tests/test_bidi_controls_n20.py | 2 |
 | tests/test_bidi_previews_132.py | 1 |

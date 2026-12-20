@@ -5,7 +5,7 @@ download loop. A download gone quiet can still be stopped, and says it is quiet
 import threading
 import time
 
-from tessellate.ai import model_manager, ollama_client
+from tessellate.ai import model_manager, ollama_pull
 from tessellate.ai.ollama_client import OllamaClient
 
 
@@ -35,8 +35,8 @@ class _Silent:
 
 def test_stop_ends_a_download_that_sends_nothing(monkeypatch):
     silent = _Silent()
-    monkeypatch.setattr(ollama_client, "PULL_BEAT", 0.05)
-    monkeypatch.setattr(ollama_client.requests, "post", lambda *a, **k: silent)
+    monkeypatch.setattr(ollama_pull, "PULL_BEAT", 0.05)
+    monkeypatch.setattr(ollama_pull.requests, "post", lambda *a, **k: silent)
     job = model_manager.Job(kind="pull", name="phi3:mini")
     worker = threading.Thread(target=model_manager._run_pull, args=(OllamaClient("http://x"), "phi3:mini", job))
     worker.start()
