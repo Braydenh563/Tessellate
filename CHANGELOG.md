@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Under a persona, who are you, which persona and what personas are there are answered by the persona from the persona list, not note search (L-chat-800)
 - The capability text a model is handed names no speaker either (same cause as 769); help topic title Atlas, the guide kept as the feature's name (L-chat-790)
 - The capability answer names no speaker, so no persona answers "what can you do" with "Atlas here" (L-chat-769)
 - A persona whose prompt has no cue speaks in plain Atlas voice, its name in the title only, not a hashed role-play (L-chat-770)
