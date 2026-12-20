@@ -16,6 +16,7 @@ from tessellate.api import chat_extra, chat_turn, once_routes
 from tessellate.api.chat_agent import _refuse_failed, _refuse_if_off
 from tessellate.api.chat_recent import (
     ASK_SURFACE,
+    EMPTY_STARTERS,
     STARTER_SUGGESTIONS,
     _about,
     _asked_key,
@@ -82,7 +83,8 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     asked = {_asked_key(question) for question in _recent_questions(session)}
 
     if not categories:
-        return _fill(STARTER_SUGGESTIONS, asked)
+        empty = not session.query(Entry.id).filter(Entry.is_deleted == False).first()  # noqa: E712
+        return _fill(EMPTY_STARTERS if empty else STARTER_SUGGESTIONS, asked)
 
     # The first four are what this endpoint has always offered, in the order it
     # offered them. The rest are reserves, reached only when one of the four is

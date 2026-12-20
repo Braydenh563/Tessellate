@@ -18,9 +18,11 @@ own voice, adds nothing.
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Iterable
 
 from tessellate.ai import persona_build as pb
+from tessellate.ai import persona_clock
 from tessellate.ai import persona_voices as pv
 from tessellate.ai.greeting_voice import Voice
 
@@ -54,19 +56,27 @@ def _pick(order: list[str], turn: int, said: str) -> str:
     return order[turn % len(order)]
 
 
-def dressed(text: str, voice: Voice, seed: str, *, lead: bool = True, turn: int = 0, said: Iterable[str] = ()) -> str:
-    """`text` with the voice's opening line above it and its closing line under
-    it; `lead=False` leaves the first paragraph first (a digest's count or who
-    card reads it). A last paragraph that asks ("Want the steps?") stays last.
-    `seed` (the chat) fixes the order the voice's lines come in and `turn`
-    steps along it, skipping a line already in `said` (the recent answers)."""
+_LIST_LINE = re.compile(r"^\s*(?:[-*\u2022]|\d+[.)]|\|)\s*\S", re.M)
+
+
+def is_structured(text: str) -> bool:
+    """Whether the answer is a list or a table, which a persona's line never wraps."""
+    return len(_LIST_LINE.findall(text)) >= 2
+
+
+def dressed(text: str, voice: Voice, seed: str, *, lead: bool = True, turn: int = 0, said: Iterable[str] = (), hour: int | None = None) -> str:
+    """`text` with at most one line of the voice's own above it (L-chat-772, 952).
+
+    A flourish on every answer read as noise, and a closer ("Until next time,
+    team.") said goodbye mid-conversation: the closers are for a goodbye turn
+    (`persona_smalltalk`), and the opening is said on one turn in three, never on
+    a list or a table, never one that names the clock at the wrong hour, never
+    a line the recent answers (`said`) already carry. `lead=False` (a digest's
+    count or who card reads it) leaves the first paragraph first. `seed` (the
+    chat) fixes the order the voice's lines come in and `turn` steps along it."""
     names = tuple(n for n in voice.names if n in OPEN)
-    if not names or not text.strip():
+    if not names or not text.strip() or not lead or turn % 3 or is_structured(text):
         return text
     key, recent = f"{seed}|{'+'.join(names)}|{voice.who}|{voice.mark}", "\n".join(said)
-    opening = _pick(_order("open", names, voice.who, f"{key}|open"), turn, recent)
-    closing = _pick(_order("close", names, voice.who, f"{key}|close"), turn, recent)
-    parts = [p for p in text.strip().split("\n\n") if p.strip()]
-    asks = [parts.pop()] if len(parts) > 1 and parts[-1].rstrip().endswith("?") else []
-    head = [opening] if lead else []
-    return "\n\n".join([*head, *parts, closing, *asks])
+    pool = persona_clock.keep(_order("open", names, voice.who, f"{key}|open"), hour)
+    return "\n\n".join([_pick(pool, turn // 3, recent), text.strip()]) if pool else text

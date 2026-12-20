@@ -112,6 +112,14 @@ def _starters():
 
 
 def test_suggestions_starters_for_empty_notebook(client):
+    from tessellate.api.chat_recent import EMPTY_STARTERS
+
+    #: Nothing saved: chips that work with nothing saved (L-chat-792); the old three need a note to answer.
+    assert client.get("/chat/suggestions").json() == EMPTY_STARTERS
+
+
+def test_suggestions_starters_for_uncategorised_notes(client):
+    _save(client, "milk")
     assert client.get("/chat/suggestions").json() == _starters()
 
 

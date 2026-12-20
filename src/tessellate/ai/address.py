@@ -192,6 +192,11 @@ def one_address(phrase: str, name: str, append: bool) -> tuple[str, bool]:
     return phrase, False
 
 
+def name_fits(phrase: str) -> bool:
+    """Whether ", Name" can end the phrase with one comma in the line: "Fine, come in, Brayden." has two (L-chat-766)."""
+    return "," not in (unaddressed(phrase) if addressed(phrase) else phrase)
+
+
 #: The last composed dashboard greeting that took the name: its day and whether it did.
 _LAST: dict = {"day": None, "named": False}
 
@@ -224,7 +229,7 @@ def dashboard_append(name: str, mark: str, today: date, slot: str, phrase: str =
     sentence takes it only where it reads naturally (`reads_with_name`)."""
     if not name:
         return True  # nothing to append: the page adds no name it does not have
-    if mark == "?" or (persona and phrase and not (reads_with_name(phrase) or addressed(phrase))):
+    if mark == "?" or (phrase and not name_fits(phrase)) or (persona and phrase and not (reads_with_name(phrase) or addressed(phrase))):
         return False
     first = _LAST["day"] != today
     named = first or (not _LAST["named"] and sum(map(ord, f"{today}|{slot}")) % 3 == 0)

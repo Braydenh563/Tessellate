@@ -109,7 +109,9 @@ def _expand(frames: tuple[str, ...], heads: tuple[str, ...], slots: dict[str, tu
 def _records(names: tuple[str, ...], kind: str) -> tuple[str, dict[str, str], dict[str, str]]:
     """The voice that speaks `kind` (the first opens, the last closes), its record and its partner's."""
     me, other = (names[0], names[-1]) if kind == "open" else (names[-1], names[0])
-    return me, pv.ROLES.get(me) or pv.MOODS[me], pv.ROLES.get(other) or pv.MOODS[other]
+    #: The role owns the address and the sign-off; a mood only picks among its lines (L-chat-771).
+    owner = next((n for n in names if n in pv.ROLES), other)
+    return me, pv.ROLES.get(me) or pv.MOODS[me], pv.ROLES.get(owner) or pv.MOODS[owner]
 
 
 @cache
