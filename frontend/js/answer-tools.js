@@ -365,6 +365,7 @@
       const box = document.querySelector('[data-sheet="clock"] input[data-clock-focus="timer"]');
       if (box && detail.minutes && detail.tab !== "stopwatch") box.value = `${detail.minutes}m`;
     } else if (surface === "settings") openSettingsModal();
+    else if (surface === "goals") switchTab("notes").then(() => showNotesSection("goals"));
     else switchTab(surface);
   }
 

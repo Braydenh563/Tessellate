@@ -134,7 +134,8 @@ ATTACHMENT_SUFFIXES = frozenset(
 
 def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
     """Stream an upload to disk, at most 50 MB; sealed as it lands when it is
-    a private space's (L-world-class-52), so its bytes are never plain on disk."""
+    a private space's or a private note's (L-world-class-52, L-general-643),
+    so its bytes are never plain on disk."""
     size = 0
     with diskspace.partial_write(destination):
         destination.write_bytes(b"")
@@ -156,6 +157,9 @@ def upload_file(
     entry_id: int, file: UploadFile, session: Session = Depends(get_session)
 ) -> EntryOut:
     entry = _existing_entry(session, entry_id)
+    if manager.note_is_sealed(entry.is_private):
+        # L-general-643: its bytes are sealed as they land, which needs the key.
+        raise HTTPException(status_code=409, detail="Unlock first.")
     suffix = Path(file.filename or "file").suffix[:12].lower()
     if suffix not in ATTACHMENT_SUFFIXES:
         raise HTTPException(
@@ -185,7 +189,7 @@ def upload_file(
     #: nothing would ever remove. On a disk with 30 MB left and a 40 MB file
     #: that is 30 MB of orphan, and the person is further from being able to
     #: save anything than before they started.
-    size = _write_upload(file, destination, sealed_files.wanted(session, entry.workspace_id))
+    size = _write_upload(file, destination, sealed_files.wanted_for_note(session, entry))
 
     attachment = manager_purge.add_attachment(
         session,
@@ -1237,6 +1241,9 @@ def upload_media(
     media_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = Path(file.filename or "file").suffix[:12].lower()
+    if suffix == ".svg":
+        #: An image to every file picker, and script-bearing markup to this server (L-whiteboard-143).
+        raise HTTPException(status_code=415, detail="An SVG cannot be placed as a picture. Save it as a PNG first.")
     if suffix not in MEDIA_SUFFIXES:
         raise HTTPException(
             status_code=415,

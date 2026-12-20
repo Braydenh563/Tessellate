@@ -88,13 +88,20 @@ def locked_edit(note_id: int, read: str | None, content: str) -> dict:
     return {"name": "edit_note", "arguments": {"note_id": note_id, "content": content, "base_hash": text_hash(read)}}
 
 
-def _is_title_line(line: str) -> bool:
+_LONG_TITLE_WORDS = 12
+
+
+def _is_title_line(line: str, alone: bool = False) -> bool:
     """Whether a note's first line is its title: a `#` heading, or a plain line that reads as a name (a few
-    words, no sentence punctuation). A sentence is body (L-chat-729)."""
+    words, no sentence punctuation). A sentence is body (L-chat-729). A longer plain line is a title only when
+    it stands alone (a blank line or the end follows it), so a long title is replaced (L-chat-820)."""
     text = line.strip()
     if text.startswith("#"):
         return True
-    return len(text.split()) <= 5 and not re.search(r"[.!?,;:]", text)
+    if re.search(r"[.!?,;:]", text):
+        return False
+    words = len(text.split())
+    return words <= 5 or (alone and words <= _LONG_TITLE_WORDS)
 
 
 def retitled(content: str, title: str) -> str:
@@ -105,7 +112,7 @@ def retitled(content: str, title: str) -> str:
     at = next((i for i, line in enumerate(lines) if line.strip()), None)
     if at is None:
         return f"# {title}\n"
-    if not _is_title_line(lines[at]):
+    if not _is_title_line(lines[at], alone=at + 1 >= len(lines) or not lines[at + 1].strip()):
         return f"# {title}\n\n{content.lstrip(chr(10))}"
     lines[at] = f"# {title}"
     return "\n".join(lines)

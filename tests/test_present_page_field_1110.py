@@ -30,4 +30,5 @@ def test_the_phones_page_field_is_a_touch_height_target() -> None:
     phone = CSS[CSS.index("@media (max-width: 599.98px) {\n  .wb-present-bar {") :][:900]
     rule = phone[phone.index(".wb-present-bar .wb-present-page .value-field .value-field-input {") :]
     rule = rule[: rule.index("}")]
-    assert "min-height: var(--control-h-touch)" in rule and "min-width: var(--control-h-touch)" in rule and "box-sizing: border-box" in rule
+    # The 44px target floor, not the 40px touch height: beside 44px buttons the field measured 40x40 (L-whiteboard-138).
+    assert "min-height: var(--target-min)" in rule and "min-width: var(--target-min)" in rule and "box-sizing: border-box" in rule

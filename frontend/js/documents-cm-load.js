@@ -467,6 +467,13 @@
   //: later (`openDocument`, through `renderDocTools`): the findings plugin is
   //: rebuilt by `setState` from the same list, and the extra dispatch was a
   //: second layout of the page (138ms of a 573ms open at 390).
+  //: `setState` (a document opened, or the blank page) builds every compartment afresh for the type at that moment, so what was applied to the old state says nothing about the new one: after a code file, a blank page of another type found its type "already applied" and kept the prose editor (L-documents-278). The memo is set to what the new state was built with, so an open still sends nothing it need not.
+  function docCmStateBuilt() {
+    docCmApplied.clear();
+    docCmChanged("type", `${docFileType().ext}|${docView === "plain"}`);
+    docCmChanged("language", docView === "plain" ? "plain" : docFileType().ext);
+  }
+
   function docResetDocument(text, id = null, { repaint = true } = {}) {
     const CM = window.CM6;
     if (!docCmView || !CM) {
@@ -491,6 +498,7 @@
     }
     docHistoryOwner = id;
     docCmView.setState(state || CM.state.EditorState.create({ doc: text, extensions: docCmExtensions(CM) }));
+    docCmStateBuilt();
     //: `docCmExtensions` builds *new* compartments, so everything held in one
     //: has to be said again. Missing this is the "a value that is invalid where
     //: it is used" shape: the view would come back in Source's configuration
@@ -517,6 +525,7 @@
       if (docStr(docCmView.state.doc) !== text) return;
       try {
         docCmView.setState(CM.state.EditorState.fromJSON(stored, { extensions: docCmExtensions(CM) }, { history: field }));
+        docCmStateBuilt();
         docSetLiveDecorations(docView === "live");
         docCmRepaintFindings();
       } catch {

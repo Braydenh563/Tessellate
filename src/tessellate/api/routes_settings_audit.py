@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import backend_hint
-from tessellate.core import deps, events, events_redo, logbuffer, security
+from tessellate.core import deps, events, events_redo, logbuffer, question_seal, security
 from tessellate.core.database import utcnow
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
@@ -61,6 +61,7 @@ def audit_log(
     one row by id is what a click-to-expand needs, without a second endpoint.
     """
     rows = audit_repo.events_page(session, id, entity_type, limit)
+    hidden_now = question_seal.hiding(session)
     return [
         {
             "id": row.id,
@@ -68,7 +69,7 @@ def audit_log(
             "entity_type": row.entity_type,
             "entity_id": row.entity_id,
             "actor": row.actor or events.ACTOR_USER,
-            "detail": row.detail,
+            "detail": question_seal.shown(row.action, row.detail, hidden_now),
             "created_at": row.created_at.isoformat(),
         }
         for row in rows
@@ -130,7 +131,7 @@ def audit_export_csv(
                     row.action,
                     row.entity_type,
                     row.entity_id if row.entity_id is not None else "",
-                    row.detail or "",
+                    question_seal.QUESTION_HIDDEN if row.action in question_seal.QUESTION_ACTIONS and row.detail else row.detail or "",
                 )
             ]
         )
@@ -149,7 +150,7 @@ def audit_export_csv(
     return exported
 
 
-def _feed_item(row: AuditLog) -> dict:
+def _feed_item(row: AuditLog, hidden_now: bool) -> dict:
     """One event as the feed reports it: what happened, not what it stored."""
     span = events.snapshot_span(row)
     item = {
@@ -158,7 +159,7 @@ def _feed_item(row: AuditLog) -> dict:
         "entity_type": row.entity_type,
         "entity_id": row.entity_id,
         "actor": row.actor or events.ACTOR_USER,
-        "detail": row.detail,
+        "detail": question_seal.shown(row.action, row.detail, hidden_now),
         # A snapshot's `after` is the whole state, not the fields this event
         # set, so naming them would be a lie about what changed.
         "changed": [] if span else sorted((row.payload or {}).get("after", {}) or {}),
@@ -291,7 +292,8 @@ def event_feed(
     types = [part.strip() for part in entity_type.split(",") if part.strip()]
     quiet = None if include_quiet else sorted(events.QUIET_ACTIONS)
     rows = audit_repo.feed(session, since, types, quiet, tail, limit)
-    return {"items": [_feed_item(row) for row in rows], "cursor": rows[-1].id if rows else since}
+    hidden_now = question_seal.hiding(session)
+    return {"items": [_feed_item(row, hidden_now) for row in rows], "cursor": rows[-1].id if rows else since}
 
 
 @router.delete("/audit")

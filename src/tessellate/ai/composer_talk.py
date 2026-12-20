@@ -292,7 +292,7 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     said = _clean(question).rstrip("?!. ")
     if not said:
         return None
-    if asks := follow_items.read(question, history, datetime.combine(today, time(9)))[1]:
+    if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9))):
         return [{"type": "answer", "delta": asks}]
     if (again := _kind_corrected(session, said, history, today)) is not None:
         return again
