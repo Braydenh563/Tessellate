@@ -172,11 +172,11 @@
     const { s, ctx, k, over, litAlpha } = f;
     // The ordinary ring (`.graph-core { stroke: var(--card) }`) in one pass.
     ctx.globalAlpha = 1;
-
     if (!over) { GC.gcDrawSelection(ctx, k, s); GC.gcDrawTraceEnds(ctx, k, s); }
     for (const item of ringed) {
       const node = item.node;
       ctx.globalAlpha = litAlpha(node._lit) * item.ringFade;
+      const tile = gcTess.outline(s, node); //: A Tessellation note's ring is its tile's edge (L-graph-131): no dot to ring.
       ctx.beginPath();
       ctx.arc(node.x, node.y, gcDotR(node, s), 0, Math.PI * 2);
       if (node === s.dropTarget) {
@@ -223,7 +223,7 @@
         ctx.strokeStyle = GC.s.gcTokens.accent;
         ctx.lineWidth = 2.5 / k;
       }
-      ctx.stroke();
+      ctx.stroke(...(tile ? [tile] : []));
       ctx.setLineDash([]);
     }
     ctx.globalAlpha = 1;

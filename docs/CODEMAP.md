@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30655, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9934, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30659, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9923)
+## Frontend functions (9934)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6233,18 +6233,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcArcSky` | frontend/js/graph-canvas-frame.js:558 |
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:402 |
-| `gcDraw` | frontend/js/graph-canvas-frame.js:113 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:268 |
+| `gcArcSky` | frontend/js/graph-canvas-frame.js:563 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:407 |
+| `gcDraw` | frontend/js/graph-canvas-frame.js:112 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:273 |
 | `gcDrawUnder` | frontend/js/graph-canvas-frame.js:87 |
-| `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:106 |
+| `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:105 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:66 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:250 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:255 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
-| `gcTreePath` | frontend/js/graph-canvas-frame.js:544 |
+| `gcTreePath` | frontend/js/graph-canvas-frame.js:549 |
 
 ### frontend/js/graph-canvas-legend.js (16)
 
@@ -6261,11 +6261,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcRuleScale` | frontend/js/graph-canvas-legend.js:146 |
 | `graphLegendRove` | frontend/js/graph-canvas-legend.js:165 |
 | `graphRenderLegend` | frontend/js/graph-canvas-legend.js:182 |
-| `graphRenderStats` | frontend/js/graph-canvas-legend.js:430 |
-| `graphRestat` | frontend/js/graph-canvas-legend.js:489 |
-| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:581 |
-| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:497 |
-| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:524 |
+| `graphRenderStats` | frontend/js/graph-canvas-legend.js:434 |
+| `graphRestat` | frontend/js/graph-canvas-legend.js:493 |
+| `graphShowSwitched` | frontend/js/graph-canvas-legend.js:585 |
+| `graphSyncLayoutChip` | frontend/js/graph-canvas-legend.js:501 |
+| `graphSyncTimeSlider` | frontend/js/graph-canvas-legend.js:528 |
 
 ### frontend/js/graph-canvas-motion.js (40)
 
@@ -6361,23 +6361,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcDragBegin` | frontend/js/graph-canvas-pointer.js:373 |
-| `gcDragEnd` | frontend/js/graph-canvas-pointer.js:474 |
-| `gcDragMove` | frontend/js/graph-canvas-pointer.js:456 |
-| `gcEdgeAtWorld` | frontend/js/graph-canvas-pointer.js:107 |
-| `gcEdgeDistance` | frontend/js/graph-canvas-pointer.js:133 |
-| `gcEdgeGrid` | frontend/js/graph-canvas-pointer.js:79 |
-| `gcMakeDrag` | frontend/js/graph-canvas-pointer.js:305 |
-| `gcMakeZoom` | frontend/js/graph-canvas-pointer.js:225 |
+| `gcDragBegin` | frontend/js/graph-canvas-pointer.js:374 |
+| `gcDragEnd` | frontend/js/graph-canvas-pointer.js:475 |
+| `gcDragMove` | frontend/js/graph-canvas-pointer.js:457 |
+| `gcEdgeAtWorld` | frontend/js/graph-canvas-pointer.js:108 |
+| `gcEdgeDistance` | frontend/js/graph-canvas-pointer.js:134 |
+| `gcEdgeGrid` | frontend/js/graph-canvas-pointer.js:80 |
+| `gcMakeDrag` | frontend/js/graph-canvas-pointer.js:306 |
+| `gcMakeZoom` | frontend/js/graph-canvas-pointer.js:226 |
 | `gcNodeAtWorld` | frontend/js/graph-canvas-pointer.js:29 |
-| `gcPointerHover` | frontend/js/graph-canvas-pointer.js:591 |
-| `gcTogglePin` | frontend/js/graph-canvas-pointer.js:722 |
+| `gcPointerHover` | frontend/js/graph-canvas-pointer.js:592 |
+| `gcTogglePin` | frontend/js/graph-canvas-pointer.js:723 |
 | `gcTreeIndex` | frontend/js/graph-canvas-pointer.js:15 |
-| `gcWireClicks` | frontend/js/graph-canvas-pointer.js:641 |
-| `gcWireInteraction` | frontend/js/graph-canvas-pointer.js:170 |
-| `gcWirePointer` | frontend/js/graph-canvas-pointer.js:565 |
-| `gcWorldPoint` | frontend/js/graph-canvas-pointer.js:46 |
-| `gcZoomLimits` | frontend/js/graph-canvas-pointer.js:218 |
+| `gcWireClicks` | frontend/js/graph-canvas-pointer.js:642 |
+| `gcWireInteraction` | frontend/js/graph-canvas-pointer.js:171 |
+| `gcWirePointer` | frontend/js/graph-canvas-pointer.js:566 |
+| `gcWorldPoint` | frontend/js/graph-canvas-pointer.js:47 |
+| `gcZoomLimits` | frontend/js/graph-canvas-pointer.js:219 |
 
 ### frontend/js/graph-canvas-regions.js (24)
 
@@ -6412,24 +6412,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:551 |
-| `gcBoxResized` | frontend/js/graph-canvas-render.js:620 |
+| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:554 |
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:623 |
 | `gcBridgeCat` | frontend/js/graph-canvas-render.js:21 |
-| `gcFrameSaved` | frontend/js/graph-canvas-render.js:572 |
+| `gcFrameSaved` | frontend/js/graph-canvas-render.js:575 |
 | `gcHideOrphans` | frontend/js/graph-canvas-render.js:68 |
-| `gcIndex` | frontend/js/graph-canvas-render.js:531 |
+| `gcIndex` | frontend/js/graph-canvas-render.js:533 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:171 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:629 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:632 |
 | `gcMapTopics` | frontend/js/graph-canvas-render.js:12 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:81 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:115 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:155 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:39 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:90 |
-| `gcSimRange` | frontend/js/graph-canvas-render.js:582 |
-| `gcTreeRefits` | frontend/js/graph-canvas-render.js:612 |
-| `gcVisitHolds` | frontend/js/graph-canvas-render.js:603 |
-| `gcVisitKey` | frontend/js/graph-canvas-render.js:591 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:585 |
+| `gcTreeRefits` | frontend/js/graph-canvas-render.js:615 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:606 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:594 |
 | `gcYield` | frontend/js/graph-canvas-render.js:526 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:176 |
 
@@ -6467,23 +6467,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `gcArmTouchLasso` | frontend/js/graph-canvas-select.js:31 |
 | `gcBoxPoints` | frontend/js/graph-canvas-select.js:48 |
-| `gcClearSelection` | frontend/js/graph-canvas-select.js:194 |
-| `gcCloseNodeMenu` | frontend/js/graph-canvas-select.js:347 |
+| `gcClearSelection` | frontend/js/graph-canvas-select.js:199 |
+| `gcCloseNodeMenu` | frontend/js/graph-canvas-select.js:352 |
 | `gcDrawSelection` | frontend/js/graph-canvas-select.js:114 |
 | `gcDrawTraceEnds` | frontend/js/graph-canvas-select.js:93 |
-| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:512 |
-| `gcPinSelection` | frontend/js/graph-canvas-select.js:169 |
+| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:517 |
+| `gcPinSelection` | frontend/js/graph-canvas-select.js:174 |
 | `gcPointInPolygon` | frontend/js/graph-canvas-select.js:10 |
-| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:555 |
-| `gcSelectedNodes` | frontend/js/graph-canvas-select.js:203 |
-| `gcSelectionChanged` | frontend/js/graph-canvas-select.js:147 |
-| `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:413 |
-| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:453 |
-| `gcThemeGhost` | frontend/js/graph-canvas-select.js:572 |
-| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:548 |
+| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:560 |
+| `gcSelectedNodes` | frontend/js/graph-canvas-select.js:208 |
+| `gcSelectionChanged` | frontend/js/graph-canvas-select.js:152 |
+| `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:418 |
+| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:458 |
+| `gcThemeGhost` | frontend/js/graph-canvas-select.js:577 |
+| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:553 |
 | `gcWireLasso` | frontend/js/graph-canvas-select.js:52 |
-| `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:351 |
-| `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:207 |
+| `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:356 |
+| `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:212 |
 
 ### frontend/js/graph-canvas-worker.js (19)
 
@@ -6750,22 +6750,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphSearchRefresh` | frontend/js/graph-search.js:117 |
 | `graphSearchTyped` | frontend/js/graph-search.js:178 |
 
-### frontend/js/graph-tessellate.js (13)
+### frontend/js/graph-tessellate.js (24)
 
 | Name | File:line |
 |---|---|
 | `fitHeaderLabel` | frontend/js/graph-tessellate.js:236 |
-| `gcCategoryTitleAt` | frontend/js/graph-tessellate.js:437 |
-| `gcDrawTessellation` | frontend/js/graph-tessellate.js:342 |
+| `gcCategoryTitleAt` | frontend/js/graph-tessellate.js:649 |
+| `gcPaintTessNodes` | frontend/js/graph-tessellate.js:541 |
+| `gcTessInView` | frontend/js/graph-tessellate.js:519 |
 | `gcTessInfo` | frontend/js/graph-tessellate.js:62 |
-| `gcTessNodeAt` | frontend/js/graph-tessellate.js:417 |
+| `gcTessLoose` | frontend/js/graph-tessellate.js:622 |
+| `gcTessNodeAt` | frontend/js/graph-tessellate.js:629 |
+| `gcTessOutline` | frontend/js/graph-tessellate.js:511 |
 | `layoutTessellation` | frontend/js/graph-tessellate.js:109 |
 | `tessArrivals` | frontend/js/graph-tessellate.js:288 |
 | `tessArrivePose` | frontend/js/graph-tessellate.js:320 |
+| `tessCellOf` | frontend/js/graph-tessellate.js:502 |
+| `tessCellPath` | frontend/js/graph-tessellate.js:480 |
+| `tessChord` | frontend/js/graph-tessellate.js:386 |
+| `tessContrast` | frontend/js/graph-tessellate.js:367 |
 | `tessHexRadius` | frontend/js/graph-tessellate.js:191 |
 | `tessHexSpots` | frontend/js/graph-tessellate.js:206 |
 | `tessInset` | frontend/js/graph-tessellate.js:31 |
 | `tessOrder` | frontend/js/graph-tessellate.js:83 |
+| `tessRgb` | frontend/js/graph-tessellate.js:356 |
+| `tessShade` | frontend/js/graph-tessellate.js:376 |
+| `tessTitle` | frontend/js/graph-tessellate.js:409 |
+| `tessWidthOf` | frontend/js/graph-tessellate.js:526 |
 | `tessWrap` | frontend/js/graph-tessellate.js:261 |
 
 ### frontend/js/graph-trace.js (22)
@@ -37653,7 +37664,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30655)
+## Tests (30659)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39745,7 +39756,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_tab_return_l20.py | 2 |
 | tests/test_graph_tabstops_1518.py | 2 |
 | tests/test_graph_tess_arrive.py | 2 |
-| tests/test_graph_tessellation.py | 18 |
+| tests/test_graph_tessellation.py | 22 |
 | tests/test_graph_tether.py | 2 |
 | tests/test_graph_theme_fade.py | 2 |
 | tests/test_graph_theme_tokens.py | 3 |
@@ -42473,7 +42484,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decision made, 2026-10-10: a category is where a note is filed, a topic is what its links say it is about | docs/roadmap/GRAPH_PLAN.md:531 |
 | Decision made, 2026-10-11: a drag moves, a double-click pins | docs/roadmap/GRAPH_PLAN.md:258 |
 | Decision made, 2026-10-11: the drawn map is for reading | docs/roadmap/GRAPH_PLAN.md:313 |
-| Decision made, 2026-10-26: a landscape map is laid out landscape, a hub's lines are rays | docs/roadmap/GRAPH_PLAN.md:613 |
+| Decision made, 2026-10-26: a landscape map is laid out landscape, a hub's lines are rays | docs/roadmap/GRAPH_PLAN.md:615 |
 | Decisions made | docs/roadmap/MINDMAP_PLAN.md:838 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:70 |
 | Decisions made | docs/roadmap/UI_MODERNISATION_PLAN.md:818 |
@@ -42482,7 +42493,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Decisions made (do not re-decide) | docs/roadmap/TIMELINE_PLAN.md:216 |
 | Decisions made, 2026-10-05: draw.io phase 2 (wb-phase2) | docs/roadmap/WHITEBOARD_PLAN.md:368 |
 | Decisions made, 2026-10-05: the draw.io pass (INBOX 557, 558) | docs/roadmap/WHITEBOARD_PLAN.md:297 |
-| Decisions made, 2026-11-12 (graph-plan session) | docs/roadmap/GRAPH_PLAN.md:589 |
+| Decisions made, 2026-11-12 (graph-plan session) | docs/roadmap/GRAPH_PLAN.md:591 |
 | Decisions made: Q34, the desktop pet outside the window (owner go, LEDGER.md:24, 2026-11-11) | docs/roadmap/UI_MODERNISATION_PLAN.md:1222 |
 | Decisions, 2026-10-10 | docs/roadmap/WHITEBOARD_PLAN.md:1106 |
 | Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/UI_MODERNISATION_PLAN.md:732 |
@@ -42664,7 +42675,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-19 (wb1327) | docs/roadmap/WHITEBOARD_PLAN.md:1331 |
 | Placed from INBOX, 2026-10-26 | docs/roadmap/WHITEBOARD_PLAN.md:1355 |
 | Placed from INBOX, 2026-10-26 (the owner: the composer composes, everywhere) | docs/roadmap/CHAT_PLAN.md:1846 |
-| Placed from INBOX, 2026-10-26 (the owner: the force view is messy, popups and controls hard to learn) | docs/roadmap/GRAPH_PLAN.md:609 |
+| Placed from INBOX, 2026-10-26 (the owner: the force view is messy, popups and controls hard to learn) | docs/roadmap/GRAPH_PLAN.md:611 |
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WHITEBOARD_PLAN.md:1368 |
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WORLD_CLASS_PLAN.md:3165 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/DOCUMENTS_PLAN.md:1287 |
@@ -42673,7 +42684,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1177 |
 | Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1181 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
-| Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:617 |
+| Placed from INBOX, 2026-10-31 | docs/roadmap/GRAPH_PLAN.md:619 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/UI_MODERNISATION_PLAN.md:1187 |
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
@@ -42685,7 +42696,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1794 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
 | Placed from INBOX, 2026-11-04 (1657, what the two lag rounds left) | docs/roadmap/UI_MODERNISATION_PLAN.md:1191 |
-| Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:621 |
+| Placed from INBOX, 2026-11-04 (audit Rank 36, hover decision) | docs/roadmap/GRAPH_PLAN.md:623 |
 | Placed from INBOX, 2026-11-05 (the Ask columns and folds) | docs/roadmap/CHAT_PLAN.md:1859 |
 | Placed from INBOX, 2026-11-07 (room for 1694) | docs/roadmap/CHAT_PLAN.md:1870 |
 | Placed from INBOX, 2026-11-08 | docs/roadmap/UI_MODERNISATION_PLAN.md:1199 |
@@ -42703,7 +42714,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from W34, 2026-11-11 (gap5: model-facts rows, sized) | docs/roadmap/CHAT_PLAN.md:1880 |
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
 | Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1207 |
-| Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:626 |
+| Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:628 |
 | Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:469 |
 | Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:475 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/BACKLOG.md:421 |

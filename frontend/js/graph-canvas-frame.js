@@ -93,7 +93,6 @@
     const scene = !f.over && !f.drag;
     if (scene) {
       gcDrawNebulae(ctx, s, inView);
-      gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
       gcDrawTopicHulls(ctx, s, k);
       gcDrawMeaningNames(ctx, s, k);
@@ -175,8 +174,12 @@
       right: (s.dims.w + pad.x - t.x) / k + margin,
       bottom: (s.dims.h + pad.y - t.y) / k + margin,
     };
-    const inView = (n) =>
-      n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
+    //: **In the Tessellation view the cell is the note** (L-graph-131): no dot, no floating name while the
+    //: title sits in its tile; a cell is in view while any of its box is.
+    const tess = Boolean(s.tree && s.tree.tess);
+    const inView = tess
+      ? (n) => gcTess.inView(n, view)
+      : (n) => n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
     //: The labels switch is the Graph tab's. A pane is small enough that its
@@ -204,12 +207,14 @@
     };
     gcDrawUnder(f);
 
-    const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
-    GC.gcAddLandmarkLabels(f, labelled, drawn);
+    const { haloByColour, hotHalos, ringed, labelled: wanted, drawn } = gcCollectNodes(f);
+    if (!tess) GC.gcAddLandmarkLabels(f, wanted, drawn);
     if (!unseen) {
-      GC.gcPaintNodes(f, haloByColour, hotHalos);
+      if (tess) gcInkFloor(s), gcTess.paint(f, haloByColour);
+      else GC.gcPaintNodes(f, haloByColour, hotHalos);
       GC.gcDrawRings(f, ringed);
     }
+    const labelled = tess ? gcTess.loose(f, wanted) : wanted;
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
     const { book, placedLabels } = s.paintMode === "still" ? { book: s, placedLabels: [] } : GC.gcSeatLabels(f, labelled, drawn);
     //: A whole frame, on the visible canvas, whose only fade is the names: the

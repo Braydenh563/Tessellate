@@ -120,6 +120,11 @@
       ctx.setLineDash([4 / k, 3 / k]);
       for (const node of s.nodes) {
         if (!s.selected.has(node.id)) continue;
+        const tile = gcTess.outline(s, node);
+        if (tile) {
+          ctx.stroke(tile);
+          continue;
+        }
         ctx.beginPath();
         ctx.arc(node.x, node.y, gcDotR(node, s) + 5 / k, 0, Math.PI * 2);
         ctx.stroke();

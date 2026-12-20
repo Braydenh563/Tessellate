@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 28 | 0 | 0 | 7 | 28 |
+| graph | 0 | 27 | 0 | 0 | 7 | 27 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -77,7 +77,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-118** `graph` open, M: Sea chart skin with a parchment palette token pair. From BACKLOG audit 2026-12-19, BL-9-9, area graph, impact 1. Evidence: No such skin in frontend/js/graph*.js
 - [ ] **L-graph-127** `graph` open, S: Mark graph nodes that have references. From BACKLOG audit 2026-12-19, BL-106-2, area graph, impact 1. Evidence: no mark found
 - [ ] **L-graph-128** `graph` open, M: Cut the Graph tab return at 2,000 notes: first-fit zoom events, minimap frame and old-picture redraw. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-6, area graph, impact 2. Evidence: Two attempts: tasks 1,270 to 1,104 ms; six to eight tasks of 112 to 312 ms at 4x remain; L-graph-20 G29
-- [ ] **L-graph-131** `graph` open, M: Tessellation view visual upgrade: the cell is the note (no centre dot), filled and shaded by category, title inside the cell when it fits, hover and focus on the cell edge, measured at 40, 500 and 2,000 notes. From owner 2026-12-20. Evidence: tess-pair.png at 60 notes: one dot floats in the middle of each cell; owner: looks weird, needs a visual upgrade
 - [ ] **L-graph-129** `graph` open, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms.
 - [ ] **L-graph-130** `graph` open, M: Tessellation: rare camera overshoot after a layout switch, and the minimap band leaves the cells off-centre. From L-graph-94 follow-up. Evidence: 1280x800, 40 notes, force to Tessellation: 1 run in 14 still ends at k 0.83 (cells under the toolbar), cause not found: not fitCheck set before frameTree (dropped now), not the force worker's fits, not a second transition on the svg. Also the treemap and tessellation band leaves the minimap's width empty on the left (270 left vs 80 right at 1280x800) instead of centring in the canvas less the corner.
 
