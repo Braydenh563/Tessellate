@@ -558,7 +558,7 @@
     //: Centred on the box the topic is drawn at, not the stored one: a topic's text owns its height, so the server's
     //: default (120) put a 44px topic 38px above the press (mapdoors).
     renderWhiteboardNow();
-    const drawn = document.querySelector(`.wb-object[data-id="${created.id}"]`);
+    const drawn = wbInstances.query(`.wb-object[data-id="${created.id}"]`);
     created.x = Math.round(x - (drawn?.offsetWidth || created.width || WB_MAP_NODE_W) / 2);
     created.y = Math.round(y - (drawn?.offsetHeight || created.height || WB_MAP_NODE_H) / 2);
     await wbSaveObject(created);

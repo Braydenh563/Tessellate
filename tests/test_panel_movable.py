@@ -290,7 +290,7 @@ def test_a_pinned_panel_minimises_to_a_pill_above_the_composer() -> None:
     css = (ROOT / "frontend" / "css" / "panel-movable-lazy.css").read_text(encoding="utf-8")
     # the button sits before Close, named for the panel
     assert 'min.className = "icon-only ghost small dialog-head-btn panel-min"' in js
-    assert "close.parentElement.insertBefore(min, close)" in js
+    assert "closeBtn.parentElement.insertBefore(min, closeBtn)" in js  # the variable was renamed, the button still sits before Close
     assert 'st.min.setAttribute("aria-label", `Minimise ${label}`)' in js
     # the pill: glyph, name, a small x that closes; the button restores
     assert 'chip.className = "minimised-pill"' in js and "minimised-pill-open" in js and "minimised-pill-x" in js

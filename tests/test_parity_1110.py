@@ -91,10 +91,12 @@ def test_a_hello_with_no_model_says_the_days_numbers(client, seeded):
     assert "reminder" in said and "feeling pretty tired today" in said, said
 
 
-def test_a_hello_with_a_model_is_handed_the_same_numbers(ai_client, fake_ollama, seeded):
-    stream(ai_client, "good morning")
-    sent = prompt_of(fake_ollama)
-    assert "reminder" in sent and "feeling pretty tired today" in sent, sent[-700:]
+def test_a_hello_with_a_model_says_the_same_numbers(ai_client, fake_ollama, seeded):
+    # Intent moved with L-chat-791: a bare hello costs no model round, so the
+    # numbers are not handed to the model, the reply says them itself.
+    said = stream(ai_client, "good morning")["text"]
+    assert "reminder" in said and "feeling pretty tired today" in said, said
+    assert not prompt_of(fake_ollama)
 
 
 # --- chips under a model's answer (F14) -------------------------------------------
