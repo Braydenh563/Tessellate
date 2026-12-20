@@ -335,7 +335,7 @@ def apply_action(reminder_id: int, action: str) -> None:
             )
         elif action == "snooze":
             when = _utcnow() + SNOOZE
-            rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=when, done=False), session=session)
+            rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=when, done=False), tz_offset_minutes=0, session=session)
     finally:
         session.close()
 

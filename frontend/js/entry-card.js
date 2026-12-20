@@ -919,9 +919,10 @@
     }
     const confidenceChip = aiDidFile && entry.ai_confidence < REVIEW_THRESHOLD
       ? // Low confidence from a real attempt, worth a human look (Phase 3).
-        chip(`ph:warning AI ${entry.ai_confidence}%: check this`, "review")
+        //: A words filing is only this low once an edit took its words away (L-general-616).
+        chip(`ph:warning ${entry.filing_state === "words" ? "Words" : "AI"} ${entry.ai_confidence}%: check this`, "review")
       : null;
-    if (confidenceChip) confidenceChip.title = confidenceHint;
+    if (confidenceChip) confidenceChip.title = entry.filing_state === "words" ? "The words this note was filed on have changed, so the category is worth a look." : confidenceHint;
     // Flash the badge once when this note's confidence just changed, so the
     // update after a re-evaluation is actually noticeable (user request).
     //: The category flashes when the score went to its tooltip, since the

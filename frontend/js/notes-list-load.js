@@ -30,7 +30,12 @@ function clearSkeletons(container) {
   //: The caller draws its rows right after this in the same task; a timer past the next frame sees them and reads
   //: a clean page (K1; no observer or frame loop, test_frontend_wake_sources). The microtask this was read the
   //: rows' layout inside the press: 96ms style and 55 layout at 4x on opening Logs, 677 elements (INBOX 1111).
-  if (held.length && container.id) setTimeout(skeletonRemember, 80, container);
+  //: In an idle moment, not 80 ms on (L-general-652): with Settings opening, the timer's reads forced 227 ms of layout at 4x
+  //: on 239 notes; an idle callback waits until the page has been laid out by the frame that was already coming.
+  if (held.length && container.id) {
+    if (window.requestIdleCallback) requestIdleCallback(() => skeletonRemember(container), { timeout: 1500 });
+    else setTimeout(skeletonRemember, 80, container);
+  }
   //: **What replaces them settles in** (the motion pass, 2026-10-05): the
   //: first rows fade up a step, staggered (`.ui-settle`, 07-whiteboard-misc.css),
   //: instead of popping in where the skeletons were. Only on this first

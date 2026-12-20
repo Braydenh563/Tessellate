@@ -428,8 +428,8 @@ async function initWhiteboard() {
   const undoBtn = document.getElementById("wb-undo");
 
   function updateWbCursor() {
-    boardEl().setAttribute("data-current-tool", window.currentTool);
-    boardEl().style.cursor = wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width);
+    boardEl()?.setAttribute("data-current-tool", window.currentTool);
+    boardEl()?.style.setProperty("cursor", wbCursorForTool(window.currentTool, window.currentStrokeColor, wbPen.width));
   }
 
   // The six shape tools folded into the toolbar's own dropdown: asked for

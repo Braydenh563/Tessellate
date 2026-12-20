@@ -642,6 +642,17 @@
     });
   });
 
+  //: Settings, Account, "Screensaver after the lock screen" (L-documents-264, 265): on this device (screensaver.js);
+  //: the default, the companion's home, keeps no key.
+  onSurface("settings-account", () => {
+    const pick = $("screensaver-kind");
+    pick.value = prefs.get("screensaver", "home");
+    pick.addEventListener("change", () => {
+      if (pick.value === "home") prefs.remove("screensaver");
+      else prefs.set("screensaver", pick.value);
+    });
+  });
+
   onSurface("settings-appearance", () => {
     for (const [id, key] of [["reply-motion-toggle", "reply-motion"], ["panel-restore-toggle", "panel-pos"], ["panel-push-toggle", "panel-push"]]) {
       const box = $(id);

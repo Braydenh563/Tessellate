@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import filing_certainty, janitor, lexical_filing, model_category
 from tessellate.core import deps
 from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import manager, manager_links, manager_private, manager_text, manager_wiki
+from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types
 
@@ -495,6 +495,19 @@ def _proposal_chip(entry, category: str, call) -> dict | None:  # noqa: ANN001
     return {"name": call.proposal.name, "why": call.proposal.why} if call.proposal is not None else None
 
 
+def _words_pick_first(entry, category: str, call, explained: list) -> tuple[list, object]:  # noqa: ANN001
+    """A category the words name that the note is not in goes first among the choices,
+    and the line says the note waits, never that category's reason: a pick the person
+    asked to be asked about, one the words would file by now on a note left unfiled at
+    its save (L-general-875), or one an edit moved the words to (L-general-616)."""
+    asked = lexical_filing.ask_when_unsure()
+    by_words = (getattr(entry, "filing_state", "") or "") == manager.WORDS_FILED
+    if call.category and call.category != category and (asked or category == manager.UNCATEGORISED or by_words):
+        explained = [(call.category, call.why)] + [row for row in explained if row[0] != call.category]
+        call = dataclasses.replace(call, why=lexical_filing.ASK_WHY if asked else lexical_filing.NOT_SURE_WHY)
+    return explained, call
+
+
 def _offered_categories(session: Session, entry, category: str) -> tuple[list[str], dict[str, str], dict | None, dict | None, str]:  # noqa: ANN001
     """`(suggestions, reasons, proposal, held, why)`: up to three categories to offer as
     one-tap choices (INBOX 434), each one's line, a new category the pack proposes
@@ -510,11 +523,7 @@ def _offered_categories(session: Session, entry, category: str) -> tuple[list[st
         content = manager_text.readable_content(entry) or ""
         call = lexical_filing.filing_call(session, content, exclude_entry_id=entry.id)
         explained = _choices_filled(session, content, entry.id, category, call.choices)
-        #: A pick the person asked to be asked about (a model's, or by
-        #: meaning) is first among the choices, with the words' reason.
-        if call.category and call.category != category and lexical_filing.ask_when_unsure():
-            explained = [(call.category, call.why)] + [row for row in explained if row[0] != call.category]
-            call = dataclasses.replace(call, why=lexical_filing.ASK_WHY)
+        explained, call = _words_pick_first(entry, category, call, explained)
         explained = explained[:3]
         proposal = _proposal_chip(entry, category, call)
         if call.held and call.choices:
@@ -533,7 +542,9 @@ def _filing_why(session: Session, entry, category: str) -> str:  # noqa: ANN001
         decision = lexical_filing.decide(
             session, manager_text.readable_content(entry) or "", exclude_entry_id=entry.id
         )
-        return next((c.why for c in decision.ranked if c.name == category), "")
+        why = next((c.why for c in decision.ranked if c.name == category), "")
+        #: L-general-803: no words explain it, so the import filed it by its folder.
+        return why or app_import.source_why(entry.source_path, category)
     except Exception:  # noqa: BLE001 - a hint never fails the status
         logger.debug("no filing reason for entry %s", entry.id, exc_info=True)
         return ""
@@ -600,7 +611,8 @@ def filing_status(session: Session, entry) -> dict:  # noqa: ANN001
     )
     #: A pick the calibration put under the review line (`filing_certainty`)
     #: is offered the same way: the alternatives beside the one it chose.
-    unsure_pick = decided_by == "ai" and 0 < shown < manager.REVIEW_CONFIDENCE
+    #: So is a words filing an edit took the words from (L-general-616).
+    unsure_pick = decided_by in ("ai", "words") and 0 < shown < manager.REVIEW_CONFIDENCE
     suggestions: list[str] = []
     reasons: dict[str, str] = {}
     why = ""

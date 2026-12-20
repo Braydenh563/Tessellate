@@ -18,9 +18,9 @@
 // Settings, Logs alongside the server's records.
 
 const browserLogs = [];
-const MAX_BROWSER_LOGS = 500;
 
 function recordBrowserLog(level, parts) {
+  const MAX_BROWSER_LOGS = 500;
   const record = {
     time: new Date().toISOString(),
     level,
@@ -617,6 +617,7 @@ function showLockScreen(setupMode) {
   }
   $("lock-submit").textContent = setupMode ? "Set password and start" : "Unlock";
   $("lock-overlay").dataset.mode = setupMode ? "setup" : "unlock";
+  screensaverArm(); // the companion's home after a while locked (lazy-entries.js)
   lockFieldForPin(setupMode ? false : pinHere);
   // One field in two modes (no separate setup form), autocomplete has to
   // switch with it, or a password manager offers to fill an *existing*

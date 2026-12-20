@@ -208,6 +208,7 @@
       if (item.dataset.wbCmd) { wbRunCommand(item.dataset.wbCmd); return; }
       if (item.dataset.wbFn === "select-all") { wbSelectAllItems(); return; }
       if (item.dataset.wbFn === "present") { wbStartPresenting(); return; }
+      if (item.dataset.wbFn === "present-start") { wbStartPresenting({ from: "start" }); return; }
       if (item.dataset.wbClick) document.getElementById(item.dataset.wbClick)?.click();
     });
     //: **A board can change its mind.** Reported: "when I press the boards

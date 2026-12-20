@@ -27,6 +27,10 @@ async function switchTab(name) {
   //: main thread's frames go to the new page.
   window.uiSettlingUntil = performance.now() + 400;
   revealTab(name);
+  //: **A switch from the keyboard's blind side starts the Tab walk in the page** (L-ui-modernisation-609): with focus on
+  //: the body (a chord, the palette, a back press) the first Tab began in the chrome, 22 to 23 stops before the page.
+  //: The page itself (`tabindex="-1"`, no ring: `.tab-page:focus-visible`) takes it; a press on a tab button keeps its own.
+  if (!document.activeElement || document.activeElement === document.body) document.getElementById(`tab-${name}`)?.focus({ preventScroll: true });
   if (leavingGraph) {
     //: `typeof` first: leaving Graph before its bundle has arrived (a press on
     //: another tab inside the fetch) reads a name graph.js declares, and a
