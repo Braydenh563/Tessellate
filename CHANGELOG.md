@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Spaces: an empty name gets one message, 'A space needs a name.', on every path (L-general-634)
 - Sign-in: the recovery key and reset code throttles name what was tried, not passwords (L-general-630)
 - Recordings: trim errors read in plain words (start time, end must come after the start) (L-general-631)
 - Privacy: numeric spellings of a local address (0x7f000001, 2130706433, 127.1) count as this computer, not the internet (L-general-624)

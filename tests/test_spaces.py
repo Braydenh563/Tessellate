@@ -438,3 +438,10 @@ def test_purge_is_explicit_and_cannot_be_combined_with_a_move(client):
     sid = client.post("/spaces", json={"name": "Both"}).json()["id"]
     both = client.delete(f"/spaces/{sid}?purge=1&move_to=default")
     assert both.status_code == 400
+
+
+def test_an_empty_space_name_has_one_message_on_both_paths(client):
+    blank = client.post("/spaces", json={"name": "   "})
+    empty = client.post("/spaces", json={"name": ""})
+    assert blank.status_code == empty.status_code == 400
+    assert blank.json()["detail"] == empty.json()["detail"] == "A space needs a name."

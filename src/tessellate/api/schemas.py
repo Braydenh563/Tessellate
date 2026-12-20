@@ -31,7 +31,7 @@ class SpaceCreate(BaseModel):
     # "default" could be created and break the reserved sentinels, so the
     # server no longer trusts it at all rather than merely validating it.
     id: str | None = None
-    name: str = Field(min_length=1)
+    name: str  # an empty name gets routes_spaces' one sentence (L-general-634)
     icon: str = Field(min_length=1, default="ph-circles-four")
     #: A private space (INBOX 1727): made sealed, so it needs the vault key.
     is_private: bool = False
@@ -40,7 +40,7 @@ class SpaceUpdate(BaseModel):
     # Optional: update_space only writes fields the caller actually sent,
     # so omitting one (e.g. renaming without touching the icon) can't
     # blank out the other with None (see routes_spaces.update_space).
-    name: str | None = Field(default=None, min_length=1)
+    name: str | None = None
     icon: str | None = Field(default=None, min_length=1)
     #: None means "leave as it is", the same convention as the two above.
     hidden_from_all: bool | None = None
