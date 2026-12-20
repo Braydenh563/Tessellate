@@ -210,6 +210,16 @@ def scope_of(host: str) -> str:
     try:
         address = ipaddress.ip_address(text)
     except ValueError:
+        #: 0x7f000001, 2130706433 and 127.1 are addresses to the resolver
+        #: though not canonical (L-general-624); a name stays "internet".
+        packed = None
+        if text[:1].isdigit() and all(c in "0123456789abcdefx." for c in text):
+            try:
+                packed = socket.inet_aton(text)
+            except OSError:
+                packed = None
+        if packed is not None:
+            return scope_of(socket.inet_ntoa(packed))
         if text.endswith((".local", ".lan", ".home.arpa", ".internal")):
             return "local_network"
         return "internet"
