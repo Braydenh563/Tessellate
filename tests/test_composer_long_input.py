@@ -16,7 +16,7 @@ from datetime import date
 import pytest
 
 from tessellate.ai import composer, composer_long
-from tests._clock import cpu_now
+from tests._clock import cpu_time
 from tests.test_composer_688 import assert_traceable
 
 TODAY = date(2026, 12, 7)
@@ -218,13 +218,25 @@ def test_a_150_word_paragraph_with_its_question_last_is_answered():
 
 
 def test_a_300_word_message_is_composed_quickly():
+    """The budget is the composer's own work on a long message, so what is not its work is taken out
+    (L-chat-935, 4 s on a CI leg where it takes 5 ms): the warm-up reads the long message itself, not
+    the short question, because the long path compiles patterns the short one never reaches; and the
+    collector is off for the timed call, because a full collection over a worker's heap 40 minutes
+    into a run is billed to whatever thread allocated last. The 2 s cap is unchanged."""
+    import gc
+
     filler = "Spent the morning tidying the flat and sorting the post, then walked to the shops for bread and milk. " * 16
     message = filler + "When is the dentist?"
     assert len(message.split()) >= 300
-    composer.compose("When is the dentist?", NOTES, today=TODAY)  # warm the readers once
-    started = cpu_now()
-    result = composer.compose(message, NOTES, today=TODAY)
-    assert cpu_now() - started < 2.0
+    composer.compose(message, NOTES, today=TODAY)  # warm every reader the long path reaches
+    gc.collect()
+    gc.disable()
+    try:
+        with cpu_time() as spent:
+            result = composer.compose(message, NOTES, today=TODAY)
+    finally:
+        gc.enable()
+    assert spent.took < 2.0, f"{spent.took:.2f} s; {spent.why}"
     assert "21st at 3pm" in result["text"]
 
 
