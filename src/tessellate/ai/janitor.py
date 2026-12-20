@@ -683,7 +683,10 @@ def _ask_llm(
         )
         return category, confidence, "llm"
     except ModelStalled:
-        #: Not asked at all: nothing is coming, so this is "no model" for it.
+        #: Not asked at all: nothing is coming, so this is "no model" for it, but
+        #: the caller is told so it can ask again when the model frees up (L-general-871).
+        if on_late is not None and hasattr(on_late, "deferred"):
+            on_late.deferred()
         return UNCATEGORISED, 0, "none"
     except TimeoutError:
         # Logged where the deadline passed. "timeout" only when an answer is

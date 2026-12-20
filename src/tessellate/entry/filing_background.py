@@ -18,7 +18,8 @@ from sqlalchemy.orm import Session
 from tessellate.ai import janitor, lexical_filing, model_category
 from tessellate.core import deps, jobruns, jobs
 from tessellate.core.database import Category, Entry, impersonate_workspace
-from tessellate.entry import app_import, manager, manager_text, tag_suggestions
+from tessellate.entry import app_import, filing_retry, manager, manager_text, tag_suggestions
+from tessellate.entry.filing_retry import retry_stand_ins, stand_ins_waiting  # noqa: F401 - kept here for the launch and its tests
 from tessellate.search import search_manager
 
 logger = logging.getLogger("tessellate.api.entries")
@@ -90,6 +91,12 @@ class _LateFiling:
         #: Set by the janitor when the model misses the wait: the note is
         #: then saved as a stand-in (`manager.STAND_IN`) for its answer.
         self.is_waiting = False
+        #: Set when the model was never asked (stalled or busy): the note stands
+        #: in and `filing_retry` asks again when the model frees up (L-general-871).
+        self.is_deferred = False
+
+    def deferred(self) -> None:
+        self.is_waiting = self.is_deferred = True
 
     def waiting(self) -> None:
         self.is_waiting = True
@@ -347,6 +354,8 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 # anything to compare against; a duplicate found after the
                 # poller has stopped is simply not toasted.
                 session.commit()
+                if late.is_deferred and filed_by != "llm":
+                    filing_retry.queue()
                 if filed_by == "llm":
                     tag_suggestions.keep_suggestions_safely(session, entry, entry_id, filed_by)
                     session.commit()
@@ -354,48 +363,6 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
     except Exception:
         logger.warning("background filing failed for entry %s", entry_id, exc_info=True)
         _mark_filing_failed(entry_id)
-
-
-def stand_ins_waiting() -> int:
-    """How many notes are stand-ins (the model's answer was still coming when
-    the app last closed). A count only: the launch asks it before queueing
-    the retry, so a notebook with none shows no "Filing a note" row."""
-    with deps.get_db().session() as session:
-        return session.query(Entry).filter(Entry.filing_state == manager.STAND_IN).count()
-
-
-def retry_stand_ins() -> int:
-    """Ask the model again for every note left as a stand-in: its answer was
-    still coming when the app closed. Runs once per launch on the model lane
-    (`app.py`). A note moved by hand or stopped in the meantime keeps its
-    place (`_LateFiling.apply`). Returns how many were asked about."""
-    from tessellate.core.database import impersonate_workspace
-
-    with deps.get_db().session() as session:
-        waiting = [
-            (row.id, getattr(row, "workspace_id", "default") or "default")
-            for row in session.query(Entry).filter(Entry.filing_state == manager.STAND_IN).all()
-        ]
-    for entry_id, workspace_id in waiting:
-        try:
-            with deps.get_db().session() as session:
-                with impersonate_workspace(session, workspace_id):
-                    entry = session.get(Entry, entry_id)
-                    if entry is None or entry.filing_state != manager.STAND_IN:
-                        continue
-                    stand_in = manager.category_name_for(session, entry)
-                    content = manager_text.readable_content(entry)
-                    category, confidence, method = janitor._ask_llm(
-                        session,
-                        content,
-                        deps.get_model_manager(),
-                        deps.get_ollama(),
-                    )
-            if method == "llm" and not lexical_filing.holds_sensitive(content, category):
-                _LateFiling(entry_id, workspace_id, content).apply(category, confidence, stand_in)
-        except Exception:
-            logger.warning("couldn't retry the filing of entry %s", entry_id, exc_info=True)
-    return len(waiting)
 
 
 def _embed_entry_in_background(entry_id: int, workspace_id: str) -> None:

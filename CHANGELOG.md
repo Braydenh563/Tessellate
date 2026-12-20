@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Filing: notes saved in a burst while the model is busy are no longer settled for good by words: each stands in and one deduplicated job asks the model again one note at a time (3 asks at most, settles to its words answer after 10 minutes), L-general-871 (`entry/filing_retry.py`, `tests/test_filing_burst.py`).
 - Filing: notes in other languages: accented words stay whole, Japanese, Chinese and Korean text is read as pairs of characters so such notes find each other, a note with no matching words says "No words in this note match your notebook yet", and recent categories offered beside it are labelled as recents (L-general-606).
 - Filing: one hand move out of a named category counts 2, not 3, so one odd move no longer outweighs sixteen examples (Money 3.51 over Hobbies 1.85 before, Hobbies first now); two agreeing moves still decide; the move toast says "Learned: Sports goes to Money" and its Undo takes the lesson back too (L-general-611).
 - Filing: a note's shape is read before its topic words (`ai/note_shape.py`): a garden job or an event no category holds is not filed under the category its items name and offers the category instead ("It reads like a garden job"), a receipt or bill offers Finance; the garage invoice labelled Car keeps its filing (L-general-598).
