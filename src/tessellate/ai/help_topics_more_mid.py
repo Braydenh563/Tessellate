@@ -735,25 +735,15 @@ MID_TOPICS.extend(
                 "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
-                "Under a finished answer, Chat and Ask both offer Next "
-                "questions. A question sent from one of them shows a "
-                "Follow-up of line above it: each earlier question in the "
-                "chain, as a link. In Chat a link scrolls to that question and "
-                "lights it; in Ask, which shows one answer at a time, it opens "
-                "that earlier answer under the line, and a second press folds "
-                "it. The line is saved with the chat, so it is there when the "
-                "chat is reopened. A question you type yourself starts a new "
-                "chain. A short follow-up you type (what about running?, and "
-                "Oppenheimer?, the second one) is answered like a first "
-                "question; no, the data structures one stays chosen for the "
-                "next shorter; and tell me more, once everything is said, "
-                "says that is all your notes hold. When one word means two "
-                "things in your notes (python the code, python the snake), "
-                "the answer takes the newer and offers one chip for the other. A "
-                "question the answer itself suggests (ask me \"...\", Try \"...\") joins them, and its quoted words in "
-                "the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your "
-                "own most used categories and tags. A chip that reads Open “title” opens that note or document at once, with or "
-                "without a model, and so does typing it."
+                "Under a finished answer, Chat and Ask both offer Next questions. A question sent from one of them shows a Follow-up of line above it: each earlier question in the chain, as a link. In "
+                "Chat a link scrolls to that question and lights it; in Ask, which shows one answer at a time, it opens that earlier answer under the line, and a second press folds it. The line is saved "
+                "with the chat, so it is there when the chat is reopened. A question you type yourself starts a new chain. A short follow-up you type (what about running?, and Oppenheimer?, the second "
+                "one) is answered like a first question; no, the data structures one stays chosen for the next shorter; and tell me more, once everything is said, says that is all your notes hold. When "
+                "one word means two things in your notes (python the code, python the snake), the answer takes the newer and offers one chip for the other. A question the answer itself suggests (ask me "
+                '"...", Try "...") joins them, and its quoted words in the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your own most used categories and '
+                "tags. A chip that reads Open “title” opens that note or document at once, with or without a model, and so does typing it. With a note open, a hello, what is next, or an answer drawn on "
+                "it ends with an offer to pick it up, and its chips Open it, Go through it and Not now do each; a yes does the same as Go through it. That is a walk through the note's open checklist "
+                "items, one at a time, each with Done, Skip and Edit; Done and Edit change the note with Undo."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

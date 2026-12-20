@@ -19,7 +19,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_extra, chat_service_scope, study_sets
+from tessellate.api import chat_extra, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -408,6 +408,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw:
         return None
     question = req.question or ""
+    if (walked := chat_service_walk.events(req)) is not None:
+        return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
     if not _app_answers(req, ollama_running):
@@ -546,6 +548,7 @@ def _offer_taken(req: _StreamRequest) -> bool:
     the one attached note) drops the attachment, which would make it a question about that note (L-chat-960)."""
     from tessellate.ai import frame_refs
 
+    chat_service_walk.rewrite(req)
     taken = take_up_offer(req)
     if req.body.note_ids and frame_refs.names_note(req.question, user_now(deps.get_config())):
         req.body.note_ids = []

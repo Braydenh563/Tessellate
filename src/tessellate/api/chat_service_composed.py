@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_pick, chat_web
+from tessellate.api import chat_chips, chat_items, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -211,6 +211,7 @@ def _with_next_step(text: str, size: str, req: _StreamRequest, cited: list[str] 
     aware = composer_aware.closing(_awareness(req), f"{seed}:{req.question}", recent, related=not cited, asked=req.question or "", cited=cited or ()) if req.body.screen else ""
     if aware:
         req.tip = aware
+        req.tip_note = (req.body.open_note_id or 0) if composer_aware.resumes(_awareness(req), aware) else 0
         return text, []
     if not named:
         return text, []
@@ -249,10 +250,12 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _in_persona(req, result, text, missed=missed)
     #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).
     text, link = feature_link.with_link(req.question, text, follow)
+    chat_service_walk.with_pickup(req, result)
     events: list = [*(chat_web.nothing_found_meta(prepared) if missed else _cited_records(prepared, result)), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]
+    suggested = [*(chat_service_walk.CHIPS if req.tip_note else ()), *suggested]
     if result["grounding"]:
         _name_documents(req.session, result["grounding"])
         chat_items.sourced(result["grounding"], prepared["notes"])

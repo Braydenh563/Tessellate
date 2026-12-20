@@ -148,7 +148,7 @@ def opening(aw: Awareness, seed: str) -> str:
 
 
 _PICK_UP_OPEN = (
-    "Shall we carry on with “{title}”? I can summarise it or list what is left in it.",
+    "Shall we carry on with “{title}”? I can go through what is left in it with you.",
     "You have “{title}” open. Ask me “what is left in {title}” or “what does {title} link to”.",
     "Want to pick up “{title}” where you left it? I can go through it with you.",
 )
@@ -211,6 +211,26 @@ def about_open(title: str, asked: str) -> bool:
     return bool(named & words) or bool(_THIS.search(asked))
 
 
+#: A greeting or "what's next": the turns an offer to pick up the open note belongs on (L-chat-700).
+_RESUME_TURN = re.compile(
+    r"^\W*(?:(?:hi|hello|hey|hiya|good (?:morning|afternoon|evening))\b.{0,20}|what(?:'s|’s| is| should i do)? (?:next|now)|what now|where was i|where did i leave off|carry on|continue)\W*$", re.I
+)
+
+
+def _belongs(title: str, asked: str, cited: tuple[str, ...] | list[str]) -> bool:
+    """Whether the offer to pick up the open note belongs on this turn: the answer drew on it, or the
+    turn is a greeting or "what's next". An answer that cited other notes is about them, whatever a "that"
+    or "it" in the question points at (the owner, 2026-12-16: a friend question closed on an unrelated note)."""
+    if title in cited or bool(_RESUME_TURN.match(asked or "")):
+        return True
+    return not cited and about_open(title, asked)
+
+
+def resumes(aw: Awareness, line: str) -> bool:
+    """Whether `line` is the offer to pick up the open note, the one `api/chat_service_walk` answers."""
+    return bool(aw.open_title) and f"“{aw.open_title}”" in line
+
+
 def _asked_already(howto: str, asked: str) -> bool:
     """The suggested how-to is the question just answered."""
     words = set(re.findall(r"[a-z]+", howto.lower()))
@@ -236,8 +256,7 @@ def closing(
         return ""
     said = "\n".join(avoid)
     howto = _closing_howto(aw, related, asked)
-    #: The answer drew on the open note, or the question is about it.
-    open_said = bool(aw.open_title) and (aw.open_title in cited or about_open(aw.open_title, asked))
+    open_said = bool(aw.open_title) and _belongs(aw.open_title, asked, cited)
     #: The topic carries over only to a question with no subject of its own
     #: (audit 1030 Z52): after Sara, "what is on 4 November" is not about her.
     topic_said = bool(aw.topic) and (about_open(aw.topic, asked) or bool(_PRONOUN.search(asked)))

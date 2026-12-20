@@ -20,7 +20,7 @@ from tessellate.ai import (
     question_noise,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_recent, chat_unsure
+from tessellate.api import chat_extra, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -347,7 +347,7 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         #: The app answers small talk itself when the answer is composed (the
         #: Ask box's From your notes, or no model): "what can you do" or
         #: "hello" there used to get no answer at all (engine probe P2).
-        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
+        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *chat_service_walk.greeting_events(req)]
     #: A question about what Atlas can do is not small talk: with a model
     #: up it goes to the model with the app's own line (decision 75).
     if req.body.notes_only and not _asks_capability(req, prepared):
@@ -367,7 +367,7 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         #: The app's own voice, warm and varied (INBOX 741): with no model
         #: running Chat still answers from the notes, so small talk says
         #: so rather than "the AI model isn't running".
-        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
+        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *chat_service_walk.greeting_events(req)]
     return None
 
 

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 154 | 0 | 1 | 55 | 154 |
+| chat | 0 | 153 | 0 | 1 | 55 | 153 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 42 | 0 | 1 | 3 | 42 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 91 | 2 | 4 | 51 | 93 |
-| all | 0 | 357 | 2 | 9 | 233 | 359 |
+| all | 0 | 356 | 2 | 9 | 233 | 358 |
 
 ## Dispatch
 
@@ -85,7 +85,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
 - [ ] **L-chat-698** `chat` open, M: INBOX 1920 (l.3): Matching records for "golf notes" lists a third note with no golf in it (IT subjects); the column cuts below the answer's own match floor, so an . From INBOX 1920 (l.3), owner 2026-12-16. Evidence: Matching records for "golf notes" lists a third note with no golf in it (IT subjects); the column cuts below the answer's own match floor, so an unrelated note is not shown beside a subject answer. Corpus rows for both.
 - [ ] **L-chat-699** `chat` open, M: INBOX 1920 (m): The owner, 2026-12-16 ~14:50Z (screenshot: Chat "when did I run into that uni friendf of a friend?", Composer, from your notes, answer "On 11 . From INBOX 1920 (m), owner 2026-12-16. Evidence: The owner, 2026-12-16 ~14:50Z (screenshot: Chat "when did I run into that uni friendf of a friend?", Composer, from your notes, answer "On 11 October, [1] about two months ago, you missed the bus to uni, but you ran into a uni friend and met her friend as well so it was chill." then the line "Want to pick up "I had work and hit some..." where you left it? I can go through it with you." with no button): "if I want to pick it up what do I do?? the composer cant walk me through anything or ask for specifics or what I want or let me adjust paramaters. liek what about adjusting quizzes and flashcards?? the flashcards havent worked for me yet.." Recommendation (taken), with (h)'s composer pass:
-- [ ] **L-chat-700** `chat` open, M: INBOX 1920 (m.1): Every offer the composer makes is doable: the "pick up" line carries chips (Open it, Go through it, Not now), and "yes", "sure", "ok" or "go on" as . From INBOX 1920 (m.1), owner 2026-12-16. Evidence: Every offer the composer makes is doable: the "pick up" line carries chips (Open it, Go through it, Not now), and "yes", "sure", "ok" or "go on" as the next turn runs the offer. "Go through it" is a walk-through: the note's open items, one at a time, each with Done, Skip and Edit. An offer is never made for a note unrelated to the answer: this one ("I had work and hit some...") has nothing to do with the friend question; it belongs only on a greeting or "what's next".
 - [ ] **L-chat-701** `chat` open, M: INBOX 1920 (m.2): Slot questions: an ask missing what it needs (a quiz or flashcards with no count, notes or kind; "plan my week" with no range) gets one short . From INBOX 1920 (m.2), owner 2026-12-16. Evidence: Slot questions: an ask missing what it needs (a quiz or flashcards with no count, notes or kind; "plan my week" with no range) gets one short question with chips for the likely answers, never a guess and never a refusal. A typed answer fills the slot.
 - [ ] **L-chat-702** `chat` open, M: INBOX 1920 (m.3): Parameters stay adjustable after the result: quiz and flashcard cards carry a settings row (count, which notes or tags, kind: multiple choice, fill . From INBOX 1920 (m.3), owner 2026-12-16. Evidence: Parameters stay adjustable after the result: quiz and flashcard cards carry a settings row (count, which notes or tags, kind: multiple choice, fill the gap, short answer, true or false; difficulty; order), and follow-ons ("harder", "only golf", "10 more", "no true or false") rebuild with the change.
 - [ ] **L-chat-704** `chat` open, M: INBOX 1920 (m.5): Tests: the offer chips and a "yes" follow-on run the offer; a slot question fires for a quiz ask with no count and its chip answer runs it; a . From INBOX 1920 (m.5), owner 2026-12-16. Evidence: Tests: the offer chips and a "yes" follow-on run the offer; a slot question fires for a quiz ask with no count and its chip answer runs it; a settings change rebuilds the quiz; flashcards produce cards on the corpus.
