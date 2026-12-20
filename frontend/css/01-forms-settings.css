@@ -4118,8 +4118,8 @@ html.modal-open body {
   cursor: pointer;
 }
 @media (hover: hover) {
-  .dash-list li:not(.digest-day-said):hover,
-  .dash-list li:not(.digest-day-said):is(:focus-visible, :has(:focus-visible)) {
+  .dash-list li:not(.digest-day-said, .empty-state):hover,
+  .dash-list li:not(.digest-day-said, .empty-state):is(:focus-visible, :has(:focus-visible)) {
     background: var(--accent-soft);
   }
 }
