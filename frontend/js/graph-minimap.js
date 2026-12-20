@@ -275,10 +275,8 @@ graphMinimapPaint.arcs = (edgesGroup, arcLinks, toMini) => {
 
 //: A layout that draws its own links (Matrix, Timeline, Subway: `tree.miniPath`) as paths, at most 600.
 graphMinimapPaint.paths = (edgesGroup, tree, toMini) => {
-  if (edgesGroup.dataset.kind !== "own") {
-    edgesGroup.replaceChildren();
-    edgesGroup.dataset.kind = "own";
-  }
+  if (edgesGroup.dataset.kind !== "own") edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "own";
   const stride = Math.max(1, Math.ceil(tree.links.length / 600));
   const shown = tree.links.filter((l, i) => i % stride === 0 && l.source && l.target && Number.isFinite(l.source.x) && Number.isFinite(l.target.x));
   const paths = graphMinimapChildren(edgesGroup, shown.length, "path", "graph-minimap-edge");
@@ -287,10 +285,8 @@ graphMinimapPaint.paths = (edgesGroup, tree, toMini) => {
 
 //: The straight links of the other layouts, at most 600 of them.
 graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
-  if (edgesGroup.dataset.kind === "arc" || edgesGroup.dataset.kind === "own") {
-    edgesGroup.replaceChildren();
-    edgesGroup.dataset.kind = "";
-  }
+  if (["arc", "own"].includes(edgesGroup.dataset.kind)) edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "";
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const pairs = graphMinimapEdgePairs();
   const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));

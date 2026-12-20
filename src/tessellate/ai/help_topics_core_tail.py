@@ -1474,7 +1474,7 @@ TAIL_TOPICS.extend(
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"
                 " a Mind map of them, built from their links, "
                 "with Open on the notice that follows. Options (the gear) opens with View: Layout"
-                " (Force, Tree, Radial, Arc, Treemap, Tessellation or Matrix; the ? says what each shows), "
+                " (Force, Tree, Radial, Arc, Treemap, Tessellation, Matrix or Timeline; the ? says what each shows), "
                 "Shape (Organic, Clusters or Galaxy; Force only), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end; click "
                 "one again to unpick it), and Legend, which hides the key. Then Physics (Unpin all, "
