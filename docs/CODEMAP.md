@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15075, test files 4478, tests 30679, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15075, test files 4478, tests 30680, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -37666,7 +37666,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30679)
+## Tests (30680)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38774,7 +38774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_slots_1029b.py | 28 |
 | tests/test_composer_smalld_1108.py | 25 |
 | tests/test_composer_smalltalk_variety_l218.py | 1 |
-| tests/test_composer_social.py | 15 |
+| tests/test_composer_social.py | 16 |
 | tests/test_composer_social_1110.py | 7 |
 | tests/test_composer_social_1420.py | 14 |
 | tests/test_composer_social_l465.py | 8 |
