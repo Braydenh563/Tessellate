@@ -30,6 +30,16 @@ def test_history_counts_lines_for_a_code_file():
     assert "entry.line_delta" in js and "entry.lines" in js
 
 
+def test_ctrl_shift_o_opens_the_symbol_list_in_the_code_editor_only():
+    """L-documents-299: the editor answers it and the app's new chat chord stands aside."""
+    code = (ROOT / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
+    assert '{ key: "Mod-Shift-o", run: () => docOpenSymbols() }' in code
+    wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    assert 'if (id === "newChat" && e.defaultPrevented) return true;' in wiring
+    help_text = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_mid.py").read_text(encoding="utf-8")
+    assert "Ctrl+Alt+O or Ctrl+Shift+O goes" in help_text
+
+
 def _command_rows() -> dict[str, str]:
     text = (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")
     table = text[text.index("const DOC_COMMANDS = [") : text.index("// DOC-COMMANDS-END")]

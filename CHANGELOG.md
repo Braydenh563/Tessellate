@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Ctrl+Shift+O in a code file opens the go to symbol list, as in VS Code (L-documents-299).
 - Documents: a run stopped by the 10 second limit is recorded in Activity as stopped, with its reason, not as completed (L-documents-293).
 - Documents: a code file's History says lines ("+4 lines", "8 lines") where a prose document says words (L-documents-297).
 - Documents: the code editor's key hint line stays hidden on a touch screen, where it named Ctrl chords (L-documents-289).
