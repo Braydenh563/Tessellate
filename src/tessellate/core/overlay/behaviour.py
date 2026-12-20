@@ -26,8 +26,7 @@ NO_REPEAT = 180.0
 #: Need rise per second at rest (they reach 1.0 in about this many seconds without relief).
 NEED_FULL = {
     "rest": 1500.0, "curiosity": 700.0, "play": 1100.0,
-    # B2: a wish for company (the person's attention), for comfort (a groom, a settle), for a bite, and for
-    # something new (boredom is `novelty` high).
+    # B2: a wish for company (the person's attention), for comfort (a groom, a settle), for a bite, and for something new (boredom is `novelty` high).
     "social": 900.0, "comfort": 1300.0, "hunger": 2400.0, "novelty": 1800.0,
 }
 MOODS = ("happy", "curious", "sleepy", "startled", "proud", "bored")
@@ -38,8 +37,7 @@ MOOD_FOR = 25.0
 FIDGETS = frozenset({"bounce", "wiggle", "sway", "float_loop", "little_dance", "wave_idle", "shake_off"})
 FIDGET_FIRST = 600.0
 FIDGET_GAP = 1800.0
-#: How long a hang lasts by mood (INBOX 1670, 1696 b): one to five minutes. A tired one lets
-#: go sooner, a curious or bored one stays and looks about.
+#: How long a hang lasts by mood (INBOX 1670, 1696 b): one to five minutes. A tired one lets go sooner, a curious or bored one stays and looks about.
 HANG_BY_MOOD = {
     "sleepy": (60.0, 120.0), "startled": (60.0, 90.0), "happy": (90.0, 240.0), "proud": (90.0, 180.0),
     "curious": (120.0, 300.0), "bored": (150.0, 300.0),
@@ -247,11 +245,14 @@ ACTIVITIES.update({
     "lean_tilt": Activity("stand", (4.0, 6.0), _k((0, 1, 1, 0), (0.2, 1, 1, -0.07), (0.45, 1, 1, -0.07), (0.65, 1, 1, 0.07), (0.85, 1, 1, 0.07), (1, 1, 1, 0)), ()),
     "sniff": Activity("look", (2.0, 2.8), _k((0, 1, 1, 0), (0.15, 0.99, 1.03, 0.03), (0.3, 1, 1, 0), (0.45, 0.99, 1.03, 0.03), (0.6, 1, 1, 0), (0.8, 1, 1.02, 0.02), (1, 1, 1, 0)), (("curiosity", -0.15),)),
     "cast_sparkle": Activity("wave", (1.4, 2.4), _k((0, 1, 1, 0), (0.3, 1, 1.04, 0.03), (0.55, 1, 1.04, -0.03), (0.8, 1, 1.01, 0), (1, 1, 1, 0)), (("play", -0.15),), likes="happy"),
-    #: INBOX 1710, 1711: four small things with no prop, also the app's (the catalogue's `act.sneeze`, `hiccup`, `self_hug`, `foot_tap`).
+    #: INBOX 1710, 1711, L-general-743: small things with no prop, also the app's (the catalogue's `act.sneeze`, `hiccup`, `self_hug`, `foot_tap`, `shudder`, `rub_eyes`, `nod_off`).
     "sneeze": Activity("stand", (1.0, 1.6), _k((0, 1, 1, 0), (0.4, 0.99, 1.06, -0.05), (0.55, 1.02, 0.93, 0.07), (0.8, 1, 1, 0.01), (1, 1, 1, 0)), ()),
     "hiccup": Activity("stand", (2.0, 4.0), _k((0, 1, 1, 0), (0.12, 1, 1.04, 0), (0.22, 1, 1, 0), (0.45, 1, 1.04, 0), (0.55, 1, 1, 0), (0.75, 1, 1.04, 0), (0.85, 1, 1, 0), (1, 1, 1, 0)), ()),
     "self_hug": Activity("stand", (3.0, 6.0), _k((0, 1, 1, 0), (0.12, 0.98, 0.99, 0.02), (0.4, 0.98, 0.99, -0.04), (0.7, 0.98, 0.99, 0.04), (0.9, 0.98, 0.99, 0), (1, 1, 1, 0)), (("comfort", -0.35),), likes="sleepy"),
     "foot_tap": Activity("stand", (2.0, 4.0), _k((0, 1, 1, 0), (0.1, 1, 0.98, 0.02), (0.2, 1, 1, 0), (0.35, 1, 0.98, 0.02), (0.45, 1, 1, 0), (0.6, 1, 0.98, 0.02), (0.7, 1, 1, 0), (0.85, 1, 0.98, 0.02), (1, 1, 1, 0)), (("novelty", -0.1),), likes="bored"),
+    "shudder": Activity("stand", (1.4, 2.4), _k((0, 1, 1, 0), (0.1, 0.99, 0.98, 0.03), (0.2, 0.99, 0.98, -0.03), (0.3, 0.99, 0.98, 0.03), (0.4, 0.99, 0.98, -0.03), (0.5, 0.99, 0.98, 0.025), (0.6, 0.99, 0.99, -0.02), (0.75, 1, 0.99, 0.01), (0.9, 1, 1.01, 0), (1, 1, 1, 0)), (), likes="sleepy"),
+    "rub_eyes": Activity("stand", (1.6, 2.6), _k((0, 1, 1, 0), (0.15, 1, 0.99, 0.02), (0.3, 1, 0.99, -0.025), (0.45, 1, 0.99, 0.025), (0.6, 1, 0.99, -0.025), (0.75, 1, 0.99, 0.01), (0.9, 1, 1.01, 0), (1, 1, 1, 0)), (("rest", -0.05),), likes="sleepy"),
+    "nod_off": Activity("stand", (3.0, 5.0), _k((0, 1, 1, 0), (0.25, 1, 0.99, 0.03), (0.5, 1, 0.96, 0.08), (0.62, 1, 0.96, 0.08), (0.68, 1, 1.04, -0.05), (0.8, 1, 1.01, 0.01), (1, 1, 1, 0)), (("rest", -0.1),), likes="sleepy"),
     #: INBOX 1710, 1711: the long sitting acts (the catalogue's `act.meditate`, `lounge`, `rest_head`) and four more small ones.
     "meditate": Activity("meditate", (12.0, 80.0), _k((0, 1, 1, 0), (0.06, 1, 1.03, 0), (0.2, 1, 0.98, 0), (0.35, 1, 1.03, 0), (0.5, 1, 0.98, 0), (0.65, 1, 1.03, 0), (0.8, 1, 0.98, 0), (0.94, 1, 1.02, 0), (1, 1, 1, 0)), (("rest", -0.3), ("comfort", -0.2)), likes="sleepy"),
     "lounge": Activity("sit", (14.0, 60.0), _k((0, 1, 1, 0), (0.1, 1.02, 0.96, 0.03), (0.5, 1.02, 0.95, -0.03), (0.9, 1.02, 0.96, 0.02), (1, 1, 1, 0)), (("rest", -0.35), ("comfort", -0.3)), likes="sleepy"),

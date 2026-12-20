@@ -35,6 +35,6 @@ EVERYDAY: frozenset[str] = frozenset(
     ideas last later long look main monday month months morning new next night
     old online put ready remember round saturday send sent sunday start started
     take thing this thursday time times tuesday wednesday week weekly weekend
-    weeks year years update used use want wanted way whole exercise exercises
+    weeks year years update used use want wanted way whole exercise exercises felt feel feeling feels
     """.split()
 )

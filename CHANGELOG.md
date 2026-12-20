@@ -14,6 +14,35 @@ below). Versioning is `0.x` while the app stabilises.
 - Library: the All tab sits on the same solid panel as the other eight tabs (L-chat-722).
 - Chat: the pick-up offer has Open it, Go through it and Not now chips; yes, sure, ok or go on takes it up; Go through it shows the note's open checklist items one at a time with Done, Skip and Edit; the offer is made only when the answer cited the open note, or on a greeting or what's next (L-chat-700).
 - Chat: "flashcards from my notes" makes a deck even while a model is running; a deck reply is kept whatever its opening line says (L-chat-703).
+- Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)
+- Companion: the name reader (lexicon and `nameMood`) moved out of avatars.js into avatars-mood.js, 1220 to 548 lines (L-world-class-1029); `scratchpad/ui-sweeps/surfaces.js` measures the document editor, board, map, find and capture card with a top-layer scope (L-general-880, no new findings)
+- Privacy: a pair fact on another note no longer keeps a private note's words, and set_private has its event decorator back (L-general-1105; comments sealing decided, L-whiteboard-204)
+- Tests: two stale source-text checks follow the code they read (the OCR workspace notice is kept only for an install pressed there since L-general-883; the Default accent harness stubs the per-tab accent read added by L-ui-modernisation-508).
+- Boot scripts: the confirm and prompt dialogs and the shared backdrop close moved from app.js into dialogs.js, loaded after store.js (app.js was 14,299 bytes gzipped against a cap of 14,300; now 12,670, and the cap comes down to 12,950).
+- Toasts: a toast steps aside for the whole of an open menu, not only its focused first row, so a note's Undo toast no longer sits on the menu's last row, Move to bin (E2E notes bin flow red on a4a74986).
+- E2E: the reminders bin flow opens More options before it fills the reminder's own text field, which has been inside that fold since L-ui-modernisation-603.
+- Low power: the page's battery report goes through the signed-in request path, not a beacon (a beacon carries no session, so every page load logged two 401s and the E2E smoke went red on a4a74986).
+- Documents: Columns wraps selected lines in a `:::columns` block or changes and removes one at the caret, a `columns: 2` or `3` property sets Read view and print in columns, and Page break is in Insert and the palette with Live drawing it as a labelled rule (L-documents-254).
+- Documents: paragraphs align left, centre, right or justified (saved as `<p align>`, drawn in Read and Live, kept in print) from the formatting bar's Align menu and the palette; Insert, Video adds an uploaded mp4 or webm as a plain link that Read plays (L-documents-260).
+- Documents: Footnote (Ctrl+Alt+E) renumbers every numbered footnote in reading order, with Renumber footnotes, Citation by key, a refreshable References list and a Signature block in Insert; the print dialog gains Different first page, Mirror odd and even pages and a Number format (L-documents-251).
+- Documents: the AI panel gets an Ask mode that answers questions from the document alone, with its own per-document thread you can clear, undo and redo (L-documents-300).
+- LEDGER row L-general-1570 holds the leg 2 CI failures the tests worker left; CODEMAP regenerated.
+- Tests: the request-carried model call is checked on Improve writing, since the dashboard greeting is the app's own since L-chat-811.
+- Settings: the capture hotkey's on switch is looked up once and skipped when its row is not drawn (L-general-999).
+- Tests: the app importer's attachment write is placed in the sealed-files lint; its files already go through export_folder's sealing writer.
+- Documents: the status bar's "Saved 14:32" time follows the 12 or 24 hour setting (L-documents-241).
+- Logs: a skipped skill snapshot, an unreadable hub token or re-rank setting, and a web search with no close word now leave a log line instead of passing silently.
+- Chat: the edit_tasks tool is mapped to the tick and untick acts, so Chat reaches it from words too (L-general-1007, L-chat-288 map).
+- Library: Atlas's walk round the app reads "Atlas showed a place in the app" in Activity, not its log's raw names.
+- Settings: the lazy route host knows /hotkey and /power belong to the settings router, so the hotkey status and the battery reading reach it before Settings has loaded (L-general-997, L-general-999).
+- Tests: the global hotkey's message-loop thread and the model download's socket reader are named exceptions in the thread lints, each with its reason (L-general-999, L-chat-812).
+- Whiteboard: a card's open-the-note mark is drawn in the accent's text colour, so it keeps its contrast on every palette (L-whiteboard-127).
+- Build: the copied Appearance panel rules and the vendor provenance manifest are regenerated after the merges that changed their sources (the Phosphor faces were re-subset in 6c571b91).
+- Tests: the SVG upload's refusal (`NOT_CLEANABLE`) is a checked route sentence, as it moved into its own module.
+- Tasks: the list reads at most 500 notes (`limit`, with `more`), a new project's note files in the background, the list_tasks tool's lead is under twelve words, and the route tests name their paths so the route lint reads them (L-general-992, L-general-1007).
+- Tests: the acts audit's quiz check saves the quiz with "Save this quiz" after the score, as a quiz is kept only on request since L-chat-691.
+- Chat: only a hello's wording moves with the hour (L-chat-774); an answer's wording is the day's again, as the hour had reached every reply's seed.
+- Whiteboard: a sticky note can be made again (it answered 422 "Check the sticky"): a mind map topic's sticky note is stored as `topic_sticky`, apart from a sticky note's own `sticky` flag, which it had replaced in the same model (L-mindmap-46).
 - Agent chat reads a "dry run:" lead without a polynomial regex (CodeQL alert 2664).
 - Documents: a code file's Enter and Tab use the indent the file already has (2, 3, 4 or 8 spaces, or a tab) instead of a fixed unit by type (L-documents-281; the status-bar indicator and a per-document setting are a new row).
 - Documents: Reset appearance sends the notebook copy at once, and the focus pull waits for an unsent change, so a reset theme no longer comes back from the notebook after an unlock (L-documents-267; cause found in the code path, not reproduced in the app).
@@ -26,6 +55,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Toasts: a toast steps aside for the whole of an open menu, not only its focused first row, so a note's Undo toast no longer sits on the menu's last row, Move to bin (E2E notes bin flow red on a4a74986).
 - E2E: the reminders bin flow opens More options before it fills the reminder's own text field, which has been inside that fold since L-ui-modernisation-603.
 - Low power: the page's battery report goes through the signed-in request path, not a beacon (a beacon carries no session, so every page load logged two 401s and the E2E smoke went red on a4a74986).
+- Chat: a long streamed answer no longer makes the page lay out twice per chunk; the follow-the-bottom scroll the app makes itself is not measured by the scroll-edge bar (about 170 to 250 ms per 10 s at 4x CPU, now one call). The per-chunk render cost was already flat with answer length (L-general-670).
+- Grammar second opinion: text over the local checker's 100,000-character limit is sent in paragraph batches under it (the server now names the limit), a paragraph over it is skipped, and a refused request stops further asks this session, so a long note no longer uploads text the server answers 422 (L-general-669; the Documents editor already checks a 14,000-character window).
+- A note with no heading is now called the same thing everywhere it is listed: the graph label, the table view row title, the relations and path lists and the file an export names all take its first line with words in it, as plain words, cut at 60 (40 on the graph) with an ellipsis, and "Untitled note" when it has none (`manager_text.display_title`; L-general-1020).
+- Filing: a note a model filed that you rewrite whole (under 40 percent of its old words left) drops under the review line and offers the notebook's pick first, instead of keeping its old number; it is never moved by itself (L-general-1002).
+- Filing: a note saved after others over a notebook you filed by hand now reads "book the X" and "250 a night" as booking and a price, and an everyday word ("felt") no longer holds back a clear lead; the app's 30-note run goes from 24 to 26 right (L-general-1001).
+- Filing: measured that one shared word alone must still file (a two-point floor loses 3 of 60 held-out notes, 1 of 30 everyday notes and 2 learning-eval notes) and that confidence does not separate right from wrong filings (L-general-873).
+- Filing: a dated line with a clock time ("Dentist Thursday 3pm") is read as an event and filed in the notebook's Calendar, Events, Appointments, Schedule or Diary when it has one; the kind stays derived from the note's shape, not stored (L-general-874).
+- Reminders: a reminder can carry a description, a place, the people involved and an importance level (normal, important, critical); set by hand through the API, by a model through set_reminder, and by chat sentences ("with Sam; location: the clinic; mark it critical"), which still wait for Confirm; the calendar file carries the place and description (L-general-750, 751).
+- Private notes: a private note's tags are sealed with its text in the note, its revisions, the audit log and the search index, so backups hold them only as ciphertext; locked, the tag list and history show none (L-general-779).
+- Tool-server tokens: Make a link asks for your password when one is set, checked and throttled like an unlock (a current_password field on POST /mcp-clients and a password box in Settings) (L-general-974, 1021).
 - The capture bar's attach button opens the file picker on the first click: the picker opens in the click itself, and the card loads once files are chosen (L-chat-727).
 - - Panels: one order on every movable panel head. Put back and move aside sit in the right-hand group with minimise and Close, after the title and its help; on Find anything, the recorder, suggestions, the quick note and the dictionary they sat beside or left of the title (L-chat-725).
 - - Panels: a panel head holds one minimise button however often the panel opens. A sheet's card is built again on each open, and its head was given another reset, push and minimise each time, the older ones tied to cards that were gone (L-chat-721).
@@ -35,6 +74,46 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: a total over many notes names its 12 largest and counts the rest ("and 388 more notes"), so a 450-note spend question sends a grounding event under 300 KB (it was 3.56 MB) and an answer under 600 characters (L-chat-709).
 - Chat: slang hellos ("what upp", "whatsup", "wazzup", "yoo") are greeted, and filler at either end of a request ("erm, recent notes ig", "idk", "lol", "tbh") is read past before routing, so it lists the recent notes and "ig" is never a subject (L-chat-712, L-chat-713).
 - Chat: a thanks ("ok cool ty", "thx", "cheers") is answered as a sign-off and no longer offers more on the question before it; an acknowledgement never quotes a misspelt subject back (L-chat-707).
+- Graph: Focus from a note's panel leaves the keyboard on the map, and Esc there leaves Focus mode (after a trace and a selection, before leaving the map) (L-graph-104).
+- Graph: adding a note to a small map no longer re-flows it. The hold that keeps a settled map still for a few new notes began at 200 notes; it now begins at 10, so the notes already there stay put and the new one takes a seat beside its links (L-graph-101; see commit, tests/test_graph_add_keeps_map_l101.py; 60 notes at 1440x900: existing notes moved median 111 px and max 327 px before, median 0 px and max 8 px after, new note 38 to 41 px from its nearest neighbour).
+- Graph: a tree taller than the map no longer piles names at its top and bottom edges. A name whose row sat under the toolbar or the legend was set out on a leader into the open map and pushed the visible rows' names out too; a tree's name now keeps its one place beside its dot (L-graph-96; see commit, tests/test_graph_tree_names_l96.py; 60 notes at 1440x900, first paint: leaders 11 to 0, named rows in view 14 to 19 of 21).
+- Graph: a note drawn as a small flat dot (a large map zoomed out) has its colour eased toward the ink until it holds 3:1 on the map, so pale categories no longer vanish (L-graph-102).
+- Graph: the minimap's map is full strength while it is the overview, and a pale category colour is eased toward the ink so every dot holds 3:1 on the panel (L-graph-103).
+- Graph: a fitted map refits clear of the selection bar when it shows and hides, once Shift is let go, so no note sits under it (L-graph-113).
+- Graph: the note panel's tags box has a visible "Tags" label on its own line of the field (L-graph-108).
+- Graph: the note panel's Save button stands in its head, so the first edit no longer makes the panel 16px taller and clips the tags box (L-graph-107).
+- Graph help: the map's ? panel and a new Guide topic, Selecting several notes on the graph, say how (Shift-click, Shift-drag a box, hold then drag on touch) (L-graph-105).
+- Graph options: the Groups row's search box and Add button are the same height as every other control in the panel (30 px, was 42) (L-graph-109).
+- Graph on a phone: the search box's placeholder is "Highlight", which fits, instead of a clipped "Highlight notes" (L-graph-112).
+- Export: a saved file is confirmed once. The graph's PNG and a board's configuration, PlantUML and outline exports no longer add a second "exported" toast after the one that names the file (L-graph-106).
+- Graph, Tessellation: the cell is the note. The dot in the middle of each cell is gone; a cell is filled with its category colour, deeper for more links, and carries its name inside its own edge when the name fits. Hover, the keyboard's ring, a match and a selection are drawn on the cell's edge, and a hovered note's links show as edges on the linked cells (L-graph-131).
+- Completions after an array literal list only array members (L-documents-295).
+- JavaScript prompt() reads the lines of the Input box, and answers null when none is left (L-documents-283).
+- The command palette leaves out prose-only commands in a code file, and run commands where nothing can run (L-documents-298).
+- Ctrl+K opens the command palette at once in a code file, and a chord key closes it for the chord (L-documents-285).
+- Ctrl+Shift+O in a code file opens the go to symbol list, as in VS Code (L-documents-299).
+- Documents: a run stopped by the 10 second limit is recorded in Activity as stopped, with its reason, not as completed (L-documents-293).
+- Documents: a code file's History says lines ("+4 lines", "8 lines") where a prose document says words (L-documents-297).
+- Documents: the code editor's key hint line stays hidden on a touch screen, where it named Ctrl chords (L-documents-289).
+- Code editor: the editor is named "Code editor, JavaScript" (its language) for a code file instead of "Document text" (L-documents-288).
+- Opening a large code file no longer parses the whole file inside the outline's one task: it parses 10 ms at a time and lists the symbols when the tree is whole; the 52 ms outline task is gone (L-documents-292, rest in L-documents-1340).
+- Code files can be up to 2,000,000 characters (prose stays at 500,000): one named limit per side, used by save, autosave, history and import, and the message names the right one (L-documents-291).
+- Search finds a code file by a literal phrase such as `x = 1`, one-letter words and symbols included, and the list, the total and the counts agree (L-documents-296).
+- Code editor, Python without the runner: one install prompt (the card notice's); the dock link and the panel's Install button are gone, and the panel repeats the notice's sentence and nothing more (L-documents-294).
+- Code editor on a phone: the dock reads Back, title, then the sidebar toggle and actions (Back x=40, title x=99 width 95 at 390 px; the title took the row's end before) (L-documents-287).
+- Code editor on a phone: the breakpoint lane keeps its width from the first paint, so the first Run no longer moves the code (x 119 and width 244 before and after, was 75/288 then 119/244) (L-documents-286).
+- Documents: the toolbar fit is skipped when the strip's width and tools are unchanged, as the OCR dock's is: 20 refits went from 80 layouts and 81 style passes to 20 and 21 (L-documents-309).
+- Documents: the read view draws mermaid diagrams near the viewport, one per task, with a placeholder holding the space; print and export still draw every block first (L-documents-276).
+- Documents: the command palette has Go to a heading, a list of the document's headings you search by typing and open with Enter (L-documents-317).
+- Documents: the editor's ... menu was checked at 800x600 and 390x800: capped to the room above the status bar, scrolls, arrow keys keep the row in view, so it needed no change (L-documents-313).
+- Documents: Ctrl+H opens find and replace with the caret in Find, so the first thing typed is the term (L-documents-277).
+- Letting go of Atlas no longer stalls on a forced restyle: the grabbing cursor is set from script instead of the face button's :active rule, which dirtied all 708 rig elements, so the release at 4x CPU falls from a median of 82 ms to 15 ms (L-chat-992 b); the row stays open for the landing blend and the tab-switch freeze, and L-general-588 gets its measured findings.
+- The large view opens with Atlas's arms at the float's rest (28 and -28 degrees at 300 ms, from 157 and -157 when opened from a hang): the visit's settle drops the rig reads taken in the perch pose, so the not-live frame snaps to the settled pose (viewerpose sweep 3 of 3 pass; test_viewer_arms_at_rest_1033).
+- Companion: Atlas scroll cost over no companion re-measured at +0.16 and +0.50 ms a step against a limit of 1 (three runs each), so the row is closed with no code change (L-ui-modernisation-516).
+- Companion: a loop an Atlas mood starts after the rest began (the sad drop, sparkles) is held at once and the confused mark wobbles on its own layer, so confused costs 0 paints a second at rest, not 8; the delighted and proud tail wag still draws 30 times a second (L-world-class-1034, left open).
+- Companion: three new small idle acts on both sides, a shudder that settles, a rub of the eyes and a nod-off with a start awake (1.8 to 4 s, low weight, sleepy and night leaning), each moving the arms, head, eyes and tail in the app and keyed on the desk (L-general-743).
+- Companion: the generated figure and the one made from your name mark now take tea, stars and knitting as presence spells, each with a prop of its own (a mug, a night sky, a strip of knitting), drawn only during the act and held still under reduced motion (L-chat-915).
+- Desk companion: the one made from your own figure now dangles its legs, kicks, hangs by one hand and meditates instead of drawing the sit and the hang; the five pictures are made from its captured frames, the seat line stays the sit's, and a figure whose frames cannot be read keeps the old fallback (L-chat-916).
 - Hub 8 lint fixes after the wbmm merge: the mind map menu's sticky and boundary fill entries moved to `wbMapLazy.stickyMenuItems` and `boundaryTailItems`, so wbBuildContextMenu is back within its size seed.
 - Hub 8 lint fixes after the chatA, notes and due merges: Add to library on a chat picture offers Undo (a new DELETE /media/{id}/library makes it private again) and its failure toast offers Try again; the study Guide topic is back under its reply budget; composer_digest, routes_conversations and help_topics_more_mid back under their line caps (the contact-noun context moved to `composer_ask.asked_nouns`).
 - Hub 8 CI fixes on e674fc3b: Settings Appearance loads again (the status list redraw put back the clock row only, so the new "Hide until needed" row vanished and settings-rows.js threw at load, leaving `settingRowsWatch` undefined); doc-view.js reads documents-focus.js's typography and full-screen state through `docFocusKit` (it called names sealed in that file's closure); the long-press marquee's touch blocker is passive (the board is `touch-action: none`); ruff and CodeQL findings (unused imports, an assert with a call, an unused global, hotkey's ctypes imports and thread id).
@@ -226,6 +305,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: an edit after the editor was emptied at a lock no longer throws "Position is out of range" from the spelling plugin; findings made for another text are dropped (L-documents-266)
 - Documents: Lua, Perl, PowerShell, Scala, GraphQL, Protocol Buffers, Vue, .env and Makefile files now import and open as code files, and .mts, .cts, .ipynb and .gql map to their types (L-documents-290)
 ## [0.8.0] - 2026-12-13
+- Settings: opening it no longer forces layout in the pane tabs, the fold help or the editor hint (L-general-1108)
+- Tabs: a tab switch no longer forces layout in the graph wiring or the page focus (L-general-1107)
+- Appearance Reset no longer freezes the click while it restyles the page. (L-general-564)
 - Documents: the / menu no longer opens inside a code block, a code span or the front matter (L-documents-270)
 - Documents: a drawn mermaid diagram is described to a screen reader by the labels in it (L-documents-275)
 - Documents: L-documents-269 (menu covered by a sections bar) does not reproduce at 1440x900 or 1280x720; the small-window case is L-documents-311

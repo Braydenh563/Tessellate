@@ -1185,6 +1185,7 @@ TOPIC_META: dict[str, dict] = {
     "documents-paste": {"title": "Paste options and Paste special", "path": "Library tab, Documents, document menu"},
     "documents-comments": {"title": "Comments in a document", "path": "Library tab, Documents, sidebar Outline, Comments"},
     "documents-agent-edit": {"title": "Reviewing Atlas's edits to a document", "path": "Library tab, Documents, the bar over the page"},
+    "documents-align": {"title": "Align paragraphs, and insert a video", "path": "Library tab, Documents, formatting bar, Align; Insert, Video"},
     "documents-to-note": {"title": "Selection to a note: start a note or add to one", "path": "Library tab, Documents, select text, note button or right-click"},
     "documents-turn-into": {"title": "Turn into: change a block to a heading, list, quote or code", "path": "Library tab, Documents, select text, Turn into"},
     "mind-map-features": {"title": "Mind map features", "path": "Library tab, Boards & maps"},
@@ -1198,6 +1199,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-controls": {"title": "Graph keys and controls", "path": "Graph tab"},
     "graph-display": {"title": "More graph controls", "path": "Graph tab, Options"},
     "graph-categories": {"title": "Categories on the graph", "path": "Graph tab, Map, Tessellation, Tree, Radial"},
+    "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
@@ -1280,7 +1282,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists", "note-tasks", "screen-driving",
     )),
     ("Documents and code", (
-        "documents", "documents-controls", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
+        "documents", "documents-controls", "document-ai-ask", "spelling-check", "diagram-builder", "diagram-blocks", "diagram-reading", "diagram-kinds", "diagram-elsewhere", "diagram-ai", "diagram-lines", "diagram-styling", "diagram-chart-kinds", "chart-maker", "documents-replace", "live-view-marks", "documents-features", "documents-list-styles", "writing-streak", "documents-paste", "documents-comments", "documents-turn-into", "documents-align", "documents-to-note", "documents-agent-edit", "callouts", "equation-editor", "equation-numbers", "document-graph", "document-sections", "document-base", "document-query", "document-synced", "document-subpages", "document-board", "document-notes", "document-columns", "document-history", "writing-checks", "code-files", "json-schema", "code-completions", "code-tabs", "vim-keys", "code-run", "csv-grid",
         "debugger", "code-panel", "code-lint", "margin-reader",
     )),
     ("Boards and maps", (
@@ -1293,7 +1295,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "properties", "timeline", "timeline-controls", "reminders",
         "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "statistics",
     )),
     ("Small tools", (

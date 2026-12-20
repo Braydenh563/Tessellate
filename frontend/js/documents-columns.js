@@ -127,6 +127,88 @@
     return docColumnsBlocks(text).find((block) => offset >= block.from && offset <= block.to) || null;
   }
 
+  //: **Wrapping and re-counting (L-documents-254).** Pure text in, one `{from, to, insert}` edit out, so
+  //: node can run them. Lines are split at the blank line nearest the middle of the run, the two halves
+  //: keeping their own blank lines; with no blank line the split is the middle line.
+  function docColumnsSplit(lines) {
+    const trim = (rows) => {
+      let a = 0;
+      let b = rows.length;
+      while (a < b && !rows[a].trim()) a += 1;
+      while (b > a && !rows[b - 1].trim()) b -= 1;
+      return rows.slice(a, b);
+    };
+    const rows = trim(lines);
+    if (rows.length < 2) return [rows, []];
+    const middle = (rows.length - 1) / 2;
+    let best = -1;
+    for (let i = 1; i < rows.length - 1; i += 1) {
+      if (!rows[i].trim()) {
+        if (best === -1 || Math.abs(i - middle) < Math.abs(best - middle)) best = i;
+      }
+    }
+    if (best === -1) return [rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))];
+    return [trim(rows.slice(0, best)), trim(rows.slice(best + 1))];
+  }
+
+  function docColumnsJoin(columns) {
+    return `:::columns\n${columns.map((rows) => rows.join("\n")).join("\n:::column\n")}\n:::`;
+  }
+
+  //: The selected lines, whole, as two columns. A selection that ends at the start of a line leaves that
+  //: line out, as every line command here does. Null for no selection or only blank lines.
+  function docColumnsWrap(text, from, to) {
+    const source = String(text == null ? "" : text);
+    let a = Math.min(from, to);
+    let b = Math.max(from, to);
+    if (a === b) return null;
+    if (source[b - 1] === "\n") b -= 1;
+    a = source.lastIndexOf("\n", a - 1) + 1;
+    const nl = source.indexOf("\n", b);
+    b = nl === -1 ? source.length : nl;
+    const [left, right] = docColumnsSplit(source.slice(a, b).split("\n"));
+    if (!left.length) return null;
+    return { from: a, to: b, insert: docColumnsJoin([left, right.length ? right : [""]]) };
+  }
+
+  //: The block at `offset` made `count` columns wide (2 or 3), or taken apart with 0: its text kept in
+  //: order, columns joined by a blank line. Null where there is no block or nothing would change.
+  function docColumnsSet(text, offset, count) {
+    const block = docColumnsAt(text, offset);
+    if (!block) return null;
+    const cols = block.columns.map((c) => c.text.split("\n"));
+    if (count === 0) {
+      const kept = block.columns.map((c) => c.text.trim()).filter(Boolean);
+      return { from: block.from, to: block.to, insert: kept.join("\n\n") };
+    }
+    if (count === cols.length) return null;
+    while (cols.length > count) cols.splice(cols.length - 2, 2, [...cols[cols.length - 2], "", ...cols[cols.length - 1]]);
+    while (cols.length < count) {
+      let at = 0;
+      cols.forEach((rows, i) => { if (rows.length > cols[at].length) at = i; });
+      const [left, right] = docColumnsSplit(cols[at]);
+      cols.splice(at, 1, left, right.length ? right : [""]);
+    }
+    return { from: block.from, to: block.to, insert: docColumnsJoin(cols) };
+  }
+
+  //: The `columns` property: 2 or 3, anything else is one column (off).
+  function docColumnsCount(value) {
+    const found = /^\s*([23])\s*$/.exec(String(value == null ? "" : value));
+    return found ? Number(found[1]) : 1;
+  }
+
+  //: `\newpage` as its own paragraph where the selection is: a blank line each side, the caret after it.
+  //: This is the one line Read, print, Word and the HTML export already read (`MD_PAGE_BREAK`).
+  function docPageBreakEdit(text, start, end) {
+    const prior = text.slice(0, start);
+    const next = text.slice(end);
+    const lead = !prior.length || prior.endsWith("\n\n") ? "" : prior.endsWith("\n") ? "\n" : "\n\n";
+    const trail = next.startsWith("\n\n") ? "" : next.startsWith("\n") ? "\n" : "\n\n";
+    const insert = `${lead}\\newpage${trail}`;
+    return { from: start, to: end, insert, caret: start + insert.length };
+  }
+
   // DOC-BLOCKS-END
 
   // -----------------------------------------------------------------------------
@@ -262,6 +344,127 @@
     ]);
   }
 
+  //: The Columns and Page break commands, on the document's text box (`box.value`, as the notes' do).
+  //: Columns on a selection wraps it; with the caret in a block it asks 2, 3 or remove.
+  function docColumnsRun(kind, box, done) {
+    const { selectionStart: start, selectionEnd: end, value } = box;
+    const write = (edit) => {
+      box.value = value.slice(0, edit.from) + edit.insert + value.slice(edit.to);
+      const at = edit.from + edit.insert.length;
+      box.setSelectionRange(at, at);
+      done();
+    };
+    if (kind === "page-break") {
+      const edit = docPageBreakEdit(value, start, end);
+      box.value = value.slice(0, edit.from) + edit.insert + value.slice(edit.to);
+      box.setSelectionRange(edit.caret, edit.caret);
+      done();
+      return;
+    }
+    const block = docColumnsAt(value, start);
+    if (block) {
+      const rows = [[2, "Two columns"], [3, "Three columns"], [0, "Remove columns"]]
+        .filter(([n]) => n === 0 || n !== block.columns.length)
+        .map(([n, label]) => ({ label, run: () => { const edit = docColumnsSet(box.value, box.selectionStart, n); if (edit) write(edit); } }));
+      const at = box.view ? box.view.coordsAtPos(box.view.state.selection.main.head) : null;
+      openMenuAtPoint(rows, "Columns", at ? at.left : window.innerWidth / 2, at ? at.bottom + 4 : window.innerHeight / 3);
+      return;
+    }
+    const edit = docColumnsWrap(value, start, end);
+    if (!edit) return toast("Select the lines to put in columns", "info");
+    write(edit);
+  }
+
+  //: `columns: 2` or 3 sets the whole document in columns in Read and print (L-documents-254); one, or no
+  //: line, is off. Always offered, written only when chosen, so it is a row like the others, not a form.
+  function docColumnsPropsRow(host, fm, props) {
+    const entry = props.entry(fm, "columns");
+    const row = document.createElement("div");
+    row.className = entry ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
+    const key = document.createElement("span");
+    key.className = "doc-prop-key";
+    key.textContent = "columns";
+    key.title = "Read view and print only";
+    const value = document.createElement("div");
+    value.className = "doc-prop-value";
+    const select = document.createElement("select");
+    select.className = "doc-prop-select";
+    select.setAttribute("aria-label", "Columns for the whole document");
+    for (const [n, label] of [[1, "One column"], [2, "Two columns"], [3, "Three columns"]]) {
+      select.append(new Option(label, String(n)));
+    }
+    select.value = String(entry ? docColumnsCount(entry.value.text) : 1);
+    select.addEventListener("change", () => {
+      const now = props.now();
+      if (!now) return;
+      props.dispatch(select.value === "1" ? props.remove(now, "columns") : props.set(now, "columns", select.value));
+      props.redraw();
+    });
+    value.append(select);
+    const spacer = props.icon("trash", "");
+    spacer.classList.add("doc-prop-spacer");
+    spacer.removeAttribute("aria-label");
+    spacer.removeAttribute("title");
+    row.append(key, value, spacer);
+    host.appendChild(row);
+  }
+
+  //: Whole-document columns for Read and print: `columns: 2` or 3 in the properties is a class on the
+  //: preview, which the stylesheet turns into CSS columns. Live editing stays one column.
+  function docColumnsApply(preview, fm) {
+    const entry = fm && fm.entries.find((e) => e.key === "columns");
+    const count = entry && entry.value ? docColumnsCount(entry.value.text) : 1;
+    preview.classList.toggle("doc-body-cols-2", count === 2);
+    preview.classList.toggle("doc-body-cols-3", count === 3);
+  }
+
+  // -----------------------------------------------------------------------------
+  // The page break in Live: a labelled rule instead of `\newpage`
+  // -----------------------------------------------------------------------------
+  //: A line of its own that is exactly `\newpage` is replaced by the rule while the caret is elsewhere;
+  //: on it, the text shows so it can be edited. An inline replace inside one line, so a plugin may make it.
+  const DOC_PAGE_BREAK_LINE = /^[ \t]*\\newpage[ \t]*$/;
+
+  function docPageBreakPlugin(CM) {
+    const { ViewPlugin, Decoration, WidgetType } = CM.view;
+    class RuleWidget extends WidgetType {
+      eq() { return true; }
+      toDOM() {
+        const rule = document.createElement("span");
+        rule.className = "cm-page-break-rule";
+        rule.setAttribute("role", "separator");
+        rule.setAttribute("aria-label", "Page break");
+        const label = document.createElement("span");
+        label.className = "cm-page-break-label";
+        label.textContent = "Page break";
+        rule.append(label);
+        return rule;
+      }
+      ignoreEvent() { return false; }
+    }
+    const build = (view) => {
+      const ranges = [];
+      const sel = view.state.selection.main;
+      for (const { from, to } of view.visibleRanges) {
+        for (let pos = from; pos <= to;) {
+          const line = view.state.doc.lineAt(pos);
+          if (DOC_PAGE_BREAK_LINE.test(line.text) && !(sel.from <= line.to && sel.to >= line.from)) {
+            ranges.push(Decoration.line({ class: "cm-page-break" }).range(line.from));
+            ranges.push(Decoration.replace({ widget: new RuleWidget() }).range(line.from, line.to));
+          }
+          pos = line.to + 1;
+        }
+      }
+      return Decoration.set(ranges, true);
+    };
+    return ViewPlugin.fromClass(class {
+      constructor(view) { this.decorations = build(view); }
+      update(update) {
+        if (update.docChanged || update.selectionSet || update.viewportChanged) this.decorations = build(update.view);
+      }
+    }, { decorations: (plugin) => plugin.decorations });
+  }
+
   //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
+  Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap, docColumnsRun, docColumnsApply, docColumnsPropsRow, docPageBreakPlugin });
 })();

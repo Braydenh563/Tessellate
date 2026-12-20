@@ -3642,7 +3642,7 @@ def test_a_picker_row_never_shrinks_and_its_sources_span_the_dialog() -> None:
 #: Script-built dialogs that open on the confirm alert's `confirm-head`
 #: (a question and its answers, which DESIGN.md exempts): may only fall. A
 #: dialog that is not a question takes `dialogHead` (selection.js; INBOX 548).
-CONFIRM_HEAD_DIALOGS = {"app.js": 1}
+CONFIRM_HEAD_DIALOGS = {"dialogs.js": 1}
 
 
 def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
@@ -4330,7 +4330,7 @@ def test_an_assistant_head_asks_one_function_for_its_face() -> None:
     #: Atlas's drawing calls belong to the decider, atlas.js and avatars.js
     #: (their own files), the welcome card's large greeting, Settings' find
     #: row (a result's icon, not a reply head) and the palette row's face (`paletteRowParts`, app-features.js).
-    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
+    allowed = {"atlas.js", "atlas-geo.js", "atlas-looks.js", "atlas-parts.js", "atlas-body.js", "avatars.js", "avatars-mood.js", "avatars-mark.js", "avatars-draw.js", "avatars-draw-body.js", "avatars-draw-face.js", "avatars-draw-held.js", "avatars-lines.js", "avatars-acts.js", "avatars-state.js", "avatars-world.js", "avatars-shape.js", "avatars-spots.js", "avatars-ride.js", "avatars-follow.js", "avatars-travel.js", "avatars-go.js", "avatars-place.js", "avatars-views.js", "avatars-act.js", "avatars-mind.js", "avatars-work.js", "avatars-notice.js", "avatars-build.js", "avatars-sync.js", "chat-agent.js", "settings-wiring.js", "onboarding.js", "settings-panes.js", "app-features.js"}
     strays = [
         name
         for name, text in js.items()
@@ -6763,7 +6763,7 @@ PANEL_FIXED_HTML = {
     "onboarding-overlay": "the first-run tour, full window",
 }
 PANEL_FIXED_JS = {
-    "app.js": "confirm and prompt dialogs: small, centred, answered at once",
+    "dialogs.js": "confirm and prompt dialogs: small, centred, answered at once",
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "chat-edit.js": "an inline edit overlay",

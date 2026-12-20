@@ -825,6 +825,20 @@
 #nm-buddy.nmb-act-wavepointer .atl-figure .nmb-arm-l { transform: rotate(-8deg); }
 #nm-buddy.nmb-act-wavepointer .nm-atlas { --atl-lean: -2deg; --atl-sy: 1.02; --atl-tail: 8deg; }
 #nm-buddy.nmb-act-wavepointer .nm-atlas .atl-pupil { --atl-px: 1.4px; --atl-py: -0.4px; }
+/* **Three small ones more** (L-general-743; the catalogue's `act.shudder`, `act.rub_eyes`, `act.nod_off`, each also the desk's): no prop. A shiver that hugs the arms in and trembles, then settles; a rub of the eyes with a fist; a long blink into a nod-off and a start awake. */
+#nm-buddy:is(.nmb-act-shudder, .nmb-act-rubeyes, .nmb-act-nodoff) .nm-atlas .atl-iris { translate: none; }
+#nm-buddy.nmb-act-shudder .atl-figure .nmb-arm-r { transform: rotate(48deg); }
+#nm-buddy.nmb-act-shudder .atl-figure .nmb-arm-l { transform: rotate(-48deg); }
+#nm-buddy.nmb-act-shudder .nm-atlas { --atl-lean: 1deg; --atl-sy: 0.98; --atl-tail: 16deg; }
+#nm-buddy.nmb-act-shudder .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 0.6px; }
+#nm-buddy.nmb-act-rubeyes .atl-figure .nmb-arm-r { transform: rotate(-84deg); }
+#nm-buddy.nmb-act-rubeyes .atl-figure .nmb-arm-l { transform: rotate(-8deg); }
+#nm-buddy.nmb-act-rubeyes .nm-atlas { --atl-lean: 1deg; --atl-sy: 0.99; --atl-tail: 10deg; --atl-open: 0; --atl-doze: 1; }
+#nm-buddy.nmb-act-rubeyes .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 1px; }
+#nm-buddy.nmb-act-nodoff .atl-figure .nmb-arm-r { transform: rotate(14deg); }
+#nm-buddy.nmb-act-nodoff .atl-figure .nmb-arm-l { transform: rotate(-14deg); }
+#nm-buddy.nmb-act-nodoff .nm-atlas { --atl-lean: 2deg; --atl-sy: 0.98; --atl-tail: 18deg; --atl-open: 0; --atl-doze: 1; }
+#nm-buddy.nmb-act-nodoff .nm-atlas .atl-pupil { --atl-px: 0px; --atl-py: 1.6px; }
 /* Their paint, in the rig's colours. */
 :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) {
   /* A nod (1.2 s): the head dips twice with the body, a hand settling each time, a smile over the second. */
@@ -1061,6 +1075,32 @@
   & #nm-buddy.nmb-act-wavepointer .nm-atlas .atl-pupil { animation: atl-ds-wavepointer-eye 2.4s ease-in-out infinite; }
   & #nm-buddy.nmb-act-wavepointer .nm-atlas .atl-tail { animation: atl-ds-wavepointer-tail 2.4s ease-in-out infinite; }
   & #nm-buddy.nmb-act-wavepointer .nm-atlas .atl-m-grin { animation: atl-ds-grin-on 2.4s linear infinite; }
+  /* Three small ones more (L-general-743): each loops over its own length under the same motion rule. */
+  & #nm-buddy.nmb-act-shudder .atl-figure .nmb-arm-r { animation: atl-ds-shudder-arm 1.8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-shudder .atl-figure .nmb-arm-l { animation: atl-ds-shudder-arm-l 1.8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-shudder .nm-atlas { animation: atl-ds-shudder-body 1.8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-shudder .nm-atlas .atl-head { animation: atl-ds-shudder-head 1.8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-shudder .nm-atlas .atl-pupil { animation: atl-ds-shudder-eye 1.8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-shudder .nm-atlas .atl-tail { animation: atl-ds-shudder-tail 1.8s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-shudder .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 1.8s linear infinite; }
+  & #nm-buddy.nmb-act-rubeyes .atl-figure .nmb-arm-r { animation: atl-ds-rubeyes-arm 2.2s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-rubeyes .atl-figure .nmb-arm-l { animation: atl-ds-rubeyes-arm-l 2.2s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas { animation: atl-ds-rubeyes-body 2.2s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas .atl-head { animation: atl-ds-rubeyes-head 2.2s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas .atl-pupil { animation: atl-ds-rubeyes-eye 2.2s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas .atl-eye-open { animation: atl-ds-rubeyes-open 2.2s linear infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas .atl-e-doze { animation: atl-ds-rubeyes-doze 2.2s linear infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas .atl-tail { animation: atl-ds-rubeyes-tail 2.2s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-rubeyes .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 2.2s linear infinite; }
+  & #nm-buddy.nmb-act-nodoff .atl-figure .nmb-arm-r { animation: atl-ds-nodoff-arm 4s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-nodoff .atl-figure .nmb-arm-l { animation: atl-ds-nodoff-arm-l 4s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas { animation: atl-ds-nodoff-body 4s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas .atl-head { animation: atl-ds-nodoff-head 4s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas .atl-pupil { animation: atl-ds-nodoff-eye 4s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas .atl-eye-open { animation: atl-ds-nodoff-open 4s linear infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas .atl-e-doze { animation: atl-ds-nodoff-doze 4s linear infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas .atl-tail { animation: atl-ds-nodoff-tail 4s ease-in-out infinite; }
+  & #nm-buddy.nmb-act-nodoff .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 4s linear infinite; }
 }
 /* A sneeze (1.3 s): the hand comes up, a breath in that leans back, the sneeze that pitches forward, then settle. */
 @keyframes atl-ds-sneeze-arm { 0%, 100% { transform: rotate(-20deg); } 30%, 45% { transform: rotate(-70deg); } 60% { transform: rotate(-58deg); } 80% { transform: rotate(-40deg); } }
@@ -1154,6 +1194,31 @@
 @keyframes atl-ds-wavepointer-body { 0%, 100% { --atl-lean: 0deg; } 15% { --atl-lean: -3deg; } 52% { --atl-lean: -1.5deg; } 76% { --atl-lean: -3deg; } }
 @keyframes atl-ds-wavepointer-eye { 0%, 100% { translate: 0.6px 0px; } 15%, 40% { translate: 1.4px -0.4px; } 60% { translate: 1.2px 0.4px; } 80% { translate: 1.6px -0.2px; } }
 @keyframes atl-ds-wavepointer-tail { 0%, 100% { rotate: 0deg; } 20% { rotate: 10deg; } 35% { rotate: -6deg; } 50% { rotate: 10deg; } 65% { rotate: -6deg; } 80% { rotate: 8deg; } }
+/* A shiver (1.8 s): the arms pull in, the shoulders and head tremble fast, then it lets go and settles. */
+@keyframes atl-ds-shudder-arm { 0%, 100% { transform: rotate(22deg); } 12%, 70% { transform: rotate(48deg); } 24% { transform: rotate(44deg); } 36% { transform: rotate(50deg); } 48% { transform: rotate(45deg); } 60% { transform: rotate(49deg); } }
+@keyframes atl-ds-shudder-arm-l { 0%, 100% { transform: rotate(-22deg); } 12%, 70% { transform: rotate(-48deg); } 30% { transform: rotate(-44deg); } 54% { transform: rotate(-50deg); } }
+@keyframes atl-ds-shudder-body { 0%, 100% { --atl-lean: 0deg; --atl-sy: 1; } 10% { --atl-lean: 2.4deg; --atl-sy: 0.98; } 20% { --atl-lean: -2.4deg; } 30% { --atl-lean: 2.4deg; } 40% { --atl-lean: -2.4deg; } 50% { --atl-lean: 2deg; } 60% { --atl-lean: -1.6deg; } 70% { --atl-lean: 0.6deg; } 85% { --atl-sy: 1.02; } }
+@keyframes atl-ds-shudder-head { 0%, 100% { rotate: 0deg; translate: 0px 0px; } 10% { rotate: 2.5deg; translate: 0px 0.6px; } 20% { rotate: -2.5deg; } 30% { rotate: 2.5deg; } 40% { rotate: -2.5deg; } 50% { rotate: 2deg; } 60% { rotate: -1.5deg; } 85% { translate: 0px -0.6px; } }
+@keyframes atl-ds-shudder-eye { 0%, 100% { translate: 0px 0.6px; } 12% { translate: 0.8px 0.6px; } 24% { translate: -0.8px 0.6px; } 36% { translate: 0.8px 0.6px; } 80% { translate: 0px 0px; } }
+@keyframes atl-ds-shudder-tail { 0%, 100% { rotate: 0deg; } 12% { rotate: 6deg; } 24% { rotate: -6deg; } 36% { rotate: 6deg; } 48% { rotate: -5deg; } 70% { rotate: 2deg; } }
+/* Rubbing the eyes (2.2 s): a fist at the eye, small circles, the other arm loose, then the eyes open again, blinking. */
+@keyframes atl-ds-rubeyes-arm { 0%, 100% { transform: rotate(-14deg); } 15%, 25% { transform: rotate(-84deg); } 35% { transform: rotate(-92deg); } 45% { transform: rotate(-80deg); } 55% { transform: rotate(-92deg); } 65% { transform: rotate(-82deg); } 85% { transform: rotate(-30deg); } }
+@keyframes atl-ds-rubeyes-arm-l { 0%, 100% { transform: rotate(-8deg); } 40% { transform: rotate(-14deg); } 70% { transform: rotate(-6deg); } }
+@keyframes atl-ds-rubeyes-body { 0%, 100% { --atl-lean: 0deg; --atl-sy: 1; } 20% { --atl-lean: 1.5deg; --atl-sy: 0.99; } 55% { --atl-lean: 0.5deg; } 85% { --atl-lean: -0.5deg; --atl-sy: 1.01; } }
+@keyframes atl-ds-rubeyes-head { 0%, 100% { rotate: 0deg; } 20% { rotate: 3deg; } 35% { rotate: -2deg; } 50% { rotate: 3deg; } 65% { rotate: -2deg; } 85% { rotate: 0deg; } }
+@keyframes atl-ds-rubeyes-eye { 0%, 100% { translate: 0px 0px; } 15%, 65% { translate: 0px 1px; } 78% { translate: 1px -0.4px; } 90% { translate: -0.8px 0px; } }
+@keyframes atl-ds-rubeyes-open { 0%, 70% { opacity: 0; } 76%, 100% { opacity: 1; } }
+@keyframes atl-ds-rubeyes-doze { 0%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes atl-ds-rubeyes-tail { 0%, 100% { rotate: 0deg; } 40% { rotate: 6deg; } 75% { rotate: -3deg; } }
+/* A nod-off (4 s): a long blink, the head sinking, shut, then a start awake: the head snaps up, the eyes wide, a sheepish settle. */
+@keyframes atl-ds-nodoff-arm { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(18deg); } 62% { transform: rotate(10deg); } 68% { transform: rotate(-24deg); } 80% { transform: rotate(8deg); } }
+@keyframes atl-ds-nodoff-arm-l { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-18deg); } 62% { transform: rotate(-10deg); } 68% { transform: rotate(22deg); } 80% { transform: rotate(-8deg); } }
+@keyframes atl-ds-nodoff-body { 0%, 100% { --atl-lean: 0deg; --atl-sy: 1; } 50% { --atl-lean: 5deg; --atl-sy: 0.96; } 62% { --atl-lean: 6deg; --atl-sy: 0.96; } 68% { --atl-lean: -3deg; --atl-sy: 1.04; } 82% { --atl-lean: 0deg; --atl-sy: 1; } }
+@keyframes atl-ds-nodoff-head { 0%, 100% { rotate: 0deg; translate: 0px 0px; } 25% { rotate: 3deg; translate: 0px 0.6px; } 50%, 62% { rotate: 10deg; translate: 0px 1.6px; } 68% { rotate: -6deg; translate: 0px -1px; } 82% { rotate: 1deg; translate: 0px 0px; } }
+@keyframes atl-ds-nodoff-eye { 0%, 100% { translate: 0px 0px; } 50%, 62% { translate: 0px 1.6px; } 68% { translate: 0px -1.2px; } 78% { translate: 0.8px 0px; } 90% { translate: -0.8px 0.2px; } }
+@keyframes atl-ds-nodoff-open { 0%, 15% { opacity: 1; } 25%, 64% { opacity: 0; } 68%, 100% { opacity: 1; } }
+@keyframes atl-ds-nodoff-doze { 0%, 15% { opacity: 0; } 25%, 64% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes atl-ds-nodoff-tail { 0%, 100% { rotate: 0deg; } 50% { rotate: 14deg; } 68% { rotate: -10deg; } 85% { rotate: 2deg; } }
 
 /* The one hidden copy per look, mood and size that every older reply's corner
    head points at (atlas.js, "Older replies wear their face at rest"): present,

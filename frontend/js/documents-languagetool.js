@@ -12,7 +12,11 @@
   //: only after a reload, which is also what installing it asks for.
   //: `warm`: the program has answered once this session; until then a check
   //: waits for Java to start (12.3 s measured), which the status line says.
-  const state = { off: false, warm: false };
+  //: `cap`: the most characters one request may carry. The server's own limit
+  //: (`MAX_CHARS`, 100,000) until its first reply names it (`max_chars`); a text
+  //: over it is sent in paragraph batches under it, never whole (L-general-669:
+  //: a 134 KB upload answered 422 on every pause).
+  const state = { off: false, warm: false, cap: 100000 };
   const STARTING = "Starting the second grammar checker, which takes a few seconds the first time.";
   const LANGUAGE = { us: "en-US", uk: "en-GB", au: "en-AU", ca: "en-CA" };
 
@@ -55,11 +59,14 @@
     if (told) line.textContent = STARTING;
     try {
       body = await apiJson("/grammar/languagetool", { method: "POST", body: JSON.stringify({ text, language }), silent: true });
-    } catch {
+    } catch (error) {
+      //: A refusal (4xx) will be the same next time: stop asking this session.
+      if (error && error.status >= 400 && error.status < 500) state.off = true;
       return null;
     } finally {
       if (told && line.textContent === STARTING) line.textContent = "";
     }
+    if (body && body.max_chars > 0) state.cap = body.max_chars;
     if (body && !body.available) state.off = true;
     if (body && body.available) state.warm = true;
     return body && body.available ? body.matches || [] : null;
@@ -79,6 +86,35 @@
     return undefined;
   }
 
+  //: The touched paragraphs in groups whose joined text stays under `cap`, each
+  //: with its offset in its group's text. A paragraph longer than `cap` is not
+  //: sent at all (no check beats a refused request); it keeps no matches.
+  function inBatches(touched, cap) {
+    const out = [];
+    let group = null, size = 0;
+    for (const p of touched) {
+      if (p.text.length >= cap) continue;
+      if (!group || size + p.text.length + 1 > cap) {
+        group = [];
+        out.push(group);
+        size = 0;
+      }
+      p.joined = size;
+      size += p.text.length + 1;
+      group.push(p);
+    }
+    return out;
+  }
+
+  //: A reply's matches, relative to the paragraph each falls in.
+  function mapBack(found, group, fresh) {
+    for (const m of found) {
+      const p = touchedAt(group, m.start);
+      if (!p || m.end > p.joined + p.text.length) continue;
+      fresh.get(p.text).push({ ...m, start: m.start - p.joined, end: m.end - p.joined });
+    }
+  }
+
   //: Matches for each paragraph (relative to it): remembered ones for those
   //: unchanged since the last check, one request for the touched ones joined by
   //: newlines (the whole text when none is remembered), their matches mapped
@@ -91,19 +127,14 @@
     const touched = paras.filter((p) => !known.has(p.text) && !once.has(p.text) && once.add(p.text));
     const fresh = new Map();
     if (touched.length) {
-      const whole = !known.size;
-      let joinedAt = 0;
-      for (const p of touched) {
-        p.joined = whole ? p.at : joinedAt;
-        joinedAt += p.text.length + 1;
-        fresh.set(p.text, []);
-      }
-      const found = await ask(whole ? text : touched.map((p) => p.text).join("\n"), language);
-      if (found === null) return null;
-      for (const m of found) {
-        const p = touchedAt(touched, m.start);
-        if (!p || m.end > p.joined + p.text.length) continue;
-        fresh.get(p.text).push({ ...m, start: m.start - p.joined, end: m.end - p.joined });
+      const whole = !known.size && text.length <= state.cap;
+      for (const p of touched) fresh.set(p.text, []);
+      const groups = whole ? [touched] : inBatches(touched, state.cap);
+      if (whole) for (const p of touched) p.joined = p.at;
+      for (const group of groups) {
+        const found = await ask(whole ? text : group.map((p) => p.text).join("\n"), language);
+        if (found === null) return null;
+        mapBack(found, group, fresh);
       }
     }
     seen = { language, byText: new Map(paras.map((p) => [p.text, known.get(p.text) || fresh.get(p.text)])) };

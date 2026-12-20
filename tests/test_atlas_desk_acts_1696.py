@@ -80,6 +80,10 @@ ACTS = {
     "tailstretch": ("act.tail_stretch", [], 3),
     "balance": ("act.balance_walk", [], 2),
     "skyfloat": ("act.stargaze_awake", [], 7),
+    #: L-general-743: a shudder that settles, a rub of the eyes, a nod-off and a start awake; built on both sides, no prop.
+    "shudder": ("act.shudder", [], 1.8),
+    "rubeyes": ("act.rub_eyes", [], 2.2),
+    "nodoff": ("act.nod_off", [], 4),
 }
 
 

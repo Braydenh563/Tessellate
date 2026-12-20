@@ -54,7 +54,7 @@ def test_quick_add_holds_a_day_that_asked_its_time():
 def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     # 15: promptDialog's Create closed silently on an empty name, and a new
     # document began with a "# Title" line under its own title field.
-    app = (JS / "app.js").read_text()
+    app = (JS / "dialogs.js").read_text()
     dialog = app[app.index("function promptDialog"):]
     dialog = dialog[: dialog.index("\n}\n")]
     #: Save and Enter share one `accept`, which validates before it closes (L-general-135).

@@ -1,0 +1,136 @@
+"""A private note's tags, sealed with the note (L-general-779).
+
+`entries.tags` (and the suggested and discarded lists) and
+`entry_revisions.tags` are `SealedText` columns: `database._seal_private_writes`
+seals every write to a private note's row, so a tag added to one lands
+encrypted, and the search index (triggers on `entries`), the vocabulary table
+and every backup copy hold only ciphertext. The audit log's before/after
+payloads seal their `tags` list the way they seal `content`
+(`events._sealed_tag_states`, read back by `events.tags_in`). While the vault is
+locked a sealed column reads as "[]", so the tag list, the note and its history
+show none (`manager.shown_tags` and the tag counts already hid them).
+
+`seal` and `unseal` cover a note made private or ordinary, `seal_legacy` what an
+older version left plain: sealing needs the key, which no migration at launch
+has, so it runs when a session is granted the key (`vault.granted_hooks`), on a
+thread as that session, as the private board settings do. It is idempotent and
+one query when there is nothing to do. Backup copies made before it are left as
+they were.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from tessellate.core import crypto, jobs, vault
+from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
+from tessellate.core.database_models_more import AuditLog
+
+_log = logging.getLogger(__name__)
+
+_PAYLOAD_SIDES = ("before", "after")
+
+
+def _sealed_payload(payload: dict, key: bytes) -> dict | None:
+    """`payload` with each side's plain `tags` list sealed, or None when none is plain."""
+    fresh = {}
+    for side in _PAYLOAD_SIDES:
+        state = payload.get(side)
+        if isinstance(state, dict) and isinstance(state.get("tags"), list):
+            fresh[side] = {**state, "tags": crypto.encrypt(key, json.dumps(state["tags"]))}
+    return {**payload, **fresh} if fresh else None
+
+
+def seal(session: Session, entry: Entry, key: bytes) -> None:
+    """A note just made private: its tag columns, its revisions' and its audit payloads."""
+    seal_row(entry, every_column=True)
+    for revision in session.scalars(select(EntryRevision).where(EntryRevision.entry_id == entry.id)):
+        seal_row(revision, every_column=True)
+    for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == entry.id)):
+        sealed = _sealed_payload(row.payload, key) if isinstance(row.payload, dict) else None
+        if sealed is not None:
+            row.payload = sealed  # a new dict: the JSON column only notices a new value
+
+
+def unseal(session: Session, entry: Entry) -> None:
+    """A note made ordinary again: the columns are written back as plain text
+    (the history sheet reads a sealed payload either way)."""
+    unseal_row(entry)
+    for revision in session.scalars(select(EntryRevision).where(EntryRevision.entry_id == entry.id)):
+        unseal_row(revision)
+
+
+def seal_legacy(session: Session | None = None) -> int:
+    """Seal every private note's tags an older version left plain. Needs the key;
+    returns how many values it sealed. Raw SQL, as the typed column reads plaintext."""
+    from tessellate.core import deps
+
+    key = vault.key()
+    if key is None:
+        return 0
+    own = session is None
+    session = session or deps.get_db().session()
+    try:
+        sealed = _seal_columns(session, key) + _seal_payloads(session, key)
+        if sealed:
+            session.commit()
+        return sealed
+    finally:
+        if own:
+            session.close()
+
+
+def _seal_columns(session: Session, key: bytes) -> int:
+    sealed = 0
+    queries = (
+        ("entries", ("tags", "suggested_tags", "discarded_tags"), "is_private = 1"),
+        ("entry_revisions", ("tags",), "entry_id IN (SELECT id FROM entries WHERE is_private = 1)"),
+    )
+    conn = session.connection()
+    for table, columns, where in queries:
+        for column in columns:
+            rows = conn.execute(
+                text(f"SELECT id, {column} FROM {table} WHERE {where} AND {column} IS NOT NULL AND {column} != '' AND {column} NOT LIKE :p"),  # noqa: S608 (names are literals above)
+                {"p": crypto.PREFIX + "%"},
+            ).all()
+            for row_id, value in rows:
+                conn.execute(text(f"UPDATE {table} SET {column} = :v WHERE id = :i"), {"v": crypto.encrypt(key, value), "i": row_id})  # noqa: S608
+                sealed += 1
+    return sealed
+
+
+def _seal_payloads(session: Session, key: bytes) -> int:
+    private = set(session.scalars(select(Entry.id).where(Entry.is_private.is_(True))))
+    if not private:
+        return 0
+    sealed = 0
+    for row in session.scalars(select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id.in_(private))):
+        fresh = _sealed_payload(row.payload, key) if isinstance(row.payload, dict) else None
+        if fresh is not None:
+            row.payload = fresh
+            sealed += 1
+    return sealed
+
+
+def _sweep(token: str) -> None:
+    try:
+        with vault.acting_for(token):
+            seal_legacy()
+    except Exception:  # noqa: BLE001  # the vault locked part way: the next grant tries again
+        _log.warning("sealing private note tags stopped part way", exc_info=True)
+
+
+def after_grant(token: str) -> None:
+    """A session was granted the key: seal any tags an older version left plain, on a thread as that session."""
+    from tessellate.core import deps
+
+    if deps._db is None:  # a key granted with no notebook open (a script)
+        return
+    jobs.thread("seal-private-tags", lambda: _sweep(token))
+
+
+vault.granted_hooks.append(after_grant)

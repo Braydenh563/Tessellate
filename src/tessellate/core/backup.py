@@ -549,6 +549,7 @@ def skill_snapshot(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS) -> P
                 return None
         return backup_now(db_path, data_dir, keep, origin="skill")
     except Exception:  # noqa: BLE001  # a snapshot is a courtesy; the run goes on without it
+        logger.warning("skill snapshot skipped: the skill runs without one", exc_info=True)
         return None
 
 

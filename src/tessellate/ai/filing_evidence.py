@@ -46,3 +46,15 @@ def evidence(name: str, words: list, topics: dict, named: bool, taught: bool, su
 def confidence(points: int, share: float) -> int:
     """Between 50 and the ceiling the evidence supports; `share` is word overlap."""
     return max(50, min(CEILING[min(points, 3)], round(40 + 50 * share)))
+
+
+def rival_score(ranked: list) -> float:
+    """The score the best must lead by: the next category's, but a rival held by everyday words alone
+    ("felt") does not hold back a leader a telling word holds (L-general-1001); a leader with no word
+    of its own still has to lead them."""
+    best = ranked[0]
+
+    def only_everyday(c) -> bool:  # noqa: ANN001
+        return bool(c.words) and not (c.topics or c.named or c.lexicon) and all(w in plain_words.EVERYDAY for w in c.words)
+
+    return max((c.score for c in ranked[1:] if not (best.words and only_everyday(c))), default=0.0)

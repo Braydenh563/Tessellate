@@ -135,7 +135,6 @@ async function exportGraphPng() {
       out.toBlob((result) => (result ? resolve(result) : reject(new Error("Couldn't export the graph."))), "image/png")
     );
     await saveFile("graph.png", blob);
-    toast("Graph exported as PNG.");
   } catch (error) {
     toast(error.message || voiceLine("failed", "export the graph"), true);
   }
@@ -301,6 +300,22 @@ graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
   }
 };
 
+//: **A dot holds 3:1 on its panel** (L-graph-103, WCAG 1.4.11): the category colour, eased toward
+//: the ink where it is too pale (measured on white: green 1.8, pink 1.9 at full strength). The
+//: panel's colours are read once per theme (`gcThemeChanged` makes a new token object).
+graphMinimapPaint.fill = (box, colour) => {
+  const tokens = window.GraphCanvasKit?.s.gcTokens;
+  let look = graphMinimapPaint.look;
+  if (!look || look.tokens !== tokens) {
+    const style = getComputedStyle(box);
+    //: A mixed token computes to `color(srgb 1 1 1)`, channels 0 to 1.
+    const ground = style.backgroundColor.replace(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+).*$/, (_, ...c) => `rgb(${c.slice(0, 3).map((v) => Math.round(v * 255)).join(",")})`);
+    look = graphMinimapPaint.look = { tokens, ground, ink: style.getPropertyValue("--ink").trim(), fills: new Map() };
+  }
+  if (!look.fills.has(colour)) look.fills.set(colour, gcTess.readable(colour, look.ground, look.ink));
+  return look.fills.get(colour);
+};
+
 function graphMinimapPaint() {
   if (graphMinimapQueued) {
     cancelAnimationFrame(graphMinimapQueued);
@@ -395,7 +410,7 @@ function graphMinimapPaint() {
     graphMinimapSet(dot, "cx", mx.toFixed(1));
     graphMinimapSet(dot, "cy", my.toFixed(1));
     graphMinimapSet(dot, "r", "1.6");
-    graphMinimapSet(dot, "fill", node.colour || "currentColor");
+    graphMinimapSet(dot, "fill", node.colour ? graphMinimapPaint.fill(svg.parentElement, node.colour) : "currentColor");
   }
 
   //: **Where you are, and not only what you can see.** The viewport rectangle
@@ -755,7 +770,10 @@ function initGraphToastClearance() {
   let lift = 0;
   watchGraphPopupSize(row, () => apply(lift), () => { lift = row.closest(".tab-page.hidden") ? 0 : read(); });
   onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
-  write();
+  //: **No read at wiring** (L-general-1107: the lazy graph bundle's top-level call read the legend row's rect as the page
+  //: showed, 127ms of forced style at 4x inside the press). A shown row is measured by the observer's read pass above, which
+  //: reports as soon as the row has a box; a hidden one only has its lift cleared here.
+  if (row.closest(".tab-page.hidden")) apply(0);
 }
 
 // Wired at parse time as well as from the first render: the token has to be

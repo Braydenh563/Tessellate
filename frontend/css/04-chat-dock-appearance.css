@@ -41,9 +41,6 @@
   width: auto;
   flex: 1;
   max-width: 15rem;
-}
-
-.graph-trace button {
   flex: 0 1 auto;
 }
 
@@ -1698,6 +1695,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .graph-popup-head > button.dialog-head-btn,
+.graph-popup-head > #graph-popup-save,
 .graph-popup-head>#graph-popup-close {
   flex: none;
   align-self: flex-start;
@@ -1722,9 +1720,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   line-height: 1.4;
 }
 
-/* The Save button is hidden until the note is edited, so most of the time
-   this row holds nothing visible at all: it must not reserve height it is
-   not using, or the panel keeps a gap the reader cannot account for. */
+/* The status line's row. It holds nothing most of the time, so it must not
+   reserve height it is not using, or the panel keeps a gap the reader cannot
+   account for. Save is in the head (L-graph-107). */
 .graph-popup-saverow {
   gap: var(--space-3);
   min-height: 0;
@@ -1915,9 +1913,22 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    "no gap between the note content and tags textbox"). On the field, not
    `#graph-popup-content + ...`: the text box is wrapped in a
    `.note-surface`, so that sibling rule matched nothing. The new-note box has the same pair (the owner 2026-11-09). */
-#graph-popup-tags,
+.graph-popup-tags-row,
 #graph-new-tags {
   margin-top: var(--space-3);
+}
+
+/* The label and its field on one line, so naming the field costs no height
+   (L-graph-108). */
+.graph-popup-tags-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.graph-popup-tags-row > input {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .graph-popup .row {

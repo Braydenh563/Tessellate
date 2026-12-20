@@ -9,6 +9,7 @@ facts (CHAT_PLAN decision 75). Clock: Saturday 31 October 2026, 11:30."""
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
@@ -120,8 +121,9 @@ def test_a_casual_hello_is_a_line_not_a_status_report(go, message):
 def test_a_formal_hello_keeps_the_welcome(go, message):
     said, _ = go(message)
     #: Intent unchanged: the formal hello keeps the status welcome. Since L-chat-229 the greeting is
-    #: one of twenty seeded lines, not always "welcome back", so the welcome is read by its parts.
-    assert said.startswith("Good ") and "#/notes/" in said and "days running" in said, said
+    #: one of twenty seeded lines, not always "welcome back", so the welcome is read by its parts; since
+    #: L-chat-774 a hello's seed holds the hour, so the streak is read by its number, not one wording of it.
+    assert said.startswith("Good ") and "#/notes/" in said and re.search(r"\b\d+ days\b", said), said
     assert not said.startswith("And") and ". And " not in said, said
 
 

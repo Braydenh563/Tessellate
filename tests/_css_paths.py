@@ -107,6 +107,8 @@ CSS_FILES = [
     CSS_DIR / "chat-folders-lazy.css",
     #: An agent edit marked in the open document (doc-agent-review.js, L-documents-41).
     CSS_DIR / "doc-agent-review-lazy.css",
+    #: The document AI panel's Ask mode (documents-ai-edit.js `docAiLazy`, L-documents-300).
+    CSS_DIR / "doc-ai-lazy.css",
     #: The composer's model picker (`LAZY_MODULES.modelMenu`, INBOX 1477).
     CSS_DIR / "model-menu-lazy.css",
     #: The live captions dock (captions.js, Brief 82).

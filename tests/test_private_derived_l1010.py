@@ -44,3 +44,21 @@ def test_derived_words_leave_when_the_note_turns_private(client, session):
     assert (mine.original_text, mine.payload) == (None, None) and SECRET in mine.text
     tension = session.query(DerivedTension).one()
     assert tension.reason == "" and tension.status == "dismissed"
+
+
+def test_a_pair_fact_on_another_note_loses_this_notes_words(client, session):
+    import json
+
+    note = client.post("/entries", json={"content": "plain start"}).json()
+    other = client.post("/entries", json={"content": "another"}).json()
+    payload = json.dumps({"pair": "p", "other_entry_id": note["id"], "other_text": SECRET, "reason": SECRET})
+    unrelated = json.dumps({"pair": "q", "other_entry_id": other["id"], "other_text": "kept", "reason": "kept"})
+    plain = _fact(session, other["id"], payload=payload)
+    mine = _fact(session, other["id"], edited_by_user=True, payload=payload)
+    kept = _fact(session, other["id"], payload=unrelated)
+    sealed = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
+    assert sealed.status_code == 200
+    session.expire_all()
+    assert session.get(DerivedFact, plain) is None
+    assert session.get(DerivedFact, mine).payload is None
+    assert session.get(DerivedFact, kept).payload == unrelated

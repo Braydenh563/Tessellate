@@ -56,12 +56,11 @@ def test_a_preview_type_says_preview_and_a_prefix_is_what_completes():
     assert "fontFamily" in box
 
 
-def test_the_phone_lane_hides_until_used_167():
-    """The phone lane hides until used 167: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+def test_the_phone_lane_is_reserved_from_the_first_paint_286():
+    """L-documents-286 replaces 167's hide-until-used: a lane that appears on the first Run moves the code by its width."""
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    block = css.split("L-documents-167", 1)[1].split("}\n}", 1)[0]
-    assert "max-width: 599.98px" in block and ":has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)" in block
-    assert "width: 0;" in block and "overflow: hidden" in block
+    assert "L-documents-286" in css
+    assert ":has(.cm-debug-gutter .cm-gutterElement ~ .cm-gutterElement .cm-debug-bp, .cm-run-panel)" not in css
 
 
 def test_a_clean_document_reloads_when_another_window_saved_164():

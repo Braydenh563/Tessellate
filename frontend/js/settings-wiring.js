@@ -618,6 +618,8 @@ typingBurst.skips = (id, e) => {
   if ((id === "editorMenu" || id === "palette") && e.defaultPrevented) return true;
   //: Ctrl+F likewise: a note's edit box opens its own find (L-world-class-127).
   if (id === "find" && e.defaultPrevented) return true;
+  //: Ctrl+Shift+O inside a code editor is VS Code's go to symbol, answered at the target (L-documents-299).
+  if (id === "newChat" && e.defaultPrevented) return true;
   return false;
 };
 

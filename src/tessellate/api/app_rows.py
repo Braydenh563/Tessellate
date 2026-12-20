@@ -60,7 +60,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_ask_history", "router", LOCKED, "/ask-history"),
     Row("routes_models", "router", LOCKED, "/models"),
     Row("routes_hf_token", "router", LOCKED, "/models"),
-    Row("routes_settings", "router", LOCKED, "/personas /preferences /skills /system /templates"),
+    Row("routes_settings", "router", LOCKED, "/hotkey /personas /power /preferences /skills /system /templates"),
     Row("routes_settings_memory", "router", LOCKED, "/memory"),  # the memory stream (L-world-class-914)
     Row("routes_settings_audit", "router", LOCKED, "/audit /events /recycle-bin /support-bundle"),  # audit, activity feed, recycle bin, support bundle (L-world-class-914)
     Row("routes_settings_transfer", "router", LOCKED, "/export /import"),  # export and import routes (K24)
@@ -156,6 +156,7 @@ ROUTER_ROWS: tuple[Row, ...] = (
     Row("routes_board_convert", "router", LOCKED, "/whiteboard"),
     Row("routes_code_snippets", "router", LOCKED, "/code-snippets"),
     Row("routes_code_assist", "router", LOCKED, "/documents"),
+    Row("routes_document_ask", "router", LOCKED, "/documents"),
     Row("routes_board_history", "router", LOCKED, "/whiteboard"),
     Row("routes_map_suggest", "router", LOCKED, "/whiteboard"),
     Row("routes_board_affinity", "router", LOCKED, "/whiteboard"),

@@ -443,6 +443,12 @@
     //: tab drawn at 4x. The width observer sees a hidden strip go from 0 to its width and fits it then.
     //: Read before any write, so it costs nothing when the page is clean.
     if (!bar.getClientRects().length) return;
+    //: Memoised on the strip's width and what it holds, as `ocrFitDock` is (L-documents-309): a refit at the same
+    //: width over the same tools lands where the last one did, and costs a style pass and layouts of the page.
+    //: A late font changes tool widths and not the strip's: a late font clears the key (`fitDocToolbars`).
+    const fitKey = `${bar.clientWidth}|${bar.className.replace(/ ?(doc-toolbar-over|is-more-open|is-layout-folded|is-group-trimmed)/g, "")}|${docToolbarLayoutSignature(bar)}`;
+    if (bar.dataset.fitKey === fitKey) return;
+    bar.dataset.fitKey = fitKey;
     //: The group goes last before anything is measured: a note strip mounts it before the extras (pairs, menu), so
     //: measured mid-row it fit (right edge 1053 of 1222) and the trim moved it to the end afterwards, 185px past the
     //: column (L-world-class-871, 1280x720). The trim below no longer moves it back.
@@ -676,7 +682,10 @@
     });
   }
 
-  function fitDocToolbars() {
+  //: Called by the two font listeners below with the font set or the event, and by the rest with nothing: only the
+  //: former clears the memo's key (`fitDocToolbarRow`), as a late font changes tool widths and not the strip's.
+  function fitDocToolbars(late) {
+    if (late) for (const bar of document.querySelectorAll(".doc-toolbar")) delete bar.dataset.fitKey;
     //: The reads first: a strip's fit writes classes, and the next strip's visibility read would pay for them.
     const shown = [...document.querySelectorAll(".doc-toolbar")].filter((bar) => bar.getClientRects().length);
     for (const bar of shown) fitDocToolbarRow(bar);

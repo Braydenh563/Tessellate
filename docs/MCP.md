@@ -124,7 +124,7 @@ Packaged app (the in-app snippet fills in the real executable path):
 
 The running app also answers MCP at `/mcp` on its own port (streamable HTTP, JSON replies, `GET` is 405). Each app gets its own token; nothing reaches it without one.
 
-- **Make a link** (Settings, Tools it can use): name the app, choose its notes, and copy the snippet once. Only the token's SHA-256 is kept; Revoke ends it at once, and Undo brings the same token back within the hour.
+- **Make a link** (Settings, Tools it can use): name the app, type your password (when one is set), choose its notes, and copy the snippet once. Only the token's SHA-256 is kept; Revoke ends it at once, and Undo brings the same token back within the hour.
 - **Only these notes.** Categories and Tags limit a link to notes filed in one of those categories or carrying one of those tags. Search, list, count, get, related notes, path between, similar notes and the note resources all leave every other note out, and an id outside reads exactly like a missing one. A note the app adds must be filed inside, and an edit or retag may not move a note out. A scoped link is offered only the tools that can hold a scope: no documents, boards, reminders, whole-notebook summaries, renames or web. Both fields empty is the whole notebook.
 - **OAuth sign-in** (the MCP authorization spec, for a client such as claude.ai that cannot take a pasted header). Everything is on the app's own port and nothing is called out to:
 

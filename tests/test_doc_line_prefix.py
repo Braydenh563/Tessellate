@@ -72,7 +72,7 @@ def test_underline_and_replace_have_their_word_processor_chords():
     # CodeMirror's own Mod-u is "undo selection": without this binding Ctrl+U looked dead.
     # docProseChord leaves the key to CodeMirror in a code file (56e59a7).
     assert '{ key: "Mod-u", run: () => docProseChord(() => { applyMarkdown("underline"); }) }' in js
-    assert '{ key: "Mod-h"' in js and 'input[name=replace]' in js
+    assert '{ key: "Mod-h"' in js and 'input[name=search]' in js
     assert '{ id: "underline"' in js
     # A second press takes a pre/post pair (underline, sup, sub) off again.
     assert "A second press takes the pair off" in js

@@ -30,7 +30,6 @@
     const palettes = items.filter((x) => x.kind === "palette");
     const config = cfgBuild(wbBoardBackground(), palettes, prefs.json("wb-lib-sets-off", []));
     await saveFile(wbExportFileName("whole", "json").replace(/\.json$/, " configuration.json"), new Blob([JSON.stringify(config, null, 2)], { type: "application/json" }));
-    toast("Board configuration exported.");
   }
 
   //: Apply a checked configuration: the settings go to this board (one undo step), each palette is saved to the library,

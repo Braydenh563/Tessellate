@@ -691,8 +691,7 @@ def export_entry(entry_id: int, session: Session = Depends(get_session)) -> Resp
     _refuse_while_sealed(entry)
     content = manager_text.readable_content(entry)
     found = manager_text.extract_title(content)
-    first, _, rest = content.strip().partition("\n")
-    title = found or first.strip()[:60] or "Untitled note"
+    title = manager_text.display_title(content, 60)
     #: A derived title is a filename, not a heading: the note's own words already start with it (L-general-617).
     body = content if found else content.strip()
     return Response(

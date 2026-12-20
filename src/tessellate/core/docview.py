@@ -59,7 +59,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from tessellate.core import parse_guard, pdfpages
+from tessellate.core import filetypes, parse_guard, pdfpages
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -706,10 +706,16 @@ def kind_for(suffix: str) -> str:
     return "plain"
 
 
-def _clip(text: str) -> tuple[str, bool]:
-    if len(text) <= MAX_VIEW_CHARS:
+def view_limit(suffix: str) -> int:
+    """How much of a file one view returns: a code file keeps what a document of its type may hold
+    (L-documents-291), so an import loses nothing the editor could keep; anything else is `MAX_VIEW_CHARS`."""
+    return filetypes.MAX_CODE_CHARS if suffix in CODE_SUFFIXES else MAX_VIEW_CHARS
+
+
+def _clip(text: str, limit: int = MAX_VIEW_CHARS) -> tuple[str, bool]:
+    if len(text) <= limit:
         return text, False
-    return text[:MAX_VIEW_CHARS], True
+    return text[:limit], True
 
 
 def _read_text_file(path: Path) -> str:
@@ -761,7 +767,7 @@ def editability(path: Path, viewed: ViewedFile) -> tuple[bool, str]:
         return False, "That file is missing."
     if viewed.truncated:
         return False, (
-            f"This file is longer than the {MAX_VIEW_CHARS:,} characters shown, so "
+            f"This file is longer than the {view_limit(suffix):,} characters shown, so "
             "saving would drop everything past the end of what you can read here."
         )
     if viewed.source != "file":
@@ -811,7 +817,7 @@ def extract(path: Path, vision_reader=None) -> ViewedFile:
     if suffix in CONVERTED_SUFFIXES:
         return _extract_converted(path, suffix, vision_reader)
 
-    text, truncated = _clip(_read_text_file(path))
+    text, truncated = _clip(_read_text_file(path), view_limit(suffix))
     return ViewedFile(text=text, kind=kind_for(suffix), source="file", truncated=truncated)
 
 
