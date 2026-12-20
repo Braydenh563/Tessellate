@@ -1223,7 +1223,7 @@ function reminderItem(reminder, label) {
   //: a quieter text, so its chip stays.
   if (reminder.priority === "high") {
     const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
-    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), said);
+    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
   } else if (reminder.priority === "low") {
     const level = chip("ph:flag Low priority", "tag");
     level.title = "Set in Edit this reminder";

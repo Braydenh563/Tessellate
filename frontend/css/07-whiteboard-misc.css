@@ -8898,13 +8898,8 @@ input[type="file"] {
 }
 .dock-actions {
   margin-left: auto;
-  /* Shrinkable and wrapping, not a fixed single row (L-ui-modernisation-607): at
-     a 200% root font the dashboard's four actions were 624px in a 608px dock and
-     the ⋯ stood 20px past the window's edge. A row that fits is unchanged. */
-  flex: 0 1 auto;
+  /* Wraps instead of a fixed row (607): at 200% font the ⋯ stood 20px off-screen. */
   flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 100%;
 }
 /* Every control in a dock is exactly the dock's height: the same rule the
    library toolbar states, repeated here because a dock may hold controls

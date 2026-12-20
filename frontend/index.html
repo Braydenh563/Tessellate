@@ -6345,9 +6345,9 @@ Link to another note with [[its first few words]]."></textarea>
  filter row: it was a *filter over notes*, not a separate kind of
  thing, and it sat here as a tab only because the filter row did not
  exist yet when it was added. -->
-      <button role="tab" aria-selected="true" data-target="library-view-documents" class="active">All</button>
-      <button role="tab" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
-      <button role="tab" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
+      <button role="tab" aria-controls="library-view-documents" id="library-subtab-all" aria-selected="true" data-target="library-view-documents" class="active">All</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-docs" id="library-subtab-docs" aria-selected="false" data-target="library-view-docs">Documents</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-whiteboard" id="library-subtab-boards" aria-selected="false" data-target="library-view-whiteboard">Boards &amp; maps</button>
       <!-- **Two sub-tabs, not one.** Asked for directly: "I want the images
  and files to be in a separate section. I want files to have their
  own subtab separate from the images." Both open the same section
@@ -6355,14 +6355,14 @@ Link to another note with [[its first few words]]."></textarea>
  a second copy of it, because everything else about a stored file
  (the search, the lightbox, usage chips, rename, delete) is
  identical whichever kind it is. -->
-      <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
-      <button role="tab" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-media" id="library-subtab-images" aria-selected="false" data-target="library-view-media" data-media-kind="images">Images</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-media" id="library-subtab-files" aria-selected="false" data-target="library-view-media" data-media-kind="files">Files</button>
       <!-- Recordings (WORLD_CLASS_PLAN 28.5 row 6): a recording is an object,
            not an attachment (decision 2), so it has a shelf of its own. -->
-      <button role="tab" aria-selected="false" data-target="library-view-recordings">Recordings</button>
-      <button role="tab" aria-selected="false" data-target="library-view-skills">Skills</button>
-      <button role="tab" aria-selected="false" data-target="library-view-links">Bookmarks</button>
-      <button role="tab" aria-selected="false" data-target="library-view-contents">Contents</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-recordings" id="library-subtab-recordings" aria-selected="false" data-target="library-view-recordings">Recordings</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-skills" id="library-subtab-skills" aria-selected="false" data-target="library-view-skills">Skills</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-links" id="library-subtab-links" aria-selected="false" data-target="library-view-links">Bookmarks</button>
+      <button role="tab" tabindex="-1" aria-controls="library-view-contents" id="library-subtab-contents" aria-selected="false" data-target="library-view-contents">Contents</button>
     </div>
 
     <div id="library-view-documents" class="library-view-section">

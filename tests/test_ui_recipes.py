@@ -7249,7 +7249,7 @@ def test_a_setting_under_an_off_parent_stays_usable():
     assert not dead, dead
     assert "function glassWake(" in settings and "function renderGlassRows(" in settings
     css = (ROOT / "frontend" / "css" / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
-    rule = css[css.index(".dependent-off {") :]
+    rule = css[css.index(".dependent-off:not(:hover,:focus-within) :is(input,select,button)") :]
     assert "pointer-events" not in rule[: rule.index("}")]
 
 

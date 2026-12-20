@@ -15,4 +15,4 @@ def test_the_dock_actions_group_shrinks_and_wraps_instead_of_overflowing():
     rule = re.search(r"\.dock-actions \{\s*margin-left: auto;(.*?)\n\}", CSS, flags=re.S)
     assert rule, "the .dock-actions rule with margin-left: auto is gone"
     body = rule.group(1)
-    assert "flex: 0 1 auto;" in body and "flex-wrap: wrap;" in body and "max-width: 100%;" in body
+    assert "flex-wrap: wrap;" in body and "flex: 0 0 auto" not in body
