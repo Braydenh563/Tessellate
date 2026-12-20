@@ -103,3 +103,22 @@ def newest_boards(session: Session, limit: int) -> list[Entry]:
             .limit(limit)
         )
     )
+
+
+def with_boxes(session: Session, limit: int) -> list[Entry]:
+    """The live notes that hold a task box, newest edit first, `limit` at most.
+    Private notes stay out, as they do from every list that is not theirs."""
+    return list(
+        session.scalars(
+            select(Entry)
+            .where(
+                Entry.is_deleted == False,  # noqa: E712
+                Entry.is_private == False,  # noqa: E712
+                Entry.is_board == False,  # noqa: E712
+                Entry.archived_at.is_(None),
+                Entry.content.like("%[%]%"),
+            )
+            .order_by(Entry.updated_at.desc(), Entry.id.desc())
+            .limit(limit)
+        )
+    )

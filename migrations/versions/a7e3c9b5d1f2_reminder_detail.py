@@ -4,7 +4,7 @@ Additive only. Empty text and a normal importance on every existing row, which
 is the honest answer: nothing recorded any of it.
 
 Revision ID: a7e3c9b5d1f2
-Revises: f6d9b2c4a8e1
+Revises: a1d5e8c3f7b2
 Create Date: 2026-12-20
 
 """
@@ -17,7 +17,7 @@ import sqlalchemy as sa
 # revision identifiers, used by Alembic.
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "a7e3c9b5d1f2"
-down_revision: Union[str, Sequence[str], None] = "f6d9b2c4a8e1"
+down_revision: Union[str, Sequence[str], None] = "a1d5e8c3f7b2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

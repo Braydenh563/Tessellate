@@ -13,7 +13,6 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import delete as sa_delete
 from sqlalchemy.orm import Session
 
 from tessellate.api.routes_auth import MAX_PASSWORD_CHARS
@@ -22,9 +21,9 @@ from tessellate.api.routes_backups import _jobs_held, _retention
 from tessellate.api.routes_spaces import RESERVED_SPACE_IDS, purge_space_contents
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import backup, deps, jobruns
-from tessellate.core.database import Base, Space
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
+from tessellate.repo import spaces as space_repo
 
 router = APIRouter(tags=["backups"])
 log = logging.getLogger(__name__)
@@ -44,13 +43,6 @@ _DERIVED = (
 class EraseBody(BaseModel):
     password: str | None = Field(default=None, max_length=MAX_PASSWORD_CHARS)
     word: str = Field(default="", max_length=40)
-
-
-def _clear_derived(session: Session) -> None:
-    """Dependents before parents, by the schema's own order."""
-    tables = [t for t in reversed(Base.metadata.sorted_tables) if t.name in _DERIVED]
-    for table in tables:
-        session.execute(sa_delete(table))
 
 
 @router.post("/notebook/erase", dependencies=[Depends(this_computer_only)])
@@ -81,11 +73,11 @@ def erase_notebook(body: EraseBody, request: Request, session: Session = Depends
         raise HTTPException(status_code=500, detail="Couldn't save a copy first, so nothing was deleted.") from exc
     to_unlink: list = []
     with _jobs_held(request):
-        for space in session.query(Space).all():
+        for space in space_repo.all_spaces(session):
             to_unlink += purge_space_contents(session, space.id)
-        _clear_derived(session)
-        for space in session.query(Space).filter(Space.id.notin_(RESERVED_SPACE_IDS)).all():
-            session.delete(space)
+        space_repo.clear_tables(session, _DERIVED)
+        for space in space_repo.others(session, RESERVED_SPACE_IDS):
+            space_repo.delete(session, space)
         manager.log_action(session, "erased", "data", detail=f"everything deleted; copy {kept.name}")
         session.commit()
     for path in to_unlink:

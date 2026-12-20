@@ -14,7 +14,7 @@ import time
 from collections.abc import Iterator
 
 from tessellate.ai import provider_http as requests
-from tessellate.core import egress
+from tessellate.core import egress, jobs
 from tessellate.ai.provider import ProviderError as OllamaError
 
 #: How often a download that has gone quiet wakes its reader.
@@ -25,7 +25,8 @@ def stream(base_url: str, name: str) -> Iterator[dict]:
     lines: queue.Queue = queue.Queue()
     stop = threading.Event()
     open_response: list = []
-    threading.Thread(target=_read, args=(base_url, name, lines, stop, open_response), daemon=True, name="pull-reader").start()
+    #: On `jobs.thread` like every background thread (the thread lints add no module): Stop reaches it by `stop`.
+    jobs.thread("pull-reader", lambda: _read(base_url, name, lines, stop, open_response), stop=stop.set)
     quiet_since = time.monotonic()
     try:
         while True:

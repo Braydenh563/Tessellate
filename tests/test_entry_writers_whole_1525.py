@@ -44,8 +44,10 @@ ALLOWED = {
     "connections.js:linkNoteMention": "reads the source whole by GET sourcePath before and after the link",
     "selection.js:appendSelectionToNote": "pickEntryDialog resolves the chosen note through fullEntry",
     "graph-popup-more.js:saveGraphPopup": "the popup text is loaded by GET /entries/{id}?open=1 in openGraphPopup",
+    "tasks-view.js:send": "both undo bodies are the whole note as the server read and wrote it (routes_note_tasks answers before and content)",
     #: New notes: the text is the person's, not a clipped row's.
     "ask-compose.js:digestOffer": _NEW,
+    "tasks-view.js:newProject": _NEW,
     "capture-save.js:saveEntry": _NEW,
     "capture-save.js:saveEntryAsDraft": _NEW,
     "chat-edit.js:chatTooLong": _NEW,

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.api.edit_conflicts import one_save_at_a_time
@@ -23,6 +22,7 @@ from tessellate.api.schemas import EntryUpdate
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, manager_text, private_space, task_lines
+from tessellate.repo import notes as note_repo
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo.content import NOTES
 
@@ -77,20 +77,7 @@ def list_tasks(limit: int = Query(LIST_NOTES, ge=1, le=LIST_NOTES), session: Ses
     """`{projects, counts, more}`: the live notes with a box, newest edit first,
     `limit` of them at most. Private notes stay out, as they do from every list
     that is not theirs."""
-    entries = list(
-        session.scalars(
-            select(Entry)
-            .where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_private == False,  # noqa: E712
-                Entry.is_board == False,  # noqa: E712
-                Entry.archived_at.is_(None),
-                Entry.content.like("%[%]%"),
-            )
-            .order_by(Entry.updated_at.desc(), Entry.id.desc())
-            .limit(limit + 1)
-        )
-    )
+    entries = note_repo.with_boxes(session, limit + 1)
     more = len(entries) > limit
     entries = entries[:limit]
     due = _due_by_words(session, [entry.id for entry in entries])

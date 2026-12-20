@@ -42,6 +42,18 @@ def delete(session: Session, space: Space) -> None:
     session.delete(space)
 
 
+def others(session: Session, reserved) -> list[Space]:  # noqa: ANN001
+    """Every space but the reserved ones (the default stays when the notebook is emptied)."""
+    return session.query(Space).filter(Space.id.notin_(reserved)).all()
+
+
+def clear_tables(session: Session, names) -> None:  # noqa: ANN001
+    """Empty the named tables, dependents before parents, by the schema's own order."""
+    for table in reversed(Base.metadata.sorted_tables):
+        if table.name in names:
+            session.execute(sa_delete(table))
+
+
 def counts(session: Session, space_id: str) -> dict[str, int]:
     """What deleting the space would take with it; read across every workspace.
     `empty`: no row of any space-scoped table (files, chats, boards too), so the
