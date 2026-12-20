@@ -516,6 +516,9 @@ class WhiteboardObjectData(BaseModel):
     #: Hidden by the Layers tab's eye, and its own name there (decision 27).
     hidden: bool | None = None
     name: str | None = Field(default=None, max_length=80)
+    #: A picture's alternative text, read by a screen reader and shown when the
+    #: picture cannot load (L-whiteboard-181); `name` stays the Layers name.
+    alt: str | None = Field(default=None, max_length=200)
     #: **A table's cells** (canvasdepth2), row by row, every row as long as
     #: the first (`_require_object_data`); and whether its first row is a
     #: header, drawn bold on a tint.

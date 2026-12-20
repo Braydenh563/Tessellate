@@ -111,7 +111,7 @@
       return src && (!plain || plain === src) ? src : "";
     }
 
-    async function wbPlaceImageUrl(url, x, y) {
+    async function wbPlaceImageUrl(url, x, y, alt = "") {
       try {
         const img = new Image();
         const naturalSize = await new Promise((resolve) => {
@@ -124,7 +124,7 @@
         const [vx0, vy0] = wbClientToBoard(view.left, view.top);
         const [vx1, vy1] = wbClientToBoard(view.right, view.bottom);
         const { width, height } = wbPasteImageSize(naturalSize.w, naturalSize.h, vx1 - vx0, vy1 - vy0);
-        await wbCreateObject("image", { url }, x - width / 2, y - height / 2, width, height);
+        await wbCreateObject("image", alt ? { url, alt } : { url }, x - width / 2, y - height / 2, width, height);
       } catch (err) {
         toast(err.message || voiceLine("failed", "add that image"), true);
       }
@@ -133,6 +133,13 @@
   }
 
   function wbInitPointerPart10({ getLogicalMouse, wbPastedPictureAddress, wbPictureCap, wbPictureTooBig, wbPlaceImageUrl }) {
+    //: A dropped file's name as its alt text (L-whiteboard-181): "harbor-plan_v2.png" reads "harbor plan v2". A name
+    //: the app made up for a paste says nothing, so it is not kept.
+    function wbPictureAltFromName(name) {
+      const words = String(name || "").replace(/\.[A-Za-z0-9]{1,5}$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+      return /^(pasted picture|image|untitled|blob)$/i.test(words) ? "" : words;
+    }
+
     async function wbPlaceUploadedImage(file, x, y) {
       if (wbFmtState.pdf?.isPdf(file)) return wbFmtState.pdf.place(file, x, y);
       if (!file) return;
@@ -151,10 +158,10 @@
           headers: authHeaders(),
           body: formData,
         });
-        await wbPlaceImageUrl(uploaded.url, x, y);
+        await wbPlaceImageUrl(uploaded.url, x, y, wbPictureAltFromName(file.name));
       } catch (err) {
         //: No server (L-whiteboard-109): the bytes stay on this tab and go up with the picture's create.
-        if (err instanceof TypeError) return wbPlaceImageUrl(wbInstances.outbox.keepFile(file), x, y);
+        if (err instanceof TypeError) return wbPlaceImageUrl(wbInstances.outbox.keepFile(file), x, y, wbPictureAltFromName(file.name));
         toast(err.message || voiceLine("failed", "add that image"), true);
       }
     }

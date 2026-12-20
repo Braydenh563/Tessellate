@@ -8547,6 +8547,7 @@ Link to another note with [[its first few words]]."></textarea>
               <p><b>Crop on picture</b>: drag the handles of a box over the picture; it writes the same percentages as Trim edges, which stay for exact numbers. Arrow keys on a handle nudge it, Escape ends it.</p>
               <p><b>Edit image</b>: turns a quarter, flips, greyscale, brightness and contrast; the file is untouched, so Undo or the clear button brings it back.</p>
               <p><b>Replace picture</b>: swaps in another file; the place, size, crop and style stay, and Undo brings the old one back.</p>
+              <p><b>Alt text</b>: the words a screen reader says in place of the picture. A dropped file starts with its file name; empty reads the picture's name in Layers, else Picture.</p>
               <p><b>Save to Library</b>: a picture on a board stays on the board, unlisted and unread; this files it in the Library, where it is searched and captioned. <b>Captions</b>, in the next row, draws a saved picture's caption under it, on every board and under the pictures in a note's popup in the Graph and its timeline view (the popup's menu has the same switch).</p>
               <p><b>Corner radii</b>: each corner's own rounding in pixels; all empty is the default.</p>
               <p><b>Padding</b>: space between the box's edge and its words, or a frame's edge and what it holds when fitted, in pixels.</p>
@@ -8591,6 +8592,7 @@ Link to another note with [[its first few words]]."></textarea>
               <button type="button" id="wb-fmt-replace" class="ghost small" aria-label="Replace picture with another file" title="Swap in another picture; its place, size, crop and style stay"><i class="ph ph-image-square ph-lead" aria-hidden="true"></i>Replace picture</button>
               <input type="file" id="wb-fmt-replace-file" accept="image/*" class="hidden" aria-label="Choose the replacement picture" tabindex="-1">
             </div>
+            <label class="wb-fmt-row" data-fmt="alt"><span class="wb-fmt-label">Alt text</span><input type="text" id="wb-fmt-alt" maxlength="200" placeholder="Describe the picture" aria-label="Alt text" title="Words a screen reader says in place of the picture; empty reads the picture's name or Picture"></label>
             <div class="wb-fmt-row" data-fmt="replace"><span class="wb-fmt-label">Library</span>
               <button type="button" id="wb-fmt-tolibrary" class="ghost small" aria-label="Save to Library: files the picture there" title="A picture on a board stays on the board. Saving files it in the Library, where it is searched and captioned"><i class="ph ph-books ph-lead" aria-hidden="true"></i>Save to Library</button>
             </div>
