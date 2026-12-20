@@ -1154,11 +1154,18 @@ function editorRenderMenu() {
   //: **A command that matches nothing says so** (audit 1206 row 21): "/zzzz"
   //: closed the menu without a word. One dimmed row stays until Escape or a
   //: space; with no items, Enter and the arrows go on to the text as before.
-  if (!items.length && !(trigger === "/" && query)) return editorCloseMenu();
+  //: The `[[` menu says "No notes yet" or "No match" instead of closing on nothing (L-ui-modernisation-476).
+  if (!items.length && trigger !== "[[" && !(trigger === "/" && query)) return editorCloseMenu();
 
   list.replaceChildren();
   if (!items.length) {
-    const none = richPickerRow({ icon: "ph:magnifying-glass", label: "No command matches", about: "Press Escape, or a space to keep writing", className: "editor-menu-empty" });
+    const linking = trigger === "[[";
+    const none = richPickerRow({
+      icon: "ph:magnifying-glass",
+      label: !linking ? "No command matches" : query ? "No match" : "No notes yet",
+      about: linking && !query ? "Notes you write appear here to link to" : "Press Escape, or a space to keep writing",
+      className: "editor-menu-empty",
+    });
     none.setAttribute("aria-disabled", "true");
     list.removeAttribute("aria-activedescendant");
     editorMenuState.textarea?.el?.removeAttribute("aria-activedescendant");
