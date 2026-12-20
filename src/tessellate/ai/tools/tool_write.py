@@ -465,6 +465,14 @@ def private_note_ids(session: Session, ids: list) -> set[int]:
     return set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted), Entry.is_private.is_(True))).all())
 
 
+def reminder_texts(session: Session, rows: list) -> dict[int, str]:
+    """`{reminder id: the words a lister may show}`: `PRIVATE_REMINDER` for one on a private note, its
+    text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
+    cannot forget the guard."""
+    private = private_note_ids(session, [r.entry_id for r in rows])
+    return {r.id: PRIVATE_REMINDER if r.entry_id in private else (r.text or "") for r in rows}
+
+
 def _list_reminders(session: Session, args: dict) -> dict:
     """A page of reminders, soonest first, like every other list tool.
 
@@ -487,11 +495,11 @@ def _list_reminders(session: Session, args: dict) -> dict:
     rows = session.scalars(
         select(Reminder).where(*filters).order_by(Reminder.due_at).limit(limit).offset(offset)
     ).all()
-    private = private_note_ids(session, [r.entry_id for r in rows])
+    texts = reminder_texts(session, rows)
     reminders = [
         {
             "id": r.id,
-            "text": PRIVATE_REMINDER if r.entry_id in private else r.text,
+            "text": texts[r.id],
             "due_at": r.due_at.isoformat(),
             "done": r.done,
             "note_id": r.entry_id,
