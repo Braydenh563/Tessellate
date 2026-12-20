@@ -247,12 +247,16 @@ class PackedText(TypeDecorator):
         return value
 
 
-def note_private(session, entry_id: int | None) -> bool:  # noqa: ANN001
+def note_private(session, entry_id: int | None, seen: dict | None = None) -> bool:  # noqa: ANN001
     """Whether note `entry_id` is private (L-general-643: its files are sealed
     with it): this flush's own copy, else the table, which no space or bin
     filter hides. `Entry` is found among the mapped classes: it is defined in
-    `database`, which imports this module, so it is not imported back."""
+    `database`, which imports this module, so it is not imported back.
+    `seen` (a flush's own dict) remembers each answer, so N rows of one board ask the table once."""
     from sqlalchemy import inspect, select
+
+    if seen is not None and entry_id in seen:
+        return seen[entry_id]
 
     Entry = next(m.class_ for m in Base.registry.mappers if m.class_.__name__ == "Entry")  # noqa: N806
 
@@ -260,4 +264,7 @@ def note_private(session, entry_id: int | None) -> bool:  # noqa: ANN001
     if loaded is not None or entry_id is None:
         return bool(loaded is not None and loaded.is_private)
     table = Entry.__table__.c
-    return bool(session.connection().execute(select(table.is_private).where(table.id == entry_id)).scalar())
+    private = bool(session.connection().execute(select(table.is_private).where(table.id == entry_id)).scalar())
+    if seen is not None:
+        seen[entry_id] = private
+    return private

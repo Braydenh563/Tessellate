@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14700, test files 4302, tests 29987, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14700, test files 4303, tests 29989, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -2520,25 +2520,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:110 |
-| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:405 |
+| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:410 |
 | `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:221 |
 | `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:194 |
 | `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:213 |
 | `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:239 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:501 |
-| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:484 |
-| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:474 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:506 |
+| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:489 |
+| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:479 |
 | `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:260 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:596 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:601 |
 | `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:265 |
 | `nameMarkBuddyObserver` | frontend/js/avatars-travel.js:12 |
 | `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:210 |
-| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:536 |
-| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:643 |
+| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:541 |
+| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:648 |
 | `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:253 |
 | `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:51 |
-| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:631 |
-| `nmbArmKeys` | frontend/js/avatars-travel.js:580 |
+| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:636 |
+| `nmbArmKeys` | frontend/js/avatars-travel.js:585 |
 
 ### frontend/js/avatars-views.js (12)
 
@@ -31534,7 +31534,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Vault` | src/tessellate/core/database.py:485 |
 | `WebPage` | src/tessellate/core/database.py:469 |
 | `_add_workspace_filter` | src/tessellate/core/database.py:162 |
-| `_already_sealed` | src/tessellate/core/database.py:345 |
+| `_already_sealed` | src/tessellate/core/database.py:344 |
 | `_bump_writes` | src/tessellate/core/database.py:303 |
 | `_count_committed_writes` | src/tessellate/core/database.py:317 |
 | `_count_writes` | src/tessellate/core/database.py:310 |
@@ -31547,7 +31547,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_only_a_person_moves_a_boards_time` | src/tessellate/core/database.py:933 |
 | `_private_space_ids` | src/tessellate/core/database.py:246 |
 | `_seal_private_space_joins` | src/tessellate/core/database.py:445 |
-| `_seal_private_writes` | src/tessellate/core/database.py:379 |
+| `_seal_private_writes` | src/tessellate/core/database.py:378 |
 | `_sealed_owner_private` | src/tessellate/core/database.py:326 |
 | `_set_workspace` | src/tessellate/core/database.py:390 |
 | `_stamp_done_at` | src/tessellate/core/database.py:1523 |
@@ -31555,8 +31555,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `impersonate_workspace` | src/tessellate/core/database.py:72 |
 | `like_escape` | src/tessellate/core/database.py:93 |
 | `link_strength` | src/tessellate/core/database.py:1103 |
-| `seal_row` | src/tessellate/core/database.py:352 |
-| `unseal_row` | src/tessellate/core/database.py:368 |
+| `seal_row` | src/tessellate/core/database.py:351 |
+| `unseal_row` | src/tessellate/core/database.py:367 |
 | `workspace_scoped_models` | src/tessellate/core/database.py:145 |
 | `writes` | src/tessellate/core/database.py:293 |
 | `writes_total` | src/tessellate/core/database.py:298 |
@@ -36887,7 +36887,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29987)
+## Tests (29989)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37592,7 +37592,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_events_feed.py | 27 |
 | tests/test_companion_face_controls_900.py | 4 |
 | tests/test_companion_fall_split_1463.py | 3 |
-| tests/test_companion_far_201.py | 5 |
+| tests/test_companion_far_201.py | 6 |
 | tests/test_companion_far_rest_l367.py | 3 |
 | tests/test_companion_hangwalk_1698.py | 2 |
 | tests/test_companion_head_box_l367.py | 2 |
@@ -40294,6 +40294,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sealed_files_format.py | 18 |
 | tests/test_sealed_followups_842.py | 8 |
 | tests/test_sealed_ocr_671.py | 7 |
+| tests/test_sealed_owner_lookup_795.py | 1 |
 | tests/test_sealed_readers.py | 3 |
 | tests/test_sealed_title_cache_1111.py | 2 |
 | tests/test_sealed_trim_stream_g74.py | 5 |
@@ -41591,12 +41592,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:662 |
+| Needs hardware | docs/roadmap/LEDGER.md:660 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:634 |
+| Owner calls | docs/roadmap/LEDGER.md:632 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -41779,7 +41780,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:894 |
+| Plan session briefs | docs/roadmap/LEDGER.md:892 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -41836,25 +41837,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:910 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:994 |
+| chat | docs/roadmap/LEDGER.md:908 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:992 |
 | documents | docs/roadmap/LEDGER.md:319 |
-| documents | docs/roadmap/LEDGER.md:934 |
+| documents | docs/roadmap/LEDGER.md:932 |
 | general | docs/roadmap/LEDGER.md:459 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:898 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1006 |
+| graph | docs/roadmap/LEDGER.md:896 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1004 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:387 |
-| mindmap | docs/roadmap/LEDGER.md:946 |
+| mindmap | docs/roadmap/LEDGER.md:944 |
 | timeline | docs/roadmap/LEDGER.md:442 |
-| timeline | docs/roadmap/LEDGER.md:970 |
+| timeline | docs/roadmap/LEDGER.md:968 |
 | ui-modernisation | docs/roadmap/LEDGER.md:392 |
-| ui-modernisation | docs/roadmap/LEDGER.md:958 |
+| ui-modernisation | docs/roadmap/LEDGER.md:956 |
 | whiteboard | docs/roadmap/LEDGER.md:281 |
-| whiteboard | docs/roadmap/LEDGER.md:922 |
+| whiteboard | docs/roadmap/LEDGER.md:920 |
 | world-class | docs/roadmap/LEDGER.md:446 |
-| world-class | docs/roadmap/LEDGER.md:982 |
+| world-class | docs/roadmap/LEDGER.md:980 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

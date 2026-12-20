@@ -323,7 +323,7 @@ def _forget_uncommitted_writes(session):
     session.info.pop(_WRITTEN, None)
 
 
-def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str] | None = None) -> bool:
+def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
     if isinstance(obj, tuple(_SPACE_SEALED)):
         # Before `_set_workspace` has stamped a new row: the request's space.
         space = obj.workspace_id or session.info.get("workspace_id") or "default"
@@ -338,8 +338,7 @@ def _sealed_owner_private(session: Session, obj: object, private_spaces: set[str
     if isinstance(obj, (DocumentRevision, DocumentAiEdit)):
         owner = session.get(Document, obj.document_id) if obj.document_id is not None else None
         return bool(owner is not None and owner.is_private)
-    owner = session.get(Entry, obj.board_id) if getattr(obj, "board_id", None) is not None else None
-    return bool(owner is not None and owner.is_private)
+    return note_private(session, getattr(obj, "board_id", None), boards)
 
 
 def _already_sealed(value: str) -> bool:
@@ -381,8 +380,9 @@ def _seal_private_writes(session, flush_context, instances):
     with session.no_autoflush:
         rows = [obj for obj in list(session.new) + list(session.dirty) if type(obj) in _SEALED_COLUMNS]
         private_spaces = _private_space_ids(session) if any(isinstance(obj, tuple(_SPACE_SEALED)) for obj in rows) else set()
+        boards: dict = {}
         for obj in rows:
-            if _sealed_owner_private(session, obj, private_spaces):
+            if _sealed_owner_private(session, obj, private_spaces, boards):
                 seal_row(obj)
 
 

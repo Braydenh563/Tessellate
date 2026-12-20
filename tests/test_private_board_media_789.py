@@ -261,6 +261,7 @@ def test_editing_many_objects_on_a_private_board_looks_the_board_up_once(signed_
             session.commit()
         finally:
             sa.event.remove(db.engine, "before_cursor_execute", count)
-    #: `note_private`'s own one-column read (the full-row loads are `database._seal_private_writes`'s).
-    reads = [q for q in seen if q.startswith("SELECT entries.is_private")]
-    assert len(reads) <= 1, reads
+    #: Two one-column reads: `note_private`'s and the seal's (`database._sealed_owner_private`, once per board per
+    #: flush, L-general-795: it was a full row per object, 12 more).
+    reads = [q for q in seen if "FROM entries" in q]
+    assert len(reads) <= 2 and all(q.startswith("SELECT entries.is_private") for q in reads), reads
