@@ -37,6 +37,7 @@ from tessellate.core import egress
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.security import UnsafeUrl, is_internal_address, public_addresses
 from tessellate.core import webclip
+from tessellate.search import browser_reads
 from tessellate.core.privacy_http import (  # noqa: F401 - the old names stay importable from here
     PRIVACY_HEADERS,
     PinnedAdapter as _PinnedAdapter,
@@ -860,6 +861,11 @@ def _fetch_page(url: str):  # noqa: ANN202
         # friends fingerprint the TLS handshake itself), which no local
         # reader can pass. Say so, instead of leaving a raw status to explain.
         status = exc.response.status_code if exc.response is not None else 0
+        if status in (403, 429, 503) and browser_reads.enabled():
+            try:
+                return _read_like_a_browser(url)
+            except browser_reads.StillWalled:
+                pass
         if status in (403, 429, 503):
             raise WebSearchError(
                 f"{domain_of(url)} refused the reader ({status}): its bot "
@@ -877,6 +883,25 @@ def _fetch_page(url: str):  # noqa: ANN202
         raise WebSearchError(
             "Couldn't open that page. Check the address and your internet connection."
         ) from exc
+    return response, raw
+
+
+def _read_like_a_browser(url: str):  # noqa: ANN202
+    """The optional browser-like retry (`search/browser_reads.py`); same (response, bytes) as `_fetch_page`."""
+    response, final = browser_reads.get(url, _assert_external(url))
+    try:
+        raw = b""
+        for chunk in response.iter_content():
+            raw += chunk
+            if len(raw) >= _READER_MAX_BYTES:
+                raw = raw[:_READER_MAX_BYTES]
+                break
+    finally:
+        response.close()
+    content_type = response.headers.get("content-type", "")
+    if "html" not in content_type and "text" not in content_type:
+        raise WebSearchError("That link isn't a readable page.")
+    response._memorymap_url = final
     return response, raw
 
 

@@ -66,6 +66,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # Pages read in a chat are kept here for a week, on this computer only
     # (search/webstore.py); off keeps nothing new.
     "web_store_enabled": True,
+    # Read bot-walled pages with a browser-like handshake: needs the optional
+    # curl_cffi extra too (search/browser_reads.py). Off by default.
+    "web_browser_reads": False,
     # Asked for directly, alongside the Windows installer: since a release
     # only ships when someone remembers to tag one, nothing ever told a
     # person running an installed build that a newer version existed. The
