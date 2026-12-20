@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14723, test files 4309, tests 30022, plan headings 669, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14723, test files 4310, tests 30027, plan headings 669, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9821)
 
@@ -33247,25 +33247,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Look` | src/tessellate/core/overlay/faces.py:44 |
-| `Micro` | src/tessellate/core/overlay/faces.py:125 |
-| `_brow` | src/tessellate/core/overlay/faces.py:326 |
-| `_cover` | src/tessellate/core/overlay/faces.py:346 |
-| `_erase_mouth` | src/tessellate/core/overlay/faces.py:405 |
-| `_eye` | src/tessellate/core/overlay/faces.py:313 |
-| `_features` | src/tessellate/core/overlay/faces.py:282 |
-| `_heart` | src/tessellate/core/overlay/faces.py:365 |
-| `_lid` | src/tessellate/core/overlay/faces.py:386 |
-| `_match` | src/tessellate/core/overlay/faces.py:188 |
-| `_mouth` | src/tessellate/core/overlay/faces.py:429 |
-| `_skin` | src/tessellate/core/overlay/faces.py:227 |
-| `_spiral` | src/tessellate/core/overlay/faces.py:374 |
-| `_splice` | src/tessellate/core/overlay/faces.py:337 |
-| `_step_eye` | src/tessellate/core/overlay/faces.py:298 |
-| `draw` | src/tessellate/core/overlay/faces.py:238 |
-| `eye_anchor` | src/tessellate/core/overlay/faces.py:165 |
-| `head_point` | src/tessellate/core/overlay/faces.py:206 |
-| `level_at` | src/tessellate/core/overlay/faces.py:118 |
-| `warm_anchors` | src/tessellate/core/overlay/faces.py:179 |
+| `Micro` | src/tessellate/core/overlay/faces.py:127 |
+| `_brow` | src/tessellate/core/overlay/faces.py:328 |
+| `_cover` | src/tessellate/core/overlay/faces.py:348 |
+| `_erase_mouth` | src/tessellate/core/overlay/faces.py:407 |
+| `_eye` | src/tessellate/core/overlay/faces.py:315 |
+| `_features` | src/tessellate/core/overlay/faces.py:284 |
+| `_heart` | src/tessellate/core/overlay/faces.py:367 |
+| `_lid` | src/tessellate/core/overlay/faces.py:388 |
+| `_match` | src/tessellate/core/overlay/faces.py:190 |
+| `_mouth` | src/tessellate/core/overlay/faces.py:431 |
+| `_skin` | src/tessellate/core/overlay/faces.py:229 |
+| `_spiral` | src/tessellate/core/overlay/faces.py:376 |
+| `_splice` | src/tessellate/core/overlay/faces.py:339 |
+| `_step_eye` | src/tessellate/core/overlay/faces.py:300 |
+| `draw` | src/tessellate/core/overlay/faces.py:240 |
+| `eye_anchor` | src/tessellate/core/overlay/faces.py:167 |
+| `head_point` | src/tessellate/core/overlay/faces.py:208 |
+| `level_at` | src/tessellate/core/overlay/faces.py:120 |
+| `warm_anchors` | src/tessellate/core/overlay/faces.py:181 |
 
 ### src/tessellate/core/overlay/gaze.py (2)
 
@@ -36920,7 +36920,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30022)
+## Tests (30027)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39828,6 +39828,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_engine.py | 30 |
 | tests/test_overlay_enter_1718.py | 6 |
 | tests/test_overlay_faces.py | 9 |
+| tests/test_overlay_faces_asleep_801.py | 5 |
 | tests/test_overlay_fling_1107.py | 17 |
 | tests/test_overlay_float.py | 6 |
 | tests/test_overlay_float_drift_1692.py | 2 |
