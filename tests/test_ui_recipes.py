@@ -9346,5 +9346,6 @@ def test_a_file_under_a_job_wears_the_media_busy_chip():
     assert 'new Event("mm-tasks")' in (ROOT / "frontend/js/status-bar.js").read_text(encoding="utf-8")
     assert "MediaBusy.host(" in (ROOT / "frontend/js/library.js").read_text(encoding="utf-8")
     assert "MediaBusy.host(" in (ROOT / "frontend/js/lightbox-view.js").read_text(encoding="utf-8")
-    css = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    # The tile-only rules live in the Library's lazy sheet: in the boot sheets they put boot CSS over its gzip cap.
+    css = (ROOT / "frontend/css/library-lazy.css").read_text(encoding="utf-8")
     assert ".media-busy-host:empty" in css and "var(--space-2)" in css.split(".library-image-frame > .media-busy-host")[1][:200]

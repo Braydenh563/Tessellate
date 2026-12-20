@@ -365,9 +365,8 @@ HELP_TOPICS: list[dict] = [
         "id": "files-images",
         "keywords": ("image", "photo", "caption", "ocr", "vision", "scan", "pdf", "file upload"),
         "body": (
-            "Every image is read automatically, up to three ways: an AI caption "
-            "of what it shows, a vision-model transcription of any text in it, "
-            "and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
+            "Every image is read automatically, up to three ways: an AI caption of what it shows, a vision-model "
+            "transcription of any text in it, and Tesseract OCR (or RapidOCR) if that's installed: all editable and searchable. "
             "While one runs, the picture's tile and the open viewer show a Reading or Captioning chip. "
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
             "(no Tesseract needed); you can pick the model or leave it automatic. A "

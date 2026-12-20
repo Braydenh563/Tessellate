@@ -2062,36 +2062,6 @@ button.chip::after,
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-/* A file a job is reading or captioning (MediaBusy, lightbox.js; DESIGN.md,
-   "A file a job is working on"): the chip is `.chip-busy` above, its ring the
-   `.spinner` recipe, so reduced motion reaches it there. The host is empty
-   and takes no room when no job runs; on a tile it floats over the picture's
-   top left corner. */
-.media-busy-host {
-  display: inline-flex;
-}
-.media-busy-host:empty {
-  display: none;
-}
-/* A tile's own chip rule (`.library-image-tile .chip:not(.chip.tag)`, grey
-   and wrapping: measured 44px tall at 0.05 grey before this) is outranked here
-   by name, so the busy chip keeps the accent tint on a tile as well. */
-.media-busy-host > .media-busy-chip {
-  white-space: nowrap;
-}
-.library-image-tile .media-busy-host > .chip.chip-busy.media-busy-chip {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-.library-image-frame > .media-busy-host {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-start: var(--space-2);
-  z-index: 2;
-  /* An opaque ground, so the chip's tint reads over any picture. */
-  background: var(--modal-bg-opaque);
-  border-radius: var(--radius-sm);
-}
 @keyframes spinner-turn {
   to {
     transform: rotate(360deg);
