@@ -1,4 +1,4 @@
-"""L-whiteboard-125: an item's drag grip shows on hover, focus and selection only; touch (no hover) keeps it.
+"""Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-125: an item's drag grip shows on hover, focus and selection only; touch (no hover) keeps it.
 
 Measured 2026-12-20, 1440x900: two text boxes at rest read grip opacity 1 before, 0 after; the hovered box reads 1.
 """

@@ -1,4 +1,4 @@
-"""L-whiteboard-120: a frame's children turn in the same frame as the frame.
+"""Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-120: a frame's children turn in the same frame as the frame.
 
 Measured 2026-12-20 (frame plus a sticky, grip dragged in 12 steps, angles read each
 animation frame): both read 0, 9, 18 ... 76 degrees together, and nothing moved in the
@@ -21,6 +21,6 @@ def test_drag_turns_children_in_the_same_handler_as_the_frame():
 
 
 def test_board_items_do_not_ease_their_transform():
-    for sel in (r"\.wb-object", r"\.node-card"):
-        for m in re.finditer(sel + r"[^{}]*\{([^}]*)\}", CSS):
-            assert not re.search(r"transition:[^;]*\btransform\b", m.group(1)), m.group(0)[:120]
+    for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", CSS):
+        if re.search(r"\.wb-object|\.node-card", m.group(1)):
+            assert not re.search(r"transition:[^;]*\btransform\b", m.group(2)), m.group(0)[:120]

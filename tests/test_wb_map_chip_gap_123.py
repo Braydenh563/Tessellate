@@ -1,4 +1,4 @@
-"""L-whiteboard-123: the Map chip holds its icon and the picker a token apart (measured 6.4px icon to word, 10.4px from the picker at 1440)."""
+"""Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-123: the Map chip holds its icon and the picker a token apart (measured 6.4px icon to word, 10.4px from the picker at 1440)."""
 
 from pathlib import Path
 

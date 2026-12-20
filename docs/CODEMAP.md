@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9841, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14832, test files 4346, tests 30207, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9842, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14832, test files 4346, tests 30207, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
-## Frontend functions (9841)
+## Frontend functions (9842)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -12663,11 +12663,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbZOrderStepPlan` | frontend/js/whiteboard-stacking.js:182 |
 | `wbZOrderTargets` | frontend/js/whiteboard-stacking.js:305 |
 
-### frontend/js/whiteboard-strokes.js (1)
+### frontend/js/whiteboard-strokes.js (2)
 
 | Name | File:line |
 |---|---|
-| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:4 |
+| `wbInitStrokes` | frontend/js/whiteboard-strokes.js:17 |
+| `wbIsPalm` | frontend/js/whiteboard-strokes.js:10 |
 
 ### frontend/js/whiteboard-structure-more.js (35)
 

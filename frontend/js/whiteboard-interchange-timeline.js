@@ -67,9 +67,9 @@
     renderWhiteboardNow();
     const said = `Brought in ${nounCount(periods.length, "period")} and ${nounCount(events, "event")}${tl.skipped ? `; ${nounCount(tl.skipped, "line")} left out` : ""}.`;
     wbAnnounce(said);
-    toast(said, "success");
+    toast(said, "info");
     return periods.length + events;
   }
 
-  Object.assign(window, { wbMermaidTimelineParse, wbImportMermaidTimeline });
+  Object.assign((window.WbInterchangeKit = window.WbInterchangeKit || { state: {} }), { wbMermaidTimelineParse, wbImportMermaidTimeline });
 })();

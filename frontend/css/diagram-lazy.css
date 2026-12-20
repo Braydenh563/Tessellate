@@ -2059,13 +2059,13 @@
   white-space: nowrap;
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 819.98px) {
   .dgm-viewnote {
     display: none;
   }
 }
 
-@media (max-width: 45rem) {
+@media (max-width: 599.98px) {
   .dgm-views .ph-text {
     display: none;
   }

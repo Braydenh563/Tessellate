@@ -1,4 +1,4 @@
-"""L-whiteboard-150: a Mermaid timeline imports onto a board as frames with stickies."""
+"""Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-150: a Mermaid timeline imports onto a board as frames with stickies."""
 import pathlib, subprocess, json, textwrap
 
 JS = pathlib.Path("frontend/js")
@@ -16,7 +16,7 @@ def test_parser_reads_sections_periods_events():
     prog = textwrap.dedent("""
       const window = {}; globalThis.window = window;
       %s
-      const r = window.wbMermaidTimelineParse(`timeline
+      const r = window.WbInterchangeKit.wbMermaidTimelineParse(`timeline
         title History
         section Early
           2002 : LinkedIn

@@ -1,4 +1,4 @@
-"""L-whiteboard-122: a stored board thumbnail carries the board's own ground, and the accent block fill never reaches the <img>.
+"""Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-122: a stored board thumbnail carries the board's own ground, and the accent block fill never reaches the <img>.
 
 Measured 2026-12-20 (a board with a sticky, thumbnail built by the app and fetched from /media/board-thumb): corner pixel
 45,80,23 for a board set to #2d5016 (container 45,80,22), 254,254,254 on the white default, 30,30,30 in the dark theme.

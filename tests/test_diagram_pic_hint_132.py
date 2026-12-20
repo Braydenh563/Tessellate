@@ -1,4 +1,4 @@
-"""L-whiteboard-132: the "pick a block in the list" line rides in the picture's corner, never a row of its own.
+"""Source text: the behaviour needs a browser, measured in the sweep noted below; this pins the code. L-whiteboard-132: the "pick a block in the list" line rides in the picture's corner, never a row of its own.
 
 Measured 2026-12-20, ER diagram at 1440: the hint paragraph is hidden (0px tall), the picture carries the line as data and aria-description.
 """

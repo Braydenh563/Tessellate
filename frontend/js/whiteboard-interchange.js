@@ -596,7 +596,7 @@
   async function wbImportMermaid(source, at = wbViewCentre(), parsed = null) {
     const kind = parsed ? "flowchart" : wbMermaidKind(source) || "flowchart";
     if (kind === "sequence") return wbImportMermaidSequence(source, at);
-    if (kind === "timeline") return window.wbImportMermaidTimeline(source, at);
+    if (kind === "timeline") return kit.wbImportMermaidTimeline(source, at);
     const graph = parsed || (kind === "state" ? wbMermaidStateParse(source) : kind === "class" ? wbMermaidClassParse(source) : diagramModel.parse(source) || { nodes: [], edges: [] });
     if (!graph.nodes.length) {
       toast("No diagram found. Start with a line like: flowchart TD, stateDiagram, classDiagram, sequenceDiagram or timeline", "info");
