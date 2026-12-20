@@ -475,6 +475,8 @@ def social_kind(message: str) -> str | None:
     one ("ty", "lol", "ok thx", "right ok", "wait what", "how r u", an emoji
     alone), else None: a turn with a question in it is a question. A question
     about what it is talking to is "who", whatever leads into it."""
+    if re.match(r"\s*translate\b", message or "", re.I):
+        return None  # "translate thank you to japanese" is a request, not thanks (L-chat-948)
     if kind := _spoken_to_kind(message):
         return kind
     raw = destretch(drop_filler((message or "").strip()))

@@ -639,7 +639,7 @@ def _busiest(found: list[Event], days: list[date], load: dict) -> str:
     free = [d for d in days if load[d] == 0 and d.weekday() < 5]
     #: One item is not a busy day (audit 1030 Z57: "Busiest day: Saturday with 1").
     said = f"Busiest day: {_long(busiest)}, with {realise.count_word(load[busiest])} items." if load[busiest] > 1 else ""
-    return " ".join(s for s in (said, f"Free weekdays: {', '.join(f'{d:%A}' for d in free)}." if free else "") if s)
+    return " ".join(s for s in (said, f"Free weekdays: {', '.join(_short(d) for d in free)}." if free else "") if s)
 
 
 def _task_groups(tasks: list) -> list[str]:
