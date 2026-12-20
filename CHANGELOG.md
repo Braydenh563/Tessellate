@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Logs: a skipped skill snapshot, an unreadable hub token or re-rank setting, and a web search with no close word now leave a log line instead of passing silently.
 - Chat: the edit_tasks tool is mapped to the tick and untick acts, so Chat reaches it from words too (L-general-1007, L-chat-288 map).
 - Library: Atlas's walk round the app reads "Atlas showed a place in the app" in Activity, not its log's raw names.
 - Settings: the lazy route host knows /hotkey and /power belong to the settings router, so the hotkey status and the battery reading reach it before Settings has loaded (L-general-997, L-general-999).
