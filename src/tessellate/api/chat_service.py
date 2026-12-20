@@ -44,7 +44,7 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn
+from tessellate.api import chat_named_records, chat_service_scope, chat_service_composed, chat_turn
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 
 from collections.abc import AsyncIterator
@@ -446,7 +446,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     grounding, grounding_event = _ground_final(req, prepared, t)
     if grounding_event is not None:
         yield _event(grounding_event)
-    yield from map(_event, model_chips(req.session, t, grounding))
+    yield from map(_event, [*model_chips(req.session, t, grounding), *chat_named_records.named_records_events(req.session, prepared, t.answer_text, lambda: _meta_event(req, prepared, t))])  # L-chat-1100
     if req.body.notes_only and t.answer_text and not req.body.peek and not private_turn.active() and not chat_service_parts.inside():
         _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
     #: A model that wrote a counted answer's words still gets its panel and its layout
