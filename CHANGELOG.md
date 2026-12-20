@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A typo is read as the notebook's own word before it is split in two: "acounting" is accounting, not "a counting" (`spelling._word_one_slip_away`, `tests/test_composer_reads_chatcd.py`); L-chat-747
 - Ask lists, as Matching records, the notes a composed or command answer links in its text but no search returned (new chat_pool_linked.py, `tests/test_ask_records_linked_962.py`); L-chat-962
 - The 300-word compose budget test warms on the long message and times it with the collector off (cpu_time reports the collector share), cap unchanged; L-chat-935.
 - Moved a cohesive block out of each of composer.py, composer_dialogue.py and lexical_filing.py (new composer_fit.py, composer_turn_frame.py, lexical_hold.py), re-exported, caps lowered; L-chat-928.
