@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9896, frontend ids 3019, CSS sections 557, backend routes 813, backend modules 15029, test files 4447, tests 30571, plan headings 671, app scripts 42, boot scripts 57, script files 645.
+Counts: frontend functions 9896, frontend ids 3019, CSS sections 557, backend routes 813, backend modules 15029, test files 4449, tests 30580, plan headings 671, app scripts 42, boot scripts 57, script files 645.
 
 ## Frontend functions (9896)
 
@@ -2221,33 +2221,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyAct` | frontend/js/avatars-act.js:140 |
-| `nameMarkBuddyAim` | frontend/js/avatars-act.js:406 |
-| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:531 |
-| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:503 |
-| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:535 |
-| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:729 |
-| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:551 |
-| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:500 |
-| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:542 |
-| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:521 |
-| `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:292 |
+| `nameMarkBuddyAim` | frontend/js/avatars-act.js:409 |
+| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:534 |
+| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:506 |
+| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:538 |
+| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:732 |
+| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:554 |
+| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:503 |
+| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:545 |
+| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:524 |
+| `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:295 |
 | `nameMarkBuddyNextVariant` | frontend/js/avatars-act.js:130 |
-| `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:312 |
+| `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:315 |
 | `nameMarkBuddyQuietEnter` | frontend/js/avatars-act.js:27 |
 | `nameMarkBuddyQuietWay` | frontend/js/avatars-act.js:23 |
 | `nameMarkBuddyRefit` | frontend/js/avatars-act.js:64 |
 | `nameMarkBuddyRefitClear` | frontend/js/avatars-act.js:115 |
-| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:580 |
-| `nameMarkBuddyScene` | frontend/js/avatars-act.js:363 |
-| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:607 |
-| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:714 |
-| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:708 |
+| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:583 |
+| `nameMarkBuddyScene` | frontend/js/avatars-act.js:366 |
+| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:610 |
+| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:717 |
+| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:711 |
 | `nameMarkBuddyShowy` | frontend/js/avatars-act.js:16 |
-| `nameMarkBuddyState` | frontend/js/avatars-act.js:664 |
-| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:657 |
-| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:479 |
-| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:641 |
-| `nameMarkBuddyVary` | frontend/js/avatars-act.js:333 |
+| `nameMarkBuddyState` | frontend/js/avatars-act.js:667 |
+| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:660 |
+| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:482 |
+| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:644 |
+| `nameMarkBuddyVary` | frontend/js/avatars-act.js:336 |
 | `nameMarkBuddyWalkIn` | frontend/js/avatars-act.js:44 |
 
 ### frontend/js/avatars-acts.js (7)
@@ -2409,8 +2409,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyNameProps` | frontend/js/avatars-notice.js:322 |
 | `nameMarkBuddyNotice` | frontend/js/avatars-notice.js:71 |
 | `nameMarkBuddyPointer` | frontend/js/avatars-notice.js:414 |
-| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:479 |
-| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:468 |
+| `nameMarkBuddyRoom` | frontend/js/avatars-notice.js:480 |
+| `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:469 |
 | `nameMarkBuddySound` | frontend/js/avatars-notice.js:332 |
 
 ### frontend/js/avatars-place.js (21)
@@ -2446,8 +2446,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyBand` | frontend/js/avatars-ride.js:337 |
 | `nameMarkBuddyBodyRecords` | frontend/js/avatars-ride.js:218 |
 | `nameMarkBuddyDrop` | frontend/js/avatars-ride.js:6 |
-| `nameMarkBuddyGlue` | frontend/js/avatars-ride.js:431 |
-| `nameMarkBuddyGlueBand` | frontend/js/avatars-ride.js:480 |
+| `nameMarkBuddyGlue` | frontend/js/avatars-ride.js:443 |
+| `nameMarkBuddyGlueBand` | frontend/js/avatars-ride.js:492 |
 | `nameMarkBuddyLodge` | frontend/js/avatars-ride.js:177 |
 | `nameMarkBuddyMoveBand` | frontend/js/avatars-ride.js:229 |
 | `nameMarkBuddyOverhang` | frontend/js/avatars-ride.js:285 |
@@ -2458,7 +2458,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyRide` | frontend/js/avatars-ride.js:128 |
 | `nameMarkBuddyRideBox` | frontend/js/avatars-ride.js:246 |
 | `nameMarkBuddyScroller` | frontend/js/avatars-ride.js:317 |
-| `nameMarkBuddyScrollsWith` | frontend/js/avatars-ride.js:468 |
+| `nameMarkBuddyScrollsWith` | frontend/js/avatars-ride.js:480 |
 | `nameMarkBuddySeen` | frontend/js/avatars-ride.js:305 |
 | `nameMarkBuddySway` | frontend/js/avatars-ride.js:107 |
 
@@ -2501,7 +2501,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:199 |
 | `nameMarkBuddySpots` | frontend/js/avatars-spots.js:158 |
 | `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:262 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:298 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:312 |
 
 ### frontend/js/avatars-state.js (9)
 
@@ -2595,27 +2595,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:201 |
-| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:161 |
-| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:175 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:215 |
+| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:175 |
+| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:189 |
 | `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:97 |
-| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:123 |
-| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:297 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:368 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:140 |
+| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:137 |
+| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:311 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:382 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:154 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:215 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:229 |
 | `nameMarkBuddyNear` | frontend/js/avatars-world.js:84 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars-world.js:47 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars-world.js:29 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:282 |
-| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:268 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:296 |
+| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:282 |
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:234 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:362 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:358 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:194 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:248 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:376 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:372 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:208 |
 
 ### frontend/js/avatars.js (15)
 
@@ -3275,30 +3275,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `companionThrowArrive` | frontend/js/companion-throw.js:134 |
 | `companionThrowAt` | frontend/js/companion-throw.js:283 |
 | `companionThrowAtTime` | frontend/js/companion-throw.js:418 |
-| `companionThrowClimb` | frontend/js/companion-throw.js:707 |
+| `companionThrowClimb` | frontend/js/companion-throw.js:711 |
 | `companionThrowDown` | frontend/js/companion-throw.js:255 |
-| `companionThrowFlat` | frontend/js/companion-throw.js:676 |
+| `companionThrowFlat` | frontend/js/companion-throw.js:680 |
 | `companionThrowHold` | frontend/js/companion-throw.js:275 |
 | `companionThrowLedges` | frontend/js/companion-throw.js:101 |
 | `companionThrowLift` | frontend/js/companion-throw.js:363 |
-| `companionThrowMiffed` | frontend/js/companion-throw.js:901 |
+| `companionThrowMiffed` | frontend/js/companion-throw.js:906 |
 | `companionThrowPick` | frontend/js/companion-throw.js:328 |
 | `companionThrowPlan` | frontend/js/companion-throw.js:376 |
 | `companionThrowRng` | frontend/js/companion-throw.js:62 |
 | `companionThrowSettle` | frontend/js/companion-throw.js:299 |
-| `companionThrowSettleSoon` | frontend/js/companion-throw.js:737 |
+| `companionThrowSettleSoon` | frontend/js/companion-throw.js:741 |
 | `companionThrowSide` | frontend/js/companion-throw.js:165 |
 | `companionThrowSlide` | frontend/js/companion-throw.js:206 |
 | `companionThrowStep` | frontend/js/companion-throw.js:79 |
-| `companionThrowTipOver` | frontend/js/companion-throw.js:725 |
+| `companionThrowTipOver` | frontend/js/companion-throw.js:729 |
 | `companionThrowUp` | frontend/js/companion-throw.js:226 |
 | `companionThrowWrapOn` | frontend/js/companion-throw.js:188 |
-| `nameMarkBuddyFlightStep` | frontend/js/companion-throw.js:771 |
-| `nameMarkBuddyShaken` | frontend/js/companion-throw.js:881 |
+| `nameMarkBuddyFlightStep` | frontend/js/companion-throw.js:775 |
+| `nameMarkBuddyShaken` | frontend/js/companion-throw.js:886 |
 | `nameMarkBuddyThrow` | frontend/js/companion-throw.js:551 |
-| `nameMarkBuddyThrowFeel` | frontend/js/companion-throw.js:752 |
-| `nameMarkBuddyThrowLand` | frontend/js/companion-throw.js:856 |
-| `nameMarkBuddyThrowSpot` | frontend/js/companion-throw.js:844 |
+| `nameMarkBuddyThrowFeel` | frontend/js/companion-throw.js:756 |
+| `nameMarkBuddyThrowLand` | frontend/js/companion-throw.js:860 |
+| `nameMarkBuddyThrowSpot` | frontend/js/companion-throw.js:848 |
 
 ### frontend/js/companion-travel.js (7)
 
@@ -16111,7 +16111,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17268 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17090 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2827 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4185 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4194 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14687 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5581 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6287 |
@@ -16287,7 +16287,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a chosen radio option is outlined, not only tinted (INBOX 464) | frontend/css/07-whiteboard-misc.css:13482 |
 | a disclosure arrow that matches the app's own carets | frontend/css/07-whiteboard-misc.css:3534 |
 | a disclosure is a control, so it answers the pointer | frontend/css/07-whiteboard-misc.css:3094 |
-| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1489 |
+| a face drawn once (avatars.js, `nameMarkCompose`) | frontend/css/characters-lazy.css:1495 |
 | a file tile shows what it has, not what it lacks | frontend/css/07-whiteboard-misc.css:3062 |
 | a file tile shows what it has, not what it lacks | frontend/css/library-lazy.css:749 |
 | a fold head's '?', beside its <summary> (INBOX 433) | frontend/css/07-whiteboard-misc.css:15229 |
@@ -16667,7 +16667,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 215 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4617 |
+| frontend/css/characters-lazy.css | 4626 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -37559,7 +37559,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30571)
+## Tests (30580)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37722,7 +37722,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_acts_1589.py | 6 |
 | tests/test_atlas_arm_over_hair_461.py | 3 |
 | tests/test_atlas_arm_over_hair_l461.py | 1 |
-| tests/test_atlas_aura_masculine_413.py | 1 |
+| tests/test_atlas_aura_masculine_413.py | 3 |
 | tests/test_atlas_beat_ride.py | 2 |
 | tests/test_atlas_blink_both_eyes_1644.py | 3 |
 | tests/test_atlas_blink_typing_397.py | 2 |
@@ -37747,6 +37747,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_idle_writes_1114.py | 2 |
 | tests/test_atlas_laugh_end_l184.py | 2 |
 | tests/test_atlas_lids_1301.py | 7 |
+| tests/test_atlas_lids_centre_1003.py | 2 |
 | tests/test_atlas_lids_follow.py | 4 |
 | tests/test_atlas_lite_mood_1565.py | 1 |
 | tests/test_atlas_lite_rest_389.py | 2 |
@@ -38278,7 +38279,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_events_feed.py | 27 |
 | tests/test_companion_face_controls_900.py | 4 |
 | tests/test_companion_fall_split_1463.py | 3 |
-| tests/test_companion_far_201.py | 6 |
+| tests/test_companion_far_201.py | 7 |
 | tests/test_companion_far_rest_l367.py | 3 |
 | tests/test_companion_hangwalk_1698.py | 2 |
 | tests/test_companion_head_box_l367.py | 2 |
@@ -38320,7 +38321,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_press_1207.py | 2 |
 | tests/test_companion_quiet_1463.py | 5 |
 | tests/test_companion_read_truncated_413.py | 1 |
-| tests/test_companion_release_warm_1111.py | 3 |
+| tests/test_companion_release_warm_1111.py | 4 |
 | tests/test_companion_remarks_743.py | 3 |
 | tests/test_companion_rest_bars_1111.py | 4 |
 | tests/test_companion_rest_w14.py | 13 |
@@ -38328,6 +38329,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_scan_1716.py | 11 |
 | tests/test_companion_screen_1107.py | 4 |
 | tests/test_companion_shaken_1107.py | 12 |
+| tests/test_companion_side_lean_step_aside_1004.py | 3 |
 | tests/test_companion_spot_pingpong_113.py | 2 |
 | tests/test_companion_stacking.py | 8 |
 | tests/test_companion_state_1463.py | 8 |
@@ -42409,12 +42411,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:499 |
+| Needs hardware | docs/roadmap/LEDGER.md:491 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:493 |
+| Owner calls | docs/roadmap/LEDGER.md:485 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42597,7 +42599,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:730 |
+| Plan session briefs | docs/roadmap/LEDGER.md:722 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42655,25 +42657,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:94 |
-| chat | docs/roadmap/LEDGER.md:746 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:830 |
-| documents | docs/roadmap/LEDGER.md:282 |
-| documents | docs/roadmap/LEDGER.md:770 |
-| general | docs/roadmap/LEDGER.md:390 |
+| chat | docs/roadmap/LEDGER.md:738 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:822 |
+| documents | docs/roadmap/LEDGER.md:281 |
+| documents | docs/roadmap/LEDGER.md:762 |
+| general | docs/roadmap/LEDGER.md:386 |
 | graph | docs/roadmap/LEDGER.md:64 |
-| graph | docs/roadmap/LEDGER.md:734 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:842 |
+| graph | docs/roadmap/LEDGER.md:726 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:834 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:335 |
-| mindmap | docs/roadmap/LEDGER.md:782 |
-| timeline | docs/roadmap/LEDGER.md:374 |
-| timeline | docs/roadmap/LEDGER.md:806 |
-| ui-modernisation | docs/roadmap/LEDGER.md:341 |
-| ui-modernisation | docs/roadmap/LEDGER.md:794 |
-| whiteboard | docs/roadmap/LEDGER.md:269 |
-| whiteboard | docs/roadmap/LEDGER.md:758 |
-| world-class | docs/roadmap/LEDGER.md:378 |
-| world-class | docs/roadmap/LEDGER.md:818 |
+| mindmap | docs/roadmap/LEDGER.md:334 |
+| mindmap | docs/roadmap/LEDGER.md:774 |
+| timeline | docs/roadmap/LEDGER.md:372 |
+| timeline | docs/roadmap/LEDGER.md:798 |
+| ui-modernisation | docs/roadmap/LEDGER.md:340 |
+| ui-modernisation | docs/roadmap/LEDGER.md:786 |
+| whiteboard | docs/roadmap/LEDGER.md:268 |
+| whiteboard | docs/roadmap/LEDGER.md:750 |
+| world-class | docs/roadmap/LEDGER.md:376 |
+| world-class | docs/roadmap/LEDGER.md:810 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

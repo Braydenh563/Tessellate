@@ -261,6 +261,20 @@
   //: as long as it is there. The spot itself is kept.
   function nameMarkBuddyStepAside(spot, obstacles, far = 320) {
     if (!nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs)) return spot;
+    //: **A lean on a side steps along the side, up or down** (L-general-1004, the owner: "floating regardless of scroll and
+    //: not perched"): the edge runs vertically, so the old step along x carried it 128px into the panel's words, still
+    //: posed as leaning on nothing. Its x stays; y moves within the edge's own length.
+    if (spot.edge?.type === "side") {
+      const top = Math.max(0, spot.edge.top);
+      const bottom = Math.min(innerHeight, spot.edge.bottom) - NMB_H;
+      for (let d = 16; d <= far; d += 16) {
+        for (const y of [spot.y + d, spot.y - d]) {
+          if (y < top || y > bottom) continue;
+          if (!nameMarkBuddyHits(spot.x, y, spot.pose, obstacles, spot.legs)) return { ...spot, y };
+        }
+      }
+      return spot;
+    }
     //: Along its own edge, not off the end of it into the air (K25: Atlas
     //: stepped 96px aside off the board's dock and was then carried away).
     const along = spot.edge?.type === "top" || spot.edge?.type === "under" ? spot.edge : null;

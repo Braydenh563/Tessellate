@@ -385,21 +385,33 @@
     client(el) {
       return this.sizes?.get(el) || { cl: el.clientLeft, ct: el.clientTop, st: el.scrollTop, sh: el.scrollHeight, ch: el.clientHeight, cw: el.clientWidth };
     },
+    //: A microtask's end of a stack's boxes leaves a held set alone; `free(true)` is the holder letting go.
+    free(holder = false) {
+      if (this.held && !holder) return;
+      this.held = false;
+      this.boxes = this.sizes = this.areas = this.bands = null;
+    },
     glueEl(spot) {
       return spot.kind === "pinned" ? null : spot.anchor || (spot.edge && !["bar", "hang"].includes(spot.edge.kind) ? spot.edge.el : null);
     },
     //: Taken once in a stack: a caller that read first (a release, before its writes) keeps its boxes, and
     //: the placement it calls adds only what is missing (INBOX 1698-lag: the ledges' rects read after the
     //: release's writes were 76 to 161ms of forced layout at 4x, every drop).
-    read(spot) {
+    //: `hold`: kept until `free()` instead of for this stack. A throw's landing reads them in idle time during the flight and
+    //: lands on them (L-general-1005: the landing's own read came after the flight's per-frame writes, 86 to 107ms at 4x).
+    read(spot, hold = false) {
+      //: A held set a flight never landed on (a catch in the air) is stale after the longest flight.
+      if (this.held && performance.now() - this.heldAt > 6000) this.free(true);
       if (!this.boxes) {
         this.boxes = new Map();
         this.sizes = new Map();
         this.areas = new Map();
         this.bands = new Map();
-        queueMicrotask(() => {
-          this.boxes = this.sizes = this.areas = this.bands = null;
-        });
+        if (hold) {
+          this.held = true;
+          this.heldAt = performance.now();
+        }
+        else queueMicrotask(() => this.free());
       }
       //: The two ledges the band is cut by (`nameMarkBuddyLedges`).
       for (const id of ["top-bar", "phone-tab-dock", "status-bar"]) {

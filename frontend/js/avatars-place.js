@@ -468,7 +468,7 @@
     nmb.moveWhy = "covering a control";
     //: Over a control with no clear place along its edge: the next beat is a quarter second away,
     //: not 1.2 to 2.5s (companion dive 1107: a hang on Graph covered Search and Options 2.3 to 3.1s).
-    if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
+    if (aside.x !== here.x || aside.y !== here.y) nameMarkBuddyMoveTo(buddy, aside);
     else {
       clearTimeout(nmb.placeTimer);
       nmb.placeTimer = setTimeout(nameMarkBuddyBeat, 250);
