@@ -1029,7 +1029,7 @@
     //: Save to Library and Show captions (owner-1026b K18). A picture on a board stays on the board: it is
     //: not in the Library, not searched, not read. Save to Library files it (and starts its readers); Show
     //: captions draws a saved picture's caption as one muted line under it, off until asked for.
-    on("wb-fmt-tolibrary", "click", async () => {
+    wbFmtState.saveImagesToLibrary = async () => {
       const urls = wbFmtEntries().filter((e) => e.kind === "object" && e.item.kind === "image").map((e) => e.item.data?.url).filter(Boolean);
       let saved = 0;
       try {
@@ -1041,10 +1041,11 @@
           saved += 1;
         }
       } catch (err) {
-        return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => document.getElementById("wb-fmt-tolibrary")?.click()] });
+        return toast(err?.message || "The picture could not be saved to the Library.", true, { action: ["Try again", () => wbFmtState.saveImagesToLibrary()] });
       }
       toast(saved ? "Saved to the Library. Its caption is written in the background." : "That picture is already in the Library.");
-    });
+    };
+    on("wb-fmt-tolibrary", "click", () => wbFmtState.saveImagesToLibrary());
     on("wb-fmt-showcaption", "click", (e) => {
       const next = prefs.get("wb-show-captions", null) !== "1";
       prefs.set("wb-show-captions", next ? "1" : "0");

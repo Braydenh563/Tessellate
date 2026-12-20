@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Whiteboard: a picture on a board is already the board's own; right-click, Library, Add to the image library files it (L-whiteboard-129).
 - Whiteboard: a connector end dropped near an item's border, away from the fixed points, sits at that point on the edge (L-whiteboard-152).
 - Whiteboard: the closed left sidebar rail sizes to its tabs instead of a full-height empty column (L-whiteboard-124).
 - Whiteboard: a Mermaid timeline imports as one frame per period with a sticky per event, sections and title as text (L-whiteboard-150).

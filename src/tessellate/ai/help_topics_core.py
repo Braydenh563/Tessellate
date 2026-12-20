@@ -371,7 +371,7 @@ HELP_TOPICS: list[dict] = [
             "A scanned PDF is rasterised page-by-page and read by an OCR model "
             "(no Tesseract needed); you can pick the model or leave it automatic. A "
             "picture placed on a board or map is the exception: it stays on the board, "
-            "unlisted, unsearched and unread, until you select it and press Save to Library "
+            "unlisted, unsearched and unread, until you right-click it and choose Library, Add to the image library, or press Save to Library "
             "in Format (then it is filed and read like any other). Captions, in the row "
             "below it, draws a saved picture's caption as one muted line under it: on a "
             "board, under the pictures in a note's popup in the Graph and its timeline "
