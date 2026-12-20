@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9872, frontend ids 2979, CSS sections 557, backend routes 807, backend modules 14887, test files 4365, tests 30303, plan headings 671, app scripts 42, boot scripts 57, script files 642.
+Counts: frontend functions 9872, frontend ids 2979, CSS sections 557, backend routes 807, backend modules 14888, test files 4365, tests 30304, plan headings 671, app scripts 42, boot scripts 57, script files 642.
 
 ## Frontend functions (9872)
 
@@ -17475,7 +17475,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14887)
+## Backend modules (14888)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26841,21 +26841,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `audit_detail` | src/tessellate/ai/tools/tool_audit.py:49 |
 | `touched_note_ids` | src/tessellate/ai/tools/tool_audit.py:35 |
 
-### src/tessellate/ai/tools/tool_browser.py (12)
+### src/tessellate/ai/tools/tool_browser.py (13)
 
 | Name | File:line |
 |---|---|
-| `_browser_back` | src/tessellate/ai/tools/tool_browser.py:185 |
-| `_browser_find` | src/tessellate/ai/tools/tool_browser.py:160 |
-| `_browser_follow` | src/tessellate/ai/tools/tool_browser.py:152 |
-| `_browser_open` | src/tessellate/ai/tools/tool_browser.py:117 |
-| `_browser_read` | src/tessellate/ai/tools/tool_browser.py:127 |
+| `_browser_back` | src/tessellate/ai/tools/tool_browser.py:202 |
+| `_browser_find` | src/tessellate/ai/tools/tool_browser.py:177 |
+| `_browser_follow` | src/tessellate/ai/tools/tool_browser.py:169 |
+| `_browser_open` | src/tessellate/ai/tools/tool_browser.py:134 |
+| `_browser_read` | src/tessellate/ai/tools/tool_browser.py:144 |
 | `_current` | src/tessellate/ai/tools/tool_browser.py:63 |
-| `_fetch` | src/tessellate/ai/tools/tool_browser.py:101 |
-| `_pick_link` | src/tessellate/ai/tools/tool_browser.py:136 |
+| `_fetch` | src/tessellate/ai/tools/tool_browser.py:118 |
+| `_pick_link` | src/tessellate/ai/tools/tool_browser.py:153 |
 | `_push` | src/tessellate/ai/tools/tool_browser.py:70 |
 | `_require_on` | src/tessellate/ai/tools/tool_browser.py:58 |
-| `_view` | src/tessellate/ai/tools/tool_browser.py:79 |
+| `_view` | src/tessellate/ai/tools/tool_browser.py:96 |
+| `hold` | src/tessellate/ai/tools/tool_browser.py:79 |
 | `reset` | src/tessellate/ai/tools/tool_browser.py:50 |
 
 ### src/tessellate/ai/tools/tool_chats.py (10)
@@ -37256,7 +37257,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30303)
+## Tests (30304)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37636,7 +37637,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_brand_mark.py | 6 |
 | tests/test_brand_name.py | 10 |
 | tests/test_breakpoints.py | 3 |
-| tests/test_browser_tools.py | 18 |
+| tests/test_browser_tools.py | 19 |
 | tests/test_browser_tools_evals.py | 1 |
 | tests/test_bubble_fade_187.py | 2 |
 | tests/test_bubble_label_l729.py | 2 |
