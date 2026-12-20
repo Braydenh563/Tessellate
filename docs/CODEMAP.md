@@ -18016,10 +18016,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `clean` | src/tessellate/ai/address.py:54 |
 | `dashboard_append` | src/tessellate/ai/address.py:233 |
 | `greet` | src/tessellate/ai/address.py:131 |
-| `name_fits` | src/tessellate/ai/address.py:195 |
 | `name_fits` | src/tessellate/ai/address.py:225 |
 | `name_of` | src/tessellate/ai/address.py:60 |
 | `one_address` | src/tessellate/ai/address.py:177 |
+| `one_comma_fits` | src/tessellate/ai/address.py:195 |
 | `plan` | src/tessellate/ai/address.py:107 |
 | `read_set` | src/tessellate/ai/address.py:90 |
 | `reads_with_name` | src/tessellate/ai/address.py:213 |

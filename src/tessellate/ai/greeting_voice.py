@@ -135,7 +135,7 @@ def _pools(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> t
         plain.append((f"This is {voice.who}, and you are welcome here", "."))
     if voice.names_you:
         #: A prompt that asks for the name gets lines the name can end with one comma (L-chat-766).
-        plain = [(p, m) for p, m in plain if address.name_fits(p)] or plain
+        plain = [(p, m) for p, m in plain if address.one_comma_fits(p)] or plain
     return list(dict.fromkeys(plain)), list(dict.fromkeys(context))
 
 

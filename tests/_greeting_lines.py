@@ -28,7 +28,7 @@ def shown(voice: str, line: str, *, names_you: bool = False) -> str:
     phrase = line[:-1]
     persona = voice != "atlas"
     append = names_you or (not persona) or address.reads_with_name(phrase) or address.addressed(phrase)
-    if (mark == "?" and not names_you) or not address.name_fits(phrase):
+    if (mark == "?" and not names_you) or not address.one_comma_fits(phrase):
         append = False
     out, take = address.one_address(phrase, NAME, append)
     return out + (f", {NAME}" if take else "") + mark
