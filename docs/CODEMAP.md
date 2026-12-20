@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30655, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15067, test files 4472, tests 30656, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -462,17 +462,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `Power` | frontend/js/chat-progress.js:37 |
-| `aiWritingTrace` | frontend/js/chat-progress.js:133 |
+| `aiWritingTrace` | frontend/js/chat-progress.js:141 |
 | `batteryIndicatorSync` | frontend/js/chat-progress.js:29 |
 | `batteryModeOn` | frontend/js/chat-progress.js:24 |
-| `progressMotionWanted` | frontend/js/chat-progress.js:85 |
-| `progressPhaseText` | frontend/js/chat-progress.js:329 |
-| `scheduleThinkingWordTick` | frontend/js/chat-progress.js:246 |
-| `startThinkingWordRotation` | frontend/js/chat-progress.js:275 |
-| `stopThinkingWordRotation` | frontend/js/chat-progress.js:297 |
-| `typingDots` | frontend/js/chat-progress.js:351 |
-| `wheelScrollsHorizontally` | frontend/js/chat-progress.js:182 |
-| `wireHorizontalWheelScrolling` | frontend/js/chat-progress.js:215 |
+| `progressMotionWanted` | frontend/js/chat-progress.js:93 |
+| `progressPhaseText` | frontend/js/chat-progress.js:337 |
+| `scheduleThinkingWordTick` | frontend/js/chat-progress.js:254 |
+| `startThinkingWordRotation` | frontend/js/chat-progress.js:283 |
+| `stopThinkingWordRotation` | frontend/js/chat-progress.js:305 |
+| `typingDots` | frontend/js/chat-progress.js:359 |
+| `wheelScrollsHorizontally` | frontend/js/chat-progress.js:190 |
+| `wireHorizontalWheelScrolling` | frontend/js/chat-progress.js:223 |
 
 ### frontend/js/chat-agent.js (36)
 
@@ -37653,7 +37653,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30655)
+## Tests (30656)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40168,7 +40168,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_look_share_1108.py | 11 |
 | tests/test_looking_back_1114.py | 8 |
 | tests/test_loose_match.py | 4 |
-| tests/test_low_power_997.py | 7 |
+| tests/test_low_power_997.py | 8 |
 | tests/test_lower_flow_1683b.py | 3 |
 | tests/test_lower_pose_1111.py | 5 |
 | tests/test_magic_add_wording.py | 2 |
