@@ -29,6 +29,15 @@ _ROW = re.compile(
 #: Places in one call: a walk the person can follow and stop, not a film.
 MAX_PLACES = 6
 OUTCOMES = frozenset({"shown", "missing", "stopped"})
+#: Reveal keys whose opener does more than move and point (security review, L-chat-990): they create a
+#: board, a document, a chat or a space, open today's note (made if absent), start a recorder, or
+#: export. The tool is a read with no consent card, so a tainted turn must not reach them
+#: (`tests/test_screen_places.py` fails when an opener outside this set writes).
+WRITES = frozenset({
+    "meeting", "meeting-new", "voice-note", "chat-new", "chat-private", "chat-export", "chat-attach",
+    "doc-new", "doc-code", "doc-export", "doc-history", "board-new", "board-create", "map-create", "board-export",
+    "workspace-new", "space-rename", "todays-note",
+})
 
 
 @dataclass(frozen=True)
@@ -49,6 +58,8 @@ def places() -> tuple[Place, ...]:
         return ()
     seen: dict[str, Place] = {}
     for feature, command, how, key in _ROW.findall(source):
+        if how == "reveal" and key in WRITES:
+            continue
         name = feature or command
         seen.setdefault(name.casefold(), Place(name, how, key))
     return tuple(seen.values())
@@ -77,3 +88,32 @@ def resolve(said: str) -> Place:
     names = [p.name for p in places()]
     near = difflib.get_close_matches(" ".join(str(said).split()), names, n=4, cutoff=0.5) or [p.name for p in places() if asked & _words(p.name)][:4]
     raise LookupError(", ".join(near))
+
+
+# --- one walk, reported once -------------------------------------------------
+#: Walks the tool issued and the steps of each not yet reported: the audit route takes only these,
+#: each once, so a session cannot write rows for walks that never happened. In memory: a restart
+#: drops the walks in flight, whose rows are then refused rather than guessed.
+_ISSUED: "dict[str, set[str]]" = {}
+_KEEP = 64
+
+
+def issue(steps: list[dict]) -> str:
+    import secrets
+
+    walk = secrets.token_urlsafe(9)
+    _ISSUED[walk] = {step["name"] for step in steps}
+    while len(_ISSUED) > _KEEP:
+        _ISSUED.pop(next(iter(_ISSUED)))
+    return walk
+
+
+def claim(walk: str, name: str) -> bool:
+    """True once for each step of an issued walk."""
+    left = _ISSUED.get(walk)
+    if left is None or name not in left:
+        return False
+    left.discard(name)
+    if not left:
+        _ISSUED.pop(walk, None)
+    return True

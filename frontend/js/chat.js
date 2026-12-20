@@ -227,13 +227,12 @@ chatOpenActTarget.setting = function applyPageSetting(key, value) {
   applyAppearance();
   return [was, next];
 };
-//: What a tool result asks of the page (`client`): a device-only setting to apply, a file to download (L-chat-403, 404), places to show (L-chat-990).
+//: What a tool result asks of the page (`client`): a device-only setting to apply, a file to download (L-chat-403, 404).
 chatOpenActTarget.client = function applyToolClient(client) {
   if (!client) return;
   if (client.setting) chatOpenActTarget.setting(client.setting.key, client.setting.value);
   if (client.download) chatOpenActTarget({ kind: "export", id: 1, path: client.download });
-  //: `find_on_screen` (L-chat-990): the walk, its frame and its Stop are screen-driver.js.
-  if (client.screen) Promise.all([lazyScript("/css/screen-driver-lazy.css"), lazyScript("/js/screen-driver.js")]).then(() => chatOpenActTarget.screen(client.screen));
+  if (client.screen) lazyScript("/js/screen-driver.js").then(() => chatOpenActTarget.screen(client.screen, client.walk));
 };
 
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));

@@ -340,6 +340,7 @@ def web_read(url: str, session: Session = Depends(get_session)) -> dict:
     Deliberately not an embedded browser: the page is stripped to text on the
     server, so no third-party script, tracker, or iframe ever runs in the app.
     """
+    from tessellate.ai.tools import tool_browser
     from tessellate.search import websearch
 
     _require_web_search()
@@ -359,6 +360,7 @@ def web_read(url: str, session: Session = Depends(get_session)) -> dict:
         page = websearch.fetch_readable(url)
     except websearch.WebSearchError as exc:
         raise _fetch_failed(exc) from exc
+    tool_browser.hold(page)
     manager.log_action(session, "web_read", "chat", detail=url[:120])
     session.commit()
     return page

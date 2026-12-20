@@ -35,6 +35,7 @@ from tessellate.ai.tools.tool_write import _complete_reminder, _create_note, _de
 from tessellate.ai.tools.chats import _search_chat_history
 from tessellate.ai.tools.tool_chats import EDIT_CHATS
 from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
+from tessellate.ai.tools.tool_tasks import EDIT_TASKS_SPEC, LIST_TASKS_SPEC
 from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
 from tessellate.ai.tools.tool_browser import BROWSER_SPECS
 from tessellate.ai.tools.screen_tool import SCREEN_SPECS
@@ -975,6 +976,8 @@ TOOLS: dict[str, ToolSpec] = {
         EDIT_CHATS,
         LIST_GOALS,
         EDIT_GOALS,
+        LIST_TASKS_SPEC,
+        EDIT_TASKS_SPEC,
         ToolSpec(
             "search_help",
             #: Short on purpose: every tool's schema must fit a 32k window

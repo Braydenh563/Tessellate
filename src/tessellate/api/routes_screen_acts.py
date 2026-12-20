@@ -4,7 +4,7 @@
 and reports each step here as it ends: shown, missing (the control was not
 there) or stopped (the person stopped the run). One `audit_log` row a step,
 read back by `GET /audit?entity_type=screen`. Only a catalogue place is
-accepted, so this cannot be used to write arbitrary text into the log.
+accepted, and only as steps of a walk the tool issued, once each.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ class Step(BaseModel):
 
 
 class Walk(BaseModel):
+    walk: str = Field(min_length=1, max_length=40)
     steps: list[Step] = Field(min_length=1, max_length=screen_places.MAX_PLACES)
 
 
@@ -39,6 +40,9 @@ def log_screen_steps(body: Walk, session: Session = Depends(get_session)) -> dic
     found = [(screen_places.known(step.name), step.outcome) for step in body.steps]
     if any(place is None for place, _ in found):
         raise HTTPException(status_code=422, detail="That is not a place in the app.")
+    #: Only the steps of a walk the tool issued, each once (a session cannot forge rows).
+    if not all(screen_places.claim(body.walk, place.name) for place, _ in found):
+        raise HTTPException(status_code=422, detail="That walk is not one Atlas started.")
     for place, outcome in found:
         events.record(session, "ai_screen", "screen", None, f"{_SAID[outcome]} {place.name}", {"place": place.key, "outcome": outcome}, ACTOR)
     session.commit()

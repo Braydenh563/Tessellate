@@ -85,7 +85,9 @@ MID_LATE_TOPICS.extend(
                 "(shown as the task's due time; ticking either ticks the other) or parks "
                 "it for Someday, which writes #someday on the line; a note tagged someday "
                 "parks all of its tasks. The bar shows Open, Someday or Done. Private "
-                "notes stay out of the list."
+                "notes stay out of the list. Ask Atlas to list, add, tick or park a "
+                "task by its words, such as tick off the book flights task; it edits "
+                "the note as the tab does and asks first."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

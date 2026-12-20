@@ -588,7 +588,7 @@
   }
 
   async function revealFeature(key, arg = "") {
-    let target = REVEAL_TARGETS[key];
+    let target = Object.hasOwn(REVEAL_TARGETS, key) ? REVEAL_TARGETS[key] : undefined;
     //: `settings:<section>` is a row that names a whole pane ("Settings →
     //: Models"): the pane is the feature, so it is shown and not ringed.
     if (!target && key.startsWith("settings:")) {

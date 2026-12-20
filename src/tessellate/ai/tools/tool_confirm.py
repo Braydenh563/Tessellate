@@ -113,6 +113,7 @@ _LABELS = {
     "complete_reminder": lambda a, n: f"Mark reminder #{a.get('reminder_id', _NONE)} {'not done' if a.get('done') is False else 'done'}",
     "edit_chats": _edit_chats,
     "edit_goals": _edit_goals,
+    "edit_tasks": lambda a, n: f"Tasks: {str(a.get('action', '?')).replace('_', ' ')} {_q(a.get('task') or a.get('text'))} in {_notes(a, n)}",
     "audit_link_reasons": lambda a, n: f"Check the reasons on up to {a.get('limit', 'all')} note links",
     "restore_link_reasons": lambda a, n: f"Put back the link reasons from check #{a.get('log_id', _NONE)}",
     "check_learned": lambda a, n: "Check what the notebook has learned and drop what no longer holds",

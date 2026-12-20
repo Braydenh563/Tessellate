@@ -281,6 +281,15 @@ def asks_web(question: str) -> bool:
     return bool(_ASKS_WEB.search(question or ""))
 
 
+#: Plan mode's own sentence (`PLAN_PREFIX`, frontend/js/wiring.js): the request
+#: names the tool, so a small model must be handed it (owner, 2026-10-17).
+_PLAN_MODE_CUE = re.compile(r"\bcall make_plan\b", re.IGNORECASE)
+
+
+def asks_for_plan(question: str) -> bool:
+    return bool(_PLAN_MODE_CUE.search(question or ""))
+
+
 #: The words that name a doing ("made", "edited", "binned", "done") and an edit-history ask live here, in a leaf,
 #: so the part splitter (`composer_long`) and the records reader (`composer_query`) read them with no import cycle.
 #: The doing verbs, by what they ask for. "work on" and "do" are every kind of
