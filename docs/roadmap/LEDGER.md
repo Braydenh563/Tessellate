@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 24 | 0 | 1 | 3 | 24 |
+| documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 3 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 83 | 2 | 4 | 51 | 85 |
-| all | 0 | 339 | 2 | 8 | 233 | 341 |
+| all | 0 | 338 | 2 | 8 | 233 | 340 |
 
 ## Dispatch
 
@@ -446,7 +446,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-graph-124** `graph` blocked-hardware, S: Check a model polish for Compose into a draft cites every source note. From BACKLOG audit 2026-12-19, BL-9-19, area documents, impact 2. Evidence: Needs a real model
 - [ ] **L-documents-307** `documents` blocked-hardware, S: Judge the writing desk drafts of the five kinds with a real model. From BACKLOG audit 2026-12-19, BL-9-20, area documents, impact 2. Evidence: Needs scratchpad/llama-dev.sh serve and reading drafts
 - [ ] **L-documents-1340** `documents` open, M: Opening a 5,000-line code file still has one task over 50 ms (editor state build, parser slice). From frontend/js/documents-code.js. Evidence: frontend/js/documents-surface.js:openDocument, 5,000-line py open: docResetDocument setState 32 ms and the parser slice about 75 ms in one task, machine loaded
-- [ ] **L-documents-1341** `documents` open, M: Cold first Documents open: decide whether an idle warm of the library bundle and library-lazy.css is allowed, since L-general-154 forbids it and L-documents-302 needs it. From frontend/js/lazy-entries.js:517. Evidence: docscold47 at 1440, 5 runs: wall median 676 ms, thread CPU 332 (script 194, style 151, layout 39); L-general-154 bans idle warm of the library bundle
 - [ ] **L-graph-125** `graph` blocked-hardware, S: Check map of meaning clusters on real embeddings. From BACKLOG audit 2026-12-19, BL-9-21, area graph, impact 2. Evidence: Needs a notebook embedded by the real model
 - [ ] **L-chat-823** `chat` blocked-hardware, S: Verify prompt prefix reuse: compare prompt_eval_count round 2 against round 1 on a real model. From BACKLOG audit 2026-12-19, BL-11-18, area chat-ai, impact 2. Evidence: Needs a real model; keep_alive 30m set (ollama_client.py:307)
 - [ ] **L-chat-826** `chat` blocked-hardware, M: Eval cases for when the agent should call web_search, scored on a real model. From BACKLOG audit 2026-12-19, BL-13-10, area chat-ai, impact 2. Evidence: Needs pytest -m evals with a served model; tests/eval has no such cases
