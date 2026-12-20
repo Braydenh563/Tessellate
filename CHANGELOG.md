@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Search and Chat: a document is no longer matched or quoted for a word inside a file path or identifier in its code, and Chat records rank below notes (L-chat-718).
 - Chat: Matching records no longer list a note that has none of the question's words and was not used in the answer (L-chat-698).
 - Capture: the template picker previews the note as it will read, with a glyph and a one-line description on every row (L-chat-720).
 - Find anything: the kind tabs are one row that never wraps; kinds with matches come first with counts, the rest sit in a More menu, and Sort stays at the end (L-chat-724).
