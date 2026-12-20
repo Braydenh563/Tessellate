@@ -479,6 +479,18 @@
     });
   
   }
+  //: **The parse in slices, not in one task** (L-documents-292). The parser only works ahead of the view by about 100,000 characters, so a 5,000-line file is never whole on its own, and asking for the whole tree here ran the rest of the parse as one task of up to 50 ms. 10 ms at a time the work is kept (the parse context is shared), the rows stay as they are, and the walk comes once the tree is whole.
+  function docOutlineParsePending() {
+    const waits = (renderDocOutline.waits || 0) + 1;
+    if (waits <= 200 && !window.CM6.language.ensureSyntaxTree(docCmView.state, docCmView.state.doc.length, 10)) {
+      renderDocOutline.waits = waits;
+      clearTimeout(renderDocOutline.retry);
+      renderDocOutline.retry = setTimeout(renderDocOutline, 20);
+      return true;
+    }
+    renderDocOutline.waits = 0;
+    return false;
+  }
   function renderDocOutline() {
     const list = $("doc-outline");
     const wrap = $("doc-outline-wrap");
@@ -495,7 +507,7 @@
     const fileType = docFileType();
     let headings = [];
     if (fileType.previewable) headings = docScanHeadings(text);
-    else if (docCmView && window.CM6) headings = docCodeSymbols(window.CM6, docCmView.state, fileType.ext);
+    else if (docCmView && window.CM6) { if (docOutlineParsePending()) return; headings = docCodeSymbols(window.CM6, docCmView.state, fileType.ext); }
     //: Section links (L-documents-49): the `[[#^name|why]]` links between labelled sections, listed under Comments.
     docMathRender.sections.links(fileType.previewable ? text : "");
 

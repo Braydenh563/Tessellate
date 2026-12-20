@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Opening a large code file no longer parses the whole file inside the outline's one task: it parses 10 ms at a time and lists the symbols when the tree is whole; the 52 ms outline task is gone (L-documents-292, rest in L-documents-1103).
 - Code files can be up to 2,000,000 characters (prose stays at 500,000): one named limit per side, used by save, autosave, history and import, and the message names the right one (L-documents-291).
 - Search finds a code file by a literal phrase such as `x = 1`, one-letter words and symbols included, and the list, the total and the counts agree (L-documents-296).
 - Code editor, Python without the runner: one install prompt (the card notice's); the dock link and the panel's Install button are gone, and the panel repeats the notice's sentence and nothing more (L-documents-294).

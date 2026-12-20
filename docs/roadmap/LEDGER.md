@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
 | chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
-| documents | 0 | 40 | 0 | 1 | 3 | 40 |
+| documents | 0 | 41 | 0 | 1 | 3 | 41 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 24 | 0 | 4 | 25 | 24 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 358 | 2 | 9 | 231 | 360 |
+| all | 0 | 359 | 2 | 9 | 231 | 361 |
 
 ## Dispatch
 
@@ -299,6 +299,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-317** `documents` open, S: Dock command: Go to heading, a keyboard-reachable list of the document's headings. From L-documents-248.
 - [ ] **L-documents-318** `documents` open, S: ux-auditor and blind-tester pass over the document editor against the feature matrix (DOCUMENTS_PLAN 27). From L-documents-248.
 - [ ] **L-documents-319** `documents` open, M: Full screen as an app-wide toggle: F11 outside the editor, a top-bar button, the command palette and the View menu, state kept apart from the focus view. From L-documents-258.
+- [ ] **L-documents-1103** `documents` open, M: Opening a 5,000-line code file still has one task over 50 ms (editor state build, parser slice). From frontend/js/documents-code.js. Evidence: frontend/js/documents-surface.js:openDocument, 5,000-line py open: docResetDocument setState 32 ms and the parser slice about 75 ms in one task, machine loaded
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open
