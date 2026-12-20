@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_ahead, composer_chip_subject, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -1026,10 +1026,10 @@ def _place(text: str, today) -> str:  # noqa: ANN001  # a date
 
 
 def _frame_days(text: str, today) -> list[str]:  # noqa: ANN001  # a date
-    lead = text.strip().split("\n\n", 1)[0]
+    lead = composer_ahead.event_text(text.strip().split("\n\n", 1)[0])
     found = [when_words.resolve(phrase, datetime.combine(today, time_type(9))) for _s, _e, phrase in when_words.find(lead)]
     #: A yearless day `resolve` rolled a year on was this year's, said of the past (L-chat-327).
-    days = [d.replace(year=d.year - 1) if (d.date() - today).days > 300 and not re.search(r"\d{4}", p) else d for d, p in zip(found, [x[2] for x in when_words.find(lead)]) if d]
+    days = [d.replace(year=d.year - 1) if composer_ahead.rolled_ahead(d.date(), today, lead) and not re.search(r"\d{4}", p) else d for d, p in zip(found, [x[2] for x in when_words.find(lead)]) if d]
     return list(dict.fromkeys(d.date().isoformat() for d in days))[:FRAME_NOTES]
 
 

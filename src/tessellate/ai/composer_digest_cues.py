@@ -4,6 +4,7 @@ out of composer_digest and composer_digest_lines, which sit at their line caps."
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 
 from tessellate.ai import recognise_questions
 from tessellate.core.lazyre import lazy_compile
@@ -41,3 +42,41 @@ def names(question: str, inside: set[str], written: set[str]) -> set[str]:
     agreed = agreed_names(question, written)
     CAPITAL_ONLY.set(agreed - named)
     return named | agreed
+
+
+#: "Rent 210 a week" is an amount of money though it holds no sign (L-chat-940: "how much is rent" led with groceries).
+RATE = lazy_compile(r"\b\d[\d,.]*\s*(?:a|per|/|each)\s*(?:day|week|fortnight|month|quarter|year)\b", re.I)
+#: "what should I get mum", "what does she want": the lead is the line that says the wish, not the birthday's date (L-chat-940).
+WISH_ASK = lazy_compile(r"\b(?:what|which)\b.*\b(?:should|shall|can|could|do|does|would)\b.*\b(?:get|buy|give|gift)\b|\bwhat (?:does|do|did|would)\b.*\b(?:want|wish|like|love)\b|\bgift ideas?\b", re.I)
+
+
+class _Wish:
+    def search(self, text: str) -> bool:
+        return bool(re.search(r"\b(?:want|wants|wanted|wish|wishes|wished|likes?|loves?|would like|hoping|asked for|gift|present)\b", text or "", re.I))
+
+
+WISH = _Wish()
+
+
+#: Whether this answer is of one asked slot ("when", "how much", "where"): only then does "Also" hold the lines that share the
+#: subject and no more; "tell me about the dentist" says the whole note (L-chat-940).
+SLOT: ContextVar[bool] = ContextVar("digest_slot_ask", default=False)
+
+
+def fresh(stems):  # noqa: ANN001, ANN201
+    """`stems`, handed on after the last answer's slot ask is forgotten."""
+    SLOT.set(False)
+    return stems
+
+
+def slot(cue):  # noqa: ANN001, ANN201
+    """`cue`, handed on, noting whether the question asks for one slot."""
+    SLOT.set(cue is not None)
+    return cue
+
+
+def shares_subject(fact, stems) -> bool:  # noqa: ANN001
+    """Whether a line speaks of the subject: in its own words, or as a line of the note titled or filed for it ("She likes gardening")."""
+    from tessellate.ai import composer
+
+    return any(composer._holds(st, set(composer._words(fact.body)) | fact.view.filed_words | fact.view.title_words) for st in stems)  # noqa: SLF001

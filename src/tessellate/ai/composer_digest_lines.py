@@ -601,12 +601,14 @@ def _line_row(line_body: str, held: list[Fact]) -> dict:
 ALSO_ITEMS = 3
 
 
-def _also_held(held: list[Fact]) -> list[Fact]:
+def _also_held(held: list[Fact], label: str) -> list[Fact]:
     """What "Also" carries: the few facts that speak to the question, in the
-    note's order, not the rest of the note (audit 1030 Z15)."""
-    if len(held) <= ALSO_ITEMS:
+    note's order, not the rest of the note (audit 1030 Z15); the other labels keep theirs."""
+    if label != PHRASES["also"]:
         return held
     stems = _SUBJECT_STEMS.get()
+    #: Only the lines that share the subject, never the rest of the note (L-chat-940); a question with no subject keeps its lines.
+    held = [f for f in held if composer_digest_cues.shares_subject(f, stems)] if stems and composer_digest_cues.SLOT.get() else held
     ranked = sorted(range(len(held)), key=lambda i: (-sum(w in stems for w in composer._words(held[i].body)), i))
     return [held[i] for i in sorted(ranked[:ALSO_ITEMS])]
 
@@ -704,7 +706,8 @@ def _lines(out: _Out, facts: list[Fact], limit: int, skip: set[tuple] | None = N
     seen_days: list[date] = []
     last = None
     for i, (label, held) in enumerate(_one_note_lines(groups)[: limit + (MORE_LINES if more else 0)]):
-        held = _also_held(held) if label == PHRASES["also"] else held
+        if not (held := _also_held(held, label)):
+            continue
         written = held[0].view.written
         #: The time since the latest note told above that came before this
         #: one (gold Q2: "a week later, you tried the Viper", though the line

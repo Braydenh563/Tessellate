@@ -605,6 +605,8 @@ class Closing:
     def finish(self, answer: str) -> list[dict]:
         """The offer to add after the last event, when there is an answer and no chips. A reminder
         asked "when?" offers the times its sentence lists (F5)."""
+        if _sign_off(self.question):
+            return []
         if not self.asked and composer_chips.asks_time(answer):
             return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": composer_chips.TIME_CHIPS}}]
         #: A social turn ("heyy", "its been hot") has no subject: no statistics chips under it (INBOX 1749).
@@ -648,6 +650,13 @@ class Closing:
         text = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
         out = [self.see(e, text) for e in events]
         return out + self.finish(text)
+
+
+def _sign_off(question: str) -> bool:
+    """"bye", "goodnight", "whats up": nothing more is asked of the notes, so no chips are offered (L-chat-951)."""
+    from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+    return question_noise.social_kind(question) in ("bye", "how")
 
 
 def stumped_asks(session: Session, history: list[dict], today: date) -> list[str]:

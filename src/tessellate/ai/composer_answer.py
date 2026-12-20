@@ -14,7 +14,7 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_flavor, composer_refer, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -280,7 +280,7 @@ class _Answer:
         if not self.shift or s.kind not in ("prose", "item", "task") or self.verbatim:
             return None
         note = self.views[s.note_id]
-        shifted = realise.shift_person(text)
+        shifted = composer_refer.named_lead(realise.shift_person(text), note)
         #: "Slept 5 hours, felt awful all day." is the writer's doing: "You slept ..." (L-chat-482).
         shifted = composer_subject.give_subject(shifted) if s.kind == "prose" else shifted
         if shifted == text:

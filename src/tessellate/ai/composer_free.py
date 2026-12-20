@@ -8,6 +8,7 @@ import dataclasses
 import re
 from datetime import timedelta
 
+from tessellate.ai import composer_habits as habits
 from tessellate.ai import composer_plan as plan
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core.lazyre import lazy_compile
@@ -30,16 +31,20 @@ def _free(ctx: Ctx, text: str) -> Reply | None:
         return None
     start, end, said = win
     found, overdue = plan.events(ctx, start, end)
-    if start == end:
-        found = [*found, *(h for h in plan._habit_events(ctx, start) if h.text not in {e.text for e in found})]  # noqa: SLF001
+    found = habits.add(ctx, found, start, end)
     #: "am I free on 18 December" is a yes or no question: it opens on No before the day's items, Yes before an empty day
-    #: (L-chat-483); "do I have time" is not, a dated item can leave time.
+    #: (L-chat-483); "do I have time" is not, a dated item can leave time. A habit is no clash, and "thursday night" is not
+    #: clashed with by a 2pm item (L-chat-942).
     yes_no = bool(_AM_I_FREE.match(text))
-    if found:
+    dated, usual, clash = habits.clashing(found, text, yes_no)
+    if clash:
         reply = plan._due(ctx, win)  # noqa: SLF001
         return dataclasses.replace(reply, text=f"No. {reply.text}") if reply is not None and yes_no else reply
     span = plan._range_words(start, end, said, today)  # noqa: SLF001
-    return Reply(f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.")
+    free = f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free."
+    if dated:  #: items that day, none in the part asked
+        free = "Yes, nothing is timed then, so you look free."
+    return Reply("\n".join([free, *habits.usual_lines(usual)]))
 
 
 def _first(ctx: Ctx) -> Reply | None:

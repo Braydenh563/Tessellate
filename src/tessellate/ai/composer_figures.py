@@ -17,7 +17,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame, realise, recognise
+from tessellate.ai import composer_ahead, composer_frame, realise, recognise
 from tessellate.core.database import Entry
 
 FRAME_TURNS = 4
@@ -64,7 +64,7 @@ def _day(d: date, today: date) -> str:
 
 def _ahead(d: date, today: date) -> str:
     gap = (d - today).days
-    return f"{gap} day{'s' if abs(gap) != 1 else ''} {'away' if gap >= 0 else 'ago'}"
+    return f"{abs(gap)} day{'s' if abs(gap) != 1 else ''} {'away' if gap >= 0 else 'ago'}"
 
 
 # --- a calculator that keeps its last result -------------------------------------------
@@ -123,7 +123,17 @@ def _all_notes(session: Session) -> list[Entry]:
 
 
 def _name_of(entry: Entry) -> str:
-    return composer_frame.note_title(entry.content) or "Untitled"
+    """The note's title, or a title-less note's short name, never its whole first sentence."""
+    title = composer_frame.note_title(entry.content) or composer_frame.short_name({"content": entry.content})
+    return (title if str(entry.content or "").lstrip().startswith("#") else _noun_phrase(title)) or "Untitled"
+
+
+_CUT = re.compile(r"\s*(?:,|\b(?:is|are|was|were|starts?|begins?|ends?|on|at|in|due|for)\b).*$", re.I)
+
+
+def _noun_phrase(first_line: str) -> str:
+    """"Stats exam is 11 January at 2pm" as "Stats exam": what the line is about, up to its verb or day."""
+    return _CUT.sub("", first_line).strip() or first_line
 
 
 def _amounts(entry: Entry) -> dict[str, tuple[str, float]]:
@@ -292,16 +302,28 @@ def _events(session: Session, history: list[dict]) -> list[tuple[str, date]]:
         if not frame.get("dates") or not frame.get("note_ids"):
             continue
         found = _notes(session, frame["note_ids"][:1])
-        if found:
-            seen[datetime.strptime(frame["dates"][0], "%Y-%m-%d").date()] = _name_of(found[0])
+        day = _event_day(found[0], frame["dates"]) if found else None
+        if day:
+            seen[day] = _name_of(found[0])
     return [(name, d) for d, name in seen.items()]
+
+
+def _event_day(entry: Entry, days: list[str]) -> date | None:
+    """The day the note's own words give among the days an answer named: the day it was written is a different thing
+    and is never an event (L-chat-941)."""
+    said = composer_ahead.date_in(entry.content or "", date(2000, 1, 1))
+    for iso in days:
+        day = datetime.strptime(iso, "%Y-%m-%d").date()
+        if said and (day.month, day.day) == (said.month, said.day):
+            return day
+    return None
 
 
 def _dates_answer(question: str, events: list[tuple[str, date]], today: date) -> str | None:
     ordered = sorted(events, key=lambda e: e[1])
     if _UNTIL.search(question) and events:
         name, d = events[-1]
-        return f"{name} is {_ahead(d, today)}, on {_day(d, today)}."
+        return f"{name} {'is' if d >= today else 'was'} {_ahead(d, today)}, on {_day(d, today)}."
     if len(ordered) < 2 or not (_FIRST.search(question) or _BETWEEN.search(question) or _WHICH.match(question)):
         return None
     if _BETWEEN.search(question):

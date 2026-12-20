@@ -16,7 +16,7 @@ from tessellate.ai import (
     composer_ahead,
     composer_ask,
     composer_frame,
-    composer_property,
+    composer_property, composer_refer,
     composer_subject,
     factgraph, filed_name,
     realise,
@@ -786,7 +786,7 @@ def _fact_names_title(view, fact: str) -> bool:  # noqa: ANN001
 def _when_tail(view, fact: str, today: date) -> str:  # noqa: ANN001
     """", written on 11 August, ..." after a fact, or, for a fact whose own day is still ahead, how far off it
     is (", in 23 days"): the write date is noise beside it (R9-17)."""
-    ahead = composer_ahead.distance(fact, today)
+    ahead = composer_ahead.distance(fact, today) or composer_ahead.gone(fact, today)
     if ahead and _TIMED.get() and _WHEN_ASK.get():
         return f", {ahead}"
     #: A fact that carries its own date ("Her birthday is on 14 March") is not dated again by the day it was written (W8 B11).
@@ -802,7 +802,7 @@ def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
     noun = _KIND_NOUN.get(getattr(view, "kind", "note") or "note")
     #: "... that work in most settings:, from your note" (INBOX 1420).
     fact = fact.rstrip().rstrip(":;,").rstrip()
-    fact = _clause_list(fact) or fact
+    fact = composer_refer.named_lead(_clause_list(fact) or fact, view)
     if not noun and _title_only(view) and fact.lower() == view.title.strip().lower():
         return _only_a_title(view, today)
     if noun and view.title:
