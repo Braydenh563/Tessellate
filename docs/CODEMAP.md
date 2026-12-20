@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14830, test files 4334, tests 30180, plan headings 669, app scripts 42, boot scripts 57, script files 639.
+Counts: frontend functions 9837, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14830, test files 4335, tests 30187, plan headings 669, app scripts 42, boot scripts 57, script files 639.
 
 ## Frontend functions (9837)
 
@@ -15965,7 +15965,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17367 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17189 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2827 |
-| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4179 |
+| Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4185 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14786 |
 | Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5581 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6382 |
@@ -16521,7 +16521,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/board-lazy.css | 89 |
 | frontend/css/captions-lazy.css | 95 |
 | frontend/css/capture-card-lazy.css | 210 |
-| frontend/css/characters-lazy.css | 4609 |
+| frontend/css/characters-lazy.css | 4615 |
 | frontend/css/chat-folders-lazy.css | 80 |
 | frontend/css/chat-order-lazy.css | 20 |
 | frontend/css/chat-private-lazy.css | 18 |
@@ -37100,7 +37100,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30180)
+## Tests (30187)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37308,7 +37308,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_saccade_1109.py | 4 |
 | tests/test_atlas_scroll_hold_202.py | 9 |
 | tests/test_atlas_shape.py | 54 |
-| tests/test_atlas_sleep_eyes_593.py | 2 |
+| tests/test_atlas_sleep_eyes_593.py | 3 |
 | tests/test_atlas_sleep_z.py | 2 |
 | tests/test_atlas_spell_lean_957.py | 9 |
 | tests/test_atlas_stars.py | 7 |
@@ -37774,6 +37774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_command_row_shape.py | 3 |
 | tests/test_commands_own_words.py | 4 |
 | tests/test_companion_act_end_kept.py | 3 |
+| tests/test_companion_act_parity_802.py | 6 |
 | tests/test_companion_acts_l178.py | 12 |
 | tests/test_companion_after_layout_l367.py | 5 |
 | tests/test_companion_aloft_bars_1111.py | 4 |
@@ -41836,12 +41837,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:689 |
+| Needs hardware | docs/roadmap/LEDGER.md:687 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:661 |
+| Owner calls | docs/roadmap/LEDGER.md:659 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42024,7 +42025,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:920 |
+| Plan session briefs | docs/roadmap/LEDGER.md:918 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42081,25 +42082,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:87 |
-| chat | docs/roadmap/LEDGER.md:936 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1020 |
+| chat | docs/roadmap/LEDGER.md:934 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:1018 |
 | documents | docs/roadmap/LEDGER.md:334 |
-| documents | docs/roadmap/LEDGER.md:960 |
+| documents | docs/roadmap/LEDGER.md:958 |
 | general | docs/roadmap/LEDGER.md:487 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:924 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1032 |
+| graph | docs/roadmap/LEDGER.md:922 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:1030 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:402 |
-| mindmap | docs/roadmap/LEDGER.md:972 |
+| mindmap | docs/roadmap/LEDGER.md:970 |
 | timeline | docs/roadmap/LEDGER.md:470 |
-| timeline | docs/roadmap/LEDGER.md:996 |
+| timeline | docs/roadmap/LEDGER.md:994 |
 | ui-modernisation | docs/roadmap/LEDGER.md:408 |
-| ui-modernisation | docs/roadmap/LEDGER.md:984 |
+| ui-modernisation | docs/roadmap/LEDGER.md:982 |
 | whiteboard | docs/roadmap/LEDGER.md:304 |
-| whiteboard | docs/roadmap/LEDGER.md:948 |
+| whiteboard | docs/roadmap/LEDGER.md:946 |
 | world-class | docs/roadmap/LEDGER.md:474 |
-| world-class | docs/roadmap/LEDGER.md:1008 |
+| world-class | docs/roadmap/LEDGER.md:1006 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

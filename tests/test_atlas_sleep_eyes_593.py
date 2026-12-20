@@ -28,3 +28,10 @@ def test_asleep_pupil_has_no_gaze():
         r"#nm-buddy:is\(\.nmb-attend, \.nmb-watch, \.nmb-sleep, \.nmb-act-nap, \.nmb-act-lie\) \.nm-atlas \.atl-pupil \{ --atl-px: 0px; --atl-py: 0px; --atl-lean-dir: 0; \}",
         CSS,
     )
+
+
+def test_sleepy_mood_standing_keeps_open_eye_806():
+    # L-general-806: after a nap the mood stays sleepy; a figure that is up must not stand with its eyes shut.
+    i = CSS.index('#nm-buddy:not(:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie, .nmb-act-blanket, .nmb-act-cardnap, .nmb-act-yawn)) .nm-atlas[data-atlas-mood="sleepy"] {')
+    block = CSS[i : CSS.index("}", i)]
+    assert "--atl-open: 1" in block and "--atl-doze: 0" in block

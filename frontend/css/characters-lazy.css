@@ -4025,6 +4025,12 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy.nmb-act-yawn .nm-atlas { --atl-open: 0; --atl-happy: 0; --atl-squeeze: 0; --atl-shut: 0; --atl-doze: 1; --atl-brow-y: 0px; }
 
+/* L-general-806: a sleepy mood on a figure that is up (a nap or a lie just ended, the mood stays sleepy until the
+   minute's tick) keeps its open eye, with the drowsy lids; the shut eye is for the sleeping and the acts that shut it. */
+#nm-buddy:not(:is(.nmb-sleep, .nmb-act-nap, .nmb-act-lie, .nmb-act-blanket, .nmb-act-cardnap, .nmb-act-yawn)) .nm-atlas[data-atlas-mood="sleepy"] {
+  --atl-open: 1; --atl-doze: 0; --atl-lid: 0.08; --atl-low: 0.14;
+}
+
 /* Just woken (avatars.js, `nmb-groggy`, 5s): eyes open with a soft
    squint from below and slow blinks as it comes round, never a half-shut
    stare (INBOX 1301 D4; `tests/test_atlas_lids_1301.py` holds every lid
