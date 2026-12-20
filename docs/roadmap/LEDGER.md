@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
 | documents | 0 | 65 | 0 | 0 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
-| ui-modernisation | 0 | 43 | 0 | 1 | 25 | 43 |
+| ui-modernisation | 0 | 42 | 0 | 1 | 25 | 42 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 161 | 0 | 2 | 49 | 161 |
-| all | 0 | 562 | 0 | 3 | 230 | 562 |
+| all | 0 | 561 | 0 | 3 | 230 | 561 |
 
 ## Dispatch
 
@@ -419,7 +419,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-485** `ui-modernisation` open, S: [med] Focus indicator differs by control. From deep audit ux 2026-12-19, UX-09, med consistency. Evidence: focus.js both themes: `.search-field-input` x6 shows a 1 px bottom border and fill change only; #dash-find and #first-steps-name a 2 px outline; `strong.library-card-title` focusable with no change Verified: run. Fix (the class): one focus-ring token (2 px outline, offset) applied to every focusable, the search-field recipe included; drop tabindex from the title or give it the ring
 - [ ] **L-ui-modernisation-486** `ui-modernisation` open, M: [med] Search fields: 14 of 35 skip the recipe. From deep audit ux 2026-12-19, UX-10, med consistency. Evidence: finder-input, #settings-search (bordered, no magnifier), wb-template-search, dash-widgets-search, ask-history-search, web-query, graph-group-query, doc-outline-filter, wb-search-input, global-find-input, ocr-find, learned-search, tool-filter, index.html:3319 Verified: code + run (Settings). Fix (the class): `.search-field-input` everywhere plus a lint in tests/test_ui_recipes.py
 - [ ] **L-ui-modernisation-487** `ui-modernisation` open, S: [med] Three automatic category palettes. From deep audit ux 2026-12-19, UX-11, med consistency. Evidence: categoryAutoDot notes-list-view.js:514 (hash into Tableau10), graphCategoryScale graph-render.js:159 (ordinal by order), hueFor dash-art.js (hash % 360); Travel red / green / blue on rail / graph / constellation, 1440 Verified: code + run (screenshots). Fix (the class): one `categoryColour(name)` used by all three
-- [ ] **L-ui-modernisation-488** `ui-modernisation` open, M: [low] Size ramps drift. From deep audit ux 2026-12-19, UX-12, low consistency. Evidence: button heights: graph 29 px x7 (off ramp); Notes buttons at 12, 12.8, 13.6, 14.72 px; Settings Packages head 14.72 vs 16 px on every other pane; 1440 Verified: run. Fix (the class): button size tokens (sm, md, lg) and one pane-head rule
 - [ ] **L-ui-modernisation-491** `ui-modernisation` open, S: [med] One dashboard, two note counts. From deep audit ux 2026-12-19, UX-15, med consistency. Evidence: hero, Digest, This week say 42; heatmap and status bar say 46 (4 private); 1440 Verified: run. Fix (the class): one count source with a single private-notes rule
 - [ ] **L-ui-modernisation-492** `ui-modernisation` open, M: [med] No-model state said three ways, plus two more indicators. From deep audit ux 2026-12-19, UX-16, med consistency. Evidence: Chat "No model connected...", Ask "Ollama is not answering at http://127.0.0.1:11434...", Settings "Nothing answered at ..."; plus "Model: off" and the AI switch; Connect mid-banner (ends x 1107 of 1392) Verified: run. Fix (the class): one no-model banner recipe and copy; 1906 a open, re-verified
 - [ ] **L-ui-modernisation-494** `ui-modernisation` open, S: [low] Password rule two ways. From deep audit ux 2026-12-19, UX-18, low copy. Evidence: #lock-setup-note "At least eight characters" vs #lock-error "Use at least 8 characters." Verified: run. Fix (the class): one string
