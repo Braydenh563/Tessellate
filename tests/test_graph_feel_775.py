@@ -94,7 +94,8 @@ def test_the_frame_is_fitted_before_the_playback_and_the_fits_wait_for_it():
     body = CANVAS[CANVAS.index("\nfunction gcFrameIntro(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcFrameIntro("))]
     assert 'fitGraphToView(s.svg, s.zoom, target, s.dims.w, s.dims.h, s.canvas?.style.opacity === "0");' in body
     assert "gcReveal(s);" in body
-    assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro) {" in CANVAS
+    # (A tree layout frames itself, so the live fit also stands down for `s.tree`.)
+    assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro && !s.tree) {" in CANVAS
     # Balancing on dots still on their way would undo the frame.
     assert "|| s.intro || s.fitPart) return;" in CANVAS
 

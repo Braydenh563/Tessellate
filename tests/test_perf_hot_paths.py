@@ -84,7 +84,12 @@ def test_a_paint_moves_the_dots_it_has() -> None:
     assert "dots.replaceChildren(" not in paint
     assert "edgesGroup.replaceChildren(" not in paint
     assert 'graphMinimapChildren(dots,' in paint
-    assert 'graphMinimapChildren(edgesGroup,' in paint
+    # The links' two drawings (arcs, straight lines) are `graphMinimapPaint.arcs` and `.lines` now (L-graph-92), each reusing its own.
+    minimap = _source("graph-minimap.js")
+    edges = minimap[minimap.index("graphMinimapPaint.arcs = ") : minimap.index("graphMinimapPaint.fill = ")]
+    assert 'graphMinimapChildren(edgesGroup, arcLinks.length, "path"' in edges and 'graphMinimapChildren(edgesGroup, ends.length / 2, "line"' in edges
+    # The group is cleared only when the drawing's kind changes (arc to line), never per paint.
+    assert edges.count("edgesGroup.replaceChildren();") == 2 and edges.count("edgesGroup.dataset.kind !== \"arc\"") + edges.count("edgesGroup.dataset.kind === \"arc\"") == 2
     assert "createElementNS" not in paint.split("const here")[0]
     assert "el[key] === value" in _body(_source("graph.js"), "graphMinimapSet")
 
