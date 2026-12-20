@@ -66,6 +66,9 @@ _running = threading.Lock()
 #: Held by every writer of a file's seal (the request path's `_settle` and the sweep's):
 #: a file is read against its row and written back as one step (L-general-792).
 _settling = threading.RLock()
+#: Rows of each kind `_stale_sealed` looks at per call, and where its next call starts.
+_SLICE = 500
+_cursor: dict[str, int] = {}
 
 
 def _path(stored_name: str | None, kind: str = "attachment") -> Path | None:
@@ -381,10 +384,14 @@ def _stale_sealed(session: Session) -> set[tuple[str, int]]:
     conn = session.connection()
     stale: set[tuple[str, int]] = set()
     for kind, query in (
-        ("attachment", "SELECT a.id, a.stored_name FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE e.is_private = 0"),
-        ("media", "SELECT id, filename FROM media_uploads WHERE in_private_note = 0"),
+        ("attachment", "SELECT a.id, a.stored_name FROM attachments a JOIN entries e ON e.id = a.entry_id WHERE e.is_private = 0 AND a.id > :after ORDER BY a.id LIMIT :n"),
+        ("media", "SELECT id, filename FROM media_uploads WHERE in_private_note = 0 AND id > :after ORDER BY id LIMIT :n"),
     ):
-        for row_id, name in conn.execute(text(query)).fetchall():
+        rows = conn.execute(text(query), {"after": _cursor.get(kind, 0), "n": _SLICE}).fetchall()
+        # L-general-794: a slice per unlock (a whole 4000-file notebook cost ~110 ms of CPU
+        # each time); the cursor wraps, so every file is looked at within a few unlocks.
+        _cursor[kind] = rows[-1][0] if len(rows) == _SLICE else 0
+        for row_id, name in rows:
             path = _path(name, kind)
             if path is not None and sealed_files.is_sealed(path):
                 found = conn.execute(_WANTED if kind == "attachment" else _WANTED_MEDIA, {"id": row_id}).first()

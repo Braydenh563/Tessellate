@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 170 | 0 | 13 | 50 | 170 |
-| all | 0 | 556 | 0 | 25 | 231 | 556 |
+| general | 0 | 169 | 0 | 13 | 50 | 169 |
+| all | 0 | 555 | 0 | 25 | 231 | 555 |
 
 ## Dispatch
 
@@ -623,7 +623,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-787** `general` open, S: filing_evidence.evidence recomputes each word's total over every category for every candidate (categories squared times words): compute the totals once per note in the caller; time it at 300 categories. From review of L-general-596, 2026-12-19. Evidence: src/tessellate/ai/filing_evidence.py:30 sums every category bag per shared word per candidate
 - [ ] **L-general-788** `general` open, S: deepflows settings flow put-back click is intercepted by #settings-modal at 1440 dark in CI only: find what the click targets outside the modal (scratchpad/ui-sweeps/deepflows-flows.js:758 putBack, clickSwitch) and wait on it, not on a timeout. From CI 984cf923, UI sweeps 3 of 4, 2026-12-19. Evidence: CI job 155861279847: FAIL settings @1440 dark [put them back] page.click: Timeout 8000ms, #settings-modal intercepts pointer events; passes locally on 984cf923 (69 s); main's sweep shard 4 also red on ad22df77
 - [ ] **L-general-791** `general` open, S: A picture flagged private while its caption or vision read ran is dropped when no key can seal the write, and not read again once released (T10 says the AI never reads a private picture; owner call whether a released picture is re-read). The grant sweep now header-reads every public attachment and picture file per unlock (on its thread): measure on a large notebook. From review of 3d5571e5 (L-general-784). Evidence: src/tessellate/ai/captioning.py caption_and_store, src/tessellate/entry/private_files.py _stale_sealed
-- [ ] **L-general-794** `general` open, S: Measure the per-unlock stale-seal scan; flag pictures when an encrypted note is made private. From review-784. Evidence: private_files.py after_grant starts _stale_sealed every unlock; manager_private.py embed_media skipped when content already ciphertext
 - [ ] **L-general-795** `general` open, S: Editing N objects on a private board loads the board's entry once per object (full row), not once. From L-general-789 review item 6. Evidence: database.py:_sealed_owner_private session.get(Entry, board_id): 14 full entries SELECTs for a 12-object commit on a private board (measured)
 - [ ] **L-general-796** `general` open, M: [med] Check lock order of _settling against the write transaction in _seal_if_private and private_space._seal_files. From 163 review item 6. Evidence: src/tessellate/api/routes_captions.py:62 _seal_if_private holds private_files._settling across a DB read while a request may hold the write transaction (possible lock inversion)
 - [ ] **L-general-797** `general` open, S: Search budget share flakes at the end of CI leg 1. From hub 4, PR 391 CI on f5aab1d5. Evidence: Tests (Python 3.12, leg 1) job 155918303374: test_budgets::test_each_server_share_stays_inside_its_cap[search] took 42.5 ms best of 3 against the 40 ms cap (measured 23 ms); passes locally; f5aab1d5 does not touch search. Same class as L-general-571 (closed): CPU time late in a 50-minute leg. Again on b796a8ac (3.12 leg 1, 53 min): test_finder_latency_row2 five-thousand route 151 ms against 150 ms; passes locally. Find why the leg's tail inflates process_time; never raise the cap.

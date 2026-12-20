@@ -462,3 +462,67 @@ def test_a_crash_after_the_commit_that_made_a_note_private_leaves_no_clear_pictu
     with vault.request_scope(client.token):
         private_files.seal_legacy()
     _assert_sealed(client, upload_id, name)
+
+
+# --- L-general-794: a note stored sealed before it is private, the sweep's budget --------
+
+
+def test_a_note_already_stored_sealed_seals_its_picture_when_made_private(signed_in):
+    """`set_private` skipped the embed when the text was already ciphertext (a
+    space that seals its notes, a flip that died after the text step), so the
+    picture stayed plain and unflagged under a private note."""
+    client = signed_in
+    upload_id, name = _upload(client)
+    entry_id = _note(client, name, private=False)
+    with vault.request_scope(client.token):
+        sealed_text = crypto.encrypt(vault.key(), f"lab visit ![shot](/media/{name})")
+    conn = sqlite3.connect(deps.get_config().db_path)
+    conn.execute("UPDATE entries SET content = ? WHERE id = ?", (sealed_text, entry_id))
+    conn.commit()
+    conn.close()
+    _assert_plain(upload_id, name)
+
+    _privacy(client, entry_id, True)
+    _assert_sealed(client, upload_id, name)
+    assert _raw(upload_id)[2]
+
+
+def _many_files(count: int) -> None:
+    from tessellate.core.database import Attachment, Entry
+    from tessellate.core.database_models_more import MediaUpload
+
+    root = deps.get_config().data_dir
+    (root / "uploads").mkdir(exist_ok=True)
+    (root / "media").mkdir(exist_ok=True)
+    with deps.get_db().session() as session:
+        note = Entry(content="public")
+        session.add(note)
+        session.flush()
+        for i in range(count):
+            (root / "uploads" / f"a{i}.bin").write_bytes(b"x" * 64)
+            (root / "media" / f"p{i}.png").write_bytes(b"\x89PNG" + b"y" * 64)
+            session.add(Attachment(entry_id=note.id, filename=f"a{i}.bin", stored_name=f"a{i}.bin"))
+            session.add(MediaUpload(filename=f"p{i}.png", original_name=f"p{i}.png"))
+        session.commit()
+
+
+def test_the_stale_seal_scan_costs_a_bounded_slice_of_a_big_notebook(signed_in):
+    """L-general-794: 2000 attachments and 2000 pictures cost about 110 ms of
+    CPU to scan whole on every unlock; a slice is bounded and the slices
+    together cover the notebook, so a stale file is still found."""
+    from tessellate.entry import private_files
+    from tests._clock import cpu_time
+
+    _many_files(2000)
+    stale_path = deps.get_config().data_dir / "media" / "p1900.png"
+    with vault.request_scope(signed_in.token):
+        sealed_files.seal(stale_path)  # sealed under a row nothing wants sealed
+        with deps.get_db().session() as session:
+            with cpu_time() as cpu:
+                first = private_files._stale_sealed(session)
+            assert cpu.took < 0.06
+            found = set(first)
+            for _ in range(10):
+                found |= private_files._stale_sealed(session)
+    private_files._cursor.clear()
+    assert any(kind == "media" for kind, _id in found)
