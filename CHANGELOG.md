@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- - Panels: one order on every movable panel head. Put back and move aside sit in the right-hand group with minimise and Close, after the title and its help; on Find anything, the recorder, suggestions, the quick note and the dictionary they sat beside or left of the title (L-chat-725).
 - - Panels: a panel head holds one minimise button however often the panel opens. A sheet's card is built again on each open, and its head was given another reset, push and minimise each time, the older ones tied to cards that were gone (L-chat-721).
 - - Notes: a titled note's card no longer shows its first sentence twice. The gist line is dropped when it repeats the opening of the body the card draws, title line and front matter aside (L-chat-711).
 - - Notes: Show more is on a card only when the fold hides something. A note the list holds as a trimmed preview is read whole and measured when its word count says it may fit; a 320-character note no longer carries a toggle that moved nothing (L-chat-710).

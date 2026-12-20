@@ -8438,11 +8438,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `panelAdopt` | frontend/js/panel-movable.js:497 |
 | `panelApply` | frontend/js/panel-movable.js:284 |
-| `panelChip` | frontend/js/panel-movable.js:966 |
+| `panelChip` | frontend/js/panel-movable.js:965 |
 | `panelClamp` | frontend/js/panel-movable.js:320 |
 | `panelClampMove` | frontend/js/panel-movable.js:54 |
 | `panelClampSize` | frontend/js/panel-movable.js:60 |
-| `panelCloseBtn` | frontend/js/panel-movable.js:892 |
+| `panelCloseBtn` | frontend/js/panel-movable.js:891 |
 | `panelDock` | frontend/js/panel-movable.js:402 |
 | `panelFit` | frontend/js/panel-movable.js:387 |
 | `panelFull` | frontend/js/panel-movable.js:439 |
@@ -8457,11 +8457,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelKeyDelta` | frontend/js/panel-movable.js:194 |
 | `panelLayout` | frontend/js/panel-movable.js:243 |
 | `panelMinHost` | frontend/js/panel-movable.js:861 |
-| `panelMinKey` | frontend/js/panel-movable.js:1062 |
-| `panelMinPlace` | frontend/js/panel-movable.js:953 |
-| `panelMinTray` | frontend/js/panel-movable.js:939 |
-| `panelMinimise` | frontend/js/panel-movable.js:993 |
-| `panelModalSync` | frontend/js/panel-movable.js:918 |
+| `panelMinKey` | frontend/js/panel-movable.js:1061 |
+| `panelMinPlace` | frontend/js/panel-movable.js:952 |
+| `panelMinTray` | frontend/js/panel-movable.js:938 |
+| `panelMinimise` | frontend/js/panel-movable.js:992 |
+| `panelModalSync` | frontend/js/panel-movable.js:917 |
 | `panelMovableOn` | frontend/js/panel-movable.js:248 |
 | `panelOf` | frontend/js/panel-movable.js:258 |
 | `panelPinned` | frontend/js/panel-movable.js:144 |
@@ -8469,11 +8469,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelPushOn` | frontend/js/panel-movable.js:141 |
 | `panelPushSide` | frontend/js/panel-movable.js:153 |
 | `panelPushSync` | frontend/js/panel-movable.js:156 |
-| `panelPushToggle` | frontend/js/panel-movable.js:1072 |
-| `panelReopen` | frontend/js/panel-movable.js:896 |
+| `panelPushToggle` | frontend/js/panel-movable.js:1071 |
+| `panelReopen` | frontend/js/panel-movable.js:895 |
 | `panelReset` | frontend/js/panel-movable.js:443 |
 | `panelResetSize` | frontend/js/panel-movable.js:457 |
-| `panelRestore` | frontend/js/panel-movable.js:1017 |
+| `panelRestore` | frontend/js/panel-movable.js:1016 |
 | `panelRestoreOn` | frontend/js/panel-movable.js:191 |
 | `panelSafe` | frontend/js/panel-movable.js:102 |
 | `panelSave` | frontend/js/panel-movable.js:469 |
@@ -8492,7 +8492,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `panelTitle` | frontend/js/panel-movable.js:864 |
 | `panelUnsnap` | frontend/js/panel-movable.js:407 |
 | `panelWatchOpen` | frontend/js/panel-movable.js:421 |
-| `panelWindowResized` | frontend/js/panel-movable.js:1084 |
+| `panelWindowResized` | frontend/js/panel-movable.js:1083 |
 | `panelZoneFor` | frontend/js/panel-movable.js:187 |
 | `panelZoneRect` | frontend/js/panel-movable.js:81 |
 
@@ -42550,12 +42550,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:549 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
-| Needs hardware | docs/roadmap/LEDGER.md:445 |
+| Needs hardware | docs/roadmap/LEDGER.md:444 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:438 |
+| Owner calls | docs/roadmap/LEDGER.md:437 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -42738,7 +42738,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:676 |
+| Plan session briefs | docs/roadmap/LEDGER.md:675 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -42796,25 +42796,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:84 |
-| chat | docs/roadmap/LEDGER.md:692 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:776 |
-| documents | docs/roadmap/LEDGER.md:250 |
-| documents | docs/roadmap/LEDGER.md:716 |
-| general | docs/roadmap/LEDGER.md:346 |
+| chat | docs/roadmap/LEDGER.md:691 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:775 |
+| documents | docs/roadmap/LEDGER.md:249 |
+| documents | docs/roadmap/LEDGER.md:715 |
+| general | docs/roadmap/LEDGER.md:345 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:680 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:788 |
+| graph | docs/roadmap/LEDGER.md:679 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:787 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:299 |
-| mindmap | docs/roadmap/LEDGER.md:728 |
-| timeline | docs/roadmap/LEDGER.md:333 |
-| timeline | docs/roadmap/LEDGER.md:752 |
-| ui-modernisation | docs/roadmap/LEDGER.md:304 |
-| ui-modernisation | docs/roadmap/LEDGER.md:740 |
-| whiteboard | docs/roadmap/LEDGER.md:242 |
-| whiteboard | docs/roadmap/LEDGER.md:704 |
-| world-class | docs/roadmap/LEDGER.md:337 |
-| world-class | docs/roadmap/LEDGER.md:764 |
+| mindmap | docs/roadmap/LEDGER.md:298 |
+| mindmap | docs/roadmap/LEDGER.md:727 |
+| timeline | docs/roadmap/LEDGER.md:332 |
+| timeline | docs/roadmap/LEDGER.md:751 |
+| ui-modernisation | docs/roadmap/LEDGER.md:303 |
+| ui-modernisation | docs/roadmap/LEDGER.md:739 |
+| whiteboard | docs/roadmap/LEDGER.md:241 |
+| whiteboard | docs/roadmap/LEDGER.md:703 |
+| world-class | docs/roadmap/LEDGER.md:336 |
+| world-class | docs/roadmap/LEDGER.md:763 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
