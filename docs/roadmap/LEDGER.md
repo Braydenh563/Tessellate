@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 2 | 25 | 40 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 166 | 0 | 12 | 50 | 166 |
-| all | 0 | 546 | 0 | 24 | 231 | 546 |
+| general | 0 | 165 | 0 | 12 | 50 | 165 |
+| all | 0 | 545 | 0 | 24 | 231 | 545 |
 
 ## graph
 - [ ] **L-graph-91** `graph` open, M: INBOX 1923 (a): Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to . From INBOX 1923 (a), owner 2026-12-16. Evidence: Arc: the tallest arc tops out near y 390 with ~180 px empty above, while the baseline labels (staggered two and three rows deep, "whoaaahhh" down to y 985) crowd the bottom. Fit must count the arc apex and the staggered label rows, then centre the whole on both axes; labels left of the first node ("I thought...", x 160) sit outside the arc span.
@@ -546,7 +546,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-696** `general` open, M: Collections: hand-made groups with a join table and no AI. From BACKLOG audit 2026-12-19, BL-23-2, area notes, impact 2. Evidence: No collections table in core/database.py
 - [ ] **L-general-697** `general` open, M: Forgotten connections widget: one background suggestion of two distant related notes. From BACKLOG audit 2026-12-19, BL-24-4, area dashboard, impact 2. Evidence: ai/facts.py:112 JUDGED_KINDS has no connection kind; renderNightWidget dash-night.js:197 shows other findings
 - [ ] **L-general-698** `general` open, S: Audit which dashboard widgets render markdown before adding more. From BACKLOG audit 2026-12-19, BL-24-5, area dashboard, impact 1. Evidence: No audit found; dash widgets strip markers per BL-22-9
-- [ ] **L-general-699** `general` open, S: Add SearXNG verdict to the doctor and health rows. From BACKLOG audit 2026-12-19, BL-25-1, area shell-settings, impact 2. Evidence: core/doctor.py rows cover python, disk, notes, port, model, search model, other devices; renderHealthBlock settings-health.js:79; no SearXNG row
 - [ ] **L-general-700** `general` open, S: Repair buttons beside doctor verdicts: Start SearXNG, pull the model again, re-index. From BACKLOG audit 2026-12-19, BL-25-2, area shell-settings, impact 2. Evidence: Doctor rows carry fix text only (settings-controls-maintenance.js:17-21)
 - [ ] **L-general-702** `general` open, S: One your-data head line in Settings, Privacy linking Export and the wipe. From BACKLOG audit 2026-12-19, BL-26-4, area security-privacy, impact 2. Evidence: Where your data went built (egress); no assembled page found
 - [ ] **L-general-704** `general` open, S: Add a paste-a-highlight box with source URL and title. From BACKLOG audit 2026-12-19, BL-65-1, area notes, impact 2. Evidence: source_url only in clip.js selection.js entry-card.js

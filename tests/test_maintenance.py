@@ -44,7 +44,7 @@ def test_every_app_row_is_shared_or_app_only(client):
     rows = client.get("/system/doctor").json()["rows"]
     names = [doctor.row_name(row["label"]) for row in rows]
     assert set(names) <= set(doctor.SHARED_ROWS) | set(doctor.APP_ROWS), names
-    for must in ("Python", "Disk", "Port", "Notes", "Last run", "Search model", "Other devices"):
+    for must in ("Python", "Disk", "Port", "Notes", "Last run", "Search model", "Other devices", "Web search"):
         assert must in names
     assert {"Ollama", "Provider"} & set(names)
     for row in rows:
@@ -252,3 +252,17 @@ def test_the_shortcut_route_answers_with_a_sentence_never_an_exception(client, m
     monkeypatch.setattr(maintenance, "make_shortcut", broken)
     response = client.post("/system/desktop-shortcut")
     assert response.status_code == 500 and "/home/someone" not in response.json()["detail"]
+
+
+def test_the_web_search_row_gives_searxng_a_verdict():
+    """L-general-699: the doctor had no SearXNG row. Loopback is probed, any other host is never called."""
+    row = doctor.web_search_row
+    assert row("", "duckduckgo")["status"] == "ok"
+    assert "DuckDuckGo" in row("", "auto")["value"]
+    assert row("", "searxng")["status"] == "warn" and row("", "searxng")["fix"]
+    up = row("http://127.0.0.1:8888", "searxng", listening=lambda url: True)
+    assert up["status"] == "ok" and "answering" in up["value"]
+    down = row("http://127.0.0.1:8888", "auto", listening=lambda url: False)
+    assert down["status"] == "warn" and "not answering" in down["value"] and down["fix"]
+    assert "not checked" in row("https://search.example", "searxng", listening=lambda url: None)["value"]
+    assert doctor._listening("https://search.example") is None

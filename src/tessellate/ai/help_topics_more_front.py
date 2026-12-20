@@ -721,7 +721,7 @@ FRONT_TOPICS: list[dict] = [
             "Settings, About, Maintenance runs the launcher's own actions from "
             "the app. Check this computer runs the checks doctor.sh and "
             "doctor.bat print (Python, free disk, the port, the model server, "
-            "the notes folder, the last launch) plus the search model and other "
+            "the notes folder, the last launch) plus the search model, web search (whether SearXNG answers) and other "
             "devices, each row with a tick, a warning or a cross and what to do. "
             "Reinstall on next start rebuilds the app's Python environment the "
             "next time start.sh or start.bat opens the app, the same as "
