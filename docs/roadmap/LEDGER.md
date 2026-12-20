@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 48 | 0 | 2 | 25 | 48 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 170 | 0 | 13 | 50 | 170 |
-| all | 0 | 557 | 0 | 25 | 231 | 557 |
+| general | 0 | 169 | 0 | 13 | 50 | 169 |
+| all | 0 | 556 | 0 | 25 | 231 | 556 |
 
 ## Dispatch
 
@@ -626,7 +626,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-791** `general` open, S: A picture flagged private while its caption or vision read ran is dropped when no key can seal the write, and not read again once released (T10 says the AI never reads a private picture; owner call whether a released picture is re-read). The grant sweep now header-reads every public attachment and picture file per unlock (on its thread): measure on a large notebook. From review of 3d5571e5 (L-general-784). Evidence: src/tessellate/ai/captioning.py caption_and_store, src/tessellate/entry/private_files.py _stale_sealed
 - [ ] **L-general-796** `general` open, M: [med] Check lock order of _settling against the write transaction in _seal_if_private and private_space._seal_files. From 163 review item 6. Evidence: src/tessellate/api/routes_captions.py:62 _seal_if_private holds private_files._settling across a DB read while a request may hold the write transaction (possible lock inversion)
 - [ ] **L-general-797** `general` open, S: Search budget share flakes at the end of CI leg 1. From hub 4, PR 391 CI on f5aab1d5. Evidence: Tests (Python 3.12, leg 1) job 155918303374: test_budgets::test_each_server_share_stays_inside_its_cap[search] took 42.5 ms best of 3 against the 40 ms cap (measured 23 ms); passes locally; f5aab1d5 does not touch search. Same class as L-general-571 (closed): CPU time late in a 50-minute leg. Again on b796a8ac (3.12 leg 1, 53 min): test_finder_latency_row2 five-thousand route 151 ms against 150 ms; passes locally. Find why the leg's tail inflates process_time; never raise the cap.
-- [ ] **L-general-800** `general` open, S: Filing fixture and harness per note kind (voice, OCR, clip, import, chat, 12 each) through real entry points, plus a two-space test; closes 608. From L-general-561 design, hub 5 2026-12-20. Evidence: tests/test_filing_accuracy.py:75 fixture has only line, pasted, joke, caption, list kinds; model path measures 0.742 against the 0.8 bar (line 24). Accept: per-kind table model off and on; 0 pending after background pass; 0 cross-space filings
 - [ ] **L-general-801** `general` open, S: Desktop companion: an asleep look with lid 1.0 for doze and nap. From L-general-562 design, hub 5 2026-12-20. Evidence: src/tessellate/core/overlay/faces.py:112 doze maps to sleepy lid=0.6 (faces.py:72). Accept: Pillow test, 0 iris pixels in the eye box on doze and nap frames
 - [ ] **L-general-802** `general` open, S: Companion parity test: in-app and desktop act tables, sleep and mood rules. From L-general-562 design, hub 5 2026-12-20. Evidence: frontend/js/avatars-acts.js and src/tessellate/core/overlay/catalogue.py are two act tables with no parity check. Accept: 0 mismatches outside an allowlist with written reasons
 
