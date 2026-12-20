@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Boards: a lone selected card or text box draws its resize and turn grips on a top layer (`.wb-handle-frame`), so a later overlapping item no longer covers them (measured: 5 of 8 size grips were covered, now 9 of 9 topmost; `scratchpad/ui-sweeps/wbhandlelayer.js`, L-whiteboard-121).
 - Whiteboard: the Notes sidebar cards show the kind and date under the gist and a thumbnail when the note has a picture (L-whiteboard-126).
 - Whiteboard: a picture on a board is already the board's own; right-click, Library, Add to the image library files it (L-whiteboard-129).
 - Whiteboard: a connector end dropped near an item's border, away from the fixed points, sits at that point on the edge (L-whiteboard-152).

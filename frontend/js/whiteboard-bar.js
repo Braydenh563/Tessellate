@@ -67,6 +67,8 @@
       if (!el.classList.contains("wb-selected")) el.classList.add("wb-selected");
       if (el.classList.contains("wb-in-group") !== grouped) el.classList.toggle("wb-in-group", grouped);
     }
+    //: A lone card or text box's grips draw on the top layer (L-whiteboard-121).
+    wbSyncHandleFrame(wanted.size === 1 && !inGroup ? [...wanted.keys()][0] : null);
   }
 
   //: Never moves focus: a map add (`wbMapAddChild`) opens the new topic's editor
