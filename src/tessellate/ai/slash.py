@@ -31,7 +31,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, slash_extra, slash_more, tool_history
+from tessellate.ai import realise, slash_extra, slash_more, slash_repair, tool_history
 from tessellate.ai.slash_more import _more, _notes, _rows, _tags_of
 from tessellate.ai.slash_table import TABLE
 
@@ -145,6 +145,8 @@ def _help(session: Session, arg: str, now: datetime) -> str:
     lines = "\n".join(f"- **{c.usage}**: {c.summary}" for c in COMMANDS.values())
     if asked in _NEARBY:
         return f"There's no /{asked} command. Try {_NEARBY[asked]}."
+    if asked and (found := slash_repair.near(asked, list(COMMANDS))):
+        return f"There's no /{asked} command. Did you mean {slash_repair.asked(found)}?"
     lead = f"There's no /{asked} command. " if asked else ""
     return f"{lead}Type one of these in the chat box; each answers from your notes with no AI:\n\n{lines}"
 
@@ -260,11 +262,23 @@ def answer(session: Session, text: str, now: datetime, *, typed_only: bool = Fal
         return None
     name, arg = read
     command = COMMANDS.get(name)
+    if command is None and name not in _NEARBY and (meant := slash_repair.sure(name, list(COMMANDS))):
+        #: One clear reading is run, and said (L-chat-853): "/recnt 5" is /recent 5.
+        return f"Read as /{meant} {arg}".rstrip() + f".\n\n{COMMANDS[meant].run(session, arg, now)}"
     if command is None:
         return _help(session, name, now)
     if spoken(text) != text:
         return None  # a sentence command: the turn answers the sentence
     return command.run(session, arg, now)
+
+
+def chips(session: Session, text: str, now: datetime) -> list[str]:
+    """The lines to tap under a typed command's answer (`slash_repair.chips`): the nearest
+    commands for a slip, the examples for a bare one; none for anything else."""
+    read = parse(text)
+    if read is None or spoken(text) != text or read[0] in _NEARBY:
+        return []
+    return slash_repair.chips(session, read[0], read[1], list(COMMANDS), now)
 
 
 def timeline(session: Session, name: str, arg: str, now: datetime) -> dict | None:

@@ -72,12 +72,14 @@ def more_topic() -> dict:
     return {
         "id": "slash-commands-more",
         "keywords": ("more slash commands", "edited command", "questions command", "on this day command", "starred command",
-                     "list command", "time command", "open command", "new command", "this week command", "with command"),
+                     "list command", "mistyped command", "command typo", "time command", "open command", "new command", "this week command", "with command"),
         "body": (
             f"More commands for the chat box, each with no AI. {listed} "
             "/time, /open, /new and /list are read as the plain sentence they stand for, so \"/new buy milk\" and "
             "\"create a note: buy milk\" are one thing, and a note is made only once you confirm. "
-            "A command typed without the words it needs says how to type it."
+            "A command typed without the words it needs says how to type it. "
+            "A mistyped command is put right: one clear reading is run and said (\"Read as /recent 5.\"), "
+            "and otherwise the nearest commands are offered to tap."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
