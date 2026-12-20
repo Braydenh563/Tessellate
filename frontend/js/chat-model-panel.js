@@ -227,6 +227,9 @@ personaOptions.pill = function chatVoicePill() {
   opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
   //: The whole name where the words are cut (a narrow dock, a long persona name).
   opener.title = `${named.replace(" · ", ", ")}: who answers, and how long the answers are`;
+  //: At a phone's width the pill sits in the options panel, so the gear says who is answering (L-chat-787).
+  const gear = $("chat-dock-more-btn");
+  if (gear) gear.title = `Chat options: answering as ${persona.value}`;
   const heading = wrap.querySelector(".menu-heading");
   wrap.addEventListener("click", () => (heading.textContent = personaHeading()), true);
   slot.replaceChildren(wrap);
