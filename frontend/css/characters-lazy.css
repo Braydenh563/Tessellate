@@ -2857,6 +2857,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   transform-box: fill-box;
   transform-origin: center;
 }
+/* L-world-class-1039: asleep the figure droops (atl-doze), so its drawn middle sits about 5 units under the aura's (4.4 to 5.5% of its
+   height in the large view, masculine, atlasaura.js limit 4%): the glow follows it down. */
+[data-atlas-mood="sleepy"] .nm-atlas .atl-aura { translate: 0 4px; }
 
 .nm-atlas .nmb-arm-l { transform-box: view-box; transform-origin: 25.6px 41px; }
 

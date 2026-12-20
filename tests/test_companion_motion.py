@@ -718,6 +718,10 @@ def test_it_peeks_down_from_under_the_top_bar() -> None:
     assert 'peekdown: { ms: 9000, w: 1.5, cool: 60000, poses: ["hang"] },' in AV
     act = _fn("nameMarkBuddyAct")
     assert 'if (was === "peekdown" && act !== "peekback" && !nameMarkBuddyStill()) act = act || "peekback";' in act
+    # L-world-class-1039: the peek back is chosen before `joined` is planned and is not blended (its first frame is
+    # peekdown's last), which took the exit jump from 33 to 10-13 px a frame.
+    assert act.index('act = act || "peekback"') < act.index("let joined =")
+    assert 'if (lidsOnly || (was === "peekdown" && act === "peekback")) change();' in act
     assert "&:is(.nmb-act-peekdown, .nmb-act-peekback) .nm-buddy-face { clip-path: inset(5px -80px -80px -80px); }" in CSS08
     for name in ("nmb-peekdown", "nmb-peekback"):
         assert f"@keyframes {name} {{" in CSS08

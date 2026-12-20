@@ -24,3 +24,12 @@ def _look(name: str) -> str:
 def test_both_looks_centre_the_aura_at_the_same_point():
     for look in ("masculine", "feminine"):
         assert re.search(r"\n    auraAt: \[33\.5, 46\],", _look(look)), look
+
+
+def test_asleep_the_aura_droops_with_the_figure_1039() -> None:
+    # L-world-class-1039 (atlasaura): the sleepy hang case sat 4.4 to 5.5% off the figure against a 4% limit in 5 of 5
+    # runs; with the 4px droop it passed 4 of 4.
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/characters-lazy.css").read_text()
+    assert '[data-atlas-mood="sleepy"] .nm-atlas .atl-aura { translate: 0 4px; }' in css
