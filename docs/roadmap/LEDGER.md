@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
-| chat | 0 | 215 | 0 | 3 | 55 | 215 |
+| chat | 0 | 216 | 0 | 1 | 55 | 216 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 61 | 0 | 1 | 25 | 61 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
-| world-class | 0 | 10 | 0 | 1 | 72 | 10 |
-| general | 0 | 179 | 0 | 3 | 49 | 179 |
-| all | 0 | 599 | 0 | 11 | 230 | 599 |
+| world-class | 0 | 10 | 0 | 0 | 72 | 10 |
+| general | 0 | 181 | 0 | 2 | 49 | 181 |
+| all | 0 | 602 | 0 | 7 | 230 | 602 |
 
 ## Dispatch
 
@@ -301,6 +301,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-960** `chat` open, S: An act said with one note attached is not read as an act in chat: 'tag it home' or 'tag note 2 home' with a note attached answers "Home is one of the app's own tools", no card. The attached note should be what 'it' means and the act should run through the usual card. From L-chat-944 build 2026-12-20. Evidence: src/tessellate/api/chat_request.py:463 (_bind_it leaves an attached turn alone); tests/test_it_after_made_l944.py::test_an_attached_note_wins_over_the_frame
 - [ ] **L-chat-961** `chat` open, M: [high] With a model on, a follow-up the focus readers do not answer still searches past the framed note: after 'when is my mid sem', 'what time?' fetched all 8 seeded notes and 'what room?' after another answer fetched notes outside the frame; the retrieval query should carry the last frame's subject and note ids (measured with the fake transport). From L-chat-938 leftover, 2026-12-20. Evidence: src/tessellate/api/chat_service_first.py:1
 - [ ] **L-chat-990** `chat` open, L: Agent drives the app's screen, with a visible border, a cancel and an audit log. From L-chat-830, L-chat-926, owner 2026-12-20 ~09:15Z. Evidence: Owner chose to build it: visible border while the agent drives, a cancel that always works, an audit log of every action; tool registry route and activity monitor exist. Opus design first, then build
+- [ ] **L-chat-991** `chat` open, L: In-app browser pane the AI and MCP clients can read and act on, sandboxed. From L-chat-878, owner 2026-12-20 ~09:35Z. Evidence: Owner chose to build it: a sandboxed in-app browser pane the AI and MCP clients can read and act on, after L-chat-990's border, cancel and audit log; Opus design and a security review first
 
 ## whiteboard
 - [ ] **L-whiteboard-120** `whiteboard` open, M: INBOX 1922 (a): Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a . From INBOX 1922 (a), owner 2026-12-16. Evidence: Rotating a frame: children (stickies first) turn with the frame in the same frame of the animation, no settle wobble. Reproduce with a sticky in a frame, record each child's angle per frame during a drag, assert they match.
@@ -670,6 +671,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-994** `general` open, S: Readwise and Kindle re-import adds new highlights only and keeps edits. From L-general-705, owner 2026-12-20 ~09:15Z. Evidence: Owner chose add new only: highlights already imported are skipped and edits kept
 - [ ] **L-general-995** `general` open, M: Optional extra: browser-like web reads for bot-walled sites, off by default. From L-general-691, owner 2026-12-20 ~09:25Z. Evidence: Owner chose an optional extra, off by default, turned on in Settings; named wall message stays when it is off; extras recipe in core/extras.py with pinned hashes
 - [ ] **L-general-996** `general` open, S: Make tessellate.localhost the default address, with a 127.0.0.1 fallback. From L-general-745, owner 2026-12-20 ~09:25Z. Evidence: Owner chose default; TESSELLATE_LOCAL_NAME is opt-in today (CHANGELOG 5531); fall back to 127.0.0.1 where .localhost does not resolve
+- [ ] **L-general-997** `general` open, M: Low power settings section, and ring and orbit animations paused when idle on any power. From L-chat-911, owner 2026-12-20 ~09:35Z. Evidence: Owner chose pause when idle on any power, plus a Low power section in Settings with toggles for what pauses or is allowed on battery and on mains (animations, art, background jobs, model warm-up); about 1,400 layouts a minute measured headless
+- [ ] **L-general-998** `general` open, L: Pip extras installed from per-platform hash lock files with --require-hashes. From L-general-683, owner 2026-12-20 ~09:35Z. Evidence: Owner chose per-platform hash lock files for pip extras, installed with --require-hashes; EXTRA_BOUNDS and pinned model hashes exist in core/extras.py; a script regenerates the locks
 
 ## Owner calls
 
@@ -678,13 +681,9 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-documents-306** `documents` owner-call, M: Diagram pan p95 under 16 ms on a quiet machine. From BACKLOG audit 2026-12-19, BL-5-20, area documents, impact 1. Evidence: Owner parked 2026-11-21; needs a quiet box at 1440 and 4x CPU; L-documents-102 not open
 - [ ] **L-graph-121** `graph` owner-call, S: Owner looks at shots/tess-pair.png for tessellation side by side. From BACKLOG audit 2026-12-19, BL-9-15, area graph, impact 1. Evidence: Owner's eyes; L-graph-12 not open in LEDGER
 - [ ] **L-ui-modernisation-506** `ui-modernisation` owner-call, S: Cut the companion's pointer-pass restyle further, which changes what the owner sees. From BACKLOG audit 2026-12-19, BL-11-12, area companions, impact 1. Evidence: Owner call (slower gaze or held morph); L-ui-modernisation-367 closed
-- [ ] **L-general-683** `general` owner-call, L: Pip extras with --require-hashes: owner decides if per-platform lock files are worth it. From BACKLOG audit 2026-12-19, BL-11-31, area security-privacy, impact 2. Evidence: Parked as cost over benefit; EXTRA_BOUNDS and pinned model hashes built (core/extras.py); L-world-class-691 not open
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) and decide a global capture hotkey. From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
-- [ ] **L-chat-878** `chat` owner-call, L: Owner decides whether to build an in-app browser pane that MCP clients can read and act on. From BACKLOG audit 2026-12-19, BL-in-app-browser-w-1, area harness, impact 1. Evidence: Parked IDEA, large security surface; revisit only on owner request; L-ui-modernisation-69
 - [ ] **L-chat-903** `chat` owner-call, S: Owner looks at the 0.3 to 0.9 unit companion sliver at large view. From BACKLOG audit 2026-12-19, BL-device-and-owner-34, area companions, impact 1. Evidence: Needs the owner's eyes; L867
-- [ ] **L-chat-911** `chat` owner-call, S: Owner decides decision 55 (pausing ring and orbit animations on mains power), then trace on Windows. From BACKLOG audit 2026-12-19, BL-device-and-owner-42, area performance, impact 2. Evidence: Re-measured 2026-11-14: 1,395 to 1,461 layouts a minute headless; L138, L231
-- [ ] **L-world-class-1031** `world-class` owner-call, L: Owner decides on a bundling step or merged boot files so status.js, notes-list.js, phone-shell.js can split. From BACKLOG audit 2026-12-19, BL-lag-rows-measure-5, area performance, impact 1. Evidence: tests/test_boot_diet3 BOOT_ELEMENTS 749 cap refuses new boot scripts and is not raised; L-world-class-810
 
 ## Needs hardware
 
