@@ -1698,10 +1698,10 @@ def _start_tray(
         "Tessellate",
         pystray.Menu(*menu_items),
     )
-    from tessellate.core import desk_companion, jobs
+    from tessellate.core import desk_companion, hotkey, jobs
 
     desk_companion.set_tray_refresh(desk_companion.tray_marshal(icon))
-    jobs.thread("tray-icon", lambda: _run_tray_loop(icon))
+    jobs.thread("tray-icon", lambda: (hotkey.start(lambda: _tray_new_note(window)), _run_tray_loop(icon)))
     return icon
 
 

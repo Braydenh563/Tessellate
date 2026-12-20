@@ -71,6 +71,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     "web_browser_reads": False,
     # Low power (core/power.py): what may run on battery and on mains.
     "power_last_on_battery": False,
+    # Global quick-capture hotkey (core/hotkey.py, L-general-999).
+    "quick_capture_hotkey": "Ctrl+Alt+N",
+    "quick_capture_hotkey_on": True,
     "power_animations_battery": True,
     "power_animations_mains": True,
     "power_art_battery": True,

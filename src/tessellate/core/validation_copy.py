@@ -53,6 +53,8 @@ PREFERENCE_LABELS: dict[str, str] = {
     "web_store_enabled": "Keeping web pages",
     "web_browser_reads": "Browser-like web reads",
     "power_animations_battery": "Low power switches",
+    "quick_capture_hotkey": "Capture hotkey",
+    "quick_capture_hotkey_on": "Capture hotkey on or off",
     "power_animations_mains": "Low power switches",
     "power_art_battery": "Low power switches",
     "power_art_mains": "Low power switches",

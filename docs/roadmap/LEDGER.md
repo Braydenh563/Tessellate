@@ -673,7 +673,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-993** `general` open, S: Calendar links carry the title only, never the note's text. From L-general-742, owner 2026-12-20 ~09:15Z. Evidence: Owner chose title only: the note's text stays in the app
 - [ ] **L-general-994** `general` open, S: Readwise and Kindle re-import adds new highlights only and keeps edits. From L-general-705, owner 2026-12-20 ~09:15Z. Evidence: Owner chose add new only: highlights already imported are skipped and edits kept
 - [ ] **L-general-996** `general` open, S: Make tessellate.localhost the default address, with a 127.0.0.1 fallback. From L-general-745, owner 2026-12-20 ~09:25Z. Evidence: Owner chose default; TESSELLATE_LOCAL_NAME is opt-in today (CHANGELOG 5531); fall back to 127.0.0.1 where .localhost does not resolve
-- [ ] **L-general-999** `general` open, M: Global quick-capture hotkey Ctrl+Alt+N, changeable, with clash detection. From L-general-687, owner 2026-12-20 ~09:45Z. Evidence: Owner chose a global quick-capture hotkey, Ctrl+Alt+N by default, changeable in Settings; registration failure (another program holds the keys) is detected and shown with a pick-another prompt; one small new dependency; the Windows overlay check stays with the owner
+- [ ] **L-general-1000** `general` open, M: Global capture hotkey on Linux and macOS. From L-general-999 (worker g2d). Evidence: core/hotkey.py registers with RegisterHotKey on Windows only; Linux (XGrabKey) and macOS have no backend and the Settings row says so. The Windows registration and the clash path are unrun on real Windows (tests fake the ctypes layer).
 
 ## Owner calls
 

@@ -3034,8 +3034,17 @@
                   shortcut. The key opens a one-line box on the Tessellate that is
                   already running; Enter saves the note and the box closes. On a
                   phone, Share to Tessellate does the same.
+                  In the Windows app the Capture hotkey (Ctrl+Alt+N) does this
+                  without a shortcut: it raises the window on a new note. If
+                  another program holds the keys, the line under it says so;
+                  type another combination, such as Ctrl+Alt+J.
                 </p>
               </div>
+              <div class="row gap" id="capture-hotkey-row">
+                <label class="check"><input type="checkbox" id="pref-capture-hotkey-on"> Capture hotkey</label>
+                <input type="text" id="pref-capture-hotkey" class="small" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Capture hotkey" aria-describedby="capture-hotkey-status">
+              </div>
+              <p class="muted small" id="capture-hotkey-status" role="status"></p>
               <div class="row gap">
                 <code id="capture-command" class="capture-command">tessellate --capture</code>
                 <button id="capture-command-copy" class="ghost small" type="button"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>

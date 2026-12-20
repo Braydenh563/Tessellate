@@ -83,6 +83,7 @@
     { key: "web_search_enabled", id: "pref-web-search" },
     { key: "web_store_enabled", id: "pref-web-store" },
     { key: "web_browser_reads", id: "pref-web-browser-reads" },
+    { key: "quick_capture_hotkey_on", id: "pref-capture-hotkey-on" },
     { key: "power_animations_battery", id: "pref-power-animations-battery" },
     { key: "power_animations_mains", id: "pref-power-animations-mains" },
     { key: "power_art_battery", id: "pref-power-art-battery" },
