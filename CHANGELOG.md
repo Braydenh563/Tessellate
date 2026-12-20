@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Harness: per-line provenance and the skill run budget checked as built; the plain-turn budget with rollback and the MCP consume half are their own rows (L-chat-847)
 - Jobs: timers and pools of the deadline, caption, resume and web-prefetch paths now run through core/jobs.py; the jobs table carries a schema version (a newer row is left queued) and a workspace, and `/jobs` narrows by `X-Workspace-ID` (L-general-1631)
 - Models: opt-in fallback addresses for chat and agent turns, tried in order on 429, 500, 502, 503, 504 or a refused connection, never mid-answer (L-chat-829)
 - Documents: a word in a note title or tag is no longer flagged as a typo by the grammar check; a private note adds none (L-general-1009, part)

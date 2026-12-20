@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 15 | 0 | 0 | 7 | 15 |
-| chat | 0 | 154 | 0 | 1 | 55 | 154 |
+| chat | 0 | 155 | 0 | 1 | 55 | 155 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 89 | 3 | 5 | 51 | 92 |
-| all | 0 | 323 | 3 | 10 | 233 | 326 |
+| all | 0 | 324 | 3 | 10 | 233 | 327 |
 
 ## Dispatch
 
@@ -159,7 +159,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-844** `chat` open, M: Add a render_mermaid check tool for the agent. From BACKLOG audit 2026-12-19, BL-96-19, area chat-ai, impact 2. Evidence: no such tool in ai/tools
 - [ ] **L-chat-845** `chat` open, L: Add tiered notebook-level AI memory. From BACKLOG audit 2026-12-19, BL-101-2, area chat-ai, impact 2. Evidence: no tiered memory code
 - [ ] **L-chat-846** `chat` open, M: Add per-note pinned AI context. From BACKLOG audit 2026-12-19, BL-109-10, area chat-ai, impact 3. Evidence: no pinned_context code; BACKLOG built claim not in HISTORY
-- [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-848** `chat` open, S: Harper suggestion UI in plain text boxes. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-7, area composer, impact 2. Evidence: past tense and polish built; plain-box suggestions not found; L-documents-268 is a different panel
 - [ ] **L-chat-851** `chat` open, M: Missing slash commands: edited, list, with, time, open, starred, thisweek, onthisday, questions, new. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-7, area composer, impact 3. Evidence: 19 commands in ai/slash.py slash_more.py slash_table.py; these not found
 - [ ] **L-chat-853** `chat` open, S: Typo repair chips for unknown slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-10, area composer, impact 2. Evidence: only slash.py:140 Try suggestions text
@@ -221,6 +220,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1109** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
+- [ ] **L-chat-1786** `chat` open, M: Harness A5: per-turn budget for plain chat agent turns, and a Stop that rolls back the turn's partial tool writes. From L-chat-847 split. Evidence: RunBudget (ai/budget.py) and the skill run's undo span exist; a plain chat agent turn has neither a per-turn budget nor a Stop that rolls back its partial tool writes
+- [ ] **L-chat-1787** `chat` open, L: Harness A7 consume half: use outside MCP servers as tools, behind a written trust model. From L-chat-847 split. Evidence: mcp_server.py and routes_mcp expose Tessellate to outside clients; nothing consumes an outside MCP server; needs the trust model decided first
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
