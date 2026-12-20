@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A note with no heading is now called the same thing everywhere it is listed: the graph label, the table view row title, the relations and path lists and the file an export names all take its first line with words in it, as plain words, cut at 60 (40 on the graph) with an ellipsis, and "Untitled note" when it has none (`manager_text.display_title`; L-general-1020).
 - Filing: a note a model filed that you rewrite whole (under 40 percent of its old words left) drops under the review line and offers the notebook's pick first, instead of keeping its old number; it is never moved by itself (L-general-1002).
 - Filing: a note saved after others over a notebook you filed by hand now reads "book the X" and "250 a night" as booking and a price, and an everyday word ("felt") no longer holds back a clear lead; the app's 30-note run goes from 24 to 26 right (L-general-1001).
 - Filing: measured that one shared word alone must still file (a two-point floor loses 3 of 60 held-out notes, 1 of 30 everyday notes and 2 learning-eval notes) and that confidence does not separate right from wrong filings (L-general-873).
