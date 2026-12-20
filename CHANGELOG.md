@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Ask: the Matching records column always shows and says "No matching records." when nothing matched (L-ui-modernisation-474)
 - Goals: the empty state has New goal and New list buttons (L-ui-modernisation-475)
 - Editor: the `[[` link menu says "No notes yet" or "No match" instead of closing on nothing (L-ui-modernisation-476)
 - No-model banners: the Connect split stays its own width at the end of the row beside the close, and the copy says no model is needed and what connecting one adds (L-ui-modernisation-472, 473)

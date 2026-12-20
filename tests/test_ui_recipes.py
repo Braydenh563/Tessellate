@@ -9124,3 +9124,11 @@ def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -
     assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+
+
+def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:
+    """L-ui-modernisation-474: a greeting (`search_mode` "none") hid the Matching records column; measured 2026-12-20
+    at 1440: after "hello there" the column is drawn (549px) and says "No matching records."."""
+    js = (ROOT / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+    assert 'search_mode === "none"' not in js
+    assert '.chat-half:last-child")?.classList.add("hidden")' not in js

@@ -1381,15 +1381,10 @@
     const rawList = $("raw-results");
     rawList.replaceChildren();
     digestMore.threads?.(null);
-    if (meta.raw_results.length === 0 && meta.search_mode === "none") {
-      // Nothing was searched for, the message was not a question about the
-      // notes. "No matching records" would report a failed search that never
-      // happened, which is the half of the greeting case that read as broken.
-      $("chat-results").classList.remove("hidden");
+    //: The records column always shows (L-ui-modernisation-474, the owner 2026-12-14): a message that was no question about
+    //: the notes (`search_mode` "none") says "No matching records." like any search with no hits, instead of the column vanishing.
+    $("chat-results").classList.remove("hidden");
     $("ask-idle")?.classList.add("hidden");
-      document.querySelector(".chat-half:last-child")?.classList.add("hidden");
-      return;
-    }
     document.querySelector(".chat-half:last-child")?.classList.remove("hidden");
     //: Under 600px Matching records is one closed row (INBOX 1843, 10-responsive.css).
     const fold = $("ask-records-fold");
