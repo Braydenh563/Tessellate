@@ -13,7 +13,7 @@ import io
 import re
 from datetime import datetime
 
-from tessellate.entry.app_import import Imported, ReadResult, _text
+from tessellate.entry.import_types import Imported, ReadResult, _text
 
 #: Kindle's `My Clippings.txt` separates entries with this line.
 _SEPARATOR = re.compile(r"^={5,}\s*$", re.M)

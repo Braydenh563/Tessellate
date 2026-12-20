@@ -96,7 +96,8 @@ CASES = [
     ("how do i change a note's title", "links", RENAME),
     ("how do i edit a note's name", "links", RENAME),
     ("how do i rename a board", "whiteboard-selection", "Rename a board"),
-    ("how do i delete all my notes", "delete-data", "A deleted note, document or reminder goes to the bin first"),
+    #: L-general-991 added Delete everything in Settings: it is the sentence that empties the notebook, so it leads (the bin sentence is about one note).
+    ("how do i delete all my notes", "delete-data", "To empty the notebook, press Delete everything"),
     #: L-chat-349 made the Chats list lead (its menu line names Rename); `test_guide_lead_topics` holds the lead.
     ("how do I rename a chat", "chat-list", "Each chat's menu renames"),
 ]

@@ -212,20 +212,24 @@ _TRY = (
 
 
 def overview(
-    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
+    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
     """The composed rundown of what the assistant can do: shorter for "briefly",
-    longer for "everything", the same words never twice in a row."""
+    longer for "everything", the same words never twice in a row. `speaker` is
+    who says it: the chat's default voice is Atlas (L-chat-862, the owner's "the
+    Atlas voice stays"), so the chat names it; a persona's reply and the text a
+    model is handed name no one (L-chat-769, 790), which is the default here."""
     from tessellate.ai import phrasing
 
     pick = lambda key, options: phrasing.choose(options, f"capability:{key}", recent, seed)  # noqa: E731
     professional = voice == "professional"
     model = pick("model", _MODEL[model_running])
     asked = question or ""
+    named = f"I'm {speaker}. " if speaker else ""
     if _SHORT.search(asked):
-        return " ".join([pick("short", _SHORT_LINE), model])
+        return named + " ".join([pick("short", _SHORT_LINE), model])
     count = 6 if _LONG.search(asked) else 3
-    lines = [pick("open", _OPENING["professional" if professional else "natural"])]
+    lines = [named + pick("open", _OPENING["professional" if professional else "natural"])]
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)
@@ -329,7 +333,7 @@ def privacy_line(question: str) -> str | None:
 
 
 def answer(
-    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
+    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
     """The capability line for `question`: whether, how, and the switch.
     `prefs` are the saved preferences (the switches' state)."""
@@ -339,7 +343,7 @@ def answer(
     if _PRIVACY.match(text):
         found = [c for c in CAPABILITIES if c.key == "privacy"]
     if not found:
-        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject)
+        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
     c = found[0]
     if c.key == "privacy":
         return _private(c, text)

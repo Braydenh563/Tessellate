@@ -3263,6 +3263,47 @@
      "label": "ph:warning The diagram would not draw: an arrow has nothing after it"
     }
    }
+  ],
+  "add_event": [
+   {
+    "args": {
+     "text": "Dinner with Sam",
+     "when": "tomorrow 19:00"
+    },
+    "result": {
+     "id": 2,
+     "text": "Dinner with Sam",
+     "start": "2026-10-12T19:00:00+00:00",
+     "end": null,
+     "location": null,
+     "people": [
+      "Sam"
+     ],
+     "label": "📅 Added an event for Mon 12 Oct 2026 19:00"
+    }
+   }
+  ],
+  "list_events": [
+   {
+    "args": {},
+    "result": {
+     "events": [
+      {
+       "id": 2,
+       "text": "Dinner with Sam",
+       "start": "2026-10-12T19:00:00+00:00",
+       "end": null,
+       "location": null,
+       "people": [
+        "Sam"
+       ]
+      }
+     ],
+     "total": 1,
+     "offset": 0,
+     "label": "📅 Listed 1 of 1 events"
+    }
+   }
   ]
  }
 }

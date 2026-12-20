@@ -33,8 +33,18 @@ _SAID_OF = frozenset("mean means meant say says said word called is are was".spl
 _WORDS = lazy_compile(r"[^\W\d_]+")
 
 
+class _Host:
+    """`question_noise` (set by `bind`): it imports this module, so this one never imports it back (the cycle lint)."""
+
+    module = None
+
+
+def bind(module) -> None:  # noqa: ANN001
+    _Host.module = module
+
+
 def _without_filler(run: re.Match[str]) -> str:
-    from tessellate.ai import question_noise
+    question_noise = _Host.module
 
     word = _FILLER_SHAPE.fullmatch(run.group(0))
     return "" if word and question_noise.is_filler(word.group(1)) else run.group(0)
@@ -58,7 +68,7 @@ def _names_the_aside(rest: str, lead: re.Match[str] | None, tail: re.Match[str] 
     """Whether the words left speak of the aside itself: "what is ig", "my
     ig", "delete ig" (a bare aside needs a request of two words before it),
     "lol is a word"."""
-    from tessellate.ai import question_noise
+    question_noise = _Host.module
 
     words = _WORDS.findall(rest.lower())
     if not words or (lead and words[0] in _SAID_OF):
@@ -70,7 +80,7 @@ def _names_the_aside(rest: str, lead: re.Match[str] | None, tail: re.Match[str] 
 def _asides_dropped(text: str) -> str:
     """`text` without the asides at its ends; as typed when they are all of it,
     the subject of it, or part of a turn of small talk ("lol ok")."""
-    from tessellate.ai import question_noise
+    question_noise = _Host.module
 
     lead = None if _IG_LEAD.match(text) else _ASIDE_LEAD.match(text)
     rest = text[lead.end() :] if lead else text
@@ -94,7 +104,9 @@ def undoubled(text: str) -> str:
     """`text` with a letter doubled at the end of a non-word read once when
     that makes a small-talk phrase ("what upp" is "what up"); a stretch of
     three is `question_noise.destretch`'s."""
-    from tessellate.ai import question_noise, spelling
+    from tessellate.ai import spelling
+
+    question_noise = _Host.module
 
     words = text.split()
     for i, word in enumerate(words):

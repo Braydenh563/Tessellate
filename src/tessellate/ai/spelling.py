@@ -472,6 +472,10 @@ def _y_to_i(word: str) -> str | None:
     return rebuilt if rebuilt in _recognised() else None
 
 
+#: What a reading of the person's own word adds to its weight: more than any list count.
+OWN_TIE_LEAD = 1000.0
+
+
 def _scored_readings(word: str, after: str, before: str, distance, known) -> list[tuple[float, str, float]]:  # noqa: ANN001
     """Every reading of a misspelt word as a list word (with its ending put
     back), scored; the lowest score is the nearest."""
@@ -485,7 +489,8 @@ def _scored_readings(word: str, after: str, before: str, distance, known) -> lis
         for d, negw, base in near:
             row = _reading_row(word, before, after, prefix, ending, how, d, negw, base, distance)
             if row:
-                scored.append(row)
+                #: The notebook's own word leads a near tie whatever the app's help says more often ("clowd" is "cloud" in a notebook tagged cloud, not "close", L-chat-497).
+                scored.append((row[0], row[1], row[2] + OWN_TIE_LEAD) if row[1] in known else row)
     return scored
 
 

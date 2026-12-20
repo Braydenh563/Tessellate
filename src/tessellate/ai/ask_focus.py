@@ -15,7 +15,6 @@ first questions are still read by the composer's own readers.
 
 from __future__ import annotations
 
-import importlib
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -91,40 +90,6 @@ def said(session: Session, question: str, history: list[dict] | None, now: datet
     ask = read(question, now) if ids else None
     rows = visible_notes.by_ids(session, ids) if ask else []
     return answer(ask, [(row.id, row.content or "") for row in rows], str(frame.get("subject") or ""), now) if rows else None
-
-
-def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None) -> list[dict] | None:  # noqa: ANN001
-    """`said` as the turn's events, with a model or none (CHAT_PLAN decision 75): the answer, the note
-    it quoted as its grounding, and the frame before with that note leading, so the next "it" is the
-    same subject."""
-    from tessellate.ai import grounding
-
-    text = said(session, question, history, now)
-    frame = _framed(history)
-    if not text and words is None:
-        return None
-    if not text:
-        #: By name, not an import statement: ask_claim and ask_slot import this module (the cycle lint).
-        ask_claim = importlib.import_module("tessellate.ai.ask_claim")
-        ask_slot = importlib.import_module("tessellate.ai.ask_slot")
-
-        #: A question that names its own thing, read once: a claim judged against the notes, or a slot
-        #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
-        judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words)
-        if judged is None:
-            return None
-        text, frame = judged[0], {"note_ids": [judged[1]], "subject": judged[2], "refs": []}
-    led, quote = _LINKED.search(text), _QUOTED.search(text)
-    rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []
-    if led:
-        frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
-    cited = [{"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if rows else []
-    return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
-
-
-#: The note an answer names (`_cited`) and the sentence it quotes, read back for the grounding row.
-_LINKED = re.compile(r"\]\(#/notes/(\d+)\)")
-_QUOTED = re.compile(r"“([^”]+)”")
 
 
 def answer(ask: Ask, notes: list[tuple[int, str]], subject: str, now: datetime) -> str | None:

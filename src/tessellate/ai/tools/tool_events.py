@@ -93,7 +93,7 @@ def _list_events(session: Session, args: dict) -> dict:
 EVENT_SPECS = [
     ToolSpec(
         "add_event",
-        "Add a calendar event, past or future; when and end in the user's words.",
+        "Add a calendar event; give when and end in the user's words.",
         {
             "type": "object",
             "properties": {

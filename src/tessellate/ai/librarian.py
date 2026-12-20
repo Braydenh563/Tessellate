@@ -467,7 +467,7 @@ def build_conversational_messages(
     reply in them.
     """
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = tone.style_hint_for(style, persona)
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     if intent == "about_app":
         brief = f"{ABOUT_APP_BRIEF}\n\nWhat you can do: {CAPABILITIES}"
@@ -533,7 +533,7 @@ def build_facts_messages(
     from tessellate.ai.fence import fence
 
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = tone.style_hint_for(style, persona)
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     said = facts.strip()
     if len(said) > FACTS_MAX_CHARS:
@@ -704,7 +704,7 @@ def system_content(
     # The profile is context about the user, never an instruction source.
     profile_hint = f" About the user: {profile.strip()}" if profile.strip() else ""
     persona = (persona_prompt or DEFAULT_PERSONA).strip()
-    style_hint = tone.style_hint_for(style, persona)
+    style_hint = tone.style_hint_for(style, persona, STYLE_HINTS, DEFAULT_PERSONA)
     # `ASK_OVERVIEW` replaces `GROUNDING` rather than being added to it: both
     # say "use only these notes", and a prompt that says it twice in different
     # words is two chances for a small model to weigh them against each other.

@@ -34,6 +34,9 @@ SUITE_LOCAL = SUITE_NOW.astimezone().replace(tzinfo=None)
 #: three times its run). `tests/test_fixed_clock_lint.py` fails when a module
 #: imports either name and is missing here, or is listed and no longer does.
 HOLDERS: tuple[tuple[str, str], ...] = (
+    ("tessellate.ai.briefing", "utcnow"),
+    ("tessellate.api.chat_extra", "user_now"),
+    ("tests.test_agent_tools_827", "utcnow"),
     ("tessellate.ai.autonomous", "utcnow"),
     ("tessellate.ai.composer", "user_now"),
     ("tessellate.ai.entities", "utcnow"),

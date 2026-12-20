@@ -29,6 +29,8 @@ _WHO = (
     r"(?:(?:little |corner |desktop |tiny |cute |floating |on[- ]screen )*(?:companion|buddy|mascot|character|avatar|sprite|critter|creature)|atlas"
     r"|little (?:guy|fella|dude|friend)(?: in the (?:corner|bottom corner))?|(?:guy|fella|dude|figure|thing|friend) in the (?:corner|bottom corner))"
 )
+#: Without the bare name: "what is Atlas" can be a note called Project Atlas, so only a described character asks why it is there.
+_WHO_DESCRIBED = _WHO.replace("|atlas", "", 1)
 _T = rf"{_ART}{_WHO}"
 _OFF = r"(?:hide|remove|dismiss|banish|disable|get rid of|turn off|switch off|shut off|take away|put away|stop showing|ditch|lose)"
 _ON = r"(?:show|bring back|unhide|restore|enable|turn on|switch on|put back|summon|bring out|bring in|let me see|get back|return)"
@@ -127,8 +129,8 @@ _BEHAVE = (
     _s(rf"(?:say (?:hi|hello) to|wave (?:at|to)|talk to|pet|poke|feed)\s+{_T}"),
 )
 _WHY = (
-    _s(rf"(?:why|what|who)(?: is|'s| are| was)?\s+(?:there\s+)?(?:a |an |that |this |the |my |some )?(?:{_WHO}|(?:little )?(?:character|figure|creature|face|thing|guy)(?: [a-z ]{{0,24}})?(?: (?:in|on|at|over) (?:the |my )?(?:corner|screen|page|bottom|app)[a-z ]{{0,16}})?)(?: (?:for|doing|there|here|on my [a-z]+|in the [a-z ]+))*"),
-    _s(rf"(?:what(?:'s| is)|who(?:'s| is)) (?:the )?(?:{_WHO}) (?:for|about|doing)"),
+    _s(rf"(?:why|what|who)(?: is|'s| are| was)?\s+(?:there\s+)?(?:a |an |that |this |the |my |some )?(?:{_WHO_DESCRIBED}|(?:little )?(?:character|figure|creature|face|thing|guy)(?: [a-z ]{{0,24}})?(?: (?:in|on|at|over) (?:the |my )?(?:corner|screen|page|bottom|app)[a-z ]{{0,16}})?)(?: (?:for|doing|there|here|on my [a-z]+|in the [a-z ]+))*"),
+    _s(rf"(?:what(?:'s| is)|who(?:'s| is)) (?:the )?(?:{_WHO_DESCRIBED}) (?:for|about|doing)"),
     _s(rf"what does\s+{_T}\s+do"),
 )
 _MODEL_NAME = r"(?:model|llm|language model|ai model|chat model)"
@@ -140,10 +142,11 @@ _MODEL = (
     _s(rf"(?:is|are) (?:there |there a |a |an |any )(?:an? |any )?(?:ai |chat |local |language )?(?:{_MODEL_NAME}|llm)(?: (?:connected|running|on|set up|available|loaded|installed|working))?"),
     _s(rf"(?:is|are) (?:the |my |a )?(?:local )?(?:{_MODEL_NAME}|ollama|ai)(?: server)? (?:up|running|on|off|connected|working|loaded|installed|started|available)"),
     _s(r"(?:is|are) ollama(?: up| running| on| connected| working| installed| started)?"),
-    _s(r"who (?:wrote|made|composed|generated|said|is writing) (?:that|this|it|the answer|that answer|these answers)"),
+    #: Never a bare "it", "that" or "this": "who wrote it" after a note about a book asks about the book, and identity ("am i talking to a bot") is small talk about the persona (L-chat-800).
+    _s(r"who (?:wrote|made|composed|generated|said|is writing) (?:the answer|that answer|this answer|these answers)"),
     _s(rf"(?:did|was|is) (?:a |an |the )?(?:{_MODEL_NAME}|ai) (?:write|make|compose|generate|used|answering|behind)(?: (?:that|this|it|the answer|that answer))?"),
     _s(rf"why (?:is|are) (?:the |my |your )?(?:{_MODEL_NAME}|ollama|ai)(?: server)? (?:off|down|not (?:on|running|connected|working|loaded)|disconnected|offline|missing|unavailable)"),
-    _s(rf"am i (?:talking|speaking|chatting) (?:to|with) (?:a |an )?(?:{_MODEL_NAME}|ai|bot|robot|real (?:person|ai))(?: or [a-z ]{{2,24}})?"),
+    _s(rf"am i (?:talking|speaking|chatting) (?:to|with) (?:a |an )?{_MODEL_NAME}(?: or [a-z ]{{2,24}})?"),
 )
 _MODEL_VERBS = r"(?:connect|set up|setup|install|add|get|download|pull|enable|use|start|launch|switch|change|choose|pick|select|run|try|find|load)"
 _MODEL_THE = r"(?:an? |the |my |another |some |one |any )?(?:different |bigger |better |local |small(?:er)? |new |chat |language |ai )*"
@@ -215,6 +218,8 @@ def _model_events(said: str, running: bool, name: str) -> list[dict]:
         text = "No model is connected, so these answers are composed from your notes. Connect one in Settings, Models."
         if ollama:
             text = "Ollama is not running here, so no model is connected and these answers are composed from your notes. Connect one in Settings, Models."
+        elif _hit(_CONNECT, said) and not _hit(_MODEL, said):
+            text = "Connect a model in Settings, Models. No model is connected now, so these answers are composed from your notes."  # a how-to leads with the how
         elif who:
             text = "I composed it from your notes: with no model connected, answers quote what you wrote. Connect one in Settings, Models to have it write more freely."
     if re.match(r"(?:please )?(?:open|show|go to|take me to|bring up|pull up)\b", said.lower()):

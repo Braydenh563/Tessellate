@@ -11,9 +11,16 @@ from __future__ import annotations
 
 import pytest
 
+from tests._clock import SUITE_NOW, pin_clock
+
 from tessellate.ai import tools
 from tessellate.ai.tools import contracts, verify
 
+
+
+@pytest.fixture(autouse=True)
+def _fixed_clock(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
 
 def test_every_write_tool_has_a_verifier():
     unchecked = sorted(name for name in tools.WRITE_TOOLS if not verify.has_verifier(name))

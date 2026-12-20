@@ -383,13 +383,13 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
 
 def _focus_events(req: _StreamRequest) -> list[dict] | None:
     """"What room?" right after an answer: the framed note's own place, amount or sentence (L-chat-938), model or none."""
-    from tessellate.ai import ask_focus
+    from tessellate.ai import ask_events
 
     typed = req.body.question or ""  # as typed: a follow-on reading may have rewritten `req.question`
     #: A note the user attached is what the turn is about; one a follow-on reading bound is the framed note itself.
     attached = [i for i in req.body.note_ids or [] if i not in (chat_service_scope.last_frame(req).get("note_ids") or [])]
     now = user_now(deps.get_config()).replace(tzinfo=None)
-    found = None if attached else ask_focus.events(req.session, typed, req.history, now, composer._words)  # noqa: SLF001
+    found = None if attached else ask_events.events(req.session, typed, req.history, now, composer._words)  # noqa: SLF001
     #: A day the answer named is the frame's, as a composed answer's is: "is it soon" counts from it.
     days = composer_dialogue._frame_days(found[0]["delta"], now.date()) if found else []
     return [{**e, "frame": {**e["frame"], "dates": days}} if days and e["type"] == "frame" else e for e in found] if found else None

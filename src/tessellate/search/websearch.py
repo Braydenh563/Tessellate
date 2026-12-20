@@ -18,6 +18,7 @@ DuckDuckGo rather than breaking search entirely.
 
 from __future__ import annotations
 
+import sys
 import html
 import ipaddress
 import logging
@@ -1093,3 +1094,6 @@ def _readable_text(page: str) -> str:
             continue
         kept.append(line)
     return "\n".join(kept).strip()
+
+
+browser_reads.bind(sys.modules[__name__])

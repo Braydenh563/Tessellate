@@ -1,0 +1,40 @@
+"""The Ask box's own answer as a turn's events (split from `ask_focus`, which `ask_claim` and `ask_slot` import: no cycle)."""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import ask_claim, ask_focus, ask_slot
+
+
+def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None) -> list[dict] | None:  # noqa: ANN001
+    """`said` as the turn's events, with a model or none (CHAT_PLAN decision 75): the answer, the note
+    it quoted as its grounding, and the frame before with that note leading, so the next "it" is the
+    same subject."""
+    from tessellate.ai import grounding
+
+    text = ask_focus.said(session, question, history, now)
+    frame = ask_focus._framed(history)
+    if not text and words is None:
+        return None
+    if not text:
+        #: A question that names its own thing, read once: a claim judged against the notes, or a slot
+        #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
+        judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words)
+        if judged is None:
+            return None
+        text, frame = judged[0], {"note_ids": [judged[1]], "subject": judged[2], "refs": []}
+    led, quote = _LINKED.search(text), _QUOTED.search(text)
+    rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []
+    if led:
+        frame = {**frame, "note_ids": [rows[0]["note_id"], *[i for i in frame.get("note_ids") or [] if i != rows[0]["note_id"]]]}
+    cited = [{"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}] if rows else []
+    return [{"type": "answer", "delta": text}, *cited, {"type": "frame", "frame": frame}]
+
+
+#: The note an answer names (`_cited`) and the sentence it quotes, read back for the grounding row.
+_LINKED = re.compile(r"\]\(#/notes/(\d+)\)")
+_QUOTED = re.compile(r"“([^”]+)”")

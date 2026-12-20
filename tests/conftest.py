@@ -19,7 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
-from tessellate.core import deps, extras, jobs, taskhistory, vault
+from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
 from tests._surface_assets import inline_surfaces
 
 wiring.register()
@@ -280,6 +280,15 @@ def _no_repo_data_folder():
         shutil.rmtree(folder, ignore_errors=True)
         if not os.environ.get("PYTEST_XDIST_WORKER"):
             pytest.fail("this test wrote the repo's data/ folder: use the app_state fixture (or TESSELLATE_DATA_DIR)")
+
+
+@pytest.fixture()
+def unlocked_vault(app_state):
+    """A key loaded, for a test that writes a private row: its tags and text
+    are sealed at the flush (L-general-779), so a locked vault refuses the
+    write (SealedWriteRefused). `app_state` closes the vault after the test."""
+    vault.set_key(crypto.new_dek())
+    yield
 
 
 @pytest.fixture()
