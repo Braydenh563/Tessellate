@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 19 | 0 | 1 | 3 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
 | ui-modernisation | 0 | 23 | 0 | 3 | 25 | 23 |
-| timeline | 0 | 3 | 0 | 0 | 6 | 3 |
+| timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 7 | 0 | 0 | 73 | 7 |
 | general | 0 | 97 | 3 | 4 | 51 | 100 |
-| all | 0 | 328 | 3 | 9 | 233 | 331 |
+| all | 0 | 327 | 3 | 9 | 233 | 330 |
 
 ## Dispatch
 
@@ -286,7 +286,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-645** `ui-modernisation` open, M: Companion sweeps: perchwords covered-words, perchall resize, locomotion far step, throwfates hang. From worker w-g2b2 on L-world-class-1037, 2026-12-20. Evidence: Run light, 1440x900, own data dir: viewerclash PASS, companionsleeptab PASS. locomotion exit 1: the 640 px walk steps 23.1 px a frame (limit 14), the other three rows pass. perchwords 7 bad of 28: the figure sits on the status bar over 2,624 px of note-card words on the Notes tab at every scroll position, and over 141 px on the dashboard. perchall: one FAIL, the resize case, the bar stand over strong.library-card-title. throwfates did not finish within 280 s after 'found me hang'. Fix or retire each stated check against the current perch rules.
 
 ## timeline
-- [ ] **L-timeline-1525** `timeline` open, M: Unify the add sheet's Event tab with the reminder event kind. From built L-timeline-22. Evidence: The calendar add sheet's Event tab makes a meeting note plus a linked reminder; an event is now a reminder kind with an end, place and people. One path: make the sheet write a kind=event reminder.
 - [ ] **L-timeline-30** `timeline` open, S: Companion on Timeline: hanging from the top bar it covers a day button of the day strip. From perchall at 1440x900, worker e2eb 2026-12-20. Evidence: Two of two full local runs (deepflows seed): timeline hang/hang on the top bar at 364,39 reads over button.ghost.small, a .timeline-day button of the day strip (strip box 360,121 1058x44, button top 125.4). A probe at rest found the hang shape ending at y 120 and the seven day buttons inside nmb.covers, so nameMarkBuddyHits (4px gap) passes while the sweep sees over 2px of overlap: the drawn shape at the sweep's read is longer than the one the placement used. CI passed perchall on 579646a, so the seed's week matters.
 - [ ] **L-timeline-1720** `timeline` open, S: ICS import reads DTEND and LOCATION back (end_at makes an event, location), telling a real end from the 15 minute stand-in. From L-timeline-1526 import half. Evidence: src/tessellate/core/ics_import.py:159 _apply reads no DTEND or LOCATION; own exports write a 15 minute stand-in DTEND, so reading DTEND naively would turn every reminder into an event
 

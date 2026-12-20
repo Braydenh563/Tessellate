@@ -1910,7 +1910,7 @@ TAIL_TOPICS.extend(
                 "press Alt and an arrow on it (Undo puts it back); the arrows walk the days, Page Up and "
                 "Page Down the months, T is today, Enter or Space opens the day (from a Day view, in the "
                 "feed); double-click a day or an hour, or press Add or N, to add a reminder or an event (a "
-                "meeting note) there. Below a tablet's width the calendar is the month's "
+                "reminder with an end) there. Below a tablet's width the calendar is the month's "
                 "rows as a list. Pick the time bucket (Auto, Day, Week, Month or Year; Auto takes the "
                 "finest one that keeps the headers few and filled: days for a few weeks of notes, weeks "
                 "for a year, months for several years), what rows are grouped by (Category, Tag, Thread, "
