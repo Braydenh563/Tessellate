@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Settings: the capture hotkey's on switch is looked up once and skipped when its row is not drawn (L-general-999).
 - Tests: the app importer's attachment write is placed in the sealed-files lint; its files already go through export_folder's sealing writer.
 - Documents: the status bar's "Saved 14:32" time follows the 12 or 24 hour setting (L-documents-241).
 - Logs: a skipped skill snapshot, an unreadable hub token or re-rank setting, and a web search with no close word now leave a log line instead of passing silently.
