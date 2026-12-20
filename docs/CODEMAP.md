@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9929, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4491, tests 30721, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9929, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15095, test files 4492, tests 30723, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9929)
 
@@ -450,12 +450,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillPersonaMark` | frontend/js/chat-model-panel.js:98 |
 | `loadResponseModes` | frontend/js/chat-model-panel.js:42 |
 | `personaOptions` | frontend/js/chat-model-panel.js:115 |
-| `renderChatContextMeter` | frontend/js/chat-model-panel.js:263 |
-| `renderChatTurnCount` | frontend/js/chat-model-panel.js:289 |
-| `renderChatUsage` | frontend/js/chat-model-panel.js:246 |
+| `renderChatContextMeter` | frontend/js/chat-model-panel.js:275 |
+| `renderChatTurnCount` | frontend/js/chat-model-panel.js:301 |
+| `renderChatUsage` | frontend/js/chat-model-panel.js:258 |
 | `renderModelSpec` | frontend/js/chat-model-panel.js:28 |
 | `setResponseMode` | frontend/js/chat-model-panel.js:75 |
-| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:238 |
+| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:250 |
 
 ### frontend/js/chat-progress.js (12)
 
@@ -37712,7 +37712,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30721)
+## Tests (30723)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38095,6 +38095,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_boot_global_assign_order.py | 1 |
 | tests/test_boot_guards_late_scripts.py | 2 |
 | tests/test_boot_has_no_p5_or_d3.py | 4 |
+| tests/test_boot_idle_build_l653.py | 2 |
 | tests/test_boot_integrity.py | 6 |
 | tests/test_boot_offscreen_reads_516.py | 4 |
 | tests/test_boottime_ci.py | 2 |
