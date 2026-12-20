@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 161 | 0 | 0 | 55 | 161 |
+| chat | 0 | 164 | 0 | 0 | 55 | 164 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 360 | 2 | 9 | 231 | 362 |
+| all | 0 | 363 | 2 | 9 | 231 | 365 |
 
 ## Dispatch
 
@@ -244,6 +244,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1106** `chat` open, M: Greeting rewrite, slice 1 of L-chat-670: build the fact picker (overdue, due today, unfinished thread, milestone) and the persona voice sheet, then retire the pet-name pleasantries. From chatA-1220. Evidence: ai/greeting_voice.py; direction in L-chat-954 (plain clock hello plus one named true fact, per-persona voice sheet)
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
+- [ ] **L-chat-1109** `chat` open, M: Oldest note about X: the inferred slash pattern ignores the topic. From chatCD worker 2026-12-20. Evidence: src/tessellate/ai/slash.py _INFERRED
+- [ ] **L-chat-1110** `chat` open, M: what is the vet's name answers from the Wifi note. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
+- [ ] **L-chat-1111** `chat` open, M: update on my reminders and list my people answer negatively though records exist. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
