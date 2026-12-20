@@ -9101,3 +9101,164 @@ def test_a_settings_jump_row_never_comes_before_its_pane_dock() -> None:
         if nav >= 0 and dock >= 0 and nav < dock:
             early.append(name)
     assert not early, early
+
+
+def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
+    """L-ui-modernisation-478: the diagram builder stayed 1188 px wide at 1440 and at 2560.
+
+    `.dialog-large` is the one size rule for a builder-class dialog, clamped on the window (vw for
+    the width, dvh for the height), so a larger window gives the picture more room. The diagram
+    dialog wears it and keeps no width or height of its own."""
+
+    lazy = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.dialog-large\s*\{([^}]*)\}", lazy)
+    assert rule and re.search(r"width:[^;]*vw", rule.group(1)) and re.search(r"height:[^;]*dvh", rule.group(1))
+    embed = (ROOT / "frontend" / "js" / "diagram-embed.js").read_text(encoding="utf-8")
+    assert '"card modal-card space-dialog dgm-dialog dialog-large"' in embed
+    base = re.search(r"\n\.dgm-dialog\s*\{([^}]*)\}", lazy)
+    assert base and not re.search(r"(?<![a-z-])(width|height):", base.group(1))
+    assert "`.dialog-large`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_a_sealed_picture_shows_a_locked_tile_not_a_broken_frame() -> None:
+    """L-general-790 (and its review): a picture shared with a private note stays sealed; while the vault is
+    locked a readable note shows one tile with the way in, built from tokens, never an inline style.
+
+    The tile is swapped in only on the server's own "sealed" answer (423, or the 409 "Unlock first."), never
+    on any failed load; every failure handler asks first (media.js, the Notes list, the Library card); the
+    tile's rules are a lazy sheet, not boot CSS; it has a hover and focus mark; a thumbnail slot gets the lock
+    alone; a vault opened anywhere announces `vaultstate` and every tile goes back to its picture."""
+
+    js = ROOT / "frontend" / "js"
+    lazy_js = (js / "locked-picture.js").read_text(encoding="utf-8")
+    assert "Locked picture, unlock to see it" in lazy_js and "ensureVaultOpen" in lazy_js
+    assert ".style" not in lazy_js
+    #: A confirmed answer only: a ranged GET once per address, 423 or the 409 text, never the bare failure.
+    #: Through `api()` (tests/test_no_bare_fetch.py), quiet, owning its 401: the refusal's status and detail decide.
+    assert 'Range: "bytes=0-0"' in lazy_js and "err.status === 423" in lazy_js and '"Unlock first."' in lazy_js
+    assert "silent: true, ownsAuthErrors: true" in lazy_js
+    assert "probes.has(src)" in lazy_js
+    #: Before the state is known the picture waits; a restore puts back what media.js hid.
+    assert "stateKnown()" in lazy_js and 'classList.remove("hidden")' in lazy_js
+    assert 'document.addEventListener("vaultstate"' in lazy_js and "restore(tile)" in lazy_js
+    chip = (js / "att-chip.js").read_text(encoding="utf-8")
+    assert "locked-picture" not in chip and "lockedPicture" not in chip, "boot bytes: the tile is lazy"
+    media = (js / "media.js").read_text(encoding="utf-8")
+    assert "async function keptAsLockedPicture" in media and "await keptAsLockedPicture(img)" in media
+    assert "keptAsLockedPicture(img)" in (js / "notes-list.js").read_text(encoding="utf-8")
+    assert 'if (img.id || img.closest(".lightbox"))' in media, "the lightbox's one image is hidden, never swapped for a span"
+    assert "keptAsLockedPicture(thumb)" in (js / "library-cards.js").read_text(encoding="utf-8")
+    assert "lockedPictureLightbox" in (js / "lightbox-doc.js").read_text(encoding="utf-8")
+    app = (js / "app.js").read_text(encoding="utf-8")
+    store = (js / "store.js").read_text(encoding="utf-8")
+    assert 'Object.defineProperty(globalThis, "vaultOpen"' in store and 'new Event("vaultstate")' in store
+    assert "\nlet vaultOpen =" not in app
+    #: Not in boot CSS (the cap is not raised for it); the lazy sheet carries every rule.
+    for name in ("00-tokens-shell", "01-forms-settings", "05-sidebars-themes", "07-whiteboard-misc"):
+        assert ".locked-picture" not in (ROOT / "frontend" / "css" / f"{name}.css").read_text(encoding="utf-8"), name
+    css = (ROOT / "frontend" / "css" / "locked-picture-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"\n\.locked-picture\s*\{([^}]*)\}", css)
+    assert rule and "var(--radius-md)" in rule.group(1) and "var(--border)" in rule.group(1)
+    assert "max-width: 100%" in rule.group(1) and "cursor: pointer" in rule.group(1)
+    assert ".locked-picture:hover" in css and ".locked-picture:focus-visible" in css and "var(--accent)" in css
+    assert ".locked-picture[data-compact]" in css
+    assert "`.locked-picture`" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_every_picture_failure_handler_asks_before_it_says_deleted() -> None:
+    """L-general-970/971: the whiteboard, a chat source, the nav history and the finder rows ask
+    `keptAsLockedPicture` first, so a sealed picture is a tile there too."""
+    js = ROOT / "frontend" / "js"
+    for name, anchor in (
+        ("whiteboard-items.js", "keptAsLockedPicture(this)"),
+        ("chat-turn.js", "keptAsLockedPicture(img)"),
+        ("nav-history.js", "keptAsLockedPicture(thumb)"),
+        ("search-kinds.js", "keptAsLockedPicture(thumb)"),
+    ):
+        assert anchor in (js / name).read_text(encoding="utf-8"), name
+
+
+def test_the_tile_re_reads_its_slot_with_the_shared_size_observer() -> None:
+    """L-general-971: the compact form follows the slot as it resizes, through `observeSize` (prefs.js, the
+    one shared observer), and the job stops when the tile goes back to its picture."""
+    lazy = (ROOT / "frontend" / "js" / "locked-picture.js").read_text(encoding="utf-8")
+    assert "observeSize(" in lazy and "observeSize.stop(" in lazy and "new ResizeObserver" not in lazy
+
+
+def _hover_hide_rules_outside_a_hover_query() -> list[str]:
+    """Rules whose selector needs a positive :hover or :focus-within and that set opacity 0."""
+    bad: list[str] = []
+    for sheet in sorted((ROOT / "frontend" / "css").glob("*.css")):
+        css = re.sub(r"/\*.*?\*/", "", sheet.read_text(encoding="utf-8"), flags=re.S)
+        stack: list[str] = []  # the prelude of every open block
+        pos = 0
+        for m in re.finditer(r"[{}]", css):
+            if m.group() == "{":
+                stack.append(css[pos : m.start()].strip())
+            else:
+                prelude = stack.pop() if stack else ""
+                body = css[pos : m.start()]
+                if "{" not in body and not prelude.startswith("@"):
+                    sel = re.sub(r":not\((?:[^()]|\([^()]*\))*\)", "", prelude)
+                    sel = re.sub(r":where\((?:[^()]|\([^()]*\))*\)", "", sel)
+                    if re.search(r":hover|:focus-within", sel) and re.search(r"(?<![-\w])opacity:\s*0\s*(;|$)", body.strip()):
+                        if not any("hover: hover" in p or p.startswith("@starting-style") for p in stack):
+                            bad.append(f"{sheet.name}: {prelude[:90]!r}")
+            pos = m.end()
+    return bad
+
+
+def test_a_hover_hide_rule_sits_inside_a_hover_hover_query() -> None:
+    """L-ui-modernisation-601: a rule that hides on :hover outranks a `(hover: none)` rule that shows (on touch the
+    last tap leaves :hover on, so a control was invisible yet tappable). Wrapped in `(hover: hover)`, touch never
+    meets it and no rule has to out-rank it."""
+    assert _hover_hide_rules_outside_a_hover_query() == []
+
+
+#: A title is a short name (L-ui-modernisation-600): over this, the sentence is an explanation, and an explanation
+#: reachable only by hover cannot be read on touch or by keyboard, so it goes behind `data-help-for` or into text.
+TITLE_MAX = 40
+_TITLE_BASELINE = ROOT / "tests" / "title_length_baseline.json"
+
+
+def _long_title_literals() -> dict[str, int]:
+    """Per file, the count of `title` string literals over TITLE_MAX with no `data-help-for` beside them."""
+    found: dict[str, int] = {}
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    n = 0
+    for tag in re.finditer(r"<[a-zA-Z][^<>]*>", html):
+        m = re.search(r'\btitle="([^"]*)"', tag.group())
+        if m and len(m.group(1)) > TITLE_MAX and "data-help-for" not in tag.group():
+            n += 1
+    if n:
+        found["index.html"] = n
+    pats = (
+        re.compile(r'\btitle="([^"]+)"'),
+        re.compile(r"\.title\s*=\s*([\"'])((?:(?!\1).)+)\1"),
+        re.compile(r"\btitle:\s*([\"'])((?:(?!\1).)+)\1"),
+    )
+    for js in sorted((ROOT / "frontend" / "js").glob("*.js")):
+        n = 0
+        for line in js.read_text(encoding="utf-8").splitlines():
+            if "data-help-for" in line:
+                continue
+            for pat in pats:
+                for m in pat.finditer(line):
+                    if len(m.group(m.lastindex)) > TITLE_MAX:
+                        n += 1
+        if n:
+            found[js.name] = n
+    return found
+
+
+def test_a_title_over_forty_characters_has_a_data_help_for_or_is_shortened() -> None:
+    """L-ui-modernisation-600: new long titles fail. The known ones are frozen per file in
+    tests/title_length_baseline.json; a file may only fall, and a fall must lower its entry."""
+    import json
+
+    baseline = json.loads(_TITLE_BASELINE.read_text(encoding="utf-8"))
+    found = _long_title_literals()
+    grew = {f: (n, baseline.get(f, 0)) for f, n in found.items() if n > baseline.get(f, 0)}
+    assert not grew, f"a title over {TITLE_MAX} characters (file: found, allowed): {grew}; shorten it and move the sentence behind data-help-for"
+    stale = {f: (found.get(f, 0), n) for f, n in baseline.items() if found.get(f, 0) < n}
+    assert not stale, f"lower these entries in title_length_baseline.json (file: found, listed): {stale}"

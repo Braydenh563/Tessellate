@@ -304,7 +304,7 @@
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-label", title);
-    const dialog = el("div", "card modal-card space-dialog dgm-dialog");
+    const dialog = el("div", "card modal-card space-dialog dgm-dialog dialog-large");
     dialog.tabIndex = -1;
     const returnFocus = document.activeElement;
     const host = el("div", "dgm-host");

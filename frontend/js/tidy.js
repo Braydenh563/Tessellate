@@ -53,8 +53,8 @@
     const words = body.total ? `Tidy, ${count.textContent} ${body.total === 1 ? "thing" : "things"} to look at` : "Tidy";
     button.setAttribute("aria-label", words);
     button.title = body.total
-      ? `Tidy: ${body.total} things to look at (weak links, stray tags, uncategorised and duplicate notes, old reminders)`
-      : "Tidy: weak links, stray tags, uncategorised and duplicate notes, old reminders";
+      ? `Tidy: ${body.total} to look at`
+      : "Tidy";
   }
 
   function tidyWatchList() {

@@ -43,16 +43,21 @@ def test_a_tag_suggestion_has_short_names_and_titles():
     assert 'take.setAttribute("aria-label", `Add tag ${tag}`)' in js
     assert 'discard.setAttribute("aria-label", `Dismiss tag ${tag}`)' in js
     assert "`Add tag ${tag}. ${reason}`" in js
-    assert "`Dismiss: stop suggesting #${tag} for this note`" in js
+    assert "`Stop suggesting #${tag}`" in js
 
 
 def test_the_date_chip_says_it_is_not_a_reminder():
-    assert "Dates this note mentions, not a reminder." in (_js("note-cards.js") + _js("entry-card.js"))
+    """The title is the short name (L-ui-modernisation-600); the "not a reminder" sentence is in the Notes help and the Guide."""
+    assert 'mark.title = "Dates this note mentions"' in (_js("note-cards.js") + _js("entry-card.js"))
+    from tessellate.ai.help_chat import HELP_TOPICS
+
+    assert "not a reminder" in next(t for t in HELP_TOPICS if t["id"] == "tags-categories")["body"]
+    assert "not a reminder" in (FRONTEND / "index.html").read_text(encoding="utf-8")
 
 
 def test_the_filter_menus_say_what_they_hold():
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    assert 'title="Filter options: match notes by meaning, or keep this search to come back to"' in html
+    assert 'title="Filter options"' in html and "Filter options lets you match notes by meaning and keep a search" in html
     assert 'title="Filter options: match by meaning, or include the bin"' in html
 
 

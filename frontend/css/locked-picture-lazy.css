@@ -1,0 +1,50 @@
+/* The tile a readable note shows for a picture the vault has sealed (locked-picture.js, L-general-790).
+   Lazy: it draws only on a sealed picture. The sizes are `:where` (no weight) so the slot's own class (a
+   thumbnail's square, a card's frame) sizes the tile instead. A slot narrower than 10rem (the script marks
+   it `data-compact`) shows the lock alone, the words staying in its title and its accessible name; every
+   other slot reads on two lines at most. */
+:where(.locked-picture) {
+  width: min(100%, 24rem);
+  min-width: 10rem;
+}
+.locked-picture {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .locked-picture:hover {
+    border-color: var(--accent);
+    background: var(--hover-veil);
+    color: var(--ink);
+  }
+}
+.locked-picture:focus-visible {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.locked-picture[data-compact] {
+  min-width: 0;
+  padding: var(--space-1);
+}
+.locked-picture[data-compact] > .ph-text {
+  position: absolute;
+  width: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

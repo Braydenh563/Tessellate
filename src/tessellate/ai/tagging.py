@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import lexical_filing
+from tessellate.ai import filing_decision, lexical_filing
 from tessellate.ai.lexical_filing import clean, tokens
 from tessellate.ai.tag_stem import stem
 
@@ -172,7 +172,7 @@ def reason(
     found = grounds(tag, content, hits, note_stems, own)
     if not found:
         return ""
-    quoted = lexical_filing._quote_list(found[:2])
+    quoted = filing_decision._quote_list(found[:2])
     if stems(tokens(" ".join(found))) <= tag_stems(tag):
         return f"It says {quoted}."
     return f"It mentions {quoted}."

@@ -171,6 +171,15 @@
     }
   }
 
+  //: A save found an item already deleted or undone (a 404 from save-many): the board is read again and the person is told (L-whiteboard-136).
+  const WB_STALE_SAVE_NOTE = "Something on this board changed before your last move was saved, so the board was read again. Check it and move it again if needed.";
+  //: On the exported name, so the shared scope does not grow.
+  fetchWhiteboardState.afterStaleSave = async () => {
+    await fetchWhiteboardState();
+    wbScheduleRender();
+    toast(WB_STALE_SAVE_NOTE, "info");
+  };
+
   // Reported directly: "the different board options confuse me." It used to
   // be every note in the notebook, since architecturally any note can serve as
   // a board_id: the picker took that literally and offered a 50-item dropdown
@@ -280,6 +289,7 @@
     return `${n} ${noun}${n === 1 ? "" : "s"}`;
   }
 
+  //: Also names #wb-canvas-heading, the view's h2 (L-whiteboard-140): the sidebar and Format panel heads are h3 under it.
   function wbSyncBoardCount() {
     const opt = document.getElementById("wb-board-select")?.selectedOptions?.[0];
     if (!opt || !window.currentBoardId || !opt.dataset.title) return;
@@ -288,10 +298,14 @@
     if (opt.value !== String(window.currentBoardId)) return;
     const sketches = wbState.sketches || [];
     let links = 0;
-    for (const sk of sketches) if (String(sk.data).includes('"type":"link-')) links++;
+    for (const sk of sketches) if (wbIsLinkSketch(sk)) links++;
     const text = `${opt.dataset.kind} · ${opt.dataset.title} (${wbBoardCountWords(wbIsMap(),
     (wbState.nodes || []).length, sketches.length - links, (wbState.objects || []).length)})`;
     if (opt.textContent !== text) opt.textContent = text;
+    //: The view's own heading says which board it is (L-whiteboard-140).
+    const head = document.getElementById("wb-canvas-heading");
+    const name = `${opt.dataset.kind}: ${opt.dataset.title}`;
+    if (head && head.textContent !== name) head.textContent = name;
   }
 
   //: **The name is edited where it is read** (Brief 77, WHITEBOARD_PLAN
