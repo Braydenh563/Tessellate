@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 216 | 0 | 0 | 55 | 216 |
 | whiteboard | 0 | 31 | 0 | 0 | 6 | 31 |
-| documents | 0 | 54 | 0 | 0 | 3 | 54 |
+| documents | 0 | 53 | 0 | 0 | 3 | 53 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 62 | 0 | 0 | 25 | 62 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 182 | 0 | 2 | 49 | 182 |
-| all | 0 | 594 | 0 | 2 | 230 | 594 |
+| all | 0 | 593 | 0 | 2 | 230 | 593 |
 
 ## Dispatch
 
@@ -375,7 +375,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-287** `documents` open, M: [low] On phone the code dock order is sidebar toggle, "...", Run, Back, title: Run before Back and title; the title is 95 px wide at x=258 to 353. From deep audit code 2026-12-19, K-10, low ui. Evidence: Measured at 390 px (dock-identity order 1). Verified: Back first, title readable.. Fix (the class): Reorder dock items for code on phone.
 - [ ] **L-documents-288** `documents` open, M: [low] The editor's accessible name is "Document text" for code files. From deep audit code 2026-12-19, K-11, low a11y. Evidence: role=textbox, aria-multiline true. Verified: Name says it is code and the language.. Fix (the class): Set aria-label from the type.
 - [ ] **L-documents-289** `documents` open, M: [low] The hint "Ctrl+S saves now, Ctrl+J ..." shows on touch phones. From deep audit code 2026-12-19, K-12, low copy. Evidence: Seen at 390 px. Verified: Hide key hints on touch.. Fix (the class): Gate on pointer type.
-- [ ] **L-documents-290** `documents` open, M: [medium] Unknown extensions import as plain text with prose features (4 words, "Set a goal"): .lua, .ps1, .vue, .scala, .pl, .graphql, .proto, .mts, Makefile, .env, .ipynb. The New menu has no Lua, Perl, Less, Scala or PowerShell. Aliases that work: sh to bash, jsx to js, tsx to ts, mjs and cjs to js, less to css, h to c, hpp to cpp, zsh to bash. From deep audit code 2026-12-19, K-13, medium missing. Evidence: `/documents/import` with each name; aliases in src/tessellate/core/filetypes.py. Original extension on download is code only (not verified). Verified: Common code files open as code, at least plain monospace.. Fix (the class): Add a generic "code (plain)" type for unknown source extensions.
 - [ ] **L-documents-291** `documents` open, M: [low] The 500,000-character document cap blocks real code files. The message is good. From deep audit code 2026-12-19, K-14, low missing. Evidence: "Couldn't save the document: The text can be at most 500,000 characters. The text is kept on this device." Verified: A higher cap for code or a clear upfront import message.. Fix (the class): Raise the cap for code types.
 - [ ] **L-documents-292** `documents` open, M: [low] Opening large files is slow-ish: 5,000 lines in 1.49 s with long tasks 111, 203, 53, 65, 54, 82, 156 ms; a 499,990-char file in 1.48 s with long tasks up to 225 ms; typing 31 to 79 ms per key at 5k lines. From deep audit code 2026-12-19, K-15, low perf. Evidence: Playwright performance timing on a shared 4-core box; no CPU throttle. Verified: Long tasks under about 50 ms.. Fix (the class): Profile open (highlighting, minimap, lint).
 - [ ] **L-documents-293** `documents` open, M: [low] Activity records a run stopped by the 10 s timeout as outcome "completed" (duration 7997 ms). From deep audit code 2026-12-19, K-16, low bug. Evidence: Activity entry after the infinite-loop run. Verified: Outcome says stopped or timed out.. Fix (the class): Pass the stop reason to the activity record.

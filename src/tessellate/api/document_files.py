@@ -56,7 +56,11 @@ def import_title(name: str, suffix: str, viewed: docview.ViewedFile) -> str:
 def import_type(suffix: str) -> str:
     """A text file's type; a code suffix with no type of its own (`.mk`) is plain text, not markdown."""
     bare = suffix.lstrip(".")
-    if suffix not in docview.VIEWABLE_SUFFIXES or (suffix in docview.CODE_SUFFIXES and filetypes._resolve(bare) is None):
+    #: A source extension the app has no reader for but does have a type for (`.lua`, `.ps1`, `Makefile`) opens as that code type (L-documents-290).
+    known = filetypes._resolve(bare)
+    if suffix not in docview.VIEWABLE_SUFFIXES:
+        return known if known and filetypes.is_code(known) else "txt"
+    if suffix in docview.CODE_SUFFIXES and known is None:
         return "txt"
     return filetypes.normalise(bare)
 
@@ -66,6 +70,6 @@ def import_type(suffix: str) -> str:
 def export_name(title: str, ext: str) -> str:
     """The saved file's name: the title's own extension when it names this type (`a.tsx`), none for
     `Makefile` and `Dockerfile`, which are their own names."""
-    if ext == "txt" and title.strip().lower() in docview.EXTENSIONLESS_CODE_NAMES:
+    if ext in ("txt", "makefile", "dockerfile") and title.strip().lower() in docview.EXTENSIONLESS_CODE_NAMES:
         return safe_filename(title, "", "document")
     return safe_filename(title, ext, "document", same=filetypes.spellings(ext))

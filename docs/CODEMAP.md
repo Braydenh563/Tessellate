@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9840, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4345, tests 30196, plan headings 669, app scripts 42, boot scripts 57, script files 640.
+Counts: frontend functions 9840, frontend ids 2962, CSS sections 557, backend routes 802, backend modules 14834, test files 4345, tests 30197, plan headings 669, app scripts 42, boot scripts 57, script files 640.
 
 ## Frontend functions (9840)
 
@@ -28312,7 +28312,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_looks_like_text` | src/tessellate/api/document_files.py:19 |
-| `export_name` | src/tessellate/api/document_files.py:66 |
+| `export_name` | src/tessellate/api/document_files.py:70 |
 | `import_suffix` | src/tessellate/api/document_files.py:27 |
 | `import_title` | src/tessellate/api/document_files.py:44 |
 | `import_type` | src/tessellate/api/document_files.py:56 |
@@ -32363,15 +32363,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `FileType` | src/tessellate/core/filetypes.py:35 |
-| `_resolve` | src/tessellate/core/filetypes.py:165 |
-| `as_dicts` | src/tessellate/core/filetypes.py:213 |
-| `code_lines` | src/tessellate/core/filetypes.py:194 |
-| `code_preview` | src/tessellate/core/filetypes.py:200 |
-| `get` | src/tessellate/core/filetypes.py:208 |
-| `is_code` | src/tessellate/core/filetypes.py:187 |
-| `normalise` | src/tessellate/core/filetypes.py:153 |
-| `require` | src/tessellate/core/filetypes.py:176 |
-| `spellings` | src/tessellate/core/filetypes.py:148 |
+| `_resolve` | src/tessellate/core/filetypes.py:183 |
+| `as_dicts` | src/tessellate/core/filetypes.py:231 |
+| `code_lines` | src/tessellate/core/filetypes.py:212 |
+| `code_preview` | src/tessellate/core/filetypes.py:218 |
+| `get` | src/tessellate/core/filetypes.py:226 |
+| `is_code` | src/tessellate/core/filetypes.py:205 |
+| `normalise` | src/tessellate/core/filetypes.py:171 |
+| `require` | src/tessellate/core/filetypes.py:194 |
+| `spellings` | src/tessellate/core/filetypes.py:166 |
 
 ### src/tessellate/core/first_password.py (2)
 
@@ -37112,7 +37112,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30196)
+## Tests (30197)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37755,7 +37755,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cm_theme_once_890.py | 1 |
 | tests/test_code_audit_1206.py | 18 |
 | tests/test_code_audit_editor.py | 7 |
-| tests/test_code_audit_filenames.py | 7 |
+| tests/test_code_audit_filenames.py | 8 |
 | tests/test_code_audit_import_cut.py | 2 |
 | tests/test_code_audit_keys.py | 1 |
 | tests/test_code_audit_open.py | 6 |
