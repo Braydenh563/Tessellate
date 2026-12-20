@@ -14157,6 +14157,31 @@ button.ghost.doc-template-choice.wb-template-choice {
   font-weight: 600;
 }
 
+/* The library's note card in the board's Notes list (L-whiteboard-126): a name, one quiet gist line, then kind and
+   date; a picture sits as a small square to the left. */
+.wb-library-item-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-library-item.has-thumb {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: var(--space-2);
+}
+.wb-library-item-thumb {
+  grid-row: 1 / span 3;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.wb-library-item.has-thumb > :not(.wb-library-item-thumb) {
+  grid-column: 2;
+}
+
 .wb-library-item-preview {
   color: var(--muted);
   font-size: var(--text-sm);

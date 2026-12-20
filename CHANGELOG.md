@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Whiteboard: the Notes sidebar cards show the kind and date under the gist and a thumbnail when the note has a picture (L-whiteboard-126).
 - Whiteboard: a picture on a board is already the board's own; right-click, Library, Add to the image library files it (L-whiteboard-129).
 - Whiteboard: a connector end dropped near an item's border, away from the fixed points, sits at that point on the edge (L-whiteboard-152).
 - Whiteboard: the closed left sidebar rail sizes to its tabs instead of a full-height empty column (L-whiteboard-124).

@@ -98,6 +98,22 @@
         more.textContent = rest.slice(0, 240);
         li.append(more);
       }
+      //: **The library's note card** (L-whiteboard-126): its kind and date under the gist, and a thumbnail when the note has a picture.
+      if (!entry.is_private) {
+        const meta = document.createElement("span");
+        meta.className = "wb-library-item-meta";
+        meta.textContent = [(entry.category && entry.category !== "Uncategorised" ? entry.category : "Note"), shortDate(entry.edited_at || entry.created_at)].filter(Boolean).join(" \u00b7 ");
+        li.append(meta);
+        const inline = /!\[[^\]]*\]\((\/media\/[^)\s]+)\)/.exec(entry.content || "")?.[1];
+        const file = (entry.attachments || []).find((a) => a.is_image);
+        if (inline || file) {
+          const thumb = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", className: "wb-library-item-thumb" });
+          if (inline) thumb.src = mediaSrc(inline);
+          else attachmentObjectUrl(file).then((src) => (thumb.src = src), () => thumb.remove());
+          li.classList.add("has-thumb");
+          li.prepend(thumb);
+        }
+      }
       li.title = text || String(entry.id);
       li.draggable = true;
       li.addEventListener("dragstart", (e) => {
