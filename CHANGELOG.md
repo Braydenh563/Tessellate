@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Model bench: a notebook with enough notes but no distinct words is refused up front instead of reporting a run on 0 notes (L-chat-815)
 - Chat: a turn stopped before its first word shows no Sources line (L-chat-819)
 - Activity: the dashboard greeting and the day's lines rewrite say the app started them, not you (L-chat-811)
 - Activity: a pool job and its run are one row (the filing warm-up no longer lists twice) (L-chat-810)

@@ -269,6 +269,12 @@ def too_few(session: Session) -> str | None:
     return text
 
 
+NO_ITEMS = (
+    "None of your filed notes has two words of its own to test with, so there is nothing to ask a model. "
+    "Add more varied notes and try again."
+)
+
+
 def build_set(session: Session, size: int = DEFAULT_SIZE, seed: int = 0) -> list[Item]:
     """`size` notes, each with a sentence and two words only it holds."""
     from tessellate.ai.facts import sentences

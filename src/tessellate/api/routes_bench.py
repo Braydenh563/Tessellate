@@ -228,6 +228,9 @@ def start(body: BenchBody) -> dict:
     session = deps.get_db().session()
     try:
         short = bench.too_few(session)
+        #: Enough notes is not enough words: a notebook of near-identical notes builds no test (L-chat-815).
+        if not short and not bench.build_set(session, body.size):
+            short = bench.NO_ITEMS
     finally:
         session.close()
     if short:

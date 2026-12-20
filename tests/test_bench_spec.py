@@ -189,3 +189,13 @@ def test_an_unfiled_notebook_is_told_how_to_file_its_notes(session):
     assert text.endswith("8 notes are not filed yet: open Notes, Tidy to file them.")
     _seed(session)
     assert bench.too_few(session) is None
+
+
+def test_a_notebook_with_no_distinct_words_is_refused_not_benched_on_zero(ai_client, fake_ollama, monkeypatch):
+    """L-chat-815: enough filed notes but no two words only one note holds."""
+    fake_ollama.installed = [{"name": "good", "size": 1}]
+    for n in range(8):
+        ai_client.post("/entries", json={"content": "same plain words again and again in every one of these notes", "category": "Work"})
+    monkeypatch.setattr(bench, "MIN_NOTES", 1)
+    response = ai_client.post("/models/bench", json={"models": ["good"], "size": 4})
+    assert response.status_code == 409 and response.json()["detail"] == bench.NO_ITEMS
