@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15081, test files 4478, tests 30671, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9923, frontend ids 3022, CSS sections 557, backend routes 814, backend modules 15082, test files 4479, tests 30674, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
 ## Frontend functions (9923)
 
@@ -17597,7 +17597,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15081)
+## Backend modules (15082)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18593,78 +18593,78 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_attached` | src/tessellate/ai/commands.py:605 |
 | `_bare_call` | src/tessellate/ai/commands.py:473 |
 | `_bare_event` | src/tessellate/ai/commands.py:493 |
-| `_bin_reminder` | src/tessellate/ai/commands.py:1358 |
+| `_bin_reminder` | src/tessellate/ai/commands.py:1360 |
 | `_card` | src/tessellate/ai/commands.py:657 |
-| `_clip` | src/tessellate/ai/commands.py:1280 |
+| `_clip` | src/tessellate/ai/commands.py:1282 |
 | `_colon_named` | src/tessellate/ai/commands.py:211 |
 | `_confirm` | src/tessellate/ai/commands.py:1033 |
-| `_deletes_all` | src/tessellate/ai/commands.py:1133 |
+| `_deletes_all` | src/tessellate/ai/commands.py:1135 |
 | `_duplicate_of` | src/tessellate/ai/commands.py:828 |
 | `_every_act` | src/tessellate/ai/commands.py:432 |
 | `_existing_category` | src/tessellate/ai/commands.py:616 |
-| `_filed_notes` | src/tessellate/ai/commands.py:1284 |
+| `_filed_notes` | src/tessellate/ai/commands.py:1286 |
 | `_has_note_saying` | src/tessellate/ai/commands.py:810 |
 | `_has_open_reminder` | src/tessellate/ai/commands.py:835 |
-| `_item` | src/tessellate/ai/commands.py:1242 |
+| `_item` | src/tessellate/ai/commands.py:1244 |
 | `_link` | src/tessellate/ai/commands.py:132 |
 | `_narrower` | src/tessellate/ai/commands.py:400 |
-| `_new_list_offer` | src/tessellate/ai/commands.py:1227 |
+| `_new_list_offer` | src/tessellate/ai/commands.py:1229 |
 | `_no_notes_to_tag_or_move` | src/tessellate/ai/commands.py:843 |
 | `_notes_about` | src/tessellate/ai/commands.py:575 |
 | `_now_for_plan` | src/tessellate/ai/commands.py:1008 |
 | `_object_of` | src/tessellate/ai/commands.py:538 |
-| `_one_steps` | src/tessellate/ai/commands.py:1155 |
+| `_one_steps` | src/tessellate/ai/commands.py:1157 |
 | `_open_reminder_at` | src/tessellate/ai/commands.py:818 |
 | `_other_splits` | src/tessellate/ai/commands.py:190 |
 | `_parity_helpers` | src/tessellate/ai/commands.py:1015 |
-| `_plan_delete_all` | src/tessellate/ai/commands.py:1138 |
+| `_plan_delete_all` | src/tessellate/ai/commands.py:1140 |
 | `_plan_intent` | src/tessellate/ai/commands.py:953 |
 | `_plan_meeting` | src/tessellate/ai/commands.py:900 |
 | `_plan_new_note` | src/tessellate/ai/commands.py:880 |
 | `_plan_object` | src/tessellate/ai/commands.py:987 |
-| `_plan_one` | src/tessellate/ai/commands.py:1184 |
-| `_plan_read` | src/tessellate/ai/commands.py:1298 |
+| `_plan_one` | src/tessellate/ai/commands.py:1186 |
+| `_plan_read` | src/tessellate/ai/commands.py:1300 |
 | `_plan_reminder` | src/tessellate/ai/commands.py:765 |
-| `_plan_similar` | src/tessellate/ai/commands.py:1262 |
+| `_plan_similar` | src/tessellate/ai/commands.py:1264 |
 | `_plan_tag_or_move` | src/tessellate/ai/commands.py:853 |
 | `_plan_task` | src/tessellate/ai/commands.py:742 |
 | `_plan_untag` | src/tessellate/ai/commands.py:910 |
 | `_read_folded` | src/tessellate/ai/commands.py:499 |
-| `_read_numbered` | src/tessellate/ai/commands.py:1247 |
+| `_read_numbered` | src/tessellate/ai/commands.py:1249 |
 | `_reminder_note` | src/tessellate/ai/commands.py:704 |
 | `_rename` | src/tessellate/ai/commands.py:165 |
 | `_rename_called` | src/tessellate/ai/commands.py:147 |
-| `_resolve_one` | src/tessellate/ai/commands.py:1109 |
-| `_run_one` | src/tessellate/ai/commands.py:1396 |
-| `_said` | src/tessellate/ai/commands.py:1084 |
+| `_resolve_one` | src/tessellate/ai/commands.py:1111 |
+| `_run_one` | src/tessellate/ai/commands.py:1398 |
+| `_said` | src/tessellate/ai/commands.py:1086 |
 | `_similar` | src/tessellate/ai/commands.py:300 |
 | `_skipped_said` | src/tessellate/ai/commands.py:675 |
 | `_slipped` | src/tessellate/ai/commands.py:373 |
 | `_split_allowed` | src/tessellate/ai/commands.py:626 |
-| `_start_meeting` | src/tessellate/ai/commands.py:1343 |
+| `_start_meeting` | src/tessellate/ai/commands.py:1345 |
 | `_starter_place` | src/tessellate/ai/commands.py:240 |
-| `_step_undo` | src/tessellate/ai/commands.py:1372 |
+| `_step_undo` | src/tessellate/ai/commands.py:1374 |
 | `_summarise` | src/tessellate/ai/commands.py:279 |
 | `_task_into_note` | src/tessellate/ai/commands.py:726 |
-| `_the_list_note` | src/tessellate/ai/commands.py:1217 |
-| `_the_titled` | src/tessellate/ai/commands.py:1089 |
+| `_the_list_note` | src/tessellate/ai/commands.py:1219 |
+| `_the_titled` | src/tessellate/ai/commands.py:1091 |
 | `_time_of` | src/tessellate/ai/commands.py:417 |
-| `_title_holds` | src/tessellate/ai/commands.py:1102 |
-| `_undo_steps` | src/tessellate/ai/commands.py:1421 |
+| `_title_holds` | src/tessellate/ai/commands.py:1104 |
+| `_undo_steps` | src/tessellate/ai/commands.py:1423 |
 | `_untag` | src/tessellate/ai/commands.py:100 |
 | `_voice` | src/tessellate/ai/commands.py:1021 |
 | `_which` | src/tessellate/ai/commands.py:639 |
-| `_which_note` | src/tessellate/ai/commands.py:1073 |
+| `_which_note` | src/tessellate/ai/commands.py:1075 |
 | `_words_as_typed` | src/tessellate/ai/commands.py:337 |
-| `ask_when` | src/tessellate/ai/commands.py:1061 |
+| `ask_when` | src/tessellate/ai/commands.py:1063 |
 | `ask_when_for` | src/tessellate/ai/commands.py:1044 |
-| `failure_reason` | src/tessellate/ai/commands.py:1389 |
+| `failure_reason` | src/tessellate/ai/commands.py:1391 |
 | `not_done` | src/tessellate/ai/commands.py:683 |
 | `parse` | src/tessellate/ai/commands.py:553 |
 | `plan` | src/tessellate/ai/commands.py:931 |
 | `read` | src/tessellate/ai/commands.py:441 |
 | `read_typed` | src/tessellate/ai/commands.py:351 |
-| `run` | src/tessellate/ai/commands.py:1428 |
+| `run` | src/tessellate/ai/commands.py:1430 |
 | `summarise_done` | src/tessellate/ai/commands.py:691 |
 
 ### src/tessellate/ai/commands_notes.py (24)
@@ -26486,6 +26486,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `told_apart` | src/tessellate/ai/task_twins.py:16 |
 | `twins` | src/tessellate/ai/task_twins.py:9 |
 | `utc_iso` | src/tessellate/ai/task_twins.py:25 |
+
+### src/tessellate/ai/task_where.py (1)
+
+| Name | File:line |
+|---|---|
+| `ask` | src/tessellate/ai/task_where.py:9 |
 
 ### src/tessellate/ai/taxonomy.py (62)
 
@@ -37707,7 +37713,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30671)
+## Tests (30674)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38841,6 +38847,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_sweep_1030.py | 8 |
 | tests/test_composer_tables.py | 32 |
 | tests/test_composer_talk_1110.py | 19 |
+| tests/test_composer_task_where_763.py | 3 |
 | tests/test_composer_tasks_1028.py | 39 |
 | tests/test_composer_text_1108.py | 15 |
 | tests/test_composer_themes_category_l102.py | 3 |
