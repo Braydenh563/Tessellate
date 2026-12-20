@@ -4806,68 +4806,6 @@ span > .chip {
   padding-block: 0;
 }
 
-/* Edit or Ask (L-documents-300): the mode track is the verbs' track, so one height; its '?' sits at the row's end. */
-.doc-ai-mode-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.doc-ai-mode-row > #doc-ai-mode {
-  flex: 1 1 auto;
-  height: var(--control-h);
-  padding: var(--space-1);
-}
-
-.doc-ai-mode-row > #doc-ai-mode label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
-  padding-block: 0;
-  font-size: var(--text-md);
-}
-
-.doc-ai-ask-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.doc-ai-ask-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* Oldest at the top, the newest turn in view at the bottom; a long thread scrolls inside the card. */
-.doc-ai-thread {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  /* A cap on the thread, not a control height: logical so it is not read as one. */
-  max-block-size: 18rem;
-  overflow-y: auto;
-  padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-.doc-ai-turn-q {
-  align-self: flex-end;
-  max-width: 85%;
-  padding: var(--space-2) var(--space-3);
-  background: var(--chip-bg);
-  border-radius: var(--radius-sm);
-  overflow-wrap: anywhere;
-}
-
-.doc-ai-turn-a {
-  align-self: flex-start;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
 /* **And between 600 and 1100, the same decision** (round 2 hole-poking,
    `touch.js` at 820 and 1024 with a coarse pointer): the band still took
    its toasts from the top, full width under the header, and a due

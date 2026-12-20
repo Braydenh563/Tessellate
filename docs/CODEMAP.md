@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9950, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15084, test files 4484, tests 30713, plan headings 674, app scripts 42, boot scripts 57, script files 648.
+Counts: frontend functions 9950, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15084, test files 4484, tests 30713, plan headings 674, app scripts 42, boot scripts 57, script files 647.
 
 ## Frontend functions (9950)
 
@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:475 |
 | `confirmDialog` | frontend/js/app.js:1143 |
 | `confirmVerb` | frontend/js/app.js:1131 |
-| `ensureModule` | frontend/js/app.js:1638 |
+| `ensureModule` | frontend/js/app.js:1637 |
 | `enterWithoutPassword` | frontend/js/app.js:553 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:740 |
 | `initAuth` | frontend/js/app.js:753 |
-| `installStandIns` | frontend/js/app.js:1824 |
-| `lazyAssetStamp` | frontend/js/app.js:1595 |
-| `lazyScript` | frontend/js/app.js:1613 |
+| `installStandIns` | frontend/js/app.js:1823 |
+| `lazyAssetStamp` | frontend/js/app.js:1594 |
+| `lazyScript` | frontend/js/app.js:1612 |
 | `lockFieldForPin` | frontend/js/app.js:643 |
 | `lockNow` | frontend/js/app.js:712 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1670 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1669 |
 | `promptDialog` | frontend/js/app.js:1248 |
 | `purgeLockedContent` | frontend/js/app.js:685 |
 | `recordBrowserLog` | frontend/js/app.js:22 |
@@ -76,7 +76,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:802 |
 | `startWithoutPassword` | frontend/js/app.js:538 |
-| `whenScriptsLoaded` | frontend/js/app.js:1576 |
+| `whenScriptsLoaded` | frontend/js/app.js:1575 |
 | `wireBackdropClose` | frontend/js/app.js:1346 |
 
 ### frontend/js/prefs.js (9)
@@ -4123,16 +4123,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `syncDocAiPanel` | frontend/js/documents-ai.js:285 |
 | `toggleDocAiHunk` | frontend/js/documents-ai.js:119 |
 
-### frontend/js/documents-align.js (5)
-
-| Name | File:line |
-|---|---|
-| `alignParagraph` | frontend/js/documents-align.js:38 |
-| `edit` | frontend/js/documents-align.js:54 |
-| `liveScan` | frontend/js/documents-align.js:116 |
-| `protectedLines` | frontend/js/documents-align.js:13 |
-| `run` | frontend/js/documents-align.js:103 |
-
 ### frontend/js/documents-backlinks.js (8)
 
 | Name | File:line |
@@ -5117,22 +5107,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fenceIn` | frontend/js/documents-math.js:638 |
 | `fenceWrite` | frontend/js/documents-math.js:629 |
 
-### frontend/js/documents-md-actions.js (14)
+### frontend/js/documents-md-actions.js (19)
 
 | Name | File:line |
 |---|---|
+| `alignParagraph` | frontend/js/documents-md-actions.js:626 |
 | `applyMarkdown` | frontend/js/documents-md-actions.js:321 |
 | `clearInlineFormatting` | frontend/js/documents-md-actions.js:507 |
 | `docImagePasteAsk` | frontend/js/documents-md-actions.js:248 |
 | `docImagePick` | frontend/js/documents-md-actions.js:185 |
 | `docImageStub` | frontend/js/documents-md-actions.js:257 |
 | `docImageUpload` | frontend/js/documents-md-actions.js:196 |
+| `edit` | frontend/js/documents-md-actions.js:642 |
 | `finishMarkdownEdit` | frontend/js/documents-md-actions.js:493 |
 | `insertAround` | frontend/js/documents-md-actions.js:462 |
+| `liveScan` | frontend/js/documents-md-actions.js:704 |
 | `mdApplyPair` | frontend/js/documents-md-actions.js:267 |
 | `mdApplyPlain` | frontend/js/documents-md-actions.js:291 |
 | `mdLineKind` | frontend/js/documents-md-actions.js:144 |
 | `mdLinePrefixEdit` | frontend/js/documents-md-actions.js:152 |
+| `protectedLines` | frontend/js/documents-md-actions.js:601 |
+| `run` | frontend/js/documents-md-actions.js:691 |
 | `shiftDocIndent` | frontend/js/documents-md-actions.js:472 |
 | `wrapDocSelection` | frontend/js/documents-md-actions.js:520 |
 
@@ -16284,13 +16279,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1136 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10772 |
 | Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:561 |
-| Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5254 |
+| Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5192 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:260 |
-| THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5690 |
+| THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5628 |
 | THE OCR WORKSPACE | frontend/css/07-whiteboard-misc.css:5423 |
 | THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/07-whiteboard-misc.css:13222 |
 | THE SHELL BANDS (UI_MODERNISATION_PLAN decision 19) | frontend/css/10-responsive.css:1 |
-| THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5737 |
+| THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5675 |
 | THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5108 |
 | Technical mono: a cool graphite ground, monospace for the numbers and | frontend/css/05-sidebars-themes.css:3520 |
 | Templates (INBOX 715) | frontend/css/library-lazy.css:13317 |
@@ -16471,7 +16466,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:94 |
 | motion: a heavy page's first visit (INBOX 580) | frontend/css/07-whiteboard-misc.css:11651 |
 | motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:85 |
-| motion: a hover eases (2026-10-05) | frontend/css/04-chat-dock-appearance.css:6504 |
+| motion: a hover eases (2026-10-05) | frontend/css/04-chat-dock-appearance.css:6442 |
 | motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:16038 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1297 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:50 |
@@ -16545,8 +16540,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | settings / model manager | frontend/css/01-forms-settings.css:2176 |
 | settings modal + logs (Wave A) | frontend/css/01-forms-settings.css:3298 |
 | settings rows: one shape at rest | frontend/css/01-forms-settings.css:4765 |
-| settings, de-vibecoded | frontend/css/04-chat-dock-appearance.css:6627 |
-| settings: one column for every "?", and a pane title that is a title | frontend/css/04-chat-dock-appearance.css:4965 |
+| settings, de-vibecoded | frontend/css/04-chat-dock-appearance.css:6565 |
+| settings: one column for every "?", and a pane title that is a title | frontend/css/04-chat-dock-appearance.css:4903 |
 | sidebar | frontend/css/01-forms-settings.css:115 |
 | sidebar heading rows | frontend/css/05-sidebars-themes.css:97 |
 | space dialogs | frontend/css/07-whiteboard-misc.css:2068 |
@@ -16587,7 +16582,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the app's one help popover | frontend/css/03-dashboard-widgets.css:4390 |
 | the app's own dropdown | frontend/css/07-whiteboard-misc.css:3356 |
 | the arrange zone, once it is inside the overflow menu | frontend/css/07-whiteboard-misc.css:9619 |
-| the assistant's head and its three verbs (the owner, 2026-09-24: | frontend/css/04-chat-dock-appearance.css:4927 |
+| the assistant's head and its three verbs (the owner, 2026-09-24: | frontend/css/04-chat-dock-appearance.css:4865 |
 | the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:8798 |
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:492 |
 | the bar's three zones | frontend/css/00-tokens-shell.css:2403 |
@@ -16599,7 +16594,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:17161 |
 | the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8693 |
 | the bottom docks | frontend/css/07-whiteboard-misc.css:9571 |
-| the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6682 |
+| the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6620 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1424 |
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:5000 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1586 |
@@ -16607,7 +16602,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8313 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14815 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:889 |
-| the composer, as one surface | frontend/css/04-chat-dock-appearance.css:5329 |
+| the composer, as one surface | frontend/css/04-chat-dock-appearance.css:5267 |
 | the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) | frontend/css/04-chat-dock-appearance.css:283 |
 | the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:6875 |
 | the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:17194 |
@@ -16640,7 +16635,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the graph's floating controls clear its New note (INBOX 430) | frontend/css/03-dashboard-widgets.css:3853 |
 | the graph's legend: one container, not a pill in a box | frontend/css/03-dashboard-widgets.css:3838 |
 | the graph's options panel | frontend/css/07-whiteboard-misc.css:1170 |
-| the guided tour (DESIGN.md, "A guided tour step") | frontend/css/04-chat-dock-appearance.css:5795 |
+| the guided tour (DESIGN.md, "A guided tour step") | frontend/css/04-chat-dock-appearance.css:5733 |
 | the head: identity, one fact as a dot, an all-icon group | frontend/css/03-dashboard-widgets.css:1020 |
 | the help popover is a popover, not a page (INBOX 206) | frontend/css/07-whiteboard-misc.css:7863 |
 | the in-app confirm dialog (§35F) | frontend/css/06-timeline-dialogs.css:1236 |
@@ -16730,7 +16725,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/01-forms-settings.css | 6668 |
 | frontend/css/02-chat-graph.css | 5521 |
 | frontend/css/03-dashboard-widgets.css | 5296 |
-| frontend/css/04-chat-dock-appearance.css | 6791 |
+| frontend/css/04-chat-dock-appearance.css | 6729 |
 | frontend/css/05-sidebars-themes.css | 6182 |
 | frontend/css/06-timeline-dialogs.css | 3755 |
 | frontend/css/07-whiteboard-misc.css | 17911 |
@@ -16760,6 +16755,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/desk-companion-lazy.css | 244 |
 | frontend/css/diagram-lazy.css | 2883 |
 | frontend/css/doc-agent-review-lazy.css | 45 |
+| frontend/css/doc-ai-lazy.css | 65 |
 | frontend/css/doc-base-lazy.css | 306 |
 | frontend/css/doc-csv-grid-lazy.css | 182 |
 | frontend/css/doc-graph-lazy.css | 318 |

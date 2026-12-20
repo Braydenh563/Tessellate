@@ -400,7 +400,7 @@
       //: `1.6em` is the width of a marker and its space at this type size,
       //: measured rather than chosen: a `-` plus a space is 2 characters of a
       //: 0.8em-per-character face.
-      //: `<p align>` paragraphs (documents-align.js): the line's own alignment, drawn as Read draws it.
+      //: `<p align>` paragraphs (documents-md-actions.js): the line's own alignment, drawn as Read draws it.
       ".cm-md-align-left": { textAlign: "left" },
       ".cm-md-align-center": { textAlign: "center" },
       ".cm-md-align-right": { textAlign: "right" },

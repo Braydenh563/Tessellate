@@ -174,7 +174,7 @@
   line-height: 1.6;
 }
 
-/* A paragraph saved as `<p align="left">` (documents-align.js): drawn, printed and exported as written. */
+/* A paragraph saved as `<p align="left">` (documents-md-actions.js): drawn, printed and exported as written. */
 #doc-preview p[align="left"] {
   text-align: left;
 }

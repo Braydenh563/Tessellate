@@ -1,6 +1,6 @@
-"""Source text: the edit runs under node, the rest is wiring and copy, and the drawn result is measured in the app (scratchpad/ui-sweeps/align260.js). L-documents-260: paragraph alignment saved as `<p align="x">` wrappers, and Video in Insert.
+"""Source text: the edit runs under node, the rest is wiring and copy, and the drawn result is measured in the app. L-documents-260: paragraph alignment saved as `<p align="x">` wrappers, and Video in Insert.
 
-The edit is a pure function (documents-align.js `docAlign.edit`), run here under node; the wiring (commands, toolbar,
+The edit is a pure function (the docAlign block of documents-md-actions.js, `docAlign.edit`), run here under node; the wiring (commands, toolbar,
 Read and Live drawing, Insert row, Guide) is pinned as source text, and the drawn result is measured in the app."""
 
 from __future__ import annotations
@@ -20,7 +20,8 @@ NODE = shutil.which("node")
 DRIVER = """
 const fs = require("fs");
 global.window = global;
-eval(fs.readFileSync(process.argv[2], "utf8"));
+const src = fs.readFileSync(process.argv[2], "utf8");
+eval(src.split("// docAlign:begin")[1].split("// docAlign:end")[0]);
 const cases = JSON.parse(process.argv[3]);
 console.log(JSON.stringify(cases.map(([v, a, b, m]) => window.docAlign.edit(v, a, b, m))));
 """
@@ -28,7 +29,7 @@ console.log(JSON.stringify(cases.map(([v, a, b, m]) => window.docAlign.edit(v, a
 
 def edits(*cases: tuple[str, int, int, str]) -> list[dict | None]:
     out = subprocess.run(
-        [NODE, "-e", DRIVER, "x", str(JS / "documents-align.js"), json.dumps(cases)], capture_output=True, text=True, check=True
+        [NODE, "-e", DRIVER, "x", str(JS / "documents-md-actions.js"), json.dumps(cases)], capture_output=True, text=True, check=True
     ).stdout
     return json.loads(out)
 
@@ -109,7 +110,7 @@ def test_no_chord_is_claimed_that_the_app_already_owns() -> None:
 def test_the_four_values_are_the_only_ones_read_and_drawn() -> None:
     reader = (JS / "navigation-tabs.js").read_text(encoding="utf-8")
     assert "(left|center|right|justify)" in reader
-    live = (JS / "documents-align.js").read_text(encoding="utf-8")
+    live = (JS / "documents-md-actions.js").read_text(encoding="utf-8")
     assert live.count("(left|center|right|justify)") >= 2
     css = (ROOT / "frontend" / "css" / "09-editor.css").read_text(encoding="utf-8")
     for mode in ("left", "center", "right", "justify"):
@@ -128,8 +129,9 @@ def test_video_is_an_insert_row_that_saves_a_plain_link_and_read_draws_a_player(
     assert "imageLayout?.isVideo" in reader and "imageLayout.video" in reader
 
 
-def test_the_script_is_loaded_with_the_documents_bundle() -> None:
-    assert '"/js/documents-align.js"' in (JS / "app.js").read_text(encoding="utf-8")
+def test_the_code_rides_in_a_file_the_documents_bundle_already_loads() -> None:
+    assert '"/js/documents-md-actions.js"' in (JS / "app.js").read_text(encoding="utf-8")
+    assert "window.docAlign = " in (JS / "documents-md-actions.js").read_text(encoding="utf-8")
 
 
 def test_the_guide_names_each_control() -> None:
