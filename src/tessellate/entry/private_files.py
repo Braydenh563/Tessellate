@@ -535,7 +535,9 @@ def _sweep(token: str) -> None:
             except Exception:  # noqa: BLE001  # the vault locked part way, a file in use: the next grant tries again
                 logger.warning("sealing a private note's older files stopped part way", exc_info=True)
             #: The same grant seals the questions an older version left plain (L-general-804).
-            question_seal.seal_legacy()
+            from tessellate.core import deps
+
+            question_seal.seal_legacy(deps.get_db())
     except Exception:  # noqa: BLE001  # the vault locked part way: the next grant carries on
         logger.warning("sealing older questions stopped part way", exc_info=True)
     finally:

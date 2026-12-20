@@ -108,16 +108,18 @@ _SEAL_AUDIT = text("UPDATE audit_log SET detail = :sealed WHERE id = :id")
 _SEAL_TURN = text("UPDATE ask_turns SET question = :sealed WHERE id = :id")
 
 
-def seal_legacy() -> int:
+def seal_legacy(db) -> int:  # noqa: ANN001  # the notebook's Database (deps.get_db())
     """Seal every question an older version (or a vault set up later) left
     plain, `BATCH` rows per commit; returns how many. Needs the key
     (`vault.key()`), read again per batch, so a lock part way stops the sweep
     and the next grant carries on. Raw SQL: the space hook would narrow an
-    ORM read of `ask_turns` to one space, and the value is the same text."""
-    from tessellate.core import crypto, deps, vault
+    ORM read of `ask_turns` to one space, and the value is the same text.
+    `db` is passed in: importing `deps` here closed an import cycle through
+    jobruns (tests/test_no_import_cycles.py)."""
+    from tessellate.core import crypto, vault
 
     sealed = 0
-    with deps.get_db().session() as session:
+    with db.session() as session:
         if not vault.exists(session):
             return 0
         for find, write in ((_PLAIN_AUDIT, _SEAL_AUDIT), (_PLAIN_TURNS, _SEAL_TURN)):

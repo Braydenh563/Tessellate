@@ -426,8 +426,8 @@ COMPOSITE_WITHIN = 0.9
 #: A topic the person's own corrections send to a category counts this much
 #: per correction (up to `LEXICON_MAX`) in that category's profile, and the
 #: category gets `LEXICON_VOTE` outright, by the share of the note's topics it
-#: was taught, where the note is really about the topic: one correction
-#: decides "Work, not Software" (decision 7: weighed first). Measured by
+#: was taught, where the note is really about the topic: two agreeing corrections
+#: decide "Work, not Software" (decision 7: weighed first; one is `LEXICON_MOVE`). Measured by
 #: `scratchpad/filing-tools/online.py` (notes arrive one at a time; a wrong
 #: filing is moved by hand): 0.521 top-1 with no lexicon, 0.510 with it at
 #: these weights, 0.448 at 10 and 1.0 when every weak topic of a corrected

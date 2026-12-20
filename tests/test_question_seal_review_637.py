@@ -17,7 +17,7 @@ import logging
 import pytest
 from sqlalchemy import text
 
-from tessellate.core import crypto, events, question_seal, vault
+from tessellate.core import crypto, deps, events, question_seal, vault
 from tessellate.core.database import AskTurn
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
@@ -90,7 +90,7 @@ def test_an_old_plain_row_is_hidden_while_locked_and_sealed_after_unlock(ai_clie
     assert _asked(ai_client, "ZEBRAQUARTZ3") == []
 
     assert vault.open_with(session, PASS)
-    assert question_seal.seal_legacy() == 1
+    assert question_seal.seal_legacy(deps.get_db()) == 1
     raw = _raw(session, "SELECT detail FROM audit_log WHERE action = 'queried'")
     assert len(raw) == 1 and crypto.is_encrypted(raw[0])
     assert _recent(ai_client) == [CANARY]
@@ -106,7 +106,7 @@ def test_the_sweep_seals_an_old_plain_ask_history_question(session, open_vault):
         {"q": CANARY},
     )
     session.commit()
-    question_seal.seal_legacy()
+    question_seal.seal_legacy(deps.get_db())
 
     raw = _raw(session, "SELECT question FROM ask_turns")
     assert len(raw) == 1 and crypto.is_encrypted(raw[0])

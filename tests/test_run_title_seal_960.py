@@ -85,7 +85,7 @@ def test_an_old_plain_title_is_hidden_while_locked_and_sealed_by_the_sweep(sessi
     assert _stored_titles() == [f"{question_seal.TURN_HIDDEN}|{question_seal.TURN_HIDDEN}"]
 
     assert vault.open_with(session, PASS)
-    question_seal.seal_legacy()
+    question_seal.seal_legacy(deps.get_db())
     raw = _chat_rows(session)
     assert len(raw) == 1 and all(crypto.is_encrypted(part) for part in raw[0].split("|"))
     old = f"Answering '{CANARY[:40]}'"
@@ -100,6 +100,6 @@ def test_a_run_title_that_quotes_nothing_is_left_alone_by_the_sweep(session, ope
         )
     )
     session.commit()
-    question_seal.seal_legacy()
+    question_seal.seal_legacy(deps.get_db())
 
     assert _chat_rows(session) == ["Private chat|Private chat"]

@@ -35219,7 +35219,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_sweep` | src/tessellate/entry/private_files.py:528 |
 | `_uploads` | src/tessellate/entry/private_files.py:147 |
 | `_uploads_by_id` | src/tessellate/entry/private_files.py:325 |
-| `after_grant` | src/tessellate/entry/private_files.py:545 |
+| `after_grant` | src/tessellate/entry/private_files.py:547 |
 | `board_media` | src/tessellate/entry/private_files.py:180 |
 | `edited` | src/tessellate/entry/private_files.py:168 |
 | `embed_media` | src/tessellate/entry/private_files.py:152 |
