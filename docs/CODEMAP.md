@@ -2,7 +2,7 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9944, frontend ids 3025, CSS sections 558, backend routes 815, backend modules 15104, test files 4488, tests 30731, plan headings 673, app scripts 42, boot scripts 57, script files 648.
+Counts: frontend functions 9944, frontend ids 3025, CSS sections 558, backend routes 815, backend modules 15121, test files 4489, tests 30734, plan headings 673, app scripts 42, boot scripts 57, script files 648.
 
 ## Frontend functions (9944)
 
@@ -17634,7 +17634,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15104)
+## Backend modules (15121)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18203,33 +18203,60 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/ask_claim.py:201 |
 | `same` | src/tessellate/ai/ask_claim.py:120 |
 
+### src/tessellate/ai/ask_compare.py (12)
+
+| Name | File:line |
+|---|---|
+| `Compare` | src/tessellate/ai/ask_compare.py:43 |
+| `_figure` | src/tessellate/ai/ask_compare.py:85 |
+| `_most` | src/tessellate/ai/ask_compare.py:139 |
+| `_one` | src/tessellate/ai/ask_compare.py:123 |
+| `_price` | src/tessellate/ai/ask_compare.py:67 |
+| `_quoted` | src/tessellate/ai/ask_compare.py:114 |
+| `_rows` | src/tessellate/ai/ask_compare.py:95 |
+| `_taken` | src/tessellate/ai/ask_compare.py:78 |
+| `_than` | src/tessellate/ai/ask_compare.py:131 |
+| `_up` | src/tessellate/ai/ask_compare.py:109 |
+| `read` | src/tessellate/ai/ask_compare.py:52 |
+| `said` | src/tessellate/ai/ask_compare.py:153 |
+
 ### src/tessellate/ai/ask_focus.py (23)
 
 | Name | File:line |
 |---|---|
 | `Ask` | src/tessellate/ai/ask_focus.py:56 |
-| `_a_year` | src/tessellate/ai/ask_focus.py:160 |
-| `_about` | src/tessellate/ai/ask_focus.py:169 |
-| `_cited` | src/tessellate/ai/ask_focus.py:140 |
-| `_figure` | src/tessellate/ai/ask_focus.py:164 |
-| `_figures` | src/tessellate/ai/ask_focus.py:251 |
+| `_a_year` | src/tessellate/ai/ask_focus.py:163 |
+| `_about` | src/tessellate/ai/ask_focus.py:172 |
+| `_cited` | src/tessellate/ai/ask_focus.py:143 |
+| `_figure` | src/tessellate/ai/ask_focus.py:167 |
+| `_figures` | src/tessellate/ai/ask_focus.py:254 |
 | `_framed` | src/tessellate/ai/ask_focus.py:80 |
-| `_named` | src/tessellate/ai/ask_focus.py:156 |
-| `_ordered` | src/tessellate/ai/ask_focus.py:174 |
-| `_per` | src/tessellate/ai/ask_focus.py:218 |
-| `_period` | src/tessellate/ai/ask_focus.py:149 |
-| `_place` | src/tessellate/ai/ask_focus.py:183 |
-| `_rate` | src/tessellate/ai/ask_focus.py:207 |
-| `_sentences` | src/tessellate/ai/ask_focus.py:136 |
-| `_spans` | src/tessellate/ai/ask_focus.py:145 |
-| `_thing` | src/tessellate/ai/ask_focus.py:261 |
-| `_verb` | src/tessellate/ai/ask_focus.py:237 |
-| `_where` | src/tessellate/ai/ask_focus.py:196 |
-| `_which` | src/tessellate/ai/ask_focus.py:266 |
-| `answer` | src/tessellate/ai/ask_focus.py:130 |
+| `_named` | src/tessellate/ai/ask_focus.py:159 |
+| `_ordered` | src/tessellate/ai/ask_focus.py:177 |
+| `_per` | src/tessellate/ai/ask_focus.py:221 |
+| `_period` | src/tessellate/ai/ask_focus.py:152 |
+| `_place` | src/tessellate/ai/ask_focus.py:186 |
+| `_rate` | src/tessellate/ai/ask_focus.py:210 |
+| `_sentences` | src/tessellate/ai/ask_focus.py:139 |
+| `_spans` | src/tessellate/ai/ask_focus.py:148 |
+| `_thing` | src/tessellate/ai/ask_focus.py:264 |
+| `_verb` | src/tessellate/ai/ask_focus.py:240 |
+| `_where` | src/tessellate/ai/ask_focus.py:199 |
+| `_which` | src/tessellate/ai/ask_focus.py:269 |
+| `answer` | src/tessellate/ai/ask_focus.py:133 |
 | `events` | src/tessellate/ai/ask_focus.py:96 |
 | `read` | src/tessellate/ai/ask_focus.py:65 |
 | `said` | src/tessellate/ai/ask_focus.py:84 |
+
+### src/tessellate/ai/ask_none.py (5)
+
+| Name | File:line |
+|---|---|
+| `_cased` | src/tessellate/ai/ask_none.py:87 |
+| `_reminders` | src/tessellate/ai/ask_none.py:70 |
+| `_thing` | src/tessellate/ai/ask_none.py:40 |
+| `_written` | src/tessellate/ai/ask_none.py:80 |
+| `said` | src/tessellate/ai/ask_none.py:50 |
 
 ### src/tessellate/ai/ask_slot.py (10)
 
@@ -37762,7 +37789,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30731)
+## Tests (30734)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37915,6 +37942,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_records_voice.py | 5 |
 | tests/test_ask_reload_restore_1212.py | 3 |
 | tests/test_ask_sees_tags_and_files.py | 5 |
+| tests/test_ask_set_980.py | 3 |
 | tests/test_ask_set_l936.py | 2 |
 | tests/test_ask_slot_l936.py | 4 |
 | tests/test_ask_threads_l_chat_58.py | 3 |

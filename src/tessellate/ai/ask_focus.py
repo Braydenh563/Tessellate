@@ -107,12 +107,15 @@ def events(session: Session, question: str, history: list[dict] | None, now: dat
         #: By name, not an import statement: ask_claim and ask_slot import this module (the cycle lint).
         ask_claim = importlib.import_module("tessellate.ai.ask_claim")
         ask_slot = importlib.import_module("tessellate.ai.ask_slot")
+        ask_compare = importlib.import_module("tessellate.ai.ask_compare")
 
         #: A question that names its own thing, read once: a claim judged against the notes, or a slot
         #: (where, who, how much) filled from the sentence that holds it. The frame is that note.
-        judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words)
+        judged = ask_claim.said(session, question, now, words) or ask_slot.said(session, question, now, words) or ask_compare.said(session, question, now, words)
         if judged is None:
-            return None
+            #: Last: a question about a thing no note holds says so, never quoting the nearest note.
+            none = importlib.import_module("tessellate.ai.ask_none").said(session, question, words)
+            return [{"type": "answer", "delta": none}] if none else None
         text, frame = judged[0], {"note_ids": [judged[1]], "subject": judged[2], "refs": []}
     led, quote = _LINKED.search(text), _QUOTED.search(text)
     rows = [{"note_id": int(led.group(1)), "sentence": quote.group(1) if quote else text}] if led else []
