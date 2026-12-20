@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9927, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15071, test files 4490, tests 30693, plan headings 673, app scripts 42, boot scripts 57, script files 646.
+Counts: frontend functions 9928, frontend ids 3021, CSS sections 557, backend routes 814, backend modules 15071, test files 4492, tests 30696, plan headings 673, app scripts 42, boot scripts 57, script files 646.
 
-## Frontend functions (9927)
+## Frontend functions (9928)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2063,19 +2063,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `atlasBlink` | frontend/js/atlas-motion.js:12 |
-| `atlasBlinkMay` | frontend/js/atlas-motion.js:55 |
-| `atlasBlinkStart` | frontend/js/atlas-motion.js:200 |
-| `atlasBlinkTick` | frontend/js/atlas-motion.js:79 |
-| `atlasLowerState` | frontend/js/atlas-motion.js:236 |
-| `atlasMotionOK` | frontend/js/atlas-motion.js:266 |
-| `atlasProbeWatch` | frontend/js/atlas-motion.js:316 |
-| `atlasRigAttach` | frontend/js/atlas-motion.js:274 |
-| `atlasRigFrame` | frontend/js/atlas-motion.js:609 |
-| `atlasRigGesture` | frontend/js/atlas-motion.js:367 |
-| `atlasRigHead` | frontend/js/atlas-motion.js:565 |
-| `atlasRigRead` | frontend/js/atlas-motion.js:332 |
-| `atlasRigSpring` | frontend/js/atlas-motion.js:397 |
-| `atlasRigWake` | frontend/js/atlas-motion.js:420 |
+| `atlasBlinkMay` | frontend/js/atlas-motion.js:58 |
+| `atlasBlinkStart` | frontend/js/atlas-motion.js:207 |
+| `atlasBlinkTick` | frontend/js/atlas-motion.js:82 |
+| `atlasLowerState` | frontend/js/atlas-motion.js:243 |
+| `atlasMotionOK` | frontend/js/atlas-motion.js:273 |
+| `atlasProbeWatch` | frontend/js/atlas-motion.js:323 |
+| `atlasRigAttach` | frontend/js/atlas-motion.js:281 |
+| `atlasRigFrame` | frontend/js/atlas-motion.js:616 |
+| `atlasRigGesture` | frontend/js/atlas-motion.js:374 |
+| `atlasRigHead` | frontend/js/atlas-motion.js:572 |
+| `atlasRigRead` | frontend/js/atlas-motion.js:339 |
+| `atlasRigSpring` | frontend/js/atlas-motion.js:404 |
+| `atlasRigWake` | frontend/js/atlas-motion.js:427 |
 
 ### frontend/js/atlas-parts.js (25)
 
@@ -8211,7 +8211,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `objPasteDestination` | frontend/js/obj-clip.js:63 |
 | `objToastCopied` | frontend/js/obj-clip.js:18 |
 
-### frontend/js/obj-drag.js (23)
+### frontend/js/obj-drag.js (24)
 
 | Name | File:line |
 |---|---|
@@ -8235,6 +8235,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `objDragUp` | frontend/js/obj-drag.js:242 |
 | `objDragVerdict` | frontend/js/obj-drag.js:147 |
 | `objGhostMake` | frontend/js/obj-drag.js:38 |
+| `objGripNode` | frontend/js/obj-drag.js:299 |
 | `objPressInSelection` | frontend/js/obj-drag.js:58 |
 | `objPressOnGrip` | frontend/js/obj-drag.js:52 |
 | `objTopAt` | frontend/js/obj-drag.js:293 |
@@ -37665,7 +37666,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30693)
+## Tests (30696)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37833,6 +37834,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_aura_masculine_413.py | 3 |
 | tests/test_atlas_beat_ride.py | 2 |
 | tests/test_atlas_blink_both_eyes_1644.py | 3 |
+| tests/test_atlas_blink_settling_1110.py | 2 |
 | tests/test_atlas_blink_typing_397.py | 2 |
 | tests/test_atlas_breath_687.py | 9 |
 | tests/test_atlas_carry_and_holds_1589.py | 3 |
@@ -40560,6 +40562,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_obj_grip_1595.py | 5 |
 | tests/test_obj_grip_rest_1111.py | 3 |
 | tests/test_obj_grip_scroll_508.py | 3 |
+| tests/test_obj_grip_settling_1110.py | 1 |
 | tests/test_obj_order.py | 9 |
 | tests/test_obj_ref.py | 6 |
 | tests/test_obj_review_1031.py | 24 |
