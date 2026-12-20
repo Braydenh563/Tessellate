@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 164 | 0 | 0 | 55 | 164 |
+| chat | 0 | 163 | 0 | 0 | 55 | 163 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -208,7 +208,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
 - [ ] **L-chat-1100** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
 - [ ] **L-chat-962** `chat` open, M: Ask: audit answers that return the composer with no matching records when records exist. From L-ui-modernisation-474 second half. Evidence: INBOX 1906 (c): find each Ask answer that comes back with the composer alone and no records when records exist; pin each case in a test; not started
-- [ ] **L-chat-928** `chat` open, M: composer_dialogue.py, composer.py and lexical_filing.py sit exactly at their line caps: move a cohesive block out of each before the next change. From review of L-chat-736, 2026-12-19. Evidence: composer_dialogue.py 1100 of 1100 lines, composer.py 940 of 940, lexical_filing.py 1393 of 1393
 - [ ] **L-chat-929** `chat` open, S: Atlas greeting pool is still short phrases: rewrite greeting_compose.PHRASES as whole sentences and add Atlas to the sentence lint. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_compose.py:31 PHRASES, :49 WEEKDAY_PHRASES (Atlas pool: 'Still up', 'Early start', 'Burning the midnight oil' are phrases, not sentences; tests/test_greeting_sentences_l765.py lints persona voices only)
 - [ ] **L-chat-930** `chat` open, S: Role voices (45, e.g. detective, chef) have only 2 hand lines and 6 address templates per slot: add hour-specific hand sentences per role. From L-chat-765 follow-up. Evidence: src/tessellate/ai/greeting_hand.py ROLE_HELLO (2 lines per role), SLOT_TEMPLATES (6 per slot, address only): 45 role voices are generic by hour
 - [ ] **L-chat-935** `chat` open, S: 300-word compose budget flakes on CI 3.11 leg 1. From hub 4, PR 391 CI on dda5145e. Evidence: Tests (Python 3.11, leg 1) job 155950663580: test_composer_long_input::test_a_300_word_message_is_composed_quickly took 3.99 s CPU against the 2 s cap after a warm-up call; locally 4 ms warm (head and f5aab1d5 alike), 0.34 s for the whole test; the same test passed on 3.12 and 3.13 legs of 7d97045f. Find what the leg's tail makes cold again (a cleared lru_cache, a lazy regex or word list rebuilt) or whether 3.11 alone is slow; never raise the cap.

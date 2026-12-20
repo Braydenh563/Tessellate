@@ -18770,55 +18770,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_when_words` | src/tessellate/ai/commands_when.py:11 |
 | `reminder_when` | src/tessellate/ai/commands_when.py:40 |
 
-### src/tessellate/ai/composer.py (45)
+### src/tessellate/ai/composer.py (37)
 
 | Name | File:line |
 |---|---|
-| `_acknowledged` | src/tessellate/ai/composer.py:427 |
-| `_add_matching` | src/tessellate/ai/composer.py:820 |
-| `_add_spanned` | src/tessellate/ai/composer.py:839 |
-| `_answer_dict` | src/tessellate/ai/composer.py:684 |
-| `_answer_turn` | src/tessellate/ai/composer.py:453 |
-| `_answer_views` | src/tessellate/ai/composer.py:790 |
-| `_best_dated_title` | src/tessellate/ai/composer.py:575 |
-| `_best_sentences` | src/tessellate/ai/composer.py:157 |
-| `_briefable_views` | src/tessellate/ai/composer.py:828 |
-| `_by_the_day` | src/tessellate/ai/composer.py:644 |
-| `_called` | src/tessellate/ai/composer.py:201 |
-| `_checklist_or_until` | src/tessellate/ai/composer.py:475 |
-| `_clarify` | src/tessellate/ai/composer.py:166 |
-| `_compose` | src/tessellate/ai/composer.py:750 |
-| `_correction_order` | src/tessellate/ai/composer.py:529 |
-| `_day_terms` | src/tessellate/ai/composer.py:609 |
-| `_early_answer` | src/tessellate/ai/composer.py:489 |
-| `_fill_by_shape` | src/tessellate/ai/composer.py:723 |
-| `_fill_selected` | src/tessellate/ai/composer.py:655 |
-| `_fit_terms` | src/tessellate/ai/composer.py:238 |
-| `_fitted_term` | src/tessellate/ai/composer.py:250 |
-| `_fresh_answer` | src/tessellate/ai/composer.py:712 |
-| `_from_dialogue` | src/tessellate/ai/composer.py:466 |
-| `_help_result` | src/tessellate/ai/composer.py:392 |
-| `_is_broad` | src/tessellate/ai/composer.py:639 |
-| `_meaning_maker` | src/tessellate/ai/composer.py:549 |
-| `_meant` | src/tessellate/ai/composer.py:226 |
-| `_multi` | src/tessellate/ai/composer.py:114 |
-| `_names_app` | src/tessellate/ai/composer.py:386 |
-| `_near_words` | src/tessellate/ai/composer.py:233 |
-| `_note_views` | src/tessellate/ai/composer.py:525 |
-| `_planned` | src/tessellate/ai/composer.py:741 |
-| `_read_in_dialogue` | src/tessellate/ai/composer.py:406 |
-| `_readings` | src/tessellate/ai/composer.py:205 |
-| `_seed` | src/tessellate/ai/composer.py:267 |
-| `_statement` | src/tessellate/ai/composer.py:376 |
-| `_steer_to_correction` | src/tessellate/ai/composer.py:540 |
-| `_unfinished_act` | src/tessellate/ai/composer.py:506 |
-| `_window_gate` | src/tessellate/ai/composer.py:557 |
-| `_write_body` | src/tessellate/ai/composer.py:618 |
-| `_written_when` | src/tessellate/ai/composer.py:588 |
-| `brief` | src/tessellate/ai/composer.py:845 |
-| `compose` | src/tessellate/ai/composer.py:274 |
-| `focus` | src/tessellate/ai/composer.py:109 |
-| `open_note_answer` | src/tessellate/ai/composer.py:928 |
+| `_acknowledged` | src/tessellate/ai/composer.py:314 |
+| `_add_matching` | src/tessellate/ai/composer.py:707 |
+| `_add_spanned` | src/tessellate/ai/composer.py:726 |
+| `_answer_dict` | src/tessellate/ai/composer.py:571 |
+| `_answer_turn` | src/tessellate/ai/composer.py:340 |
+| `_answer_views` | src/tessellate/ai/composer.py:677 |
+| `_best_dated_title` | src/tessellate/ai/composer.py:462 |
+| `_briefable_views` | src/tessellate/ai/composer.py:715 |
+| `_by_the_day` | src/tessellate/ai/composer.py:531 |
+| `_checklist_or_until` | src/tessellate/ai/composer.py:362 |
+| `_compose` | src/tessellate/ai/composer.py:637 |
+| `_correction_order` | src/tessellate/ai/composer.py:416 |
+| `_day_terms` | src/tessellate/ai/composer.py:496 |
+| `_early_answer` | src/tessellate/ai/composer.py:376 |
+| `_fill_by_shape` | src/tessellate/ai/composer.py:610 |
+| `_fill_selected` | src/tessellate/ai/composer.py:542 |
+| `_fresh_answer` | src/tessellate/ai/composer.py:599 |
+| `_from_dialogue` | src/tessellate/ai/composer.py:353 |
+| `_help_result` | src/tessellate/ai/composer.py:279 |
+| `_is_broad` | src/tessellate/ai/composer.py:526 |
+| `_meaning_maker` | src/tessellate/ai/composer.py:436 |
+| `_multi` | src/tessellate/ai/composer.py:115 |
+| `_names_app` | src/tessellate/ai/composer.py:273 |
+| `_note_views` | src/tessellate/ai/composer.py:412 |
+| `_planned` | src/tessellate/ai/composer.py:628 |
+| `_read_in_dialogue` | src/tessellate/ai/composer.py:293 |
+| `_seed` | src/tessellate/ai/composer.py:154 |
+| `_statement` | src/tessellate/ai/composer.py:263 |
+| `_steer_to_correction` | src/tessellate/ai/composer.py:427 |
+| `_unfinished_act` | src/tessellate/ai/composer.py:393 |
+| `_window_gate` | src/tessellate/ai/composer.py:444 |
+| `_write_body` | src/tessellate/ai/composer.py:505 |
+| `_written_when` | src/tessellate/ai/composer.py:475 |
+| `brief` | src/tessellate/ai/composer.py:732 |
+| `compose` | src/tessellate/ai/composer.py:161 |
+| `focus` | src/tessellate/ai/composer.py:110 |
+| `open_note_answer` | src/tessellate/ai/composer.py:815 |
 
 ### src/tessellate/ai/composer_aboutme.py (2)
 
@@ -19479,7 +19471,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/composer_diagrams.py:25 |
 | `asks` | src/tessellate/ai/composer_diagrams.py:21 |
 
-### src/tessellate/ai/composer_dialogue.py (64)
+### src/tessellate/ai/composer_dialogue.py (56)
 
 | Name | File:line |
 |---|---|
@@ -19510,21 +19502,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_follow_there` | src/tessellate/ai/composer_dialogue.py:759 |
 | `_follow_which` | src/tessellate/ai/composer_dialogue.py:854 |
 | `_follow_window` | src/tessellate/ai/composer_dialogue.py:464 |
-| `_frame_days` | src/tessellate/ai/composer_dialogue.py:1028 |
-| `_frame_ids` | src/tessellate/ai/composer_dialogue.py:991 |
 | `_frame_of` | src/tessellate/ai/composer_dialogue.py:700 |
-| `_frame_refs` | src/tessellate/ai/composer_dialogue.py:985 |
 | `_frame_thing` | src/tessellate/ai/composer_dialogue.py:705 |
 | `_frames` | src/tessellate/ai/composer_dialogue.py:695 |
 | `_name_in` | src/tessellate/ai/composer_dialogue.py:671 |
 | `_named_notes` | src/tessellate/ai/composer_dialogue.py:259 |
 | `_next_questions` | src/tessellate/ai/composer_dialogue.py:106 |
-| `_noun_span` | src/tessellate/ai/composer_dialogue.py:1042 |
 | `_own_terms` | src/tessellate/ai/composer_dialogue.py:41 |
-| `_person` | src/tessellate/ai/composer_dialogue.py:1000 |
 | `_person_swap` | src/tessellate/ai/composer_dialogue.py:784 |
-| `_place` | src/tessellate/ai/composer_dialogue.py:1018 |
-| `_plain` | src/tessellate/ai/composer_dialogue.py:996 |
 | `_pronoun_kind` | src/tessellate/ai/composer_dialogue.py:591 |
 | `_pronoun_read` | src/tessellate/ai/composer_dialogue.py:677 |
 | `_pronoun_swap` | src/tessellate/ai/composer_dialogue.py:611 |
@@ -19543,10 +19528,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `follow_on` | src/tessellate/ai/composer_dialogue.py:322 |
 | `other_in_frames` | src/tessellate/ai/composer_dialogue.py:801 |
 | `refers_back` | src/tessellate/ai/composer_dialogue.py:169 |
-| `repeats` | src/tessellate/ai/composer_dialogue.py:1072 |
+| `repeats` | src/tessellate/ai/composer_dialogue.py:972 |
 | `said_plainly` | src/tessellate/ai/composer_dialogue.py:307 |
-| `turn_frame` | src/tessellate/ai/composer_dialogue.py:1047 |
-| `voiced_chips` | src/tessellate/ai/composer_dialogue.py:1084 |
+| `voiced_chips` | src/tessellate/ai/composer_dialogue.py:984 |
 
 ### src/tessellate/ai/composer_digest.py (97)
 
@@ -20211,6 +20195,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_word` | src/tessellate/ai/composer_figures.py:147 |
 | `answer` | src/tessellate/ai/composer_figures.py:382 |
 | `budget_lines` | src/tessellate/ai/composer_figures.py:133 |
+
+### src/tessellate/ai/composer_fit.py (8)
+
+| Name | File:line |
+|---|---|
+| `_best_sentences` | src/tessellate/ai/composer_fit.py:25 |
+| `_called` | src/tessellate/ai/composer_fit.py:69 |
+| `_clarify` | src/tessellate/ai/composer_fit.py:34 |
+| `_fit_terms` | src/tessellate/ai/composer_fit.py:106 |
+| `_fitted_term` | src/tessellate/ai/composer_fit.py:118 |
+| `_meant` | src/tessellate/ai/composer_fit.py:94 |
+| `_near_words` | src/tessellate/ai/composer_fit.py:101 |
+| `_readings` | src/tessellate/ai/composer_fit.py:73 |
 
 ### src/tessellate/ai/composer_flavor.py (3)
 
@@ -22428,6 +22425,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `nested` | src/tessellate/ai/composer_tree.py:27 |
 | `write` | src/tessellate/ai/composer_tree.py:87 |
 
+### src/tessellate/ai/composer_turn_frame.py (8)
+
+| Name | File:line |
+|---|---|
+| `_frame_days` | src/tessellate/ai/composer_turn_frame.py:75 |
+| `_frame_ids` | src/tessellate/ai/composer_turn_frame.py:38 |
+| `_frame_refs` | src/tessellate/ai/composer_turn_frame.py:32 |
+| `_noun_span` | src/tessellate/ai/composer_turn_frame.py:89 |
+| `_person` | src/tessellate/ai/composer_turn_frame.py:47 |
+| `_place` | src/tessellate/ai/composer_turn_frame.py:65 |
+| `_plain` | src/tessellate/ai/composer_turn_frame.py:43 |
+| `turn_frame` | src/tessellate/ai/composer_turn_frame.py:94 |
+
 ### src/tessellate/ai/composer_unfound.py (11)
 
 | Name | File:line |
@@ -23905,74 +23915,79 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `signal_weights` | src/tessellate/ai/learning.py:521 |
 | `unsealed_rows` | src/tessellate/ai/learning.py:194 |
 
-### src/tessellate/ai/lexical_filing.py (64)
+### src/tessellate/ai/lexical_filing.py (58)
 
 | Name | File:line |
 |---|---|
-| `FilingCall` | src/tessellate/ai/lexical_filing.py:823 |
-| `LexicalMatch` | src/tessellate/ai/lexical_filing.py:148 |
-| `_Corpus` | src/tessellate/ai/lexical_filing.py:1116 |
-| `_Doc` | src/tessellate/ai/lexical_filing.py:1084 |
-| `_NoteRead` | src/tessellate/ai/lexical_filing.py:567 |
-| `_and_list` | src/tessellate/ai/lexical_filing.py:879 |
-| `_auto_file_sensitive` | src/tessellate/ai/lexical_filing.py:551 |
-| `_by_shape` | src/tessellate/ai/lexical_filing.py:980 |
-| `_candidate_for` | src/tessellate/ai/lexical_filing.py:674 |
-| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:1029 |
-| `_category_sums` | src/tessellate/ai/lexical_filing.py:601 |
-| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1342 |
-| `_corpus_view` | src/tessellate/ai/lexical_filing.py:619 |
-| `_cosine` | src/tessellate/ai/lexical_filing.py:457 |
-| `_decide_by_vote` | src/tessellate/ai/lexical_filing.py:757 |
-| `_file_if_clear` | src/tessellate/ai/lexical_filing.py:709 |
-| `_fileable` | src/tessellate/ai/lexical_filing.py:294 |
-| `_holds_topic` | src/tessellate/ai/lexical_filing.py:990 |
-| `_make_doc` | src/tessellate/ai/lexical_filing.py:1260 |
-| `_name_said` | src/tessellate/ai/lexical_filing.py:472 |
-| `_name_votes` | src/tessellate/ai/lexical_filing.py:304 |
-| `_name_words` | src/tessellate/ai/lexical_filing.py:467 |
-| `_note_read` | src/tessellate/ai/lexical_filing.py:736 |
-| `_preference` | src/tessellate/ai/lexical_filing.py:541 |
-| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:964 |
-| `_read_as` | src/tessellate/ai/lexical_filing.py:486 |
-| `_read_stale` | src/tessellate/ai/lexical_filing.py:1325 |
-| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1295 |
-| `_scope` | src/tessellate/ai/lexical_filing.py:1371 |
-| `_scope_key` | src/tessellate/ai/lexical_filing.py:1383 |
-| `_shape_said` | src/tessellate/ai/lexical_filing.py:793 |
-| `_stray_weights` | src/tessellate/ai/lexical_filing.py:268 |
-| `_tag_words` | src/tessellate/ai/lexical_filing.py:1256 |
-| `_tags` | src/tessellate/ai/lexical_filing.py:157 |
-| `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:587 |
-| `_tally` | src/tessellate/ai/lexical_filing.py:337 |
-| `_taught_share` | src/tessellate/ai/lexical_filing.py:636 |
-| `_taught_topics` | src/tessellate/ai/lexical_filing.py:655 |
-| `_taught_weight` | src/tessellate/ai/lexical_filing.py:647 |
-| `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:311 |
-| `_topic_shares` | src/tessellate/ai/lexical_filing.py:258 |
-| `_twin_ids` | src/tessellate/ai/lexical_filing.py:322 |
-| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:800 |
-| `_waits_why` | src/tessellate/ai/lexical_filing.py:868 |
-| `_with_proposal` | src/tessellate/ai/lexical_filing.py:1003 |
-| `_with_shape` | src/tessellate/ai/lexical_filing.py:806 |
-| `_word_counts` | src/tessellate/ai/lexical_filing.py:732 |
-| `ask_when_unsure` | src/tessellate/ai/lexical_filing.py:555 |
-| `candidates_line` | src/tessellate/ai/lexical_filing.py:883 |
-| `category_profiles` | src/tessellate/ai/lexical_filing.py:891 |
-| `category_support` | src/tessellate/ai/lexical_filing.py:179 |
-| `clean` | src/tessellate/ai/lexical_filing.py:130 |
-| `decide` | src/tessellate/ai/lexical_filing.py:748 |
-| `filing_call` | src/tessellate/ai/lexical_filing.py:847 |
-| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1389 |
-| `holds_sensitive` | src/tessellate/ai/lexical_filing.py:496 |
-| `is_unsure` | src/tessellate/ai/lexical_filing.py:560 |
-| `lexical_category` | src/tessellate/ai/lexical_filing.py:165 |
-| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:927 |
-| `sensitive_subject` | src/tessellate/ai/lexical_filing.py:526 |
-| `suggest_categories` | src/tessellate/ai/lexical_filing.py:211 |
-| `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:221 |
-| `tokens` | src/tessellate/ai/lexical_filing.py:97 |
-| `topic_overlap` | src/tessellate/ai/lexical_filing.py:917 |
+| `FilingCall` | src/tessellate/ai/lexical_filing.py:755 |
+| `LexicalMatch` | src/tessellate/ai/lexical_filing.py:160 |
+| `_Corpus` | src/tessellate/ai/lexical_filing.py:1048 |
+| `_Doc` | src/tessellate/ai/lexical_filing.py:1016 |
+| `_NoteRead` | src/tessellate/ai/lexical_filing.py:499 |
+| `_and_list` | src/tessellate/ai/lexical_filing.py:811 |
+| `_by_shape` | src/tessellate/ai/lexical_filing.py:912 |
+| `_candidate_for` | src/tessellate/ai/lexical_filing.py:606 |
+| `_category_aggregates` | src/tessellate/ai/lexical_filing.py:961 |
+| `_category_sums` | src/tessellate/ai/lexical_filing.py:533 |
+| `_corpus_for` | src/tessellate/ai/lexical_filing.py:1274 |
+| `_corpus_view` | src/tessellate/ai/lexical_filing.py:551 |
+| `_cosine` | src/tessellate/ai/lexical_filing.py:459 |
+| `_decide_by_vote` | src/tessellate/ai/lexical_filing.py:689 |
+| `_file_if_clear` | src/tessellate/ai/lexical_filing.py:641 |
+| `_fileable` | src/tessellate/ai/lexical_filing.py:306 |
+| `_holds_topic` | src/tessellate/ai/lexical_filing.py:922 |
+| `_make_doc` | src/tessellate/ai/lexical_filing.py:1192 |
+| `_name_said` | src/tessellate/ai/lexical_filing.py:474 |
+| `_name_votes` | src/tessellate/ai/lexical_filing.py:316 |
+| `_name_words` | src/tessellate/ai/lexical_filing.py:469 |
+| `_note_read` | src/tessellate/ai/lexical_filing.py:668 |
+| `_proposed_topics` | src/tessellate/ai/lexical_filing.py:896 |
+| `_read_as` | src/tessellate/ai/lexical_filing.py:488 |
+| `_read_stale` | src/tessellate/ai/lexical_filing.py:1257 |
+| `_read_stamps` | src/tessellate/ai/lexical_filing.py:1227 |
+| `_scope` | src/tessellate/ai/lexical_filing.py:1303 |
+| `_scope_key` | src/tessellate/ai/lexical_filing.py:1315 |
+| `_shape_said` | src/tessellate/ai/lexical_filing.py:725 |
+| `_stray_weights` | src/tessellate/ai/lexical_filing.py:280 |
+| `_tag_words` | src/tessellate/ai/lexical_filing.py:1188 |
+| `_tags` | src/tessellate/ai/lexical_filing.py:169 |
+| `_take_out_excluded` | src/tessellate/ai/lexical_filing.py:519 |
+| `_tally` | src/tessellate/ai/lexical_filing.py:349 |
+| `_taught_share` | src/tessellate/ai/lexical_filing.py:568 |
+| `_taught_topics` | src/tessellate/ai/lexical_filing.py:587 |
+| `_taught_weight` | src/tessellate/ai/lexical_filing.py:579 |
+| `_taxonomy_votes` | src/tessellate/ai/lexical_filing.py:323 |
+| `_topic_shares` | src/tessellate/ai/lexical_filing.py:270 |
+| `_twin_ids` | src/tessellate/ai/lexical_filing.py:334 |
+| `_unfile_uncovered` | src/tessellate/ai/lexical_filing.py:732 |
+| `_waits_why` | src/tessellate/ai/lexical_filing.py:800 |
+| `_with_proposal` | src/tessellate/ai/lexical_filing.py:935 |
+| `_with_shape` | src/tessellate/ai/lexical_filing.py:738 |
+| `_word_counts` | src/tessellate/ai/lexical_filing.py:664 |
+| `candidates_line` | src/tessellate/ai/lexical_filing.py:815 |
+| `category_profiles` | src/tessellate/ai/lexical_filing.py:823 |
+| `category_support` | src/tessellate/ai/lexical_filing.py:191 |
+| `clean` | src/tessellate/ai/lexical_filing.py:142 |
+| `decide` | src/tessellate/ai/lexical_filing.py:680 |
+| `filing_call` | src/tessellate/ai/lexical_filing.py:779 |
+| `forget_corpus` | src/tessellate/ai/lexical_filing.py:1321 |
+| `lexical_category` | src/tessellate/ai/lexical_filing.py:177 |
+| `personal_lexicon` | src/tessellate/ai/lexical_filing.py:859 |
+| `suggest_categories` | src/tessellate/ai/lexical_filing.py:223 |
+| `suggest_categories_explained` | src/tessellate/ai/lexical_filing.py:233 |
+| `tokens` | src/tessellate/ai/lexical_filing.py:109 |
+| `topic_overlap` | src/tessellate/ai/lexical_filing.py:849 |
+
+### src/tessellate/ai/lexical_hold.py (6)
+
+| Name | File:line |
+|---|---|
+| `_auto_file_sensitive` | src/tessellate/ai/lexical_hold.py:79 |
+| `_preference` | src/tessellate/ai/lexical_hold.py:69 |
+| `ask_when_unsure` | src/tessellate/ai/lexical_hold.py:83 |
+| `holds_sensitive` | src/tessellate/ai/lexical_hold.py:24 |
+| `is_unsure` | src/tessellate/ai/lexical_hold.py:88 |
+| `sensitive_subject` | src/tessellate/ai/lexical_hold.py:54 |
 
 ### src/tessellate/ai/librarian.py (41)
 
