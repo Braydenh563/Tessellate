@@ -20,7 +20,8 @@ from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_request import _StreamRequest, _resolve_mode
 from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_service, _web_allowed, _web_chip, _web_pref_on
-from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _cited_titles, _cited_bodies, _current_notes, _older_dates, _first_cited_has_list, _linked_unless_walk, _name_documents, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
+from tessellate.api.chat_cited import _cited_bodies, _cited_titles, _first_cited_has_list, _linked_unless_walk, _name_documents
+from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _current_notes, _older_dates, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
 from tessellate.api.chat_turn import _composed_support, _frame_events, _not_again, _with_frame, _insight_level, _insight_memory, _may_digest, _verdicts
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_style, _composer_voice, _persona_voice, _web_answer, _web_events

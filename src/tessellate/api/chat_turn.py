@@ -30,7 +30,8 @@ from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
-from tessellate.api.chat_said import _app_answers, _asks_capability, _cited_titles, _first_cited_has_list, _in_notes
+from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
+from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
 from tessellate.core import deps, private_turn
 from tessellate.core.config import user_now
 from tessellate.entry import manager

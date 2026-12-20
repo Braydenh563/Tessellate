@@ -139,7 +139,7 @@
  "src/tessellate/ai/utilities.py": 1125,
  "src/tessellate/api/app.py": 1691,
  "src/tessellate/api/chat_request.py": 1027,
- "src/tessellate/api/chat_said.py": 1023,
+ "src/tessellate/api/chat_said.py": 928,
  "src/tessellate/api/routes_auth.py": 1600,
  "src/tessellate/api/routes_board_library.py": 1445,
  "src/tessellate/api/routes_conversations.py": 1344,
