@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9937, frontend ids 3025, CSS sections 558, backend routes 814, backend modules 15067, test files 4474, tests 30660, plan headings 673, app scripts 42, boot scripts 57, script files 647.
+Counts: frontend functions 9944, frontend ids 3025, CSS sections 558, backend routes 815, backend modules 15069, test files 4475, tests 30670, plan headings 673, app scripts 42, boot scripts 57, script files 648.
 
-## Frontend functions (9937)
+## Frontend functions (9944)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -106,21 +106,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:404 |
-| `charactersLost` | frontend/js/lazy-entries.js:413 |
-| `emblemHead` | frontend/js/lazy-entries.js:421 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:450 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:596 |
-| `lazyFiles` | frontend/js/lazy-entries.js:609 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:483 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:444 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:471 |
-| `onDomReady` | frontend/js/lazy-entries.js:495 |
-| `plainHead` | frontend/js/lazy-entries.js:427 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:435 |
-| `screensaverArm` | frontend/js/lazy-entries.js:579 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:510 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:537 |
+| `afterCharacters` | frontend/js/lazy-entries.js:406 |
+| `charactersLost` | frontend/js/lazy-entries.js:415 |
+| `emblemHead` | frontend/js/lazy-entries.js:423 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:452 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:598 |
+| `lazyFiles` | frontend/js/lazy-entries.js:611 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:485 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:446 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:473 |
+| `onDomReady` | frontend/js/lazy-entries.js:497 |
+| `plainHead` | frontend/js/lazy-entries.js:429 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:437 |
+| `screensaverArm` | frontend/js/lazy-entries.js:581 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:512 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:539 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -9832,6 +9832,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `startSkill` | frontend/js/skills.js:42 |
 | `updateBatchCount` | frontend/js/skills.js:571 |
 
+### frontend/js/slash-args.js (7)
+
+| Name | File:line |
+|---|---|
+| `build` | frontend/js/slash-args.js:38 |
+| `chatSlashArgs` | frontend/js/slash-args.js:84 |
+| `choose` | frontend/js/slash-args.js:31 |
+| `close` | frontend/js/slash-args.js:16 |
+| `keys` | frontend/js/slash-args.js:63 |
+| `paint` | frontend/js/slash-args.js:22 |
+| `readOf` | frontend/js/slash-args.js:9 |
+
 ### frontend/js/space-swap.js (5)
 
 | Name | File:line |
@@ -16786,6 +16798,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
+| frontend/css/slash-args-lazy.css | 20 |
 | frontend/css/status-hide.css | 24 |
 | frontend/css/tidy-lazy.css | 334 |
 | frontend/css/timeline-calendar-lazy.css | 333 |
@@ -16799,7 +16812,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (814)
+## Backend routes (815)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -16939,9 +16952,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/command` | GET | `capture_command` | src/tessellate/api/routes_usage.py:64 |
 | `/command/run` | POST | `run_command` | src/tessellate/api/routes_chat.py:40 |
 | `/commands` | GET | `list_commands` | src/tessellate/api/routes_chat_meta.py:124 |
+| `/commands/args` | GET | `command_arguments` | src/tessellate/api/routes_chat_meta.py:133 |
 | `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:94 |
 | `/compose/stream` | POST | `compose_draft_stream` | src/tessellate/api/routes_drafts.py:136 |
-| `/compress` | POST | `compress_history` | src/tessellate/api/routes_chat_meta.py:160 |
+| `/compress` | POST | `compress_history` | src/tessellate/api/routes_chat_meta.py:168 |
 | `/compute` | POST | `compute` | src/tessellate/api/routes_resurface.py:95 |
 | `/config/check` | POST | `check_board_config` | src/tessellate/api/routes_board_convert.py:41 |
 | `/confirm` | POST | `confirm_insight` | src/tessellate/api/routes_insights.py:543 |
@@ -17222,7 +17236,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/merges/{undo_id}/undo` | POST | `undo_merge_route` | src/tessellate/api/routes_entities.py:392 |
 | `/mermaid-frame` | GET | `mermaid_frame` | src/tessellate/api/app.py:1352 |
 | `/models/{size}` | DELETE | `remove_model` | src/tessellate/api/routes_voice.py:68 |
-| `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:133 |
+| `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:141 |
 | `/most-accessed` | GET | `most_accessed` | src/tessellate/api/routes_entries.py:499 |
 | `/most-opened` | GET | `most_opened` | src/tessellate/api/routes_vision.py:116 |
 | `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:165 |
@@ -17438,8 +17452,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:260 |
 | `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:249 |
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:490 |
-| `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:154 |
-| `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:187 |
+| `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:162 |
+| `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:195 |
 | `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:76 |
 | `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:131 |
 | `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:127 |
@@ -17620,7 +17634,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15067)
+## Backend modules (15069)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26027,6 +26041,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `parse` | src/tessellate/ai/slash.py:170 |
 | `timeline` | src/tessellate/ai/slash.py:250 |
 
+### src/tessellate/ai/slash_args.py (1)
+
+| Name | File:line |
+|---|---|
+| `arguments` | src/tessellate/ai/slash_args.py:60 |
+
 ### src/tessellate/ai/slash_more.py (28)
 
 | Name | File:line |
@@ -29255,17 +29275,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `make_folder` | src/tessellate/api/routes_chat_folders.py:67 |
 | `rename_folder` | src/tessellate/api/routes_chat_folders.py:86 |
 
-### src/tessellate/api/routes_chat_meta.py (10)
+### src/tessellate/api/routes_chat_meta.py (11)
 
 | Name | File:line |
 |---|---|
 | `chat_followups` | src/tessellate/api/routes_chat_meta.py:105 |
-| `compress_history` | src/tessellate/api/routes_chat_meta.py:161 |
-| `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:188 |
+| `command_arguments` | src/tessellate/api/routes_chat_meta.py:134 |
+| `compress_history` | src/tessellate/api/routes_chat_meta.py:169 |
+| `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:196 |
 | `forget_recent_question` | src/tessellate/api/routes_chat_meta.py:52 |
 | `list_commands` | src/tessellate/api/routes_chat_meta.py:125 |
-| `list_modes` | src/tessellate/api/routes_chat_meta.py:134 |
-| `list_tools` | src/tessellate/api/routes_chat_meta.py:155 |
+| `list_modes` | src/tessellate/api/routes_chat_meta.py:142 |
+| `list_tools` | src/tessellate/api/routes_chat_meta.py:163 |
 | `recent_questions` | src/tessellate/api/routes_chat_meta.py:46 |
 | `remember_recent_question` | src/tessellate/api/routes_chat_meta.py:60 |
 | `suggestions` | src/tessellate/api/routes_chat_meta.py:75 |
@@ -37676,7 +37697,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30660)
+## Tests (30670)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41383,6 +41404,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_skip_link_first_tab.py | 3 |
 | tests/test_slash.py | 19 |
 | tests/test_slash_ai_gate_1102.py | 3 |
+| tests/test_slash_args_854.py | 10 |
 | tests/test_slash_charts_1333.py | 3 |
 | tests/test_slash_falls_through.py | 1 |
 | tests/test_slash_menu_not_in_code_l270.py | 1 |

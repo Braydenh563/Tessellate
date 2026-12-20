@@ -1,0 +1,20 @@
+/* The "/" popup's argument helper (L-chat-854): chips and one line over the chat box's row, never over Send. */
+.slash-args {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+.slash-args-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.slash-args-line {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+@media (pointer: coarse) {
+  .slash-args-chip { min-height: var(--target-min); }
+}

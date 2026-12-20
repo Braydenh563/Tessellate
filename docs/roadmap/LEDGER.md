@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 28 | 0 | 0 | 7 | 28 |
-| chat | 0 | 164 | 0 | 0 | 55 | 164 |
+| chat | 0 | 163 | 0 | 0 | 55 | 163 |
 | whiteboard | 0 | 6 | 0 | 0 | 6 | 6 |
 | documents | 0 | 45 | 0 | 1 | 3 | 45 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 6 | 0 | 0 | 72 | 6 |
 | general | 0 | 85 | 2 | 4 | 50 | 87 |
-| all | 0 | 363 | 2 | 9 | 231 | 365 |
+| all | 0 | 362 | 2 | 9 | 231 | 364 |
 
 ## Dispatch
 
@@ -188,7 +188,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-848** `chat` open, S: Harper suggestion UI in plain text boxes. From BACKLOG audit 2026-12-19, BL-start-of-the-nex-7, area composer, impact 2. Evidence: past tense and polish built; plain-box suggestions not found; L-documents-268 is a different panel
 - [ ] **L-chat-851** `chat` open, M: Missing slash commands: edited, list, with, time, open, starred, thisweek, onthisday, questions, new. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-7, area composer, impact 3. Evidence: 19 commands in ai/slash.py slash_more.py slash_table.py; these not found
 - [ ] **L-chat-853** `chat` open, S: Typo repair chips for unknown slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-10, area composer, impact 2. Evidence: only slash.py:140 Try suggestions text
-- [ ] **L-chat-854** `chat` open, M: Slash argument helper chips and live preview. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-11, area composer, impact 2. Evidence: chatSlashRows frontend/js/editor.js:274 popup built; chips not found
 - [ ] **L-chat-855** `chat` open, S: Natural language to command parity gaps. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-12, area composer, impact 2. Evidence: slash.infer exists; remainder not verified
 - [ ] **L-chat-856** `chat` open, M: Creation slash commands. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-13, area composer, impact 2. Evidence: not found
 - [ ] **L-chat-857** `chat` open, S: Bare-command guides. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-15, area composer, impact 2. Evidence: not found

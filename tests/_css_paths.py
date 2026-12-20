@@ -45,6 +45,7 @@ CSS_FILES = [
     CSS_DIR / "library-lazy.css",
     #: The Activity panel's run list and the Connections sheet, moved out of 07 (L-world-class-350); each loads with its bundle.
     CSS_DIR / "agent-runs-lazy.css",
+    CSS_DIR / "slash-args-lazy.css",
     CSS_DIR / "connections-lazy.css",
     #: Loaded with the boards bundle, after the Library's (`LAZY_MODULES.boards`).
     CSS_DIR / "board-lazy.css",

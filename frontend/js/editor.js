@@ -282,7 +282,7 @@ function chatSlashRows(afterPress, boxId = "chat-input", send = sendChatMessage)
   const fill = (name) => {
     const box = $(boxId);
     box.value = `/${name} `;
-    box.focus();
+    box.focus(); ensureModule("slashArgs").then(() => window.chatSlashArgs(boxId, name));
   };
   return chatSlash.list.map((c) => ({
     id: `chat-cmd-${c.name}`, group: "Commands", icon: "ph:terminal", label: c.usage, hint: c.summary.replace(/\.$/, ""), keywords: [c.name, "command", "slash"],
