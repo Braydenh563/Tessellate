@@ -135,7 +135,12 @@ class _LateFiling:
             logger.debug("couldn't check the late category for entry %s", self.entry_id, exc_info=True)
             return None
         if known is None and proposed is not None:
-            model_category.remember_proposal(self.entry_id, proposed)
+            try:
+                with deps.get_db().session() as session:
+                    model_category.remember_proposal(session, self.entry_id, proposed)
+                    session.commit()
+            except Exception:
+                logger.debug("couldn't keep the late proposal for entry %s", self.entry_id, exc_info=True)
         return known
 
     def arrived(self, category: str, confidence: int) -> None:
@@ -318,7 +323,7 @@ def _file_entry_in_background(entry_id: int, workspace_id: str) -> None:
                 # stand-in was decided: its answer is used instead.
                 proposed = model_category.take_model_proposal()
                 if proposed:
-                    model_category.remember_proposal(entry_id, proposed)
+                    model_category.remember_proposal(session, entry_id, proposed)
                 category, confidence, filed_by = late.stand_in(category, confidence, filed_by)
                 # Stopped by hand while this ran (`stop_filing`): the
                 # person's choice stands, this pass writes nothing.

@@ -10,7 +10,7 @@ has already done:
 
 * every filed note is a labelled example of its category (its words and its
   tags, a tag counting as three words because it is a deliberate label);
-* a note the person filed or moved by hand counts twice, because that is the
+* a note the person filed or moved by hand counts 2.8 times (a filer-placed one, once), because that is the
   strongest statement anyone made about where a note belongs;
 * a category's own name, said in the note, is evidence for it ("gym: 5x5
   squats" belongs in Gym whatever else it says).
@@ -46,7 +46,7 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_evidence, plain_words
+from tessellate.ai import filing_evidence, note_shape, plain_words
 from tessellate.core.database import Category, Entry
 from tessellate.entry.manager import UNCATEGORISED
 
@@ -61,7 +61,13 @@ _WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
 #: A tag is a label the person chose, so it says more than a word in passing.
 TAG_WEIGHT = 3
 #: A note filed or moved by hand: the strongest evidence there is.
-USER_FILED_WEIGHT = 2
+USER_FILED_WEIGHT = 2.8
+#: A note the filer placed and nobody confirmed is a guess, and a wrong guess
+#: must not teach the next one (L-general-597). Its vote is a fraction of a
+#: confirmed note's (1 against `USER_FILED_WEIGHT`), set on the confirmed side so a
+#: notebook the filer filled alone scores as it always did; an unconfirmed copy of
+#: the very text being filed does not vote at all (`_twin_ids`).
+AUTO_FILED_WEIGHT = 1
 #: A category needs this many notes before it can be chosen.
 MIN_EXAMPLES = 2
 #: How many nearest notes vote.
@@ -312,6 +318,21 @@ def _taxonomy_votes(content: str, notes_in: dict[str, int], votes: dict[str, flo
             supporters[name] = supporters.get(name, 0) + 1
 
 
+def _twin_ids(corpus, counts: dict[str, float]) -> set[int]:  # noqa: ANN001
+    """Notes the filer placed that say exactly what is being filed (L-general-597):
+    saving the same text again must not be voted for by the first copy's guess."""
+    bag = {word: 1.0 + math.log(n) for word, n in counts.items()}
+    if not bag:
+        return set()
+    postings = corpus.postings["tagged"]  # every note is in it; "words" holds the tagged ones only
+    rarest = min(bag, key=lambda word: len(postings.get(word, ())))
+    return {
+        holder
+        for holder in postings.get(rarest, ())
+        if (doc := corpus.docs.get(holder)) is not None and not doc.by_hand and doc.words == bag
+    }
+
+
 def _tally(
     session: Session, content: str, exclude_entry_id: int | None, stray: dict
 ) -> tuple[dict[str, float], dict[str, int]] | None:
@@ -324,10 +345,11 @@ def _tally(
     with _corpus_lock:
         corpus = _corpus_for(session)
         scope = _scope(session)
+        skip = {exclude_entry_id, *_twin_ids(corpus, _word_counts(wanted))}
         docs = [
             (entry_id, doc)
             for entry_id, doc in corpus.docs.items()
-            if entry_id != exclude_entry_id and _fileable(doc, names, scope)
+            if entry_id not in skip and _fileable(doc, names, scope)
         ]
         if not docs:
             return None
@@ -346,7 +368,7 @@ def _tally(
             name = names[doc.category_id]
             notes_in[name] = notes_in.get(name, 0) + 1
         scored = [
-            (similarity, names[doc.category_id], USER_FILED_WEIGHT if doc.by_hand else 1)
+            (similarity, names[doc.category_id], USER_FILED_WEIGHT if doc.by_hand else AUTO_FILED_WEIGHT)
             for similarity, doc in corpus.nearest(query_bag, "tagged", docs, stray)
         ]
     scored.sort(reverse=True)
@@ -454,9 +476,13 @@ class Proposal:
     name: str
     phrases: list[str]
     sensitive: bool
+    #: What the note reads as by its shape (`note_shape`), when that is why it is proposed.
+    shape: str = ""
 
     @property
     def why(self) -> str:
+        if self.shape:
+            return f"It reads like {self.shape} ({_quote_list(self.phrases[-1:])}), and none of your categories holds that."
         return f"Nothing you have fits; it mentions {_quote_list(self.phrases[:3])}, which the topic list files as {self.name}."
 
 
@@ -662,7 +688,7 @@ def _take_out_excluded(corpus, scope, names: dict, exclude_entry_id: int | None,
             profiles[name][topic] = profiles[name].get(topic, 0.0) - weight
 
 
-def _category_sums(corpus, scope, names: dict, exclude_entry_id: int | None, query_bag: dict) -> dict:  # noqa: ANN001
+def _category_sums(corpus, scope, names: dict, skip: set, query_bag: dict) -> dict:  # noqa: ANN001
     """The query's words summed per category through the inverted index: only
     the notes that share a word are read."""
     sums: dict[str, dict[str, float]] = {}
@@ -670,7 +696,7 @@ def _category_sums(corpus, scope, names: dict, exclude_entry_id: int | None, que
     for word in query_bag:
         for holder in postings.get(word, ()):
             doc = corpus.docs.get(holder)
-            if doc is None or holder == exclude_entry_id or doc.board or not scope(doc):
+            if doc is None or holder in skip or doc.board or not scope(doc):
                 continue
             name = names.get(doc.category_id, UNCATEGORISED)
             if name == UNCATEGORISED:
@@ -689,8 +715,10 @@ def _corpus_view(session: Session, names: dict, exclude_entry_id: int | None, qu
         lengths, kept_profiles, kept_held = _category_aggregates(corpus, names, scope, _scope_key(session))
         held = dict(kept_held)
         profiles = {name: dict(profile) for name, profile in kept_profiles.items()}
-        _take_out_excluded(corpus, scope, names, exclude_entry_id, held, profiles)
-        sums = _category_sums(corpus, scope, names, exclude_entry_id, query_bag)
+        skip = {exclude_entry_id, *_twin_ids(corpus, query_bag)}
+        for gone in skip:
+            _take_out_excluded(corpus, scope, names, gone, held, profiles)
+        sums = _category_sums(corpus, scope, names, skip, query_bag)
         idf = {word: corpus._idf("tagged", word) for word in query_bag}
     return lengths, held, profiles, sums, idf
 
@@ -824,6 +852,10 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     note_topics = taxonomy.topic_weights(content, hits)
     sensitive_set = taxonomy.sensitive_topics()
     strong = taxonomy.strong_topics(content, hits)
+    shape = note_shape.shape_of(content)
+    if shape is not None:
+        _unused, strong = _by_shape(shape[0], note_topics, strong)
+        hits = {**hits, shape[0]: [*hits.get(shape[0], []), shape[1]]}
     sensitive = sensitive_subject(content, hits)
     if not wanted and not hits:
         return Decision(ranked=[], filed=None, sensitive=sensitive)
@@ -835,13 +867,20 @@ def decide(session: Session, content: str, exclude_entry_id: int | None = None) 
     lengths, held, profiles, sums, idf = _corpus_view(session, names, exclude_entry_id, query_bag)
     if not held:
         return _with_proposal(Decision(ranked=[], filed=None, sensitive=sensitive), held, strong, hits, sensitive_set)
+    covered = shape is not None and _holds_topic(shape[0], held, profiles)
+    if covered and shape[0] in note_shape.HOLDS:
+        #: A category that holds the shape's topic gets it said; one that does not is judged as before.
+        note_topics, _unused = _by_shape(shape[0], note_topics, strong)
     read = _note_read(session, (wanted, hits, note_topics, strong, knn_votes), query_bag, (idf, sums, lengths, profiles), stray)
     ranked = [c for c in (_candidate_for(name, count, read) for name, count in held.items()) if c is not None]
     ranked.sort(key=lambda c: c.score, reverse=True)
     decision = Decision(ranked=ranked, filed=None, sensitive=sensitive)
     if ranked:
         _file_if_clear(decision, sensitive_set)
-    return _with_proposal(decision, held, strong, hits, sensitive_set)
+        if shape is not None and shape[0] in note_shape.HOLDS and decision.filed is not None and not covered:
+            #: A receipt, an event or a garden job no category holds is not the category its items name.
+            decision.filed, decision.confidence = None, 0
+    return _with_proposal(decision, held, strong, hits, sensitive_set, shape and shape[0])
 
 
 #: A close call offers the categories within this share of the best one's
@@ -1004,13 +1043,39 @@ def _proposed_topics(held, strong):  # noqa: ANN001, ANN202
     return chosen
 
 
-def _with_proposal(decision, held, strong, hits, sensitive_set):  # noqa: ANN001, ANN202
+def _by_shape(topic: str, note_topics: dict, strong: dict) -> tuple[dict, dict]:
+    """The shape's topic added, the items' topics turned down (`note_shape`)."""
+    factor = note_shape.ITEM_FACTOR[topic]
+    turned = {t: w * factor for t, w in note_topics.items()}
+    turned[topic] = note_topics.get(topic, 0.0) + note_shape.SHAPE_WEIGHT
+    kept = {t: w * factor for t, w in strong.items()}
+    kept[topic] = strong.get(topic, 0.0) + note_shape.SHAPE_WEIGHT
+    return turned, dict(sorted(kept.items(), key=lambda pair: -pair[1]))
+
+
+def _holds_topic(topic: str, held: dict, profiles: dict) -> bool:
+    """Whether a category of the notebook is about `topic`: by its name, or by its notes' own topics."""
+    from tessellate.ai import taxonomy
+
+    for name in held:
+        if topic in taxonomy.name_topics(name):
+            return True
+        profile = profiles.get(name, {})
+        if profile.get(topic, 0.0) >= TOPIC_OWN_SHARE * max(profile.values(), default=0.0) > 0:
+            return True
+    return False
+
+
+def _with_proposal(decision, held, strong, hits, sensitive_set, shape_topic=None):  # noqa: ANN001, ANN202
     """A new category from the pack, only when no existing one scored
     (decision 2): its strongest topic, or two as a composite when they tie
     within `COMPOSITE_WITHIN`. Never a note purpose, never a name the
     notebook already has, never a topic one of its categories already names."""
-    if decision.filed is not None or decision.held or decision.ranked or not strong:
+    #: A shape no category holds is proposed even when another category scored (L-general-598).
+    if decision.held or not strong or (not shape_topic and (decision.filed is not None or decision.ranked)):
         return decision
+    if shape_topic:
+        strong = {shape_topic: strong[shape_topic]}
     have = {name.casefold() for name in held}
     chosen = _proposed_topics(held, strong)
     if not chosen:
@@ -1022,6 +1087,7 @@ def _with_proposal(decision, held, strong, hits, sensitive_set):  # noqa: ANN001
     decision.proposal = Proposal(
         name=name, phrases=list(dict.fromkeys(phrases)),
         sensitive=any(topic in sensitive_set for topic in chosen),
+        shape=note_shape.READS_AS[shape_topic] if shape_topic else "",
     )
     return decision
 

@@ -120,3 +120,37 @@ def test_ask_llm_reports_no_answer_for_uncategorised(session, app_state):
     ollama.answer = '{"category": "uncategorized", "confidence": 80}'
     got = janitor._ask_llm(session, WORK, deps.get_model_manager(), ollama)
     assert got == (manager.UNCATEGORISED, 0, "none")
+
+
+# --- 600 follow-up: the proposal is kept with the note --------------------------------
+
+
+def _proposal(client, entry_id):
+    return client.get(f"/entries/{entry_id}/filing").json()["proposal"]
+
+
+def test_a_proposal_survives_an_app_state_reset(session, app_state):
+    client = _client({"category": "Miscellaneous Stuff", "confidence": 95})
+    created = client.post("/entries", json={"content": WORK}).json()
+    assert _proposal(client, created["id"])["name"] == "Miscellaneous Stuff"
+    deps.reset_app_state()  # a restart: every in-memory singleton gone, the data folder kept
+    again = _client({"category": "x"})
+    assert _proposal(again, created["id"])["name"] == "Miscellaneous Stuff"
+
+
+def test_taking_the_chip_makes_and_applies_the_category(session, app_state):
+    client = _client({"category": "Miscellaneous Stuff", "confidence": 95})
+    created = client.post("/entries", json={"content": WORK}).json()
+    name = _proposal(client, created["id"])["name"]
+    client.post("/categories/move", json={"entry_ids": [created["id"]], "category": name})
+    assert name in _names(session)
+    status = client.get(f"/entries/{created['id']}/filing").json()
+    assert status["category"] == name and status["proposal"] is None
+
+
+def test_filing_it_elsewhere_clears_the_proposal(session, app_state):
+    client = _client({"category": "Miscellaneous Stuff", "confidence": 95})
+    created = client.post("/entries", json={"content": WORK}).json()
+    client.post("/categories/move", json={"entry_ids": [created["id"]], "category": "Elsewhere"})
+    client.post("/categories/move", json={"entry_ids": [created["id"]], "category": manager.UNCATEGORISED})
+    assert _proposal(client, created["id"]) is None

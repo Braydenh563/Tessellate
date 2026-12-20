@@ -281,11 +281,6 @@ def app_state(tmp_path, monkeypatch):
     # way the job registry does, and a test asserting "no jobs have finished"
     # would otherwise pass or fail on what ran before it.
     taskhistory.clear()
-    # Entry ids restart at 1 in every test; a model's proposed category
-    # (in memory, by entry id) must not carry over to the next one's note 1.
-    from tessellate.ai import model_category as _model_category
-
-    _model_category._proposals.clear()
     # The app's start enqueues the speller's one-per-process warm-up on the job
     # pool; whichever test first started an app saw it in `/tasks` ("Warm: warm
     # the spelling lists"), so test_tasks passed or failed on the order a worker
@@ -370,10 +365,17 @@ def fake_embeddings(app_state):
 
 @pytest.fixture()
 def ai_client(app_state, fake_ollama, fake_embeddings):
-    """TestClient with working (fake) AI: full Phase 2 behaviour."""
+    """TestClient with working (fake) AI: full Phase 2 behaviour.
+
+    The categories the fake model names exist already: since L-general-600 a name the notebook
+    lacks is a chip, never a write, so a test of "the model files it" starts from a notebook
+    that has the category."""
     from tessellate.api.app import create_app
 
-    return TestClient(create_app())
+    client = TestClient(create_app())
+    for name in ("Dad Jokes", "Shopping", "Sport Results", "Misc"):
+        client.post("/categories", json={"name": name})
+    return client
 
 
 # --- a fake OpenAI-compatible transport (§6) ---------------------------------

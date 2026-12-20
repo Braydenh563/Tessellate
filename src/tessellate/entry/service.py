@@ -489,7 +489,7 @@ def _choices_filled(session: Session, content: str, entry_id: int, category: str
 def _proposal_chip(entry, category: str, call) -> dict | None:  # noqa: ANN001
     """The "New category" chip: the model's own new name (L-general-600), a chip
     and never a write, ahead of the pack's, which only guesses from topic words."""
-    named = model_category.proposal_for(entry.id)
+    named = model_category.proposal_for(entry)
     if named and category == manager.UNCATEGORISED:
         return {"name": named, "why": "The model suggests a category you do not have yet."}
     return {"name": call.proposal.name, "why": call.proposal.why} if call.proposal is not None else None
