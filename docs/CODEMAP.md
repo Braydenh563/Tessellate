@@ -2,9 +2,9 @@
 
 Generated 2026-12-20 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10043, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15135, test files 4537, tests 30910, plan headings 676, app scripts 43, boot scripts 58, script files 653.
+Counts: frontend functions 10044, frontend ids 3028, CSS sections 557, backend routes 818, backend modules 15135, test files 4538, tests 30915, plan headings 676, app scripts 43, boot scripts 58, script files 653.
 
-## Frontend functions (10043)
+## Frontend functions (10044)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6408,13 +6408,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcQuadAt` | frontend/js/graph-canvas-overlays.js:84 |
 | `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:613 |
 
-### frontend/js/graph-canvas-pane.js (13)
+### frontend/js/graph-canvas-pane.js (14)
 
 | Name | File:line |
 |---|---|
+| `gcArcClear` | frontend/js/graph-canvas-pane.js:525 |
 | `gcArriving` | frontend/js/graph-canvas-pane.js:402 |
 | `gcBalanceArc` | frontend/js/graph-canvas-pane.js:466 |
-| `gcFrameArc` | frontend/js/graph-canvas-pane.js:509 |
+| `gcFrameArc` | frontend/js/graph-canvas-pane.js:538 |
 | `gcReveal` | frontend/js/graph-canvas-pane.js:427 |
 | `gcRevealAfterBalance` | frontend/js/graph-canvas-pane.js:415 |
 | `graphPaneColour` | frontend/js/graph-canvas-pane.js:184 |
@@ -37942,7 +37943,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (30910)
+## Tests (30915)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39926,6 +39927,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_api.py | 33 |
 | tests/test_graph_arc_fit_af.py | 7 |
 | tests/test_graph_arc_floor_l770.py | 2 |
+| tests/test_graph_arc_minimap_l1500.py | 5 |
 | tests/test_graph_arc_minimap_l91_92.py | 5 |
 | tests/test_graph_attachment_click.py | 2 |
 | tests/test_graph_cache_single_flight_626.py | 3 |
