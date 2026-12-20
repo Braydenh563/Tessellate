@@ -8,7 +8,7 @@ notebook's own categories and notes, no model:
 * **the opening**: the first word, or a short "Label:" lead, is a category's name (or its
   singular), or the word at least two of that category's notes open with ("Decided" in Decisions);
 * **the kind**, read from the note's shape (checklist, contact, spending line, bill, recipe, link, journal
-  line, quotation), filed in the category the notebook keeps for that kind, by name (a link where it keeps that
+  line, quotation, dated event), filed in the category the notebook keeps for that kind, by name (a link where it keeps that
   site's links), never a new one.
 
 `lexical_filing.decide` calls `read_first` and only files by the vote when it finds nothing.
@@ -46,6 +46,14 @@ _JOURNAL = re.compile(rf"^\W*(?:today\s+)?{_FEELING}", re.I)
 _URL = re.compile(r"https?://(?:www\.)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\S*", re.I)
 #: A link with at most this many words beside it is a link note; more, and the words are the note.
 LINK_WORDS = 8
+_DAY = (
+    r"(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?|\d{1,2}(?:st|nd|rd|th)?\s+"
+    r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}"
+)
+_DATED = re.compile(rf"\b(?:{_DAY})\b", re.I)
+_CLOCK = re.compile(r"\b\d{1,2}(?::\d{2})?\s?(?:am|pm)\b|\b\d{1,2}:\d{2}\b", re.I)
+#: A dated line (a day or a date and a clock time) of at most this many words is an event; longer, and the words are the note.
+EVENT_WORDS = 10
 _QUOTE = re.compile(r'^\s*["“].{3,}["”]\.?\s*$', re.S)
 
 #: The category names a notebook keeps each kind in, best first. A kind with none of them
@@ -59,6 +67,7 @@ HOMES = {
     "link": ("links", "bookmarks"),
     "journal": ("personal", "journal", "diary", "life", "feelings"),
     "quote": ("quotes", "quotations", "sayings"),
+    "event": ("calendar", "events", "appointments", "schedule", "diary"),
 }
 
 
@@ -88,6 +97,8 @@ def kind_of(content: str) -> str | None:
         return "spending"
     if recognise_units.says_bill(text):
         return "bill"
+    if len(text.split()) <= EVENT_WORDS and _DATED.search(text) and _CLOCK.search(text):
+        return "event"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"
     return None
@@ -178,7 +189,7 @@ def read_first(session: Session, content: str, exclude_entry_id: int | None = No
         return First(linked[0], f"It links to {linked[1]}, as your {linked[0]} notes do.", KIND_CONFIDENCE)
     home = _home(kind, names) if kind else None
     if kind and home:
-        return First(home, f"It reads as a {kind} note, which you keep in {home}.", KIND_CONFIDENCE)
+        return First(home, f"It reads as {'an' if kind[0] in 'aeiou' else 'a'} {kind} note, which you keep in {home}.", KIND_CONFIDENCE)
     return None
 
 

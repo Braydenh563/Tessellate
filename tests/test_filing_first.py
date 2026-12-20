@@ -26,6 +26,10 @@ from tessellate.entry import manager
         ("Notes from the lecture. The slides are at https://uni.example/slides and cover depreciation in full.", None),
         ("Shot 91 at Riverside, new best.", None),
         ("Just one list item [ ] here", None),
+        ("Dentist Thursday 3pm", "event"),
+        ("Lunch with Sam on 14 March at 12:30", "event"),
+        ("Dinner at Sam's on Friday", None),
+        ("Finished chapter 4 at 3pm and the exercises took until Tuesday evening when I gave up", None),
     ],
 )
 def test_the_kind_is_read_from_the_shape(text, kind):
@@ -122,3 +126,15 @@ def test_a_recipe_files_in_the_category_kept_for_recipes(app_state, session):
     session.commit()
     first = filing_first.read_first(session, "Dressing: 2 tbsp olive oil, 1 tsp mustard, pinch of salt")
     assert (first.name, first.confidence) == ("Cooking", filing_first.KIND_CONFIDENCE)
+
+
+def test_a_quotation_files_in_quotes_and_a_dated_line_in_the_calendar_when_the_notebook_has_them(app_state, session):
+    """L-general-874: a quotation is kept out of a stray category, a dated line goes where events live."""
+    _notebook(session)
+    manager.create_entry(session, "Be the change.", category_name="Quotes")
+    manager.create_entry(session, "Dentist Monday 9am", category_name="Calendar")
+    session.commit()
+    quote = filing_first.read_first(session, '"The best time to plant a tree was 20 years ago."')
+    event = filing_first.read_first(session, "Dentist Thursday 3pm")
+    assert (quote.name, event.name) == ("Quotes", "Calendar")
+    assert event.why == "It reads as an event note, which you keep in Calendar."
