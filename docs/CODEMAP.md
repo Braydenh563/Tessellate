@@ -1055,50 +1055,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initDockFolding` | frontend/js/phone-dock-folding.js:348 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:76 |
 
-### frontend/js/phone-shell.js (40)
+### frontend/js/phone-shell.js (39)
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:966 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1077 |
-| `dockChatTools` | frontend/js/phone-shell.js:1135 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:833 |
-| `dockTabBar` | frontend/js/phone-shell.js:672 |
-| `drawAboutEmblem` | frontend/js/phone-shell.js:215 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:958 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1069 |
+| `dockChatTools` | frontend/js/phone-shell.js:1127 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:825 |
+| `dockTabBar` | frontend/js/phone-shell.js:664 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1679 |
-| `focusTabPage` | frontend/js/phone-shell.js:392 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:703 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:561 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1594 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:596 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1035 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1199 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:747 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:869 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1705 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:903 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:999 |
-| `openSheet` | frontend/js/phone-shell.js:1259 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1547 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1512 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1056 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1671 |
+| `focusTabPage` | frontend/js/phone-shell.js:384 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:695 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:553 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1586 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:588 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1027 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1191 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:739 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:861 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1697 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:895 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:991 |
+| `openSheet` | frontend/js/phone-shell.js:1251 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1539 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1504 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1048 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
-| `renderBrandLogo` | frontend/js/phone-shell.js:220 |
+| `renderBrandLogo` | frontend/js/phone-shell.js:212 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
-| `renderEmblemWhenShown` | frontend/js/phone-shell.js:257 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1211 |
+| `renderEmblemWhenShown` | frontend/js/phone-shell.js:249 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1203 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1556 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1521 |
-| `tabFromTop` | frontend/js/phone-shell.js:493 |
-| `tabPageScroller` | frontend/js/phone-shell.js:408 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1548 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1513 |
+| `tabFromTop` | frontend/js/phone-shell.js:485 |
+| `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:815 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:807 |
 
 ### frontend/js/wiring.js (33)
 
@@ -1485,65 +1484,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `composerQueue` | frontend/js/palette-boot.js:132 |
 | `paletteLater` | frontend/js/palette-boot.js:160 |
 
-### frontend/js/settings.js (55)
+### frontend/js/settings.js (56)
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1029 |
-| `accentTone` | frontend/js/settings.js:1033 |
-| `activeAccent` | frontend/js/settings.js:577 |
-| `activePalette` | frontend/js/settings.js:1508 |
-| `activeThemePreset` | frontend/js/settings.js:911 |
-| `appearancePref` | frontend/js/settings.js:928 |
-| `applyAppearance` | frontend/js/settings.js:1253 |
-| `applyCustomAccent` | frontend/js/settings.js:1057 |
-| `applyCustomCss` | frontend/js/settings.js:1101 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1124 |
-| `applyEffectiveAccent` | frontend/js/settings.js:638 |
-| `applyPageBackground` | frontend/js/settings.js:1074 |
-| `applyResolvedMode` | frontend/js/settings.js:1354 |
-| `applyThemeChoice` | frontend/js/settings.js:1376 |
-| `applyZoomVar` | frontend/js/settings.js:1249 |
-| `bgArtOn` | frontend/js/settings.js:1531 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1525 |
-| `bgArtStyle` | frontend/js/settings.js:1544 |
-| `bgLuma` | frontend/js/settings.js:1015 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:424 |
-| `closeSettingsModal` | frontend/js/settings.js:342 |
-| `currentAccentHex` | frontend/js/settings.js:594 |
-| `currentPageBackground` | frontend/js/settings.js:1085 |
-| `effectiveDensity` | frontend/js/settings.js:1168 |
-| `effectiveTheme` | frontend/js/settings.js:1316 |
-| `hexRatio` | frontend/js/settings.js:1020 |
-| `hexToHsl` | frontend/js/settings.js:958 |
-| `hexToRgbParts` | frontend/js/settings.js:997 |
-| `hslToHex` | frontend/js/settings.js:979 |
-| `jobDurationWords` | frontend/js/settings.js:1808 |
-| `jobRunLine` | frontend/js/settings.js:1819 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1148 |
-| `logLevelRank` | frontend/js/settings.js:402 |
-| `measureLabelOptics` | frontend/js/settings.js:1205 |
-| `noticePerfMode` | frontend/js/settings.js:1753 |
-| `openSettingsModal` | frontend/js/settings.js:212 |
-| `paintJobLine` | frontend/js/settings.js:1851 |
-| `perfModeOn` | frontend/js/settings.js:1154 |
-| `refreshJobRuns` | frontend/js/settings.js:1867 |
-| `renderActiveLogView` | frontend/js/settings.js:417 |
-| `renderLogErrorBadge` | frontend/js/settings.js:430 |
-| `renderThemeToggle` | frontend/js/settings.js:1344 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:485 |
-| `resolvedTheme` | frontend/js/settings.js:1327 |
-| `scheduleThemeArt` | frontend/js/settings.js:504 |
-| `setSettingsPeek` | frontend/js/settings.js:188 |
+| `accentInk` | frontend/js/settings.js:1032 |
+| `accentTone` | frontend/js/settings.js:1036 |
+| `activeAccent` | frontend/js/settings.js:578 |
+| `activePalette` | frontend/js/settings.js:1512 |
+| `activeThemePreset` | frontend/js/settings.js:913 |
+| `appearancePref` | frontend/js/settings.js:930 |
+| `applyAppearance` | frontend/js/settings.js:1256 |
+| `applyCustomAccent` | frontend/js/settings.js:1060 |
+| `applyCustomCss` | frontend/js/settings.js:1104 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1127 |
+| `applyEffectiveAccent` | frontend/js/settings.js:640 |
+| `applyPageBackground` | frontend/js/settings.js:1077 |
+| `applyResolvedMode` | frontend/js/settings.js:1357 |
+| `applyThemeChoice` | frontend/js/settings.js:1379 |
+| `applyZoomVar` | frontend/js/settings.js:1252 |
+| `bgArtOn` | frontend/js/settings.js:1536 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1530 |
+| `bgArtStyle` | frontend/js/settings.js:1549 |
+| `bgLuma` | frontend/js/settings.js:1018 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:425 |
+| `closeSettingsModal` | frontend/js/settings.js:343 |
+| `currentAccentHex` | frontend/js/settings.js:595 |
+| `currentPageBackground` | frontend/js/settings.js:1088 |
+| `effectiveDensity` | frontend/js/settings.js:1171 |
+| `effectiveTheme` | frontend/js/settings.js:1319 |
+| `hexRatio` | frontend/js/settings.js:1023 |
+| `hexToHsl` | frontend/js/settings.js:960 |
+| `hexToRgbParts` | frontend/js/settings.js:1000 |
+| `hslToHex` | frontend/js/settings.js:981 |
+| `jobDurationWords` | frontend/js/settings.js:1827 |
+| `jobRunLine` | frontend/js/settings.js:1838 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1151 |
+| `logLevelRank` | frontend/js/settings.js:403 |
+| `measureLabelOptics` | frontend/js/settings.js:1208 |
+| `noticePerfMode` | frontend/js/settings.js:1770 |
+| `openSettingsModal` | frontend/js/settings.js:213 |
+| `paintJobLine` | frontend/js/settings.js:1870 |
+| `perfModeOn` | frontend/js/settings.js:1157 |
+| `refreshJobRuns` | frontend/js/settings.js:1886 |
+| `renderActiveLogView` | frontend/js/settings.js:418 |
+| `renderLogErrorBadge` | frontend/js/settings.js:431 |
+| `renderThemeToggle` | frontend/js/settings.js:1347 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:486 |
+| `resolvedTheme` | frontend/js/settings.js:1330 |
+| `scheduleThemeArt` | frontend/js/settings.js:505 |
+| `setSettingsPeek` | frontend/js/settings.js:189 |
 | `settingsScroller` | frontend/js/settings.js:71 |
 | `showSettingsSection` | frontend/js/settings.js:120 |
-| `smallMachine` | frontend/js/settings.js:1141 |
-| `sortLogRecords` | frontend/js/settings.js:408 |
-| `startBgArt` | frontend/js/settings.js:1549 |
-| `stopBgArt` | frontend/js/settings.js:1535 |
-| `themeValue` | frontend/js/settings.js:921 |
-| `toggleTheme` | frontend/js/settings.js:516 |
-| `updatePeekAvailability` | frontend/js/settings.js:200 |
+| `smallMachine` | frontend/js/settings.js:1144 |
+| `sortLogRecords` | frontend/js/settings.js:409 |
+| `startBgArt` | frontend/js/settings.js:1554 |
+| `stopBgArt` | frontend/js/settings.js:1540 |
+| `taskLogButton` | frontend/js/settings.js:1747 |
+| `themeValue` | frontend/js/settings.js:923 |
+| `toggleTheme` | frontend/js/settings.js:517 |
+| `updatePeekAvailability` | frontend/js/settings.js:201 |
 
 ### frontend/js/account-recovery.js (20)
 
@@ -3096,7 +3096,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatPrivateStart` | frontend/js/chat-private.js:39 |
 | `chatPrivateToggle` | frontend/js/chat-private.js:49 |
 
-### frontend/js/chat-tasks.js (9)
+### frontend/js/chat-tasks.js (8)
 
 | Name | File:line |
 |---|---|
@@ -3106,7 +3106,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderTasks` | frontend/js/chat-tasks.js:20 |
 | `taskHistoryRow` | frontend/js/chat-tasks.js:219 |
 | `taskLinesWanted` | frontend/js/chat-tasks.js:120 |
-| `taskLogButton` | frontend/js/chat-tasks.js:261 |
 | `taskOriginWords` | frontend/js/chat-tasks.js:116 |
 | `taskRepeatsFolded` | frontend/js/chat-tasks.js:202 |
 
@@ -5287,17 +5286,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docApplyPrintSetup` | frontend/js/documents-print.js:280 |
+| `docApplyPrintSetup` | frontend/js/documents-print.js:279 |
 | `docCodePrintClear` | frontend/js/documents-print.js:99 |
 | `docCodePrintFill` | frontend/js/documents-print.js:73 |
 | `docCodePrintRows` | frontend/js/documents-print.js:56 |
 | `docPrintBegin` | frontend/js/documents-print.js:106 |
-| `docPrintCssString` | frontend/js/documents-print.js:206 |
-| `docPrintExtraControls` | frontend/js/documents-print.js:242 |
+| `docPrintCssString` | frontend/js/documents-print.js:205 |
+| `docPrintExtraControls` | frontend/js/documents-print.js:241 |
 | `docPrintIsOurs` | frontend/js/documents-print.js:43 |
-| `docPrintMarginBoxes` | frontend/js/documents-print.js:192 |
-| `docPrintPageCss` | frontend/js/documents-print.js:214 |
-| `docPrintSetupRead` | frontend/js/documents-print.js:169 |
+| `docPrintMarginBoxes` | frontend/js/documents-print.js:191 |
+| `docPrintPageCss` | frontend/js/documents-print.js:213 |
+| `docPrintSetupRead` | frontend/js/documents-print.js:167 |
 | `docPrintStyleCss` | frontend/js/documents-print.js:165 |
 
 ### frontend/js/documents-props.js (30)
@@ -6098,7 +6097,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openEntityPage` | frontend/js/entity-page.js:72 |
 | `toastEntityMerge` | frontend/js/entity-page.js:44 |
 
-### frontend/js/entry-card.js (21)
+### frontend/js/entry-card.js (20)
 
 | Name | File:line |
 |---|---|
@@ -6107,7 +6106,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `entryMentionedDatesChip` | frontend/js/entry-card.js:260 |
 | `entryOverflowMenu` | frontend/js/entry-card.js:1501 |
 | `favouriteButton` | frontend/js/entry-card.js:1381 |
-| `gistRepeatsOpening` | frontend/js/entry-card.js:1554 |
 | `linkKebab` | frontend/js/entry-card.js:1334 |
 | `meetingGlance` | frontend/js/entry-card.js:74 |
 | `noteMetaMore` | frontend/js/entry-card.js:1456 |
@@ -8109,13 +8107,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `usageFeatureName` | frontend/js/navigation-late.js:5 |
 
-### frontend/js/note-cards-late.js (4)
+### frontend/js/note-cards-late.js (5)
 
 | Name | File:line |
 |---|---|
 | `answerTags` | frontend/js/note-cards-late.js:88 |
 | `binNoteWithUndo` | frontend/js/note-cards-late.js:10 |
 | `deducedStrength` | frontend/js/note-cards-late.js:80 |
+| `gistRepeatsOpening` | frontend/js/note-cards-late.js:93 |
 | `noteIsMeeting` | frontend/js/note-cards-late.js:73 |
 
 ### frontend/js/note-edit-panels.js (12)
@@ -8900,7 +8899,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyDocId` | frontend/js/reply-items.js:138 |
 | `replyItemsPanel` | frontend/js/reply-items.js:121 |
 
-### frontend/js/reply-kit.js (42)
+### frontend/js/reply-kit.js (41)
 
 | Name | File:line |
 |---|---|
@@ -8945,7 +8944,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyStatCards` | frontend/js/reply-kit.js:210 |
 | `replyStatsPanel` | frontend/js/reply-kit.js:296 |
 | `replyTimelinePanel` | frontend/js/reply-kit.js:330 |
-| `toolsOffButton` | frontend/js/reply-kit.js:1331 |
 
 ### frontend/js/reply-layout.js (11)
 
@@ -9198,7 +9196,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `themeDefaultAccent` | frontend/js/settings-appearance.js:71 |
 | `toggleBgArt` | frontend/js/settings-appearance.js:453 |
 
-### frontend/js/settings-controls-about.js (12)
+### frontend/js/settings-controls-about.js (13)
 
 | Name | File:line |
 |---|---|
@@ -9206,6 +9204,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `aboutMotionText` | frontend/js/settings-controls-about.js:236 |
 | `applyEmbeddingBackend` | frontend/js/settings-controls-about.js:57 |
 | `clearEmbeddingBackendLatch` | frontend/js/settings-controls-about.js:104 |
+| `drawAboutEmblem` | frontend/js/settings-controls-about.js:352 |
 | `looksLikeEmbeddingModel` | frontend/js/settings-controls-about.js:114 |
 | `refreshAboutDesktop` | frontend/js/settings-controls-about.js:272 |
 | `refreshAboutPane` | frontend/js/settings-controls-about.js:245 |
@@ -10041,10 +10040,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `lastAnswerLine` | frontend/js/status-ai-pill.js:151 |
 | `renderAiPill` | frontend/js/status-ai-pill.js:159 |
 
-### frontend/js/status-bar-late.js (1)
+### frontend/js/status-bar-late.js (2)
 
 | Name | File:line |
 |---|---|
+| `toolsOffButton` | frontend/js/status-bar-late.js:12 |
 | `withoutEndStop` | frontend/js/status-bar-late.js:6 |
 
 ### frontend/js/status-embedding.js (3)

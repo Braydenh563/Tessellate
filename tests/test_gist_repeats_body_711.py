@@ -16,14 +16,14 @@ from pathlib import Path
 
 import pytest
 
-TABS = (Path(__file__).resolve().parents[1] / "frontend/js/entry-card.js").read_text(encoding="utf-8")
+TABS = (Path(__file__).resolve().parents[1] / "frontend/js/note-cards-late.js").read_text(encoding="utf-8")
 SENTENCE = "I went to the gym on Monday and did legs, then on Wednesday I did a long push session with bench"
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
 
 def _repeats(gist: str, content: str) -> bool:
-    fn = re.search(r"^  function gistRepeatsOpening\(.*?^  \}", TABS, re.S | re.M)
+    fn = re.search(r"^function gistRepeatsOpening\(.*?^\}", TABS, re.S | re.M)
     assert fn
     script = f"""
 const stripMarkdownPreview = (t) => String(t).replace(/[#*_`>]/g, "");

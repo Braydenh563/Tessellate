@@ -403,7 +403,8 @@ def test_a_finished_task_opens_its_log():
     Logs (32 px line), pressing it opens Settings, Logs with the filter
     "sentence-transformers"."""
     assert "row.append(name, taskLogButton(item));" in frontend_text("chat-tasks.js")
-    assert "function taskLogButton(item)" in frontend_text("chat-tasks.js")
+    settings = frontend_text("settings.js")
+    assert "function taskLogButton(item)" in settings
     assert "async function openTaskLog(item)" in frontend_text("settings-controls.js")
 
 

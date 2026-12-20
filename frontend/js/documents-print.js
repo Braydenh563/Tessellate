@@ -162,9 +162,7 @@
 
   //: A style's rules for a file that is not the app (the HTML export): the same text the print sheet uses, aimed at the file's
   //: `main` instead of the preview pane, and applied on screen as well as on paper (L-documents-316).
-  function docPrintStyleCss(style, scope) {
-    return (DOC_PRINT_STYLES[style] || "").replaceAll("#doc-preview", scope);
-  }
+  const docPrintStyleCss = (style, scope) => (DOC_PRINT_STYLES[style] || "").replaceAll("#doc-preview", scope);
 
   function docPrintSetupRead() {
     const saved = prefs.json(DOC_PRINT_KEY, {});
@@ -188,6 +186,7 @@
   //: The dialog's preview reads the margins through the reader, so they are one exported name, not two.
   docPrintSetupRead.margins = DOC_PRINT_MARGINS;
   docPrintSetupRead.paper = DOC_PRINT_PAPER;
+  docPrintSetupRead.styleCss = docPrintStyleCss;
 
   function docPrintMarginBoxes() {
     return typeof window.CSSMarginRule === "function";
@@ -288,7 +287,7 @@
   }
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintStyleCss, docPrintMarginBoxes, docApplyPrintSetup, docPrintExtraControls });
+  Object.assign(window, { docCodePrintFill, docCodePrintClear, DOC_PRINT_KEY, docPrintSetupRead, docPrintMarginBoxes, docApplyPrintSetup, docPrintExtraControls });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [
