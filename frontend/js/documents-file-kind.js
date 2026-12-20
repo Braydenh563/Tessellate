@@ -70,6 +70,13 @@
     return docFileTypes.find((t) => t.ext === ext) || DEFAULT_FILE_TYPE;
   }
 
+  //: How long a document may be, by what it is (L-documents-291): prose 500,000, a code file 2,000,000.
+  //: The server's pair is `filetypes.MAX_PROSE_CHARS` and `MAX_CODE_CHARS` (tests/test_document_limits_291.py keeps them equal).
+  const DOC_MAX_CHARS = { prose: 500000, code: 2000000 };
+  function docMaxChars(type = docFileType()) {
+    return type.previewable || type.ext === "mmd" ? DOC_MAX_CHARS.prose : DOC_MAX_CHARS.code;
+  }
+
   //: What the foot's button does: on an open document the type changes and is
   //: saved at once (a mode that has visibly switched but not persisted is one
   //: reload away from silently reverting); on a blank page it is the type the
@@ -584,5 +591,5 @@
   ])];
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docTypeState, loadDocFileTypes, docFileType, docBlankPlaceholder, syncDocFileType });
+  Object.assign(window, { docTypeState, loadDocFileTypes, docFileType, docMaxChars, docBlankPlaceholder, syncDocFileType });
 })();
