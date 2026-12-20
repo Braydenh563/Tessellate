@@ -370,7 +370,7 @@ def test_a_sketchs_own_drawing_wins_over_its_caption_markdown(client, session):
     assert item["thumb_url"] is None
 
 
-def test_a_private_note_never_leaks_a_thumbnail(client, session):
+def test_a_private_note_never_leaks_a_thumbnail(client, session, unlocked_vault):
     """Hiding a private note's text but showing a thumbnail of what it's a
     photo of would be the same encryption bypass showing the preview text
     already isn't allowed to be. Covers both thumbnail sources, an

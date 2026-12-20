@@ -517,8 +517,7 @@ def test_the_search_endpoint_is_behind_the_lock():
 
 
 def test_making_a_note_private_takes_its_vector_out_of_the_matrix(
-    session, fake_embeddings, monkeypatch
-):
+    session, fake_embeddings, monkeypatch, unlocked_vault):
     """A vector derived from the text is exactly what the encryption is for.
     The bulk `delete()` in `set_private` never reaches the in-memory array,
     so the array is told directly."""

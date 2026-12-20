@@ -167,7 +167,7 @@ def test_a_chunk_does_not_outlive_its_note_vector(session, fake_embeddings):
     assert _chunk_count(session, long_note.id) == 0
 
 
-def test_making_a_note_private_deletes_its_paragraph_vectors(session, fake_embeddings, monkeypatch):
+def test_making_a_note_private_deletes_its_paragraph_vectors(session, fake_embeddings, monkeypatch, unlocked_vault):
     from tessellate.entry import manager_private
 
     long_note = _note(session, f"{SHOPPING}\n\n{JOKES}")
