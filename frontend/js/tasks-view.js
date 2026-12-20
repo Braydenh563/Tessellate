@@ -199,7 +199,7 @@
     const first = await promptDialog("Its first task", "", { confirmLabel: "Add", required: true });
     if (!first || !first.trim()) return;
     await change(async () => {
-      const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${name.trim()}\n\n- [ ] ${first.trim().replace(/\s+/g, " ")}` }) });
+      const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `# ${name.trim()}\n\n- [ ] ${first.trim().replace(/\s+/g, " ")}`, defer_filing: true }) });
       pushEntryCreateUndo(made, "Added a project");
       toast(`The project “${name.trim()}” is a new note.`);
     }, "add that project");

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tasks view: a project made there is filed in the background like every other new note; the two note-text lints that were red on tasks-view.js pass again.
 - Timeline sweep: the pinned-head check measures the first day that has rows; an empty day ahead is a head alone and scrolls away by design, which the 1024 run had landed on (head gap 0px at 1440, 1024 and 390) (L-ui-modernisation-646).
 - Notes: the list keeps your place when it redraws, so Tab and the arrow keys continue from the note you were on; a click or Tab into a card makes it the list's one Tab stop (Tab presses to leave the list from the first card at 1440: 9 before, 5 after) (L-ui-modernisation-499).
 - Panels: every floating panel's header puts reset position and size, help, minimise and close together at the right end in that order, 4px apart, with close at the same inset (26 heads measured at 1440; seven had the reset or help elsewhere) (L-ui-modernisation-471).

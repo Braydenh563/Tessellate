@@ -65,6 +65,9 @@ ALLOWED = {
     "quick-note.js:saveChatAnswerAsNote": _NEW,
     "selection.js:saveSelectionAsNote": _NEW,
     "web-clip.js:saveWebPageAsNote": _NEW,
+    "tasks-view.js:newProject": _NEW,
+    #: `/note-tasks` answers the note's whole text before and after (the server reads it, `_rewrite`), never a list row's preview.
+    "tasks-view.js:send": "the undo bodies are the whole text the /note-tasks reply carries from the server, not a list row",
 }
 
 SINKS = [
