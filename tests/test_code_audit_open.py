@@ -41,7 +41,7 @@ def test_debug_and_tests_rows_are_not_phone_only():
 
 def test_a_code_file_hides_the_prose_menu_rows():
     kind = _read("documents-file-kind.js")
-    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]' in kind
+    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row"]' in kind
     assert 'toggle("hidden", code || type.ext === "mmd")' in kind
 
 

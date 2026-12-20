@@ -5350,7 +5350,8 @@ Link to another note with [[its first few words]]."></textarea>
                 notes and Map the headings; the downloads (.md, .html, slides (each heading starts one), with images,
                 .docx, PDF; a diagram adds .svg, .png and Copy as picture); the page width, text size, line spacing, toolbar row and code switches (wrap,
                 whitespace, minimap, Vim keys); Dim all but this paragraph, Keep this line
-                centred, Margin reader and Serif for reading; Autocorrect, Suggest
+                centred, Margin reader and Serif for reading; Autocorrect (and Autocorrect in this document, which keeps
+                one document as typed), Suggest
                 words and Suggest changes (with Review the next change, Accept all
                 changes and Reject all changes once there are some); Read aloud;
                 and Delete document.</p>
@@ -5537,6 +5538,11 @@ Link to another note with [[its first few words]]."></textarea>
                   title="Fix a small list of unambiguous typos as you finish each word (teh, adn, recieve). Never in a code file.">
                   <i class="ph ph-magic-wand ph-lead" aria-hidden="true"></i> <span>Autocorrect as I type</span>
                   <input type="checkbox" id="doc-autocorrect">
+                </label>
+                <label id="doc-autocorrect-here-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
+                  title="Off here keeps this document as typed, whatever the switch above says.">
+                  <i class="ph ph-file-text ph-lead" aria-hidden="true"></i> <span>Autocorrect in this document</span>
+                  <input type="checkbox" id="doc-autocorrect-here" checked>
                 </label>
                 <label id="doc-complete-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
                   title="Suggest the rest of a word from this document and your notebook. Tab accepts one.">

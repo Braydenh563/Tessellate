@@ -270,7 +270,7 @@
     //: switches, Read aloud and Extract notes mean nothing for a picture (OPEN W18, Q26: hide the file chrome).
     for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");
     //: Rows that read or reshape prose mean nothing in a code file (L-documents-211); `hidden`, since the group flyout leaves `#tab-documents`.
-    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
+    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
 
     //: **The prose check depends on the type, so a type change has to re-run
     //: it.** `openDocument` gets this through `renderDocTools`; changing the
@@ -580,7 +580,7 @@
     "doc-format-toggle", "doc-width-menu", "doc-text-size", "doc-line-spacing", "doc-toolbar-mode", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
-    "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-complete-row",
+    "doc-paste-special", "doc-dim-others", "doc-typewriter", "doc-serif", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",
   ])];
 
   //: The file's surface: what other files call (L-documents-117).

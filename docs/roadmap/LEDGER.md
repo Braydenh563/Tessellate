@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 32 | 0 | 0 | 7 | 32 |
 | chat | 0 | 217 | 0 | 0 | 55 | 217 |
 | whiteboard | 0 | 27 | 0 | 0 | 6 | 27 |
-| documents | 0 | 62 | 0 | 0 | 3 | 62 |
+| documents | 0 | 61 | 0 | 1 | 3 | 61 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 47 | 0 | 0 | 25 | 47 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 0 | 72 | 10 |
 | general | 0 | 158 | 0 | 2 | 49 | 158 |
-| all | 0 | 560 | 0 | 2 | 230 | 560 |
+| all | 0 | 559 | 0 | 3 | 230 | 559 |
 
 ## Dispatch
 
@@ -336,7 +336,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
-- [ ] **L-documents-242** `documents` open, M: INBOX 1921 (c): Autocorrect and suggestions: one undo (Ctrl+Z or Backspace right after) reverts a correction and learns it; a per-document and a global off switch in . From INBOX 1921 (c), owner 2026-12-16. Evidence: Autocorrect and suggestions: one undo (Ctrl+Z or Backspace right after) reverts a correction and learns it; a per-document and a global off switch in the dock; measure the suggestion hit rate on the owner's own documents and fix the ranker before it is shown again. Joins 1912 and the 1920 (h) composer pass.
 - [ ] **L-documents-245** `documents` open, M: INBOX 1921 (f): Layout: zoom in and out (Ctrl + and -, a dock control) kept per document; drag the text column's edges to set its width; drag the Suggestions and . From INBOX 1921 (f), owner 2026-12-16. Evidence: Layout: zoom in and out (Ctrl + and -, a dock control) kept per document; drag the text column's edges to set its width; drag the Suggestions and snippets sidebar and the bottom bars to size, sizes kept; a page view (paper size, margins, page breaks) for print.
 - [ ] **L-documents-246** `documents` open, M: INBOX 1921 (g): Print and export: one print dialog with a live preview, paper size, margins, headers and footers, page numbers; export styles (plain, report, . From INBOX 1921 (g), owner 2026-12-16. Evidence: Print and export: one print dialog with a live preview, paper size, margins, headers and footers, page numbers; export styles (plain, report, academic) and formats (Markdown, PDF, Word, HTML, plain text) from one place.
 - [ ] **L-documents-247** `documents` open, M: INBOX 1921 (h): Versions: named and timed versions in History, with a compare and restore; the dock shows the last save's time. From INBOX 1921 (h), owner 2026-12-16. Evidence: Versions: named and timed versions in History, with a compare and restore; the dock shows the last save's time.
@@ -637,6 +636,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 - [ ] **L-general-687** `general` owner-call, M: Windows check of the desktop companion overlay (click-through, DPI, no focus steal) (the hotkey is decided and built as L-general-999; this row is the Windows check only). From BACKLOG audit 2026-12-19, BL-16-3, area desktop-packaging, impact 2. Evidence: Companion and overlay O1 to O4 built (HISTORY 2026-10-31, 2026-11-04); O5 is an owner check and a hotkey needs a new dependency (owner call)
 - [ ] **L-general-692** `general` owner-call, M: Owner input list of 19 items (stutter report, examples, calls, Windows checks). From BACKLOG audit 2026-12-19, BL-22-14, area shell-settings, impact 2. Evidence: Every item names owner input or a Windows check; none is an LEDGER row (grep sample empty)
+- [ ] **L-documents-314** `documents` owner-call, S: Measure the word-suggestion hit rate on the owner's own documents and tune the ranker (needs the owner's documents). From L-documents-242.
 
 ## Needs hardware
 
