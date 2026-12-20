@@ -531,7 +531,8 @@
     }
     panelHeadOf(panel)?.classList.add("panel-drag-head");
     if (head0) {
-      const head = panelHeadOf(panel);
+      const head = panelHeadOf(panel); //: A sheet's card is built again around the same head: the last card's buttons go first (L-chat-721).
+      head?.querySelectorAll(".panel-reset, .panel-push, .panel-min").forEach((old) => old.remove());
       const actions = head && head.querySelector(":scope > .dialog-head-actions");
       if (head) {
         const btn = document.createElement("button");
@@ -571,8 +572,7 @@
           minIcon.setAttribute("aria-hidden", "true");
           min.appendChild(minIcon);
           min.addEventListener("click", () => panelMinimise(panel));
-          const close = panelCloseBtn(panel);
-          if (close) close.parentElement.insertBefore(min, close);
+          if (closeBtn) closeBtn.parentElement.insertBefore(min, closeBtn);
           else (actions || head).appendChild(min);
           st.min = min;
         }
