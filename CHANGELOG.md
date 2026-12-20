@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- A persona answer carries at most one opening line on one turn in three, no closer, and none on a list or table (L-chat-772)
 - Persona small talk and answer openers name the time of day only when the clock fits and never weather, meals or sky; a line that does not fit is dropped, not shown (L-chat-768)
 - Greetings state only the clock and the notebook: 38 lines that claimed weather, a meal, a drink or the sky (sun, stars, tea, lunch, owls) are reworded, and every producible line is linted for it (L-chat-767).
 - Greetings: no banner line carries two commas, with or without the name; a line with a comma of its own never takes ", Name", 44 hand lines reworded (L-chat-766).
