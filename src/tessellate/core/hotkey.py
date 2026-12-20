@@ -18,6 +18,8 @@ import threading
 from dataclasses import dataclass
 from typing import Callable
 
+from tessellate.core import jobs
+
 logger = logging.getLogger(__name__)
 
 DEFAULT = "Ctrl+Alt+N"
@@ -143,7 +145,8 @@ def apply(combo: str, enabled: bool = True) -> Status:
         else:
             done: dict = {}
             ready = threading.Event()
-            threading.Thread(target=_listen, args=(mods, vk, text, done, ready), daemon=True, name="hotkey").start()
+            #: A listed Job (`core/jobs.py`, L-general-722): quitting posts the WM_QUIT its message loop waits for.
+            jobs.thread("hotkey", lambda: _listen(mods, vk, text, done, ready), stop=_stop)
             ready.wait(5)
             if "error" in done:
                 _status = Status(True, text, False, f"{text} is already used by another program. Pick another combination.")

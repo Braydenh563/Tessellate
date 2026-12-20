@@ -9,6 +9,7 @@ from __future__ import annotations
 from sqlalchemy import event
 
 from tessellate.api import chat_pool
+from tessellate.core import read_counts
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 
@@ -26,6 +27,7 @@ def test_a_question_counts_notes_as_used_and_leaves_their_edit_time(client, sess
     before = {i: session.get(Entry, i).updated_at for i in ids}
     counted_before = {i: session.get(Entry, i).access_count for i in ids}
     _ask(client, "what do I know about running")
+    read_counts.settle()
     session.expire_all()
     after = {i: session.get(Entry, i).updated_at for i in ids}
     counted_after = {i: session.get(Entry, i).access_count for i in ids}
@@ -59,6 +61,7 @@ def test_counting_notes_as_used_is_one_statement(client, session):
     event.listen(engine, "before_cursor_execute", hook)
     try:
         _ask(client, "what do I know about running")
+        read_counts.settle()
     finally:
         event.remove(engine, "before_cursor_execute", hook)
     counting = [s for s in said if s.lstrip().upper().startswith("UPDATE ENTRIES") and "access_count" in s]
