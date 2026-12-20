@@ -271,6 +271,8 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         #: answer shows them beside this note's citation (INBOX 502).
         "pictures": len(set(_MEDIA_REF.findall(entry.content or ""))),
         "category": ctx.category_names.get(entry.category_id, manager.UNCATEGORISED),
+        #: A board is made, not written: a recall counts and says it as a board, not as a note (L-chat-755).
+        **({"kind": "board"} if entry.is_board else {}),
         "also_in": ctx.also_in.get(entry.id, []),
         # Marked so the prompt can say which notes the user chose.
         "attached": entry.id in ctx.attached_ids,

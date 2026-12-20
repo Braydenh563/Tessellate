@@ -58,3 +58,15 @@ def seed(session) -> None:
     for text, days in [("Book golf lesson with Sam", 3), ("Buy a dessert for Jess's party", 12)]:
         session.add(Reminder(text=text, due_at=(now + timedelta(days=days)).replace(tzinfo=None), done=False))
     session.commit()
+
+
+def seed_today(session) -> None:
+    """Two boards and two notes made today, beside the documents the seed made (L-chat-755)."""
+    from tessellate.entry import manager
+
+    for title in ("test", "Semester plan"):
+        board = manager.create_entry(session, f"# {title}\n\nA board.", category_name="Uni")
+        board.is_board = True
+    for text in ("Pick up the parcel on the way home.", "Call the dentist about the crown."):
+        manager.create_entry(session, text, category_name="Life")
+    session.commit()

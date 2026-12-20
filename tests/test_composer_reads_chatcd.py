@@ -76,3 +76,29 @@ NAMED_DAY = [
 @pytest.mark.parametrize("question", NAMED_DAY)
 def test_a_yes_no_ask_on_a_named_day_finds_the_note_that_says_it(book, question):
     assert "Christmas Day off" in book(question)
+
+
+# --- L-chat-755: a count of what was written today is the rows listed, typed as what they are ----------
+
+WROTE_TODAY = [
+    "what did I write today?",
+    "what did I write today",
+    "show me what I wrote today",
+    "what have I written today",
+    "what notes did I write today",
+    "anything I wrote today",
+    "what did I save today",
+    "notes from today",
+]
+
+
+@pytest.mark.parametrize("question", WROTE_TODAY)
+def test_the_count_of_today_is_the_rows_listed_and_a_board_is_no_note(book, session, question):
+    from tests._seed_reads_chatcd import seed_today
+
+    seed_today(session)
+    text = book(question)
+    rows = [line for line in text.splitlines() if line.startswith("- ")]
+    assert "two notes and made three documents" in text
+    assert len(rows) == 5
+    assert "Semester plan" not in text

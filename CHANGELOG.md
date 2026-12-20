@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- "What did I write today?" counts and lists the rows it names: a board is no longer said as a note (the prompt row carries its kind, `tests/test_composer_reads_chatcd.py`); L-chat-755
 - A world fact is said to be general knowledge, never "other items that mention it", and a yes/no ask on a named day ("am I working on christmas day?") finds the note that says the day (new search/named_day.py, `tests/test_composer_reads_chatcd.py`); L-chat-746
 - A typo is read as the notebook's own word before it is split in two: "acounting" is accounting, not "a counting" (`spelling._word_one_slip_away`, `tests/test_composer_reads_chatcd.py`); L-chat-747
 - Ask lists, as Matching records, the notes a composed or command answer links in its text but no search returned (new chat_pool_linked.py, `tests/test_ask_records_linked_962.py`); L-chat-962
