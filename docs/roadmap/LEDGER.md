@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 31 | 0 | 1 | 7 | 31 |
 | chat | 0 | 215 | 0 | 3 | 55 | 215 |
-| whiteboard | 0 | 23 | 0 | 0 | 6 | 23 |
+| whiteboard | 0 | 22 | 0 | 0 | 6 | 22 |
 | documents | 0 | 65 | 0 | 2 | 3 | 65 |
 | mindmap | 0 | 5 | 0 | 0 | 7 | 5 |
 | ui-modernisation | 0 | 60 | 0 | 2 | 25 | 60 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 10 | 0 | 1 | 72 | 10 |
 | general | 0 | 177 | 0 | 5 | 49 | 177 |
-| all | 0 | 588 | 0 | 14 | 230 | 588 |
+| all | 0 | 587 | 0 | 14 | 230 | 587 |
 
 ## Dispatch
 
@@ -325,7 +325,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-whiteboard-153** `whiteboard` open, M: Reject palm touches on the board by pointerType. From BACKLOG audit 2026-12-19, BL-116-2.a, area whiteboard, impact 2. Evidence: no pointerType palm check in whiteboard JS
 - [ ] **L-whiteboard-154** `whiteboard` open, M: Add AI board actions: summarise a frame, stickies to mind map, explain a link. From BACKLOG audit 2026-12-19, BL-116-2.b, area whiteboard, impact 2. Evidence: not found in whiteboard-commands.js
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open.
-- [ ] **L-whiteboard-202** `whiteboard` open, M: Board places an SVG: cleaned by default, PNG fallback, optional trust prompt for the original. From L-whiteboard-183, owner 2026-12-20 ~09:15Z. Evidence: Owner: clean the SVG by default (stays sharp), fall back to PNG when cleaning fails; an optional prompt lets the owner trust an SVG and keep the original, still shown only as an image and served with a sandbox CSP so it never runs script; routes_files.py MEDIA_SUFFIXES has no .svg
 
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.

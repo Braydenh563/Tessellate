@@ -34,7 +34,7 @@ def test_the_picture_reads_alt_first() -> None:
 
 def test_a_dropped_file_name_seeds_the_alt() -> None:
     assert "wbPictureAltFromName(file.name)" in POINTER
-    assert POINTER.count("wbPictureAltFromName(file.name)") == 2  # uploaded and kept offline
+    assert POINTER.count("wbPictureAltFromName(file.name)") == 3  # the svg path, uploaded, kept offline
     assert "alt ? { url, alt } : { url }" in POINTER
 
 

@@ -140,12 +140,72 @@
       return /^(pasted picture|image|untitled|blob)$/i.test(words) ? "" : words;
     }
 
+    //: An SVG is script-bearing markup, so the server cleans it (`core/svg_clean.py`) and the board shows it as a picture only
+    //: (L-whiteboard-202, owner 2026-12-20). If cleaning took something out, the owner may keep the original instead, which is
+    //: still shown only as a picture under a sandbox policy. A file it cannot clean is drawn to a PNG here and sent as one.
+    async function wbSvgFileToPng(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const natural = Math.max(img.naturalWidth || 300, img.naturalHeight || 150);
+        const scale = Math.min(4, 2048 / natural);
+        const width = Math.max(1, Math.round((img.naturalWidth || 300) * scale)), height = Math.max(1, Math.round((img.naturalHeight || 150) * scale));
+        const canvas = Object.assign(document.createElement("canvas"), { width, height });
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        const blob = await new Promise((done) => canvas.toBlob(done, "image/png"));
+        return blob ? new File([blob], `${String(file.name || "picture").replace(/\.svg$/i, "")}.png`, { type: "image/png" }) : null;
+      } catch {
+        return null;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function wbSendBoardPicture(file, extra = {}) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("board", "true");
+      for (const [key, value] of Object.entries(extra)) formData.append(key, value);
+      return apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: formData });
+    }
+
+    async function wbPlaceSvg(file, x, y) {
+      if (file.size > wbPictureCap) return wbPictureTooBig();
+      const alt = wbPictureAltFromName(file.name);
+      try {
+        let uploaded = await wbSendBoardPicture(file);
+        if (uploaded.removed?.length) {
+          const keep = await confirmDialog(
+            `Keep the original ${file.name || "SVG"}?\n\nIt had ${uploaded.removed.join(", ")} taken out so it can only be a picture. The original is still shown only as a picture and never runs anything.`,
+            { confirmLabel: "Keep the original", cancelLabel: "Use the cleaned copy", danger: false }
+          );
+          if (keep) uploaded = await wbSendBoardPicture(file, { trust_svg: "true" });
+        }
+        await wbPlaceImageUrl(uploaded.url, x, y, alt);
+      } catch (err) {
+        const offline = err instanceof TypeError;
+        if (!offline && !String(err.message || "").includes("svg-not-cleanable")) return toast(err.message || voiceLine("failed", "add that image"), true);
+        const png = await wbSvgFileToPng(file);
+        if (!png) return toast("That SVG could not be placed. Save it as a PNG first.", true);
+        try {
+          toast("That SVG could not be cleaned, so it is placed as a PNG.", "info");
+          const uploaded = await wbSendBoardPicture(png);
+          await wbPlaceImageUrl(uploaded.url, x, y, alt);
+        } catch (again) {
+          if (again instanceof TypeError) return wbPlaceImageUrl(wbInstances.outbox.keepFile(png), x, y, alt);
+          toast(again.message || voiceLine("failed", "add that image"), true);
+        }
+      }
+    }
+
     async function wbPlaceUploadedImage(file, x, y) {
       if (wbFmtState.pdf?.isPdf(file)) return wbFmtState.pdf.place(file, x, y);
       if (!file) return;
       //: Said, not dropped silently (L-whiteboard-36): a board takes pictures and PDFs.
-      //: An SVG is an image to the picker and not to the server (L-whiteboard-143): said here, nothing sent.
-      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) return toast("An SVG cannot be placed as a picture. Save it as a PNG first, or bring in one this app exported from Insert, Diagram.", "info");
+      //: An SVG goes its own way (L-whiteboard-202): cleaned by the server, a PNG when it cannot be.
+      if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) return wbPlaceSvg(file, x, y);
       if (!file.type?.startsWith("image/")) return toast(`A board takes pictures and PDFs; ${file.name || "that file"} is neither.`, "info");
       if (file.size > wbPictureCap) return wbPictureTooBig();
       try {
