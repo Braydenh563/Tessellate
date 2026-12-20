@@ -1569,16 +1569,10 @@
 }
 
 /* The builder in a dialog (diagram-embed.js, 1546 D6): the dialog head, the blocks and picture, the foot.
-   The window is large because the pane and the picture are side by side, sized by `.dialog-large` below; on a phone it takes the screen. */
+   The window is large because the pane and the picture are side by side, sized by `.dialog-large` (01-forms-settings.css, boot); on a phone it takes the screen. */
 .dgm-dialog {
   gap: var(--space-4);
   max-height: none;
-}
-
-/* A builder-class dialog (DESIGN.md recipe index): grows with the window, capped. Two classes, so `.modal-card`'s width loses. */
-.modal-card.dialog-large {
-  width: min(96vw, max(76rem, 85vw), 120rem);
-  height: min(92dvh, max(48rem, 88dvh), 80rem);
 }
 
 /* The diagram in a document taken to the full screen builder (Expand, diagram-embed.js `expand`): the card fills the window less

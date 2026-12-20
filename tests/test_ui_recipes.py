@@ -9111,7 +9111,10 @@ def test_a_builder_dialog_takes_the_large_dialog_size_not_a_rem_cap() -> None:
     dialog wears it and keeps no width or height of its own."""
 
     lazy = (ROOT / "frontend" / "css" / "diagram-lazy.css").read_text(encoding="utf-8")
-    rule = re.search(r"\.dialog-large\s*\{([^}]*)\}", lazy)
+    #: L-ui-modernisation-545: the size rule is a boot rule, so any dialog that wears it gets it.
+    boot = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    assert ".dialog-large" not in lazy.replace("`.dialog-large`", "")
+    rule = re.search(r"\.dialog-large\s*\{([^}]*)\}", boot)
     assert rule and re.search(r"width:[^;]*vw", rule.group(1)) and re.search(r"height:[^;]*dvh", rule.group(1))
     embed = (ROOT / "frontend" / "js" / "diagram-embed.js").read_text(encoding="utf-8")
     assert '"card modal-card space-dialog dgm-dialog dialog-large"' in embed

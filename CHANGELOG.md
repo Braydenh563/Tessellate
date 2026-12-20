@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- `.dialog-large` moved from diagram-lazy.css to the boot stylesheet so any builder dialog gets it; its DESIGN.md row left the radius table for its own paragraph (L-ui-modernisation-545).
 - Closed without a code change: the diagram shelf is already nowrap (diagram-lazy.css .dgm-shelf, held by tests/test_diagram_1661klm.py); one row of 8 at 1440, 720 and 360 measured (L-ui-modernisation-544).
 - Closed without a code change: bar, hero and heatmap already read one count (L-general-470; measured 8, 8, 8 on 8 notes); the AI digest leaves private notes out by design (L-ui-modernisation-491).
 - Category colours: the rail, the map and the constellation share one automatic palette (`categoryAutoDot`), so Travel is one colour everywhere (L-ui-modernisation-487).
