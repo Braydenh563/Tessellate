@@ -19,6 +19,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Qu
 from fastapi.responses import FileResponse, StreamingResponse
 
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
@@ -182,6 +183,10 @@ def write_markdown_notes(session: Session, ids: list[int] | None, archive: zipfi
     if ids is not None:
         wanted = set(ids)
         entries = [entry for entry in entries if entry.id in wanted]
+    #: A board's stub (`# Board 3`) is a row, not writing: it came out as an empty
+    #: note and came back in as one (L-general-660). The board has its own folder
+    #: export and is in the backup.
+    entries = [entry for entry in entries if not entry.is_board]
     category_names = manager.bulk_category_names(session, entries)
     also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
     for entry in entries:
@@ -670,6 +675,15 @@ def _link_imported(session: Session, entries: list) -> None:
     session.commit()
 
 
+def _is_own_note(session: Session, created, text: str) -> bool:
+    """Whether a note made at `created` (the export's own stamp) with exactly
+    this text is already here (a binned one does not: importing is how you bring it back)."""
+    if created is None:
+        return False
+    rows = session.scalars(select(Entry).where(Entry.created_at == created, Entry.is_board == False, Entry.is_deleted == False)).all()  # noqa: E712
+    return any(manager_text.readable_content(row).strip() == text for row in rows)
+
+
 def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
     imported = 0
     skipped: list[str] = []
@@ -705,6 +719,12 @@ def _import_markdown_files(files: list[UploadFile], session: Session) -> dict:
         relative = import_path(name, "imported.md")
         seen = known.get(relative)
         if seen is not None and (seen is _PRIVATE or _text_hash(body.strip()) in seen):
+            already += 1
+            continue
+        #: **Your own export, imported back into the same notebook** (L-general-660):
+        #: the notes were never imported, so no path remembers them; the date the
+        #: export wrote plus the same words is the same note.
+        if _is_own_note(session, meta.get("created"), body.strip()):
             already += 1
             continue
         entry = manager.create_entry(

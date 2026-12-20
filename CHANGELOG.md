@@ -5,6 +5,7 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Markdown: importing your own export back into the same notebook adds nothing (same date and words are the same note, reported as "already in"; a binned note still comes back), and a board's stub is no longer written as an empty note (L-general-660).
 - Filing: the corrections block quotes each moved note's words inside the data fence like its neighbours, so a note cannot pass as an instruction there (L-general-610).
 - Accent per tab: Settings, Appearance gives each tab its own colour (contrast-safe like a custom accent); the open tab's wins and the others keep yours. Measured: Graph #d3460f, back to #2f5bd3 on Notes (L-ui-modernisation-508).
 
