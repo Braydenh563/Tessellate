@@ -37,10 +37,24 @@ def _listed(result: dict) -> set[int]:
         "what do I need to do",
         "what happened last week",
         "list my notes about the kitchen",
+        # L-chat-1100: a notes list and a tool read linked notes beside an empty column (battery 2026-12-21, 16 of 152).
+        "list my notes",
+        "show my newest note",
     ],
 )
 def test_every_note_an_answer_links_is_a_matching_record(ask, question):
-    result = ask(question)
+    _check(ask(question))
+
+
+@pytest.mark.parametrize("question", ["list my notes", "show my newest note", "list my notes about the kitchen", "good morning"])
+def test_the_default_mode_lists_the_linked_notes_too(client, session, monkeypatch, question):
+    """L-chat-1100: with Ask's default mode (not notes only) the same answers showed no records (4 of 4 here)."""
+    sd.seed(session)
+    sd.fix_clock(monkeypatch)
+    _check(sd.ask(client, question, notes_only=False))
+
+
+def _check(result: dict) -> None:
     linked = {int(i) for i in re.findall(r"\]\(#/notes/(\d+)\)", result["text"])}
     assert linked, result["text"]
     assert linked <= _listed(result), (linked - _listed(result), result["text"])

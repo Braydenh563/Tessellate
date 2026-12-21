@@ -620,7 +620,9 @@ def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[s
     """Matching records lists the notes a composed answer links in its words (L-chat-962): a date or command
     reader names its notes and carries no grounding row, so the column read "No matching records" beside
     an answer that named four. A second meta with every row, after the ones the search found."""
-    if prepared.get("quiz_turn") or not (t.composing or t.composed or prepared["stats"] is not None):
+    #: Any answer, not only a composed one: a notes list or a tool read in Ask's default mode linked notes beside an
+    #: empty column (L-chat-1100, 16 of 152 battery asks).
+    if prepared.get("quiz_turn"):
         return  # a quiz names its own sources (L-chat-690)
     #: A tool read lists no search hits (`_meta_event`): only the notes its words link are its records.
     shown = [] if prepared.get("tool_read") else prepared["raw_results"]
