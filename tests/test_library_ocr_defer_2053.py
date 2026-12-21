@@ -1,4 +1,4 @@
-"""The Library list no longer carries six of its seven library-ocr files (L-ui-modernisation-2053).
+"""Source text: which scripts load where is bundle text, driven separately in Chromium. The Library list no longer carries six of its seven library-ocr files (L-ui-modernisation-2053).
 
 `library-ocr-reads.js` (the list's read-state helpers) stays in `libraryList` and
 `library`; regions, pages, workspace, readers, tools and edit are the `libraryOcr`

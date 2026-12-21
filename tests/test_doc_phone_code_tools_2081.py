@@ -1,4 +1,4 @@
-"""A phone's code tools are first rows of the document's ⋯ menu (L-documents-2081).
+"""Source text: the menu rows and anchors are markup and script text, driven separately in Chromium. A phone's code tools are first rows of the document's ⋯ menu (L-documents-2081).
 
 At 390 the dock folds Format, Assistant and Snippets (and the focus bar's
 tools button) to width 0, so a keyboard walk from the title never lands on them;
