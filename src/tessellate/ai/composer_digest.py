@@ -97,6 +97,7 @@ def insight_level(value: str) -> str:
 
 
 def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fact | None:
+    facts = composer_digest_cues.owed_mine(question, facts)  # "what do I owe": what you owe leads (L-chat-1667)
     #: Without the asking words: "what day did I run 8 km" is not about a "day".
     stems = set(_subject(question))
     picked = composer_jokes.pick(facts, stems)
@@ -111,7 +112,6 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     weight = composer_select._term_weights(sorted(stems))  # noqa: SLF001
     #: A note a newer one corrects says the old value: "when's the dentist now" is the moved slot, not the first booking (stress run 2026-10-30).
     old = composer_select.superseded(composer.subject_terms(clean(question)), list({id(f.view): f.view for f in facts}.values()))
-
     #: "is the dentist tomorrow" is about the note titled Dentist, though a to-do line is the one to say "dentist" (bt-compcomp-1109 item 3).
     yes_no = _yes_no(question)
     figures = composer_answer.figures_of(question)
@@ -481,8 +481,8 @@ def _single_close(out: _Out, kind: str, rest: list[Fact], members, question: str
     labels = {f.label for f in rest}
     score = re.search(r"You gave .+? (\d+(?:\.\d+)?) out of", out.lines[0]) if out.lines else None
     if kind == "opinion" and score and {"Loved", "Didn't"} <= labels:
-        #: The verdict the two lines add up to (INBOX 870).
-        out.closing.append(_vary("mixed").format(score=score.group(1)))
+        out.closing.append(_vary("mixed").format(score=score.group(1)))  # the verdict the two lines add up to (INBOX 870)
+    out.closing.extend(composer_digest_cues.no_reason(question, out.lines))
     #: One note chosen from a topic many notes carry is not "the only note"
     #: (second eye F10): the closing counts the notes that hold the topic.
     if len(members) == 1 and kind in ("fact", "opinion") and (only := only_one_line(question)):
@@ -535,7 +535,7 @@ class _MoneyCue:
     with the line that merely holds a digit (audit 1030 Z32)."""
 
     def search(self, text: str) -> bool:
-        return recogniser.says_shape("money", text)
+        return recogniser.says_shape("money", text) or bool(composer_digest_cues.RATE.search(text))
 
 
 _MONEY_ASK = lazy_compile(r"\bhow much\b|\b(?:costs?|price[sd]?|pay|paid|charge[sd]?)\b", re.I)
@@ -697,13 +697,13 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
 
 def _who_many(out: _Out, name: str, found: list, today: date) -> None:
     """Every note that names the person: how many, then a line from each."""
-    out.lines.append(PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today)))
-    said, told = set[str](), list[str]()  # the lines read as one paragraph (L210)
+    count_line = PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today))
+    said, told, seen = set[str](), list[str](), list[frozenset]()  # the lines read as one paragraph (L210)
     for v, s2 in found[:LINES["overview"]]:
         body = _titled_body(v, name, s2) or _tidy(_second_person(composer_refer.resolved(v, s2)), v.written)
-        if not _TIMED.get() and body.lower() in said:
+        words = frozenset(re.findall(r"\w+", s2.text.lower()))  # said once, a dated answer keeps both days (L-chat-1661)
+        if not _TIMED.get() and composer_digest_cues.said_before(body.lower(), words, said, seen):
             continue
-        said.add(body.lower())
         #: "Sara: a jazz record" means nothing without the list it sits in.
         if v.titled and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
             body = f"your {v.title} note has {body}"
@@ -711,7 +711,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
         told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
         #: Each line cites its own note (second eye F2: one row, for the lead, stood behind sentences taken from several notes).
         out.rows.append({"sentence": body, "note_id": v.note.get("source_id", v.id), "source": s2.text, "start": s2.start, "end": s2.end, "score": 1.0, "digest": True})
-    out.lines.append(" ".join(told))
+    out.lines.append(" ".join([count_line, *told]))  # one paragraph: the lead says who (L-chat-1893)
     if line := composer_entity.card(name, found, today):
         out.closing.append(line)
 
@@ -772,7 +772,7 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     fact = _titled_body(view, name, s) or _who_fact(view, s)
     if len({v.id for v, _ in found}) == 1:
         role = _role_line(view, name, fact)
-        out.lines.append(role or PHRASES["who_once"].format(name=_name_said(name), day=_day(view.written, today), fact=fact))
+        out.lines.append(role or (f"{_name_said(name)} comes up once in {fact}." if re.match(r"your .{1,60}? note: ", fact) else PHRASES["who_once"].format(name=_name_said(name), day=_day(view.written, today), fact=fact)))
         if not role:
             out.closing.append(PHRASES["only_names"].format(name=_name_said(name, first=not name.lower().startswith("my "))))
             if line := composer_entity.card(name, found, today):

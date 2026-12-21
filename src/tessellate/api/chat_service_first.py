@@ -298,8 +298,9 @@ def _this_note_said(req: _StreamRequest) -> str | None:
     if not attached and composer_this.asks_when_it_is(req.question or ""):
         return None  # "when is it" after an answer follows that answer's subject; only a note attached or open is "it" (L-chat-982)
     if not ids:
-        #: "This note" with none attached or open: asked, never the week's list.
-        return composer_this.NOTHING_ATTACHED
+        #: "This note" with none attached or open: asked, never the week's list. After an answer, a "this note"
+        #: question is a follow-on about what that answer was of (L-chat-1895), so the follow-on reader has it.
+        return None if req.history else composer_this.NOTHING_ATTACHED
     found = _attached_notes(req.session, ids)
     return _this_note_answer(req, found[0]) if found else None
 

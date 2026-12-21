@@ -91,3 +91,36 @@ def did_ask(when_did, question: str, cue) -> bool:  # noqa: ANN001
     """"When did I ..." wants the sentence that says the doing; a habit asked of ("when do I play golf")
     is answered by its time instead (L-chat-752)."""
     return bool(when_did.match(question)) and not getattr(cue, "habit", False)
+
+
+#: A rate with no currency sign ("Pay is 29.50 an hour") is an amount too (L-chat-1893).
+RATE = lazy_compile(r"\b\d[\d,]*(?:\.\d+)?\s*(?:an?|per|/)\s*(?:hour|hr|day|week|fortnight|month|year)\b", re.I)
+
+
+def said_before(body: str, words: frozenset, said: set, seen: list[frozenset]) -> bool:
+    """The same fact written in two notes, in words that mostly agree (L-chat-1661); records what it was shown."""
+    again = body in said or bool(words) and any(w and len(words & w) >= 0.7 * min(len(words), len(w)) for w in seen)
+    said.add(body)
+    seen.append(words)
+    return again
+
+
+_OWE_ASKED = lazy_compile(r"\b(?:do|did|will|would|should|must) (?:i|we) owe\b|\bwhat (?:i|we) owe\b|\bowe (?:i|we)\b", re.I)
+_I_OWE = lazy_compile(r"\b(?:you|i|we) owe\b", re.I)
+
+
+def owed_mine(asked: str, facts: list) -> list:
+    """"what do I owe": the facts that say you owe, when any do; any other ask, or none that do, keeps them all (L-chat-1667)."""
+    mine = [f for f in facts if _I_OWE.search(f.body)] if _OWE_ASKED.search(asked or "") else []
+    return mine or facts
+
+
+_WHY_ASK = lazy_compile(r"^(?:and )?why (?:did|do|am|have|was|were|is|are) (?:i|we|my|our)\b", re.I)
+_REASON = lazy_compile(r"\b(?:because|so that|so i|so we|in order|since|reason|due to|as i|as we|why)\b", re.I)
+
+
+def no_reason(question: str, lines: list[str]) -> list[str]:
+    """"why did I book the car service" when no line says a reason: the answer says the notes do not (L-chat-1668)."""
+    if not _WHY_ASK.match(" ".join((question or "").split())) or _REASON.search(" ".join(lines)):
+        return []
+    return ["Your notes do not say why."] if lines else []

@@ -89,7 +89,7 @@ from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
-from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, select
+from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, meant, select
 from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
 from tessellate.ai.composer_unfound import _missing
 from tessellate.ai.composer_body import BROAD_FULL, BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, style_length, STYLE_LENGTH, _LEARNED
@@ -435,11 +435,7 @@ def _steer_to_correction(p, prefer: str, notes: list[dict]) -> None:  # noqa: AN
 
 
 def _meaning_maker(shape: str, views_list: list, embed):  # noqa: ANN001, ANN202
-    def meaning_for(side_terms: list[str]) -> _Meaning:
-        pool = sorted(_score(shape, side_terms, views_list), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
-        return _Meaning(pool, embed, {_stem(t) for t in side_terms})
-
-    return meaning_for
+    return lambda side_terms: meant(shape, side_terms, views_list, embed)
 
 
 def _window_gate(out: "_Answer", p, said: str, question: str, shape: str, views_list: list) -> tuple:  # noqa: ANN001

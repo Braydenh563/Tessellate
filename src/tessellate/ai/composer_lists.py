@@ -16,9 +16,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import composer, composer_done, composer_versus, filed_name, note_recency, realise, recognise, utilities
-from tessellate.ai import composer_body
-from tessellate.ai import composer_named_days
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
 from tessellate.core.lazyre import lazy_compile
 
 #: At most this many lines under the opening; the rest are on the right.
@@ -988,7 +986,7 @@ def _without(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-_SHAPES = {"without": _without, "until": _until, "order": _order, "which": _which, "ordered": _ordered, "counted": _counted, "mentions": _mentions, "listed": _listed, "dates": _dates, "due_for": _due_for, "holding": _holding}
+_SHAPES = {"without": _without, "until": _until, "order": _order, "which": _which, "ordered": _ordered, "counted": _counted, "mentions": _mentions, "opening": lambda out, q, v, t: composer_opening.answer(out, q, v, _title, _trim, _cite), "listed": _listed, "dates": _dates, "due_for": _due_for, "holding": _holding}
 
 
 def answer(out, which: str, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
@@ -1058,11 +1056,9 @@ _ASKED_IN_ORDER = (
     ("without", without_ask),
     ("until", utilities.until_subject),
     ("ordered", list_order),
-    ("counted", counted_order),
-    ("order", _ORDER.match),
-    ("mentions", _MENTION.match),
-    ("which", composer_versus.asks),
-    ("holding", holding_ask),
+    ("counted", counted_order), ("order", _ORDER.match),
+    ("opening", composer_opening.asked),
+    ("mentions", _MENTION.match), ("which", composer_versus.asks), ("holding", holding_ask),
 )
 
 

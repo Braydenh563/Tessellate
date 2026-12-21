@@ -527,7 +527,7 @@ def _ahead(said: str) -> bool:
     return recognise.ahead_window("this week" if said == NEXT_SEVEN else said) is not None
 
 
-def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply | None:
+def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False, due_only: bool = False) -> Reply | None:
     start, end, said = win
     today = ctx.now.date()
     found, overdue, late = _events_now(ctx, start, end)
@@ -543,10 +543,9 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
         if agenda:  #: "what's on today": nothing planned, never the recall's "you wrote nothing down" (L-chat-467).
             return _nothing_due(ctx, end, span, head=_nothing_on(start, end, said, span))
         return None if _ahead(said) and not late else _nothing_due(ctx, end, span)
-    head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
-        else compose.frame("due_overdue", ctx.mood, span=span)
-    head = compose.sentence_case(head)
-    lines = [head, *_grouped(found, today, headed=start != end), *due_lines.usually_lines(usually)]
+    head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found else compose.frame("due_overdue", ctx.mood, span=span)
+    lines = [compose.sentence_case(head), *_grouped(found, today, headed=start != end), *due_lines.usually_lines(usually)]
+    lines += due_lines.later_lines(events(ctx, end + timedelta(days=1), end + timedelta(days=400))[0], found, _short) if due_only else []
     if overdue:
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:
@@ -832,7 +831,7 @@ def _due_reply(ctx: Ctx, text: str, today: date) -> Reply | None:
     if leftover or (win is None and ctx.open_ids):
         return None  # a subject, or "what is the deadline?" with a note open: the notes' (composer_open)
     #: A bare "coming up" names no day: it is the one default window (Z27), though `window` reads it as seven days.
-    return _due(ctx, ahead_default(today) if not win or win[2] == "coming up" else win, agenda=not _DUE_PATH.search(text))
+    return _due(ctx, ahead_default(today) if not win or win[2] == "coming up" else win, agenda=not _DUE_PATH.search(text), due_only=bool(due_lines.DUE_ONLY.match(text)))
 
 
 #: The asks whose empty window the reminders path says ("Nothing is due, and no reminder is waiting").

@@ -80,3 +80,16 @@ def usually_lines(habits: list) -> list[str]:
 def only_usually(span: str, habits: list) -> str:
     """A day with only routines on it: nothing is dated, and the routines follow."""
     return "\n".join([f"Nothing is dated {span}.", *usually_lines(habits)])
+
+
+#: a bare "what is due" (no window named) also wants the due days past the default two weeks (L-chat-1663).
+DUE_ONLY = lazy_compile(r"^(?:and )?(?:what|which)(?:'s|’s| is| are)? due\W*$", re.I)
+#: What makes a dated line a due one: the word itself, or a day it must be done by.
+_DUE_WORDED = lazy_compile(r"\b(?:due|deadline|submit\w*|hand(?:ed)? in|expires?|renew\w*|overdue|by (?:\d|mon|tue|wed|thu|fri|sat|sun))", re.I)
+
+
+def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001
+    """The first three due-worded lines dated after the window, not already listed: "Due later: ..." (L-chat-1663)."""
+    shown = {e.text for e in found}
+    more = [e for e in later if e.text not in shown and (e.kind in ("reminder", "goal") or _DUE_WORDED.search(e.text))][:3]
+    return ["", "**Due later**", *[f"- {e.text} ({short(e.day)})" for e in more]] if more else []
