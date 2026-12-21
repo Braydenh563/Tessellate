@@ -1,4 +1,6 @@
-"""L-general-594: the lean-on-the-edge act reads as leaning on a wall.
+"""Source text: the act's look is measured in the running app (hand to sill 1 px at 4x), so
+these pin the shapes and rules that produced it. L-general-594: lean-on-the-edge reads as
+leaning on a wall.
 
 Measured at 4x in the running app: the old T-post's crossbar sat 3 to 7 px under the
 left hand and the raised right arm read as a wave; the redraw puts the sill 1 px under
