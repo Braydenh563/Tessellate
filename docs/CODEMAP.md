@@ -1663,13 +1663,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `answerObject` | frontend/js/answer-ground.js:340 |
 | `askNotesOnTheRight` | frontend/js/answer-ground.js:435 |
 | `drawAnswerPanels` | frontend/js/answer-ground.js:443 |
-| `everyRowScored` | frontend/js/answer-ground.js:489 |
+| `everyRowScored` | frontend/js/answer-ground.js:491 |
 | `evidenceCardVerdict` | frontend/js/answer-ground.js:240 |
 | `evidenceChecksOn` | frontend/js/answer-ground.js:114 |
 | `evidenceRows` | frontend/js/answer-ground.js:160 |
 | `evidenceToggle` | frontend/js/answer-ground.js:128 |
 | `finishReply` | frontend/js/answer-ground.js:450 |
-| `matchReasonBadge` | frontend/js/answer-ground.js:494 |
+| `matchReasonBadge` | frontend/js/answer-ground.js:496 |
 | `placeAnswerFigures` | frontend/js/answer-ground.js:282 |
 | `renderAnswerGrounding` | frontend/js/answer-ground.js:6 |
 | `renderAskAnswerFoot` | frontend/js/answer-ground.js:380 |

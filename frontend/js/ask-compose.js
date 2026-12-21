@@ -882,8 +882,8 @@
     }
     if (!Array.isArray(picks) || !picks.length) return;
     const label = document.createElement("span");
-    label.className = "muted answer-grounding-label";
-    label.textContent = "Next:"; //: Chat's word too (L-chat-547)
+    label.className = "muted";
+    label.textContent = "Next:"; //: Chat's word and look too (L-chat-547; "NEXT:" in Ask before, chatpass)
     strip.appendChild(label);
     const ask = (pick) => {
       askTrailPending = [...askTrail, conversation.length - 1];
