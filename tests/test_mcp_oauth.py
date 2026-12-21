@@ -248,3 +248,17 @@ def test_a_flood_of_authorize_requests_cannot_fill_every_slot(client):
     assert _authorize(client, other).status_code == 303
     names = [row["id"] for row in client.get("/mcp-oauth/requests").json()["requests"]]
     assert len(names) == mcp_oauth.PENDING_PER_CLIENT + 1
+
+
+def test_registration_is_rate_limited_and_the_wait_page_names_the_redirect_host(client, monkeypatch):
+    monkeypatch.setattr(mcp_oauth, "_now", lambda: 1_000.0)
+    codes = [_register(client).status_code for _ in range(mcp_oauth.REGISTER_PER_MINUTE + 2)]
+    assert codes[: mcp_oauth.REGISTER_PER_MINUTE] == [201] * mcp_oauth.REGISTER_PER_MINUTE
+    assert codes[-1] == 429
+    monkeypatch.setattr(mcp_oauth, "_now", lambda: 1_061.0)
+    assert _register(client).status_code == 201
+
+
+def test_the_wait_page_names_where_it_will_send_you(client):
+    wait = _waiting_page(client, _register(client).json()["client_id"])
+    assert "claude.ai once approved" in client.get(wait).text

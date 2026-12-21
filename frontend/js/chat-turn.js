@@ -1161,7 +1161,11 @@
     if (role === "user" && typeof text === "string") {
       body.classList.add("entry-clamped");
       requestAnimationFrame(() => {
-        if (!long && body.scrollHeight <= body.clientHeight + 1) return body.classList.remove("entry-clamped");
+        const fits = !long && body.scrollHeight <= body.clientHeight + 1; // read now, write after the frame (L-general-2208)
+        setTimeout(() => fold(fits));
+      });
+      const fold = (fits) => {
+        if (fits) return body.classList.remove("entry-clamped");
         body.classList.add("is-folded");
         const more = document.createElement("button");
         more.type = "button";
@@ -1177,7 +1181,7 @@
           more.setAttribute("aria-expanded", String(open));
         });
         body.after(more);
-      });
+      };
     }
     //: **The person's own mark** (INBOX 409: "auto generate other icons in
     //: other places like potentially the user chat bubbles"). Generated from

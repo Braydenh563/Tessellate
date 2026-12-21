@@ -28,6 +28,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Act cards: Confirm and Cancel lock on the first press, a 409 reads as "already done", and focus moves to Undo or the composer instead of BODY (L-chat-2222, L-chat-2225).
 - Act-shaped lines Atlas cannot do (make a board, make a note private, share, forget, delete my account) answer with one plain line instead of unrelated notes (L-chat-2221).
 - Calculator: division by zero and huge powers get a plain refusal, `what is sqrt(16)`, spaced thousands (`1 000 + 5`) and exponents (`3.5e3 + 1`) are worked out instead of falling to the web nudge (L-chat-2220).
+- Offline lock: now refuses the SearXNG image pull, source install, extras installs and browser page reads, names itself in web-address errors; SearXNG image is pinned by digest (L-general-2200, 2201, 2211, 2214, 2217).
+- OAuth client registration is rate limited; manual update check is for this computer only; a background note poll no longer keeps an idle session alive; the clip page keeps its opener (L-general-2202, 2216, 2213, 2212).
+- A failed schema update shows in /health and Settings, About; read_url and browser_open with an untyped query wait for a card; Statistics caches word counts; chat fold reads batched (L-general-2203, 2204, 2205, 2207, 2208).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).

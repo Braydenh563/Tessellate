@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
@@ -195,7 +196,16 @@ def _unasked_web(c: _Call) -> bool:
     """L-chat-527: no question words leave the machine unless the person's own message this turn asks for the web.
     A follow-up such as "what about Zotero" after a web turn parks its search for a card; a skill step or a
     run the person started (no typed `why`, or `approved`) already chose its tools."""
+    if c.name in ("read_url", "browser_open"):
+        return _unasked_query(c)
     return c.name == "web_search" and bool(c.state.why) and not c.state.approved and not toolwords.asks_web(c.state.asked)
+
+
+def _unasked_query(c: _Call) -> bool:
+    """L-general-2204: an address with a query string the person did not type carries the model's own words out
+    like a search does, so it waits for a card; one they typed, or one a page this turn already showed, does not."""
+    query = urlsplit(str(c.arguments.get("url") or "")).query
+    return bool(query and c.state.why) and not c.state.approved and query not in (c.state.asked or "") and not _cleared_page(c.state, c.name, c.arguments)
 
 
 def _audit_parked(c: _Call) -> None:
