@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 26 | 1 | 0 | 25 | 27 |
+| ui-modernisation | 0 | 25 | 1 | 0 | 25 | 26 |
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 47 | 4 | 3 | 52 | 51 |
-| all | 0 | 153 | 6 | 5 | 229 | 159 |
+| all | 0 | 152 | 6 | 5 | 229 | 158 |
 
 ## Dispatch
 
@@ -165,7 +165,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1374** `ui-modernisation` open, S: Loading: a status line inserted with its words may not be announced; add the words after insertion or use a standing region. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: loadingLine and tabPlaceholder insert a role=status node already holding its words; live regions are announced reliably only when text changes inside an existing region
 - [ ] **L-ui-modernisation-1378** `ui-modernisation` open, S: Note types: choose and show an icon. From owner-2026-12-21-icons. Evidence: database.py:1045 NoteType.icon stored and PATCHable (routes_properties.py:67); note-properties.js:170 Note types sheet has no icon choice and draws none
 - [ ] **L-ui-modernisation-1379** `ui-modernisation` open, M: Categories: an icon of their own, chosen from the one picker. From owner-2026-12-21-icons. Evidence: database.py:505 Category has colour, no icon; Manage categories (categories-panel.js) offers colour only
-- [ ] **L-ui-modernisation-1380** `ui-modernisation` open, S: Symbols tab: a larger set (accents, units, box drawing, more arrows and maths). From owner-2026-12-21-icons. Evidence: icon-picker.js:401 symbolSource: 9 groups, about 180 characters; no box drawing, units, accented letters, Roman numerals, more arrows
 - [ ] **L-ui-modernisation-1381** `ui-modernisation` open, S: Icon size tokens: one scale for icons app-wide, linted. From owner-2026-12-21-icons. Evidence: 07-whiteboard-misc.css:1822 .ph 1.15em literal; carets 0.85em (1919, 8336), dashboard tiles 1.44x; no --icon token (iconsizes probe, 5 tabs)
 - [ ] **L-ui-modernisation-1382** `ui-modernisation` open, S: Chat composer: emoji and symbol insert from the one picker. From owner-2026-12-21-icons. Evidence: chat composer: no pickIconOrEmoji caller in chat*.js (grep); the chord Ctrl+; works only in notes and documents
 

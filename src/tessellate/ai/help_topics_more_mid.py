@@ -1213,7 +1213,8 @@ MID_TOPICS.extend(
                 "itself, an icon as :ph-name:, which reading, Live and an HTML "
                 "export show as the icon (a name the icon font lacks stays text). "
                 "Symbols is a third tab for characters a keyboard lacks: arrows, "
-                "maths, Greek letters, currency, writing marks and key caps, each "
+                "maths, Greek, accented letters, currency, units, Roman numerals, "
+                "box drawing and key caps, each "
                 "inserted as the character itself. Every panel has its own doors: "
                 "a document's Insert menu (the same list as /) has Emoji or icon, Symbol, Equation and "
                 "Calculator; Ctrl+K lists Emoji, Icons, Symbols and the calculator "
@@ -1222,8 +1223,7 @@ MID_TOPICS.extend(
                 "Ctrl+Shift+; for icons, Ctrl+' for symbols, Alt+= for an equation "
                 "and Ctrl+Shift+' for the calculator, all in the document's "
                 "shortcut sheet; the note editor's strip has Emoji or icon, Symbol "
-                "and Equation. Each opens the same movable panel, which comes up "
-                "where it will stay."
+                "and Equation. Each opens the same movable panel."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

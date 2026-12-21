@@ -87,6 +87,18 @@ def test_the_symbols_are_a_real_set_of_single_characters():
 
 
 @node
+def test_the_symbols_tab_holds_what_a_keyboard_lacks_beyond_the_first_nine_groups():
+    """Source text: L-ui-modernisation-1380, the owner (2026-12-21) asked for the symbols to be
+    expanded. Pins the groups that were missing (accented letters, units, Roman numerals, box
+    drawing, more arrows and maths) and a set over 500 characters, so a trim shows."""
+    out = _run()
+    assert out["total"] >= 500
+    sizes = dict(out["groups"])
+    for key in ("arrows_more", "math_more", "accents", "units", "scripts", "roman", "shapes_more", "box"):
+        assert sizes.get(key, 0) >= 9, key
+
+
+@node
 def test_a_symbol_is_inserted_as_itself_an_emoji_as_itself_and_an_icon_as_its_token():
     out = _run()
     assert out["textSymbol"] == "π"
