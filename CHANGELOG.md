@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Desk companion: the tray menu redraw marshalling moved from `desk_companion.py` (1988 lines) to `desk_companion_tray.py`; the line cap holds again.
 - Chat: the persona small talk and tapped-hello lines moved from `chat_extra.py` (813 lines) to `chat_greeting.py`; the 800-line bar holds again.
 - Library: the OCR reader's live-text and region-list helpers moved from `library-ocr-reads.js` (909 lines) to `library-ocr-live.js` (295), in the same lazy lists; the 800-line bar holds again.
 - Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).
