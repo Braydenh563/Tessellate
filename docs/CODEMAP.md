@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10239, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15813, test files 4853, tests 32181, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15813, test files 4853, tests 32181, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
-## Frontend functions (10239)
+## Frontend functions (10238)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7671,24 +7671,23 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrSyncStopButton` | frontend/js/library-ocr-reads.js:126 |
 | `trackOcrRead` | frontend/js/library-ocr-reads.js:78 |
 
-### frontend/js/library-ocr-regions.js (14)
+### frontend/js/library-ocr-regions.js (13)
 
 | Name | File:line |
 |---|---|
-| `ocrBoxToggleWords` | frontend/js/library-ocr-regions.js:33 |
-| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:477 |
-| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:469 |
+| `ocrClearRegionSelection` | frontend/js/library-ocr-regions.js:472 |
+| `ocrMoveOverlays` | frontend/js/library-ocr-regions.js:464 |
 | `ocrPageDeleteButton` | frontend/js/library-ocr-regions.js:6 |
-| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:487 |
-| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:504 |
-| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:571 |
-| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:555 |
-| `ocrRenderRegions` | frontend/js/library-ocr-regions.js:41 |
-| `ocrRunRegion` | frontend/js/library-ocr-regions.js:669 |
-| `ocrSelectImage` | frontend/js/library-ocr-regions.js:459 |
-| `ocrSelectStage` | frontend/js/library-ocr-regions.js:455 |
-| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:592 |
-| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:741 |
+| `ocrPaintRegionRect` | frontend/js/library-ocr-regions.js:482 |
+| `ocrPlaceRegionPopover` | frontend/js/library-ocr-regions.js:499 |
+| `ocrRegionCrop` | frontend/js/library-ocr-regions.js:566 |
+| `ocrRegionPoint` | frontend/js/library-ocr-regions.js:550 |
+| `ocrRenderRegions` | frontend/js/library-ocr-regions.js:32 |
+| `ocrRunRegion` | frontend/js/library-ocr-regions.js:664 |
+| `ocrSelectImage` | frontend/js/library-ocr-regions.js:454 |
+| `ocrSelectStage` | frontend/js/library-ocr-regions.js:450 |
+| `ocrShowRegionResult` | frontend/js/library-ocr-regions.js:587 |
+| `ocrStoredPageReads` | frontend/js/library-ocr-regions.js:736 |
 
 ### frontend/js/library-ocr-tools.js (19)
 

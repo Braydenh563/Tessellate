@@ -29,15 +29,6 @@ function ocrPageDeleteButton(region) {
   return remove;
 }
 
-//: The box toggle's name, and why it is off, read on a press (library-ocr-edit.js) where touch and keyboard reach it.
-function ocrBoxToggleWords(positioned) {
-  if (positioned) return ["Draw a box around each block", ""];
-  return [
-    "This reading has no page positions",
-    `This reading has no page positions. Only ${ocrLocalName()} returns where each block sits: a vision model gives back the words and not the places.`,
-  ];
-}
-
 function ocrRenderRegions(body) {
   ocrRenderOtherReadings(body);
   const boxes = $("ocr-boxes");
@@ -182,7 +173,11 @@ function ocrRenderRegions(body) {
   const boxToggle = $("ocr-regions");
   if (boxToggle) {
     boxToggle.setAttribute("aria-disabled", String(!positioned));
-    [boxToggle.title, boxToggle.dataset.why] = ocrBoxToggleWords(positioned);
+    //: The reason is read on a press (library-ocr-edit.js), where a touch or keyboard user can reach it.
+    [boxToggle.title, boxToggle.dataset.why] = positioned
+      ? ["Draw a box around each block", ""]
+      : ["This reading has no page positions",
+        `This reading has no page positions. Only ${ocrLocalName()} returns where each block sits: a vision model gives back the words and not the places.`];
     //: The layer follows the toggle even after a re-read, or a page read
     //: with boxes turned off would come back with them on.
     $("ocr-boxes").classList.toggle("is-hidden", positioned && boxToggle.getAttribute("aria-pressed") !== "true");

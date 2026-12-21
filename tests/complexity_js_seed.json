@@ -189,7 +189,7 @@
  "library-ocr-pages.js::ocrLoadPage#0": 71,
  "library-ocr-readers.js::ocrLoadReadersNow#0": 40,
  "library-ocr-readers.js::ocrSyncReaderButton#0": 28,
- "library-ocr-regions.js::ocrRenderRegions#0": 75,
+ "library-ocr-regions.js::ocrRenderRegions#0": 76,
  "library-render.js::renderLibrary#0": 36,
  "library-render.js::updateDOM#0": 26,
  "library-selectbars.js::<arrow>#1": 34,
