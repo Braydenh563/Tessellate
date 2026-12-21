@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Activity log: a note body in an event payload is stored compressed, an edit's after against its before, and read back whole by undo, replay and history; old rows convert on upgrade (L-general-1571, 1563: payload bytes 47% of before on 300 edited notes; tests/test_audit_payload_packed.py).
 - Companion: its beat keeps which guard skipped it (`nmb.beatLog`) and asks again when a skip leaves its perch lost, so a dock perch cannot float for the rest of a visit (L-general-1560, tests/test_companion_beat_log_1560.py).
 - Reminders: the form (More options) and a reminder's edit carry details, a place, people and an importance for any reminder, not only an event; the Guide and the Reminders help say so (L-general-1565, tests/test_reminder_form_1565.py).
 - Logs: a live record appends its row to the drawn list instead of rebuilding every row; at 4x with 200 rows the draw per record is a median 71 to 8 ms (L-general-1626, tests/test_logs_first_draw_l651.py).

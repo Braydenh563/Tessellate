@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer, JSON, Float, String, Text, UniqueConstraint, text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
+from tessellate.core.packed_payload import PackedJSON
 from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
@@ -766,5 +767,5 @@ class AuditLog(Base):
     #: Whole values because `events.replay` rebuilds a note by applying each
     #: `after` in order, and a diff would need every earlier event to be
     #: present and correct to mean anything at all.
-    payload: Mapped[dict | None] = mapped_column(JSON, default=None)
+    payload: Mapped[dict | None] = mapped_column(PackedJSON, default=None)  # long strings compressed (L-general-1571)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)

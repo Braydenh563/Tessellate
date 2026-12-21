@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10126, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15420, test files 4730, tests 31609, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10126, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15428, test files 4731, tests 31617, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10126)
 
@@ -17893,7 +17893,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15420)
+## Backend modules (15428)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -32981,23 +32981,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AuditLog` | src/tessellate/core/database_models_more.py:734 |
-| `BinnedReading` | src/tessellate/core/database_models_more.py:255 |
-| `Document` | src/tessellate/core/database_models_more.py:14 |
-| `DocumentAiEdit` | src/tessellate/core/database_models_more.py:94 |
-| `DocumentAskTurn` | src/tessellate/core/database_models_more.py:134 |
-| `DocumentLink` | src/tessellate/core/database_models_more.py:71 |
-| `DocumentRevision` | src/tessellate/core/database_models_more.py:339 |
-| `DurableJob` | src/tessellate/core/database_models_more.py:657 |
-| `JobRun` | src/tessellate/core/database_models_more.py:600 |
-| `JobRunLog` | src/tessellate/core/database_models_more.py:627 |
-| `MediaUpload` | src/tessellate/core/database_models_more.py:510 |
-| `PageRead` | src/tessellate/core/database_models_more.py:153 |
-| `Recording` | src/tessellate/core/database_models_more.py:288 |
-| `UserPreference` | src/tessellate/core/database_models_more.py:700 |
-| `WhiteboardNode` | src/tessellate/core/database_models_more.py:381 |
-| `WhiteboardObject` | src/tessellate/core/database_models_more.py:445 |
-| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:425 |
+| `AuditLog` | src/tessellate/core/database_models_more.py:735 |
+| `BinnedReading` | src/tessellate/core/database_models_more.py:256 |
+| `Document` | src/tessellate/core/database_models_more.py:15 |
+| `DocumentAiEdit` | src/tessellate/core/database_models_more.py:95 |
+| `DocumentAskTurn` | src/tessellate/core/database_models_more.py:135 |
+| `DocumentLink` | src/tessellate/core/database_models_more.py:72 |
+| `DocumentRevision` | src/tessellate/core/database_models_more.py:340 |
+| `DurableJob` | src/tessellate/core/database_models_more.py:658 |
+| `JobRun` | src/tessellate/core/database_models_more.py:601 |
+| `JobRunLog` | src/tessellate/core/database_models_more.py:628 |
+| `MediaUpload` | src/tessellate/core/database_models_more.py:511 |
+| `PageRead` | src/tessellate/core/database_models_more.py:154 |
+| `Recording` | src/tessellate/core/database_models_more.py:289 |
+| `UserPreference` | src/tessellate/core/database_models_more.py:701 |
+| `WhiteboardNode` | src/tessellate/core/database_models_more.py:382 |
+| `WhiteboardObject` | src/tessellate/core/database_models_more.py:446 |
+| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:426 |
 
 ### src/tessellate/core/deadline.py (4)
 
@@ -35042,6 +35042,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `alpha_bitmap` | src/tessellate/core/overlay/xlib.py:612 |
 | `libraries_present` | src/tessellate/core/overlay/xlib.py:166 |
 | `shape_key` | src/tessellate/core/overlay/xlib.py:161 |
+
+### src/tessellate/core/packed_payload.py (8)
+
+| Name | File:line |
+|---|---|
+| `PackedJSON` | src/tessellate/core/packed_payload.py:89 |
+| `_deflate` | src/tessellate/core/packed_payload.py:26 |
+| `_inflate` | src/tessellate/core/packed_payload.py:32 |
+| `_long` | src/tessellate/core/packed_payload.py:55 |
+| `_pack_text` | src/tessellate/core/packed_payload.py:37 |
+| `_walk` | src/tessellate/core/packed_payload.py:45 |
+| `pack` | src/tessellate/core/packed_payload.py:59 |
+| `unpack` | src/tessellate/core/packed_payload.py:73 |
 
 ### src/tessellate/core/packed_vector.py (4)
 
@@ -38572,7 +38585,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31609)
+## Tests (31617)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38845,6 +38858,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_audit_card_148.py | 1 |
 | tests/test_audit_export.py | 9 |
 | tests/test_audit_lane_h.py | 13 |
+| tests/test_audit_payload_packed.py | 8 |
 | tests/test_auth_headers_space.py | 4 |
 | tests/test_autocorrect.py | 14 |
 | tests/test_autonomous.py | 28 |
@@ -43711,12 +43725,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:274 |
+| Needs hardware | docs/roadmap/LEDGER.md:273 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:265 |
+| Owner calls | docs/roadmap/LEDGER.md:264 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43899,7 +43913,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:517 |
+| Plan session briefs | docs/roadmap/LEDGER.md:515 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43957,25 +43971,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:63 |
-| chat | docs/roadmap/LEDGER.md:533 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:617 |
+| chat | docs/roadmap/LEDGER.md:531 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:615 |
 | documents | docs/roadmap/LEDGER.md:153 |
-| documents | docs/roadmap/LEDGER.md:557 |
+| documents | docs/roadmap/LEDGER.md:555 |
 | general | docs/roadmap/LEDGER.md:206 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:521 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:629 |
+| graph | docs/roadmap/LEDGER.md:519 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:627 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:174 |
-| mindmap | docs/roadmap/LEDGER.md:569 |
+| mindmap | docs/roadmap/LEDGER.md:567 |
 | timeline | docs/roadmap/LEDGER.md:196 |
-| timeline | docs/roadmap/LEDGER.md:593 |
+| timeline | docs/roadmap/LEDGER.md:591 |
 | ui-modernisation | docs/roadmap/LEDGER.md:178 |
-| ui-modernisation | docs/roadmap/LEDGER.md:581 |
+| ui-modernisation | docs/roadmap/LEDGER.md:579 |
 | whiteboard | docs/roadmap/LEDGER.md:146 |
-| whiteboard | docs/roadmap/LEDGER.md:545 |
+| whiteboard | docs/roadmap/LEDGER.md:543 |
 | world-class | docs/roadmap/LEDGER.md:200 |
-| world-class | docs/roadmap/LEDGER.md:605 |
+| world-class | docs/roadmap/LEDGER.md:603 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
