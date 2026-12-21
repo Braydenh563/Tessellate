@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10155, frontend ids 3054, CSS sections 559, backend routes 826, backend modules 15526, test files 4792, tests 31853, plan headings 677, app scripts 44, boot scripts 59, script files 661.
+Counts: frontend functions 10159, frontend ids 3054, CSS sections 559, backend routes 826, backend modules 15526, test files 4793, tests 31855, plan headings 677, app scripts 44, boot scripts 59, script files 661.
 
-## Frontend functions (10155)
+## Frontend functions (10159)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8309,22 +8309,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `notePickThumb` | frontend/js/note-pick-preview.js:45 |
 | `richPickerNote` | frontend/js/note-pick-preview.js:70 |
 
-### frontend/js/note-properties.js (12)
+### frontend/js/note-properties.js (16)
 
 | Name | File:line |
 |---|---|
-| `fillQueryRollups` | frontend/js/note-properties.js:443 |
-| `noteTypeColourHex` | frontend/js/note-properties.js:274 |
-| `noteTypeDeleteUndo` | frontend/js/note-properties.js:332 |
-| `noteTypeFieldsParse` | frontend/js/note-properties.js:345 |
-| `noteTypePickColour` | frontend/js/note-properties.js:283 |
+| `fillQueryRollups` | frontend/js/note-properties.js:496 |
+| `noteTypeColourHex` | frontend/js/note-properties.js:327 |
+| `noteTypeDeleteUndo` | frontend/js/note-properties.js:385 |
+| `noteTypeFieldsParse` | frontend/js/note-properties.js:398 |
+| `noteTypeIconEl` | frontend/js/note-properties.js:284 |
+| `noteTypePickColour` | frontend/js/note-properties.js:336 |
+| `noteTypePickIcon` | frontend/js/note-properties.js:298 |
+| `noteTypeSaveIcon` | frontend/js/note-properties.js:314 |
+| `noteTypesSheetRepaint` | frontend/js/note-properties.js:307 |
 | `openNotePropertiesSheet` | frontend/js/note-properties.js:39 |
 | `openNoteTypesSheet` | frontend/js/note-properties.js:170 |
-| `openQueryTable` | frontend/js/note-properties.js:356 |
+| `openQueryTable` | frontend/js/note-properties.js:409 |
 | `propInput` | frontend/js/note-properties.js:15 |
 | `propRead` | frontend/js/note-properties.js:31 |
-| `queryTableRollupFoot` | frontend/js/note-properties.js:419 |
-| `showQueryOnGraph` | frontend/js/note-properties.js:490 |
+| `queryTableRollupFoot` | frontend/js/note-properties.js:472 |
+| `showQueryOnGraph` | frontend/js/note-properties.js:543 |
 
 ### frontend/js/note-templates.js (10)
 
@@ -16566,7 +16570,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10163 |
 | Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:573 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5160 |
-| TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:260 |
+| TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:265 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5596 |
 | THE OCR WORKSPACE | frontend/css/07-whiteboard-misc.css:5229 |
 | THE QUIET SIDE OF THE BUTTON RAMP: A RUN OF ROW ACTIONS | frontend/css/07-whiteboard-misc.css:12425 |
@@ -17057,7 +17061,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 171 |
 | frontend/css/improve-lazy.css | 110 |
-| frontend/css/inbox-lazy.css | 322 |
+| frontend/css/inbox-lazy.css | 327 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 149 |
 | frontend/css/library-lazy.css | 20401 |
@@ -17539,10 +17543,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:54 |
 | `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:141 |
 | `/nodes/{node_id}` | PUT | `update_node` | src/tessellate/api/wb_items.py:103 |
-| `/note-types` | GET | `list_note_types` | src/tessellate/api/routes_properties.py:134 |
-| `/note-types` | POST | `create_note_type` | src/tessellate/api/routes_properties.py:146 |
-| `/note-types/{type_id}` | DELETE | `delete_note_type` | src/tessellate/api/routes_properties.py:196 |
-| `/note-types/{type_id}` | PATCH | `patch_note_type` | src/tessellate/api/routes_properties.py:174 |
+| `/note-types` | GET | `list_note_types` | src/tessellate/api/routes_properties.py:136 |
+| `/note-types` | POST | `create_note_type` | src/tessellate/api/routes_properties.py:148 |
+| `/note-types/{type_id}` | DELETE | `delete_note_type` | src/tessellate/api/routes_properties.py:198 |
+| `/note-types/{type_id}` | PATCH | `patch_note_type` | src/tessellate/api/routes_properties.py:176 |
 | `/notebook/erase` | POST | `erase_notebook` | src/tessellate/api/routes_erase.py:53 |
 | `/oauth/authorize` | GET | `authorize` | src/tessellate/api/routes_mcp_oauth.py:115 |
 | `/oauth/authorize/wait` | GET | `authorize_wait` | src/tessellate/api/routes_mcp_oauth.py:131 |
@@ -31581,16 +31585,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `FieldIn` | src/tessellate/api/routes_properties.py:97 |
 | `NoteTypeIn` | src/tessellate/api/routes_properties.py:102 |
-| `NoteTypePatch` | src/tessellate/api/routes_properties.py:113 |
+| `NoteTypePatch` | src/tessellate/api/routes_properties.py:114 |
 | `PropertiesIn` | src/tessellate/api/routes_properties.py:56 |
-| `_existing_type` | src/tessellate/api/routes_properties.py:167 |
-| `_fields` | src/tessellate/api/routes_properties.py:120 |
+| `_existing_type` | src/tessellate/api/routes_properties.py:169 |
+| `_fields` | src/tessellate/api/routes_properties.py:122 |
 | `_type_row` | src/tessellate/api/routes_properties.py:36 |
-| `create_note_type` | src/tessellate/api/routes_properties.py:147 |
-| `delete_note_type` | src/tessellate/api/routes_properties.py:197 |
+| `create_note_type` | src/tessellate/api/routes_properties.py:149 |
+| `delete_note_type` | src/tessellate/api/routes_properties.py:199 |
 | `entry_properties` | src/tessellate/api/routes_properties.py:47 |
-| `list_note_types` | src/tessellate/api/routes_properties.py:135 |
-| `patch_note_type` | src/tessellate/api/routes_properties.py:175 |
+| `list_note_types` | src/tessellate/api/routes_properties.py:137 |
+| `patch_note_type` | src/tessellate/api/routes_properties.py:177 |
 | `put_properties` | src/tessellate/api/routes_properties.py:63 |
 
 ### src/tessellate/api/routes_property_table.py (1)
@@ -38788,7 +38792,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31853)
+## Tests (31855)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41824,6 +41828,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_template_preview_720.py | 3 |
 | tests/test_note_templates_1213.py | 3 |
 | tests/test_note_title_plain_1696.py | 3 |
+| tests/test_note_type_icon_1378.py | 2 |
 | tests/test_note_type_undo_613.py | 2 |
 | tests/test_note_types_graph_d5.py | 8 |
 | tests/test_note_verbs_332.py | 2 |
@@ -43989,12 +43994,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:234 |
+| Needs hardware | docs/roadmap/LEDGER.md:233 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:224 |
+| Owner calls | docs/roadmap/LEDGER.md:223 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44177,7 +44182,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:470 |
+| Plan session briefs | docs/roadmap/LEDGER.md:469 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44235,25 +44240,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:62 |
-| chat | docs/roadmap/LEDGER.md:486 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:570 |
+| chat | docs/roadmap/LEDGER.md:485 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:569 |
 | documents | docs/roadmap/LEDGER.md:124 |
-| documents | docs/roadmap/LEDGER.md:510 |
-| general | docs/roadmap/LEDGER.md:178 |
+| documents | docs/roadmap/LEDGER.md:509 |
+| general | docs/roadmap/LEDGER.md:177 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:474 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:582 |
+| graph | docs/roadmap/LEDGER.md:473 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:581 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:139 |
-| mindmap | docs/roadmap/LEDGER.md:522 |
-| timeline | docs/roadmap/LEDGER.md:169 |
-| timeline | docs/roadmap/LEDGER.md:546 |
+| mindmap | docs/roadmap/LEDGER.md:521 |
+| timeline | docs/roadmap/LEDGER.md:168 |
+| timeline | docs/roadmap/LEDGER.md:545 |
 | ui-modernisation | docs/roadmap/LEDGER.md:143 |
-| ui-modernisation | docs/roadmap/LEDGER.md:534 |
+| ui-modernisation | docs/roadmap/LEDGER.md:533 |
 | whiteboard | docs/roadmap/LEDGER.md:118 |
-| whiteboard | docs/roadmap/LEDGER.md:498 |
-| world-class | docs/roadmap/LEDGER.md:172 |
-| world-class | docs/roadmap/LEDGER.md:558 |
+| whiteboard | docs/roadmap/LEDGER.md:497 |
+| world-class | docs/roadmap/LEDGER.md:171 |
+| world-class | docs/roadmap/LEDGER.md:557 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
