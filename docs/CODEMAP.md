@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10125, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15420, test files 4729, tests 31606, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10125, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15420, test files 4731, tests 31610, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10125)
 
@@ -2448,16 +2448,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:551 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:557 |
 | `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:167 |
-| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:332 |
+| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:338 |
 | `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:144 |
 | `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:170 |
-| `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:306 |
+| `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:312 |
 | `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:136 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:547 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:484 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:536 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:553 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:490 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:542 |
 | `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:289 |
 | `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:93 |
 | `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
@@ -2468,7 +2468,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nmbTick` | frontend/js/avatars-place.js:245 |
 | `nmbTickArm` | frontend/js/avatars-place.js:224 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:506 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:512 |
 
 ### frontend/js/avatars-ride.js (18)
 
@@ -2526,13 +2526,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyChoose` | frontend/js/avatars-spots.js:18 |
-| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:167 |
-| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:214 |
-| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:177 |
-| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:199 |
-| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:158 |
-| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:262 |
-| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:312 |
+| `nameMarkBuddyKeepSpots` | frontend/js/avatars-spots.js:169 |
+| `nameMarkBuddyRestore` | frontend/js/avatars-spots.js:216 |
+| `nameMarkBuddySelector` | frontend/js/avatars-spots.js:179 |
+| `nameMarkBuddySpotFor` | frontend/js/avatars-spots.js:201 |
+| `nameMarkBuddySpots` | frontend/js/avatars-spots.js:160 |
+| `nameMarkBuddyStepAside` | frontend/js/avatars-spots.js:264 |
+| `nameMarkBuddyYoursObstacles` | frontend/js/avatars-spots.js:314 |
 
 ### frontend/js/avatars-state.js (9)
 
@@ -38569,7 +38569,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31606)
+## Tests (31610)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38971,6 +38971,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_boot_has_no_p5_or_d3.py | 4 |
 | tests/test_boot_idle_build_l653.py | 2 |
 | tests/test_boot_integrity.py | 6 |
+| tests/test_boot_no_notes_build_1030.py | 1 |
 | tests/test_boot_offscreen_reads_516.py | 4 |
 | tests/test_boottime_ci.py | 2 |
 | tests/test_boundary_set.py | 3 |
@@ -41883,6 +41884,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_people_places_filters_199.py | 2 |
 | tests/test_per_model_context_window.py | 8 |
 | tests/test_perch_owner_1692n.py | 11 |
+| tests/test_perch_soiled_marked_1360.py | 3 |
 | tests/test_perf2_1031.py | 6 |
 | tests/test_perf3_1031.py | 7 |
 | tests/test_perf3_graph_1031.py | 4 |
