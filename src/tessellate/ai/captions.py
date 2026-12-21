@@ -47,7 +47,7 @@ from urllib.parse import urlparse
 import requests
 
 from tessellate.ai import captions_process
-from tessellate.core import activity, sealed_files
+from tessellate.core import activity, jobs, sealed_files
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -189,6 +189,10 @@ class Session:
     failures: int = 0
     inflight: bool = False
     stopped: bool = False
+    #: The app's own helper is still starting (model load, about 5 s): `begin` answers at once and the
+    #: audio chunks are kept, not sent, until it is up (L-general-579). `warm_error` is a failed start.
+    warming: bool = False
+    warm_error: "CaptionsError | None" = None
     job: activity.Job | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
     #: **Keeping the audio** (ledger libr-1011 row 1226), only when the page
@@ -330,8 +334,12 @@ class Session:
         one is out is appended and answered at once (`busy`) instead of
         queueing behind it.
         """
+        if self.warm_error is not None:
+            raise self.warm_error
         with self.lock:
             self._hear(chunk)
+            if self.warming:
+                return self.view(warming=True)
             if not self.voiced:
                 self._trim()
                 return self.view()
@@ -381,6 +389,24 @@ def _own_helper() -> str:
         raise CaptionsError(exc.args[0] if exc.args else NO_HELPER_HINT) from exc
 
 
+def _warm(session: "Session") -> None:
+    """Start the app's own helper in the background so `begin` answers at once
+    (it waited 4.9 s for the model to load). A helper already up needs no wait."""
+    if _env_url() or captions_process.url():
+        return
+    session.warming = True
+
+    def run() -> None:
+        try:
+            _own_helper()
+        except CaptionsError as exc:
+            session.warm_error = exc
+        finally:
+            session.warming = False
+
+    jobs.thread("captions-warm", run)  #: listed under Activity and ended at quit, like every background thread
+
+
 def _post(url: str, pcm: bytes, audio_ctx: int) -> str:
     reply = _http().post(
         url + "/inference",
@@ -425,8 +451,8 @@ def begin(keep_audio: bool = False, sealed: bool = False) -> Session:
     info = status()
     if not info["available"]:
         raise CaptionsError(info["hint"] or NO_HELPER_HINT)
-    _own_helper()  # the first use starts the app's own helper
     session = Session(keep_audio=keep_audio, sealed=sealed)
+    _warm(session)  # the first use starts the app's own helper, off the request
     if keep_audio:
         from tessellate.core import recordings
 

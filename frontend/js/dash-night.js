@@ -194,8 +194,38 @@
   }
 
   //: The card, then the open questions count and the oldest one (I3).
+  //: L-general-697: the day's forgotten connection, two old unlinked notes; none without a pair.
+  async function renderForgottenConnection(body) {
+    let found;
+    try {
+      found = await apiJson("/resurface/connection", { silent: true });
+    } catch {
+      return;
+    }
+    if (!found || !found.pair) return;
+    const lead = Object.assign(document.createElement("p"), { className: "muted night-connection", textContent: "Two notes you never linked, written months apart:" });
+    const list = Object.assign(document.createElement("ul"), { className: "dash-list" });
+    for (const card of found.pair) {
+      const li = Object.assign(document.createElement("li"), { title: "Open this note", tabIndex: 0 });
+      li.dataset.obj = `note:${card.id}`;
+      const open = (e) => {
+        if (e.type === "click" || ((e.key === "Enter" || e.key === " ") && e.target === li)) {
+          e.preventDefault();
+          flashEntry(card.id);
+        }
+      };
+      li.addEventListener("click", open);
+      li.addEventListener("keydown", open);
+      const year = new Date(card.created_at).toLocaleDateString(undefined, { month: "short", year: "numeric" });
+      li.append(Object.assign(document.createElement("span"), { className: "dash-list-text", textContent: `${card.title} (${year})` }));
+      list.append(li);
+    }
+    body.append(lead, list);
+  }
+
   async function renderNightWidget(body) {
     await renderNightCard(body);
+    await renderForgottenConnection(body);
     //: I9: the card's own way into Settings, What it learned (all kinds); the
     //: open-questions line below has its own, kept to questions.
     const manageAll = () => body.appendChild(openSettingsModal.learnedLink(""));

@@ -683,6 +683,14 @@ const LOCK_PURGE_IDS = [
 //:
 //: Safe because unlocking runs `startApp()`, which re-fetches and re-renders all of it. The codebase already reasons this way elsewhere, `hideBootSplash` removes itself from the DOM rather than leaving a hidden overlay, on the same principle that nothing should sit over the viewport invisibly.
 function purgeLockedContent() {
+  const draftBox = $("entry-content");
+  if (draftBox) {
+    clearTimeout(draftBox.draftTimer);
+    draftBox.draftTimer = 0;
+    draftBox.held = draftBox.value.trim() && draftBox.value; //: memory only while locked (L-general-1119)
+    draftBox.value = "";
+  }
+  prefs.remove("captureDraft");
   for (const id of LOCK_PURGE_IDS) {
     const el = $(id);
     if (el) el.replaceChildren();
@@ -800,6 +808,9 @@ async function initAuth() {
 }
 
 function startApp() {
+  const draftBox = $("entry-content"); //: the draft held while locked comes back; `input` re-saves it
+  if (draftBox?.held && !draftBox.value) { draftBox.value = draftBox.held; draftBox.dispatchEvent(new Event("input")); }
+  if (draftBox) draftBox.held = "";
   // Whatever the shell was last saying about being unable to reach the server
   // is now provably false, we are about to talk to it. Left uncleared, the
   // "check it's running, then refresh" line sat under the capture form for the

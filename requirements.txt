@@ -99,6 +99,8 @@ httpx>=0.29.0,<1.0  # FastAPI's TestClient needs this
 # Runs the suite across every core (`pytest -n auto`): 25 minutes serial,
 # under 9 on four cores. Every test already has its own data dir.
 pytest-xdist>=3.8.0,<4.0
+# Property-based tests (L-general-558): invariants over generated inputs, fixed seed (derandomize).
+hypothesis>=6.100.0,<7.0
 
 # Optional extras (Wave H) — NOT installed automatically. These are plain
 # comments so pip skips them; install by hand only if you want the feature:
