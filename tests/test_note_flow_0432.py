@@ -242,7 +242,9 @@ def test_archive_and_duplicate_behave():
     menus = unwrapped(_read("entry-menu.js"))
     archive = menus[menus.index('label: "ph:archive Archive"'):][:1200]
     assert "pushUndo(" in archive
-    duplicate = menus[menus.index('label: "ph:copy Duplicate"'):][:1500]
+    # One Duplicate for the Notes card and the Library row (L-general-1897): the menu item calls it.
+    assert "fillEntryMenu.duplicate(" in menus[menus.index('label: "ph:copy Duplicate"'):][:1500]
+    duplicate = menus[menus.index("fillEntryMenu.duplicate = "):][:1500]
     assert "(copy)" in duplicate and "title:" not in duplicate.split("body: JSON.stringify(")[1][:400]
 
 

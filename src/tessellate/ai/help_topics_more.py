@@ -1772,10 +1772,11 @@ MORE_TOPICS.append({
     "id": "document-subpages",
     "keywords": (
         "sub-page", "sub-pages", "subpage", "child page", "nested pages", "page tree", "move under",
-        "new sub-page", "parent document", "breadcrumb", "/subpage",
+        "new sub-page", "parent document", "breadcrumb", "/subpage", "duplicate document", "copy a document",
     ),
     "body": (
-        "A document can sit under another one. In the Library's Documents list, a document's ... menu has New sub-page "
+        "A document can sit under another one. In the Library's Documents list, a document's ... menu has Duplicate "
+        "(a copy beside it, \"(copy)\" on its title), New sub-page "
         "(a document under it, opened at once) and Move under (pick the document to put it under; "
         "Move to the top level takes it out again). In a document, type /subpage: it makes a sub-page and puts a link to it where you "
         "typed. A document with sub-pages has a small arrow before it in the list: press it to show or hide the pages "

@@ -423,6 +423,7 @@ function libraryActions(item) {
         remindAbout({ title: item.title, entryId: item.id })
       ),
       makeMenuItem("ph:link Link to…", "Connect this note to another one", () => linkNoteFromLibrary(item)),
+      makeMenuItem("ph:copy Duplicate", "Make a copy of this note, opens ready to edit", () => ensureModule("entryMenu").then((ok) => ok && fillEntryMenu.duplicate({ id: item.id }))),
       // BACKLOG.md §95 item D.14: "Full export exists. There is no way to
       // hand one note to someone." Same route shape and menu placement as
       // the Document kind's own "Download .md" a few lines up.
@@ -430,9 +431,7 @@ function libraryActions(item) {
         downloadFromApi(`/entries/${item.id}/export.md`, "note.md");
       }),
       makeMenuItem("ph:archive Archive", "Keep it, but out of the way, not the bin", async () => {
-        const archived = await apiJson(`/entries/${item.id}/archive`, { method: "POST" }).catch((e) =>
-          toast(e.message, true)
-        );
+        const archived = await apiJson(`/entries/${item.id}/archive`, { method: "POST" }).catch((e) => toast(e.message, true));
         if (archived !== undefined) {
           pushRoutePairUndo("Archived a note", [`/entries/${item.id}/unarchive`, "POST"], [`/entries/${item.id}/archive`, "POST"], () => Promise.all([loadLibrary(), refreshEntries([item.id])]));
         }

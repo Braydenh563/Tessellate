@@ -987,9 +987,13 @@ async function loadReminders() {
   //: for the total that keeps "Clear completed" and the empty state honest).
   const token = ++remindersDone.token;
   const wantDone = reminderFilter !== "open";
+  //: Search (L-timeline-1723): the open list is already here, so it narrows in the page; the
+  //: done list pages on the server, so it asks with `q` and its total counts the matches.
+  const q = ($("reminder-search")?.value || "").trim();
+  remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
-    openReminders(0).catch(() => null),
-    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}`)
+    openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
+    api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : 1}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
   ]);
@@ -1004,13 +1008,34 @@ async function loadReminders() {
   //: The focused row's key, kept across the redraw: a ticked reminder moves group and its row is rebuilt,
   //: which dropped focus to the page's body (L-ui-modernisation-359).
   const held = reminderFocusHeld(groupsBox);
-  reminderRows.begin(reminderFilter, groupsBox);
+  reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
   const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
-  $("reminders-empty").classList.toggle("hidden", everything > 0);
+  $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total);
 
+  const groups = loadReminders.group(reminders);
+
+  // Nothing in this filter, but reminders do exist elsewhere.
+  if ((everything || q) && !reminders.length) {
+    const none = document.createElement("p");
+    none.className = "muted";
+    none.textContent = q
+      ? `No reminders match “${q}”.`
+      : reminderFilter === "done"
+        ? "Nothing completed yet."
+        : "All clear: nothing open.";
+    groupsBox.appendChild(none);
+  }
+
+  loadReminders.draw(groupsBox, groups, donePage.total);
+  reminderRows.end(groupsBox);
+  reminderFocusBack(groupsBox, held);
+}
+//: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
+//: Each reminder's group: done, past due, due by the end of today, or later.
+loadReminders.group = function groupReminders(reminders) {
   const now = new Date();
   const endOfToday = new Date(now);
   endOfToday.setHours(23, 59, 59, 999);
@@ -1022,18 +1047,10 @@ async function loadReminders() {
     else if (due <= endOfToday) groups.Today.push(reminder);
     else groups.Upcoming.push(reminder);
   }
-
-  // Nothing in this filter, but reminders do exist elsewhere.
-  if (everything && !reminders.length) {
-    const none = document.createElement("p");
-    none.className = "muted";
-    none.textContent =
-      reminderFilter === "done"
-        ? "Nothing completed yet."
-        : "All clear: nothing open.";
-    groupsBox.appendChild(none);
-  }
-
+  return groups;
+};
+//: One heading and keyed list per non-empty group; Done counts the server's total, not the page on screen.
+loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
   for (const label of ["Overdue", "Today", "Upcoming", "Done"]) {
     const items = groups[label];
     if (!items.length) continue;
@@ -1044,7 +1061,7 @@ async function loadReminders() {
     const count = document.createElement("span");
     count.className = "group-count";
     //: Done counts the server's total, not the page on screen.
-    count.textContent = label === "Done" ? donePage.total : items.length;
+    count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, count);
     if (label === "Overdue") {
       const triage = smallButton("ph:funnel Triage", "Keep, drop or reschedule each", () =>
@@ -1065,9 +1082,7 @@ async function loadReminders() {
     groupsBox.appendChild(ul);
     if (label === "Done") remindersDone.watch(ul);
   }
-  reminderRows.end(groupsBox);
-  reminderFocusBack(groupsBox, held);
-}
+};
 
 //: Which row holds focus, by id, its place in the list and whether it is the tick box.
 function reminderFocusHeld(box) {
@@ -1088,6 +1103,12 @@ function reminderFocusBack(box, held) {
 
 //: The next page of done reminders when the end of the list scrolls into view
 //: (a button too, for a keyboard and for a browser with no observer).
+//: The same words as the server's `matches`: every word somewhere in the reminder.
+loadReminders.matches = function (r, q) {
+  const hay = [r.text, r.description, r.location, ...(r.people || []), r.target_title].filter(Boolean).join(" ").toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
+};
+
 remindersDone.watch = function (ul) {
   const mine = remindersDone.token;
   if (!remindersDone.cursor) return;
@@ -1104,7 +1125,7 @@ remindersDone.watch = function (ul) {
     if (busy || mine !== remindersDone.token || !remindersDone.cursor) return;
     busy = true;
     try {
-      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
+      const response = await api(`/reminders?only_done=true&limit=${remindersDone.page}${remindersDone.q || ""}&cursor=${encodeURIComponent(remindersDone.cursor)}`);
       const rows = await response.json();
       if (mine !== remindersDone.token) return;
       remindersDone.cursor = response.headers.get("X-Next-Cursor");
@@ -1295,6 +1316,7 @@ function reminderItem(reminder, label) {
     });
   }
   menuItems.push(
+    { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "snooze" },
     { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text), group: "go" },
     {
       label: "ph:copy Copy text",

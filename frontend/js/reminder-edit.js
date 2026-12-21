@@ -304,6 +304,28 @@
     });
   };
 
+  //: **Duplicate** (L-timeline-1722): the same reminder made again, every detail kept
+  //: (note or document, priority, repeat, alert, place, people, an event's length).
+  //: Its time is kept while it is still ahead; a past or done one's copy is due at the
+  //: next whole hour, since a new reminder may not be due in the past. Undo bins the copy.
+  loadReminders.duplicate = async function (reminder) {
+    const now = Date.now();
+    const was = new Date(reminder.due_at).getTime();
+    const due = !reminder.done && was > now ? was : Math.ceil((now + 60000) / 3600000) * 3600000;
+    const end = reminder.end_at ? new Date(new Date(reminder.end_at).getTime() + (due - was)).toISOString() : null;
+    const keep = ["entry_id", "document_id", "priority", "recurring", "alert_minutes", "description", "location", "people", "importance", "kind"];
+    const body = { text: reminder.text, due_at: new Date(due).toISOString(), end_at: end };
+    for (const key of keep) if (reminder[key] != null) body[key] = reminder[key];
+    try {
+      const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify(body) });
+      await loadReminders();
+      reminderMadeUndo(made);
+      toast(`Duplicated ${toastName(reminder.text, "the reminder")}.`);
+    } catch (e) {
+      toast(e.message, true);
+    }
+  };
+
   //: The new-reminder form as a sheet below 1100 (wiring.js `openReminderCompose` fetches this file first).
   function reminderComposeOpen() {
     const form = $("reminder-compose");
