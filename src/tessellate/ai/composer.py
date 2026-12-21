@@ -97,6 +97,7 @@ from tessellate.ai.composer_dialogue import Dialogue, _next_questions, follow_on
 from tessellate.ai.composer_intent import _ACT_VERBS, _lead_act_verb, plan, tag_gap
 from tessellate.ai.composer_help import _feature_instead, cannot_answer, _help_answer, _in_window, _result, _utility, help_line, offered
 from tessellate.ai.composer_empty import _absent, refusal, _as_phrase, _as_typed, _bare_title, _did_you_mean, _filtered, _nothing, _REGISTER, stray_reply, window_said
+from tessellate.ai.composer_named_days import _best_dated_title, ago_note, said_as_event
 from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _recall_next, trivia, window_as_topic
 
 
@@ -459,19 +460,6 @@ def _window_gate(out: "_Answer", p, said: str, question: str, shape: str, views_
     return None, views_list
 
 
-def _best_dated_title(stems: set, views_list: list):  # noqa: ANN202
-    """The dated note whose name holds every stem, the better-ranked on a tie;
-    None when no note's name holds them all."""
-    best, hits = None, 0
-    for view in views_list:
-        if view.written is None or not view.titled:
-            continue
-        held = sum(1 for t in stems if _holds(t, view.title_words | view.filed_words))
-        if held > hits or (held == hits and held and best is not None and view.rank < best.rank):
-            best, hits = view, held
-    return best if best is not None and hits >= len(stems) else None
-
-
 def _written_when(out: "_Answer", question: str, p, views_list: list):  # noqa: ANN001
     """The day a named note was written, from its own date (E6: "when was my
     gym log written" quoted a lift). None unless the question is that shape and
@@ -483,6 +471,8 @@ def _written_when(out: "_Answer", question: str, p, views_list: list):  # noqa: 
         return None
     best = _best_dated_title(stems, views_list)
     if best is None:
+        return None
+    if said_as_event(question, best, stems, _holds):  # "when did I start golf" asks the event, not the note's day (L-chat-941)
         return None
     when = best.written
     if not composer_small.wrote_ago(out, question, best):
@@ -510,6 +500,7 @@ def _write_body(out: "_Answer", p, shape: str, chosen: list, terms: list, questi
         broad = True
     out.broad = broad
     lead = _body(out, shape, chosen, terms, question, meaning, broad, {s.key for s in pair} if pair else set())
+    ago_note(out, lead, shape, broad)
     if pair:
         _disagreements(out, pair, lead, terms)
     elif not broad:
@@ -536,6 +527,9 @@ def _by_the_day(p, shape: str, terms: list, views_list: list, said: str) -> tupl
     #: day answer, whatever word the question used for the thing (E6).
     day = _day_terms(p, views_list)
     chosen = select(shape, day, views_list, limit=MAX_POINTS, per_note=MAX_PER_NOTE, said=said) if day else []
+    if not chosen and shape == "yesno" and (named := [w for w in re.findall(r"[a-z]{3,}", (p.window_phrase or "").lower()) if w not in ("the", "this", "next", "last")]):
+        #: "am I working on christmas day?": the predicate is the person's word, the day is the note's (L-chat-746).
+        chosen, day = select(shape, named, views_list, limit=MAX_POINTS, per_note=MAX_PER_NOTE, said=said), named
     return chosen, (day if chosen else terms)
 
 

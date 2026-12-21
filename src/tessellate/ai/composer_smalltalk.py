@@ -151,6 +151,29 @@ SOCIAL["who"] = (
 )
 
 
+#: "idk" is not an acknowledgement: nothing is offered on the last subject, and the way on is named (L-chat-739).
+SOCIAL["unsure"] = (
+    "That is all right. Ask about a note, a date or a list when something comes to mind.",
+    "No rush. Say a word you remember and I will look for it in your notes.",
+    "Fair enough. Want me to list your latest notes?",
+    "Not to worry. I can list your latest notes if that helps you pick one.",
+    "That happens. Tell me roughly when you wrote it and I will look there.",
+    "No problem. Ask for your latest notes or for what is due, and go from there.",
+    "No rush at all.",
+    "All right. I am here when you know what to look for.",
+)
+SOCIAL_PROFESSIONAL["unsure"] = (
+    "Understood. Ask about a note, a date or a list when you are ready.",
+    "No difficulty. Give a word you recall and I will search your notes for it.",
+    "Understood. Shall I list your latest notes?",
+    "Understood. I can list your latest notes if that helps you choose.",
+    "Noted. Tell me roughly when it was written and I will look there.",
+    "Certainly. Ask for the latest notes or for what is due, and proceed from there.",
+    "No hurry.",
+    "Very good. I am available when you know what to look for.",
+)
+
+
 SOCIAL["about_app"] = (
     "I'm Atlas, and I answer from your notes: when something is, who said what, what the latest is on a project. "
     "I also set reminders, tag, pin and move notes, and work out sums and conversions. Connecting a model adds writing in its own words.",
@@ -179,6 +202,7 @@ SOCIAL_PROFESSIONAL.update(composer_parts.lines("professional"))
 
 
 _SOCIAL_KIND = (
+    ("unsure", re.compile(r"^\W*(?:idk|i dunno|dunno|i do not know|i don'?t know|not sure|i'?m not sure|no clue)\W*$", re.I)),
     ("morning", re.compile(r"\bgood (?:morning|afternoon|evening|day)\b|^morning\b", re.I)),
     ("thanks", re.compile(r"\b(?:thanks?|thank you|ta|cheers|nice one|appreciated?)\b", re.I)),
     ("how", re.compile(r"\bhow(?:'?s| is| are)(?: it going| things| you|you)\b|\bwhat'?s up\b|\bare you (?:ok|okay|there|awake|alive)\b", re.I)),
@@ -383,6 +407,18 @@ def _stored_social(message: str, kind: str, professional: bool, recent: list[str
     #: A composed line never ends on a sentence one of the last few ended on.
     lines = [x for x in lines if not composer_parts.repeats_tail(x, recent[-phrasing.RECENT:])] or lines
     return phrasing.choose(lines, f"social:{kind}:{message}", recent, seed or _SESSION.get())
+
+
+def offered_subject(line: str) -> str:
+    """The subject of a next-step offer this module made ("Say “more” for the rest of ... on “X”."), else "": a
+    bare yes after it runs that offer (L-chat-739). Only these worded offers count, never any quoted phrase."""
+    for step in (*NEXT_STEPS, *NEXT_STEPS_PROFESSIONAL):
+        head, _, tail = step.partition("{subject}")
+        if head in line and (tail in line or not tail):
+            found = re.search(re.escape(head) + r"([^“”]{1,40})" + re.escape(tail), line)
+            if found:
+                return found.group(1).strip()
+    return ""
 
 
 def _next_step(line: str, message: str, subject: str, professional: bool) -> str:

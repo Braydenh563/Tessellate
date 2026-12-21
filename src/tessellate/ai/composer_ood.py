@@ -97,6 +97,10 @@ def _verb_unsaid(result: dict, question: str, shown: str) -> bool:
         return False
     #: A shown sentence that holds every other word of the question and names a person beside it ("with Dr Patel")
     #: is the answer in other words ("who teaches database systems"), not a miss (L-chat-751).
+    #: A year the notes lack, or a world topic ("who won the world cup in 2022"), is a fact of the world a note that merely
+    #: names the cup cannot give (L-chat-746).
+    if _WORLD_TOPIC.search(question) or any(y not in shown for y in re.findall(r"\b(?:1\d|20)\d\d\b", question)):
+        return True
     rest = [w for w in re.findall(r"[a-z]{3,}", question[found.end():].lower()) if w not in _SMALL_WORDS]
     named = re.search(r"\b(?:dr|mr|mrs|ms|prof|professor)\.? [a-z]+|\b(?:with|by|taught by) [a-z]+", shown)  # `shown` is lower case
     return not (rest and all(re.search(rf"\b{w}", shown.lower()) for w in rest) and named)

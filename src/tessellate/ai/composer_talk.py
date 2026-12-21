@@ -375,9 +375,17 @@ def accepted_offer(question: str, history: list[dict] | None, now: datetime | No
         return studied
     found = _REMIND_OFFER.match(lines[-1]) if lines else None
     if not found:
-        return _note_offer_sentence(lines)
+        return _note_offer_sentence(lines) or _next_step_offer(lines)
     action = re.sub(r"\byour\b", "my", found.group("action").strip().rstrip("?."), flags=re.I) if found.group("every") else found.group("action").strip().rstrip("?.")
     return f"remind me to {action}" + (f" {found.group('every').replace('each', 'every')}" if found.group("every") else "")
+
+
+def _next_step_offer(lines: list[str]) -> str | None:
+    """A yes after "Say “tell me more” for more on “X”." asks for that more (L-chat-739)."""
+    from tessellate.ai import composer_smalltalk
+
+    subject = composer_smalltalk.offered_subject(lines[-1]) if lines else ""
+    return f"tell me more about {subject}" if subject else None
 
 
 def study_yes(question: str, history: list[dict] | None) -> str | None:

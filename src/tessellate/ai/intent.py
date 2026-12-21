@@ -64,6 +64,7 @@ _SMALLTALK_PATTERNS = (
     r"(?:you'?re|ur|you are) (?:a |an |the )?(?:lifesaver|life saver|legend|star|gem|hero|best|amazing|awesome|great|brilliant)",
     r"(?:let'?s|lets) (?:leave it|stop|call it a day|wrap up|end)(?: (?:there|here|for now|for today))?",
     r"(?:bye|done|all done|all good|got it|fair enough|makes sense|perfect|lmao|for now|wrong chat|(?:actually,? |oh,? |ah,? )?never ?mind|nvm|forget it|scrap that|ignore that)",
+    r"idk|i dunno|dunno|i do not know|i don'?t know|not sure|i'?m not sure|no clue",
     r"(?:can|could) you keep (?:things|it|answers|replies) (?:brief|short)|keep it (?:brief|short)",
     r"(?:please )?use (?:normal |plain )?sentence case",
 )
