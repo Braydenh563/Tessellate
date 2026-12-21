@@ -72,6 +72,8 @@ def _resolve_entry(url: str, address) -> str:  # noqa: ANN001
 @egress.labelled(lambda url, *a, **k: f"Reading a web page: {egress.short(url, 80)}")
 def get(url: str, addresses: list):  # noqa: ANN001, ANN201
     """(response, final url) for a page read like a browser would, or `StillWalled`."""
+    # curl_cffi opens native sockets the interpreter's audit hook never sees (L-general-2217).
+    egress.refuse_if_locked("Reading a web page")
     for _ in range(MAX_REDIRECTS):
         session = _session([_resolve_entry(url, addresses[0])])
         try:

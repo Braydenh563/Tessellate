@@ -415,6 +415,14 @@ def _refuse_if_locked(event: str, args: tuple) -> None:
         raise OfflineLockError(f"Offline lock is on: not connecting to {host}. Turn it off in Settings, Privacy.")
 
 
+def refuse_if_locked(what: str) -> None:
+    """For a connection the audit hook cannot see (a child process such as pip or
+    docker, or a native client such as curl_cffi): the same refusal, raised before
+    it starts (L-general-2200)."""
+    if _lock_state["on"]:
+        raise OfflineLockError(f"Offline lock is on: {what} needs the internet. Turn it off in Settings, Privacy.")
+
+
 def _hook(event: str, args: tuple) -> None:
     if event not in _WATCHED:
         return

@@ -18,7 +18,7 @@ waiting sign-ins and its Approve and Deny.
 from __future__ import annotations
 
 import html
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -98,7 +98,7 @@ async def register(request: Request) -> Response:
     try:
         return JSONResponse(mcp_oauth.register(body), status_code=201, headers=NO_STORE)
     except mcp_oauth.OAuthError as error:
-        return _oauth_error(error)
+        return _oauth_error(error, 429 if error.code == "temporarily_unavailable" else 400)
 
 
 def _page(title: str, lines: list[str], refresh: str | None = None) -> HTMLResponse:
@@ -146,6 +146,7 @@ def authorize_wait(request: Request) -> Response:
         [
             f"{row['client_name']} asks to use your notebook. On the computer Tessellate runs on, open Settings, Tools it can use, and approve the sign-in with this code:",
             row["code"],
+            f"It will send you back to {urlsplit(row['redirect_uri']).netloc or 'an app on this computer'} once approved.",
             "Choose there which notes it may reach. This page moves on by itself.",
         ],
         refresh=f"/oauth/authorize/wait?{urlencode({'request': rid})}",

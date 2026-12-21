@@ -969,6 +969,10 @@ def public_addresses(url: str) -> list:
     if not found:
         # A lookup that fails is a failed check, never a pass: the one rule
         # that keeps a resolver outage from opening the hole this closes.
+        from tessellate.core import egress  # local: egress imports nothing from here, but keep this module light
+
+        if egress.offline_lock():  # the lock is why the lookup failed (L-general-2214)
+            raise UnsafeUrl("The Offline lock is on, so web addresses aren't looked up. Turn it off in Settings, Privacy.")
         raise UnsafeUrl("Couldn't look up that web address.")
     if any(is_internal_address(address) for address in found):
         raise UnsafeUrl("That link points at a local address, so it wasn't opened.")
