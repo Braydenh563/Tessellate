@@ -17921,6 +17921,11 @@ input[type="color"].wb-mixed {
   color: var(--muted);
 }
 
+:is(.doc-editor, .note-surface) .cm-search :is(button, .kebab-opener):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);

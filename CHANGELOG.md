@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: find panel buttons show a 2px accent focus ring (outline was transparent, 1.0:1 against the panel).
 - Documents: a line ending in two spaces is a line break in Read, so the signature block shows Signed, Name and Date on three lines (one line before); mirrored print and first page checked in a PDF.
 - Documents: sweep `scratchpad/ui-sweeps/idecreate.js` drives a new code file and a type switch through the DOM: editor 1120 px, code class, one run panel after Ctrl+J.
 - Documents: `columns: 2` or 3 now reaches the HTML export (CSS on the body) and the Word export (real section columns); Read and print measured at 2 columns.
