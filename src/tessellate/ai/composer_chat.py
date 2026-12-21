@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_newest, phrasing, recognise_questions
+from tessellate.ai import composer_newest, composer_working_set, phrasing, recognise_questions
 
 _END = r"[\s?.!]*$"
 
@@ -553,7 +553,7 @@ def first_due(question: str, history: list[dict] | None) -> str | None:
 
 def reply(question: str, history: list[dict] | None, seed: str = "") -> str | None:
     """Whatever the readers make of this turn, or None to search."""
-    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or first_due(question, history) or composer_newest.reply(question, history) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
+    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or first_due(question, history) or composer_newest.reply(question, history) or composer_working_set.reply(question, history) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
 
 
 def reaction(question: str, history: list[dict] | None, seed: str = "") -> str | None:

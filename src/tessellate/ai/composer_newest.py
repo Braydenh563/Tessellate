@@ -19,18 +19,22 @@ _ASK = re.compile(
     r"(?P<end>newest|latest|most recent|oldest|earliest)(?: one)?[?.! ]*$",
     re.I,
 )
-_SENTENCE = re.compile(r"[^.\n!?]+[.!?]?")
 #: A sentence told in the past ("You applied to PwC on 3 December"): its yearless day is the last one, not the next.
 _PAST = re.compile(r"\b(?:was|were|had|did|went|got|[a-z]{3,}ed)\b", re.I)
 _YEAR = re.compile(r"\b(?:19|20)\d\d\b")
 _MARKS = re.compile(r"\*\*[^*]*\*\*|\[([^\]]*)\]\([^)]*\)")
 
 
+def sentences(answer: str) -> list[str]:
+    """An answer's sentences with its bold labels and links taken out; "4.50" is not cut at its point."""
+    plain = _MARKS.sub(lambda m: m.group(1) or "", answer or "")
+    return [s.strip(" -*") for s in re.split(r"(?<=[.!?])\s+|\n+", plain) if s.strip(" -*")]
+
+
 def _dated(answer: str, today: date) -> list[tuple[date, str]]:
     """Each sentence of an answer with the one date it names."""
     out = []
-    for found in _SENTENCE.finditer(_MARKS.sub(lambda m: m.group(1) or "", answer)):
-        sentence = found.group(0).strip(" -*")
+    for sentence in sentences(answer):
         days = [s.value for s in recognise.recognise(sentence, now=datetime.combine(today, datetime.min.time()))
                 if s.kind == "date" and s.rank == 0 and isinstance(s.value, date)]
         if len(days) != 1 or len(sentence.split()) <= 2:
