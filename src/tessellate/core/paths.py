@@ -35,6 +35,8 @@ def contained(base_dir: Path | str, name: str) -> Path:
     stored name reaches here through a database round trip, which that
     analysis tracks as tainted), and the one a sibling folder cannot pass.
     """
+    if "\x00" in name:  # names no file; would reach lstat as a ValueError (audit 2026-12-21, B4)
+        raise OutsideFolder(name)
     base = os.path.join(os.path.realpath(str(base_dir)), "")
     candidate = os.path.realpath(os.path.join(base, name))
     if not candidate.startswith(base):
