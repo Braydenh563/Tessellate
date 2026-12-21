@@ -9,6 +9,7 @@ appointment" answered from the booking note and then added that no note mentions
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 
 import pytest
@@ -65,4 +66,5 @@ def test_an_appointment_by_any_of_its_names_is_the_booking_with_no_unmatched_lin
 
 def test_a_visit_note_answers_the_appointment_question(client, notebook):
     said = _ask(client, "when is my haircut appointment")
-    assert "Friday at 10am" in said and "mention" not in said, said
+    #: Owner, 2026-12-21: a weekday said alone reads with its date ("Friday 18 December at 10am"), so the date may sit between.
+    assert re.search(r"Friday (?:18 December )?at 10am", said) and "mention" not in said and "days ago" not in said, said

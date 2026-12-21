@@ -61,6 +61,10 @@ def told_as_past(content: str, at: int) -> bool:
 def gone_by(view: NoteView, sentence, today: date) -> int:  # noqa: ANN001
     """How many days ago the one day `sentence` names was, when every day it names is behind `today`; 0 otherwise.
     A "when is it" whose answer has passed says so (L-chat-941: "when is my mid sem" gave 14 Dec on 20 Dec)."""
+    #: A bare weekday ("Visit on Friday") is pinned to a date by `composer_digest_sentences._pin_weekdays`, which reads it
+    #: from the note's own week; the fact graph reads "on Friday" back a week, so the two disagree: no "ago" is said.
+    if _WEEKDAY_WORDS & set(re.findall(r"[a-z]+", sentence.text.lower())):
+        return 0
     inside = lambda found: [d for d, at in found if sentence.start <= at < sentence.end]  # noqa: E731
     past = inside(_days_named(view, today, "past"))
     return (today - max(past)).days if past and not inside(_days_named(view, today, "future")) and max(past) < today else 0
