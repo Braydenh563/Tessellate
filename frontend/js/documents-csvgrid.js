@@ -357,11 +357,11 @@
     const sorted = state.view.sort?.c === c ? state.view.sort.dir : 0;
     return kebabMenu(
       [
-        { label: "Sort A to Z in view", title: "Show the rows in this order; the file is not changed", current: sorted === 1, run: () => sortView(c, 1), group: "view" },
-        { label: "Sort Z to A in view", title: "Show the rows in the opposite order; the file is not changed", current: sorted === -1, run: () => sortView(c, -1), group: "view" },
+        { label: "Sort A to Z in view", title: "Show rows in this order", description: "Show the rows in this order; the file is not changed", current: sorted === 1, run: () => sortView(c, 1), group: "view" },
+        { label: "Sort Z to A in view", title: "Show rows in reverse order", description: "Show the rows in the opposite order; the file is not changed", current: sorted === -1, run: () => sortView(c, -1), group: "view" },
         { label: "Clear the sort", run: () => sortView(c, null), group: "view" },
-        { label: "Sort the file A to Z", title: "Rewrite the file's rows in this order (Undo brings the old order back)", run: () => sortTheFile(c, 1), group: "file" },
-        { label: "Sort the file Z to A", title: "Rewrite the file's rows in the opposite order (Undo brings the old order back)", run: () => sortTheFile(c, -1), group: "file" },
+        { label: "Sort the file A to Z", title: "Rewrite rows in this order", description: "Rewrite the file's rows in this order (Undo brings the old order back)", run: () => sortTheFile(c, 1), group: "file" },
+        { label: "Sort the file Z to A", title: "Rewrite rows in reverse order", description: "Rewrite the file's rows in the opposite order (Undo brings the old order back)", run: () => sortTheFile(c, -1), group: "file" },
         { label: "Widen the column", run: () => setWidth(c, widthOf(c) + WIDTH_STEP * 2), group: "width" },
         { label: "Narrow the column", run: () => setWidth(c, widthOf(c) - WIDTH_STEP * 2), group: "width" },
         { label: "Reset the width", run: () => setWidth(c, null), group: "width" },
@@ -379,7 +379,8 @@
     const top = el("div", "csv-grid-ctl-top");
     const name = el("button", "ghost small csv-grid-sort");
     name.type = "button";
-    name.title = "Sort the view by this column: A to Z, Z to A, then the file's own order";
+    name.title = "Sort the view by this column";
+    name.setAttribute("aria-description", "Sort the view by this column: A to Z, Z to A, then the file's own order");
     name.append(el("span", "csv-grid-sort-name", colLabel(c)));
     if (sort?.c === c) {
       const arrow = el("i", `ph ${sort.dir === 1 ? "ph-arrow-up" : "ph-arrow-down"} ph-lead`);

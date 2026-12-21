@@ -400,8 +400,9 @@
       icon: "ph:strategy",
       value: running || agentRuns.length,
       label: running ? "running" : agentRuns.length === 1 ? "run" : "runs",
-      title: "Agent activity: every run this session, and the log.\n\nClick to show or hide the panel.",
+      title: "Agent activity",
     });
+    $("status-activity")?.setAttribute("aria-description", "Agent activity: every run this session, and the log.\n\nClick to show or hide the panel.");
   }
 
   function setAgentMonitorLogVisible(show) {

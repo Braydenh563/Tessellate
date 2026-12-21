@@ -373,7 +373,8 @@
     one.id = "wb-replace-one";
     one.className = "small";
     one.textContent = "Replace";
-    one.title = "Replace in the match the bar is on, then go to the next";
+    one.title = "Replace and go to the next";
+    one.setAttribute("aria-description", "Replace in the match the bar is on, then go to the next");
     one.addEventListener("click", () => wbBoardSearch.replaceOne(query(), field.value));
     field.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {

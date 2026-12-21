@@ -73,7 +73,7 @@
       chip.addEventListener("click", () => wbStampPress(d.id, name, "toggle"));
       wrap.append(chip, kebabMenu([
         { label: "Remove one", title: "Takes one off the count", run: () => wbStampPress(d.id, name, "one") },
-        { label: "Clear all", title: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbStampPress(d.id, name, "all") },
+        { label: "Clear all", title: "Clear every count of this stamp", description: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbStampPress(d.id, name, "all") },
       ], `${said} stamp options`));
       return wrap;
     }));

@@ -505,7 +505,7 @@
           {
             value: "map",
             label: "ph:tree-structure Mind map",
-            title: "A tree: topics, branches and keyboard editing",
+            title: "A tree of topics and branches", description: "A tree: topics, branches and keyboard editing",
           },
         ],
       },

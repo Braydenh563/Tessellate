@@ -332,12 +332,12 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
       },
       {
         label: "ph:note-pencil Save as a note",
-        title: "File this table in your notebook as a new note",
+        title: "Save the table as a new note", description: "File this table in your notebook as a new note",
         run: () => saveSelectionAsNote(rawTable.join("\n")),
       },
       {
         label: "ph:file-csv Save as CSV",
-        title: "Save this table as a CSV file in the exports folder",
+        title: "Save the table as CSV", description: "Save this table as a CSV file in the exports folder",
         run: () => saveFile(`table-${Date.now()}.csv`, new Blob([csv], { type: "text/csv" })),
       },
       { label: "ph:frame-corners", title: full.title, run: () => full.click() },

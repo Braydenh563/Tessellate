@@ -1353,7 +1353,8 @@ let dueNudgeNet = 0;
 const dueNudgeReset = document.createElement("button");
 dueNudgeReset.type = "button";
 dueNudgeReset.className = "ghost small stepper-reset hidden";
-dueNudgeReset.title = "Put the time back to where it was before the steppers";
+dueNudgeReset.title = "Put the time back";
+dueNudgeReset.setAttribute("aria-description", "Put the time back to where it was before the steppers");
 setLabel(dueNudgeReset, "ph:arrow-counter-clockwise Reset");
 
 function clearDueNudges() {

@@ -962,7 +962,7 @@
     } else {
       items.push({ label: "ph:plus Place in the middle", title: "Enter", run: () => wbLibPlace(entry), group: "use" });
       if (entry.kind !== "branch" && !wbIsMap()) {
-        items.push({ label: "ph:link Place linked", title: "Updates by itself when this library item changes", run: () => wbLibPlace(entry, null, { linked: true }), group: "use" });
+        items.push({ label: "ph:link Place linked", title: "Updates when the item changes", description: "Updates by itself when this library item changes", run: () => wbLibPlace(entry, null, { linked: true }), group: "use" });
       }
       if (entry.kind !== "branch") {
         items.push({ label: "ph:flow-arrow Place joined to the selection", title: "Shift+Enter", run: () => wbLibPlace(entry, null, { connect: true }), group: "use" });
@@ -979,14 +979,14 @@
       items.push({ label: "ph:pencil-simple Rename…", title: "F2", run: () => wbLibRename(entry), group: "edit" });
       items.push({ label: "ph:tag Tags…", title: "Words search finds it by", run: () => wbLibTags(entry), group: "edit" });
       if (["element", "shape", "preset"].includes(entry.kind)) {
-        items.push({ label: "ph:arrows-clockwise Replace with the selection", title: "Saves what is selected now in its place; copies already placed keep their look", run: () => wbLibReplace(entry), group: "edit" });
+        items.push({ label: "ph:arrows-clockwise Replace with the selection", title: "Save the selection in its place", description: "Saves what is selected now in its place; copies already placed keep their look", run: () => wbLibReplace(entry), group: "edit" });
       }
       items.push({ label: "ph:copy Duplicate", title: "A second copy to change", run: () => wbLibDuplicate(entry), group: "edit" });
       const others = (wbLibState.lib?.libraries || []).filter((l) => l.id !== entry.item.library_id);
       for (const lib of others) {
         items.push({ label: `ph:folder-simple Move to ${lib.name}`, title: "Move it to another library", run: () => wbLibMove(entry, lib.id), group: "move" });
       }
-      items.push({ label: "ph:trash Delete", title: "Delete (Ctrl+Z or the toast's Undo brings it back)", run: () => wbLibDelete(entry), group: "delete" });
+      items.push({ label: "ph:trash Delete", title: "Delete (Ctrl+Z brings it back)", description: "Delete (Ctrl+Z or the toast's Undo brings it back)", run: () => wbLibDelete(entry), group: "delete" });
     }
     return items;
   }
@@ -1423,7 +1423,7 @@
     const items = [
       { label: "ph:folder-plus New library…", title: "A library of your own to save into", run: () => wbLibNewLibrary(), group: "lib" },
       { label: "ph:books Shape libraries…", title: "Turn the built-in sets on or off", run: () => wbFmtState.libraryMore.sets.open(), group: "lib" },
-      { label: "ph:upload-simple Import a library file…", title: "A .memorymap-library.json file, or a draw.io library", run: () => document.getElementById("wb-lib-import")?.click(), group: "file" },
+      { label: "ph:upload-simple Import a library file…", title: "A library file or draw.io library", description: "A .memorymap-library.json file, or a draw.io library", run: () => document.getElementById("wb-lib-import")?.click(), group: "file" },
     ];
     for (const lib of libs) {
       items.push({ label: `ph:download-simple Export ${lib.name}`, title: "Save it as a file to share or keep", run: () => wbLibExport(lib.id), group: "file" });

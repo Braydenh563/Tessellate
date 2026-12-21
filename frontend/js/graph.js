@@ -745,7 +745,8 @@ function initGraphViews() {
   if (!group || $("graph-tidy")) return;
   const row = document.createElement("label");
   row.className = group.className;
-  row.title = "Dots move off the lines they would sit on; slower to settle on a large notebook";
+  row.title = "Move dots off the lines";
+  row.setAttribute("aria-description", "Dots move off the lines they would sit on; slower to settle on a large notebook");
   const name = document.createElement("span");
   name.textContent = "Tidy spacing";
   const box = document.createElement("input");

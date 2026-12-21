@@ -1182,7 +1182,8 @@
     }).filter(Boolean);
     const how = sourcesFoundBy(input, sources);
     setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
-    summary.title = "What this answer drew on, click to see each source";
+    summary.title = "What this answer drew on";
+    summary.setAttribute("aria-description", "What this answer drew on, click to see each source");
     details.appendChild(summary);
 
     const body = document.createElement("div");
