@@ -42,3 +42,16 @@ def test_a_typo_is_read_as_the_notebooks_word_before_an_article_split():
     assert spelling.fix("abutton", after="to", before="the", known=frozenset({"accounting"}))[0] == "a button"
     text = composer.compose("wen is the acounting exam", NOTES, today=TODAY)["text"]
     assert "a counting" not in text and "Accounting exam is on 12 January" in text
+
+
+def test_a_task_with_no_time_is_a_list_line_not_a_time_question():
+    """L-chat-763: 'add a task: buy golf tees' asked 'What time should I remind you'."""
+    from datetime import datetime
+
+    from tessellate.ai import commands
+
+    now = datetime(2026, 12, 20, 10, 0)
+    plain = commands.parse("add a task: buy golf tees", now)
+    assert plain.args["on_list"] == "buy golf tees" and not plain.args["time_given"]
+    timed = commands.parse("add a task: buy golf tees tomorrow at 9", now)
+    assert timed.args["time_given"] and "on_list" not in timed.args

@@ -121,8 +121,8 @@ def read_add(text: str, reminder) -> dict | None:  # noqa: ANN001
     found = reminder(f"remind me to {words} {tail}".strip())
     if not found:
         return None
-    #: "to my to-do list" names a list, so a task without a time is a line on it (R3-33).
-    return {**found, "task": True, "asked": asked, **({"on_list": words} if _ON_LIST.search(text) and not tail else {})}
+    #: A task with no time is a line on the to-do note, never a time asked (R3-33; "add a task: buy golf tees", L-chat-763).
+    return {**found, "task": True, "asked": asked, **({"on_list": words} if not found.get("time_given") else {})}
 
 
 #: "make a checklist note of milk, eggs and bread": the kind of list, then what it holds.

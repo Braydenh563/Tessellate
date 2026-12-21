@@ -284,12 +284,14 @@ def test_through_the_route_a_task_is_added_with_undo(client, session, clock):
     assert [r.text for r in session.query(Reminder)] == ["Read chapter 5"]
 
 
-def test_through_the_route_a_task_with_no_time_is_asked_once(client, session, clock):
-    #: A task that names no list stays a reminder; "to my to-do list" is a line on a note (composer-r7 R3-33).
+def test_through_the_route_a_task_with_no_time_is_offered_a_list_not_asked_a_time(client, session, clock):
+    #: Intent moved (L-chat-763, deep audit C-35): a task with no time is a line on the to-do note, so the ask is
+    #: where, never "what time"; no reminder is made either way.
     events = _stream(client, "add a task to read chapter 5")
-    assert _said(events).rstrip().endswith("?") and "chapter 5" in _said(events).lower()
+    card = next(e for e in events if e["type"] == "act")
+    assert not card.get("done") and card["steps"][0]["name"] == "create_note", card
+    assert "what time" not in _said(events).lower()
     assert session.query(Reminder).count() == 0
-    assert not any(e["type"] == "act" for e in events)
 
 
 def test_through_the_route_a_task_for_my_todo_list_with_no_note_offers_one(client, session, clock):
