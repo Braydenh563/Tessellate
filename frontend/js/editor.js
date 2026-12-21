@@ -383,53 +383,25 @@ function skillCommands() {
     editorSplice(surface, start, surface.selectionEnd, text);
   };
   const commands = [];
+  const row = (id, group, icon, label, hint, keywords, text = label) =>
+    ({ id, primary: true, group, icon, label, hint, keywords, run: insert(text) });
   //: `name` or `name: question`, one per line, which is what `textToInputs`
   //: in app.js parses. Only the name goes in the braces.
   const inputs = (document.getElementById("skill-inputs")?.value || "")
     .split("\n")
     .map((line) => line.split(":")[0].trim())
     .filter(Boolean);
-  for (const name of inputs) {
-    commands.push({
-      id: `skill-input-${name}`,
-      primary: true,
-      group: "Answers you will be asked for",
-      //: The same rule as the board row above: an icon, not a typed glyph.
-      icon: "ph:chat-teardrop-text",
-      label: `{{${name}}}`,
-      hint: "the answer goes here",
-      keywords: ["input", "placeholder", "ask", "variable", name],
-      run: insert(`{{${name}}}`),
-    });
-  }
+  //: The same rule as the board row above: an icon, not a typed glyph.
+  for (const name of inputs) commands.push(row(`skill-input-${name}`, "Answers you will be asked for", "ph:chat-teardrop-text", `{{${name}}}`, "the answer goes here", ["input", "placeholder", "ask", "variable", name]));
   //: The checked tools, not the whole catalogue: a step naming a tool this
   //: skill is not allowed to use is a step that cannot run.
   const tools = [...document.querySelectorAll("#skill-tool-list input:checked")].map((box) => box.value);
-  for (const tool of tools) {
-    commands.push({
-      id: `skill-tool-${tool}`,
-      primary: true,
-      group: "Tools this skill may use",
-      icon: "ph:wrench",
-      label: tool,
-      hint: "name it in a step",
-      keywords: ["tool", "use", tool],
-      run: insert(tool),
-    });
-  }
+  for (const tool of tools) commands.push(row(`skill-tool-${tool}`, "Tools this skill may use", "ph:wrench", tool, "name it in a step", ["tool", "use", tool]));
   //: An empty menu with no explanation reads as a broken menu. This row says
   //: where the two lists come from, and pressing it does nothing rather than
   //: writing a word nobody asked for.
   if (!commands.length) {
-    commands.push({
-      id: "skill-nothing-yet",
-      primary: true,
-      group: "Nothing to offer yet",
-      icon: "ph:info", label: "Add an input or tick a tool",
-      hint: "then they appear here",
-      keywords: ["input", "tool", "help", "empty"],
-      run: () => {},
-    });
+    commands.push({ ...row("skill-nothing-yet", "Nothing to offer yet", "ph:info", "Add an input or tick a tool", "then they appear here", ["input", "tool", "help", "empty"]), run: () => {} });
   }
   return commands;
 }
