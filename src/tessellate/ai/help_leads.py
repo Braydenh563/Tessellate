@@ -287,6 +287,7 @@ TOPIC_LEADS: dict[str, str] = {
     "model-bench": "Compare your installed models on your own notes and get a recommendation.",
     "tools-setting": "Choose which actions Atlas may take, and how many it is offered at once.",
     "mcp-links": "Let another app such as Claude read your notes, limited to the ones you choose.",
+    "review-queue": "Be asked your notes' own questions again just before you would forget them.",
     "mcp-outside": "Let Atlas use the tools of another program, each off until you tick it.",
     "autonomous": "Let Atlas tag, link and spot duplicate notes on its own in the background.",
     "websearch": "Let the assistant look things up online, sending only your search words.",

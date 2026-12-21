@@ -25,6 +25,7 @@ MOVED = {
     "properties": {"EntryProperty"},
     "relations": {"EntryLink"},
     "documents": {"Document", "DocumentLink", "DocumentRevision", "DocumentAiEdit", "DocumentAskTurn"},
+    "review": {"ReviewCard"},
 }
 
 #: A route that deletes every row of a space walks every model at once; the

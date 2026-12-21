@@ -246,6 +246,11 @@ class Card:
     items: tuple = ()
 
 
+def card_key(card: Card) -> str:
+    """A short stable name for a card's question, so a schedule can find its card again (L-chat-828)."""
+    return hashlib.sha1(" ".join(card.q.lower().split()).encode()).hexdigest()[:16]
+
+
 def _pick(seed: str, options: tuple) -> str:
     return options[int.from_bytes(hashlib.sha1(seed.encode()).digest()[:2], "big") % len(options)]
 

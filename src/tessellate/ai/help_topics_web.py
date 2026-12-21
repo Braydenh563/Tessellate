@@ -68,6 +68,23 @@ MCP_LINKS: dict = {
         "client can run the same tools with tessellate tool NAME --json; Copy skill copies a SKILL.md for it."
     ),
 }
+REVIEW_QUEUE: dict = {
+    "id": "review-queue",
+    "title": "Review cards from your notes",
+    "keywords": ("review", "spaced repetition", "flashcards due", "study queue", "review due cards", "memorise"),
+    "badge": {"label": "Study", "section": "tools"},
+    "body": (
+        "Press Ctrl+K and choose Review due cards. Each card is a question your notes already answer, shown with the "
+        "answer hidden; press Show answer, then Again, Hard, Good or Easy. Again brings it back in ten minutes, and the "
+        "others space it further out each time you get it right (one day, three days, then longer). Add a category's "
+        "notes from the list at the foot of the sheet. Nothing leaves this computer: the app keeps only when each card "
+        "is next due, and reads the words from the note, so a binned or private note drops out of the queue."
+    ),
+}
+REVIEW_QUEUE_META = {
+    "title": "Review cards from your notes",
+    "path": "Ctrl+K, Review due cards",
+}
 MCP_OUTSIDE: dict = {
     "id": "mcp-outside",
     "title": "Use tools from another program",
