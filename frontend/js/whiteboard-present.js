@@ -55,7 +55,8 @@
   function wbStartPresenting({ from = "selection" } = {}) {
     const steps = wbPresentSteps();
     if (!steps.length) {
-      toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (F): each frame is one step of the presentation.");
+      //: Insert, Frame names the way on a phone too, where there is no F key (blind test, L-ui-modernisation-1369).
+      toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (Insert, Frame, or F): each frame is one step of the presentation.");
       return;
     }
     const host = document.getElementById("library-view-whiteboard");
@@ -78,7 +79,7 @@
     wbPresentLaserButton();
     document.getElementById("wb-present-ring")?.setAttribute("aria-pressed", String(wbPresentRingOn()));
     host.classList.add("wb-presenting");
-    wbPresentDropToolHints();
+    wbFmtState.hints?.dropToolHints();
     const folded = wbPresentFolded();
     wbPresentApplyFold(folded);
     host.addEventListener("pointermove", wbPresentCursorWake);
@@ -88,17 +89,6 @@
       wbPresentShow(startAt);
       document.getElementById(folded ? "wb-present-handle" : "wb-present-next")?.focus({ preventScroll: true });
     });
-  }
-
-  //: A tool hint still up ("Tap to select; drag on empty space...") is about editing and sat
-  //: 90px over the slide; it leaves with the edit chrome (L-ui-modernisation-1369).
-  function wbPresentDropToolHints() {
-    const { hintFor, TOOL_HINTS } = wbFmtState.hints || {};
-    if (!hintFor) return;
-    const lines = Object.keys(TOOL_HINTS).map(hintFor).filter(Boolean);
-    for (const note of document.querySelectorAll(".toast:not(.error)")) {
-      if (lines.some((line) => note.textContent.includes(line))) dismissToast(note);
-    }
   }
 
   //: **The cursor and the bar while presenting** (the owner, 2026-11-22). Over the slide the cursor is

@@ -14114,25 +14114,30 @@ button.ghost.doc-template-choice.wb-template-choice {
    to the 28px ⋯, which reads as a control whose icon failed to load. An
    unchecked tick now draws the same check a chosen one does, in the muted ink
    and under the pointer in the accent, so the control carries its own glyph
-   and a press turns it from a hint into a fill. */
-.library-card-tick:not(:checked)::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 0.3em;
-  height: 0.6em;
-  border: solid var(--muted);
-  border-width: 0 2px 2px 0;
-  border-color: var(--muted);
-  opacity: 0.55;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
+   and a press turns it from a hint into a fill.
+   Where there is no hover (a phone) the tick is always shown, so the hint
+   drew a grey check on every row and read as ticked (blind test at 390,
+   L-ui-modernisation-1369): there the box stays empty until pressed. */
+@media (hover: hover) {
+  .library-card-tick:not(:checked)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 0.3em;
+    height: 0.6em;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    border-color: var(--muted);
+    opacity: 0.55;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
 
-.library-card-tick:not(:checked):hover::after,
-.library-card-tick:not(:checked):is(:focus-visible, :has(:focus-visible))::after {
-  border-color: var(--accent);
-  opacity: 1;
+  .library-card-tick:not(:checked):hover::after,
+  .library-card-tick:not(:checked):is(:focus-visible, :has(:focus-visible))::after {
+    border-color: var(--accent);
+    opacity: 1;
+  }
 }
 
 /* --- Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot

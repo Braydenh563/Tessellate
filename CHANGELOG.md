@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Library, graph and boards: a phone's Library tick stays empty until pressed (it drew a grey check on every row), the phone legend's scroll fade reaches its second row's words (14 to 33px), and a board with no frames names Insert, Frame (L-ui-modernisation-1369).
 - Boards: starting a presentation drops a tool hint still up (it sat 90px over the first slide), and the phone template offer shows four tiles, not two (L-ui-modernisation-1369).
 - Present: the sidebar's rail of tabs leaves the slide with the other controls, and the page control reads "2 of 6 · Plan" as one phrase (the number sat 58px from its words) (L-ui-modernisation-1369).
 - Boards: a phone's board bar is one row again (104 to 54px at 390; Present moves to More, as Format did) and a new map's template names take two lines instead of an ellipsis (15 of 27 cut to 0 at 1440) (L-ui-modernisation-1369).

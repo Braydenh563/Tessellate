@@ -83,9 +83,10 @@ def test_a_slide_drops_a_tool_hint_still_up() -> None:
     present = (JS / "whiteboard-present.js").read_text(encoding="utf-8")
     start = present.index("function wbStartPresenting")
     added = present.index('host.classList.add("wb-presenting");', start)
-    assert present.index("wbPresentDropToolHints();", added) < present.index("function ", added)
-    body = present[present.index("function wbPresentDropToolHints") :]
-    assert "TOOL_HINTS" in body and "dismissToast(note)" in body
+    assert present.index("wbFmtState.hints?.dropToolHints();", added) < present.index("function ", added)
+    hints = (JS / "whiteboard-hints.js").read_text(encoding="utf-8")
+    body = hints[hints.index("function dropToolHints") :]
+    assert "TOOL_HINTS" in body and "dismissToast(note)" in body and "dropToolHints };" in hints
 
 
 def test_the_phone_template_offer_shows_four_tiles() -> None:
@@ -94,3 +95,23 @@ def test_the_phone_template_offer_shows_four_tiles() -> None:
     assert "#wb-map-templates-dismiss {\n    order: 1;\n    flex: none;" in board
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert "overflow-wrap: anywhere;" in _rule(lazy, ".wb-map-template-name")
+
+
+def test_a_phone_library_tick_is_empty_until_pressed() -> None:
+    """Without hover the tick is always shown, and its faint hint check read as ticked on every row (blind test, 390)."""
+    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    at = lazy.index(".library-card-tick:not(:checked)::after {")
+    assert lazy[lazy.rindex("@media", 0, at) : at].startswith("@media (hover: hover) {\n  ")
+
+
+def test_a_frameless_board_names_insert_frame_for_a_phone() -> None:
+    present = (JS / "whiteboard-present.js").read_text(encoding="utf-8")
+    assert "Add a frame first (Insert, Frame, or F)" in present
+
+
+def test_the_phone_legend_fade_reaches_its_words() -> None:
+    """1.1em of a 44px chip row faded only the padding: 7 of 12 entries, 246px in 94, no cue seen (blind test, 390)."""
+    lazy = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
+    keys = lazy[lazy.index("@keyframes legend-fade-chip") :]
+    assert keys[: keys.index("\n}\n")].count("calc(var(--target-min) * 0.75)") + keys[: keys.index("\n}\n")].count("var(--target-min) * 0.75") >= 4
+    assert "animation-name: legend-fade-chip;" in lazy
