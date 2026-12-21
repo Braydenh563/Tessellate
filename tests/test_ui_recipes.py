@@ -7041,6 +7041,24 @@ def test_a_pane_tab_row_names_sections_that_exist() -> None:
     assert activity.count("pop-tab-glyph") == 3 and activity.count("pop-count") == 3
 
 
+def test_a_pane_jump_row_names_every_group_in_the_groups_own_words() -> None:
+    """L-general-569 (the owner, 2026-12-16: the quick nav "dont always match or
+    cover all the titles of sections in their page like on the appearences page").
+    The markup names up to eight groups in short words; `syncPaneTabs` runs as the
+    row is wired, sets each tab's word to its group's heading, adds a tab for a
+    group the markup left out (Your data 13, Account 11) and keeps the row in the
+    page's order, and the settings row scrolls sideways rather than wrapping to
+    four sticky lines. The sweep that opens every pane and compares the words is
+    the measurement; this holds the wiring."""
+    panes = (ROOT / "frontend" / "js" / "settings-controls-panes.js").read_text(encoding="utf-8")
+    assert "function syncPaneTabs(box, nav)" in panes
+    wire = panes[panes.index("function ensurePaneTabs(box)") :]
+    assert wire.index("syncPaneTabs(box, nav);") < wire.index('const tabs = [...nav.querySelectorAll("button[data-target]")]')
+    css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    rule = css[css.index("#settings-modal .settings-section > .pane-tabs {") :].split("}", 1)[0]
+    assert "flex-wrap: nowrap" in rule and "overflow-x: auto" in rule
+
+
 def test_the_theme_tile_is_four_overlapping_dots_over_the_name() -> None:
     settings = with_pieces("settings.js")
     start = settings.index("function themeSwatch(preset)")  # in settings-late.js now, a lazy piece; read to its closing brace

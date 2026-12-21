@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-19 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9820, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4287, tests 29843, plan headings 705, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9821, frontend ids 2961, CSS sections 557, backend routes 802, backend modules 14632, test files 4287, tests 29844, plan headings 705, app scripts 42, boot scripts 57, script files 638.
 
-## Frontend functions (9820)
+## Frontend functions (9821)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6904,20 +6904,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `assertionBody` | frontend/js/hello-unlock.js:43 |
 | `button` | frontend/js/hello-unlock.js:80 |
-| `createCredential` | frontend/js/hello-unlock.js:228 |
+| `createCredential` | frontend/js/hello-unlock.js:229 |
 | `dec` | frontend/js/hello-unlock.js:16 |
 | `enc` | frontend/js/hello-unlock.js:14 |
-| `enrol` | frontend/js/hello-unlock.js:259 |
-| `forget` | frontend/js/hello-unlock.js:281 |
+| `enrol` | frontend/js/hello-unlock.js:260 |
+| `forget` | frontend/js/hello-unlock.js:282 |
 | `getAssertion` | frontend/js/hello-unlock.js:55 |
-| `hello` | frontend/js/hello-unlock.js:294 |
+| `hello` | frontend/js/hello-unlock.js:295 |
 | `helloPost` | frontend/js/hello-unlock.js:18 |
 | `mountSettings` | frontend/js/hello-unlock.js:139 |
 | `offerLock` | frontend/js/hello-unlock.js:118 |
 | `offerSpace` | frontend/js/hello-unlock.js:124 |
 | `press` | frontend/js/hello-unlock.js:96 |
 | `prfOf` | frontend/js/hello-unlock.js:40 |
-| `renderSettings` | frontend/js/hello-unlock.js:208 |
+| `renderSettings` | frontend/js/hello-unlock.js:209 |
 | `said` | frontend/js/hello-unlock.js:71 |
 | `supported` | frontend/js/hello-unlock.js:25 |
 
@@ -9119,31 +9119,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `themeEyeButton` | frontend/js/settings-controls-maintenance.js:254 |
 | `themePreviewNotice` | frontend/js/settings-controls-maintenance.js:227 |
 
-### frontend/js/settings-controls-panes.js (21)
+### frontend/js/settings-controls-panes.js (22)
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:587 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:651 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:164 |
-| `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:639 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:703 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:216 |
+| `ensurePaneTabs` | frontend/js/settings-controls-panes.js:144 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:502 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:278 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:554 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:330 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:363 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:180 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:334 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:488 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:415 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:232 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:386 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:540 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:476 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:450 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:379 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:554 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:511 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:543 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:534 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:687 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:528 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:502 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:431 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:606 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:563 |
+| `syncPaneTabs` | frontend/js/settings-controls-panes.js:110 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:595 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:586 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:739 |
 
 ### frontend/js/settings-controls.js (24)
 
@@ -16552,7 +16553,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 849 |
+| frontend/css/settings-controls-lazy.css | 856 |
 | frontend/css/settings-data-lazy.css | 70 |
 | frontend/css/sidebar-folds-lazy.css | 96 |
 | frontend/css/sketch-pad.css | 793 |
@@ -36783,7 +36784,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29843)
+## Tests (29844)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40682,7 +40683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 351 |
+| tests/test_ui_recipes.py | 352 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
