@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
-| whiteboard | 0 | 6 | 0 | 2 | 6 | 6 |
+| whiteboard | 0 | 5 | 0 | 2 | 6 | 5 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 78 | 3 | 8 | 235 | 81 |
+| all | 0 | 77 | 3 | 8 | 235 | 80 |
 
 ## Dispatch
 
@@ -113,7 +113,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-1909** `mindmap` open, S: New map does not always hold focus on its centre topic. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: on a new map the first Tab went to the Library tab button (activeElement a header button), though the toast says Tab adds a branch; the blind tester's create path opened the centre in edit mode and worked
 - [ ] **L-mindmap-52** `mindmap` open, S: New map on a phone opens off-centre at 65% with a branch cut off; fit it on open. From w-uipass-canvas, L-ui-modernisation-1369 (blind test). Evidence: 390: a new Project plan map opens at 65%, off-centre, Plan branch cut at the left; a toast covers the bottom toolbar
 - [ ] **L-mindmap-1910** `mindmap` open, S: Map PNG export does not match the screen (folded topics, text placement). From L-whiteboard-128. Evidence: blind test 2026-12-21: the PNG export of a map with Grand 1 folded drew Grand 1 with no line to its parent, and topic text sat at the top of each box, not centred
-- [ ] **L-whiteboard-1584** `whiteboard` open, S: Template tiles in the board library are blank and unnamed. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: Library Templates (38) and General (19) tiles .wb-lib-tile measure 87x10 with no thumbnail, accessible name ', Templates'; near whiteboard-library.js:482
 - [ ] **L-whiteboard-1585** `whiteboard` open, S: Format panel switches under the 24 px target size. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: #wb-fmt-fill-on, #wb-fmt-fold and #wb-fmt-shadow switches measure 32x18, under the 24 px target (WCAG 2.5.8)
 - [ ] **L-whiteboard-1586** `whiteboard` open, S: Shapes toolbar button opens line styles first. From L-whiteboard-128. Evidence: blind test 2026-12-21: #wb-shape-toggle first showed a line-style bar, not shapes; Insert was the route found
 - [ ] **L-whiteboard-1587** `whiteboard` open, S: Toasts draw over an open board dialog. From L-whiteboard-128. Evidence: ux-auditor 2026-12-21: a toast at 870,620 (480x71) covers the How this map looks dialog's Thickness and Arrowhead rows; elementFromPoint(1100,640) is .toast-msg
