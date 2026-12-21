@@ -309,6 +309,10 @@
     //: `visibility: hidden` is the difference: the box is laid out and
     //: measurable, and it paints nothing until the last line puts it back. The
     //: same two-step `showSelectionPopupAt` uses, and for the same reason.
+    //: Every read of the opener and its scroll parent comes first (L-general-554): after the
+    //: writes below each one asked the browser to restyle again, five forced passes a click.
+    const openerBox = opener.getBoundingClientRect();
+    const bound = nearestScrollParent(opener).getBoundingClientRect();
     const wasVisibility = menu.style.visibility;
     menu.style.visibility = "hidden";
     //: A cap `fitActionMenuInWindow` wrote on the last open is this open's
@@ -325,7 +329,7 @@
     //: min-width would otherwise win over it.
     menu.style.minWidth = "";
     if (opener.getAttribute("aria-haspopup") === "menu" && !opener.classList.contains("icon-only")) {
-      const match = Math.min(Math.round(opener.getBoundingClientRect().width), 384);
+      const match = Math.min(Math.round(openerBox.width), 384);
       if (match > 200) menu.style.minWidth = `${match}px`;
     }
     menu._openedBy = opener;
@@ -340,7 +344,6 @@
     // Opens downward by default; flip upward only when that would spill past
     // the nearest clipping ancestor, so a menu near the top of a short list
     // still opens the normal way.
-    const bound = nearestScrollParent(opener).getBoundingClientRect();
     if (menu.getBoundingClientRect().bottom > bound.bottom) {
       menu.classList.add("action-menu-flip");
     }
@@ -353,7 +356,6 @@
     //: would otherwise run past its container.
     menu.classList.remove("action-menu-start");
     if (opener.closest(".select-shell")) {
-      const openerBox = opener.getBoundingClientRect();
       const width = menu.getBoundingClientRect().width;
       if (openerBox.left + width <= Math.min(bound.right, window.innerWidth) - 4) {
         menu.classList.add("action-menu-start");
