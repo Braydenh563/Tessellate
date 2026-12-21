@@ -1523,8 +1523,11 @@ document.addEventListener(
     //: the timeline's folded view segment past the edge at 390, the reminder
     //: presets over the Open, All and Done chips). Shown before anything here
     //: measures it.
-    list.hidden = !menu.open;
-    if (!menu.open) {
+    //: A close waits out the leave fade (`.is-leaving`, ui-reveal-lazy.css): moving a node cancels an animation.
+    const settle = () => {
+      menu.classList.remove("is-leaving");
+      if (menu.open) return;
+      list.hidden = true;
       // Closed: put an escaped list back where it lives in the DOM (a no-op
       // if it was never escaped) and drop this open's inline cap, so the
       // next open starts from the stylesheet's own numbers, not a stale one.
@@ -1533,8 +1536,14 @@ document.addEventListener(
       list.style.overflowY = "";
       menu.classList.remove("doc-dock-menu-up");
       menu._placementWatch?.disconnect();
+    };
+    if (!menu.open) {
+      menu.classList.add("is-leaving");
+      setTimeout(settle, 150);
       return;
     }
+    menu.classList.remove("is-leaving");
+    list.hidden = false;
     if (isDockKebab) {
       placeDockMenuInWindow(menu, list);
       watchDockMenuPlacement(menu, list);

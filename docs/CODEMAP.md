@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10107, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15336, test files 4651, tests 31355, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10107, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15336, test files 4652, tests 31358, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
 ## Frontend functions (10107)
 
@@ -751,19 +751,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `arrowNavTarget` | frontend/js/navigation.js:212 |
-| `backgroundWriteFailed` | frontend/js/navigation.js:1891 |
-| `chatMidStream` | frontend/js/navigation.js:1823 |
+| `backgroundWriteFailed` | frontend/js/navigation.js:1900 |
+| `chatMidStream` | frontend/js/navigation.js:1832 |
 | `closeNavHistoryMenu` | frontend/js/navigation.js:912 |
-| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1853 |
+| `confirmLeavingUnsavedWork` | frontend/js/navigation.js:1862 |
 | `entryLabel` | frontend/js/navigation.js:1035 |
 | `goToTabHistory` | frontend/js/navigation.js:1130 |
-| `hasUnsavedWork` | frontend/js/navigation.js:1802 |
-| `hideClosedDockMenuLists` | frontend/js/navigation.js:1550 |
-| `insideClosedDetails` | frontend/js/navigation.js:1613 |
+| `hasUnsavedWork` | frontend/js/navigation.js:1811 |
+| `hideClosedDockMenuLists` | frontend/js/navigation.js:1559 |
+| `insideClosedDetails` | frontend/js/navigation.js:1622 |
 | `loadSurface` | frontend/js/navigation.js:1345 |
 | `mdAppLinkRow` | frontend/js/navigation.js:388 |
-| `menuOfOpener` | frontend/js/navigation.js:1635 |
-| `menuRowsOf` | frontend/js/navigation.js:1620 |
+| `menuOfOpener` | frontend/js/navigation.js:1644 |
+| `menuRowsOf` | frontend/js/navigation.js:1629 |
 | `mermaidSoon` | frontend/js/navigation.js:378 |
 | `openHistoryEntry` | frontend/js/navigation.js:1202 |
 | `openNavHistoryMenu` | frontend/js/navigation.js:950 |
@@ -772,7 +772,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintTabHistory` | frontend/js/navigation.js:983 |
 | `placeDockMenuInWindow` | frontend/js/navigation.js:1416 |
 | `recordTabVisit` | frontend/js/navigation.js:1076 |
-| `recordingLive` | frontend/js/navigation.js:1830 |
+| `recordingLive` | frontend/js/navigation.js:1839 |
 | `renderMarkdown` | frontend/js/navigation.js:405 |
 | `restoreSettingsScroll` | frontend/js/navigation.js:1181 |
 | `restoreTimelineView` | frontend/js/navigation.js:1190 |
@@ -781,8 +781,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stepTabHistory` | frontend/js/navigation.js:1120 |
 | `surfaceRecovered` | frontend/js/navigation.js:1323 |
 | `tabLabel` | frontend/js/navigation.js:1022 |
-| `usageCount` | frontend/js/navigation.js:1896 |
-| `usageFlush` | frontend/js/navigation.js:1900 |
+| `usageCount` | frontend/js/navigation.js:1905 |
+| `usageFlush` | frontend/js/navigation.js:1909 |
 | `watchDockMenuPlacement` | frontend/js/navigation.js:1478 |
 | `wireLongPress` | frontend/js/navigation.js:25 |
 
@@ -6428,28 +6428,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcDiscMiddle` | frontend/js/graph-canvas-overlays.js:706 |
+| `gcDiscMiddle` | frontend/js/graph-canvas-overlays.js:709 |
 | `gcDrawDrift` | frontend/js/graph-canvas-overlays.js:161 |
 | `gcDrawEdgeHover` | frontend/js/graph-canvas-overlays.js:181 |
-| `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:252 |
-| `gcDrawLead` | frontend/js/graph-canvas-overlays.js:368 |
-| `gcDrawPill` | frontend/js/graph-canvas-overlays.js:229 |
-| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:539 |
-| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:444 |
+| `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:255 |
+| `gcDrawLead` | frontend/js/graph-canvas-overlays.js:371 |
+| `gcDrawPill` | frontend/js/graph-canvas-overlays.js:232 |
+| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:542 |
+| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:447 |
 | `gcFillSparks` | frontend/js/graph-canvas-overlays.js:139 |
-| `gcLabelCallouts` | frontend/js/graph-canvas-overlays.js:692 |
-| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:432 |
-| `gcLabelFar` | frontend/js/graph-canvas-overlays.js:651 |
-| `gcLabelLeads` | frontend/js/graph-canvas-overlays.js:662 |
-| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:484 |
-| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:463 |
-| `gcLabelText` | frontend/js/graph-canvas-overlays.js:491 |
-| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:399 |
-| `gcLeadHits` | frontend/js/graph-canvas-overlays.js:716 |
-| `gcLeadSpot` | frontend/js/graph-canvas-overlays.js:673 |
+| `gcLabelCallouts` | frontend/js/graph-canvas-overlays.js:695 |
+| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:435 |
+| `gcLabelFar` | frontend/js/graph-canvas-overlays.js:654 |
+| `gcLabelLeads` | frontend/js/graph-canvas-overlays.js:665 |
+| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:487 |
+| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:466 |
+| `gcLabelText` | frontend/js/graph-canvas-overlays.js:494 |
+| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:402 |
+| `gcLeadHits` | frontend/js/graph-canvas-overlays.js:719 |
+| `gcLeadSpot` | frontend/js/graph-canvas-overlays.js:676 |
 | `gcLinkSpark` | frontend/js/graph-canvas-overlays.js:94 |
 | `gcQuadAt` | frontend/js/graph-canvas-overlays.js:84 |
-| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:613 |
+| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:616 |
 
 ### frontend/js/graph-canvas-pane.js (14)
 
@@ -16660,9 +16660,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | markdown tables | frontend/css/04-chat-dock-appearance.css:1945 |
 | meeting notes (§17) | frontend/css/02-chat-graph.css:1524 |
 | model cards: the Models screen's suggested downloads (INBOX 444) | frontend/css/01-forms-settings.css:5972 |
-| motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:94 |
+| motion: a dialog element arrives and leaves like the popup recipe | frontend/css/ui-reveal-lazy.css:117 |
 | motion: a heavy page's first visit (INBOX 580) | frontend/css/07-whiteboard-misc.css:10961 |
-| motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:85 |
+| motion: a hover card leaves as it came | frontend/css/ui-reveal-lazy.css:108 |
 | motion: a hover eases (2026-10-05) | frontend/css/04-chat-dock-appearance.css:6410 |
 | motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:15209 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1297 |
@@ -17007,7 +17007,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/timeline-calendar-lazy.css | 333 |
 | frontend/css/timeline-ticks-lazy.css | 42 |
 | frontend/css/triage-lazy.css | 3 |
-| frontend/css/ui-reveal-lazy.css | 119 |
+| frontend/css/ui-reveal-lazy.css | 142 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 34 |
 | frontend/css/utilities-lazy.css | 494 |
@@ -38393,7 +38393,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31355)
+## Tests (31358)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39777,6 +39777,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_wave_visible.py | 2 |
 | tests/test_desktop_fullscreen.py | 5 |
 | tests/test_desktop_launcher.py | 17 |
+| tests/test_details_menu_leave.py | 2 |
 | tests/test_deterministic_layer_offline_l212.py | 1 |
 | tests/test_devibe_help_targets.py | 1 |
 | tests/test_devibecode_polish_1129.py | 4 |
@@ -40471,7 +40472,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_help_does_not_refit.py | 2 |
 | tests/test_graph_help_multiselect_l105.py | 2 |
 | tests/test_graph_hover_card.py | 14 |
-| tests/test_graph_hover_edge_rim.py | 3 |
+| tests/test_graph_hover_edge_rim.py | 4 |
 | tests/test_graph_hover_fade.py | 6 |
 | tests/test_graph_hover_rest.py | 5 |
 | tests/test_graph_hover_ring_1723.py | 4 |
