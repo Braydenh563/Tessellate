@@ -3090,8 +3090,7 @@ button.setting-hint-toggle {
    so the browser's own disclosure triangle stays where it is. */
 summary:not(.icon-only):not(.icon-button) {
   border-radius: var(--radius-md);
-  transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out),
-    outline-color var(--ui-fast) var(--ease-out);
+  transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out);
 }
 summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):hover,
 summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible, :has(:focus-visible)) {
@@ -15123,7 +15122,7 @@ input[type="file"]:active::file-selector-button {
   :root .has-glide > button,
   :root .has-glide > [role="group"] > button {
     transition: color var(--ui-slow) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
-      scale var(--ui-fast) var(--ease-out), outline-color var(--ui-fast) var(--ease-out);
+      scale var(--ui-fast) var(--ease-out);
   }
 }
 

@@ -464,8 +464,7 @@ button:is(:focus-visible, :has(:focus-visible)):not(:disabled) {
    with this rule's. */
 button,
 .chip-interactive {
-  transition: scale var(--ui-fast) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
-    outline-color var(--ui-fast) var(--ease-out);
+  transition: scale var(--ui-fast) var(--ease-out), background-color var(--ui-fast) var(--ease-out);
 }
 /* **The press** (the motion pass, 2026-10-05): a 3% scale and the ground a
    step deeper, on `--ui-fast`, for every button and every button chip
@@ -3088,7 +3087,7 @@ body.notebook-locked #toast-box {
      `dismissToast` (status.js) adds `.is-leaving` and removes the toast when
      the animation ends. Interface animations decides it, not reduced
      motion: off, `--ui-*` is 0 and the toast simply appears and goes. */
-  animation: toast-in var(--ui-slow) var(--ease-out);
+  animation: toast-in var(--ui-base) var(--ease-out); /* the slide is uiTiming("base") too */
 }
 .toast.is-leaving {
   animation: toast-out var(--ui-fast) var(--ease-in) forwards;

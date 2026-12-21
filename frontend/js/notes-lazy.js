@@ -83,33 +83,47 @@ function toggleRowExpanded(id) {
   const below = [];
   for (let n = li.nextElementSibling; n && below.length < 40; n = n.nextElementSibling) below.push(n);
   for (const el of [li, ...parts, ...below]) for (const a of el.getAnimations()) if (a.id === "row") a.cancel();
+  const { duration, easing } = uiTiming("slow");
+  //: A closing row is measured shut and then held open while it closes, so it
+  //: mirrors the opening (a clip from its bottom edge up, the rows below
+  //: sliding with it) and takes its closed layout in the frame the motion ends.
   li.classList.toggle("row-expanded", open);
   //: An opened-out row shows the whole note: its card fills itself in place (`fillWhole`, entry-card.js), so its
   //: Show more stays bound to the text it shows and a list redraw does not cut the opening short (INBOX 1525 review).
   if (open) li.querySelector(".entry-content")?.fillWhole?.();
+  const to = li.getBoundingClientRect().height;
+  const held = !open && duration && Math.abs(to - from) > 1;
+  if (held) li.classList.add("row-expanded");
+  const tall = held ? li.getBoundingClientRect().height : to;
   const button = li.querySelector(":scope > .row-expand");
   if (button) {
     button.title = open ? "Show less of this note" : "Show the whole note here";
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-expanded", String(open));
   }
-  const to = li.getBoundingClientRect().height;
-  const { duration, easing } = uiTiming("slow");
   if (duration && Math.abs(to - from) > 1) {
     li.rowSpan = { from, to };
-    //: The ring and the shadow stay drawn: the clip reaches past every edge but the bottom.
     // The clip keeps a 16px outset at the top and sides for the row's shadow
-    // and focus ring, none at the bottom: its bottom runs from the growth to 0
-    // so the visible edge moves exactly with the rows below (same distance,
+    // and focus ring, none at the bottom: its bottom edge sits where the row
+    // looks to end, so it moves exactly with the rows below (same distance,
     // same curve), and the row's own bottom border never shows through them.
+    // `tall` is the row's laid-out height: the open one while it closes.
     const edge = "-16px";
-    if (to > from) li.animate({ clipPath: [`inset(${edge} ${edge} ${to - from}px ${edge})`, `inset(${edge} ${edge} 0px ${edge})`] }, { id: "row", duration, easing });
+    const timing = { id: "row", duration, easing, fill: held ? "forwards" : "auto" };
+    const clip = li.animate({ clipPath: [`inset(${edge} ${edge} ${tall - from}px ${edge})`, `inset(${edge} ${edge} ${tall - to}px ${edge})`] }, timing);
     const fold = window.innerHeight + Math.abs(to - from);
     for (const n of below) {
       if (n.getBoundingClientRect().top > fold) break;
-      n.animate({ translate: [`0 ${from - to}px`, "0 0"] }, { id: "row", duration, easing });
+      n.animate({ translate: [`0 ${from - tall}px`, `0 ${to - tall}px`] }, timing);
     }
-    parts.forEach((el, i) => el.animate({ opacity: [seen[i], 1] }, { id: "row", duration, easing }));
+    // A closing row's content stays drawn and the clip closes over it (fading it
+    // too left an empty band mid-way: its one-line title shows only once shut).
+    parts.forEach((el, i) => el.animate({ opacity: [seen[i], 1] }, timing));
+    if (held) clip.onfinish = () => {
+      if (expandedRows.has(id)) return;
+      li.classList.remove("row-expanded");
+      for (const el of [li, ...parts, ...below]) for (const x of el.getAnimations()) if (x.id === "row") x.cancel();
+    };
   }
   scheduleNotesRail();
   updateExpandAllButton();

@@ -328,7 +328,7 @@
   font-size: var(--text-lg);
   opacity: 0.6;
   cursor: pointer;
-  transition: opacity var(--ui-base) var(--ease-out), outline-color var(--ui-fast) var(--ease-out);
+  transition: opacity var(--ui-base) var(--ease-out);
 }
 .lightbox .lightbox-thumb:hover,
 .lightbox .lightbox-thumb:focus-visible {
@@ -353,7 +353,7 @@
 .lightbox .lightbox-prev,
 .lightbox .lightbox-next {
   transition: scale var(--ui-fast) var(--ease-out), background-color var(--ui-fast) var(--ease-out),
-    outline-color var(--ui-fast) var(--ease-out), opacity var(--ui-slow) var(--ease-out);
+    opacity var(--ui-slow) var(--ease-out);
 }
 /* Quiet chrome: a mouse resting on the picture fades the bars (the JS never
    sets this for keys, a focus ring, an open menu or reduced motion). */

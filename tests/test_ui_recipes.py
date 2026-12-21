@@ -9509,6 +9509,8 @@ def test_interface_motion_is_two_curves_and_three_durations() -> None:
                     why.append("a duration off the scale")
                 if "var(--ease-in)" in item and "var(--ui-fast)" not in item:
                     why.append("--ease-in off the fast duration (a leaving is --ui-fast)")
+                if prop == "transition" and re.match(r"outline(?:-color)?\b", item):
+                    why.append("a focus ring that fades in (it shows at once: the 2026-12-21 audit read alpha 0 at 14ms)")
                 if prop == "transition" and re.search(r"var\(--(?:ui|motion)-", item) and not re.search(r"var\(--ease-|\blinear\b|steps\(", item):
                     why.append("no curve (runs on `ease`)")
                 if why:

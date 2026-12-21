@@ -77,6 +77,9 @@ def test_a_toggle_animates_the_row_in_place():
     assert 'uiTiming("slow")' in toggle, "the interface motion token, so the switch turns it off"
     # The compositor's: a clip and the rows below by translate, never the row's height (21 layouts a press).
     assert "height: [" not in toggle and "clipPath" in toggle and "translate: [" in toggle
+    # A closing row mirrors the opening (the 2026-12-21 ux audit: its content vanished in one frame and the rows
+    # below slid through a gap): it is held open under the closing clip and shuts when that clip finishes.
+    assert 'if (held) li.classList.add("row-expanded")' in toggle and "clip.onfinish" in toggle
     assert "renderEntries()" in toggle  # only when the row is not on screen
     assert toggle.count("renderEntries()") == 1
 
