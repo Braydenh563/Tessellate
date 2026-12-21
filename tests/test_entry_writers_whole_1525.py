@@ -54,6 +54,7 @@ ALLOWED = {
     "capture-save.js:saveEntryAsDraft": _NEW,
     "chat-edit.js:chatTooLong": _NEW,
     "editor-inline-ai.js:offerToCreateWikiTarget": _NEW,
+    "gesture-kit.js:saveThought": _NEW,
     "graph-canvas-card.js:gcWriteUnresolved": _NEW,
     "graph-minimap.js:saveGraphNewNote": _NEW,
     "library-ocr-edit.js:<top>": _NEW,

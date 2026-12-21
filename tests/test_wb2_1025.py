@@ -42,7 +42,7 @@ def test_sketch_rotate_turns_its_selection_box_live():
 
 def test_group_resize_carries_member_outlines_links_and_readout():
     multi = _function(WB, "wbRenderMultiSelectionHandles")
-    assert "wbFollowMultiOutline(row.entry.item.id, newD)" in multi
+    assert "wbFollowMultiOutline(row.entry.item, newD)" in multi  # takes the item since the frame turn (its id was read inside)
     assert "if (sizeLinks.length) wbUpdateLinkedSketches(null, sizeLinks)" in multi
     assert "wbShowSizeReadout({ x: live.minX" in multi
     # The turn follows links to shapes too, not only to cards.

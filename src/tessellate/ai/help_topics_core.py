@@ -545,7 +545,7 @@ HELP_TOPICS: list[dict] = [
             "The first Tab offers Skip to the list. The category list is one Tab stop: "
             "arrows, Home and End walk it, the right arrow reaches a row's menu. "
             "Press ? for the full list; Settings, Keyboard shortcuts rebinds any of "
-            "them (press its keys, then the new ones; the field "
+            "them (press its keys, marked with a pencil, then the new ones; the field "
             "above the list finds one), and on a Mac "
             "Cmd works in place of Ctrl. Everywhere: Ctrl+K "
             "the command palette, Ctrl+P find anything, Ctrl+F find on this "

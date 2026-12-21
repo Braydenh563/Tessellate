@@ -15,9 +15,12 @@ NAV = frontend_text("navigation.js")
 
 def test_the_toggle_handler_keeps_hidden_in_step_with_open():
     handler = NAV.split('document.addEventListener(\n  "toggle"', 1)[1].split("\n);", 1)[0]
-    assert "list.hidden = !menu.open;" in handler
+    # The one assignment became two with the leave fade: an open shows the list at once, a close hides it
+    # in `settle` once the fade is over (and only if the menu was not reopened meanwhile).
+    assert "list.hidden = false;" in handler
+    assert "if (menu.open) return;\n      list.hidden = true;" in handler
     # Shown before the placement code measures it.
-    assert handler.index("list.hidden = !menu.open;") < handler.index("placeDockMenuInWindow")
+    assert handler.index("list.hidden = false;") < handler.index("placeDockMenuInWindow")
 
 
 def test_the_lists_the_markup_ships_closed_start_hidden():

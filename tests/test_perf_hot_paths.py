@@ -191,7 +191,9 @@ def test_a_mirrored_note_box_is_not_grown() -> None:
     a forced layout (448ms of a typing run at 4x CPU)."""
     grow = _body(_source("app.js"), "autoGrow")
     mirror_at = grow.index('el.classList.contains("note-surface-mirror")')
-    assert mirror_at < grow.index("el.offsetParent"), "the class check comes before any layout read"
+    # The layout-read guard is `el.checkVisibility()` now (it replaced the `offsetParent` read); same order.
+    assert mirror_at < grow.index("el.checkVisibility()"), "the class check comes before any layout read"
+    assert "offsetParent" not in grow[: grow.index("scrollHeight")] or mirror_at < grow.index("offsetParent")
     mount = _source("documents.js")
     at = mount.index('host.classList.add("note-surface-mirror");')
     assert 'host.style.height = "";' in mount[at : at + 400]

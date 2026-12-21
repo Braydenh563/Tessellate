@@ -112,6 +112,8 @@ EDITOR = frontend_text("editor.js")
 def test_dx7_a_slash_command_runs_on_past_a_space_while_a_row_holds_the_words():
     token = _slice(EDITOR, "function editorTokenAt(textarea, trigger) {", "\n}\n")
     phrase = _slice(EDITOR, "editorTokenAt.phrase = ", "\n};\n")
+    # editorTokenAt now asks `.closed` (the "[[" / "@" rules) first, so it is part of the harness.
+    closed = _slice(EDITOR, "editorTokenAt.closed = ", ");\n")
     stubs = (
         "const rows=[{label:'Page break',keywords:['new page']},{label:'Heading 4',keywords:['h4']},"
         "{label:'Link to a note',keywords:['wiki']}];"
@@ -133,7 +135,7 @@ def test_dx7_a_slash_command_runs_on_past_a_space_while_a_row_holds_the_words():
             word: at("/page"),
           };
         })()""",
-        stubs + token + phrase,
+        stubs + token + closed + phrase,
     )
     assert out["pageBreak"]["fragment"] == "page break"
     assert out["heading4"]["fragment"] == "heading 4"
