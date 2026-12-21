@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
-| general | 0 | 25 | 2 | 4 | 54 | 27 |
-| all | 0 | 113 | 3 | 8 | 235 | 116 |
+| general | 0 | 32 | 2 | 4 | 54 | 34 |
+| all | 0 | 120 | 3 | 8 | 235 | 123 |
 
 ## Dispatch
 
@@ -201,6 +201,13 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1908** `general` open, M: Opening a long conversation forces layout per bubble. From audit-1221-perf. Evidence: chat-turn.js:1163 addBubble: 15 rAF callbacks each force layout, 543 ms long frame opening a 30-message conversation (P-6)
 - [ ] **L-general-1909** `general` open, M: Boot list payload carries 48 fields per note. From audit-1221-perf. Evidence: Boot fetches /entries?limit=1000 = 2.19 MB raw (121 KB gz) at 1,200 notes; JSON parse 38-116 ms (P-7)
 - [ ] **L-general-1910** `general` open, L: First dashboard or graph visit after a save pays a recompute; duplicates group uncapped. From audit-1221-perf. Evidence: Cold after a write at 1,200 notes: /graph/projection 924 ms, /insights/remarks 400 ms, /tidy 250 ms, /duplicates 430 ms (P-8); /duplicates one group of 1,200 full entries 1.1 MB gz (P-9)
+- [ ] **L-general-1911** `general` open, M: Offline lock does not stop pip installs of extras (high, security): refuse start/start_bulk while locked. From deep-audit-extras. Evidence: core/extras.py:1297 Popen pip, no offline_lock check; egress hook is per-process (egress.py:429); in-process downloads are refused (run), pip not run
+- [ ] **L-general-1912** `general` open, S: Web clipper bookmarklet cannot hand over the page: clip.html served COOP same-origin severs window.opener (med, bug). From deep-audit-extras. Evidence: run: cross-origin popup of :8799/clip.html has opener=false; security.py:621 COOP same-origin; clip.js:103
+- [ ] **L-general-1913** `general` open, S: Idle auto-lock never fires while a tab is open: background polls refresh the session idle clock (med, bug). From deep-audit-extras. Evidence: run: ttl 1 min, 90 s open tab, 12/12 /entries/changes 200; routes_auth.py:348-362 _token_valid refreshes idle clock; notes-sync.js:28
+- [ ] **L-general-1914** `general` open, S: Offline lock not named by web clip, image fetch, extras downloads, update check (low, ux). From deep-audit-extras. Evidence: run: lock on: /links/clip says Couldn't look up that web address; spell-fr install says check the connection; routes_webclip.py:63, extra_downloads.py, routes_update.py:139
+- [ ] **L-general-1915** `general` open, S: Reset code is written to server.log in the data dir when stderr is not a terminal (low, security). From deep-audit-extras. Evidence: reset_code.py:105 prints to stderr; run: POST /auth/reset-code -> where log, server.log in data dir
+- [ ] **L-general-1916** `general` open, S: GET /update/check?manual=true lets any signed-in LAN device make this computer call GitHub (low, security). From deep-audit-extras. Evidence: routes_update.py:106,203: manual=true skips update_check_enabled, no this_computer gate
+- [ ] **L-general-1917** `general` open, S: browser_reads connections invisible to the egress receipt and Offline lock hook (low, privacy). From deep-audit-extras. Evidence: search/browser_reads.py:59-100 curl_cffi native sockets bypass audit hook
 
 ## Owner calls
 
