@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 31 | 0 | 0 | 55 | 31 |
 | whiteboard | 0 | 2 | 0 | 2 | 6 | 2 |
 | documents | 0 | 14 | 1 | 2 | 2 | 15 |
-| mindmap | 0 | 3 | 0 | 0 | 8 | 3 |
+| mindmap | 0 | 2 | 0 | 0 | 8 | 2 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 32 | 1 | 5 | 56 | 33 |
-| all | 0 | 94 | 3 | 9 | 230 | 97 |
+| all | 0 | 93 | 3 | 9 | 230 | 96 |
 
 ## Dispatch
 
@@ -125,7 +125,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## documents
 
 ## mindmap
-- [ ] **L-mindmap-53** `mindmap` open, S: Map style bar covers the topic above the selection. From L-whiteboard-128. Evidence: blind test 2026-12-21: with Child 2 selected the floating style bar covered Child 1 above it
 - [ ] **L-mindmap-55** `mindmap` open, S: Map keys for sibling and fold are hard to discover. From L-whiteboard-128. Evidence: blind test 2026-12-21: Enter commits then adds a sibling, learnt only from a toast; C folds, found only in the Keys dialog
 
 ## ui-modernisation

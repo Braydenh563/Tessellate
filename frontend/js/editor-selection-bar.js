@@ -352,9 +352,15 @@ function selectionBarShow(textarea) {
   if (range && (range.width || range.height)) {
     const gap = 8;
     y = range.top - size.height - gap;
-    if (y < margin) y = range.bottom + gap;
-    if (y + size.height > window.innerHeight - margin) y = Math.max(margin, range.top - size.height - gap);
     x = Math.max(margin, Math.min(range.left, window.innerWidth - size.width - margin));
+    //: Below too when the bar above would lie on another topic (L-mindmap-53): siblings sit closer than the bar is tall.
+    const covers = (at) => [...document.querySelectorAll("#whiteboard-container .wb-object")].some((o) => {
+      const r = o.getBoundingClientRect();
+      const own = r.top <= range.top && r.bottom >= range.bottom && r.left <= range.left && r.right >= range.right;
+      return !own && r.width && r.bottom > at && r.top < at + size.height && r.right > x && r.left < x + size.width;
+    });
+    if (y < margin || covers(y)) y = range.bottom + gap;
+    if (y + size.height > window.innerHeight - margin) y = Math.max(margin, range.top - size.height - gap);
   }
   bar.style.top = `${Math.round(y)}px`;
   bar.style.left = `${Math.round(x)}px`;

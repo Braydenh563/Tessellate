@@ -114,3 +114,10 @@ def test_a_new_map_takes_keyboard_focus_on_its_canvas():
     start = boards.index("// Selected, so Tab works on the very first")
     body = boards[start : start + 2200]
     assert 'getElementById("whiteboard-container")?.focus({ preventScroll: true })' in body
+
+
+def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topic():
+    # L-mindmap-53: measured at zoom 0.35 with Child 2 edited, above put the bar
+    # at 164 to 202 over Child 1 (150 to 170); below it is 228 to 266, overlap 0.
+    bar = frontend_text("editor-selection-bar.js")
+    assert "if (y < margin || covers(y)) y = range.bottom + gap;" in bar
