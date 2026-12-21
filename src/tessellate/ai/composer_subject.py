@@ -58,9 +58,16 @@ def did(word: str) -> bool:
     return any(w in known for w in (low, low[:-1], low[:-2], low[:-3]))
 
 
+#: "Accrued expenses are liabilities": a copula within the first words, with no comma before it, gives the
+#: opening participle a noun to modify; it is a subject, not a diary line (L-chat-939).
+_COPULA_EARLY = re.compile(r"^[^,;:.]+?\b(?:is|are|was|were)\b", re.I)
+
+
 def subjectless(text: str) -> bool:
     """Whether `text` opens on what the writer did, with no subject ("Slept 5 hours")."""
     first = _FIRST.match(text or "")
+    if first and len(text.split()) > 2 and _COPULA_EARLY.match(text) and text.split()[0].lower() not in ("was", "were", "is", "are"):
+        return False
     if not first or not did(first.group(1)) or first.group(1).lower() in WEATHER_VERBS or _SET_FOR.match(text.lstrip()):
         return False
     #: "Refined, non-corny pickup lines" describes its subject, it is no act (L-chat-379).

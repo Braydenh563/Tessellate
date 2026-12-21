@@ -351,7 +351,12 @@ def _talked_about(last_question: str) -> str:
 
     if not last_question or intent_module.classify(last_question) != intent_module.NOTES:
         return ""
-    return _asked_span(last_question, subject_terms(last_question))
+    span = _asked_span(last_question, subject_terms(last_question))
+    #: "tell me more" and "go on" name nothing: the offer needs a real noun phrase of the turn before (L-chat-739).
+    return "" if set(re.findall(r"[a-z']+", span.lower())) <= _NO_SUBJECT else span
+
+
+_NO_SUBJECT = frozenset("more else next up on go further again other another rest it that this them those these now then".split())
 
 
 def _spelt(subject: str) -> bool:

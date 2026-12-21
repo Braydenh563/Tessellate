@@ -47,7 +47,7 @@ _SMALLTALK_PATTERNS = (
     r"good (?:morning|afternoon|evening|day|night)",
     r"how(?:'?s| is| are)(?: it going| things| you|you| ya| your day)?",
     r"what'?s up|what'?s good|whats happening",
-    r"thanks?(?: you| a lot| so much| a bunch| a million)?|ta|cheers|nice one|appreciate it|gracias",
+    r"thanks?(?: you| a lot| so much| a bunch| a million)?|ty|thx|tysm|ta|cheers|nice one|appreciate it|gracias",
     r"(?:ok(?:ay)?|cool|great|awesome|nice|lol|haha|sure|right|yep|yes|no|nope|alright|sweet|dope|amazing|brilliant)",
     r"(?:good ?)?(?:bye|night)|see (?:ya|you)|later|cya|catch ya|peace|farewell",
     r"you'?re welcome|no worries|np|not at all|anytime|my pleasure",
@@ -63,7 +63,7 @@ _SMALLTALK_PATTERNS = (
     r"(?:that'?s|thats|that is) (?:all|it|great|perfect|helpful|fine|good|enough|fair)(?: for now| thanks?)?",
     r"(?:you'?re|ur|you are) (?:a |an |the )?(?:lifesaver|life saver|legend|star|gem|hero|best|amazing|awesome|great|brilliant)",
     r"(?:let'?s|lets) (?:leave it|stop|call it a day|wrap up|end)(?: (?:there|here|for now|for today))?",
-    r"(?:bye|done|all done|all good|got it|fair enough|makes sense|perfect|lmao|for now|wrong chat|never ?mind|nvm)",
+    r"(?:bye|done|all done|all good|got it|fair enough|makes sense|perfect|lmao|for now|wrong chat|(?:actually,? |oh,? |ah,? )?never ?mind|nvm|forget it|scrap that|ignore that)",
     r"(?:can|could) you keep (?:things|it|answers|replies) (?:brief|short)|keep it (?:brief|short)",
     r"(?:please )?use (?:normal |plain )?sentence case",
 )

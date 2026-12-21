@@ -630,6 +630,15 @@ def _fixed_phrase(word: str, after: str) -> tuple[str, None] | None:
     return None
 
 
+def _own_before_article(special, word, after, before, distance, known):  # noqa: ANN001
+    """"acounting" in a notebook that holds "accounting" is that word, not "a counting" (L-chat-747)."""
+    if special[0].startswith("a ") and known:
+        own = _fix(word, after.lower(), before.lower(), distance, known)
+        if own and own[0] in known:
+            return own
+    return special
+
+
 def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None):  # noqa: ANN001
     """`(chosen, alternative)` for a misspelt lower-case word, else None.
     A word the list knows, the person's notes hold, or that carries a digit or
@@ -645,7 +654,7 @@ def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None
         return _respelt(word, distance) or _rare_real(word, distance)
     special = _fixed_phrase(word, after)
     if special:
-        return special
+        return _own_before_article(special, word, after, before, distance, known)
     read = _fix(word, after.lower(), before.lower(), distance, known)
     #: "it liks" is "it likes": a verb after a third-person subject.
     if read and read[0] == "like" and word.startswith("lik") and before.lower() in ("it", "he", "she", "who", "that", "everyone", "nobody"):
