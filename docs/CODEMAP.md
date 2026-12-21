@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10127, frontend ids 3050, CSS sections 559, backend routes 823, backend modules 15420, test files 4734, tests 31624, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10127, frontend ids 3050, CSS sections 559, backend routes 823, backend modules 15420, test files 4735, tests 31628, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10127)
 
@@ -165,43 +165,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterMenuExit` | frontend/js/menus.js:595 |
-| `buildMenuGroupButton` | frontend/js/menus.js:1300 |
-| `buildMenuItemButton` | frontend/js/menus.js:1206 |
+| `afterMenuExit` | frontend/js/menus.js:603 |
+| `buildMenuGroupButton` | frontend/js/menus.js:1308 |
+| `buildMenuItemButton` | frontend/js/menus.js:1214 |
 | `cardOpener` | frontend/js/menus.js:211 |
 | `closeActionMenus` | frontend/js/menus.js:131 |
 | `closeActionMenusAfterScroll` | frontend/js/menus.js:70 |
 | `closeActionMenusOnScroll` | frontend/js/menus.js:60 |
-| `docBacklinkContext` | frontend/js/menus.js:1055 |
+| `docBacklinkContext` | frontend/js/menus.js:1063 |
 | `dragFlag` | frontend/js/menus.js:33 |
-| `dropMenuFromTopLayer` | frontend/js/menus.js:756 |
-| `escapeAndCapMenu` | frontend/js/menus.js:644 |
-| `escapeMenuIfClipped` | frontend/js/menus.js:543 |
-| `escapeMenuInto` | frontend/js/menus.js:741 |
-| `escapeMenuToBody` | frontend/js/menus.js:565 |
-| `fitActionMenuInWindow` | frontend/js/menus.js:266 |
-| `focusMenuItem` | frontend/js/menus.js:411 |
-| `historyActorLabel` | frontend/js/menus.js:1470 |
-| `isEditConflict` | frontend/js/menus.js:1465 |
-| `liftMenuToTopLayer` | frontend/js/menus.js:746 |
-| `menuClippingAncestor` | frontend/js/menus.js:425 |
-| `menuExitMs` | frontend/js/menus.js:602 |
-| `menuFocusAnchor` | frontend/js/menus.js:1237 |
-| `menuFocusSettle` | frontend/js/menus.js:1244 |
-| `menuFoot` | frontend/js/menus.js:232 |
-| `menuLeftFor` | frontend/js/menus.js:441 |
-| `menuSidePlan` | frontend/js/menus.js:245 |
+| `dropMenuFromTopLayer` | frontend/js/menus.js:764 |
+| `escapeAndCapMenu` | frontend/js/menus.js:652 |
+| `escapeMenuIfClipped` | frontend/js/menus.js:551 |
+| `escapeMenuInto` | frontend/js/menus.js:749 |
+| `escapeMenuToBody` | frontend/js/menus.js:573 |
+| `fitActionMenuInWindow` | frontend/js/menus.js:274 |
+| `focusMenuItem` | frontend/js/menus.js:419 |
+| `historyActorLabel` | frontend/js/menus.js:1478 |
+| `isEditConflict` | frontend/js/menus.js:1473 |
+| `liftMenuToTopLayer` | frontend/js/menus.js:754 |
+| `menuClippingAncestor` | frontend/js/menus.js:433 |
+| `menuExitMs` | frontend/js/menus.js:610 |
+| `menuFocusAnchor` | frontend/js/menus.js:1245 |
+| `menuFocusSettle` | frontend/js/menus.js:1252 |
+| `menuFoot` | frontend/js/menus.js:234 |
+| `menuLeftFor` | frontend/js/menus.js:449 |
+| `menuSidePlan` | frontend/js/menus.js:253 |
 | `nearestScrollParent` | frontend/js/menus.js:187 |
-| `openActionMenu` | frontend/js/menus.js:296 |
-| `placeEscapedMenu` | frontend/js/menus.js:474 |
-| `promptSegmentField` | frontend/js/menus.js:1525 |
-| `refitOpenMenu` | frontend/js/menus.js:288 |
-| `restoreEscapedMenu` | frontend/js/menus.js:609 |
-| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:590 |
-| `sizeEscapedSelect` | frontend/js/menus.js:704 |
-| `wireEscapedActionMenu` | frontend/js/menus.js:764 |
-| `wireEscapedMenuResize` | frontend/js/menus.js:1040 |
-| `wireMenuKeyboard` | frontend/js/menus.js:1113 |
+| `openActionMenu` | frontend/js/menus.js:304 |
+| `placeEscapedMenu` | frontend/js/menus.js:482 |
+| `promptSegmentField` | frontend/js/menus.js:1533 |
+| `refitOpenMenu` | frontend/js/menus.js:296 |
+| `restoreEscapedMenu` | frontend/js/menus.js:617 |
+| `restoreEscapedMenuAfterExit` | frontend/js/menus.js:598 |
+| `sizeEscapedSelect` | frontend/js/menus.js:712 |
+| `wireEscapedActionMenu` | frontend/js/menus.js:772 |
+| `wireEscapedMenuResize` | frontend/js/menus.js:1048 |
+| `wireMenuKeyboard` | frontend/js/menus.js:1121 |
 
 ### frontend/js/menus-help.js (3)
 
@@ -38572,7 +38572,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31624)
+## Tests (31628)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41392,6 +41392,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_mentions_1487.py | 5 |
 | tests/test_menu_check_row_floor_l84.py | 1 |
 | tests/test_menu_focus_return_325.py | 2 |
+| tests/test_menu_foot_phone.py | 4 |
 | tests/test_menu_group_role.py | 2 |
 | tests/test_menu_keyboard.py | 9 |
 | tests/test_menu_keys.py | 1 |
@@ -43715,12 +43716,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:285 |
+| Needs hardware | docs/roadmap/LEDGER.md:284 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:276 |
+| Owner calls | docs/roadmap/LEDGER.md:275 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43903,7 +43904,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:530 |
+| Plan session briefs | docs/roadmap/LEDGER.md:529 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43961,25 +43962,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:63 |
-| chat | docs/roadmap/LEDGER.md:546 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:630 |
+| chat | docs/roadmap/LEDGER.md:545 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:629 |
 | documents | docs/roadmap/LEDGER.md:163 |
-| documents | docs/roadmap/LEDGER.md:570 |
-| general | docs/roadmap/LEDGER.md:216 |
+| documents | docs/roadmap/LEDGER.md:569 |
+| general | docs/roadmap/LEDGER.md:215 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:534 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:642 |
+| graph | docs/roadmap/LEDGER.md:533 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:641 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:184 |
-| mindmap | docs/roadmap/LEDGER.md:582 |
-| timeline | docs/roadmap/LEDGER.md:206 |
-| timeline | docs/roadmap/LEDGER.md:606 |
-| ui-modernisation | docs/roadmap/LEDGER.md:188 |
-| ui-modernisation | docs/roadmap/LEDGER.md:594 |
+| mindmap | docs/roadmap/LEDGER.md:183 |
+| mindmap | docs/roadmap/LEDGER.md:581 |
+| timeline | docs/roadmap/LEDGER.md:205 |
+| timeline | docs/roadmap/LEDGER.md:605 |
+| ui-modernisation | docs/roadmap/LEDGER.md:187 |
+| ui-modernisation | docs/roadmap/LEDGER.md:593 |
 | whiteboard | docs/roadmap/LEDGER.md:156 |
-| whiteboard | docs/roadmap/LEDGER.md:558 |
-| world-class | docs/roadmap/LEDGER.md:210 |
-| world-class | docs/roadmap/LEDGER.md:618 |
+| whiteboard | docs/roadmap/LEDGER.md:557 |
+| world-class | docs/roadmap/LEDGER.md:209 |
+| world-class | docs/roadmap/LEDGER.md:617 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

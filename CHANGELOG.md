@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Menus on a phone stop above the tab dock, the documents thumb bar and the keyboard (the document ⋯ list ran to y 836 under the tab dock at 786; now 139 to 778, Delete document at 727 to 771, at 390x844) (L-documents-1349).
 - Documents: Ctrl+B or Ctrl+I pressed again just before the closing marker steps out of the run (it wrote a second, empty pair: "**bold** end****"); measured in the app: Ctrl+B, bold, Ctrl+B, " end" saves "Some **bold** end" (L-documents-1348).
 - Documents: Download as .html, Download as .docx and Print or export open the export dialog again (it threw before drawing: the page-number format and the export format shared one setting); the page-number format is now remembered too.
 - Ask: in the default mode (not notes only) an answer that links notes lists them as matching records too; a notes list, the newest note or a greeting came back with links and an empty column.
