@@ -1,4 +1,6 @@
-"""L-chat-1891: a chart's 'The numbers' fold is a counted, capped, readable table (measured 2026-12-21, 40 daily
+"""Source text: the sticky head, scroll box and Total row are CSS and DOM, asserted by measurement in the browser (below).
+
+L-chat-1891: a chart's 'The numbers' fold is a counted, capped, readable table (measured 2026-12-21, 40 daily
 rows: scroll area 224px of 1140px, header sticky at gap 0, first row 'Nov 1, 2026', foot 'Total 40')."""
 
 from pathlib import Path
