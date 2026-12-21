@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tasks: a project's open button measured at 4x CPU, 401 notes, 4 runs (w-general9 sweep): handler 18 to 66 ms with 0 ms forced layout, flashEntry's rAF 6 to 16 ms forced; the owner's 133 ms forced is not reproduced; the frame's remaining 150 ms is the Notes tab's own style and layout, L-general-1107 (L-general-1111).
 - Tests: property tests (Hypothesis, derandomized) for the undo bin's round trip, inline markdown stripping, wiki links, and a note's markdown export read back by the import (L-general-558); 17 properties in all, 200 cases each.
 - Chat: `chatSourcesFrom` hands a read tool's web and file sources to `chatToolSources`, 63 to under the 60-branch cap; of the 31 leg-2 source-text failures (L-general-1570) this was the one still red, the other 30 pass on 80865e93 (27 files, serial-safe, -n 4).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
