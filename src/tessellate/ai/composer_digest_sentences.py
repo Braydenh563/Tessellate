@@ -761,10 +761,10 @@ def _says_day(text: str, day: date | None, today: date) -> bool:
 
 def _only_a_title(view, today: date) -> str:  # noqa: ANN001
     """"Atlas retro meeting, from your note of 26 October": a title said as a
-    fact (C2). The note is named; it holds nothing more."""
+    fact (C2). The note is named; it holds nothing more. A note with no title is named by its words (audit 1221 C-09)."""
     said = _note_called(view.title)
     day = f" of {_day(view.written, today)}" if view.written and _TIMED.get() else ""
-    return f"{said[0].upper() + said[1:]}{day} has only its title so far."
+    return f"{said[0].upper() + said[1:]}{day} has only its title so far." if getattr(view, "titled", True) else f"Your note{day} says only “{str(view.title).strip().rstrip('.')}”."
 
 
 def _fact_names_title(view, fact: str) -> bool:  # noqa: ANN001

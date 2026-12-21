@@ -170,6 +170,9 @@ def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bo
     out.name(a, cap=True).t("and").name(b)
     if shared:
         out.m(" both speak of " + (" and ".join(shared) if len(shared) < 3 else f"{shared[0]}, {shared[1]} and {shared[2]}"))
+    elif common := [w for w in _title_words(a.title) if w in _title_words(b.title)]:
+        #: "Spanish" and "Spanish verbs" share their subject; they are not strangers (audit 1221 C-08).
+        out.m(" share the subject " + " ".join(w for w in re.findall(r"[A-Za-z0-9']+", a.title) if w.lower() in common))
     else:
         out.m(" have no subject in common")
     old = None
