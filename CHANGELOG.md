@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tests: the schema-DDL homes list names `search/index_store.py`, the search index's own store split out of `search/index.py` (same owner, same FTS5 table).
 - Tests: the unpaged-list lint names `list_guides` and `list_servers` as bounded by the app (each is capped at 20 in code), with the cap that holds them.
 - Contacts: the list takes a `cursor` and hands back `X-Next-Cursor` like the other offset-paged lists.
+- Tests: the Adapt route's error text is named in the wording lint's checked sources (`Unknown` and `Unsupported` in `ai/adapt.py`, literal sentences).
 - Adapt to me: the registry no longer imports its built-in sources (the route does), which closes the 50-module import cycle.
 - Graph and documents: three single-use graph fit names (the name room, the crowd part's scale, the densest-window finder) live inside `fitGraphToView`, so the shared scope is back under its ratchet; a view button's description is put back as stashed, which keeps `syncDocFileType` at its complexity seed; the one-off `actsheet` sweep is deleted (its contact sheet result is in HISTORY, L-general-562).
 - Tests: the greeting functions are back in `chat_extra` and its note, goal, reminder and board loaders moved to `chat_loaders`, so the composer boundary is back at its cap and `chat_extra` under the 800-line bar.
