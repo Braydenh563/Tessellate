@@ -169,7 +169,7 @@ def test_the_page_opens_each_place_and_the_made_note():
     assert "web_search_enabled" in places, "a clip asks only with the web on"
     assert "else if (PLACES[surface]) PLACES[surface](detail);" in js
     compose = js[js.index("function renderActCard"):][:9000]
-    assert 'smallButton("Open", "Open the note", () => flashEntry(note))' in compose
+    assert 'smallButton("Open", "Open the note", () => flashEntry(made.note_ids[0]))' in compose
     assert "result.open ? null : result.made" in compose
     quick = (ROOT / "frontend/js/quick-note.js").read_text(encoding="utf-8")
     assert "clipPastedLink" in quick[quick.index("Object.assign(window, { announceSavedNote"):][:200]

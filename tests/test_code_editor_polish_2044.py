@@ -61,7 +61,7 @@ def test_2051_code_gutter_is_opaque_and_ctrl_h_in_find_opens_replace():
 
 def test_2048_phone_key_strip_fades_while_more_keys_lie_past_the_edge():
     css = _strip(_read("css/library-lazy.css"))
-    assert "@property --doc-bar-fade" in css and "animation-timeline: scroll(self inline)" in css
+    assert "@keyframes doc-bar-fade" in css and "animation-timeline: scroll(self inline)" in css
 
 
 def test_2032_status_bar_shortcut_titles_are_short_names():

@@ -2,20 +2,20 @@
 
 from __future__ import annotations
 
-from tessellate.ai import composer_frame, note_words_cache
+from tessellate.ai import composer_frame, composer_note_words_cache
 
 
 def test_a_repeated_note_is_counted_once_and_an_edit_counts_afresh(monkeypatch):
-    note_words_cache.kept.cache_clear()
+    composer_note_words_cache.kept.cache_clear()
     assert composer_frame.note_words("# Title\nalpha beta - gamma") == 3
     assert composer_frame.note_words("# Title\nalpha beta - gamma") == 3
-    info = note_words_cache.kept.cache_info()
+    info = composer_note_words_cache.kept.cache_info()
     assert (info.hits, info.misses) == (1, 1)
     assert composer_frame.note_words("# Title\nalpha beta - gamma delta") == 4
 
 
 def test_a_huge_note_is_counted_but_not_kept():
-    note_words_cache.kept.cache_clear()
-    big = "word " * (note_words_cache.KEPT_CHARS // 5 + 10)
-    assert composer_frame.note_words(big) == note_words_cache.KEPT_CHARS // 5 + 10
-    assert note_words_cache.kept.cache_info().currsize == 0
+    composer_note_words_cache.kept.cache_clear()
+    big = "word " * (composer_note_words_cache.KEPT_CHARS // 5 + 10)
+    assert composer_frame.note_words(big) == composer_note_words_cache.KEPT_CHARS // 5 + 10
+    assert composer_note_words_cache.kept.cache_info().currsize == 0

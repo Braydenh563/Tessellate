@@ -333,45 +333,9 @@ function renderDocumentAttachments() {
 }
 
 //: **Writing guides on the chat** (L-chat-842): by name, at most three, kept from turn
-//: to turn until removed, since a guide is the form of the work rather than one
-//: message's. `chatGuides.offer` asks the server's matcher what fits the draft and
-//: shows it as a press to attach; nothing attaches itself (prompt room is the cost).
-const chatGuides = {
-  attached: [],
-  render(offered = []) {
-    const box = $("chat-guide-attachments");
-    if (!box) return;
-    box.replaceChildren();
-    for (const name of chatGuides.attached) {
-      box.appendChild(attachmentChip({
-        name, icon: "ph-article", facts: "Writing guide", title: `Answers follow the ${name} writing guide`,
-        removeTitle: `Stop using the ${name} guide`,
-        onRemove: () => {
-          chatGuides.attached = chatGuides.attached.filter((n) => n !== name);
-          chatGuides.render();
-          announce(`The ${name} guide is off.`);
-        },
-      }));
-    }
-    for (const name of offered.slice(0, 3 - chatGuides.attached.length)) {
-      const offer = smallButton(`ph:article Use the ${name} guide`, `Answer in the form the ${name} writing guide sets`, () => {
-        chatGuides.attached = [...chatGuides.attached, name];
-        chatGuides.render();
-        announce(`The ${name} guide is on until you remove it.`);
-      });
-      offer.classList.add("chat-guide-offer");
-      box.appendChild(offer);
-    }
-    box.classList.toggle("hidden", !box.children.length);
-  },
-  async offer(text) {
-    if (chatGuides.attached.length >= 3 || !text.trim()) return chatGuides.render();
-    const query = new URLSearchParams({ text: text.slice(0, 2000) });
-    for (const name of chatGuides.attached) query.append("attached", name);
-    const { offer = [] } = await apiJson(`/guides/offer?${query}`, { silent: true }).catch(() => ({}));
-    chatGuides.render(offer);
-  },
-};
+//: to turn until removed. Only the list stays here (a send reads it); `render` and
+//: `offer` live in the lazy chat-nudge.js, which loads on the first draft typed.
+const chatGuides = { attached: [] };
 
 //: **The passage the user is looking at**, carried from an editing surface to
 //: the chat composer. REDESIGN.md §R7.1 item 1, and the request behind it:

@@ -209,10 +209,9 @@
     if (event.state === "cancelled" || event.state === "undone") return void holder.appendChild(toolChip(`ph:${event.state === "undone" ? "check" : "x"} ${event.notice}`));
     const card = document.createElement("div");
     card.className = "tool-confirm";
-    const refocus = () => (card.querySelector("button") || document.getElementById("chat-input"))?.focus(); // a settled card never drops focus to BODY (L-chat-2222)
     const lock = (row, on) => row?.querySelectorAll("button").forEach((button) => (button.disabled = on)); // a second press posted again: 409 (L-chat-2225)
     const run = (steps, then, row) => (lock(row, true), apiJson("/chat/command/run", { method: "POST", body: JSON.stringify({ steps, skipped: event.skipped || [], consent_id: steps === event.steps ? event.consent_id || null : null }) })
-        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), refocus()))
+        .then((result) => (refreshAfterToolChanges(), then(applyThemeSteps(steps, result)), (card.querySelector("button") || document.getElementById("chat-input"))?.focus())) // a settled card never drops focus to BODY (L-chat-2222)
         .catch((error) => (error.status === 409 ? card.replaceWith(toolChip("ph:check That was already done.")) : (lock(row, false), toast(error.message, true)))));
     const line = (label, ...more) => {
       const text = document.createElement("p");
@@ -262,8 +261,7 @@
         );
       }
       //: The one note it made or changed, a press away (L-chat-1112); a board or document opens by itself (`open_target`).
-      const note = made?.note_ids?.length === 1 && !made.refs?.length ? made.note_ids[0] : null;
-      if (note != null) row.appendChild(smallButton("Open", "Open the note", () => flashEntry(note)));
+      if (made?.note_ids?.length === 1 && !made.refs?.length) row.appendChild(smallButton("Open", "Open the note", () => flashEntry(made.note_ids[0])));
       if (said) {
         card.setAttribute("role", "group");
         card.setAttribute("aria-label", summary);
@@ -293,8 +291,7 @@
         false),
         smallButton("Cancel", "Don't do this", () => {
           chatHistoryToSend.settle(card, event, "cancelled");
-          card.replaceWith(toolChip("ph:x Cancelled: nothing was changed."));
-          document.getElementById("chat-input")?.focus();
+          card.replaceWith(toolChip("ph:x Cancelled: nothing was changed.")), document.getElementById("chat-input")?.focus();
         })
       );
       //: The line above the card already says the change (L57: the bubble read it twice); the label stays on the group for a screen reader.

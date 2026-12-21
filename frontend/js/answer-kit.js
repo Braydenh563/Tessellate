@@ -174,22 +174,7 @@
     // answering a pending `ask` event, so it says so rather than making the
     // classifier guess from three letters.
     if (answeringAgent) body.answering_agent = true;
-    if (noteIds?.length) body.note_ids = noteIds;
-    // Vision-capable models (ROADMAP.md's largest open item): ids from
-    // /media/upload, the same endpoint the note/document editors already use
-    // for drag-and-drop images: see `_resolve_chat_images` (routes_chat.py)
-    // for how an id becomes a data URI the provider actually sends.
-    if (imageMediaIds?.length) body.image_media_ids = imageMediaIds;
-    //: Documents and files must be sent here too: `/chat/stream` is the path the Chat tab uses, and a chip that never reached the model was a shipped bug.
-    if (documentIds?.length) body.document_ids = documentIds;
-    if (fileIds?.length) body.file_ids = fileIds;
-    if (mediaFileIds?.length) body.media_file_ids = mediaFileIds;
-    //: A mind map attached by hand (MINDMAP_PLAN.md §5 item 11). Its own field, not folded
-    //: into `note_ids`, because a board's `content` is the single line `# My map`, sent as
-    //: a note the model would get a heading and be told it was a map.
-    //: `_attached_boards` (routes_chat.py) turns the id into the outline instead.
-    if (boardIds?.length) body.board_ids = boardIds;
-    if (guides?.length) body.guides = guides; // L-chat-842: by name; the server owns what each says.
+    streamChatEvents.attachmentsBody(body, { noteIds, imageMediaIds, documentIds, fileIds, mediaFileIds, boardIds, guides });
     // Running a skill sends its name, not its prompt: the server owns what a
     // skill is, the steps, the values, the tools it may use, so the two
     // definitions can't drift apart.
@@ -301,8 +286,28 @@
       idleMessage: "The model stopped responding. It may still be loading a large model, or Ollama may have stalled, try again, or check Settings, Models.",
     });
   }
+  //: What the person attached, by id (split out of `streamChatEvents` by job): each field only when something is attached.
+  streamChatEvents.attachmentsBody = (body, { noteIds, imageMediaIds, documentIds, fileIds, mediaFileIds, boardIds, guides }) => {
+    if (noteIds?.length) body.note_ids = noteIds;
+    // Vision-capable models (ROADMAP.md's largest open item): ids from
+    // /media/upload, the same endpoint the note/document editors already use
+    // for drag-and-drop images: see `_resolve_chat_images` (routes_chat.py)
+    // for how an id becomes a data URI the provider actually sends.
+    if (imageMediaIds?.length) body.image_media_ids = imageMediaIds;
+    //: Documents and files must be sent here too: `/chat/stream` is the path the Chat tab uses, and a chip that never reached the model was a shipped bug.
+    if (documentIds?.length) body.document_ids = documentIds;
+    if (fileIds?.length) body.file_ids = fileIds;
+    if (mediaFileIds?.length) body.media_file_ids = mediaFileIds;
+    //: A mind map attached by hand (MINDMAP_PLAN.md §5 item 11). Its own field, not folded
+    //: into `note_ids`, because a board's `content` is the single line `# My map`, sent as
+    //: a note the model would get a heading and be told it was a map.
+    //: `_attached_boards` (routes_chat.py) turns the id into the outline instead.
+    if (boardIds?.length) body.board_ids = boardIds;
+    if (guides?.length) body.guides = guides; // L-chat-842: by name; the server owns what each says.
+  };
+
   //: The skill and plan fields of the request, split from `streamChatEvents`.
-  streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, plan, skillManual, skillManualNote }) => {
+streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOnlyStep, skillStepText, plan, skillManual, skillManualNote }) => {
     if (skill) {
       body.skill = skill;
       if (skillInputs && Object.keys(skillInputs).length) body.skill_inputs = skillInputs;
