@@ -20483,3 +20483,28 @@ input[type="color"].wb-mixed {
   visibility: hidden;
   pointer-events: none;
 }
+
+/* The Documents help keeps one line per section; the rest folds behind "More on this" (L-documents-1546), and a
+   section names only what the open file has: the markdown views are not a Python file's (L-documents-1553). */
+.doc-help-sec > p {
+  margin-block-end: var(--space-1);
+}
+.doc-help-more {
+  margin-block: 0 var(--space-2);
+}
+.doc-help-more > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+#doc-dock-help:not(.doc-is-code) .doc-help-code,
+#doc-dock-help.doc-is-code .doc-help-view,
+#doc-dock-help.doc-is-code .doc-hint-prose,
+#doc-dock-help:not(.doc-is-code) .doc-hint-code,
+#doc-dock-help:not(.doc-is-diagram) .doc-hint-diagram {
+  display: none;
+}
+#doc-dock-help.doc-is-code:not(.doc-is-diagram) .doc-hint-code,
+#doc-dock-help.doc-is-diagram .doc-hint-diagram {
+  display: block;
+}
