@@ -63,9 +63,9 @@ def test_a_question_that_is_not_only_a_sum_goes_to_the_notes(question):
 @pytest.mark.parametrize(
     ("question", "answer"),
     [
-        ("what is 1/0", "1/0 divides by zero, which has no answer."),
+        ("what is 1/0", "That divides by zero, which has no answer."),
         ("what is sqrt(16)", "The square root of 16 is 4."),
-        ("what is 2^1000000", "2^1000000 is too large for me to work out; I keep to answers under a quadrillion."),
+        ("what is 2^1000000", "That is too large for me to work out."),
         ("1 000 + 5", "1 000 + 5 is 1,005."),
         ("3.5e3 + 1", "3.5e3 + 1 is 3,501."),
     ],
@@ -75,3 +75,14 @@ def test_calculator_edge_cases_are_answered_not_sent_to_the_web(question, answer
     result = composer.compose(question, [])
     assert result["shape"] == "utility"
     assert result["text"].startswith(answer)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["make a board", "make the dentist note private", "share the lisbon note", "forget the dentist", "delete my account"],
+)
+def test_act_lines_with_no_handler_say_so_not_unrelated_notes(question):
+    """L-chat-2221: these answered with a notes search for 'dentist' or 'account'."""
+    result = composer.compose(question, [])
+    assert result["shape"] == "utility"
+    assert result["text"].startswith("That is not something I can do from chat.")

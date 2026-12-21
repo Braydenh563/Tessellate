@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Act cards: Confirm and Cancel lock on the first press, a 409 reads as "already done", and focus moves to Undo or the composer instead of BODY (L-chat-2222, L-chat-2225).
+- Act-shaped lines Atlas cannot do (make a board, make a note private, share, forget, delete my account) answer with one plain line instead of unrelated notes (L-chat-2221).
 - Calculator: division by zero and huge powers get a plain refusal, `what is sqrt(16)`, spaced thousands (`1 000 + 5`) and exponents (`3.5e3 + 1`) are worked out instead of falling to the web nudge (L-chat-2220).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).

@@ -125,15 +125,15 @@ def sum_in(question: str, *, refused: bool = False) -> str | None:
 
 
 def refusal(expression: str) -> str | None:
-    """What to say after the sum when it is valid but refused (it ends the sentence), else None."""
+    """The `utility_sum_refused_*` phrase for a sum that is valid but refused, else None."""
     try:
         evaluate(expression)
     except NotArithmetic as exc:
         if not exc.refused:
             return None
         if "division" in str(exc) or "modulo" in str(exc):
-            return "divides by zero, which has no answer."
-        return "is too large for me to work out; I keep to answers under a quadrillion."
+            return "zero"
+        return "large"
     return None
 
 

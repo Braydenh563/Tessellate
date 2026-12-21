@@ -589,7 +589,20 @@ def _generative(text: str) -> bool:
     return bool(_GENERATE.match(text) or _EXPLAIN_SIMPLY.match(text) or writing_acts.matches(text))
 
 
+#: Act-shaped lines with no handler (L-chat-2221): said plainly, never answered with unrelated notes.
+_NO_HANDLER = lazy_compile(
+    r"^(?:please )?(?:(?:make|create|start|build|open|set up) (?:me )?(?:a |an |the )?(?:new )?(?:board|whiteboard|mind ?map)s?\b"
+    r"|(?:make|set|mark|turn) .{1,60} (?:private|public|hidden|locked)"
+    r"|(?:share|publish|send) .{1,60} (?:note|notes|board|doc|document)"
+    r"|forget\b.{0,60}"
+    r"|(?:delete|erase|close|remove) (?:my )?(?:account|profile|everything|all (?:my )?(?:notes|data)))$",
+    re.I,
+)
+
+
 def _other_kind(text: str) -> str | None:
+    if _NO_HANDLER.match(text):
+        return "no_handler"
     if _DIE.match(text) or _COIN.match(text) or _PICK.match(text):
         return "chance"
     if _TRANSLATE.match(text):
@@ -889,7 +902,7 @@ def _answer_sum(ask: _Ask) -> list[tuple]:
     expr = _sum_of(ask.question, ask.text)
     refused = arithmetic.refusal(expr)
     if refused:
-        return [("computed", f"{expr.strip()} {refused}")]
+        return [("phrase", f"utility_sum_refused_{refused}")]
     value = arithmetic.spoken(arithmetic.evaluate(expr))
     read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").replace("%", " mod ").split())
     said = [("computed", f"{expr.strip()} is {value}.")]
@@ -986,6 +999,7 @@ _ANSWERERS = {
     "chance": _answer_chance,
     "translate": lambda ask: [("phrase", "utility_translate")],
     "generate": lambda ask: [("phrase", "utility_generate")],
+    "no_handler": lambda ask: [("phrase", "utility_no_handler")],
     "web": lambda ask: [("phrase", "utility_web_on" if web_on() else "utility_web_off")],
 }
 
