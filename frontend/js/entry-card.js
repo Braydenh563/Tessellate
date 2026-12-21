@@ -1414,6 +1414,15 @@
           { pinned: !was }
         );
         await loadEntries();
+        //: The row moves from under the pointer, so say so and mark where it went (L-general-2070).
+        announce(was ? "Removed from Favourites." : "Added to Favourites. It moved to the top.");
+        const moved = noteRowFor(entry.id);
+        if (moved) {
+          moved.classList.remove("flash");
+          void moved.offsetWidth;
+          moved.classList.add("flash");
+          setTimeout(() => moved.classList.remove("flash"), 2700);
+        }
       }
     );
     button.classList.add("favourite-btn");

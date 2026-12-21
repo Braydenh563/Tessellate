@@ -45,3 +45,12 @@ def test_the_sidebar_resize_handle_is_itself_a_24px_target():
     css = _css("05-sidebars-themes.css")
     block = re.search(r":is\(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar\) > \.sidebar-resize,\n\.web-panel-resize \{(.*?)\}", css, re.S).group(1)
     assert "width: 1.5rem" in block
+
+
+def test_2070_favouriting_announces_and_flashes_the_moved_row():
+    from tests._app_js import app_js_text
+
+    js = app_js_text()
+    start = js.index("function favouriteButton(entry)")
+    body = js[start : start + 3500]
+    assert "announce(was ?" in body and "noteRowFor(entry.id)" in body and 'classList.add("flash")' in body

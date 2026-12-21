@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 1 | 0 | 25 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
-| general | 0 | 26 | 1 | 5 | 56 | 27 |
-| all | 0 | 86 | 3 | 9 | 230 | 89 |
+| general | 0 | 25 | 1 | 5 | 56 | 26 |
+| all | 0 | 85 | 3 | 9 | 230 | 88 |
 
 ## Dispatch
 
@@ -160,7 +160,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-2041** `general` open, M: More fast-check properties: graph layout invariants, undo store, search highlight. From L-general-558. Evidence: tests/js_props/props.test.js holds three properties; the graph worker layout invariants (no dot or label overlap, centred) need the layout cut out of graph-worker.js like take() does; optional TLA+ model of the event bus and job queue is unstarted
 - [ ] **L-general-2054** `general` open, M: Tesseract and captioning re-run after a restart for pictures that gave nothing (needs a read-and-found-nothing marker). From w-uimotion-1221, L-general-1009. Evidence: src/tessellate/core/ocr.py:1182 (no text: returns, ocr_text stays NULL), media_process.py:84 _due(upload,'ocr',upload.ocr_text), ai/captioning.py; _ASKED is per process, so a text-free picture is read again by Tesseract on the first note save after each restart; docreader.py:99,194 and ocr_private.py:79 treat '' and NULL alike, so a read-nothing marker needs a tri-state
 - [ ] **L-general-2066** `general` open, M: Long notes are slow on the server: create 3.6 s, save 1.0-1.5 s, GET 0.67 s, /entries list 1.2 s with one 451k-char note; about 7 ms per 1,000 chars on create. Fix: profile the save path, do per-save work incrementally, cap /insights/day input. From w-audit-ui-1221. Evidence: create 5k 266 ms, 200k 1,435 ms, 450k 3,586 ms; PUT 37/160/489/1,562 ms (audit N-7)
-- [ ] **L-general-2070** `general` open, S: Favouriting a row moves it to the top with no announcement or flash; the note leaves under the pointer. From w-audit-ui-1221. Evidence: row 8 clicked, toast list only 'All notes: 207 notes' (audit N-14)
 - [ ] **L-general-2072** `general` open, M: Deep audit ux, docs, code, board, graph agents not run this session (context limit); run them next. Shell H-4 (chat tab switch 334 ms at 4x, worst) belongs on L-general-1107/1778. From w-audit-ui-1221. Evidence: findings-notes.md and findings-shell.md in the worker scratchpad only; ux agent was cancelled mid-run
 - [ ] **L-general-2200** `general` open, M: Offline lock does not cover the SearXNG docker and pip install subprocesses: refuse them while the lock is on. From audit-1221-core. Evidence: src/tessellate/search/searxng_docker.py:223, searxng_install.py:384-405: docker pull and pip install run as subprocesses, outside the in-process Offline lock hook
 - [ ] **L-general-2201** `general` open, M: Pin the SearXNG image by digest and verify the install tarball sha256 and requirements hashes. From audit-1221-core. Evidence: searxng_docker.py:40 IMAGE searxng/searxng:latest unpinned; searxng_install.py:80,240 tarball _download has no sha256, pip requirements unhashed
