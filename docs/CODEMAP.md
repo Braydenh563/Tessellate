@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15822, test files 4850, tests 32177, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15826, test files 4851, tests 32181, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -18077,7 +18077,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15822)
+## Backend modules (15826)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20817,26 +20817,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `options` | src/tessellate/ai/composer_flavor.py:105 |
 | `swap` | src/tessellate/ai/composer_flavor.py:115 |
 
-### src/tessellate/ai/composer_follow.py (18)
+### src/tessellate/ai/composer_follow.py (12)
 
 | Name | File:line |
 |---|---|
 | `Item` | src/tessellate/ai/composer_follow.py:80 |
-| `_body_lines` | src/tessellate/ai/composer_follow.py:229 |
-| `_dated` | src/tessellate/ai/composer_follow.py:206 |
 | `_how_read` | src/tessellate/ai/composer_follow.py:118 |
 | `_item_reply` | src/tessellate/ai/composer_follow.py:125 |
 | `_note` | src/tessellate/ai/composer_follow.py:109 |
-| `_quoted` | src/tessellate/ai/composer_follow.py:223 |
-| `_quoted_notes` | src/tessellate/ai/composer_follow.py:218 |
-| `_shown` | src/tessellate/ai/composer_follow.py:210 |
 | `_why_framed` | src/tessellate/ai/composer_follow.py:164 |
 | `_why_line` | src/tessellate/ai/composer_follow.py:174 |
 | `_why_until` | src/tessellate/ai/composer_follow.py:152 |
 | `_written` | src/tessellate/ai/composer_follow.py:113 |
-| `answer` | src/tessellate/ai/composer_follow.py:249 |
+| `answer` | src/tessellate/ai/composer_follow.py:203 |
 | `items` | src/tessellate/ai/composer_follow.py:92 |
-| `newest` | src/tessellate/ai/composer_follow.py:235 |
 | `nth` | src/tessellate/ai/composer_follow.py:140 |
 | `why` | src/tessellate/ai/composer_follow.py:182 |
 
@@ -23372,6 +23366,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `unreadable` | src/tessellate/ai/composer_web.py:75 |
 | `url_in` | src/tessellate/ai/composer_web.py:35 |
 | `web_off` | src/tessellate/ai/composer_web.py:64 |
+
+### src/tessellate/ai/composer_working_set.py (10)
+
+| Name | File:line |
+|---|---|
+| `_count` | src/tessellate/ai/composer_working_set.py:93 |
+| `_list` | src/tessellate/ai/composer_working_set.py:71 |
+| `_pick` | src/tessellate/ai/composer_working_set.py:82 |
+| `_plain` | src/tessellate/ai/composer_working_set.py:30 |
+| `_sorted` | src/tessellate/ai/composer_working_set.py:75 |
+| `_total` | src/tessellate/ai/composer_working_set.py:101 |
+| `answer` | src/tessellate/ai/composer_working_set.py:111 |
+| `listed_answer` | src/tessellate/ai/composer_working_set.py:48 |
+| `rows` | src/tessellate/ai/composer_working_set.py:34 |
+| `when` | src/tessellate/ai/composer_working_set.py:57 |
 
 ### src/tessellate/ai/composer_write.py (48)
 
@@ -39358,7 +39367,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32177)
+## Tests (32181)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40630,6 +40639,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_window_matrix_l326.py | 3 |
 | tests/test_composer_window_topic_l326.py | 3 |
 | tests/test_composer_windows_1206.py | 14 |
+| tests/test_composer_working_set_738.py | 4 |
 | tests/test_composer_write_redos.py | 3 |
 | tests/test_composer_yearly_244.py | 4 |
 | tests/test_composer_z_1030.py | 3 |

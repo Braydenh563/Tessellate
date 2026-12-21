@@ -4,7 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
-- Composer: "what is my best golf score" reads the shot rounds (lowest wins at golf), "do I need to follow up on anything" with nothing open searches the notes instead of saying All clear, "I need to ..., what exams are coming up?" answers its question, and "which is newest" after a list names the newest note it quoted (L-chat-1894; 30 of 31 owner asks, the floor).
+- Composer: the last answer's lines are the working set for "sort them by date", "which is latest", "how many of them are about X", "total them", "the second one" and "compare them", with model on and off reading the same lines (L-chat-738, slice 1).
+- Composer: "what is my best golf score" reads the shot rounds (lowest wins at golf), "do I need to follow up on anything" with nothing open searches the notes instead of saying All clear, "I need to ..., what exams are coming up?" answers its question, and "which is newest" after a list names the latest day that has come in it (L-chat-1894; 30 of 31 owner asks, the floor).
 - Composer: a table superlative ("which quote was highest") skips a Total row, so the sum is never named as the biggest quote (L-chat-1902; the other ten reds there pass at this head).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).

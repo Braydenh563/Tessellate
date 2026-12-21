@@ -33,10 +33,10 @@ def test_a_need_then_a_question_is_the_question():
     assert question_need.ask_after_need("what exams are coming up?") == "what exams are coming up?"
 
 
-def test_which_is_newest_names_the_newest_note_the_last_answer_quoted(client, session, monkeypatch):
+def test_which_is_newest_is_the_latest_day_that_has_come_in_the_last_list(client, session, monkeypatch):
     _seed(session, monkeypatch)
     history, text = [], ""
     for ask in ("what are my job applications", "and the second one?", "which is newest?"):
         text = _ask_set._ask(client, ask, history[-4:])["text"]
         history.append({"question": ask, "answer": text})
-    assert "newest" in text and "Follow ups" in text
+    assert "Deloitte on 5 December" in text and "newest" in text
