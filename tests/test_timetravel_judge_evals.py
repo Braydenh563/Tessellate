@@ -50,3 +50,24 @@ def test_a_real_model_tells_a_revision_from_a_rewording_from_a_reversal(app_stat
     right = len(PAIRS) - len(wrong)
     print(f"\n  time travel judge: {right} of {len(PAIRS)} right, wrong kinds {wrong}")
     assert right >= MIN_RIGHT, f"{right} of {len(PAIRS)} verdicts right; wrong: {', '.join(wrong)}"
+
+
+@pytest.mark.evals
+@pytest.mark.skipif(not os.environ.get("TESSELLATE_EVALS_EMBED"), reason="export TESSELLATE_EVALS_EMBED=1 to run")
+def test_the_as_of_meaning_rank_on_the_real_embedder(app_state, session):
+    """L-world-class-974's other half: the as-of rank of `timetravel.rewind` with bge-small, not the fake."""
+    pytest.importorskip("fastembed")
+    from datetime import timedelta
+
+    from tessellate.ai import timetravel
+    from tessellate.core import deps
+    from tests.test_time_travel_model import T0, _sports_then_shopping_now
+
+    deps.get_config().set_preference("semantic_auto_install", True)
+    embeddings = deps.get_embeddings()
+    assert embeddings.embed_text("probe") is not None, "the built-in embedder did not load"
+    a, b = _sports_then_shopping_now(session)
+    timetravel.forget_past_vectors()
+    picked = timetravel.rewind(session, "shopping list", T0 + timedelta(days=10), [a, b], embeddings=embeddings)
+    print(f"\n  as-of rank, real embedder: picked {[t.entry.id for t in picked]} (want {b.id} first; under five candidates only the absolute floor applies)")
+    assert picked and picked[0].entry.id == b.id
