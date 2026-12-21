@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 9 | 0 | 0 | 7 | 9 |
-| chat | 0 | 72 | 0 | 2 | 53 | 72 |
+| chat | 0 | 71 | 0 | 2 | 53 | 71 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 184 | 5 | 11 | 229 | 189 |
+| all | 0 | 183 | 5 | 11 | 229 | 188 |
 
 ## Dispatch
 
@@ -121,7 +121,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1540** `chat` open, M: A question that names a note and asks two prices ('From my shop prices note, what do the bicycle and the helmet cost?') is taken by the records reader and lists every money note instead of searching for the named one; tests/test_item_cards_evals.py fails with 0 cited notes. From w-model 2026-12-20, L-chat-656 eval. Evidence: Reproduced without a model: composer_records.parse gives table notes, join money, subject empty; the answer is 'Two notes, newest first:' listing the dentist note too, search mode none. Without the 'From my X note,' prefix, or with one item, keyword search finds the note
-- [ ] **L-chat-1543** `chat` open, S: Grounding guard keeps a reply that restates only the question's own facts, such as a time. From L-general-720 held directive eval 2026-12-21. Evidence: Qwen2.5-1.5B: a reply giving only the asked time in 24-hour form (15:30) is swapped by the grounding guard for the app's Today you wrote answer, which has no time; eval 1 of 3, probes 2 of 4
 - [ ] **L-chat-1544** `chat` open, M: A forced round on llama-server can come back as prose: tool_choice required is not held for Qwen2.5, so the web-first rule misses; recommendation: on prose in a forced round, hold it back and retry with the call prefilled or a schema-constrained request. From w-model 2026-12-21. Evidence: Qwen2.5-1.5B on llama-server --jinja: direct tool_choice required requests 1 of 3 calls (prose first); /chat/stream web eval 1 of 5 on 579006c0a, the forced rounds streamed 550 prose tokens and were cut at the reply cap; 3 of 5 on an earlier run
 - [ ] **L-chat-1460** `chat` open, M: Measure follow-up trimming on a real model: shorten the last answer on no-retrieval follow-ups without breaking 'save that as a note'. From L-chat-825 follow-up. Evidence: Notes shortened (followup_context.py); answer clipping left at 600/4000, needs scratchpad/llama-dev.sh serve and pytest -m evals
 - [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport

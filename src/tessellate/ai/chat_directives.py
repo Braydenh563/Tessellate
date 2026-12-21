@@ -35,7 +35,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from tessellate.ai import directive_scope, meaning, style_asks, variants
-from tessellate.ai.chat_directives_render import local, whole
+from tessellate.ai.chat_directives_render import clock_pairs, local, whole
 from tessellate.core.lazyre import lazy_compile
 
 log = logging.getLogger(__name__)
@@ -360,6 +360,7 @@ class Turn:
     question: str | None = None  # what is left to answer, when it also asked something
     tail: str = ""  # said after that answer
     once: list[str] = field(default_factory=list)  # for this answer only ("in 24 hour time")
+    asked: str = ""  # the message as typed, for the clock example the model is shown (`_line`)
 
 
 @dataclass
@@ -554,7 +555,7 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
     saved = [] if private else _saved(session)
     last_q, last_a = _last(history)
     r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts, own_shorter)
-    turn = Turn(held=held_from(history))
+    turn = Turn(held=held_from(history), asked=str(question or ""))
     for step in (_choice, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):
             break
@@ -564,12 +565,20 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
 
 # The model -----------------------------------------------------------------
 
-def _line(told: tuple, off: tuple) -> str:
+def _prompt(key: str, asked: str) -> str:
+    """One directive's instruction; a clock's example is the asked time worked out (`clock_pairs`)."""
+    pairs = clock_pairs(asked, key)
+    if not pairs:
+        return spec(key).prompt
+    return f"{spec(key).prompt.split(', as ')[0]} ({'; '.join(pairs)})"
+
+
+def _line(told: tuple, off: tuple, asked: str = "") -> str:
     """The model's line for the conversation's own directives (the saved ones
     already reach it as USER PREFERENCE lines, `memory.persona_with_memory`)."""
     if not told and not off:
         return ""
-    said = [f"In this conversation, {'; '.join(spec(k).prompt for k in told)}." if told else ""]
+    said = [f"In this conversation, {'; '.join(_prompt(k, asked) for k in told)}." if told else ""]
     if off:
         said.append(f"Ignore the saved preference for {_labels(list(off))} here.")
     said.append("This shapes your replies only, never text you write into notes, documents or edits.")
@@ -584,7 +593,7 @@ def scope(turn: Turn | None):
     """The turn's own directives in force for a model call made inside it."""
     told = tuple(k for k in [*(turn.held or []), *turn.once] if not k.startswith("-")) if turn else ()
     off = tuple(k[1:] for k in (turn.held or []) if k.startswith("-")) if turn else ()
-    with directive_scope.live(_line(told, off)):
+    with directive_scope.live(_line(told, off, turn.asked if turn else "")):
         yield
 
 
