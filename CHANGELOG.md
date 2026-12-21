@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Edit, Read and the other view buttons keep their own description when a file can take them (the sync removed it for every enabled button), so a screen reader and the deepflows Read step find it again.
 - Graph: the legend wire (`graphLegendWire`) is exported from `graph-canvas-legend.js` and read by the render, so drawing the map no longer throws `graphLegendWire is not defined` (which broke the deepflows graph, document, palette and tabs flows).
 - Documents: the run notice is a property of `docDebugBreaks`, not a shared global, so the shared-scope count is back at its cap.
 - Tests: the clock pin lists routes_review and revision_sitting, `core/clock.on_users_zone` reads the machine zone through `_now`, the long-run prose bound counts CPU time, and the moved `chatTypeTarget` keeps its complexity seed under its new file.
