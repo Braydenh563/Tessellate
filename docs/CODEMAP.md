@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10125, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15424, test files 4729, tests 31607, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10125, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15424, test files 4729, tests 31608, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
 ## Frontend functions (10125)
 
@@ -38573,7 +38573,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31607)
+## Tests (31608)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39430,6 +39430,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companionreact_stage_927.py | 1 |
 | tests/test_compare_digest_nonascii.py | 6 |
 | tests/test_complexity.py | 5 |
+| tests/test_complexity_js.py | 4 |
 | tests/test_complexity_ratchet.py | 1 |
 | tests/test_composed_draft_chatplan59.py | 2 |
 | tests/test_composer_1028.py | 25 |
@@ -41014,7 +41015,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_joke_about_nothing.py | 2 |
 | tests/test_joke_note_names_l236.py | 2 |
 | tests/test_joke_source_1114.py | 3 |
-| tests/test_js_branch_count.py | 3 |
 | tests/test_js_function_size.py | 4 |
 | tests/test_js_link_regex_redos.py | 3 |
 | tests/test_js_link_strip_redos.py | 2 |

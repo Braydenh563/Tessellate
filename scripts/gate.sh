@@ -115,6 +115,8 @@ LINTS=(tests/test_style_scale.py tests/test_ui_signatures.py tests/test_css_brac
   # Per-function line seeds: reads every frontend file, so an edit inside a
   # seeded function selects it only by luck (2026-12-07, nameMarkBuddyBuild).
   tests/test_js_function_size.py
+  # The per-function complexity seed (L-general-668): the same reason.
+  tests/test_complexity_js.py
   # The whole boot (every script and stylesheet index.html loads, gzipped as
   # served), the breakpoint set, and "fully local" (no other host in what is
   # served): each reads every frontend file at once, so no one file's name

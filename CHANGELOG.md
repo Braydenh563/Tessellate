@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Tests: a frontend complexity ratchet (scripts/complexity_js.py, a dependency-free lexer that matches ESLint 10.1 `complexity` on the fixture and 331 of 336 offenders; tests/test_complexity_js.py, seed of the 336 functions over 25, entryItem 188), replacing the branch count that folded nested functions into their parent at 60; in the gate.sh lint set (L-general-668).
 - Background jobs: a durable job row records the app version that wrote it and its space; an older app leaves a newer row queued instead of running it, `/jobs` and its stream show a space its own and the notebook-wide jobs, and every timer and thread pool now comes from `core/jobs.py` (migration c7e2a9d4f1b3, with a down path; L-general-1631; tests/test_jobs_schema_space_1631.py).
 - Notes: a card's category chip menu leads with why the note is there ("Filed from your words, 59% sure", "You filed it here", "Waiting for a category") and "Not right? Move it", reachable by touch and keyboard (L-general-615, partly: a visible waiting badge on the card is left).
 - Atlas: the eased looks a board gesture held (a crossfade mid-way) play on when it ends while the figure still rests, not frozen until input (L-general-1780; tests/test_companion_rest_w14.py).
