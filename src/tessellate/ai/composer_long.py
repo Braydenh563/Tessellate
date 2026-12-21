@@ -273,11 +273,20 @@ def _without_reported(sentence: str) -> str:
     return (sentence[: cut + 1 if cut >= 0 else 0] + " " + sentence[found.end() :]).strip(" ,")
 
 
+#: A first-person lead-in, then a comma and the question that ends the message ("i need to plan my week, what
+#: exams are coming up?"): the last clause is the question (L-chat-949), though no auxiliary follows the wh-word.
+_LAST_CLAUSE = lazy_compile(rf",\s+(?=(?:{_WH})\b[^,?]*\?\s*$)", re.I)
+
+
+def _last_clause_ask(sentence: str):
+    return _LAST_CLAUSE.search(sentence) if sentence.rstrip().endswith("?") and _HEDGE.match(sentence.strip()) else None
+
+
 def _split_trailing(sentence: str) -> list[str]:
     """A sentence that tells, then asks after a comma, as its two halves."""
     if _asks(sentence):
         return [sentence]
-    found = _TRAILING_ASK.search(sentence)
+    found = _TRAILING_ASK.search(sentence) or _last_clause_ask(sentence)
     #: "Lisbon or Tokyo, which is cheaper": the half before the comma is the choice the ask is between, not a
     #: thing told; split, the ask lost its sides to "which is cheaper about lisbon tokyo" (z58, 1031, 1108).
     if found and _CHOICES.search(sentence[: found.start()]):

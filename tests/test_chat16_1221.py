@@ -1,0 +1,44 @@
+"""Chat worker 16 (2020-12-21): closers, a question after a lead-in, no subject from a continuation."""
+
+from __future__ import annotations
+
+from datetime import date
+
+import pytest
+
+from tessellate.ai import composer, composer_long, composer_smalltalk, intent
+
+TODAY = date(2026, 12, 20)
+NOTES = [
+    {"id": 1, "content": "# Accounting exam\nAccounting exam is on 12 January at 9am.", "created_at": "2026-12-01T10:00:00", "tags": []},
+    {"id": 2, "content": "# Marketing Principles\nMarketing Principles exam is on 14 January at 2pm.", "created_at": "2026-12-02T10:00:00", "tags": []},
+]
+
+
+def test_a_question_after_a_first_person_lead_in_is_a_question():
+    """L-chat-949: answered from its last clause, not offered as a journal entry."""
+    text = "i need to figure out what to study this week, what exams are coming up?"
+    assert composer_long.read(text).question.startswith("what exams are coming up")
+    answer = composer.compose(text, NOTES, today=TODAY)["text"]
+    assert "journal entry" not in answer and "exam is on" in answer
+
+
+@pytest.mark.parametrize("text", ["actually never mind", "oh never mind", "forget it", "scrap that", "ok cool ty"])
+def test_closers_are_small_talk_never_a_search(text):
+    assert intent.classify(text) == intent.SMALLTALK
+
+
+@pytest.mark.parametrize("last", ["tell me more", "go on", "what else"])
+def test_a_continuation_offers_no_subject(last):
+    """L-chat-739: 'ok cool ty' after 'tell me more' offered 'more details on “more”'."""
+    assert composer_smalltalk._talked_about(last) == ""
+
+
+def test_a_typo_is_read_as_the_notebooks_word_before_an_article_split():
+    """L-chat-747: 'acounting' is 'accounting' (three notes hold it), never 'a counting'."""
+    from tessellate.ai import spelling
+
+    assert spelling.fix("acounting", after="exam", before="the", known=frozenset({"accounting"}))[0] == "accounting"
+    assert spelling.fix("abutton", after="to", before="the", known=frozenset({"accounting"}))[0] == "a button"
+    text = composer.compose("wen is the acounting exam", NOTES, today=TODAY)["text"]
+    assert "a counting" not in text and "Accounting exam is on 12 January" in text

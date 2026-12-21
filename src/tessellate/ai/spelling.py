@@ -644,6 +644,11 @@ def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None
     if _is_word(word):
         return _respelt(word, distance) or _rare_real(word, distance)
     special = _fixed_phrase(word, after)
+    if special and special[0].startswith("a ") and known:
+        #: "acounting" in a notebook that holds "accounting" is that word, not "a counting" (L-chat-747).
+        own = _fix(word, after.lower(), before.lower(), distance, known)
+        if own and own[0] in known:
+            return own
     if special:
         return special
     read = _fix(word, after.lower(), before.lower(), distance, known)
