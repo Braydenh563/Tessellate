@@ -52,7 +52,7 @@ _CROSS = re.compile(rf"{_LEAD}(?:cross-?link|link|connect)\s+(?:the )?(?P<a>.+?)
 _DIAGRAM = re.compile(rf"{_LEAD}draw\s+(?:me\s+)?(?:a |the )?(?:diagram|tree)\s+of\s+(?P<r>.+?)\s+(?:with|showing|from|made of)\s+(?P<k>.+?)(?:\s+{_ON})?$", re.I)
 _DOCUMENT = re.compile(
     rf"{_LEAD}(?:write|create|make|start|draft)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:document|doc|report|essay|write-?up)\s+(?:called|named|titled|about|on)\s+(?P<t>[^:]+?)\s*:\s*(?P<b>.+)$", re.I)
-_SKILL = re.compile(rf"{_LEAD}save\s+(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
+_SKILL = re.compile(rf"{_LEAD}(?:save|make|create|add)\s+(?:me\s+)?(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
 _CHECK = re.compile(rf"{_LEAD}(?:check|audit|re-?read)\s+what\s+(?:you|it|atlas)(?:['’]ve| have| has| had)?\s+learned$", re.I)
 _STEP = 200
 _SPLIT = re.compile(r"\s*(?:,|;|\band\b)\s*", re.I)

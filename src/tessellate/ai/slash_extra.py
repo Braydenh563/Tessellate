@@ -45,6 +45,7 @@ SAID: dict[str, Callable[[str], str | None]] = {
     "new": lambda arg: f"create a note: {arg}" if arg else None,
     "list": _list_said,
     **slash_make.SAID,
+    **slash_make.PLACED,
 }
 GUIDE = {
     "open": "Say which note: /open dentist opens the note that name fits best.",
@@ -143,6 +144,7 @@ RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "onthisday": _onthisday,
     "questions": _questions,
     "time": lambda session, arg, now: "",  # every /time is a sentence, bare too: never run
+    **{name: (lambda session, arg, now: "") for name in slash_make.PLACED},  # sentences bare too (L-chat-1112)
     **{name: _guide(name) for name in GUIDE},
     "list": lambda session, arg, now: slash_list.run(session, arg, now, _LIST_GUIDE),
 }

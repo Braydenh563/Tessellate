@@ -793,5 +793,5 @@
     // No BroadcastChannel: the stand-alone window offers its own Undo.
   }
 
-  Object.assign(window, { announceSavedNote, chatKeep, createNoteSafely, flushNoteOutbox, noteEditOutboxAdd, noteOutbox, noteOutboxAdd, openQuickNote, pasteClipboardAsNote, quickNoteReminder, reminderFromChatAnswer, renderPendingNoteRows, saveChatAnswerAsNote });
+  Object.assign(window, { announceSavedNote, chatKeep, clipPastedLink, createNoteSafely, flushNoteOutbox, noteEditOutboxAdd, noteOutbox, noteOutboxAdd, openQuickNote, pasteClipboardAsNote, quickNoteReminder, reminderFromChatAnswer, renderPendingNoteRows, saveChatAnswerAsNote });
 })();

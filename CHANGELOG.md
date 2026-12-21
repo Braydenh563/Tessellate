@@ -5,6 +5,8 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Chat: /idea, /template, /event, /skill, /folder, /clip, /journal, /daily, /dictate and /undo, each also said in words; "tagged X" and "in <category>" at the end of a new note set its tags and category; a blank document and an unnamed board open where they are made with no model; a made note's done card has Open (L-chat-1112).
+
 - Chat, no model: a sentence that could be two commands says which it ran and offers the other to tap, and a question asking for several lists ("show my open todos and my pinned notes", "what did I write today and what's due") runs each command in order, each under its own head. Closes L-chat-1111.
 - Chat: choosing /list from the / menu guides it a step at a time: tick the kinds, then when they changed, then a word, each choice writing the command in the box, with Back and Cancel. Closes L-chat-1110.
 - Chat: saved quizzes and decks come back for review on a spaced schedule (1, 3, 7, 14, 30, 60 days; a pass at 80% moves a set up a step, a miss starts it over). "What's due for review" lists them with start chips, the library line says when each is due, and a finished deck counts as a review. Closes L-chat-828.

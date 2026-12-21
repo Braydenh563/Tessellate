@@ -47,6 +47,16 @@ TABLE: tuple[tuple[str, str, str, str], ...] = (
     ('category', '/category <name>', 'a new category.', '/category Errands'),
     ('tag', '/tag <note> <tag>', 'a tag put on the note a name fits.', '/tag dentist health'),
     ('link', '/link <note> to <note>', 'a link between two notes.', '/link dentist to haircut'),
+    ('idea', '/idea <words>', 'a note of your idea, tagged idea.', '/idea a garden by the shed'),
+    ('template', '/template <name>', 'a note template, with sections if you name them.', '/template Weekly with sections Wins, Misses'),
+    ('event', '/event <what and when>', 'an event on the timeline.', '/event gym Friday at 3pm'),
+    ('skill', '/skill <name>: <what it does>', 'a saved skill for Atlas.', '/skill Tidy: sort my notes into categories'),
+    ('folder', '/folder <name>', 'a new folder, which is a category.', '/folder Errands'),
+    ('clip', '/clip <address>', 'a web page kept as a note, once you say so.', '/clip https://example.com'),
+    ('journal', '/journal', 'today\'s note, started if the day has none.', '/journal'),
+    ('daily', '/daily', 'today\'s note, the same as /journal.', '/daily'),
+    ('dictate', '/dictate', 'the chat box listening to your voice.', '/dictate'),
+    ('undo', '/undo', 'the last change taken back.', '/undo'),
     ('tools', '/tools [n]', 'the assistant\'s last tool calls and what came back.', '/tools 5'),
     ('help', '/help [command]', 'these commands, or how to type one.', '/help made'),
 )
@@ -57,25 +67,27 @@ MORE = ("edited", "with", "starred", "thisweek", "onthisday", "questions", "list
 
 
 #: The commands that make things (L-chat-856), each a sentence in disguise (`slash_make`).
-MAKE = ("note", "quick", "checklist", "meeting", "remind", "board", "map", "doc", "goal", "category", "tag", "link")
+MAKE = ("note", "quick", "checklist", "meeting", "remind", "board", "map", "doc", "goal", "category", "tag", "link",
+        "idea", "template", "event", "skill", "folder", "clip")
+#: The ones that open a place with no words needed (L-chat-1112, `slash_make.PLACED`).
+PLACES = ("journal", "daily", "dictate", "undo")
 
 
 def topic() -> dict:
     """The Guide topic for the first wave, written from the registry; it names the second."""
-    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name not in MORE + MAKE)
-    also = ", ".join(f"/{name}" for name in MORE + MAKE)
+    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name not in MORE + MAKE + PLACES)
+    also = ", ".join(f"/{name}" for name in MORE + MAKE + PLACES)
     return {
         "id": "slash-commands",
         "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
                      "link preview", "hover a link", "find my board", "random board"),
         "body": (
             "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
-            f"{listed} Typing / opens a menu with a row for each command; one that takes words "
-            "fills the box, waits for them and shows chips for its values. Asking in plain words "
+            f"{listed} Typing / opens a menu of them; one that takes words "
+            "fills the box and shows chips for its values. Asking in plain words "
             "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
             "a bar each; /recent, /today and /made draw a small timeline, or where your notes run on an empty day. "
-            "\"list my diagrams\" or \"a random board\" "
-            "answer with links. A link in a reply previews on hover, focus or a press; one to three notes "
+            "A link in a reply previews on hover, focus or a press; one to three notes "
             f"also show as cards under it. More: {also}."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
@@ -107,7 +119,7 @@ def more_topic() -> dict:
 
 def make_topic() -> dict:
     """The commands that make things (L-chat-856), from the same registry."""
-    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name in MAKE)
+    listed = " ".join(f"{usage}: {summary}" for name, usage, summary, _ in TABLE if name in MAKE + PLACES)
     return {
         "id": "slash-commands-make",
         "keywords": ("commands that make things", "creation commands", "note command", "remind command", "board command", "map command",
@@ -116,7 +128,9 @@ def make_topic() -> dict:
             f"Commands that make things, typed in the chat box. {listed} "
             "Each is read as the plain sentence it stands for, so \"/board Trip\" and \"create a board called Trip\" are one thing. "
             "Atlas shows what it would do as a card, and nothing is made until you press Confirm; Cancel drops it. "
-            "A command typed without its words says how to type it."
+            "A command typed without its words says how to type it. "
+            "\"tagged idea\" at the end of a new note tags it, and \"in Travel\" files it there when that category exists. "
+            "/doc, a board with no name, /clip and /journal open the page where the thing is made, and you press there to make it."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }

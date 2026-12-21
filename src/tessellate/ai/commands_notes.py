@@ -6,7 +6,10 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
-from tessellate.ai import find_topic, note_recency
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from tessellate.ai import find_topic, note_recency, place_acts
 from tessellate.ai.filed_name import filed_listing
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
@@ -118,7 +121,31 @@ def _is_not_a_note(head: str, rest: str, needs_colon: bool) -> bool:
     return head == "note to self" and bool(_NOT_AN_ACT_AFTER_HEAD.match(rest))
 
 
+_TAGGED_END = lazy_compile(r"\s+tagged(?:\s+with)?\s+(?P<t>#?[\w-]+(?:(?:\s*,\s*|\s+and\s+)#?[\w-]+){0,4})\s*$", re.I)
+_IN_END = lazy_compile(r"\s+in\s+(?:the\s+|my\s+)?(?P<c>[\w&' -]{1,40}?)(?:\s+category)?\s*$", re.I)
+
+
+def _with_suffixes(found: dict | None) -> dict | None:
+    """"... tagged idea", "... in Travel": the tags said and the category it may name, off the note's words
+    (L-chat-1112). A category is only a reading here: the plan keeps the words unless one by that name exists."""
+    if not found or found.get("intent") != "new_note" or not found.get("content"):
+        return found
+    content = found["content"]
+    tags: list[str] = []
+    if tagged := _TAGGED_END.search(content):
+        tags = [t.lstrip("#").lower() for t in re.split(r"\s*,\s*|\s+and\s+", tagged.group("t")) if t.lstrip("#")]
+        content = content[:tagged.start()].rstrip(" ,.")
+    found = {**found, "content": content, **({"tags": tags} if tags else {})}
+    if (into := _IN_END.search(content)) and content[:into.start()].strip():
+        found["in"] = into.group("c").strip()
+    return found if content else None
+
+
 def _new_note(text: str) -> dict | None:
+    return _with_suffixes(_new_note_said(text))
+
+
+def _new_note_said(text: str) -> dict | None:
     low = text.lower()
     if low.strip(" .:-") in _BARE_NOTE:
         return {"intent": "new_note", "content": "", "no_subject": True}
@@ -394,6 +421,8 @@ def _navigate(text: str) -> dict | None:
 def _plan_navigate(parsed: dict) -> dict:
     if parsed["surface"] == "clock":
         return _plan_clock(parsed)
+    if placed := place_acts.plan(parsed):
+        return placed
     return {"line": f"Opening {parsed['surface']}.", "navigate": parsed["surface"]}
 
 
@@ -450,3 +479,25 @@ def _pin(text: str) -> dict | None:
             found = _one_target(rest, bare=True)
             return {"intent": intent, **found} if found else None
     return None
+
+
+def _existing_category(session: Session, name: str) -> str | None:
+    from tessellate.core.database import Category
+
+    wanted = name.casefold()
+    for existing in session.scalars(select(Category.name)):
+        if existing and existing.casefold() == wanted:
+            return existing
+    return None
+
+
+def _note_arguments(session: Session, parsed: dict) -> dict:
+    """create_note's words, and the tags and the category a trailing "tagged X" or "in X" named
+    (L-chat-1112). "in X" is the category only when one by that name exists; otherwise it is words."""
+    args: dict = {"content": parsed["content"]}
+    if parsed.get("tags"):
+        args["tags"] = parsed["tags"]
+    if parsed.get("in") and (category := _existing_category(session, parsed["in"])):
+        args["category"] = category
+        args["content"] = parsed["content"][:parsed["content"].lower().rfind(" in ")].rstrip(" ,.")
+    return args

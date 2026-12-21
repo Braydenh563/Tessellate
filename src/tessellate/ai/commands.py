@@ -37,7 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, surface_acts, task_acts, template_acts, topic_acts, when
-from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, recognise
+from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, place_acts, recognise
 from tessellate.ai import composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -45,7 +45,8 @@ from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai.commands_text import (_put_back, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
 from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag)
-from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, _navigate, _new_note, _pin, _plan_navigate)
+from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
+                                          _plan_navigate)
 
 #: The verbs of the grammar (decision 38), as said in `Command.verb`.
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
@@ -506,7 +507,7 @@ def _bare_event(text: str, now: datetime, locale: str | None) -> dict | None:
 
 
 def _read_folded(command: str, question: bool, polite: bool, urgent: bool, now: datetime, locale: str | None) -> dict | None:
-    for reader in (address.read_set, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, template_acts.read, rename_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _event_ask(t, now, locale), lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
+    for reader in (address.read_set, place_acts.read, object_acts.read_make, lambda t: parity_acts.read(t, _one_target, lambda w: _time_of(w, now, locale)), lambda t: library_acts.read(t, _one_target), board_acts.read, lambda t: app_acts.read(t, lambda r: _reminder(r, now, locale)), chat_acts.read, template_acts.read, rename_acts.read, goal_acts.read, topic_acts.read, doc_acts.read, lambda t: surface_acts.read(t, _one_target), anchor_acts.read, task_acts.read_checklist_note, _meeting, _clock_ask, lambda t: _event_ask(t, now, locale), lambda t: _reminder(t, now, locale), lambda t: task_acts.read_add(t, lambda r: _reminder(r, now, locale)),
                    task_acts.read_uncomplete, task_acts.read_complete, task_acts.read_cancel, lambda t: task_acts.read_snooze(t, lambda w: _time_of(w, now, locale)), lambda t: _bare_call(t, now, locale), lambda t: _bare_event(t, now, locale), _new_note, _untag, _tag, lambda t: _move_or_reschedule(t, lambda w: _time_of(w, now, locale)), _delete, _pin, _link, object_acts.read_rename, lambda t: object_acts.read_restore(t, _one_target), _rename,
                    _append, _similar, _summarise, open_acts.read, _navigate, _find):
         found = reader(command)
@@ -620,16 +621,6 @@ def _attached(session: Session, note_ids: list[int] | None) -> list:
         if entry is not None:
             out.append(entry)
     return out
-
-
-def _existing_category(session: Session, name: str) -> str | None:
-    from tessellate.core.database import Category
-
-    wanted = name.casefold()
-    for existing in session.scalars(select(Category.name)):
-        if existing and existing.casefold() == wanted:
-            return existing
-    return None
 
 
 def _split_allowed(entries: list) -> tuple[list, list[dict]]:
@@ -904,16 +895,18 @@ def _plan_new_note(session: Session, parsed: dict) -> dict:
     into = task_acts.plan_into_list(session, parsed, _card) if parsed.get("checklist") else None
     if into is not None:
         return into
-    steps = [{"name": "create_note", "arguments": {"content": parsed["content"]}}]
+    steps = [{"name": "create_note", "arguments": _note_arguments(session, parsed)}]
     #: A named note ("called X with Y") has a title line and a body: said as
     #: `“X”: Y`, never with the line break in the sentence.
-    title, _, body = parsed["content"].partition("\n")
+    args = steps[0]["arguments"]
+    title, _, body = args["content"].partition("\n")
     title = title.lstrip("# ")
     #: An empty checklist line is not words to say (L194); read line by line, not one `(...\s+...)+` regex (CodeQL 2612).
     body = "" if body.strip() and all(" ".join(ln.split()) in {"- [ ]", "* [ ]", "+ [ ]"} for ln in body.strip().splitlines()) else body
     label = f"Make a new note “{_clip(title, 50)}”: {_clip(body.strip(), 50)}" if body.strip() else f"Make a new note: “{_clip(title, 80)}”"
+    label += (f" in {args['category']}" if args.get("category") else "") + (", tagged " + " ".join(f"#{t}" for t in args["tags"]) if args.get("tags") else "")
     card = _card(label, steps)
-    if _has_note_saying(session, parsed["content"]):
+    if _has_note_saying(session, args["content"]):
         return _add_another(f"a note “{_clip(title, 60)}”", card)
     return {"line": f"{label}.", "card": card}
 

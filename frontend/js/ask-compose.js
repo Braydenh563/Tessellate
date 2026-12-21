@@ -231,7 +231,7 @@
     //: note or a pin ran at once), so the card carries only Undo; drawing the
     //: sentence again made the bubble say it twice. The words stay on the card
     //: as its accessible name, and a run with nothing to undo draws no card.
-    const done = (summary, undo, steps, said = false, again = false) => {
+    const done = (summary, undo, steps, said = false, again = false, made = null) => {
       delete card.dataset.pendingAct;
       //: A Confirmed card wrote: Regenerate on this answer asks first (sm-1111 row 16, `confirmRerun`).
       const answer = card.closest(".msg");
@@ -260,6 +260,9 @@
           )
         );
       }
+      //: The one note it made or changed, a press away (L-chat-1112); a board or document opens by itself (`open_target`).
+      const note = made?.note_ids?.length === 1 && !made.refs?.length ? made.note_ids[0] : null;
+      if (note != null) row.appendChild(smallButton("Open", "Open the note", () => flashEntry(note)));
       if (said) {
         card.setAttribute("role", "group");
         card.setAttribute("aria-label", summary);
@@ -283,7 +286,7 @@
         smallButton("Confirm", "Do this", () =>
           run(event.steps, (result) => {
             chatHistoryToSend.settle(card, event, "done", { made: result.made });
-            done(result.summary, result.undo, event.steps);
+            done(result.summary, result.undo, event.steps, false, false, result.open ? null : result.made);
             chatOpenActTarget(result.open);
           }),
         false),

@@ -229,7 +229,7 @@ _ACTS = (
         "link Paris to Rome on the Trips mind map", ("a", "b", "map"), "drop_board_link"),
     Act("make_diagram", "create", "draw a tree of new notes", "Names a root and what hangs under it; a note for each is made and laid out as a tree on the whiteboard after you confirm, and Undo takes the cards off and bins the notes.",
         "draw a diagram of Trips with Paris, Rome and Oslo", ("root", "children"), "delete_board_item"),
-    Act("make_document", "create", "write a document", "Names the title and gives the text after a colon (write a document called Harbor report: the findings); it is saved after you confirm, and Undo bins it. With no text, Chat says writing one needs a model.",
+    Act("make_document", "create", "write a document", "Names the title and gives the text after a colon (write a document called Harbor report: the findings); it is saved after you confirm, and Undo bins it. With a title and no text, the page asks you to make a blank one; writing the text needs a model.",
         "write a document called Harbor report: Findings for the harbor", ("title", "body"), "delete_document"),
     Act("make_skill", "add", "save a skill", "Names the skill and what it does (save a skill called Weekly tidy that tidies my notes); it is saved after you confirm, and Undo deletes it.",
         "save a skill called Weekly tidy that tidies my notes", ("name", "prompt"), "delete_skill"),
