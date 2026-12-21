@@ -22,7 +22,7 @@ import re
 from collections.abc import Iterable
 
 from tessellate.ai import persona_build as pb
-from tessellate.ai import persona_clock
+from tessellate.ai import phrasing
 from tessellate.ai import persona_voices as pv
 from tessellate.ai.greeting_voice import Voice
 
@@ -78,5 +78,5 @@ def dressed(text: str, voice: Voice, seed: str, *, lead: bool = True, turn: int 
     if not names or not text.strip() or not lead or turn % 3 or is_structured(text):
         return text
     key, recent = f"{seed}|{'+'.join(names)}|{voice.who}|{voice.mark}", "\n".join(said)
-    pool = persona_clock.keep(_order("open", names, voice.who, f"{key}|open"), hour)
+    pool = phrasing.keep(_order("open", names, voice.who, f"{key}|open"), hour)
     return "\n\n".join([_pick(pool, turn // 3, recent), text.strip()]) if pool else text

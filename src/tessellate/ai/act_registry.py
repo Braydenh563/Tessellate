@@ -84,7 +84,7 @@ def propose(session, text: str, now, note_ids: list[int] | None = None) -> dict 
 #: (the owner, 2026-11-10, "any and all actions need the user's consent"). A
 #: typed yes confirms the card that waits (`ai/consent.py`), a typed no drops it.
 CONFIRM_INTENTS = frozenset({
-    "reminder", "complete", "uncomplete", "cancel", "snooze", "reschedule", "archive", "unarchive", "tag_many", "make_board", "new_note", "meeting", "pin", "unpin",
+    "reminder", "event", "complete", "uncomplete", "cancel", "snooze", "reschedule", "archive", "unarchive", "tag_many", "make_board", "new_note", "meeting", "pin", "unpin",
     "delete", "rename", "rename_tag", "rename_category", "create_category", "delete_category", "merge_categories", "delete_tag", "edit_text", "to_reminders", "restore", "move", "tag", "untag", "link", "unlink", "append", "set_name",
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
@@ -129,6 +129,8 @@ class Act:
 _ACTS = (
     Act("reminder", "remind", "set a reminder", "Say what and when; it is set after you confirm. Say add buy stamps to my todo, with no time, to put a checklist line on your Todo note instead.",
         "remind me to call mum on Friday at 9", ("text", "due_at"), "delete_reminder"),
+    Act("event", "add", "add a calendar event", "Say what and when; it is added to the calendar after you confirm, and Undo bins it.",
+        "add an event gym Friday 3pm", ("text", "due_at"), "delete_reminder"),
     Act("complete", "complete", "tick off a task", "Names a reminder or a checklist line; it is ticked after you confirm, and asked about if more than one fits. After a list, tick the first one counts from that list.",
         "tick off buy milk", (), "complete_reminder", stem="Tick off "),
     Act("uncomplete", "complete", "untick a task", "Names a ticked reminder or checklist line; it is reopened after you confirm.",
@@ -310,7 +312,7 @@ ACTS: dict[str, Act] = {a.intent: a for a in _ACTS}
 TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "add_board_shape": ("board_shape",), "add_map_node": ("map_node",), "add_whiteboard_card": ("board_card",),
     "add_whiteboard_link": ("board_link",), "archive_note": ("archive", "unarchive"), "audit_link_reasons": "agent",
-    "add_event": "L-chat-1670", "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": ("notes_export",),
+    "add_event": ("event",), "check_learned": ("check_learned",), "complete_reminder": ("complete", "uncomplete"), "delete_reminder": ("cancel",), "export_notes": ("notes_export",),
     "create_category": ("create_category",), "create_document": ("make_document",), "create_mindmap": ("make_map",),
     "create_note": ("new_note", "meeting"), "delete_board_item": ("board_remove",), "delete_category": ("delete_category",),
     "delete_document": ("delete_document",), "delete_note": ("delete",), "delete_skill": ("delete_skill",),
@@ -429,7 +431,7 @@ def guide_topic() -> dict:
                      "with no model running", "undo an act", "things chat does"),
         "badge": {"label": "Chat", "tab": "chat"},
         "body": "Chat does these from one sentence, with no model: " + "; ".join(lines) + "."
-        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note to put a bullet in the daily note, or put it in today's note to add a note itself. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
+        + " Each waits for Confirm, or type yes; Cancel or no drops it. Undo on the card or Ctrl+Z takes it back. Say add buy milk to today's note for a bullet, or put it in today's note for a note. Board, map, document and skill sentences are under Boards, maps and documents by sentence.",
     }
 
 
@@ -453,7 +455,7 @@ def guide_topic_boards() -> dict:
 #: runs no tool.
 ACT_TOOLS: dict[str, str] = {
     "topic_rename": "rename_topic", "topic_merge": "set_topic_edits", "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "notes_export": "export_notes", "set_setting": "set_setting", "study_open": "open_study",
-    "reminder": "set_reminder", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "delete_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
+    "reminder": "set_reminder", "event": "add_event", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "delete_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
     "new_note": "create_note", "meeting": "create_note", "pin": "pin_note", "unpin": "pin_note",
     "link": "link_notes", "unlink": "unlink_notes", "rename": "edit_note", "rename_tag": "rename_tag", "rename_category": "rename_category", "create_category": "create_category", "delete_category": "delete_category", "merge_categories": "merge_categories", "delete_tag": "delete_tag", "edit_text": "edit_note", "to_reminders": "set_reminder", "run_skill": "run_skill", "restore": "restore_note", "append": "edit_note",
     "delete_document": "delete_document", "delete_skill": "delete_skill", "board_card": "add_whiteboard_card", "make_map": "map_from_note", "remember": "save_user_preference", "counter": "create_note",
@@ -537,6 +539,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("edit_tasks", r"\b(?:tick|check) off the .+ task\b|\bpark the .+ task\b|\badd (?:a )?task\b.+ to the .+ note\b"),
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
+    #: The Atlas names, not the notes that mention them (L-chat-1652); "who is Sam" is the entity card's, not a list.
+    ("list_entities", r"^(?:(?:list|show)(?: me)?|who are|which|what) (?:(?:all|every|the) )?(?:my )?(?:people|persons|friends|colleagues|contacts)(?: (?:do i know|in my notes|i know|are there))?[?.]?$|^(?:list|show)(?: me)? (?:all |the )?(?:my )?(?:places|projects|organi[sz]ations)(?: in my notes)?[?.]?$|^(?:list|show)(?: me)? (?:the )?(?:people|places|projects) (?:in|from) my notes[?.]?$|^which people do i know[?.]?$"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
      #: "update on my reminders" asks where they stand, not for notes about the word (L-chat-1576).
      r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
@@ -613,7 +617,7 @@ def cued_tool(text: str) -> str | None:
 #: answer drawn in its form by the realiser (`realise.tool_answer`).
 NO_MODEL_READS = frozenset({
     "list_tags", "list_categories", "count_notes", "notebook_overview", "list_reminders",
-    "list_documents", "list_skills", "list_notes", "notebook_structure",
+    "list_documents", "list_skills", "list_notes", "notebook_structure", "list_entities",
 })
 
 #: The Guide topics that already explain an act (decision 59, step 4): a
@@ -622,7 +626,7 @@ NO_MODEL_READS = frozenset({
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
     "topic_rename": ("graph-display",), "topic_merge": ("graph-display",), "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "notes_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
-    "reminder": ("reminders", "reminders-controls"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
+    "reminder": ("reminders", "reminders-controls"), "event": ("reminders", "timeline"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),
     "untag": ("tags-categories", "tag-manager"), "move": ("tags-categories",), "delete": ("undo-bin",), "restore": ("undo-bin",),
     "rename_tag": ("tags-categories", "tag-manager"), "rename_category": ("tags-categories",), "create_category": ("tags-categories",), "delete_category": ("tags-categories",), "merge_categories": ("tags-categories",), "delete_tag": ("tags-categories", "tag-manager"), "edit_text": ("undo-bin",), "to_reminders": ("reminders",),

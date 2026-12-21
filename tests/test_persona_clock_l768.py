@@ -2,7 +2,7 @@
 
 "Glad to help, sleepyhead. Night night." at 09:30, "Sleep well." at 15:30 and "Big day ahead." at 22:30 were sign-offs and
 openers said at any hour. Every persona's small talk (all five kinds) and answer opener is enumerated at four fixed hours
-over many chats; the pools are filtered by `persona_clock`.
+over many chats; the pools are filtered by `phrasing`.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import re
 import pytest
 
 from tessellate.ai import greeting_voice as gv
-from tessellate.ai import persona_answer, persona_clock, persona_smalltalk
+from tessellate.ai import persona_answer, phrasing, persona_smalltalk
 from tessellate.ai import persona_voices as pv
 
 NIGHT = re.compile(r"\b(?:night night|goodnight|good night|sweet dreams|sleep well|sleep tight|bedtime|tonight|at this hour|nap time|lights out)\b", re.I)
@@ -29,7 +29,7 @@ def test_no_small_talk_line_claims_the_wrong_hour(hour: int) -> None:
             for chat in range(6):
                 said = persona_smalltalk.line(kind, names, f"{kind} {chat}", [], f"chat {chat}", hour)
                 late = hour >= 21 or hour < 5
-                if (NIGHT.search(said) and not late) or (MORNING.search(said) and not 5 <= hour < 12) or persona_clock.OUTSIDE.search(said):
+                if (NIGHT.search(said) and not late) or (MORNING.search(said) and not 5 <= hour < 12) or phrasing.OUTSIDE.search(said):
                     bad.append((names, kind, hour, said))
     assert bad == []
 
@@ -47,6 +47,6 @@ def test_no_answer_opener_claims_the_wrong_hour(hour: int) -> None:
 
 
 def test_a_line_that_claims_nothing_fits_any_hour_and_a_clock_line_needs_its_hour() -> None:
-    assert persona_clock.fits("Glad to help.", None) and persona_clock.fits("Glad to help.", 15)
-    assert not persona_clock.fits("Sleep well.", 15) and persona_clock.fits("Sleep well.", 23) and not persona_clock.fits("Sleep well.", None)
-    assert not persona_clock.fits("Big day ahead.", 22) and persona_clock.fits("Big day ahead.", 8)
+    assert phrasing.fits("Glad to help.", None) and phrasing.fits("Glad to help.", 15)
+    assert not phrasing.fits("Sleep well.", 15) and phrasing.fits("Sleep well.", 23) and not phrasing.fits("Sleep well.", None)
+    assert not phrasing.fits("Big day ahead.", 22) and phrasing.fits("Big day ahead.", 8)

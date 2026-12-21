@@ -653,8 +653,7 @@ HELP_TOPICS: list[dict] = [
             "folder: each note as markdown with its attachments and a .json file of "
             "every field, plus documents and boards, which From a Tessellate folder "
             "reads back), save a full backup (sealed with a password if you like) and "
-            "restore one from a file, and manage or restore backups. In Chat, say export "
-            "my notes tagged home as a zip and, once you confirm, they save as one markdown zip."
+            "restore one from a file, and manage or restore backups."
         ),
         "badge": {"label": "Import & export", "section": "data"},
     },

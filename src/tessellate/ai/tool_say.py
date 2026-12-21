@@ -29,7 +29,7 @@ from datetime import date, datetime
 
 from tessellate.ai import note_recency, recognise
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
-from tessellate.ai.tool_say_lists import _did, _history_said, _records_said, _studying, _summary_said
+from tessellate.ai.tool_say_lists import _did, _entities, _history_said, _records_said, _studying, _summary_said, read_args  # noqa: F401
 from tessellate.ai.tool_say_links import BOARDS, CHATS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
 
 
@@ -935,7 +935,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "export_notes": _did, "delete_reminder": _reminder_binned, "add_event": _event_added, "list_events": _events, "render_mermaid": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "export_notes": _did, "delete_reminder": _reminder_binned, "add_event": _event_added, "list_events": _events, "list_entities": _entities, "render_mermaid": _did, "set_setting": _did, "find_on_screen": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "read_records": _records_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),

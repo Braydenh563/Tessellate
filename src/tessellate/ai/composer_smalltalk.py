@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, persona_clock, phrasing, question_noise
+from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, phrasing, question_noise
 from tessellate.ai.composer_answer import _SESSION
 from tessellate.ai.composer_ask import subject_terms
 from tessellate.ai.composer_body import _asked_span
@@ -289,7 +289,7 @@ def social(
     newest note: a hello, a test or an unclear turn ends on an ask about it
     (`INVITES`) when its opener offered none. `hour` is the person's local
     one: a stored line that names the morning or the night is kept to the
-    hours it is true in (`persona_clock`, L-chat-1384), so "good morning" at
+    hours it is true in (`phrasing`, L-chat-1384), so "good morning" at
     22:30 is answered with a hello, in kind but not wrong about the clock."""
     #: A repair is worded by the route, which has the turn before
     #: (`composer_social.repair`); anywhere else it is confusion.
@@ -374,7 +374,7 @@ def _stored_social(message: str, kind: str, professional: bool, recent: list[str
     lines = table[kind]
     if hour is not None:
         #: A hello that is false at this hour falls back to the plain greeting's lines.
-        lines = [x for x in lines if persona_clock.fits(x, hour)] or [x for x in table["greeting"] if persona_clock.fits(x, hour)] or lines
+        lines = [x for x in lines if phrasing.fits(x, hour)] or [x for x in table["greeting"] if phrasing.fits(x, hour)] or lines
     #: A composed line never ends on a sentence one of the last few ended on.
     lines = [x for x in lines if not composer_parts.repeats_tail(x, recent[-phrasing.RECENT:])] or lines
     return phrasing.choose(lines, f"social:{kind}:{message}", recent, seed or _SESSION.get())

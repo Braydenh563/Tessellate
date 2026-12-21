@@ -20,23 +20,20 @@ from datetime import datetime, timedelta
 from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 
-from tessellate.ai import realise, slash_make
+from tessellate.ai import realise, slash_list, slash_make
 from tessellate.ai.slash_more import SHOWN, _day, _made, _more, _newest, _notes, _pinned, _rows, _when_said, _window, note_title
 
-#: The kinds `/list` names, and the words the composer's own lists answer to.
-LIST_KINDS = {
-    "notes": "notes", "note": "notes",
-    "documents": "documents", "document": "documents", "docs": "documents",
-    "boards": "boards", "board": "boards", "whiteboards": "boards",
-    "maps": "mind maps", "map": "mind maps", "mind maps": "mind maps", "mindmaps": "mind maps",
-    "reminders": "reminders", "reminder": "reminders",
-    "files": "files", "file": "files",
-}  # fmt: skip
-_LIST_GUIDE = "Say which kind: /list notes, documents, boards, mind maps, reminders or files, one kind at a time."
+#: The kinds `/list` names, and the words the composer's own lists answer to (`slash_list`).
+LIST_KINDS = slash_list.KINDS
+_LIST_GUIDE = (
+    "Say which kinds: /list notes, documents, boards, mind maps, reminders or files, or meetings, one or several, "
+    "then edited and a span, with a word or phrase. /list notes and documents edited last week with invoice."
+)
 
 
 def _list_said(arg: str) -> str | None:
-    kind = LIST_KINDS.get(" ".join(arg.lower().split()))
+    """Only a plain single kind is a sentence; several kinds, a span or a phrase are `slash_list`'s own."""
+    kind = slash_list.plain_kind(arg)
     return f"list my {kind}" if kind else None
 
 
@@ -147,6 +144,7 @@ RUN: dict[str, Callable[[Session, str, datetime], str]] = {
     "questions": _questions,
     "time": lambda session, arg, now: "",  # every /time is a sentence, bare too: never run
     **{name: _guide(name) for name in GUIDE},
+    "list": lambda session, arg, now: slash_list.run(session, arg, now, _LIST_GUIDE),
 }
 
 
