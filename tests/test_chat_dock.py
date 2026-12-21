@@ -209,7 +209,7 @@ def test_the_dock_lays_itself_out_by_its_own_width():
     assert ".chat-dock {\n  container: chat-dock / inline-size;\n}" in css
     for query in (
         "@container chat-dock (width < 47rem)",
-        "@container chat-dock (width < 56rem)",
+        "@container chat-dock (width < 54rem)",
         "@container chat-dock (width < 44rem)",
         "@container chat-dock (width < 27rem)",
         "@container chat-dock (width < 24rem)",
@@ -217,9 +217,9 @@ def test_the_dock_lays_itself_out_by_its_own_width():
         assert query in css, query
     # The icon-only toggles keep their words (the accessible names): `font-size: 0`
     # keeps text in the accessibility tree, `display: none` would drop it.
-    # They go icon-only under 56rem (was 35rem, 24rem before) so the mode group keeps their
+    # They go icon-only under 54rem (56rem until the 56rem column, 2026-12-21; was 35rem, 24rem before) so the mode group keeps their
     # line with the web panel open (wrap/zoom sweep, 2026-11-11; the dock at thinner widths, 2026-12-13).
-    narrow = css[css.index("@container chat-dock (width < 56rem)"):]
+    narrow = css[css.index("@container chat-dock (width < 54rem)"):]
     assert "font-size: 0;" in narrow[: narrow.index("\n}\n")]
     # The old window-width rule is not back.
     old = "@media (max-width: 819.98px) {\n  /* One line, because five controls"

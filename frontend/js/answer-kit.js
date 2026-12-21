@@ -872,6 +872,7 @@
     avatar.className = "msg-avatar";
     avatar.setAttribute("aria-hidden", "true");
     const name = document.createElement("span");
+    name.className = "msg-role-name";
     name.textContent = writer;
     label.append(avatar, name);
     bubble.appendChild(label);

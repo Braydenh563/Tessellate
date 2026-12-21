@@ -9032,47 +9032,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calcFigure` | frontend/js/reply-kit.js:741 |
-| `mutedSpan` | frontend/js/reply-kit.js:69 |
-| `openCalculator` | frontend/js/reply-kit.js:465 |
-| `renderRelatedElsewhere` | frontend/js/reply-kit.js:76 |
-| `renderReplyPanel` | frontend/js/reply-kit.js:28 |
-| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:961 |
+| `calcFigure` | frontend/js/reply-kit.js:739 |
+| `mutedSpan` | frontend/js/reply-kit.js:67 |
+| `openCalculator` | frontend/js/reply-kit.js:463 |
+| `renderRelatedElsewhere` | frontend/js/reply-kit.js:74 |
+| `renderReplyPanel` | frontend/js/reply-kit.js:26 |
+| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:959 |
 | `replyByBadge` | frontend/js/reply-kit.js:1086 |
-| `replyByHelpPanel` | frontend/js/reply-kit.js:1012 |
-| `replyByHover` | frontend/js/reply-kit.js:1033 |
-| `replyByline` | frontend/js/reply-kit.js:1065 |
-| `replyBylineFacts` | frontend/js/reply-kit.js:990 |
-| `replyCalcActions` | frontend/js/reply-kit.js:618 |
-| `replyCalcBuild` | frontend/js/reply-kit.js:493 |
-| `replyCalcPanel` | frontend/js/reply-kit.js:440 |
-| `replyCalcResult` | frontend/js/reply-kit.js:710 |
-| `replyCalcShow` | frontend/js/reply-kit.js:751 |
-| `replyCalcWork` | frontend/js/reply-kit.js:454 |
+| `replyByHelpPanel` | frontend/js/reply-kit.js:1010 |
+| `replyByHover` | frontend/js/reply-kit.js:1031 |
+| `replyByline` | frontend/js/reply-kit.js:1063 |
+| `replyBylineFacts` | frontend/js/reply-kit.js:988 |
+| `replyCalcActions` | frontend/js/reply-kit.js:616 |
+| `replyCalcBuild` | frontend/js/reply-kit.js:491 |
+| `replyCalcPanel` | frontend/js/reply-kit.js:438 |
+| `replyCalcResult` | frontend/js/reply-kit.js:708 |
+| `replyCalcShow` | frontend/js/reply-kit.js:749 |
+| `replyCalcWork` | frontend/js/reply-kit.js:452 |
 | `replyCard` | frontend/js/reply-kit.js:1238 |
-| `replyCompare` | frontend/js/reply-kit.js:177 |
-| `replyDrawAll` | frontend/js/reply-kit.js:39 |
-| `replyFillMeters` | frontend/js/reply-kit.js:197 |
-| `replyFinish` | frontend/js/reply-kit.js:782 |
+| `replyCompare` | frontend/js/reply-kit.js:175 |
+| `replyDrawAll` | frontend/js/reply-kit.js:37 |
+| `replyFillMeters` | frontend/js/reply-kit.js:195 |
+| `replyFinish` | frontend/js/reply-kit.js:780 |
 | `replyFoldLong` | frontend/js/reply-kit.js:1154 |
 | `replyGist` | frontend/js/reply-kit.js:1149 |
-| `replyMeter` | frontend/js/reply-kit.js:164 |
-| `replyMonthName` | frontend/js/reply-kit.js:205 |
+| `replyMeter` | frontend/js/reply-kit.js:162 |
+| `replyMonthName` | frontend/js/reply-kit.js:203 |
 | `replyNoteCard` | frontend/js/reply-kit.js:1262 |
 | `replyNoteEntry` | frontend/js/reply-kit.js:1196 |
 | `replyNoteId` | frontend/js/reply-kit.js:1191 |
 | `replyNotePreviews` | frontend/js/reply-kit.js:1200 |
-| `replyOpenPanel` | frontend/js/reply-kit.js:268 |
-| `replyPanelShell` | frontend/js/reply-kit.js:49 |
+| `replyOpenPanel` | frontend/js/reply-kit.js:266 |
+| `replyPanelShell` | frontend/js/reply-kit.js:47 |
 | `replyPeekLink` | frontend/js/reply-kit.js:1228 |
-| `replyRecordCards` | frontend/js/reply-kit.js:831 |
+| `replyRecordCards` | frontend/js/reply-kit.js:829 |
 | `replyReveal` | frontend/js/reply-kit.js:1117 |
 | `replyRevealWanted` | frontend/js/reply-kit.js:1112 |
-| `replySpark` | frontend/js/reply-kit.js:140 |
-| `replyStatCard` | frontend/js/reply-kit.js:108 |
-| `replyStatCards` | frontend/js/reply-kit.js:210 |
-| `replyStatsPanel` | frontend/js/reply-kit.js:296 |
-| `replyTimelinePanel` | frontend/js/reply-kit.js:330 |
+| `replySpark` | frontend/js/reply-kit.js:138 |
+| `replyStatCard` | frontend/js/reply-kit.js:106 |
+| `replyStatCards` | frontend/js/reply-kit.js:208 |
+| `replyStatsPanel` | frontend/js/reply-kit.js:294 |
+| `replyTimelinePanel` | frontend/js/reply-kit.js:328 |
 
 ### frontend/js/reply-layout.js (11)
 
@@ -16679,7 +16679,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2967 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18588 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3293 |
-| back-to-top button | frontend/css/04-chat-dock-appearance.css:2753 |
+| back-to-top button | frontend/css/04-chat-dock-appearance.css:2754 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:95 |
 | band 2: 820-1100, iPad landscape and small laptops | frontend/css/07-whiteboard-misc.css:8941 |
 | band 3 (600 to 820): the tab strip fits on its own row | frontend/css/10-responsive.css:13 |
@@ -16829,7 +16829,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | sidebar heading rows | frontend/css/05-sidebars-themes.css:97 |
 | space dialogs | frontend/css/07-whiteboard-misc.css:2056 |
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1851 |
-| spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2014 |
+| spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2015 |
 | status and foot | frontend/css/sketch-pad.css:520 |
 | sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19638 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2711 |

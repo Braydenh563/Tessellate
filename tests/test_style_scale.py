@@ -49,8 +49,8 @@ ALLOWED = {
     # A negative pull-back that cancels a list's own indent exactly.
     1.1,
     # The chat's reading column (`#chat-messages`, 04-chat-dock-appearance.css): a width a pane is padded in to,
-    # 54rem's assistant measure over its 82% share, not a gap between things.
-    66.0,
+    # an answer line of about 92 characters over the card's 82% share, not a gap between things.
+    56.0,
 }
 
 SPACING = re.compile(
