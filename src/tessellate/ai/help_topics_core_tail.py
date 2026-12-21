@@ -898,7 +898,7 @@ TAIL_TOPICS.extend(
                 "Tab a child, Alt+Enter the next, / and [[ add "
                 "links), Delete removes the topic and everything under it, C folds or unfolds its branch (or click the "
                 "chevron), Alt+1 to Alt+9 show that many levels "
-                "(Alt+1: the trunks alone), Alt+= and Alt+- show one more or one less level, Shift+C draws a cross-link to another topic, F shows "
+                "(Alt+1: the trunks alone), Alt+= and Alt+- show one more or one less level, draw a cross-link (menu), a letter names it, F shows "
                 "only this branch and its neighbours (F again: all), Shift+F10 "
                 "opens every action. Ctrl+Z undoes (100 steps, kept across a reload), Ctrl+Shift+Z redoes. "
                 "Right-click a topic for the ring: Add child, Add beside, Fold, "

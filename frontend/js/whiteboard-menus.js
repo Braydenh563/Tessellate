@@ -636,6 +636,37 @@
       return { mapNode };
   }
 
+  //: Ctrl+Shift+arrows move the topic among its siblings (§12.0's keys; missing until INBOX 445). Up and Left are
+  //: earlier, Down and Right later, so the keys read the same in a tree laid out across. True when it took the key.
+  function wbMapSiblingKey(e, mapNode) {
+    if (
+      (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey
+      && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
+    ) {
+      e.preventDefault();
+      wbMapMoveAmongSiblings(mapNode.id, e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
+      return true;
+    }
+    return false;
+  }
+
+  //: **A printable key no map key claimed opens the topic with that key typed** (L-mindmap-2130: Enter, then "Child B"
+  //: on a selected topic fell through to the tool letters, set pan and lost the text). It goes through the typeahead a
+  //: new topic uses. The map's bare letters stay as documented: c folds, f focuses, m moves under; a capital (Shift+C
+  //: included) is text, and the cross-link is the tool bar's, the topic menu's or the palette's. True when it took the key.
+  function wbMapTypeKey(e, mapNode) {
+    if (
+      e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing
+      && mapNode.kind === "topic" && (e.shiftKey || !["c", "f", "m"].includes(e.key))
+    ) {
+      e.preventDefault();
+      wbMapTypeahead = { text: e.key, at: performance.now() };
+      wbMapEditNode(mapNode.id);
+      return true;
+    }
+    return false;
+  }
+
   function wbMenusKeydownPart2({ e, mapNode, selectWbTool }) {
       if (mapNode) {
         //: Any real key (not a bare modifier) means the person is working in
@@ -668,22 +699,13 @@
           wbMapInsertParent(mapNode.id);
           return null;
         }
-        //: Ctrl+Shift+arrows move the topic among its siblings (§12.0's keys;
-        //: missing until INBOX 445). Up and Left are earlier, Down and Right
-        //: later, so the keys read the same in a tree laid out across.
-        if (
-          (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey
-          && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)
-        ) {
-          e.preventDefault();
-          wbMapMoveAmongSiblings(mapNode.id, e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
-          return null;
-        }
+        if (wbMapSiblingKey(e, mapNode)) return null;
         if (e.key === "F2") {
           e.preventDefault();
           wbMapEditNode(mapNode.id);
           return null;
         }
+        if (wbMapTypeKey(e, mapNode)) return null;
         //: C folds and unfolds the selected branch, the canvas-focused half of
         //: the Space decision above. A letter rather than a modifier chord
         //: because it sits beside the map's other bare keys (Tab, Enter, F,
