@@ -79,8 +79,9 @@ def test_the_command_lines_up_the_act_its_sentence_does_and_writes_nothing(clien
 
 
 def test_a_document_with_no_model_says_so_the_same_both_ways(client, notebook):
+    #: L-chat-1112 moved the intent: a blank document starts with no model (the page asks its title), not "needs a model".
     typed, sentence = _turn(client, "/doc Budget"), _turn(client, "start a document called Budget")
-    assert typed == sentence and "needs a model" in typed[0]
+    assert typed == sentence and "Budget" in typed[0] and "needs a model" not in typed[0]
 
 
 def test_every_making_command_guides_when_bare_or_unreadable(notebook):

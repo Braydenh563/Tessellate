@@ -366,8 +366,25 @@
       if (box && detail.minutes && detail.tab !== "stopwatch") box.value = `${detail.minutes}m`;
     } else if (surface === "settings") openSettingsModal();
     else if (surface === "goals") switchTab("notes").then(() => showNotesSection("goals"));
+    else if (PLACES[surface]) PLACES[surface](detail);
     else switchTab(surface);
   }
+
+  //: Things made where they live (L-chat-1112, `place_acts`): the press there is the consent.
+  const PLACES = {
+    "todays-note": () => openTodaysPage(),
+    dictate: () => $("mic-chat")?.click(),
+    "board-create": () => revealFeature("board-create"),
+    "doc-new": (detail) =>
+      detail.title
+        ? createDocumentNamed(detail.title).then((doc) => doc && chatOpenActTarget({ kind: "document", id: doc.id }))
+        : revealFeature("doc-new"),
+    //: The page is fetched only on the toast's press, and only with the web on (quick-note.js `clipPastedLink`).
+    clip: (detail) =>
+      prefsCache?.web_search_enabled
+        ? toastAction("Save this page as a note of its own?", "Clip the page", () => clipPastedLink(detail.url))
+        : toast("Clipping a page needs the web on: Settings, Web search."),
+  };
 
   function refreshAfterToolChanges() {
     loadEntries().catch(() => {});

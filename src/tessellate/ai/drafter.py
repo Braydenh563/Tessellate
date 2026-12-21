@@ -301,8 +301,9 @@ def build_messages(
     tone: str = "",
     length: str = "",
     sources: list[dict] | None = None,
+    guide_text: str = "",
 ) -> list[dict]:
-    """Prompt for one pass at the desk.
+    """Prompt for one pass at the desk. `guide_text`: the writing guides picked (L-chat-842).
 
     Without a `kind` this is exactly what it always was: a first draft, or a
     revision when a draft exists.
@@ -312,6 +313,7 @@ def build_messages(
         REVISION if has_draft else FIRST_DRAFT
     )
     system = _steer(system, instruction, tone, length)
+    system = f"{system}\n\n{guide_text}" if guide_text else system
 
     if has_draft:
         content = f"CURRENT DRAFT:\n{draft.strip()}"
@@ -337,6 +339,7 @@ def compose(
     tone: str = "",
     length: str = "",
     sources: list[dict] | None = None,
+    guide_text: str = "",
 ) -> tuple[str, str | None]:
     """(draft text, model's thinking or None).
 
@@ -352,7 +355,7 @@ def compose(
     try:
         reply = ollama.chat(
             model_manager.chat_model(),
-            build_messages(thoughts, draft, instruction, kind, tone, length, sources),
+            build_messages(thoughts, draft, instruction, kind, tone, length, sources, guide_text),
         )
     except OllamaError:
         return (draft or ""), offline_message()
@@ -376,6 +379,7 @@ def compose_stream(
     tone: str = "",
     length: str = "",
     sources: list[dict] | None = None,
+    guide_text: str = "",
 ) -> Iterator[dict]:
     """The same pass as `compose`, delivered as it is written.
 
@@ -404,7 +408,7 @@ def compose_stream(
         return
 
     model = model_manager.chat_model()
-    messages = build_messages(thoughts, draft, instruction, kind, tone, length, sources)
+    messages = build_messages(thoughts, draft, instruction, kind, tone, length, sources, guide_text)
     thinking: list[str] = []
     reply = ContinueStream(draft, appends(kind, draft))
     try:

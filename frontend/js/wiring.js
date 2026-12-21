@@ -29,6 +29,8 @@ for (const chip of [$("power-saver-indicator"), $("offline-indicator")]) {
 // --- writing room wiring ---
 onSurface("notes", () => ensureModule("notesLazy"));
 onSurface("notes", () => {
+  //: The writing guides picker fills when the notes surface opens (L-chat-842).
+  fillGuideSelect($("draft-guide"));
   for (const id of ["draft-kind", "draft-tone", "draft-length"]) {
     $(id).addEventListener("change", () => {
       if (id === "draft-kind") {
@@ -660,6 +662,7 @@ onSurface("chat", () => {
       // suggestions are concerned: the draft they were about is gone.
       if (!$("chat-input").value.trim()) resetChatNudge();
       else renderChatNudge();
+      chatGuides.offer($("chat-input").value);
     }, 250);
   });
 });

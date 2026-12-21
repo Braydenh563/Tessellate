@@ -2056,6 +2056,8 @@ Link to another note with [[its first few words]]."></textarea>
                   <option value="medium" selected>Medium</option>
                   <option value="long" data-gate="model">Long</option>
                 </select>
+                <select id="draft-guide" class="small-select" aria-label="Writing guide"
+                  title="Writing guide for this draft"><option value="">No writing guide</option></select>
                 <button id="draft-add-source" class="ghost small" type="button"
                   title="Write from your notes" aria-description="Write from notes you already have, up to six of them"><i class="ph ph-note ph-lead" aria-hidden="true"></i> Use notes</button>
               </div>
@@ -3114,6 +3116,10 @@ Link to another note with [[its first few words]]."></textarea>
   here, sent with the message, then drawn under it. -->
             <div id="chat-doc-attachments" class="chat-attachments hidden"
               role="group" aria-label="Documents attached to your next message"></div>
+            <!-- Writing guides (L-chat-842): attached ones stay until removed, and an
+  offer for what is being typed sits beside them; never attached by itself. -->
+            <div id="chat-guide-attachments" class="chat-attachments hidden"
+              role="group" aria-label="Writing guides for your messages"></div>
             <!-- Library files, staged the same way. A separate row from the
   documents one for the same reason that one is separate from
   the images: a Library file is an Attachment row and a document
@@ -5928,6 +5934,11 @@ Link to another note with [[its first few words]]."></textarea>
             edit to this document and undoes one.</p>
         </div>
         <p class="muted doc-ai-scope" id="doc-ai-scope" data-holds-notebook></p>
+        <!-- A writing guide the edit follows (L-chat-842), chosen here, never by itself. -->
+        <div class="row doc-ai-guide-row" id="doc-ai-guide-row">
+          <label class="muted" for="doc-ai-guide">Writing guide</label>
+          <select id="doc-ai-guide"><option value="">No writing guide</option></select>
+        </div>
         <!-- The instruction and the button that acts on it are one row, the
   same shape the reminders' magic add uses: a field on its own line
   above a button on its own line is two controls where there is one

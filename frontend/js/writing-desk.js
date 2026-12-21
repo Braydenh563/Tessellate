@@ -57,6 +57,7 @@
           tone: $("draft-tone").value,
           length: $("draft-length").value,
           source_ids: draftSources.map((s) => s.id),
+          guides: $("draft-guide").value ? [$("draft-guide").value] : [],
         },
         draftController.signal,
         (event) => {
@@ -478,6 +479,8 @@
     for (const id of ["draft-kind", "draft-tone", "draft-length"]) gateDraftSelect(document.getElementById(id), off);
     renderDraftQuickstarts();
     document.getElementById("draft-rule-line")?.classList.toggle("hidden", !off);
+    //: Guides steer the model; with none there is nothing for them to steer.
+    document.getElementById("draft-guide")?.classList.toggle("hidden", off);
   }
 
   document.addEventListener("mm-model-gate", syncDraftGate);

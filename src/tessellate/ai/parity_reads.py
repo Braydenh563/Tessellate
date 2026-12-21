@@ -24,6 +24,7 @@ import re
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import place_acts
 from tessellate.repo import relations as relations_repo
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|so|and|then|can you|could you)\s+)*"
@@ -158,7 +159,7 @@ def _related_of(session: Session, found: re.Match) -> str | None:
 #: (pattern, reader, only when no model runs), in the order they are tried.
 _READERS = (
     (_CONTRADICTION, lambda session, _found: _contradictions(session), True),
-    (_DOCUMENT, lambda _session, _found: _DOCUMENT_LINE, True),
+    (_DOCUMENT, lambda _session, found: None if place_acts.read(found.string) else _DOCUMENT_LINE, True),  # a blank one opens (L-chat-1112)
     (_BIN, lambda session, _found: _bin(session), False),
     (_HISTORY, _history_of, False),
     (_RELATED, _related_of, False),
