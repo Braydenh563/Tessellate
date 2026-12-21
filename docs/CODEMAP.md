@@ -2035,25 +2035,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ATLAS_MOVING` | frontend/js/atlas-life.js:502 |
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1073 |
-| `atlasCornerCovered` | frontend/js/atlas-life.js:562 |
-| `atlasFrameBudget` | frontend/js/atlas-life.js:510 |
-| `atlasIdleTimed` | frontend/js/atlas-life.js:506 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1383 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1358 |
+| `ATLAS_MOVING` | frontend/js/atlas-life.js:501 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1070 |
+| `atlasCornerCovered` | frontend/js/atlas-life.js:561 |
+| `atlasFrameBudget` | frontend/js/atlas-life.js:509 |
+| `atlasIdleTimed` | frontend/js/atlas-life.js:505 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1380 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1355 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
-| `atlasTailCalm` | frontend/js/atlas-life.js:715 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1009 |
+| `atlasTailCalm` | frontend/js/atlas-life.js:712 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:1006 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
-| `atlasTailFrame` | frontend/js/atlas-life.js:565 |
+| `atlasTailFrame` | frontend/js/atlas-life.js:564 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:458 |
-| `atlasTailRest` | frontend/js/atlas-life.js:966 |
+| `atlasTailRest` | frontend/js/atlas-life.js:963 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:987 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:984 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -44598,12 +44598,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:182 |
+| Needs hardware | docs/roadmap/LEDGER.md:180 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:173 |
+| Owner calls | docs/roadmap/LEDGER.md:171 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44786,7 +44786,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:411 |
+| Plan session briefs | docs/roadmap/LEDGER.md:409 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44844,27 +44844,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:427 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:511 |
+| chat | docs/roadmap/LEDGER.md:425 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:509 |
 | documents | docs/roadmap/LEDGER.md:94 |
 | documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:451 |
-| general | docs/roadmap/LEDGER.md:153 |
+| documents | docs/roadmap/LEDGER.md:449 |
+| general | docs/roadmap/LEDGER.md:152 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:415 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:523 |
+| graph | docs/roadmap/LEDGER.md:413 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:521 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:109 |
 | mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:463 |
+| mindmap | docs/roadmap/LEDGER.md:461 |
 | timeline | docs/roadmap/LEDGER.md:145 |
-| timeline | docs/roadmap/LEDGER.md:487 |
+| timeline | docs/roadmap/LEDGER.md:485 |
 | ui-modernisation | docs/roadmap/LEDGER.md:134 |
-| ui-modernisation | docs/roadmap/LEDGER.md:475 |
+| ui-modernisation | docs/roadmap/LEDGER.md:473 |
 | whiteboard | docs/roadmap/LEDGER.md:86 |
-| whiteboard | docs/roadmap/LEDGER.md:439 |
+| whiteboard | docs/roadmap/LEDGER.md:437 |
 | world-class | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:499 |
+| world-class | docs/roadmap/LEDGER.md:497 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
