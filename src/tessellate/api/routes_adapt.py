@@ -43,16 +43,21 @@ def switch(body: SwitchBody) -> dict:
 
 @router.patch("/{source}/{item}")
 def edit_item(source: str, item: str, body: TextBody, session: Session = Depends(get_session)) -> dict:
-    _run(session, lambda: adapt.edit(session, source, item, body.text))
-    return {"status": "ok"}
+    return {"undo": _run(session, lambda: adapt.edit(session, source, item, body.text))}
 
 
 @router.delete("/{source}/{item}")
 def remove_item(source: str, item: str, session: Session = Depends(get_session)) -> dict:
-    _run(session, lambda: adapt.remove(session, source, item))
+    return {"undo": _run(session, lambda: adapt.remove(session, source, item))}
+
+
+@router.post("/undo/{token}")
+def undo_change(token: str, session: Session = Depends(get_session)) -> dict:
+    _run(session, lambda: adapt.undo(session, token))
     return {"status": "ok"}
 
 
 @router.post("/{source}/reset")
 def reset_source(source: str, session: Session = Depends(get_session)) -> dict:
-    return {"changed": _run(session, lambda: adapt.reset(session, source))}
+    changed, token = _run(session, lambda: adapt.reset(session, source))
+    return {"changed": changed, "undo": token}

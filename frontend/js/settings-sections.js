@@ -63,6 +63,7 @@
         .catch(() => {});
     }
     if (name === "memory") renderMemorySettings().catch(() => {});
+    if (name === "adapt") ensureModule("settingsControls").then(() => renderAdapt()).catch(() => {});
     //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
     if (name === "learned") {
       //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for Learned opened first.

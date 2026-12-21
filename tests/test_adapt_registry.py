@@ -40,7 +40,7 @@ def test_edit_remove_reset_reach_the_source(session, fresh_registry):
     )
     adapt.edit(session, "x", "7", "new")
     adapt.remove(session, "x", "7")
-    assert adapt.reset(session, "x") == 3
+    assert adapt.reset(session, "x") == (3, None)
     assert seen == [("edit", "7", "new"), ("remove", "7"), ("reset",)]
 
 
@@ -148,3 +148,38 @@ def test_the_route_lists_edits_removes_resets_and_switches(client):
     assert client.delete("/adapt/nope/1").status_code == 404
     assert client.put("/adapt/switch", json={"on": False}).json()["on"] is False
     assert client.get("/adapt").json()["on"] is False
+
+
+def test_remove_and_reset_can_be_undone(session):
+    session.add(UserPreference(content="My dentist is Dr Lee", active=True, proposed=False, tier="recall"))
+    session.commit()
+    pid = str(session.query(UserPreference).one().id)
+    token = adapt.remove(session, "memory", pid)
+    session.commit()
+    assert session.query(UserPreference).count() == 0
+    adapt.undo(session, token)
+    session.commit()
+    assert session.query(UserPreference).one().content == "My dentist is Dr Lee"
+    changed, token = adapt.reset(session, "memory")
+    session.commit()
+    assert changed == 1 and session.query(UserPreference).count() == 0
+    adapt.undo(session, token)
+    session.commit()
+    assert session.query(UserPreference).count() == 1
+    with pytest.raises(adapt.Unknown):
+        adapt.undo(session, token)
+
+
+def test_an_edit_can_be_undone(session):
+    session.add(UserPreference(content="old words", active=True, proposed=False, tier="recall"))
+    session.commit()
+    pid = str(session.query(UserPreference).one().id)
+    token = adapt.edit(session, "memory", pid, "new words")
+    session.commit()
+    adapt.undo(session, token)
+    session.commit()
+    assert session.query(UserPreference).one().content == "old words"
+
+
+def test_the_undo_route_refuses_an_unknown_token(client):
+    assert client.post("/adapt/undo/nothing").status_code == 404

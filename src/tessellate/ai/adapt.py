@@ -19,7 +19,8 @@ worked example)::
         reset=lambda session: 3,                     # optional: forget the lot, return how many changed
     )
 
-Every callback gets a SQLAlchemy session and does not commit: the route commits once. A source gives only the
+Every callback gets a SQLAlchemy session and does not commit: the route commits once. `edit`, `remove` and `reset` may
+return a callable `undo(session)` that puts things back; the page then offers Undo (and Redo, which repeats the request). A source gives only the
 callbacks it can honour; the page shows Edit, Remove and Reset only where one is given. `list` must leave out anything
 read from a private note (`learning.unsealed_rows`): private notes never feed learning, so they never show here.
 
@@ -32,6 +33,7 @@ brings it back. A source that changes behaviour should ask `adapt.ignoring()` at
 from __future__ import annotations
 
 import logging
+from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -58,9 +60,9 @@ class Source:
     label: str
     why: str
     list: Callable[[Session], list[dict[str, Any]]]
-    edit: Callable[[Session, str, str], None] | None = None
-    remove: Callable[[Session, str], None] | None = None
-    reset: Callable[[Session], int | None] | None = None
+    edit: Callable[[Session, str, str], Any] | None = None
+    remove: Callable[[Session, str], Any] | None = None
+    reset: Callable[[Session], Any] | None = None
     order: int = 100
 
 
@@ -74,9 +76,9 @@ def register(
     *,
     why: str,
     list: Callable[[Session], list[dict[str, Any]]],  # noqa: A002
-    edit: Callable[[Session, str, str], None] | None = None,
-    remove: Callable[[Session, str], None] | None = None,
-    reset: Callable[[Session], int | None] | None = None,
+    edit: Callable[[Session, str, str], Any] | None = None,
+    remove: Callable[[Session, str], Any] | None = None,
+    reset: Callable[[Session], Any] | None = None,
     order: int = 100,
 ) -> Source:
     """Add (or replace) a learned source; see the module docstring."""
@@ -149,25 +151,52 @@ def _load() -> None:
     from tessellate.ai import adapt_sources  # noqa: F401
 
 
-def edit(session: Session, source_id: str, item_id: str, text: str) -> None:
+#: token -> undo callable, newest last: Undo is for this run of the app (the page's own undo stack is too).
+_UNDO: OrderedDict[str, Callable[[Session], None]] = OrderedDict()
+_UNDO_KEEP = 50
+
+
+def _keep(undo: Any) -> str | None:
+    if not callable(undo):
+        return None
+    token = f"u{len(_UNDO)}-{id(undo)}"
+    _UNDO[token] = undo
+    while len(_UNDO) > _UNDO_KEEP:
+        _UNDO.popitem(last=False)
+    return token
+
+
+def undo(session: Session, token: str) -> None:
+    """Run (once) the undo a source handed back."""
+    fn = _UNDO.pop(token, None)
+    if fn is None:
+        raise Unknown("That can't be undone any more.")
+    fn(session)
+
+
+def edit(session: Session, source_id: str, item_id: str, text: str) -> str | None:
     _load()
     src = _source(source_id)
     if src.edit is None:
         raise Unsupported("That can't be edited, only removed.")
-    src.edit(session, item_id, text)
+    return _keep(src.edit(session, item_id, text))
 
 
-def remove(session: Session, source_id: str, item_id: str) -> None:
+def remove(session: Session, source_id: str, item_id: str) -> str | None:
     _load()
     src = _source(source_id)
     if src.remove is None:
         raise Unsupported("That can't be removed one at a time.")
-    src.remove(session, item_id)
+    return _keep(src.remove(session, item_id))
 
 
-def reset(session: Session, source_id: str) -> int:
+def reset(session: Session, source_id: str) -> tuple[int, str | None]:
+    """(how many changed, an undo token). A source's `reset` returns the count, or `(count, undo)`."""
     _load()
     src = _source(source_id)
     if src.reset is None:
         raise Unsupported("That can't be reset.")
-    return int(src.reset(session) or 0)
+    got = src.reset(session)
+    if isinstance(got, tuple):
+        return int(got[0] or 0), _keep(got[1])
+    return int(got or 0), None

@@ -24,6 +24,20 @@ _DISMISS_WORDS = {
 }
 
 
+def _snap(row) -> dict:  # noqa: ANN001
+    """A row's column values, to put it back exactly (its id included)."""
+    return {c.key: getattr(row, c.key) for c in row.__mapper__.column_attrs}
+
+
+def _put_back(model, snaps: list[dict]):  # noqa: ANN001, ANN202
+    def undo(session: Session) -> None:
+        for snap in snaps:
+            if session.get(model, snap["id"]) is None:
+                session.add(model(**snap))
+
+    return undo
+
+
 def _rows(session: Session, kinds: tuple[str, ...], *, moved: bool = False) -> list[AuditLog]:
     """Correction rows of these kinds, newest first, without the ones about a private note."""
     from tessellate.core.database import like_escape, LIKE_ESCAPE
@@ -39,17 +53,21 @@ def _ids(session: Session, kinds: tuple[str, ...], *, moved: bool = False) -> li
     return [r.id for r in _rows(session, kinds, moved=moved)]
 
 
-def _drop(session: Session, row_id: str, kinds: tuple[str, ...], *, moved: bool = False) -> None:
+def _drop(session: Session, row_id: str, kinds: tuple[str, ...], *, moved: bool = False):  # noqa: ANN202
     if int(row_id) not in _ids(session, kinds, moved=moved):
         raise adapt.Unknown("That isn't something it learned.")
-    session.execute(delete(AuditLog).where(AuditLog.id == int(row_id)))
+    row = session.get(AuditLog, int(row_id))
+    snap = _snap(row)
+    session.delete(row)
+    return _put_back(AuditLog, [snap])
 
 
-def _reset_rows(session: Session, kinds: tuple[str, ...], *, moved: bool = False) -> int:
+def _reset_rows(session: Session, kinds: tuple[str, ...], *, moved: bool = False):  # noqa: ANN202
     ids = _ids(session, kinds, moved=moved)
+    snaps = [_snap(r) for r in session.scalars(select(AuditLog).where(AuditLog.id.in_(ids)))] if ids else []
     if ids:
         session.execute(delete(AuditLog).where(AuditLog.id.in_(ids)))
-    return len(ids)
+    return len(ids), _put_back(AuditLog, snaps)
 
 
 # --- filing -------------------------------------------------------------------------
@@ -75,7 +93,7 @@ def _filing_list(session: Session) -> list[dict]:
     return out
 
 
-def _filing_edit(session: Session, row_id: str, text: str) -> None:
+def _filing_edit(session: Session, row_id: str, text: str):  # noqa: ANN202
     text = " ".join((text or "").split())[:80]
     if not text:
         raise adapt.Unsupported("A category needs a name.")
@@ -83,10 +101,18 @@ def _filing_edit(session: Session, row_id: str, text: str) -> None:
         raise adapt.Unknown("That isn't something it learned.")
     row = session.get(AuditLog, int(row_id))
     a, _ = _moved(row)
+    old_payload, old_detail = row.payload, row.detail
     payload = dict(learning._payload(row))
     payload.update({"kind": "refile", "from": a, "to": text})
     row.payload = payload
     row.detail = f"refile: {a} -> {text}"
+
+    def undo(session: Session) -> None:
+        back = session.get(AuditLog, int(row_id))
+        if back is not None:
+            back.payload, back.detail = old_payload, old_detail
+
+    return undo
 
 
 # --- dismissals ---------------------------------------------------------------------
@@ -107,13 +133,16 @@ def _all_dismissal_rows(session: Session) -> list[AuditLog]:
     return [r for r in session.scalars(select(AuditLog).where(AuditLog.id.in_(live)).order_by(AuditLog.id.desc()))] if live else []
 
 
-def _dismissals_remove(session: Session, row_id: str) -> None:
-    if not learning.revive_dismissals(session, {int(row_id)}):
+def _dismissals_remove(session: Session, row_id: str):  # noqa: ANN202
+    ids = learning.revive_dismissals(session, {int(row_id)})
+    if not ids:
         raise adapt.Unknown("That isn't something it learned.")
+    return lambda s: learning.restore_dismissals(s, ids)
 
 
-def _dismissals_reset(session: Session) -> int:
-    return len(learning.revive_dismissals(session))
+def _dismissals_reset(session: Session):  # noqa: ANN202
+    ids = learning.revive_dismissals(session)
+    return len(ids), lambda s: learning.restore_dismissals(s, ids)
 
 
 # --- search lessons -----------------------------------------------------------------
@@ -155,30 +184,43 @@ def _pref_row(session: Session, row_id: str, styled: bool) -> UserPreference:
 
 
 def _pref_edit(styled: bool):  # noqa: ANN202
-    def edit(session: Session, row_id: str, text: str) -> None:
+    def edit(session: Session, row_id: str, text: str):  # noqa: ANN202
         from tessellate.ai.memory import MAX_PREFERENCE_CHARS
 
         text = (text or "").strip()
         if not text or len(text) > MAX_PREFERENCE_CHARS:
             raise adapt.Unsupported(f"Use one to {MAX_PREFERENCE_CHARS} characters.")
-        _pref_row(session, row_id, styled).content = text
+        row = _pref_row(session, row_id, styled)
+        old = row.content
+        row.content = text
+
+        def undo(session: Session) -> None:
+            back = session.get(UserPreference, int(row_id))
+            if back is not None:
+                back.content = old
+
+        return undo
 
     return edit
 
 
 def _pref_remove(styled: bool):  # noqa: ANN202
-    def remove(session: Session, row_id: str) -> None:
-        session.delete(_pref_row(session, row_id, styled))
+    def remove(session: Session, row_id: str):  # noqa: ANN202
+        row = _pref_row(session, row_id, styled)
+        snap = _snap(row)
+        session.delete(row)
+        return _put_back(UserPreference, [snap])
 
     return remove
 
 
 def _pref_reset(styled: bool):  # noqa: ANN202
-    def reset(session: Session) -> int:
+    def reset(session: Session):  # noqa: ANN202
         rows = _prefs(session, styled)
+        snaps = [_snap(r) for r in rows]
         for row in rows:
             session.delete(row)
-        return len(rows)
+        return len(rows), _put_back(UserPreference, snaps)
 
     return reset
 

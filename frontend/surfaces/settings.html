@@ -1433,6 +1433,31 @@
                reason both names are short: one is what you told it, the other
                is what it worked out, and the only way a person finds the
                second is by recognising it beside the first. -->
+          <section class="settings-section hidden" id="settings-adapt">
+          <template data-surface="settings-adapt">
+            <div class="dock settings-pane-title" data-dock-name="settings-adapt">
+              <div class="dock-identity"><h3>Adapt to me</h3>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="adapt-help" aria-controls="adapt-help" aria-expanded="false"
+                  title="About adapting to you" aria-label="About adapting to you">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button></div>
+            </div>
+            <p class="muted">Everything it learned about you, with why, yours to change or forget.</p>
+            <label class="check-row" title="Learn from what you do" aria-description="Off: it stops learning and ignores what it learned. What it learned is kept, and comes back when you switch this on.">
+              <input type="checkbox" id="pref-adapt-on" checked>
+              <span>Adapt to me</span>
+            </label>
+            <p class="status hidden" id="adapt-off-note" role="status">Adapting is off. Nothing new is learned and what it learned is ignored, not deleted.</p>
+            <p class="status hidden" id="adapt-status" role="status"></p>
+            <div id="adapt-sources"></div>
+            <div class="help-body hidden" id="adapt-help" role="dialog" aria-label="About adapting to you">
+              <p>This lists what the notebook learned from you: notes you moved, suggestions you dismissed, answers you opened, what you told it to remember and how you asked it to answer.</p>
+              <p>Each row says why it exists. Edit changes it, Remove forgets that one, Reset forgets the whole group. The switch stops all learning and makes the app ignore what it learned. Private notes never feed it.</p>
+            </div>
+          </template>
+          </section>
+
           <section class="settings-section hidden" id="settings-learned">
           <template data-surface="settings-learned">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
