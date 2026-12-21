@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import events
 from tessellate.core.database import EmbeddingRecord
 from tessellate.core.events import ACTOR_USER_AND_AI
-from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space
+from tessellate.entry import capture, filing_background, manager, manager_text, manager_wiki, private_files, private_space, revision_sitting
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -184,7 +184,7 @@ def update(session: Session, entry, body) -> dict | None:  # noqa: ANN001
         # Snapshot BEFORE the change, so the newest revision is always the
         # version being replaced rather than the one replacing it.
         if content_changed or tags_changed:
-            manager.record_revision(session, entry)
+            revision_sitting.record(session, entry)
         manager.update_entry(session, entry, content=new_content, category_name=body.category, tags=body.tags)
     if body.pinned is not None and body.pinned != entry.pinned:
         entry.pinned = body.pinned

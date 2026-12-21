@@ -13,7 +13,17 @@ seam between the two.
 
 from __future__ import annotations
 
-from tessellate.entry import manager
+from tessellate.entry import manager, revision_sitting
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _every_save_is_a_row(monkeypatch):
+    """These tests are about order and the cap, which need one row per save;
+    coalescing a sitting is tested in test_revision_coalesce_2067.py (L-general-2067)."""
+    monkeypatch.setattr(revision_sitting, "SECONDS", 0)
 
 
 def _make(client, content, tags=None):

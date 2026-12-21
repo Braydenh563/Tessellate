@@ -1,0 +1,65 @@
+"""The `is:` words that no index flag carries (L-general-2065).
+
+The Notes filter box takes `is:linked`, `untagged`, `untitled`, `review` and `private`; the main search read only the
+index row's flags, so the same words were "No filter called". They are answered here from the notes themselves, over the
+candidates a query already found. Private notes are never indexed, so `private` leaves nothing and the notice says why.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.core.database import Category, Entry
+from tessellate.search import index as search_index
+from tessellate.search import query as query_understanding
+
+#: A note whose filing nobody has decided on (the Notes filter's `is:review`, `entryNeedsReview` in notes-list.js).
+REVIEW_THRESHOLD = 50
+
+
+def wanted(asked) -> set[str]:  # noqa: ANN001
+    return {value.lower() for value in asked.filters.get("is", [])} & set(query_understanding.IS_DERIVED)
+
+
+def apply(session: Session, rows: list, asked, has_ids) -> list:  # noqa: ANN001
+    """The rows that also carry every derived `is:` word the query named."""
+    asked_for = wanted(asked)
+    if not asked_for:
+        return rows
+    if "private" in asked_for:
+        return []
+    if "untagged" in asked_for:
+        rows = [row for row in rows if not (row["tags"] or "").strip()]
+    if "untitled" in asked_for:
+        rows = [row for row in rows if not (row["title"] or "").strip()]
+    if "linked" in asked_for:
+        rows = _keep(rows, has_ids(session, "link", _note_ids(rows)))
+    if "review" in asked_for:
+        rows = _keep(rows, review_ids(session, _note_ids(rows)))
+    return rows
+
+
+def _note_ids(rows: list) -> list[int]:
+    return [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+
+
+def _keep(rows: list, ids: set[int]) -> list:
+    return [row for row in rows if row["ref_id"] in ids]
+
+
+def review_ids(session: Session, entry_ids: list[int]) -> set[int]:
+    """Which of these notes' filings are unsure or left in Uncategorised and nobody has settled."""
+    if not entry_ids:
+        return set()
+    found = session.execute(
+        select(Entry.id, Entry.ai_confidence, Category.name, Entry.user_filed, Entry.is_draft, Entry.filing_state)
+        .outerjoin(Category, Entry.category_id == Category.id)
+        .where(Entry.id.in_(entry_ids))
+    )
+    return {
+        entry_id
+        for entry_id, confidence, category, user_filed, is_draft, state in found
+        if not (user_filed or is_draft or state == "pending")
+        and (0 < (confidence or 0) < REVIEW_THRESHOLD or category in (None, "Uncategorised"))
+    }

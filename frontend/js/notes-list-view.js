@@ -363,6 +363,7 @@ function renderEntries(appendOnly = false) {
   if (appendOnly && !grown) return;
   delete list.dataset.stale;
   closeNotePageIfGone();
+  noteEngine.shown = visible;
   notesRailSync();
   // A cleared box clears its reasons here rather than at each of the five
   // places that can clear the box: a reason for a query nobody typed is

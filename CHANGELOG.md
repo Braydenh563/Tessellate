@@ -6,6 +6,16 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Long-title ratchet now reads the whole expression a title is given (ternary branches, template literals, continued lines); 167 found, 5 shortened, 163 frozen in the baseline (L-ui-modernisation-2082, remainder L-ui-modernisation-2260).
 - Property tests for the graph collision force (nothing moves unless dots touch; radius-weighted momentum is conserved) and the search highlight (every character kept, only searched words marked) (L-general-2083).
+- Notes: a save of a very long note tokenises its text once and remembers word folds (450k chars: 1.0 to 0.8 s); the rest of the long-note cost is its own ledger row (L-general-2066).
+- Notes: favouriting a note says it moved to the top and flashes the row there (L-general-2070).
+- Notes: saves within two minutes of each other share one history row, the version from before the sitting (30 saves in 3 s made 31 revisions) (L-general-2067).
+- Search: `NOT word` leaves a word out and `OR` or `|` between words asks for any of them (garden NOT trip returned more than garden; OR was a word) (L-general-2064).
+- Search: `is:` takes the words the Notes filter does (`untagged`, `untitled`, `linked`, `review`, `drafts`) and says why `is:private` finds nothing (private notes are never searched here) (L-general-2065).
+- API: `GET /entries` refuses a query parameter it does not take (`?bin=1` returned every live note; 422 now, naming the real ones), and `PUT /entries/{id}` refuses a field it cannot write (`properties` answered 200 and changed nothing) (L-general-2068, L-general-2069).
+- Notes: Tidy's count badge sits above the broom, not on it (overlap 45 to 0 px2 at 1440); the four sidebars' and the Web panel's resize handle is itself a 24px target, was 11.2 (L-ui-modernisation-2061, L-general-2071).
+- Phone Settings: the microphone's switch rows no longer bleed 9px past their box (scrollWidth 329 over 320 at 390, now 320 over 320) (L-ui-modernisation-2062).
+- Notes: the Connections rail hides when its note is filtered out of the list (no-match filter left it open on a stale note; hidden and 0px wide after, back on clearing) (L-ui-modernisation-2060).
+- Lock screen: a wrong password from the server says "That password is wrong. Try again, or use Forgot your password." and the field stays selected (L-ui-modernisation-2063).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).

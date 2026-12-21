@@ -284,6 +284,7 @@ window.addEventListener("storage", (event) => {
 });
 //: The lock form's submit (moved from app.js, whose only caller is here).
 //: The one failure helper (sweep 1028b W9, audit 1029 X23): the message is said under the field, the field is marked and described by it, and focus goes back to it selected. The recovery card uses it with its own field and line.
+//: The wrong-password line names the way out (audit H-6); the server says the same words.
 function lockFail(message, field = $("lock-password"), line = $("lock-error")) {
   line.textContent = message;
   field.setAttribute("aria-invalid", "true");
@@ -340,8 +341,8 @@ async function submitLockForm() {
     //: unlock with nothing typed asks for the password (L529).
     if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
     if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
-    if (mode !== "setup" && !password) return void lockFail("Type your password.");
-    if (mode !== "setup" && password.length < 4) return void lockFail("That password is wrong.");
+    if (!password) return void lockFail("Type your password.");
+    if (password.length < 4) return void lockFail("That password is wrong.");
     if (mode === "prompt") {
       const prompt = lockPrompt;
       if (!prompt) return;
@@ -357,11 +358,11 @@ async function submitLockForm() {
     //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
     if (mode === "setup" && submitLockForm.weakSeen !== password) {
       submitLockForm.weakSeen = password;
-      const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
+      const warning = await lockRequest("check", password, errorLine).then((c) => c.warning, () => "");
       if (warning) {
         $("lock-weak").textContent = warning;
         $("lock-weak").classList.remove("hidden");
-        $("lock-submit").textContent = "Use it anyway";
+        held.textContent = "Use it anyway";
         return;
       }
     }
