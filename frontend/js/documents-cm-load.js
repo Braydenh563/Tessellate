@@ -158,6 +158,39 @@
       docCmSyncLanguage();
     },
   };
+  //: The legacy stream modes, by extension. `standardSQL` is the mode (`sql` is the factory that makes one: mounting it threw "i is not a function"); `ini` is
+  //: CodeMirror's `properties`; L-documents-2127: Makefile, Environment file and Vue borrow a neighbour's colours (shell, properties, HTML) and GraphQL has no mode and stays plain.
+  const DOC_CM_STREAM = {
+    bash: "shell",
+    sql: "standardSQL",
+    toml: "toml",
+    go: "go",
+    rs: "rust",
+    c: "c",
+    cpp: "cpp",
+    cs: "csharp",
+    java: "java",
+    kt: "kotlin",
+    rb: "ruby",
+    xml: "xml",
+    svg: "xml",
+    swift: "swift",
+    r: "r",
+    ini: "properties",
+    diff: "diff",
+    dockerfile: "dockerFile",
+    vb: "vb",
+    vbs: "vbScript",
+    lua: "lua",
+    pl: "perl",
+    ps1: "powerShell",
+    proto: "protobuf",
+    scala: "scala",
+    sass: "sass",
+    styl: "stylus",
+    makefile: "shell",
+    env: "properties",
+  };
   //: The vendored modes, by the extension `GET /documents/file-types` uses.
   //: Anything not here is plain text, which is the honest answer: several of
   //: the file types this editor opens (csv) have no mode, and a wrong
@@ -194,48 +227,12 @@
       case "html": return CM.html.html();
       case "json": return CM.json.json();
       case "yaml": return CM.yaml.yaml();
-      case "bash": return stream(CM.shell);
-      //: `standardSQL`, the mode: `sql` is the factory that makes one, and
-      //: mounting it threw "i is not a function" from the parser, so opening a
-      //: .sql document failed outright (found by tests/test_code_vscode.py).
-      case "sql": return stream(CM.standardSQL);
-      case "toml": return stream(CM.toml);
-      case "go": return stream(CM.go);
-      case "rs": return stream(CM.rust);
-      case "c": return stream(CM.c);
-      case "cpp": return stream(CM.cpp);
-      case "cs": return stream(CM.csharp);
-      case "java": return stream(CM.java);
-      case "kt": return stream(CM.kotlin);
-      case "rb": return stream(CM.ruby);
-      case "xml": return stream(CM.xml);
-      case "svg": return stream(CM.xml);
-      //: Added with the modes themselves (2026-09-09). `ini` is CodeMirror's
-      //: `properties` mode, which is what that format is called there.
-      case "swift": return stream(CM.swift);
-      case "r": return stream(CM.r);
-      case "ini": return stream(CM.properties);
-      //: Bundled with the editor already (entry.js), so 0 bytes more.
-      case "diff": return stream(CM.diff);
-      case "dockerfile": return stream(CM.dockerFile);
-      case "vb": return stream(CM.vb);
-      case "vbs": return stream(CM.vbScript);
-      //: L-documents-2127: the types the editor offered and drew plain. Makefile, Environment file and Vue borrow a neighbour's colours (a Makefile reads as shell, an env file as properties, a Vue file as HTML); GraphQL has no mode here and stays plain.
-      case "lua": return stream(CM.lua);
-      case "pl": return stream(CM.perl);
-      case "ps1": return stream(CM.powerShell);
-      case "proto": return stream(CM.protobuf);
-      case "scala": return stream(CM.scala);
-      case "sass": return stream(CM.sass);
-      case "styl": return stream(CM.stylus);
-      case "makefile": return stream(CM.shell);
-      case "env": return stream(CM.properties);
       case "vue": return CM.html.html();
       //: `php` is a separate lazy file (php.min.js, `docCmParts.loadPhp`), so until it is
       //: loaded this is plain text. **`csv` stays plain on purpose**: a CSV has no syntax to colour, a highlighter
       //: would draw attention to its commas and nothing else, and what it wants is a table view (DOCUMENTS_PLAN).
       case "php": return CM.php ? CM.php.php() : [];
-      default: return [];
+      default: return stream(CM[DOC_CM_STREAM[ext]]);
     }
   }
   //: **The editor's ink, from the app's own tokens.**

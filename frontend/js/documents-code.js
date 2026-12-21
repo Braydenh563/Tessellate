@@ -326,9 +326,7 @@ async function docRunCode(options = {}) {
   }
   docRun.options = { mode: options.mode, range: options.range };
   docRun.live.classList.toggle("hidden", !prepared.preview);
-  if (prepared.notice) docRunRow("info", prepared.notice, null);
-  //: Run does not stop at a breakpoint, only Debug does; said instead of leaving the dots looking broken (L-documents-2129).
-  if (!prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length) docRunRow("info", "Run does not stop at breakpoints. Press F5 to debug and stop at them.", null);
+  const note = docRunNotice(prepared, type); if (note) docRunRow("info", note, null);
   if (prepared.page === "python") {
     docRunSetStatus("Checking for Python", true);
     const ready = await docRunPythonReady();
@@ -620,11 +618,10 @@ function docCodeProfile(ext) {
     case "cpp": return { ...cLike, preproc: true, rawCpp: true, digitSep: true };
     case "cs": return { ...cLike, quotes: [q('"""', '"""', true, false), dq, sq], verbatimCs: true };
     case "java": return { ...cLike, quotes: [q('"""', '"""', true), dq, sq] };
-    case "kt": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
+    case "kt":
+    case "scala": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
     case "go": return { ...cLike, quotes: [dq, sq, q("`", "`", true, false)], caseStyle: "flush" };
     case "rs": return { ...cLike, nest: true, quotes: [q('"', '"', true)], rustChars: true, rustRaw: true, caseStyle: null };
-    //: L-documents-2127: braces decide their indentation too. Scala nests its comments and has triple-quoted strings; Protocol Buffers is plain C-style; GraphQL has `#` comments, `"""` block strings and no semicolons.
-    case "scala": return { ...cLike, nest: true, quotes: [q('"""', '"""', true, false), dq, sq], caseStyle: null };
     case "proto": return { ...cLike, caseStyle: null };
     case "graphql": return { line: ["#"], block: null, quotes: [q('"""', '"""', true, false), dq] };
     case "swift": return { ...cLike, nest: true, quotes: [q('"""', '"""', true), dq], caseStyle: "flush" };
@@ -638,14 +635,11 @@ function docCodeProfile(ext) {
     case "json": return { line: [], block: null, quotes: [dq] };
     case "r": return { line: ["#"], block: null, quotes: [q('"', '"', true), q("'", "'", true), q("`", "`", true)], stmt: true };
     case "sql":
-      return { line: ["--"], block: ["/*", "*/"],
-        quotes: [q("'", "'", true, false, true), q('"', '"', true, false, true), q("`", "`", true, false, true)] };
+      return { line: ["--"], block: ["/*", "*/"], quotes: [q("'", "'", true, false, true), q('"', '"', true, false, true), q("`", "`", true, false, true)] };
     case "bash":
-      return { line: ["#"], hashAtWord: true, block: null, heredoc: /^<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1/,
-        quotes: [q('"', '"', true), q("'", "'", true, false), q("`", "`", true)] };
+      return { line: ["#"], hashAtWord: true, block: null, heredoc: /^<<-?[ \t]*(['"]?)([A-Za-z_]\w*)\1/, quotes: [q('"', '"', true), q("'", "'", true, false), q("`", "`", true)] };
     case "toml":
-      return { line: ["#"], block: null,
-        quotes: [q('"""', '"""', true), q("'''", "'''", true, false), dq, q("'", "'", false, false)] };
+      return { line: ["#"], block: null, quotes: [q('"""', '"""', true), q("'''", "'''", true, false), dq, q("'", "'", false, false)] };
     case "ini": return { line: [";", "#"], block: null, quotes: [] };
     case "py":
       return { line: ["#"], block: null,

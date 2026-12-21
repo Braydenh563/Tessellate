@@ -592,9 +592,7 @@
     }
     if (!changes.length) {
       //: The plain pass only re-indents braces and trims line ends; saying "Already formatted" of Python was a claim it cannot make.
-      //: L-documents-2127: what was checked is said, by what the pass does for the type (braces re-indented, or line ends only).
-      const checked = DOC_FORMAT_REINDENT.has(type.ext) ? "Braces and line ends are tidy" : "Line ends are tidy and the indentation is left as written";
-      toast(selection ? "The selection is already formatted." : beautify || ["json", "html", "xml"].includes(type.ext) ? "Already formatted." : `${checked}. There is no full formatter for this language here.`);
+      toast(docFormatSaid(type, beautify, selection, false));
       return true;
     }
     //: The save refuses a file over its type's limit, `docMaxChars` (422), so a Format that grows a file past it
@@ -608,12 +606,22 @@
       changes,
       annotations: [CM.commands.isolateHistory.of("full"), CM.state.Transaction.userEvent.of("format")],
     });
-    //: A type with no layout formatter (Python, YAML, SQL, shell and the like) only had its line ends trimmed: said as that, not as "Formatted".
-    const full = beautify || DOC_FORMAT_REINDENT.has(type.ext) || ["json", "html", "xml"].includes(type.ext);
-    toast(full
-      ? `${selection ? "Formatted the selection" : "Formatted the document"}. Ctrl+Z undoes it.`
-      : `Trimmed line ends${selection ? " in the selection" : ""}. There is no full formatter for this language here. Ctrl+Z undoes it.`);
+    toast(docFormatSaid(type, beautify, selection, true));
     return true;
+  }
+
+  //: What Format says when it is done (L-documents-2127): a type with a layout formatter says "formatted"; one with only the plain pass (Python, YAML, SQL,
+  //: shell and the like) says what it did, braces re-indented or line ends trimmed, and that it is no full formatter.
+  function docFormatSaid(type, beautify, selection, changed) {
+    const full = beautify || DOC_FORMAT_REINDENT.has(type.ext) || ["json", "html", "xml"].includes(type.ext);
+    const none = " There is no full formatter for this language here.";
+    if (!changed) {
+      if (selection) return "The selection is already formatted.";
+      if (beautify || ["json", "html", "xml"].includes(type.ext)) return "Already formatted.";
+      return `${DOC_FORMAT_REINDENT.has(type.ext) ? "Braces and line ends are tidy" : "Line ends are tidy and the indentation is left as written"}.${none}`;
+    }
+    if (full) return `${selection ? "Formatted the selection" : "Formatted the document"}. Ctrl+Z undoes it.`;
+    return `Trimmed line ends${selection ? " in the selection" : ""}.${none} Ctrl+Z undoes it.`;
   }
 
   //: What the stand-in in documents-code.js is replaced by.

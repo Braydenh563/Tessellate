@@ -1,4 +1,4 @@
-"""L-documents-2129: the code editor's lows that are a sentence or a row."""
+"""Source text: the notices and rows of L-documents-2129 live in browser code, so the sentences are pinned in the files and the Python trail is run."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,8 +29,9 @@ def test_python_error_lists_the_calls_leading_to_it():
 
 
 def test_run_says_it_skips_breakpoints():
-    src = (JS / "documents-code.js").read_text(encoding="utf-8")
+    src = (JS / "documents-code-tools.js").read_text(encoding="utf-8")
     assert "Run does not stop at breakpoints. Press F5 to debug" in src
+    assert "docRunNotice(prepared, type)" in (JS / "documents-code.js").read_text(encoding="utf-8")
 
 
 def test_problems_panel_says_checking_is_off_when_large():
@@ -40,7 +41,7 @@ def test_problems_panel_says_checking_is_off_when_large():
 
 def test_over_limit_save_offers_no_retry():
     src = (JS / "documents-save.js").read_text(encoding="utf-8")
-    assert "error.status >= 400 && error.status < 500 ? undefined" in src
+    assert "error.status >= 400 && error.status < 500 ? undefined" in src and "docSaveRetryOption(error)" in src
 
 
 def test_references_menu_one_row_per_line():

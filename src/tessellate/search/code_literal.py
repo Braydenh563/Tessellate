@@ -42,20 +42,19 @@ def find(session: Session, q: str, kinds: list[str], space: str = "") -> list[di
         .where(Document.content.like(like, escape=LIKE_ESCAPE) | Document.title.like(like, escape=LIKE_ESCAPE))
         .limit(LIMIT)
     ).all()
-    hits = []
-    for doc in rows:
-        if space and (doc.workspace_id or "default") != space:
-            continue
-        titled = needle.lower() in (doc.title or "").lower()
-        score = 0.9 if titled else 0.6
-        found = code_line(doc.content, [needle])
-        hits.append(
-            {
-                "kind": "code", "id": doc.id, "source": "code_files", "title": doc.title or "", "snippet": found[1] if found else "",
-                **({"line": found[0]} if found else {}),
-                "scores": {"bm25": score, "cosine": 0.0, "graph": 0.0}, "score": score,
-                "explain": ["matched the name" if titled else "matched the code"], "space": doc.workspace_id or "default",
-                "written": "", "flags": [], "category": None,
-            }
-        )
+    hits = [_hit(doc, needle) for doc in rows if not space or (doc.workspace_id or "default") == space]
     return hit_facts.decorate(session, hits)
+
+
+def _hit(doc: Document, needle: str) -> dict:
+    """One code file as a hit: the matched line, with its number, when the text holds it."""
+    titled = needle.lower() in (doc.title or "").lower()
+    score = 0.9 if titled else 0.6
+    found = code_line(doc.content, [needle])
+    return {
+        "kind": "code", "id": doc.id, "source": "code_files", "title": doc.title or "", "snippet": found[1] if found else "",
+        **({"line": found[0]} if found else {}),
+        "scores": {"bm25": score, "cosine": 0.0, "graph": 0.0}, "score": score,
+        "explain": ["matched the name" if titled else "matched the code"], "space": doc.workspace_id or "default",
+        "written": "", "flags": [], "category": None,
+    }

@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10276, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4928, tests 32447, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10279, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16020, test files 4928, tests 32447, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10276)
+## Frontend functions (10279)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4353,22 +4353,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCapIdleSlices` | frontend/js/documents-cm-load.js:56 |
-| `docCmHighlight` | frontend/js/documents-cm-load.js:365 |
-| `docCmLanguageFor` | frontend/js/documents-cm-load.js:165 |
-| `docCmStateBuilt` | frontend/js/documents-cm-load.js:424 |
-| `docCmViewShown` | frontend/js/documents-cm-load.js:537 |
-| `docEolApply` | frontend/js/documents-cm-load.js:437 |
-| `docEolName` | frontend/js/documents-cm-load.js:440 |
-| `docEolOf` | frontend/js/documents-cm-load.js:432 |
-| `docHistoryPersist` | frontend/js/documents-cm-load.js:519 |
-| `docHistoryRestore` | frontend/js/documents-cm-load.js:502 |
-| `docListGuides` | frontend/js/documents-cm-load.js:324 |
-| `docLockPurged` | frontend/js/documents-cm-load.js:574 |
+| `docCmHighlight` | frontend/js/documents-cm-load.js:362 |
+| `docCmLanguageFor` | frontend/js/documents-cm-load.js:198 |
+| `docCmStateBuilt` | frontend/js/documents-cm-load.js:421 |
+| `docCmViewShown` | frontend/js/documents-cm-load.js:534 |
+| `docEolApply` | frontend/js/documents-cm-load.js:434 |
+| `docEolName` | frontend/js/documents-cm-load.js:437 |
+| `docEolOf` | frontend/js/documents-cm-load.js:429 |
+| `docHistoryPersist` | frontend/js/documents-cm-load.js:516 |
+| `docHistoryRestore` | frontend/js/documents-cm-load.js:499 |
+| `docListGuides` | frontend/js/documents-cm-load.js:321 |
+| `docLockPurged` | frontend/js/documents-cm-load.js:571 |
 | `docRedo` | frontend/js/documents-cm-load.js:20 |
-| `docReopenAfterLock` | frontend/js/documents-cm-load.js:589 |
-| `docResetDocument` | frontend/js/documents-cm-load.js:444 |
-| `docTableGridRules` | frontend/js/documents-cm-load.js:265 |
-| `docWatchLock` | frontend/js/documents-cm-load.js:541 |
+| `docReopenAfterLock` | frontend/js/documents-cm-load.js:586 |
+| `docResetDocument` | frontend/js/documents-cm-load.js:441 |
+| `docTableGridRules` | frontend/js/documents-cm-load.js:262 |
+| `docWatchLock` | frontend/js/documents-cm-load.js:538 |
 | `loadCodeMirror` | frontend/js/documents-cm-load.js:67 |
 | `warmDocumentEngine` | frontend/js/documents-cm-load.js:34 |
 
@@ -4520,7 +4520,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTagLink` | frontend/js/documents-code-emmet.js:296 |
 | `docXmlAutoClose` | frontend/js/documents-code-emmet.js:325 |
 
-### frontend/js/documents-code-format.js (10)
+### frontend/js/documents-code-format.js (11)
 
 | Name | File:line |
 |---|---|
@@ -4531,6 +4531,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docFormatJsonText` | frontend/js/documents-code-format.js:400 |
 | `docFormatMarkupText` | frontend/js/documents-code-format.js:163 |
 | `docFormatRemoteRefusal` | frontend/js/documents-code-format.js:478 |
+| `docFormatSaid` | frontend/js/documents-code-format.js:615 |
 | `docFormatTreeRefusal` | frontend/js/documents-code-format.js:464 |
 | `docLoadBeautify` | frontend/js/documents-code-format.js:20 |
 | `docYamlBlockLines` | frontend/js/documents-code-format.js:373 |
@@ -4593,7 +4594,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docSqlCsvTables` | frontend/js/documents-code-run.js:679 |
 | `docSqlTableName` | frontend/js/documents-code-run.js:609 |
 
-### frontend/js/documents-code-tools.js (30)
+### frontend/js/documents-code-tools.js (31)
 
 | Name | File:line |
 |---|---|
@@ -4618,6 +4619,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docReferencesOf` | frontend/js/documents-code-tools.js:253 |
 | `docRenameSymbol` | frontend/js/documents-code-tools.js:737 |
 | `docRunKeys` | frontend/js/documents-code-tools.js:467 |
+| `docRunNotice` | frontend/js/documents-code-tools.js:764 |
 | `docRunPythonReady` | frontend/js/documents-code-tools.js:483 |
 | `docRunSelectFrame` | frontend/js/documents-code-tools.js:528 |
 | `docRunSyncAvailability` | frontend/js/documents-code-tools.js:548 |
@@ -4632,33 +4634,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docApplyCodeFix` | frontend/js/documents-code.js:1622 |
-| `docCodeActions` | frontend/js/documents-code.js:1637 |
-| `docCodeEditing` | frontend/js/documents-code.js:1497 |
-| `docCodeFixNow` | frontend/js/documents-code.js:1604 |
-| `docCodeFixes` | frontend/js/documents-code.js:1221 |
-| `docCodeIndentAt` | frontend/js/documents-code.js:1482 |
-| `docCodeIndentLevel` | frontend/js/documents-code.js:1166 |
-| `docCodeInsertPoint` | frontend/js/documents-code.js:1212 |
-| `docCodeInsertPointForString` | frontend/js/documents-code.js:1299 |
-| `docCodeKeyPress` | frontend/js/documents-code.js:1722 |
-| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1282 |
-| `docCodeLineOf` | frontend/js/documents-code.js:1155 |
-| `docCodePairs` | frontend/js/documents-code.js:1471 |
-| `docCodeProblemMessage` | frontend/js/documents-code.js:1175 |
-| `docCodeProfile` | frontend/js/documents-code.js:612 |
-| `docCodeScan` | frontend/js/documents-code.js:704 |
-| `docCompletionExtras` | frontend/js/documents-code.js:538 |
-| `docFormatCode` | frontend/js/documents-code.js:1571 |
-| `docIndentMixFixes` | frontend/js/documents-code.js:1385 |
-| `docJsonFixes` | frontend/js/documents-code.js:1309 |
-| `docOpenCodeFixes` | frontend/js/documents-code.js:1652 |
-| `docOpenSymbols` | frontend/js/documents-code.js:517 |
-| `docPythonColonFix` | frontend/js/documents-code.js:1362 |
-| `docRunCell` | frontend/js/documents-code.js:374 |
+| `docApplyCodeFix` | frontend/js/documents-code.js:1616 |
+| `docCodeActions` | frontend/js/documents-code.js:1631 |
+| `docCodeEditing` | frontend/js/documents-code.js:1491 |
+| `docCodeFixNow` | frontend/js/documents-code.js:1598 |
+| `docCodeFixes` | frontend/js/documents-code.js:1215 |
+| `docCodeIndentAt` | frontend/js/documents-code.js:1476 |
+| `docCodeIndentLevel` | frontend/js/documents-code.js:1160 |
+| `docCodeInsertPoint` | frontend/js/documents-code.js:1206 |
+| `docCodeInsertPointForString` | frontend/js/documents-code.js:1293 |
+| `docCodeKeyPress` | frontend/js/documents-code.js:1716 |
+| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1276 |
+| `docCodeLineOf` | frontend/js/documents-code.js:1149 |
+| `docCodePairs` | frontend/js/documents-code.js:1465 |
+| `docCodeProblemMessage` | frontend/js/documents-code.js:1169 |
+| `docCodeProfile` | frontend/js/documents-code.js:610 |
+| `docCodeScan` | frontend/js/documents-code.js:698 |
+| `docCompletionExtras` | frontend/js/documents-code.js:536 |
+| `docFormatCode` | frontend/js/documents-code.js:1565 |
+| `docIndentMixFixes` | frontend/js/documents-code.js:1379 |
+| `docJsonFixes` | frontend/js/documents-code.js:1303 |
+| `docOpenCodeFixes` | frontend/js/documents-code.js:1646 |
+| `docOpenSymbols` | frontend/js/documents-code.js:515 |
+| `docPythonColonFix` | frontend/js/documents-code.js:1356 |
+| `docRunCell` | frontend/js/documents-code.js:372 |
 | `docRunCode` | frontend/js/documents-code.js:237 |
-| `docRunSelection` | frontend/js/documents-code.js:363 |
-| `docTreeHasJsx` | frontend/js/documents-code.js:1557 |
+| `docRunSelection` | frontend/js/documents-code.js:361 |
+| `docTreeHasJsx` | frontend/js/documents-code.js:1551 |
 
 ### frontend/js/documents-codekit.js (47)
 
@@ -5678,18 +5680,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRichPasteEvent` | frontend/js/documents-richpaste.js:189 |
 | `docWordListLine` | frontend/js/documents-richpaste.js:22 |
 
-### frontend/js/documents-save.js (10)
+### frontend/js/documents-save.js (11)
 
 | Name | File:line |
 |---|---|
 | `docFillBlankTitle` | frontend/js/documents-save.js:81 |
-| `docPrivateSpacesClosed` | frontend/js/documents-save.js:267 |
-| `docRefreshIfMoved` | frontend/js/documents-save.js:252 |
-| `docResolveConflict` | frontend/js/documents-save.js:201 |
-| `docRetryNow` | frontend/js/documents-save.js:188 |
-| `docRetrySave` | frontend/js/documents-save.js:181 |
-| `docSaveOnce` | frontend/js/documents-save.js:88 |
-| `docTakeTheirs` | frontend/js/documents-save.js:233 |
+| `docPrivateSpacesClosed` | frontend/js/documents-save.js:270 |
+| `docRefreshIfMoved` | frontend/js/documents-save.js:255 |
+| `docResolveConflict` | frontend/js/documents-save.js:204 |
+| `docRetryNow` | frontend/js/documents-save.js:191 |
+| `docRetrySave` | frontend/js/documents-save.js:184 |
+| `docSaveOnce` | frontend/js/documents-save.js:92 |
+| `docSaveRetryOption` | frontend/js/documents-save.js:89 |
+| `docTakeTheirs` | frontend/js/documents-save.js:236 |
 | `markDocDirty` | frontend/js/documents-save.js:9 |
 | `saveDocument` | frontend/js/documents-save.js:54 |
 
@@ -18167,7 +18170,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (16019)
+## Backend modules (16020)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -39164,10 +39167,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stats` | src/tessellate/search/chunks.py:390 |
 | `vector_from_blob` | src/tessellate/search/chunks.py:43 |
 
-### src/tessellate/search/code_literal.py (2)
+### src/tessellate/search/code_literal.py (3)
 
 | Name | File:line |
 |---|---|
+| `_hit` | src/tessellate/search/code_literal.py:49 |
 | `find` | src/tessellate/search/code_literal.py:32 |
 | `wanted` | src/tessellate/search/code_literal.py:22 |
 

@@ -758,3 +758,11 @@ async function docRenameSymbol() {
   toast(`Renamed ${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name} to ${next}.`);
   return true;
 }
+
+//: What a run says before it starts: the runner's own notice, else that Run does not stop at a breakpoint,
+//: only Debug does (L-documents-2129), so the dots do not look broken.
+function docRunNotice(prepared, type) {
+  if (prepared.notice) return prepared.notice;
+  const breaks = !prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length;
+  return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
+}

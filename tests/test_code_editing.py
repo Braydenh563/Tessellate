@@ -495,6 +495,7 @@ def test_every_offered_code_type_has_colours_but_graphql_l_documents_2127():
     from tessellate.core import filetypes
 
     load = (Path(__file__).resolve().parents[1] / "frontend/js/documents-cm-load.js").read_text(encoding="utf-8")
-    cased = set(re.findall(r'case "([a-z0-9]+)":', load[load.index("function docCmLanguageFor"):]))
+    table = load[load.index("const DOC_CM_STREAM"):load.index("function docCmLanguageFor")]
+    cased = set(re.findall(r'case "([a-z0-9]+)":', load[load.index("function docCmLanguageFor"):])) | set(re.findall(r"^\s+([a-z0-9]+): \"", table, re.M))
     plain = {ft.ext for ft in filetypes.FILE_TYPES if ft.group == "Code" and ft.ext not in cased}
     assert plain <= {"graphql", "csv", "tsv", "txt"}, plain
