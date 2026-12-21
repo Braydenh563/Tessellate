@@ -305,6 +305,11 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   flex-wrap: wrap;
 }
 
+/* The dashboard widget's `.dash-body .row` clips across (`overflow-x: clip`), and `overflow-clip-margin` does not apply while the other axis is visible: the length box flush at the row's left edge lost its whole focus ring and the border beside it (L-general-1890; ring pixels 17.8 to 19.8 white with the row clipping, accent without). The row holds a wrapping, min-width 0 field, so nothing needs clipping. */
+.dash-body .clock-length {
+  overflow: visible;
+}
+
 .clock-length > input[type="text"] {
   flex: 1 1 10rem;
   min-width: 0;
