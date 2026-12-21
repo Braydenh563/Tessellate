@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10110, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15352, test files 4661, tests 31388, plan headings 677, app scripts 44, boot scripts 59, script files 654.
+Counts: frontend functions 10112, frontend ids 3044, CSS sections 559, backend routes 821, backend modules 15352, test files 4662, tests 31393, plan headings 677, app scripts 44, boot scripts 59, script files 654.
 
-## Frontend functions (10110)
+## Frontend functions (10112)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2588,22 +2588,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyWay` | frontend/js/avatars-travel.js:636 |
 | `nmbArmKeys` | frontend/js/avatars-travel.js:585 |
 
-### frontend/js/avatars-views.js (12)
+### frontend/js/avatars-views.js (14)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:224 |
+| `nameMarkBuddyAppear` | frontend/js/avatars-views.js:255 |
 | `nameMarkBuddyContentLook` | frontend/js/avatars-views.js:25 |
-| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:211 |
-| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:436 |
+| `nameMarkBuddyCurtained` | frontend/js/avatars-views.js:242 |
+| `nameMarkBuddyEnter` | frontend/js/avatars-views.js:467 |
 | `nameMarkBuddyHush` | frontend/js/avatars-views.js:77 |
-| `nameMarkBuddyMind` | frontend/js/avatars-views.js:279 |
+| `nameMarkBuddyKeepPick` | frontend/js/avatars-views.js:228 |
+| `nameMarkBuddyMind` | frontend/js/avatars-views.js:310 |
 | `nameMarkBuddyNextSpot` | frontend/js/avatars-views.js:176 |
-| `nameMarkBuddySettle` | frontend/js/avatars-views.js:364 |
+| `nameMarkBuddySettle` | frontend/js/avatars-views.js:395 |
 | `nameMarkBuddyTabChanged` | frontend/js/avatars-views.js:97 |
+| `nameMarkBuddyTabPick` | frontend/js/avatars-views.js:210 |
 | `nameMarkBuddyTabSide` | frontend/js/avatars-views.js:166 |
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:16 |
-| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:263 |
+| `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:294 |
 
 ### frontend/js/avatars-work.js (19)
 
@@ -38428,7 +38430,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31388)
+## Tests (31393)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38842,6 +38844,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_buddy_face_pivot_l89.py | 2 |
 | tests/test_buddy_grip_cursor_1107.py | 1 |
 | tests/test_buddy_settle_after_paint_1657.py | 2 |
+| tests/test_buddy_tab_pick_1786.py | 5 |
 | tests/test_budgets.py | 6 |
 | tests/test_bulk_act_card_chatplan61.py | 2 |
 | tests/test_bundle_cache.py | 3 |
