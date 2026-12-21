@@ -57,6 +57,7 @@ MANUAL = {
     "edit_tasks": ("tasks-view.js", 'apiJson(`/note-tasks/${project.entry_id}${path}`, { method: "POST"', "Notes, Tasks, the tick box, Someday and the add line"),
     "edit_goals": ("goals-view.js", 'send(`/${goal.id}/items`, "POST", { text })', "Notes, Goals, the add line on a card"),
     "edit_chats": ("chat-order.js", "async function chatViewChange(change) {", "Chats list, the sort and group button"),
+    "edit_contacts": ("contacts.js", "const base = `/contacts/${page.id}/interactions`;", "Library, Contacts, New contact and Interactions, Log"),
     "save_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Save"),
     "delete_skill": ("skills.js", "async function saveSkillList(skills) {", "Settings, Skills, Delete"),
     "create_document": ("documents.js", 'apiJson("/documents", {', "Library, Documents, New"),

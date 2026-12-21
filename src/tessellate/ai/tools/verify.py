@@ -258,6 +258,22 @@ def _archive_state(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _contacts_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The contact it names is there (or gone, for a take-back), and a logged line is on it."""
+    from tessellate.core.database import Contact, ContactInteraction
+
+    taken = str(args.get("action")) in ("delete", "unlog")
+    contact = _row(session, Contact, result.get("id"))
+    if str(args.get("action")) == "delete":
+        return None if contact is None else f"contact {result.get('id')} is still there"
+    if contact is None:
+        return f"contact {result.get('id')} is not there"
+    if result.get("interaction") is not None:
+        there = _row(session, ContactInteraction, result["interaction"]) is not None
+        return None if there != taken else f"the log line {result['interaction']} {'is still there' if taken else 'is not there'}"
+    return None
+
+
 def _chats_edited(session: Session, args: dict, result: dict) -> str | None:
     """The sort or grouping it names is the stored view, or the chat it names has the title, pin or folder it says."""
     if isinstance(result.get("view"), dict):
@@ -374,6 +390,7 @@ VERIFIERS: dict[str, Verifier] = {
     "check_learned": _learned_checked,
     "archive_note": _archive_state,
     "edit_chats": _chats_edited,
+    "edit_contacts": _contacts_edited,
     "edit_goals": _goals_edited,
     "edit_tasks": _tasks_edited,
     "save_skill": _skill_saved,

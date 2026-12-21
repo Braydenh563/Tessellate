@@ -214,6 +214,20 @@ async function renderMostOpenedWidget(body) {
   miniEntryList(body, entries, "Open a few notes and the ones you return to show here.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
 }
 
+//: L-chat-2054: the spaced-repetition queue's due count (`GET /review/summary`), with the sheet one press away.
+DASH_WIDGETS.cards.render = async (body) => {
+  const { due = 0, total = 0 } = await apiJson("/review/summary", { cacheMs: 5000 });
+  if (!total) {
+    dashEmpty(body, "No review cards yet. Use Add to review in a note's menu.", { label: "ph:note Open Notes", run: "tab", tab: "notes" });
+    return;
+  }
+  const line = document.createElement("p");
+  line.className = "dash-review-count";
+  line.textContent = due ? `${nounCount(due, "card")} due` : "No cards due";
+  const open = smallButton("ph:cards Review", "Open the review sheet", () => ensureModule("utilities").then(() => ensureModule.review()));
+  body.append(line, open);
+};
+
 async function renderReviewWidget(body) {
   const queue = await apiJson("/review-queue?limit=5", { cacheMs: 30000 });
   if (!queue.count) {

@@ -30,7 +30,7 @@ from datetime import date, datetime
 from tessellate.ai import note_recency, recognise
 from tessellate.ai.realise import count_noun, cut_title, join_items, named_lead
 from tessellate.ai.tool_say_lists import _did, _entities, _history_said, _records_said, _studying, _summary_said
-from tessellate.ai.tool_say_links import BOARDS, CHATS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
+from tessellate.ai.tool_say_links import BOARDS, CHATS, CONTACTS, DOCUMENTS, FILES, GOALS, GRAPH, TASKS, NOTES, REMINDERS, SKILLS, _chips, _gist, _name, _note_row, _number, _plain, _quoted, _sentence, _table, _when, board_at, document_at, link, note_at, settings_at  # noqa: F401
 
 
 Said = tuple[str, str, str]
@@ -879,6 +879,12 @@ def _chats_edited(result: dict, args: dict) -> Said:
     return (label.rstrip(".") + "." if label else "Changed the chat list."), "", _chips(("Open Chat", CHATS))
 
 
+def _contacts_edited(result: dict, args: dict) -> Said:
+    label = str(result.get("label") or "")
+    label = label.split(" ", 1)[-1] if label.startswith("ph:") else label
+    return (label.rstrip(".") + "." if label else "Changed your contacts."), "", _chips(("Open Contacts", CONTACTS))
+
+
 def _goals_edited(result: dict, args: dict) -> Said:
     label = str(result.get("label") or "")
     label = label.split(" ", 1)[-1] if label.startswith("ph:") else label
@@ -955,7 +961,7 @@ SAYERS: dict[str, Callable[[dict, dict], Said]] = {
     "restore_board_item": _board_write("Put it back on the board"), "restore_link_reasons": _audit_restored, "generate_diagram": _diagram,
     "place_library_item": _placed, "set_reminder": _reminder_set, "complete_reminder": _reminder_done,
     "delete_note": _note_deleted, "restore_note": _note_restored, "save_user_preference": _preference,
-    "edit_chats": _chats_edited, "edit_goals": _goals_edited, "edit_tasks": _tasks_edited, "list_tasks": _tasks_listed, "list_goals": _goals_listed, "save_skill": _skill_saved, "delete_skill": _skill_deleted, "ask_user": _ask, "make_plan": _plan,
+    "edit_chats": _chats_edited, "edit_contacts": _contacts_edited, "edit_goals": _goals_edited, "edit_tasks": _tasks_edited, "list_tasks": _tasks_listed, "list_goals": _goals_listed, "save_skill": _skill_saved, "delete_skill": _skill_deleted, "ask_user": _ask, "make_plan": _plan,
     "run_skill": _run_skill, "compress_chat": _compress,
 }
 

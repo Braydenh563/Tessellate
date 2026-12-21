@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 9 | 0 |
-| chat | 0 | 17 | 0 | 0 | 51 | 17 |
+| chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 0 | 0 | 2 | 6 | 0 |
 | documents | 0 | 1 | 0 | 2 | 2 | 1 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 10 | 2 | 5 | 56 | 12 |
-| all | 0 | 33 | 4 | 9 | 227 | 37 |
+| all | 0 | 30 | 4 | 9 | 227 | 34 |
 
 ## Dispatch
 
@@ -472,10 +472,7 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 6. When all eight plans have 0 open items and their pull requests are merged, start the closing session with its brief, the same way, and run it to done.
 7. To the owner: one short message only when something changed (a PR ready to merge, a question, a blocker, a session done), five lines at most.
 ```
-- [ ] **L-chat-1905** `chat` open, M: Working set rows carry kind, id and number columns: superlatives over a documents table, sums by column, filters by kind. From w-composer-1221. Evidence: composer_working_set.py reads the answer's text lines only; no kind/id/number columns: 'documents table then which is the longest' -> 'I do not see two numbers' (composer_chat.py:207)
 - [ ] **L-chat-1906** `chat` open, L: L-chat-936 next slices: the 21 questions the 200-question set still misses (none-answers, who and what reads, two follow-ups). From L-chat-980 rest, 2026-12-21. Evidence: 21 misses of 200 in tests/_ask_set.py (list in the L-chat-980 commit): none-answers that quote the topic (umbrella, electricity bill, receptionist, plumber, gym door code), who is milo, which airline, mid sem cover, mum's present, karen's ask, faster run, follow-ups how much will it cost and for how long
 - [ ] **L-chat-1907** `chat` open, L: L-chat-1107 next slices: scripted multi-turn conversations for each act and in-app feature, vague asks, and the same scripts with the model on. From L-chat-1107 rest, 2026-12-21. Evidence: slice 1 covers 5 scripts, model off only; no model-on run, no vague asks beyond 'and the X', no per-act or in-app-feature scripts
-- [ ] **L-chat-1908** `chat` open, M: L-chat-869 next slice: composer and AI add and log contacts with consent, model on and off. From L-chat-869 rest, 2026-12-21. Evidence: no contacts store: add, log and edit with consent (decision 75) are not built
-- [ ] **L-chat-2054** `chat` open, S: Review queue leftovers: an Add to review item in a note's menu and a due-count card on the dashboard. From L-chat-828 slice. Evidence: queue, grade, undo built; no per-note Add to review menu item, no dashboard due count
 - [ ] **L-chat-1898** `chat` open, M: A /sheet command, once the owner names what a sheet is. From L-chat-1112 remainder, w-chat25 2026-12-21. Evidence: owner call: no spreadsheet object kind exists (grep -i sheet frontend/js finds only bottom sheets and the report sheet); /sheet needs the owner to decide whether a table note, a document table or a new kind is the sheet
 - [ ] **L-chat-1904** `chat` open, M: A 7B instruct model does not reach for plan, calculate or ask_user on the seven TOOL_TURNS (bar 2 of 2 each, got 0 of 2). From w-hw-chat 2026-12-21 (L-chat-919). Evidence: tests/test_chat_model_evals.py TOOL_TURNS on Qwen2.5-7B Q4_K_M via llama-server --jinja: plan 0/2, calculate 0/2 (answered 18x42 in words), ask 0/2; check whether calculate, plan and ask_user are offered and described so a 7B reaches for them (tool shortlist, descriptions), then rerun

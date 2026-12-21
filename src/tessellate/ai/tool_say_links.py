@@ -23,6 +23,7 @@ SKILLS = "#/library/skills"
 FILES = "#/library/files"
 DOCUMENTS = "#/docs"
 CHATS = "#/chat"
+CONTACTS = "#/library/contacts"
 GOALS = "#/notes/goals"
 TASKS = "#/notes/tasks"
 

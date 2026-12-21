@@ -36,6 +36,7 @@ from tessellate.ai.tools.tag_write import _delete_tag, _rename_tag
 from tessellate.ai.tools.tool_write import _complete_reminder, _create_note, _delete_note, _edit_note, _link_notes, _list_reminders, _pin_note, _restore_note, _set_reminder, _tag_note, _unlink_notes, link_type_description
 from tessellate.ai.tools.chats import _search_chat_history
 from tessellate.ai.tools.tool_chats import EDIT_CHATS
+from tessellate.ai.tools.tool_contacts import EDIT_CONTACTS
 from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
 from tessellate.ai.tools.tool_tasks import EDIT_TASKS_SPEC, LIST_TASKS_SPEC
 from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
@@ -971,6 +972,7 @@ TOOLS: dict[str, ToolSpec] = {
             destructive=True,
         ),
         EDIT_CHATS,
+        EDIT_CONTACTS,
         LIST_GOALS,
         EDIT_GOALS,
         LIST_TASKS_SPEC,

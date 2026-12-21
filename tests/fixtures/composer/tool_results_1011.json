@@ -2688,6 +2688,26 @@
     }
    }
   ],
+  "edit_contacts": [
+   {
+    "args": {
+     "action": "add",
+     "name": "Sarah Lee",
+     "phone": "0412 555 019"
+    },
+    "result": {
+     "id": 1,
+     "label": "ph:address-book Added the contact “Sarah Lee”",
+     "undo": {
+      "tool": "edit_contacts",
+      "arguments": {
+       "action": "delete",
+       "id": 1
+      }
+     }
+    }
+   }
+  ],
   "edit_document": [
    {
     "args": {

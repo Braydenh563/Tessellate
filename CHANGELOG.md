@@ -5,6 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 - Screensaver: the companion's home gains a room, a window whose sky follows the hour, a rug and a lamp that lights at dusk and night, all on the page's tokens with no loop (L-documents-312, L-general-562).
+- Chat: a table in the last answer is a working set with kind, id and number columns: "which is the longest", "how many words in total", "only the documents", "the average" run over it, model off and on (L-chat-1905).
+- Chat: the composer and the AI add a contact and log a call, meeting or message against one, each a card that waits for Confirm over the one `edit_contacts` tool (model on and off), Undo takes it back, a private contact is left alone (L-chat-1908).
+- Review: Add to review in a note's menu (Undo drops the cards) and a Cards due dashboard widget with the count and the way into the review (L-chat-2054).
 - Long-title ratchet now reads the whole expression a title is given (ternary branches, template literals, continued lines); 167 found, 5 shortened, 163 frozen in the baseline (L-ui-modernisation-2082, remainder L-ui-modernisation-2260).
 - Property tests for the graph collision force (nothing moves unless dots touch; radius-weighted momentum is conserved) and the search highlight (every character kept, only searched words marked) (L-general-2083).
 - Notes: a save of a very long note tokenises its text once and remembers word folds (450k chars: 1.0 to 0.8 s); the rest of the long-note cost is its own ledger row (L-general-2066).
