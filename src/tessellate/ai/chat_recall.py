@@ -103,6 +103,9 @@ def _by_meaning(session: Session, term: str, skip: set[int], room: int) -> list[
             text = " ".join(str(m.get("content", "")) for m in messages[start : start + 2]).strip()
             if text:
                 pairs.append(((chat.id, start), text))
+    #: The embedding budget per question (`board_meaning.EMBED_PER_QUERY`) is shorter than every exchange of every chat, so
+    #: it must cut later exchanges of all the chats, never the older chats whole (L-chat-1461): opening exchanges first.
+    pairs.sort(key=lambda pair: pair[0][1])
     out: list[dict] = []
     for chat_id, start in board_meaning.by_meaning(term, pairs, deps.get_embeddings()):
         if any(row["id"] == chat_id for row in out):

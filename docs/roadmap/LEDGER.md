@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
-| chat | 0 | 91 | 0 | 2 | 57 | 91 |
+| chat | 0 | 90 | 0 | 2 | 57 | 90 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 87 | 4 | 6 | 52 | 91 |
-| all | 0 | 254 | 5 | 11 | 236 | 259 |
+| all | 0 | 253 | 5 | 11 | 236 | 258 |
 
 ## Dispatch
 
@@ -143,7 +143,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1107** `chat` open, L: Multi-turn composer scripts, slice 1 of L-chat-669: follow-ups, vague asks, slot questions, corrections, sign-offs, each act and in-app feature, after the L-chat-679 corpus. From chatA-1220. Evidence: scripted multi-turn conversations on the owner-shaped corpus, model on and off, are not built; needs the L-chat-679 corpus first
 - [ ] **L-chat-1108** `chat` open, S: Chat pictures: Settings switch for private-by-default (shared with L-documents-256), lightbox right-click Add to the image library, and a measured check in Ask. From chatA-1220. Evidence: L-chat-680 built the per-picture Add to library button; the Settings switch for chat pictures, the lightbox Add to the image library row and Ask-surface check are left; shares L-documents-256
 - [ ] **L-chat-1460** `chat` open, M: Measure follow-up trimming on a real model: shorten the last answer on no-retrieval follow-ups without breaking 'save that as a note'. From L-chat-825 follow-up. Evidence: Notes shortened (followup_context.py); answer clipping left at 600/4000, needs scratchpad/llama-dev.sh serve and pytest -m evals
-- [ ] **L-chat-1461** `chat` open, M: Chats older than the newest 40 are recalled by words only; give past chats a stored embedding index if that bites. From L-chat-838 follow-up. Evidence: ai/chat_recall.py RECENT_CHATS; on-the-fly vectors, no index
 - [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
 - [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
 - [ ] **L-chat-1643** `chat` open, M: Companion's shared size observer runs about 40 callbacks a tab switch while an act runs. From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-travel.js:12 nameMarkBuddyObserver: 1705 callbacks in 42 tab switches (about 40 a switch) with a poof run each switch, max 300 to 350 ms, 2755 to 3043 ms total at 4x; 56 to 62 forced layouts of 359 to 417 ms, all in nameMarkBuddyBlend and nameMarkBuddyWordsUnder rootWords acceptNode checkVisibility (avatars-state.js:92)
