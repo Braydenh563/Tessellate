@@ -41,7 +41,7 @@ def test_each_warm_step_waits_for_still_hands_l_mindmap_48():
     warm = _warm()
     assert "libraryWarmQuiet.down" in warm and "libraryWarmQuiet.quietMs - since" in warm
     assert "libraryWarmQuiet.listen(true)" in warm and ".finally(() => libraryWarmQuiet.listen(false))" in js
-    quiet = js[js.index("const libraryWarmQuiet = {") :].split("\n};\n", 1)[0]
+    quiet = js[js.index("libraryWarmDocEngine.quiet = {") :].split("\n};\n", 1)[0]
     for kind in ("pointerdown", "pointerup", "pointercancel", "wheel", "keydown"):
         assert f'"{kind}"' in quiet
     assert "passive: true" in quiet and "capture: true" in quiet

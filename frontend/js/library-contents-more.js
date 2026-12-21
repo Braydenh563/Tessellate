@@ -448,6 +448,7 @@ function noteAnyImage(entry) {
 function libraryWarmDocEngine() {
     if (libraryWarmDocEngine.done) return;
     libraryWarmDocEngine.done = true;
+    const libraryWarmQuiet = libraryWarmDocEngine.quiet;
     //: One bundle url, the one `ensureModule` asks for (L-general-143), so the first open is a cache hit and no file is asked twice.
     const bytes = [...lazyBundleRuns(LAZY_MODULES.library).map((run) => run.url), "/vendor/codemirror/codemirror.min.js"];
     //: Then, once every file has settled, the evaluation in a later idle slot: the editor's 80 ms and the documents file's 130 ms
@@ -493,18 +494,18 @@ function libraryWarmDocEngine() {
     ).catch(() => {}).finally(() => libraryWarmQuiet.listen(false));
 }
 //: The hands the warm waits on: presses held (`down`) and the last press, release, wheel or key (`at`).
-const libraryWarmQuiet = {
+libraryWarmDocEngine.quiet = {
   quietMs: 800,
   down: 0,
   at: 0,
   kinds: ["pointerdown", "pointerup", "pointercancel", "wheel", "keydown"],
   mark(e) {
-    libraryWarmQuiet.at = performance.now();
-    if (e.type === "pointerdown") libraryWarmQuiet.down++;
-    else if (e.type === "pointerup" || e.type === "pointercancel") libraryWarmQuiet.down = Math.max(0, libraryWarmQuiet.down - 1);
+    libraryWarmDocEngine.quiet.at = performance.now();
+    if (e.type === "pointerdown") libraryWarmDocEngine.quiet.down++;
+    else if (e.type === "pointerup" || e.type === "pointercancel") libraryWarmDocEngine.quiet.down = Math.max(0, libraryWarmDocEngine.quiet.down - 1);
   },
   listen(on) {
-    for (const type of libraryWarmQuiet.kinds) document[on ? "addEventListener" : "removeEventListener"](type, libraryWarmQuiet.mark, { capture: true, passive: true });
+    for (const type of libraryWarmDocEngine.quiet.kinds) document[on ? "addEventListener" : "removeEventListener"](type, libraryWarmDocEngine.quiet.mark, { capture: true, passive: true });
   },
 };
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {

@@ -86,7 +86,7 @@ _BY_ANSWER = (
     (re.compile(r"Open Statistics for the full picture"), "overview", set()),
     (re.compile(r"Here are your notes per (week|tag|category|weekday)\b"), "chart", None),
     (re.compile(r"Your (?:\w+ )?distinct tags?, most used first|Your most-used tags"), "tags", {"tag"}),
-    (re.compile(r"Your notes sit in |The categories with the most notes"), "categories", {"category"}),
+    (re.compile(r"Your notes sit in |The categories with the most notes|Notes per category:|\b(?:leads?) with \d+ of \d+ notes"), "categories", {"category"}),
     (re.compile(r"Your \d+ documents?, newest first|You have no documents"), "documents", set()),
     (re.compile(r"^.{0,40} was your busiest month, with "), "month", set()),
 )

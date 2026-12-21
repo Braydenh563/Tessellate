@@ -1212,7 +1212,7 @@ HELP_TOPICS: list[dict] = [
             '"what are my most common tags", "how many notes do I have", "how many notes have no '
             'tags", "how many open tasks", "which are my most linked notes", "when do I write '
             'most", notes from a season (it follows your hemisphere; Settings, General, Seasons overrides it), part of a month ("the first week of '
-            'October"), a weekend, and notes by the order you made them: "the first note I ever wrote", "my 5th note", "my newest note". "What is new" and "my longest streak" too. These are counted from your data, so '
+            'October"), a weekend, and notes by the order you made them: "the first note I ever wrote", "my 5th note", "my newest note". A ranked count shows as cards that open their notes. These are counted from your data, so '
             "they are exact with no AI model; a model says the counted answer "
             "in its own words, never a new figure or date. Private and binned notes are never "
             "counted. Your abbreviations are learned the same way: when a "
