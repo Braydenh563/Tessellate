@@ -68,7 +68,11 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001, 
         col = _column(table, hint, word)
         if col is None:
             continue
-        ranked = sorted(table["rows"], key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")
+        #: A total row is the sum of the others, never a pick among them.
+        rows = [r for r in table["rows"] if not re.match(r"\s*(?:grand |sub)?(?:total|sum)\b", r[0], re.I)]
+        if len(rows) < 2:
+            continue
+        ranked = sorted(rows, key=lambda r: _number(r[col]) or 0.0, reverse=direction == "high")
         if len(ranked) > 1 and _number(ranked[0][col]) == _number(ranked[1][col]):
             continue
         row = ranked[0]
