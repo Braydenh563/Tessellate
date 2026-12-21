@@ -339,9 +339,22 @@ def _whole_notebook(text: str, session: Session) -> StatAnswer | None:
     #: "What have I written lately" asks for the newest notes (INBOX 441, 1590), not the topics covered.
     if _COVERAGE.match(text.rstrip("?!. ")) and not note_recency.is_recency_ask(text):
         return _coverage(session)
-    if stats_is_subject(text):
+    if stats_is_subject(text) and not _a_note_is_named(text, session):
         return _general_stats(session)
     return None
+
+
+def _a_note_is_named(text: str, session: Session) -> bool:
+    """The bare word is a live note's title ("statistics" over a note headed Statistics): the note, not the
+    figures, is what was asked for (L-chat-2233). "Show my stats" names no note, so it stays the overview."""
+    word = text.strip().rstrip("?!. ").lower()
+    if not re.fullmatch(r"stat(?:istic)?s", word):
+        return False
+    for (content,) in session.execute(_visible(select(Entry.content))).all():
+        first = next((ln for ln in str(content or "").splitlines() if ln.strip()), "")
+        if first.lstrip("# ").strip().lower() == word:
+            return True
+    return False
 
 
 #: A count of notes narrowed to a subject: "notes about X", "notes that

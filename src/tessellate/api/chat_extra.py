@@ -717,7 +717,7 @@ def welcome_line(session: Session, now: datetime, *, question: str = "", voice: 
     return composer_compose.welcome(mood, hour=now.hour, due=counted.today, overdue=counted.overdue, last=realise.cut_title(last, 60), streak=facts.streak, notes=total, question=question, last_href=href, bare=bare)
 
 
-def language_events(session: Session, language: str, *, web_on: bool) -> list[dict]:
+def language_events(session: Session, language: str, *, web_on: bool, bare: bool = False) -> list[dict] | None:
     """The notes in a language the person named ("japanese note", INBOX 1490):
     found by script or everyday words (`ai/note_language.py`), listed with
     their links, never a web search. None found says so and, with web search
@@ -726,6 +726,9 @@ def language_events(session: Session, language: str, *, web_on: bool) -> list[di
 
     found = [n for n in _notes(session) if not n["archived"] and not n["draft"] and note_language.is_in(n["content"], language)]
     label = note_language.label(language)
+    #: A bare "Spanish" with no note in it is a subject ("Spanish" the class), so it is searched as one (L-chat-2233).
+    if not found and bare:
+        return None
     if not found:
         events: list[dict] = [{"type": "answer", "delta": composer_compose.said_plain("none_language", language, label=label)}]
         if web_on:
