@@ -1,4 +1,4 @@
-"""Docs polish (L-documents-2124): slash names unique, the findings chip keeps its touch width,
+"""Source text: widths and names are measured in Chromium (doc2124.js); this pins the wiring. Docs polish (L-documents-2124): slash names unique, the findings chip keeps its touch width,
 Edit and Read carry names, a focused finding row says its reason in full. Source checks; the
 chip width (37.5px before, 44px after at 390, coarse pointer) and the slash names were
 measured in Chromium with scratchpad/ui-sweeps/doc2124.js."""

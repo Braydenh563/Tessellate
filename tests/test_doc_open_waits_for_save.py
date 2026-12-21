@@ -1,4 +1,4 @@
-"""Opening a document does not read it while a save of it is in flight (L-documents-2121).
+"""Source text: the race needs two opens inside one PUT, which no natural path makes. Opening a document does not read it while a save of it is in flight (L-documents-2121).
 
 The early read (`early`) was skipped only for a dirty editor; a save under way with the
 flag already clear let the GET land before the PUT, so the old text showed and the next

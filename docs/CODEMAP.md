@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10273, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4929, tests 32446, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10274, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4929, tests 32446, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10273)
+## Frontend functions (10274)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4957,21 +4957,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docWordVia` | frontend/js/documents-export.js:627 |
 | `show` | frontend/js/documents-export.js:268 |
 
-### frontend/js/documents-file-kind.js (11)
+### frontend/js/documents-file-kind.js (12)
 
 | Name | File:line |
 |---|---|
 | `docBlankPlaceholder` | frontend/js/documents-file-kind.js:100 |
-| `docDetectIndent` | frontend/js/documents-file-kind.js:607 |
+| `docDetectIndent` | frontend/js/documents-file-kind.js:608 |
 | `docFileType` | frontend/js/documents-file-kind.js:66 |
 | `docMaxChars` | frontend/js/documents-file-kind.js:76 |
-| `docMenuDone` | frontend/js/documents-file-kind.js:347 |
+| `docMenuDone` | frontend/js/documents-file-kind.js:348 |
+| `docSyncExportRows` | frontend/js/documents-file-kind.js:177 |
 | `docTypeChoose` | frontend/js/documents-file-kind.js:84 |
 | `docTypeMount` | frontend/js/documents-file-kind.js:107 |
 | `docTypeSync` | frontend/js/documents-file-kind.js:149 |
-| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:452 |
+| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:453 |
 | `loadDocFileTypes` | frontend/js/documents-file-kind.js:53 |
-| `syncDocFileType` | frontend/js/documents-file-kind.js:174 |
+| `syncDocFileType` | frontend/js/documents-file-kind.js:182 |
 
 ### frontend/js/documents-find-panel.js (11)
 
@@ -5829,43 +5830,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `asSurface` | frontend/js/documents-surface.js:514 |
-| `cmSurface` | frontend/js/documents-surface.js:276 |
+| `asSurface` | frontend/js/documents-surface.js:512 |
+| `cmSurface` | frontend/js/documents-surface.js:274 |
 | `docActiveBox` | frontend/js/documents-surface.js:49 |
-| `docAfterFirstPaint` | frontend/js/documents-surface.js:823 |
-| `docBoxEl` | frontend/js/documents-surface.js:181 |
-| `docEventFromCm` | frontend/js/documents-surface.js:471 |
+| `docAfterFirstPaint` | frontend/js/documents-surface.js:821 |
+| `docBoxEl` | frontend/js/documents-surface.js:180 |
+| `docEventFromCm` | frontend/js/documents-surface.js:469 |
 | `docIsOpen` | frontend/js/documents-surface.js:121 |
-| `docKeptDrafts` | frontend/js/documents-surface.js:1021 |
-| `docListMarkOpen` | frontend/js/documents-surface.js:791 |
-| `docListen` | frontend/js/documents-surface.js:487 |
+| `docKeptDrafts` | frontend/js/documents-surface.js:1017 |
+| `docListMarkOpen` | frontend/js/documents-surface.js:789 |
+| `docListen` | frontend/js/documents-surface.js:485 |
 | `docMirrorPoint` | frontend/js/documents-surface.js:86 |
-| `docPlaceholderFor` | frontend/js/documents-surface.js:199 |
-| `docPositionsRead` | frontend/js/documents-surface.js:949 |
-| `docPositionsWrite` | frontend/js/documents-surface.js:958 |
+| `docPlaceholderFor` | frontend/js/documents-surface.js:197 |
+| `docPositionsRead` | frontend/js/documents-surface.js:945 |
+| `docPositionsWrite` | frontend/js/documents-surface.js:954 |
 | `docPreviewShowing` | frontend/js/documents-surface.js:41 |
-| `docRememberPosition` | frontend/js/documents-surface.js:999 |
-| `docRememberPositionNow` | frontend/js/documents-surface.js:980 |
-| `docRestorePosition` | frontend/js/documents-surface.js:1134 |
-| `docSetPlaceholder` | frontend/js/documents-surface.js:186 |
-| `docStr` | frontend/js/documents-surface.js:418 |
-| `docSurface` | frontend/js/documents-surface.js:406 |
-| `docSurfaceById` | frontend/js/documents-surface.js:456 |
-| `docSurfaceChanged` | frontend/js/documents-surface.js:399 |
-| `docText` | frontend/js/documents-surface.js:448 |
-| `docTopOffset` | frontend/js/documents-surface.js:973 |
-| `forgetDocEditLocally` | frontend/js/documents-surface.js:1063 |
-| `keepDocEditLocally` | frontend/js/documents-surface.js:1040 |
-| `loadDocuments` | frontend/js/documents-surface.js:638 |
-| `loadDocumentsNow` | frontend/js/documents-surface.js:651 |
+| `docRememberPosition` | frontend/js/documents-surface.js:995 |
+| `docRememberPositionNow` | frontend/js/documents-surface.js:976 |
+| `docRestorePosition` | frontend/js/documents-surface.js:1130 |
+| `docSetPlaceholder` | frontend/js/documents-surface.js:184 |
+| `docStr` | frontend/js/documents-surface.js:416 |
+| `docSurface` | frontend/js/documents-surface.js:404 |
+| `docSurfaceById` | frontend/js/documents-surface.js:454 |
+| `docSurfaceChanged` | frontend/js/documents-surface.js:397 |
+| `docText` | frontend/js/documents-surface.js:446 |
+| `docTopOffset` | frontend/js/documents-surface.js:969 |
+| `forgetDocEditLocally` | frontend/js/documents-surface.js:1059 |
+| `keepDocEditLocally` | frontend/js/documents-surface.js:1036 |
+| `loadDocuments` | frontend/js/documents-surface.js:636 |
+| `loadDocumentsNow` | frontend/js/documents-surface.js:649 |
 | `noteSurfaceFor` | frontend/js/documents-surface.js:16 |
 | `noteSurfaceMeta` | frontend/js/documents-surface.js:30 |
-| `offerKeptDocEdit` | frontend/js/documents-surface.js:1085 |
-| `openDocument` | frontend/js/documents-surface.js:834 |
-| `renderDocList` | frontend/js/documents-surface.js:696 |
-| `setDocView` | frontend/js/documents-surface.js:531 |
-| `showNoDocument` | frontend/js/documents-surface.js:797 |
-| `textareaSurface` | frontend/js/documents-surface.js:209 |
+| `offerKeptDocEdit` | frontend/js/documents-surface.js:1081 |
+| `openDocument` | frontend/js/documents-surface.js:832 |
+| `renderDocList` | frontend/js/documents-surface.js:694 |
+| `setDocView` | frontend/js/documents-surface.js:529 |
+| `showNoDocument` | frontend/js/documents-surface.js:795 |
+| `textareaSurface` | frontend/js/documents-surface.js:207 |
 
 ### frontend/js/documents-synced.js (5)
 
@@ -6140,41 +6141,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSlashRows` | frontend/js/editor.js:274 |
 | `editorApplyAction` | frontend/js/editor.js:148 |
 | `editorApplyNamed` | frontend/js/editor.js:206 |
-| `editorBareSlashRows` | frontend/js/editor.js:1441 |
+| `editorBareSlashRows` | frontend/js/editor.js:1440 |
 | `editorBlock` | frontend/js/editor.js:470 |
 | `editorBlockRows` | frontend/js/editor.js:545 |
-| `editorCaretPoint` | frontend/js/editor.js:824 |
-| `editorCloseMenu` | frontend/js/editor.js:886 |
+| `editorCaretPoint` | frontend/js/editor.js:823 |
+| `editorCloseMenu` | frontend/js/editor.js:885 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:499 |
 | `editorCommands` | frontend/js/editor.js:697 |
-| `editorGroupStarts` | frontend/js/editor.js:1330 |
-| `editorHandleInput` | frontend/js/editor.js:1516 |
-| `editorHomeMenu` | frontend/js/editor.js:841 |
+| `editorGroupStarts` | frontend/js/editor.js:1329 |
+| `editorHandleInput` | frontend/js/editor.js:1515 |
+| `editorHomeMenu` | frontend/js/editor.js:840 |
 | `editorInsertBlock` | frontend/js/editor.js:222 |
 | `editorInsertBoardObject` | frontend/js/editor.js:252 |
 | `editorInsertBookmarkLink` | frontend/js/editor.js:239 |
-| `editorLinkBox` | frontend/js/editor.js:876 |
-| `editorLinkMatches` | frontend/js/editor.js:975 |
-| `editorLoadFiles` | frontend/js/editor.js:1103 |
-| `editorMenuIcon` | frontend/js/editor.js:1142 |
-| `editorMenuList` | frontend/js/editor.js:1147 |
-| `editorNextGroupStart` | frontend/js/editor.js:1340 |
+| `editorLinkBox` | frontend/js/editor.js:875 |
+| `editorLinkMatches` | frontend/js/editor.js:974 |
+| `editorLoadFiles` | frontend/js/editor.js:1102 |
+| `editorMenuIcon` | frontend/js/editor.js:1141 |
+| `editorMenuList` | frontend/js/editor.js:1146 |
+| `editorNextGroupStart` | frontend/js/editor.js:1339 |
 | `editorNoModelEdit` | frontend/js/editor.js:515 |
 | `editorNotifyHost` | frontend/js/editor.js:55 |
-| `editorOpenMenu` | frontend/js/editor.js:1400 |
+| `editorOpenMenu` | frontend/js/editor.js:1399 |
 | `editorPickGlyph` | frontend/js/editor.js:125 |
-| `editorPositionMenu` | frontend/js/editor.js:846 |
-| `editorRankCommands` | frontend/js/editor.js:968 |
+| `editorPositionMenu` | frontend/js/editor.js:845 |
+| `editorRankCommands` | frontend/js/editor.js:967 |
 | `editorRecentIds` | frontend/js/editor.js:443 |
-| `editorRefreshMenu` | frontend/js/editor.js:1446 |
+| `editorRefreshMenu` | frontend/js/editor.js:1445 |
 | `editorRememberBlock` | frontend/js/editor.js:452 |
-| `editorRenderMenu` | frontend/js/editor.js:1151 |
-| `editorRenderPreview` | frontend/js/editor.js:1244 |
-| `editorRevealRow` | frontend/js/editor.js:1307 |
-| `editorRunItem` | frontend/js/editor.js:1352 |
-| `editorSetActive` | frontend/js/editor.js:1286 |
+| `editorRenderMenu` | frontend/js/editor.js:1150 |
+| `editorRenderPreview` | frontend/js/editor.js:1243 |
+| `editorRevealRow` | frontend/js/editor.js:1306 |
+| `editorRunItem` | frontend/js/editor.js:1351 |
+| `editorSetActive` | frontend/js/editor.js:1285 |
 | `editorSplice` | frontend/js/editor.js:97 |
-| `editorTokenAt` | frontend/js/editor.js:914 |
+| `editorTokenAt` | frontend/js/editor.js:913 |
 | `editorWebLink` | frontend/js/editor.js:80 |
 | `noteTemplateText` | frontend/js/editor.js:683 |
 | `skillCommands` | frontend/js/editor.js:383 |

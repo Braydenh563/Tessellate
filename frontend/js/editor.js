@@ -806,7 +806,6 @@ function editorCommands(context) {
 // The popup itself
 // ---------------------------------------------------------------------------
 
-
 // Where the caret is, in page coordinates.
 //
 // **One answer for the whole app, asked of the surface itself.** This used to

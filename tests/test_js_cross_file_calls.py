@@ -1,4 +1,4 @@
-"""No script calls a function it cannot see (L-documents-2120).
+"""Source text: scans scripts for calls no scope resolves, which pytest cannot run. No script calls a function it cannot see (L-documents-2120).
 
 All of `frontend/js` is classic scripts in one global scope, and a file wrapped
 in an IIFE shares only what it puts on `window`. A call to a wrapped file's
