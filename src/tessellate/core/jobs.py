@@ -59,7 +59,7 @@ import queue
 import threading
 import time
 from collections.abc import Callable, Iterator
-from concurrent.futures import Future
+from concurrent.futures import Future, ThreadPoolExecutor
 
 from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin
 
@@ -67,12 +67,8 @@ logger = logging.getLogger("tessellate.jobs")
 
 
 def _cpu_width() -> int:
-    """Workers for the Tesseract and extractor lane.
-
-    Capped at four: past that the contention on one SQLite file and the
-    memory each Tesseract process holds cost more than the extra parallelism
-    returns, and this app runs on laptops.
-    """
+    """Workers for the Tesseract and extractor lane: capped at four, past which SQLite contention and each
+    Tesseract process's memory cost more than the parallelism returns on a laptop."""
     return max(1, min(4, os.cpu_count() or 1))
 
 
@@ -195,11 +191,9 @@ LEDGER_KINDS = {"vision": "vision_ocr", "vision-pdf": "vision_ocr"}
 
 
 def _start_heartbeat(target):  # noqa: ANN001, ANN202
-    """The durable store's lease heartbeat (`jobstore._beat`), started here so
-    job threads have one home. It ends itself once no lease is held."""
+    """The durable store's lease heartbeat (`jobstore._beat`), started here (one home); ends once no lease is held."""
     beater = threading.Thread(target=target, name="mm-job-heartbeat", daemon=True)
-    beater.start()
-    return beater
+    return beater.start() or beater
 
 
 jobstore.start_beater = _start_heartbeat
@@ -857,10 +851,9 @@ def readings() -> list[dict]:
 
 # -- jobs off the pool: a thread of its own (WORLD_CLASS_PLAN 26.2, decision 58)
 #
-# A thread nobody can list or stop is the bug behind "the app would not quit" and "a second embedding pass started
-# under the first". Work with progress goes through the pool and `jobruns`; a one-shot or a watcher is a `thread` Job:
-# `thread(name, target, stop=...)` keeps the Job until `target` returns, so the Tasks panel and a shutdown can ask
-# what runs and ask it to stop. `stop` is optional: a thread that ends within seconds (a DNS probe) has nothing to stop.
+# A thread nobody can list or stop is the bug behind "the app would not quit". Work with progress goes through the pool
+# and `jobruns`; a one-shot or a watcher is a `thread` Job, kept until `target` returns, so the Tasks panel and a
+# shutdown can ask what runs and ask it to stop (`stop` is optional: a DNS probe has nothing to stop).
 
 
 def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | None = None) -> threading.Thread:
@@ -880,10 +873,20 @@ def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | Non
     return job.thread
 
 
+def timer(seconds: float, fn: Callable[..., object], *args: object, **kwargs: object) -> threading.Timer:
+    """`fn(*args, **kwargs)` once after `seconds` on a started, cancellable daemon timer (the one home, L-general-1631)."""
+    pending = threading.Timer(seconds, fn, args=args, kwargs=kwargs)
+    pending.daemon = True
+    return pending.start() or pending
+
+
+def executor(workers: int, prefix: str) -> ThreadPoolExecutor:
+    """A named thread pool for blocking calls that are not jobs (a socket's head, prefetches; L-general-1631)."""
+    return ThreadPoolExecutor(max_workers=max(1, workers), thread_name_prefix=prefix)
+
+
 def future(name: str, fn: Callable, *args) -> Future:  # noqa: ANN002
-    """`fn(*args)` on a listed daemon thread, its result in a Future: a call
-    that may hang (a model, a web page) waits under a deadline and is then
-    left to finish, never holding the app open when it quits."""
+    """`fn(*args)` on a listed daemon thread, its result in a Future: a call that may hang waits under a deadline."""
     out: Future = Future()
 
     def run() -> None:
@@ -921,10 +924,8 @@ def stop_threads() -> list[str]:
 
 
 def join_threads(timeout: float = 5.0) -> None:
-    """Wait up to `timeout` seconds for the one-shot thread Jobs (no stopper,
-    they end by themselves): a test that tears the app state down must not
-    leave one to rebuild it (and a `./data` folder) from the thread. A
-    long-lived watcher names its own stop and is skipped."""
+    """Wait up to `timeout` s for the one-shot thread Jobs (no stopper): a torn-down test state must not be rebuilt
+    from one (a `./data` folder). A long-lived watcher names its own stop and is skipped."""
     deadline = time.time() + timeout
     for job in _seated("thread"):
         if job.thread is not None and not job.stoppable:
@@ -1086,6 +1087,7 @@ def stop_running(kind: str, name: str = "", durable_id: int | None = None) -> tu
 
 jobstore.set_forget(forget)
 jobstore.set_stop_running(stop_running)
+jobstore.set_timer(timer)
 
 
 def shutdown(deadline: float = 5.0) -> bool:

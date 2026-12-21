@@ -45,7 +45,7 @@ def _set(db, job_id, **values):
 
 
 def test_no_db_or_no_enqueue_is_all_zero(db):
-    zero = {"resumed": 0, "gave_up": 0, "waiting": 0, "unknown": 0}
+    zero = {"resumed": 0, "gave_up": 0, "waiting": 0, "unknown": 0, "newer": 0}
     assert jobstore.resume(db=db, enqueue=None) == zero
 
 
@@ -54,7 +54,7 @@ def test_this_process_own_running_row_is_left_alone(db):
     _set(db, own, state="running", owner=jobstore.OWNER, attempts=1, lease_until=SUITE_NOW - timedelta(seconds=5))
     submitted = []
     counts = jobstore.resume(db=db, enqueue=lambda *c: submitted.append(c))
-    assert counts == {"resumed": 0, "gave_up": 0, "waiting": 0, "unknown": 0} and not submitted
+    assert counts == {"resumed": 0, "gave_up": 0, "waiting": 0, "unknown": 0, "newer": 0} and not submitted
     assert _rows(db)[own].state == "running"
 
 

@@ -21,13 +21,9 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 #: Files allowed to start their own thread, pool or task, with the reason.
 ALLOWED = {
     "core/jobs.py": "the home",
-    "core/jobstore.py": "the durable table's one lease timer, part of the home",
-    "core/deadline.py": "the request deadline timer",
-    "ai/captions_process.py": "the caption helper's idle-stop timer",
-    "core/lanserve.py": "the LAN socket server's peek pool",
+    "core/lanserve.py": "the LAN socket server's executor hand-offs (its pool comes from jobs.executor)",
     "core/lanlive.py": "the LAN live view's blocking calls",
     "ai/captions_helper.py": "a separate helper process watching its stdin",
-    "ai/tools/tool_web.py": "a pool that lives for one tool round",
 }
 _SPAWN = {
     "Thread",

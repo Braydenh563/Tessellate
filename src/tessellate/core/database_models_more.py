@@ -668,12 +668,12 @@ class DurableJob(Base):
     `lease_until`, which its heartbeat renews; a running row whose lease has
     lapsed belongs to a process that is gone, and is queued again.
     `payload` is the JSON arguments of the handler `kind` names in
-    `jobstore.HANDLERS`, never code. No `workspace_id`: a job's arguments
-    name rows by id, and the handler re-establishes the space itself, as
-    `_file_entry_in_background` already does.
-
-    A new table, so `create_all` builds it (and its indexes) on every
-    notebook, old and new: no migration is needed, the same as `job_runs`.
+    `jobstore.HANDLERS`, never code. The handler re-establishes the space
+    itself, as `_file_entry_in_background` does; `workspace_id` only says
+    whose job it is, for `/jobs` (null: notebook-wide, shown in every space).
+    `schema_version` is the app's `jobstore.SCHEMA_VERSION` when written: an
+    older app leaves a newer row alone rather than run arguments it may
+    misread (L-general-1631; the two columns are migration c7e2a9d4f1b3).
     """
 
     __tablename__ = "jobs"
@@ -695,6 +695,8 @@ class DurableJob(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     started_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    schema_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    workspace_id: Mapped[str | None] = mapped_column(String(40), default=None, index=True)
 
 
 class UserPreference(Base):

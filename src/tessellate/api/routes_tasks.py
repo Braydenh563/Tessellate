@@ -639,11 +639,11 @@ def run_pass_now(kind: str) -> dict:
 
 
 @router.get("/jobs")
-def list_jobs(limit: int = Query(default=50, ge=1, le=500)) -> dict:
+def list_jobs(limit: int = Query(default=50, ge=1, le=500), x_workspace_id: str | None = Header(default=None)) -> dict:
     """The durable job table (WORLD_CLASS_PLAN B2): what is queued and
     running, oldest first, then the latest endings. Survives a restart, like
-    `/jobs/last-runs` and unlike `/tasks`."""
-    return {"jobs": jobstore.list_jobs(deps.get_db(), limit=limit, labels=bgpool.LABELS)}
+    `/jobs/last-runs` and unlike `/tasks`. A space sees its own and notebook-wide jobs (L-general-1631)."""
+    return {"jobs": jobstore.list_jobs(deps.get_db(), limit=limit, labels=bgpool.LABELS, workspace=x_workspace_id)}
 
 
 @router.post("/jobs/{job_id}/cancel")
@@ -680,9 +680,10 @@ async def jobs_stream(
     does not close an idle stream, for at most a minute. `seconds=0` sends the one snapshot and
     ends, for a reader that wants it once."""
     db = deps.get_db()
+    space = request.headers.get("X-Workspace-ID")
 
     def snapshot() -> str:
-        rows = jobstore.list_jobs(db, limit=limit, labels=bgpool.LABELS)
+        rows = jobstore.list_jobs(db, limit=limit, labels=bgpool.LABELS, workspace=space)
         return f"event: jobs\ndata: {json.dumps({'jobs': rows})}\n\n"
 
     def runs() -> str:

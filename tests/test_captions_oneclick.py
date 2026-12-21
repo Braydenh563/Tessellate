@@ -161,7 +161,7 @@ def test_a_child_killed_mid_session_is_restarted_for_the_next_window(client, own
 
 def test_the_helper_stops_when_its_last_session_ends_after_the_idle_wait(client, own_helper, monkeypatch):
     armed = []
-    monkeypatch.setattr(captions_process.threading, "Timer", lambda delay, fn: armed.append(delay) or _NoTimer())
+    monkeypatch.setattr(captions_process.jobs, "timer", lambda delay, fn: armed.append(delay) or _NoTimer())
     sid = _start(client)["id"]
     client.post(f"/voice/captions/{sid}/stop")
     assert armed == [captions_process.IDLE_STOP_SECONDS]
