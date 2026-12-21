@@ -60,7 +60,9 @@ def test_every_resize_grip_states_its_value():
     assert "ResizeObserver" in track
     assert "trackSeparatorValue(handle, aside, SIDEBAR_MIN, SIDEBAR_MAX)" in sheets
     assert "trackSeparatorValue(handle, panel, WEB_PANEL_MIN, WEB_PANEL_MAX)" in sheets
-    assert "trackSeparatorValue(handle, $(\"doc-prose-panel\")" in _read("documents.js")
+    # the prose panel's grip is built by the shared `docSideGrip` in documents-findings.js (merge 187c1545)
+    assert "trackSeparatorValue(handle, panel()" in _read("documents-findings.js")
+    assert 'panel: () => $("doc-prose-panel")' in _read("documents-findings.js")
     # Every separator built anywhere goes through it. `js/`, not the root:
     # the root holds only the service worker, so this loop checked nothing
     # (found 2026-10-04).
