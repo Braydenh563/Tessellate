@@ -139,6 +139,8 @@
     const r = globalThis.atlasTailCalm?.rest;
     const name = event.animationName || "";
     if (!r?.held || /^atl-ds-/.test(name) || !event.target?.closest?.("#nm-buddy, #desk-pet")) return;
+    //: Ended loops leave the list (about seven were added per mood change and none went, L-world-class-1561); in place, the rest's other code holds this array.
+    for (let i = r.held.length - 1; i >= 0; i--) if (r.held[i].playState === "idle" || r.held[i].playState === "finished") r.held.splice(i, 1);
     for (const a of event.target.getAnimations()) {
       if (a.animationName !== name || a.playState !== "running" || a.effect?.getComputedTiming().iterations !== Infinity || r.held.includes(a)) continue;
       a.pause();
