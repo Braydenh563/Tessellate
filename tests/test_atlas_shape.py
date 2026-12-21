@@ -1425,10 +1425,19 @@ def test_an_eye_never_shows_its_white_without_its_iris_or_its_heart():
         "transition: translate var(--motion-base) var(--ease-out), opacity calc(var(--motion-base) * 3) var(--ease-in-out); }",
     ):
         assert rule in CSS, rule
-    # One selector per part (`.part:is(<easing ancestor> *)`, the same weight as the old
+    # One selector per part (`:is(<easing ancestors>) .part`, the same weight as the old
     # `ancestor :is(parts)`): the engine files each under its class (L-ui-modernisation-466).
-    eased = re.search(r"((?:\.[a-z-]+:is\(\.nm-atlas\.atl-easing \*, #nm-buddy\.nmb-easing \.nm-atlas \*\),\s*)+)\.[a-z-]+:is\([^)]*\) \{\s*transition: opacity", CSS).group(0)
-    assert ".atl-iris:is(" in eased and ".atl-heart-eye:is(" in eased, eased
+    eased = re.search(r"((?::is\(\.nm-atlas\.atl-easing, #nm-buddy\.nmb-easing \.nm-atlas\) \.[a-z-]+,\s*)+):is\([^)]*\) \.[a-z-]+ \{\s*transition: opacity", CSS).group(0)
+    assert ") .atl-iris," in eased and ") .atl-heart-eye," in eased, eased
+
+
+def test_the_companions_easing_class_restyles_the_parts_it_eases_not_the_figure():
+    # L-ui-modernisation-469: with the part as the subject and `<ancestor> *` inside its `:is`
+    # (`.atl-iris:is(#nm-buddy.nmb-easing .nm-atlas *)`), the engine could not tell which
+    # descendants a flip of `nmb-easing` touches and restyled all 930 under the companion
+    # (13 to 24ms at 4x, forced by the hand-over at each act's end). With the ancestors in a
+    # leading `:is` the flip restyles the eased parts, 88 elements (micro probe, this commit).
+    assert "nmb-easing .nm-atlas *" not in CSS and ".nm-atlas.atl-easing *" not in CSS
 
 
 def test_in_its_large_view_the_companion_floats_free_of_its_perch():

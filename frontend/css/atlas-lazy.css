@@ -239,7 +239,6 @@
   --atl-glow: inherit;
   --atl-halo-o: inherit;
   --atl-happy: inherit;
-  --atl-head-y: inherit;
   --atl-hearteye: inherit;
   --atl-knit: inherit;
   --atl-lid: inherit;
@@ -266,7 +265,6 @@
   --atl-shut: inherit;
   --atl-squeeze: inherit;
   --atl-star: inherit;
-  --atl-tilt: inherit;
 }
 /* **The lower body lives at rest** (INBOX 1680, the owner: "it never changes,
    even when it is sleeping, it still sticks up"). The rig's pose boxes

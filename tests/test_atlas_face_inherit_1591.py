@@ -23,7 +23,7 @@ PROP = re.compile(r"(--atl-[\w-]+)\s*:")
 READ = re.compile(r"var\(\s*(--atl-[\w-]+)")
 #: Registered before this change, each with its own `inherit` path (07-whiteboard-misc.css, "The
 #: pose's four numbers"); the arms' two numbers are written on the arm itself.
-OWN_PATH = {"--atl-lean", "--atl-sx", "--atl-sy", "--atl-tail", "--atl-lean-dir", "--atl-v1", "--atl-v2", "--atl-chin"}
+OWN_PATH = {"--atl-lean", "--atl-sx", "--atl-sy", "--atl-tail", "--atl-lean-dir", "--atl-v1", "--atl-v2", "--atl-chin", "--atl-head-y", "--atl-tilt"}
 #: Theme, not state: written once per theme, read by the drawing's fills, so it stays inherited.
 THEME = {"--atl-aura-a"}
 
@@ -101,6 +101,24 @@ def test_every_rule_that_reads_a_passed_property_is_a_named_reader():
             if one not in named:
                 unnamed.append(one)
     assert not unnamed, f"read a face number and not in the readers list (atlas-lazy.css): {sorted(set(unnamed))}"
+
+
+#: L-ui-modernisation-469: the head's two numbers have one reader, `.nm-atlas .atl-head`, so they pass
+#: along the groups above it and no further. Passed through every group, an act writing them on the
+#: roots restyled 449 elements (the whole figure) and the hand-over forced it (87 to 666ms at 4x). Only
+#: the drawings with a head carry the link: in the other layers of the figure the path stopped at the root.
+HEADED = ".nm-atlas:is(.atl-layer-head, .atl-layer-hair, .atl-layer-lids, :not(.atl-layer))"
+HEAD_PATH = (".atl-pose", ".atl-mood", ".atl-rig", ".nm-buddy-head", ".atl-head-lag", ".atl-face", ".atl-head")
+
+
+def test_the_heads_two_numbers_pass_only_along_the_path_to_the_head():
+    _, passed = _inherit_rule()
+    assert not {"--atl-head-y", "--atl-tilt"} & passed
+    chars = (CSS_DIR / "characters-lazy.css").read_text(encoding="utf-8")
+    link = ", ".join(f"{HEADED} {c}" for c in HEAD_PATH) + " { --atl-head-y: inherit; --atl-tilt: inherit; }"
+    assert link in chars
+    readers = [sel for sel, body in RULE.findall(re.sub(r"/\*.*?\*/", "", chars, flags=re.S)) if re.search(r"var\(--atl-(head-y|tilt)\)", body)]
+    assert [" ".join(r.split()) for r in readers] == [".nm-atlas .atl-head"], "a new reader needs its own link"
 
 
 def test_the_readers_rule_has_no_weight():
