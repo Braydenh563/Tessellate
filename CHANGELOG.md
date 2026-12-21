@@ -4,6 +4,9 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Agent popup: a shorter prompt ("Ask the agent…") when the field is too narrow; at 360 the prompt was 231px in a 203px field, 118px after.
+- Empty states: the action row is centred under the words (Contacts' New contact centre x 960 = the text's at 1920).
+- Contacts: a detail or field row just added keeps one row of room inside the dialog's scroll area (0.4px before, 37px after at 1280x600).
 - Chat: a due answer links each reminder to its note, cites it and offers Open the note (0 links, 0 cites before, 1 and 1 after).
 - Agent popup: the agent glyph is drawn once, in the title (3 before: chip, title, input row).
 - Documents: on a phone (a dock under 600px) Back and the full title are row 1 and the actions row 2; the title is 296px wide at 390 (was 92.8px beside the actions), 226px at 320 (L-documents-1557).

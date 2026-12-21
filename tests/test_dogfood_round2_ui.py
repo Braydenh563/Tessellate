@@ -100,7 +100,7 @@ def test_chat_hint_is_left_off_a_one_row_box_in_a_narrow_window():
     # the chat column is narrower than the window whenever a side panel is open (the dock's
     # placeholder was cut mid-word at a 900px window). Same intent: the hint is whole or absent.
     js = frontend_text("editor.js")
-    assert "tall || fits()" in js
+    assert "tall || fits(joined)" in js  # fits() took the text to measure when the popup agent got a shorter prompt (2026-12-21); same intent
     assert "innerWidth < 800" not in js
 
 

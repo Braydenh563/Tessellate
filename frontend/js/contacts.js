@@ -480,6 +480,12 @@
     return { list, add, read: () => rows.map((r) => r.read()) };
   }
 
+  /** A row just added is focused and kept a row of room inside its scroller (nearestScrollParent.reveal, the row-room recipe). */
+  function focusAddedRow(input) {
+    input.focus();
+    nearestScrollParent.reveal(input.closest(".prop-row"));
+  }
+
   /** A new contact (`seed` may carry `name` and the entity it records) or a change to one (`page`). */
   function openContactEditor(page = null) {
     const editing = Boolean(page && page.id);
@@ -522,8 +528,8 @@
         const addRow = document.createElement("div");
         addRow.className = "row";
         addRow.append(
-          smallButton("ph:plus Add a detail", "A phone, an email, an address or a link", () => details.add().focus()),
-          smallButton("ph:plus Add a field", "A name and value of your own", () => fields.add().focus()),
+          smallButton("ph:plus Add a detail", "A phone, an email, an address or a link", () => focusAddedRow(details.add())),
+          smallButton("ph:plus Add a field", "A name and value of your own", () => focusAddedRow(fields.add())),
         );
         let privateBox = null;
         const extra = [];
