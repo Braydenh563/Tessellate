@@ -299,6 +299,7 @@ BASE_WEIGHT = {
 }
 
 
+
 #: The acts `_from_catalogue` set from the table (props and extras register more later, with lengths of their own).
 CATALOGUED: set[str] = set()
 #: Acts that register later (the props', `props.register`) and still take the catalogue's mood, energy and day weights (E5 c, INBOX 1692 d).
@@ -328,6 +329,25 @@ def _from_catalogue() -> None:
             ACTIVITIES[name] = ACTIVITIES[name]._replace(seconds=(lo, max(lo, span[1])))
             BASE_WEIGHT[name] = w / len(group)
             CATALOGUED.add(name)
+
+
+#: L-general-685: the Mind picks about twice as often as the table (373 an hour against 190: the 1.2 to 2.4 s acts recur), so
+#: every act with a share over about 0.6% showed in all twelve seeded hours where the table showed it in 5 to 9 (meditate
+#: 11 of 12 against 5). A catalogued act is weighed once more by its table weight over 2 to this power, so the rare ones
+#: fall most and the common ones rise; the total of those acts stays what it was, so the micro acts keep their share of the
+#: picks (a smaller share put the wake budget over: tests/test_overlay_engine.py). Meditate is 9 of 12 hours now and 4.0 starts in four hours (20 seeds; 8 before); props.py's
+#: lift_weights went from weight 2 to the table's 0.8.
+RARITY = 2.0
+
+
+def _rarer(table: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    held = [(n, w) for n, w in table if n in CATALOGUED and n not in MICRO and n not in FIDGETS]
+    scaled = {n: w * (BASE_WEIGHT.get(n, 2) / 2.0) ** RARITY for n, w in held}
+    total = sum(scaled.values())
+    if total <= 0.0:
+        return table
+    keep = sum(w for _n, w in held) / total
+    return [(n, scaled[n] * keep) if n in scaled else (n, w) for n, w in table]
 
 
 def phase_of(hour: int) -> str:
@@ -548,7 +568,7 @@ class Mind:
                 continue  # quiet micro things may recur (not back to back); the rest wait their turn
             #: on a window top the perch-only acts (legs over its edge) are the point of being there: a visit is short
             out.append((name, self._weight(name, act, mood, hour, now) * _perch_boost(name, act, where)))
-        return out
+        return _rarer(out)
 
     def _when(self, name: str, hour: int) -> float:
         """How well the hour and the rest suit the act: a quiet one at night or when tired, the rest by day."""

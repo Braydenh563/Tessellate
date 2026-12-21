@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Companion: the desk Mind's rare acts follow the table's weights, so meditate shows in 9 of 12 seeded hours (was 11, the table's 5) and starts 4.0 times in four hours (was about 8); the seven acts named sit within 4 hours of the table, checked per act in `tests/test_companion_weights_1108.py` (L-general-685).
 - Notes: the Connections rail's resize handle is a 24px box (was 11.2px) with its 2px line centred on the rail's edge (L-ui-modernisation-2101).
 - Notes: a 450k-character note creates in 3.4 s (was 7.8: word counts in one pass), saves in 0.5 s (was 1.0: each distinct word folded once per tag) and lists in 0.05 s (was 0.36: tag reasons remembered at any length); the day digest names a note from its first 4,000 characters (L-general-2100).
 - The W34 browser sweeps are all measured at 390 and 1440, light and dark: the code editor's Escape then Tab, the Settings head, the failed-save retry notice, Put it back after a reload and the recording-recovered notice all hold; nothing needed fixing (L-ui-modernisation-643).
