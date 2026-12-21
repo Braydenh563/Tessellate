@@ -138,7 +138,8 @@ class McpServer:
             try:
                 stream and stream.close()
             except OSError:
-                pass
+                # A pipe the server already closed: nothing left to flush, and close() must still terminate it.
+                continue
         proc.terminate()
         try:
             proc.wait(timeout=3)
