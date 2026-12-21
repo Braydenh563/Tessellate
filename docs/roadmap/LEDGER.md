@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 107 | 0 | 2 | 57 | 107 |
+| chat | 0 | 106 | 0 | 2 | 57 | 106 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 280 | 5 | 10 | 236 | 285 |
+| all | 0 | 279 | 5 | 10 | 236 | 284 |
 
 ## Dispatch
 
@@ -170,7 +170,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1222** `chat` open, S: Sticky create returns 422 in test_answers_read_every_kind_1213. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_answers_read_every_kind_1213.py: creating a sticky returns 422 (data.sticky), 1 failed 5 errors at base
 - [ ] **L-chat-1223** `chat` open, S: test_an_answer_is_still_graded fails on the quiz right-frame wording. From worker misc 2026-12-20, found while testing L-chat-982. Evidence: tests/test_composer_dog2_1025.py::test_an_answer_is_still_graded: right-frame 'That is the one.' does not match the test regex; fails with composer_decks.py at the pre-1101 version too
 - [ ] **L-chat-1224** `chat` open, S: Identity ask 'introduce yourself' is not read as who are you. From worker misc 2026-12-20, found while closing L-chat-862. Evidence: 'introduce yourself' answers 'I did not catch what introduce yourself was after' (tests/test_composer_social.py identity asks)
-- [ ] **L-chat-1575** `chat` open, M: what is the vet's name answers from the Wifi note. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 - [ ] **L-chat-1576** `chat` open, M: update on my reminders and list my people answer negatively though records exist. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962
 - [ ] **L-chat-1380** `chat` open, M: First run: regional settings from the browser locale and a one-slide welcome. From comp worker L-chat-956 2020-12-20. Evidence: Left from L-chat-956 after the smallest change: preferences slide still asks five regional settings (take them from the browser locale and keep them in Settings); slides still four, not one; the name is still asked on the checklist, not the welcome.
 - [ ] **L-chat-1381** `chat` open, S: Companion eyes miss a pointer just outside the near range (782 follow-up). From worker comp, row 782 follow-up. Evidence: random 30 pointer positions 1440x900 with Follow on: 0 wrong at 60..400 px settled 3 s; pointer 60..320 px either side, read after 1.1 s: 2 of 30 wrong (dx +170 stale -2.75, dx -166 read 0), both just past the 160 px near range; a trailing re-aim after the throttle (avatars-notice.js wait) did not change them, so the cause is not the dropped last sample; eyes.js probes kept out of git
