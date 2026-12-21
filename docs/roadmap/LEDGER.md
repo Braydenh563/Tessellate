@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 6 | 1 |
 | documents | 0 | 2 | 0 | 1 | 2 | 2 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
-| ui-modernisation | 0 | 1 | 1 | 0 | 26 | 2 |
+| ui-modernisation | 0 | 0 | 1 | 0 | 26 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 8 | 2 | 5 | 56 | 10 |
-| all | 0 | 28 | 3 | 7 | 228 | 31 |
+| all | 0 | 27 | 3 | 7 | 228 | 30 |
 
 ## Dispatch
 
@@ -88,7 +88,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-2029** `ui-modernisation` partly, M: Five perches still stand over words at 1093x614 with 52 notes where no clean place exists: dashboard bar sit/peek 87px (scroll 166) and 471px (497), notes bar sit/peek 101px (scroll 0), Library bar stand 536px chosen and 1446px settled (scroll 313). Take the place with the fewest words, or the tuck, and measure with scratchpad/ui-sweeps/perchwords.js (seed 52 notes). From w-uimod6-1221 1360 remainder. Worker uix 2026-12-21, own 52 seeded notes (seed-timeline-bulk.py 52), perchwords 1093x614: 7 bad of 38, and every bad row has `least 0` (a clean candidate existed, so this is not the no-clean-place case): the clean ones are tab `card` perches (e.g. dashboard card sit 238,463) that nameMarkBuddyChoose skips by design when settling (INBOX 1674: a resting cat does not settle on a tab card), so `settling` returns the tuck, windowFit or the bar stand over 24 px of words. Separate lead, library scroll 101: the chooser picks bar sit/peek fit 0.75 at 249,536 (42 px of words) but the settled companion is at 249,522 with nmb.scale 1 (768 px of words): something between the choice and the settle re-places it at full size 14 px higher (probe: nmb.spot.y 536.4, nmb.y 522, class nmb-fitting). Next: trace that re-place (avatars-travel.js MoveTo size write near line 313, the scrollend look in nameMarkBuddyStillGood), then decide whether a resting cat may take a clean tab card over words.
-- [ ] **L-ui-modernisation-2053** `ui-modernisation` open, M: Library list bundle: defer the library-ocr-* files (about 240 KB) behind a stand-in until an image is read. Worker w-titles-1221 mapped it, not built: keep library-ocr-reads.js (the list's read-state helpers); defer regions, pages, workspace, readers, tools, edit behind LAZY_ENTRY_POINTS stand-ins for ocrBuildPageRail, ocrLoadPage, ocrSiblingCache, openPageReader (pages); ocrLoadReaders, openOcrWorkspace (workspace); ocrFitDock, ocrStageRead, ocrSyncReadMenu (tools); readers.js:626 adds an activity-stopped listener at load that needs its own wiring; boot bytes not yet measured. From w-uimotion-1221, L-ui-modernisation-1421. Evidence: frontend/js/app.js:1240 libraryList bundle: 7 library-ocr-*.js files, about 240 KB of 800 KB JS, load on every Library open; 4x first open: ScriptDuration 600ms, RecalcStyle 418ms, 10 long tasks 56-186ms; library-lazy.css is 813 KB
 
 ## timeline
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10270, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16014, test files 4922, tests 32424, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10270, frontend ids 3095, CSS sections 559, backend routes 867, backend modules 16014, test files 4923, tests 32429, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10270)
 
@@ -111,21 +111,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:405 |
-| `charactersLost` | frontend/js/lazy-entries.js:414 |
-| `emblemHead` | frontend/js/lazy-entries.js:422 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:451 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:601 |
-| `lazyFiles` | frontend/js/lazy-entries.js:617 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:484 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:445 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:472 |
-| `onDomReady` | frontend/js/lazy-entries.js:496 |
-| `plainHead` | frontend/js/lazy-entries.js:428 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:436 |
-| `screensaverArm` | frontend/js/lazy-entries.js:584 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:511 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:538 |
+| `afterCharacters` | frontend/js/lazy-entries.js:411 |
+| `charactersLost` | frontend/js/lazy-entries.js:420 |
+| `emblemHead` | frontend/js/lazy-entries.js:428 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:457 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:607 |
+| `lazyFiles` | frontend/js/lazy-entries.js:623 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:490 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:451 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:478 |
+| `onDomReady` | frontend/js/lazy-entries.js:502 |
+| `plainHead` | frontend/js/lazy-entries.js:434 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:442 |
+| `screensaverArm` | frontend/js/lazy-entries.js:590 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:517 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:544 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -7605,15 +7605,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wireRow` | frontend/js/library-links.js:399 |
 | `withLook` | frontend/js/library-links.js:24 |
 
-### frontend/js/library-ocr-edit.js (14)
+### frontend/js/library-ocr-edit.js (10)
 
 | Name | File:line |
 |---|---|
 | `analyseMediaRow` | frontend/js/library-ocr-edit.js:696 |
-| `mediaHasBeenRead` | frontend/js/library-ocr-edit.js:724 |
-| `mediaReading` | frontend/js/library-ocr-edit.js:720 |
-| `mediaReadingBadge` | frontend/js/library-ocr-edit.js:732 |
-| `mediaReadingSummary` | frontend/js/library-ocr-edit.js:763 |
 | `ocrBase` | frontend/js/library-ocr-edit.js:611 |
 | `ocrBinField` | frontend/js/library-ocr-edit.js:671 |
 | `ocrBinPage` | frontend/js/library-ocr-edit.js:666 |
@@ -7624,27 +7620,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrRepaintReading` | frontend/js/library-ocr-edit.js:615 |
 | `ocrTextWriter` | frontend/js/library-ocr-edit.js:635 |
 
-### frontend/js/library-ocr-pages.js (17)
+### frontend/js/library-ocr-pages.js (16)
 
 | Name | File:line |
 |---|---|
-| `closeOcrWorkspace` | frontend/js/library-ocr-pages.js:558 |
+| `closeOcrWorkspace` | frontend/js/library-ocr-pages.js:552 |
 | `ocrApplyPageCount` | frontend/js/library-ocr-pages.js:182 |
 | `ocrBuildPageRail` | frontend/js/library-ocr-pages.js:482 |
-| `ocrCanOpen` | frontend/js/library-ocr-pages.js:703 |
+| `ocrCanOpen` | frontend/js/library-ocr-pages.js:696 |
 | `ocrDocumentReading` | frontend/js/library-ocr-pages.js:29 |
-| `ocrFetchFileText` | frontend/js/library-ocr-pages.js:710 |
+| `ocrFetchFileText` | frontend/js/library-ocr-pages.js:703 |
 | `ocrFillPageCaptions` | frontend/js/library-ocr-pages.js:118 |
-| `ocrIsTextFile` | frontend/js/library-ocr-pages.js:696 |
+| `ocrIsTextFile` | frontend/js/library-ocr-pages.js:689 |
 | `ocrKnownPages` | frontend/js/library-ocr-pages.js:141 |
 | `ocrLoadPage` | frontend/js/library-ocr-pages.js:196 |
-| `ocrLoadSiblings` | frontend/js/library-ocr-pages.js:663 |
+| `ocrLoadSiblings` | frontend/js/library-ocr-pages.js:656 |
 | `ocrNoRendererLink` | frontend/js/library-ocr-pages.js:472 |
 | `ocrPaintCaption` | frontend/js/library-ocr-pages.js:95 |
 | `ocrRailActive` | frontend/js/library-ocr-pages.js:169 |
-| `ocrRailKey` | frontend/js/library-ocr-pages.js:540 |
-| `openPageReader` | frontend/js/library-ocr-pages.js:606 |
-| `reopenOcrWorkspace` | frontend/js/library-ocr-pages.js:579 |
+| `openPageReader` | frontend/js/library-ocr-pages.js:600 |
+| `reopenOcrWorkspace` | frontend/js/library-ocr-pages.js:573 |
 
 ### frontend/js/library-ocr-readers.js (22)
 
@@ -7673,17 +7668,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrSyncReaderButton` | frontend/js/library-ocr-readers.js:133 |
 | `ocrWireRegionJump` | frontend/js/library-ocr-readers.js:312 |
 
-### frontend/js/library-ocr-reads.js (16)
+### frontend/js/library-ocr-reads.js (21)
 
 | Name | File:line |
 |---|---|
 | `libraryBackgroundRun` | frontend/js/library-ocr-reads.js:67 |
+| `mediaHasBeenRead` | frontend/js/library-ocr-reads.js:449 |
+| `mediaReading` | frontend/js/library-ocr-reads.js:445 |
+| `mediaReadingBadge` | frontend/js/library-ocr-reads.js:457 |
+| `mediaReadingSummary` | frontend/js/library-ocr-reads.js:488 |
 | `ocrFitLiveText` | frontend/js/library-ocr-reads.js:381 |
 | `ocrKeepNodes` | frontend/js/library-ocr-reads.js:307 |
 | `ocrLiveTextSelection` | frontend/js/library-ocr-reads.js:402 |
 | `ocrPageImageUrl` | frontend/js/library-ocr-reads.js:26 |
 | `ocrPaintBoxes` | frontend/js/library-ocr-reads.js:341 |
 | `ocrPaintLiveText` | frontend/js/library-ocr-reads.js:251 |
+| `ocrRailKey` | frontend/js/library-ocr-reads.js:427 |
 | `ocrReadInFlight` | frontend/js/library-ocr-reads.js:109 |
 | `ocrRegionsUrl` | frontend/js/library-ocr-reads.js:4 |
 | `ocrRenderOtherReadings` | frontend/js/library-ocr-reads.js:160 |
@@ -7719,17 +7719,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ocrAllText` | frontend/js/library-ocr-tools.js:284 |
 | `ocrAskRange` | frontend/js/library-ocr-tools.js:158 |
 | `ocrCloseEdit` | frontend/js/library-ocr-tools.js:278 |
-| `ocrDockApply` | frontend/js/library-ocr-tools.js:727 |
-| `ocrDockFits` | frontend/js/library-ocr-tools.js:703 |
+| `ocrDockApply` | frontend/js/library-ocr-tools.js:335 |
+| `ocrDockFits` | frontend/js/library-ocr-tools.js:311 |
 | `ocrEmptyLine` | frontend/js/library-ocr-tools.js:218 |
-| `ocrFitDock` | frontend/js/library-ocr-tools.js:737 |
+| `ocrFitDock` | frontend/js/library-ocr-tools.js:345 |
 | `ocrOpenEdit` | frontend/js/library-ocr-tools.js:268 |
 | `ocrOpenReaderSettings` | frontend/js/library-ocr-tools.js:75 |
 | `ocrPaintEmpty` | frontend/js/library-ocr-tools.js:177 |
 | `ocrReadMenuItems` | frontend/js/library-ocr-tools.js:90 |
 | `ocrRoveKeys` | frontend/js/library-ocr-tools.js:238 |
 | `ocrRoveSync` | frontend/js/library-ocr-tools.js:229 |
-| `ocrScheduleFitDock` | frontend/js/library-ocr-tools.js:788 |
+| `ocrScheduleFitDock` | frontend/js/library-ocr-tools.js:396 |
 | `ocrSetZoom` | frontend/js/library-ocr-tools.js:80 |
 | `ocrStageRead` | frontend/js/library-ocr-tools.js:140 |
 | `ocrSyncReadMenu` | frontend/js/library-ocr-tools.js:111 |
@@ -39778,7 +39778,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32424)
+## Tests (32429)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -42479,6 +42479,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_meta_restore_validation.py | 2 |
 | tests/test_library_new_document_caret.py | 4 |
 | tests/test_library_note_duplicate_l1897.py | 3 |
+| tests/test_library_ocr_defer_2053.py | 5 |
 | tests/test_library_pages_445.py | 7 |
 | tests/test_library_pass2.py | 12 |
 | tests/test_library_preview_plain.py | 8 |
@@ -45112,12 +45113,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:607 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:517 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:128 |
+| Needs hardware | docs/roadmap/LEDGER.md:127 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:119 |
+| Owner calls | docs/roadmap/LEDGER.md:118 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:577 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:631 |
@@ -45300,7 +45301,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:345 |
+| Plan session briefs | docs/roadmap/LEDGER.md:344 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45358,27 +45359,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:361 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:445 |
+| chat | docs/roadmap/LEDGER.md:360 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:444 |
 | documents | docs/roadmap/LEDGER.md:76 |
 | documents | docs/roadmap/LEDGER.md:85 |
-| documents | docs/roadmap/LEDGER.md:385 |
-| general | docs/roadmap/LEDGER.md:100 |
+| documents | docs/roadmap/LEDGER.md:384 |
+| general | docs/roadmap/LEDGER.md:99 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:349 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:457 |
+| graph | docs/roadmap/LEDGER.md:348 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:456 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:80 |
 | mindmap | docs/roadmap/LEDGER.md:87 |
-| mindmap | docs/roadmap/LEDGER.md:397 |
-| timeline | docs/roadmap/LEDGER.md:93 |
-| timeline | docs/roadmap/LEDGER.md:421 |
+| mindmap | docs/roadmap/LEDGER.md:396 |
+| timeline | docs/roadmap/LEDGER.md:92 |
+| timeline | docs/roadmap/LEDGER.md:420 |
 | ui-modernisation | docs/roadmap/LEDGER.md:89 |
-| ui-modernisation | docs/roadmap/LEDGER.md:409 |
+| ui-modernisation | docs/roadmap/LEDGER.md:408 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:373 |
-| world-class | docs/roadmap/LEDGER.md:95 |
-| world-class | docs/roadmap/LEDGER.md:433 |
+| whiteboard | docs/roadmap/LEDGER.md:372 |
+| world-class | docs/roadmap/LEDGER.md:94 |
+| world-class | docs/roadmap/LEDGER.md:432 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
