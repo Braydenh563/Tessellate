@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Code editor: selection tint 34 percent accent (L-documents-2044).
 - Code editor: a 1px accent focus ring (L-documents-2045).
 - Code editor: fold lane is 28px (24 on phone) wide and named Fold or Unfold (L-documents-2047).
 - Code editor: the selection bar goes under the last selected line when it cannot sit above (L-documents-2046).
