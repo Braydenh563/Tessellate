@@ -94,7 +94,14 @@ def _before_without_a_time(rest: str, about: bool) -> dict | None:
     if not head.strip(" ,.;:-"):
         return None
     what = _without_lead(head.strip(" ,.;:-"), ("to ", "about ", "that ", "for "), once=False)
-    return {"intent": "reminder", "text": _cap(what)[:500], "said": what[:500], "due_at": None, "time_given": False, **({"thing": True} if about else {})}
+    out = {"intent": "reminder", "text": _cap(what)[:500], "said": what[:500], "due_at": None, "time_given": False, **({"thing": True} if about else {})}
+    #: "the day before" a thing the notebook dates is that date minus the length (L-chat-946); `anchor_acts.settle` finds the date, and asks when it holds none.
+    unit = re.search(r"\b(day|night|week)\s+before\s*$", before.group(0), re.I)
+    subject = re.sub(r"^(?:the|my|our|a|an)\s+", "", what, flags=re.I)
+    if unit and subject and not re.search(r"\d", subject):
+        days = 7 if unit.group(1).lower() == "week" else 1
+        return {**out, "time_given": True, "anchor": {"minutes": days * 1440, "what": subject, "phrase": f"the {unit.group(1).lower()} before", "day": True}}
+    return out
 
 
 #: "at 930", "at 1045": a clock typed without its colon (the owner's log, 2026-11-22). Four digits read as a

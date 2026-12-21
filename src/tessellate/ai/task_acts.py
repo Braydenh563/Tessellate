@@ -20,7 +20,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import meaning
+from tessellate.ai import meaning, task_times
 from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
 from tessellate.core.lazyre import lazy_compile
 
@@ -435,7 +435,9 @@ def read_snooze(text: str, resolve) -> dict | None:  # noqa: ANN001
         return None
     #: "reschedule" and "move" name a new time for the reminder, said as a move from the old one (L-chat-47); "snooze" and the rest keep the snooze.
     read = _task_found("reschedule" if verb in ("reschedule", "move") else "snooze", about, said)
-    return {**read, "due_at": due, "said": said_when} if read else None
+    #: "by a week" adds to the reminder's own time and a day with no clock keeps its time of day (L-chat-946); the plan reads both.
+    by = bool(re.search(r"\sby\s+" + re.escape(said_when) + r"$", found.group("rest").strip(" .,"), re.IGNORECASE)) if said_when else False
+    return {**read, "due_at": due, "said": said_when, "by": by, "day_only": task_times.day_only(said_when)} if read else None
 
 
 # --- matching ---------------------------------------------------------------------------------
@@ -711,8 +713,8 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
     if due is None:
         return {"line": f"Until when? Say it like: snooze {parsed['about']} until Friday."}
     #: Read on the person's clock (aware), compared as wall time like `now` (naive); the step carries it as one aware moment (L-chat-502).
+    due = task_times.own_time(item["due"], due.replace(tzinfo=None), parsed, now)
     stored = _utc_iso(due)
-    due = due.replace(tzinfo=None)
     #: The run stores with `restore=True`, which skips the route's past check.
     if now is not None and due <= now:
         return {"line": f"That time has passed. Say a later one, like: snooze {parsed['about']} until tomorrow."}
