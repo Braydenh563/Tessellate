@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_items, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_chips, chat_items, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -275,6 +275,9 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
             events.append({"type": "related", "items": related})
     elif suggested or asks:
         events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [*asks, *suggested][:4]}})
+    elif missed and (own := chat_recent.own_asks(req.session)[:3]):
+        #: A miss offers the notebook's own subjects, never the generic trio (L-chat-951).
+        events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": own}})
     return feature_link.offer_events(events, link)
 
 

@@ -610,13 +610,19 @@ class Closing:
         #: A social turn ("heyy", "its been hot") has no subject: no statistics chips under it (INBOX 1749).
         social = social_turn(self.question, self.history)
         asks = [] if self.chipped or not answer.strip() or social else self.asks(answer)
-        if not asks and not self.offered and answer.strip() and not self.framed and social:
+        if not asks and not self.offered and answer.strip() and not self.framed and social and not self._signs_off():
             #: "thanks" has no subject of its own: it offers the last answer's chips (F5).
             asks = composer_chips.resume_chips(self.session, self.history, self.today.isoformat(), self.question)
             #: A hello or thanks with nothing before it has no answer to resume: the starters (L48).
             asks = asks or self._starters()
         asks = self._topped(asks, answer)
         return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else []
+
+    def _signs_off(self) -> bool:
+        """A goodbye or a "what's up" closes the exchange: no chips from the answer before (L-chat-951)."""
+        from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+        return question_noise.social_kind(self.question) in ("bye", "how")
 
     def _topped(self, asks: list[str], answer: str) -> list[str]:
         """A hello ends with two or three chips: the notebook's subjects fill in behind its own (2026-12-13)."""
