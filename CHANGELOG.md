@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Menus: a ⋯ built on first press (Library cards, model cards, note links) is filled in place by `kebabMenu.fill`, so its opener keeps its node through open and Escape (surfaceconventions.js: Library redrawn true to false, 12 of 12 pass); notekeys.js walks the category chip's menu to Move (L-ui-modernisation-1367).
 - Density: 458 on-scale margin, padding and gap literals are `--space-*` steps now, so Compact and Spacious move them; at the default density computed spacing is identical on 5 surfaces, and compact moves 1,039 elements against 921 before; a lint refuses a new literal (L-ui-modernisation-484).
 - Keyboard: a measured conventions checklist for Notes, Library, Documents and Chat (scratchpad/ui-sweeps/surfaceconventions.js): Escape with a menu open, triple-click, Ctrl+D, 12 of 12 pass at 1440 (L-ui-modernisation-513).
 - No model: Ask's hover names an unanswering server in Settings, Models' own words ("Nothing answered at <url>."); every no-model banner already comes from one builder in one shape, measured at 1440: the Chat line and its Connect button end at x 1321 of 1440 (L-ui-modernisation-492).

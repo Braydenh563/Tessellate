@@ -775,32 +775,14 @@ kebabMenu.rows = (menu, items) => {
 };
 
 //: `items` null is a stub: the same ⋯ opener (look, label, aria) and no menu, rows, keyboard or escape
-//: wiring. A caller that hears the press itself (the model cards, one click on their pane) swaps in
-//: `kebabMenu(items, label)` then, so the opener stays the one recipe, drawn here.
+//: wiring. A caller that hears the press itself (the model cards, one click on their pane) calls
+//: `kebabMenu.fill(wrap, items, label).press()` then, so the opener stays the one recipe and the one node.
 function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   const wrap = document.createElement("span");
   wrap.className = "menu-wrap";
 
-  const menu = document.createElement("div");
-  menu.className = "action-menu hidden";
-  menu.setAttribute("role", "menu");
-  //: A menu is named (APG menu button); the opener already is, by the same words.
-  if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
-
-  //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener builds the real menu.
-  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, items && (() => {
-    window.objKebabRows?.(menu);
-    if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
-      openKebabSheet(menu, opener, ariaLabel);
-      return;
-    }
-    const willOpen = menu.classList.contains("hidden");
-    if (willOpen) {
-      openActionMenu(menu, opener);
-      //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
-      if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
-    } else closeActionMenus();
-  }));
+  //: A stub (`kebabMenu(null, label)`) gets no press handler: its owner's delegated listener calls `kebabMenu.fill` on it.
+  const opener = smallButton(vertical ? "ph:dots-three-vertical" : "ph:dots-three", ariaLabel, null);
   //: A title is a short name (L-ui-modernisation-600): a long "Actions for ..." stays the accessible name only.
   if (ariaLabel && ariaLabel.length > 40) opener.title = "Actions";
   //: **A kebab is one glyph, so it is square.** Reported: "all the chat header
@@ -821,14 +803,38 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   opener.classList.add("icon-only", "kebab-opener");
   opener.setAttribute("aria-haspopup", "menu");
   opener.setAttribute("aria-expanded", "false");
-  if (!items) {
-    wrap.append(opener);
-    return wrap;
-  }
+  wrap.append(opener);
+  return items ? kebabMenu.fill(wrap, items, ariaLabel, anchor) : wrap;
+}
 
+//: **A stub is filled in place** (L-ui-modernisation-1367): the Library swapped a new wrap in on the first press, so its
+//: opener was a new node after Escape (any state on the old one lost, a screen reader re-announced it).
+kebabMenu.fill = (wrap, items, ariaLabel, anchor = null) => {
+  const opener = wrap.firstElementChild;
+  const menu = document.createElement("div");
+  menu.className = "action-menu hidden";
+  menu.setAttribute("role", "menu");
+  //: A menu is named (APG menu button); the opener already is, by the same words.
+  if (ariaLabel) menu.setAttribute("aria-label", ariaLabel);
+
+  //: `wrap.press` opens it from the press that filled it: `click()` on an opener whose click is in progress is a no-op (HTML spec).
+  const press = (wrap.press = () => {
+    window.objKebabRows?.(menu);
+    if (window.matchMedia(PHONE_ACTION_SHEET).matches) {
+      openKebabSheet(menu, opener, ariaLabel);
+      return;
+    }
+    const willOpen = menu.classList.contains("hidden");
+    if (willOpen) {
+      openActionMenu(menu, opener);
+      //: `kebabMenu.beside` is in diagram-library.js, the only file whose menus pass an `anchor`.
+      if (anchor) kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener);
+    } else closeActionMenus();
+  });
+  opener.addEventListener("click", press);
   kebabMenu.rows(menu, items);
   wireMenuKeyboard(menu, opener);
-  wrap.append(opener, menu);
+  wrap.append(menu);
   //: What a right-click on the row this menu belongs to opens at the pointer
   //: (`openRowMenu`), and what F2 looks through for Rename: the same items,
   //: so the two ways in cannot disagree about what the row can do.
@@ -852,7 +858,7 @@ function kebabMenu(items, ariaLabel, { vertical = false, anchor = null } = {}) {
   //: that function's own comment argues against.
   wireEscapedActionMenu(wrap);
   return wrap;
-}
+};
 
 //: **A formatting-toolbar menu has to stay inside its panel**, and until this
 //: ran it did not.

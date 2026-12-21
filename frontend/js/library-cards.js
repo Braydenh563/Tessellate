@@ -250,7 +250,7 @@ function libraryCard(item) {
 
   const actions = withLibraryCopyActions(libraryActions(item), item.kind, item.title, item.id);
   //: **A card holds no listeners and no menu** (L-general-673: 8 listeners and a prebuilt `.action-menu` a card). Its
-  //: ⋯ is the stub opener (`kebabMenu(null)`), swapped for the real menu on the first press (the `onSurface` wire below); `rowMenu` keeps the rows for a right-click and F2 before that.
+  //: ⋯ is the stub opener (`kebabMenu(null)`), filled in place on the first press (`kebabMenu.fill`) (the `onSurface` wire below); `rowMenu` keeps the rows for a right-click and F2 before that.
   const label = `Actions for ${item.title}`;
   if (actions.length) {
     const stub = kebabMenu(null, label);
@@ -352,11 +352,7 @@ onSurface("library", () => {
       //: Built once: an open menu leaves its wrap for the page (`wireEscapedActionMenu`), so the wrap is no test of it.
       if (menu && !rec.built) {
         rec.built = true;
-        const real = kebabMenu(rec.actions, rec.label);
-        real.classList.add("library-card-menu");
-        real.firstElementChild.tabIndex = menu.firstElementChild.tabIndex;
-        menu.replaceWith(real);
-        real.firstElementChild.click();
+        kebabMenu.fill(menu, rec.actions, rec.label).press();
       }
       return;
     }

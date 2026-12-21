@@ -42,7 +42,7 @@ const { boot } = require('./lib.js');
       const opened = await menuOpen();
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       const closed = !(await menuOpen());
-      //: The Library redraws the card when its menu closes: the focus lands on the new card's opener, same label.
+      //: The Library once swapped its opener for a new node on the first press (fixed, L-ui-modernisation-1367): redrawn must be false.
       const back = await page.evaluate(() => document.activeElement?.dataset?.sc513 === '1' || (!document.querySelector('[data-sc513]') && document.activeElement?.getAttribute('aria-label') === window.__sc513));
       const redrawn = await page.evaluate(() => !document.querySelector('[data-sc513]'));
       check(`${name}: Enter opens a menu, Escape closes it, focus back on the opener`, opened && closed && back, { opener: opener.slice(0, 40), opened, closed, back, redrawn });

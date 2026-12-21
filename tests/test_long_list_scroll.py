@@ -134,13 +134,13 @@ def test_a_library_cards_menu_rows_are_built_on_its_first_open():
     # grid's 3,135 at 57 cards) for menus nobody had opened. `rowMenu` keeps
     # the items, so a right-click and F2 do not need the rows built.
     selects = read("sheets-selects.js")
-    assert "kebabMenu.rows(menu, items);" in function_body(selects, "kebabMenu")
+    assert "kebabMenu.rows(menu, items);" in selects[selects.index("kebabMenu.fill = ") :][:1600]
     assert "kebabMenu.rows = (menu, items) => {" in selects
     # L-general-673: the card holds the stub opener (`kebabMenu(null)`) and `rowMenu`; the grid's one click listener
-    # swaps in the real menu, rows and all, on the first press (still before anything counts the rows).
+    # fills the stub in place, rows and all, on the first press (L-ui-modernisation-1367: the opener keeps its node).
     library = frontend_text("library.js")
     assert "const stub = kebabMenu(null, label);" in library
     assert "stub.rowMenu = { items: actions, ariaLabel: label };" in library
     wire = library[library.index("libraryCard.records = new WeakMap();") :][:1200]
-    assert "kebabMenu(rec.actions, rec.label)" in wire
-    assert "menu.replaceWith(real);" in wire
+    assert "kebabMenu.fill(menu, rec.actions, rec.label).press();" in wire
+    assert "replaceWith" not in wire
