@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15332, test files 4633, tests 31291, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10046, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15333, test files 4633, tests 31293, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10046)
 
@@ -3384,28 +3384,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `artBucket` | frontend/js/dash-art.js:406 |
-| `artCoreLight` | frontend/js/dash-art.js:221 |
-| `artCss` | frontend/js/dash-art.js:394 |
-| `artDrawLines` | frontend/js/dash-art.js:412 |
-| `artDrawStars` | frontend/js/dash-art.js:437 |
-| `artDriftMs` | frontend/js/dash-art.js:60 |
-| `artEaseOut` | frontend/js/dash-art.js:241 |
-| `artEaseSoft` | frontend/js/dash-art.js:248 |
-| `artFailed` | frontend/js/dash-art.js:283 |
-| `artHexHue` | frontend/js/dash-art.js:93 |
-| `artLineFade` | frontend/js/dash-art.js:256 |
-| `artRetarget` | frontend/js/dash-art.js:266 |
-| `artSeed` | frontend/js/dash-art.js:110 |
-| `artShouldRest` | frontend/js/dash-art.js:469 |
-| `buildArtParticles` | frontend/js/dash-art.js:169 |
-| `categoryHue` | frontend/js/dash-art.js:87 |
+| `artBucket` | frontend/js/dash-art.js:407 |
+| `artCoreLight` | frontend/js/dash-art.js:222 |
+| `artCss` | frontend/js/dash-art.js:395 |
+| `artDrawLines` | frontend/js/dash-art.js:413 |
+| `artDrawStars` | frontend/js/dash-art.js:438 |
+| `artDriftMs` | frontend/js/dash-art.js:61 |
+| `artEaseOut` | frontend/js/dash-art.js:242 |
+| `artEaseSoft` | frontend/js/dash-art.js:249 |
+| `artFailed` | frontend/js/dash-art.js:284 |
+| `artHexHue` | frontend/js/dash-art.js:94 |
+| `artLineFade` | frontend/js/dash-art.js:257 |
+| `artRetarget` | frontend/js/dash-art.js:267 |
+| `artSeed` | frontend/js/dash-art.js:111 |
+| `artShouldRest` | frontend/js/dash-art.js:470 |
+| `buildArtParticles` | frontend/js/dash-art.js:170 |
+| `categoryHue` | frontend/js/dash-art.js:88 |
 | `ensureP5` | frontend/js/dash-art.js:20 |
-| `hueFor` | frontend/js/dash-art.js:77 |
-| `refreshArtForTheme` | frontend/js/dash-art.js:138 |
-| `renderArtWidget` | frontend/js/dash-art.js:300 |
-| `startArt` | frontend/js/dash-art.js:473 |
-| `stopArt` | frontend/js/dash-art.js:118 |
+| `hueFor` | frontend/js/dash-art.js:78 |
+| `refreshArtForTheme` | frontend/js/dash-art.js:139 |
+| `renderArtWidget` | frontend/js/dash-art.js:301 |
+| `startArt` | frontend/js/dash-art.js:474 |
+| `stopArt` | frontend/js/dash-art.js:119 |
 
 ### frontend/js/dash-boards.js (4)
 
@@ -17767,7 +17767,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (15332)
+## Backend modules (15333)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18566,7 +18566,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `page_caption_text` | src/tessellate/ai/captioning.py:204 |
 | `running_captions` | src/tessellate/ai/captioning.py:52 |
 
-### src/tessellate/ai/captions.py (20)
+### src/tessellate/ai/captions.py (21)
 
 | Name | File:line |
 |---|---|
@@ -18576,18 +18576,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_env_url` | src/tessellate/ai/captions.py:84 |
 | `_http` | src/tessellate/ai/captions.py:108 |
 | `_is_local` | src/tessellate/ai/captions.py:98 |
-| `_own_helper` | src/tessellate/ai/captions.py:371 |
-| `_post` | src/tessellate/ai/captions.py:384 |
+| `_own_helper` | src/tessellate/ai/captions.py:379 |
+| `_post` | src/tessellate/ai/captions.py:410 |
 | `_rms` | src/tessellate/ai/captions.py:146 |
-| `_sweep_spools` | src/tessellate/ai/captions.py:408 |
-| `begin` | src/tessellate/ai/captions.py:421 |
-| `end` | src/tessellate/ai/captions.py:460 |
-| `expired` | src/tessellate/ai/captions.py:472 |
-| `get` | src/tessellate/ai/captions.py:455 |
+| `_sweep_spools` | src/tessellate/ai/captions.py:434 |
+| `_warm` | src/tessellate/ai/captions.py:392 |
+| `begin` | src/tessellate/ai/captions.py:447 |
+| `end` | src/tessellate/ai/captions.py:486 |
+| `expired` | src/tessellate/ai/captions.py:498 |
+| `get` | src/tessellate/ai/captions.py:481 |
 | `helper_url` | src/tessellate/ai/captions.py:88 |
-| `infer` | src/tessellate/ai/captions.py:349 |
+| `infer` | src/tessellate/ai/captions.py:357 |
 | `model_label` | src/tessellate/ai/captions.py:94 |
-| `running` | src/tessellate/ai/captions.py:449 |
+| `running` | src/tessellate/ai/captions.py:475 |
 | `status` | src/tessellate/ai/captions.py:115 |
 | `wav_of` | src/tessellate/ai/captions.py:154 |
 
@@ -38313,7 +38314,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31291)
+## Tests (31293)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38746,7 +38747,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_caption_whole_1555.py | 3 |
 | tests/test_caption_worklet_l580.py | 4 |
 | tests/test_captioning.py | 18 |
-| tests/test_captions.py | 16 |
+| tests/test_captions.py | 17 |
 | tests/test_captions_helper.py | 12 |
 | tests/test_captions_keep_audio.py | 6 |
 | tests/test_captions_live.py | 2 |
@@ -41508,7 +41509,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_own_file_links_544.py | 2 |
 | tests/test_own_vocabulary_l181.py | 6 |
 | tests/test_owner_typos.py | 23 |
-| tests/test_p5_only_with_art_1530.py | 6 |
+| tests/test_p5_only_with_art_1530.py | 7 |
 | tests/test_pacer_wake_hook_l61.py | 3 |
 | tests/test_package_check_steps.py | 9 |
 | tests/test_package_notice_action.py | 4 |
@@ -43354,12 +43355,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:364 |
+| Needs hardware | docs/roadmap/LEDGER.md:363 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:355 |
+| Owner calls | docs/roadmap/LEDGER.md:354 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43542,7 +43543,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:620 |
+| Plan session briefs | docs/roadmap/LEDGER.md:619 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43600,25 +43601,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:73 |
-| chat | docs/roadmap/LEDGER.md:636 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:720 |
+| chat | docs/roadmap/LEDGER.md:635 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:719 |
 | documents | docs/roadmap/LEDGER.md:200 |
-| documents | docs/roadmap/LEDGER.md:660 |
+| documents | docs/roadmap/LEDGER.md:659 |
 | general | docs/roadmap/LEDGER.md:270 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:624 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:732 |
+| graph | docs/roadmap/LEDGER.md:623 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:731 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:227 |
-| mindmap | docs/roadmap/LEDGER.md:672 |
+| mindmap | docs/roadmap/LEDGER.md:671 |
 | timeline | docs/roadmap/LEDGER.md:258 |
-| timeline | docs/roadmap/LEDGER.md:696 |
+| timeline | docs/roadmap/LEDGER.md:695 |
 | ui-modernisation | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:684 |
+| ui-modernisation | docs/roadmap/LEDGER.md:683 |
 | whiteboard | docs/roadmap/LEDGER.md:191 |
-| whiteboard | docs/roadmap/LEDGER.md:648 |
+| whiteboard | docs/roadmap/LEDGER.md:647 |
 | world-class | docs/roadmap/LEDGER.md:263 |
-| world-class | docs/roadmap/LEDGER.md:708 |
+| world-class | docs/roadmap/LEDGER.md:707 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
