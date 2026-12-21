@@ -531,20 +531,31 @@ def _ahead(said: str) -> bool:
 
 def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False, due_only: bool = False) -> Reply | None:
     start, end, said = win
-    today = ctx.now.date()
     found, overdue, late = _events_now(ctx, start, end)
-    span = _range_words(start, end, said, today)
+    span = _range_words(start, end, said, ctx.now.date())
     if (usually := _habit_events(ctx, start, end, found)) and not (found or overdue):
         return Reply(due_lines.only_usually(span, usually))
     if not found and not overdue:
-        # The reminders path answers an empty window: it names a waiting
-        # reminder outside it, or the next day the notes give
-        # (tests/test_due_in_ask_1018.py). A window it does not know (a
-        # weekday, "the next 7 days") has no such path, so it is said here.
-        #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
-        if agenda:  #: "what's on today": nothing planned, never the recall's "you wrote nothing down" (L-chat-467).
-            return _nothing_due(ctx, end, span, head=_nothing_on(start, end, said, span))
-        return None if _ahead(said) and not late else _nothing_due(ctx, end, span)
+        return _empty_window(ctx, win, span, agenda, late)
+    return _due_listing(ctx, win, span, (found, overdue, usually), due_only)
+
+
+def _empty_window(ctx: Ctx, win: tuple[date, date, str], span: str, agenda: bool, late: list[Event]) -> Reply | None:
+    start, end, said = win
+    # The reminders path answers an empty window: it names a waiting
+    # reminder outside it, or the next day the notes give
+    # (tests/test_due_in_ask_1018.py). A window it does not know (a
+    # weekday, "the next 7 days") has no such path, so it is said here.
+    #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
+    if agenda:  #: "what's on today": nothing planned, never the recall's "you wrote nothing down" (L-chat-467).
+        return _nothing_due(ctx, end, span, head=_nothing_on(start, end, said, span))
+    return None if _ahead(said) and not late else _nothing_due(ctx, end, span)
+
+
+def _due_listing(ctx: Ctx, win: tuple[date, date, str], span: str, items: tuple[list[Event], list[Event], list], due_only: bool) -> Reply:
+    start, end, _said = win
+    found, overdue, usually = items
+    today = ctx.now.date()
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found else compose.frame("due_overdue", ctx.mood, span=span)
     lines = [compose.sentence_case(head), *_grouped(found, today, headed=start != end), *due_lines.usually_lines(usually)]
     lines += due_lines.later_lines(events(ctx, end + timedelta(days=1), end + timedelta(days=400))[0], found, _short) if due_only else []
@@ -732,6 +743,7 @@ def _until(ctx: Ctx, subject: str) -> Reply | None:
     #: The shared ranker orders the events by their note (audit 1029 rank 18):
     #: the note titled as the subject, then the one that defines it, keep
     #: their place; reminders and the rest stay in date order.
+    by_id = {n.get("id"): n for n in ctx.notes}
     found = note_rank.lead_by(found, subject, lambda e: by_id.get(e.note_id) or {"content": ""})
     ev = _event_counting_down_to(found, wanted, today)
     if ev is None:
