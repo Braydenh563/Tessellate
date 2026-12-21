@@ -205,3 +205,31 @@ def test_live_words_in_the_recorder_are_not_saved_as_a_note(client, helper):
     after = client.get("/entries").json()
     assert done["entry_id"] is None and done["text"].split() == ["this", "is"]
     assert len(after) == len(before)
+
+
+def test_audio_while_the_own_helper_is_still_starting_waits_without_asking_it(client, monkeypatch):
+    """L-general-579: /start answers before the helper is up; audio sent
+    meanwhile is kept and answered `starting`, never blocked on the spawn."""
+    from tessellate.ai import captions_process
+
+    monkeypatch.setattr(captions_process, "installed", lambda: True)
+    monkeypatch.setattr(captions_process, "start_in_background", lambda: "")
+    monkeypatch.setattr(captions_process, "starting", True)
+    monkeypatch.setattr(captions_process, "ensure_started", lambda: pytest.fail("blocked on the spawn"))
+    sid = client.post("/voice/captions/start").json()["id"]
+    replies = _post_all(client, sid, fake.tone_words([2, 3]))
+    assert replies and all(r.get("starting") for r in replies if r["running"] == "")
+    assert captions.get(sid).heard_ms > 0
+    client.post(f"/voice/captions/{sid}/stop", json={"save": False})
+
+
+def test_a_background_start_that_failed_ends_the_run_with_its_sentence(client, monkeypatch):
+    from tessellate.ai import captions_process
+
+    monkeypatch.setattr(captions_process, "installed", lambda: True)
+    monkeypatch.setattr(captions_process, "start_in_background", lambda: "")
+    sid = client.post("/voice/captions/start").json()["id"]
+    monkeypatch.setattr(captions_process, "take_start_error", lambda: captions_process.NOT_STARTED_HINT)
+    r = client.post(f"/voice/captions/{sid}/audio", content=fake.tone_words([2])[:CHUNK])
+    assert r.status_code == 503 and r.json()["detail"] == captions_process.NOT_STARTED_HINT
+    assert captions.get(sid) is None

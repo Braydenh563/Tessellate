@@ -253,3 +253,45 @@ def test_the_engine_row_and_model_row_are_what_installed_means(monkeypatch):
     assert captions_process.model_path() == Path("/models") / extras_model.CAPTIONS_MODEL_FILE
     monkeypatch.setattr(extras, "is_installed", lambda extra: False)
     assert captions_process.installed() is False
+
+
+def _join_background():
+    thread = captions_process._bg_thread
+    if thread is not None:
+        thread.join(timeout=20)
+
+
+def test_a_background_start_answers_at_once_and_the_helper_comes_up(installed, child, clock):
+    """L-general-579: /voice/captions/start waited 4.9 s for the model load.
+    The start now answers at once and the spawn finishes in a thread."""
+    assert captions_process.start_in_background() == ""
+    assert captions_process.starting is True
+    _join_background()
+    assert captions_process.starting is False
+    assert captions_process.url().startswith("http://127.0.0.1:")
+    assert captions_process.start_in_background() == captions_process.url()
+
+
+def test_a_second_background_start_while_starting_spawns_nothing_more(installed, child, clock):
+    captions_process.start_in_background()
+    first = captions_process._bg_thread
+    assert captions_process.start_in_background() == ""
+    assert captions_process._bg_thread is first
+    _join_background()
+
+
+def test_a_failed_background_start_is_kept_once_as_a_sentence(installed, child, clock):
+    child.append("--never-answer")
+    captions_process.start_in_background()
+    _join_background()
+    assert captions_process.url() == ""
+    assert captions_process.take_start_error() == captions_process.NOT_STARTED_HINT
+    assert captions_process.take_start_error() == ""
+
+
+def test_a_background_start_when_not_installed_raises_at_once(monkeypatch, clock):
+    monkeypatch.setattr(captions_process, "installed", lambda: False)
+    monkeypatch.setattr(captions_process, "model_path", lambda: None)
+    with pytest.raises(captions_process.HelperError):
+        captions_process.start_in_background()
+    assert captions_process._bg_thread is None or not captions_process._bg_thread.is_alive()

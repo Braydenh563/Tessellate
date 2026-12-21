@@ -335,6 +335,14 @@ class Session:
             if not self.voiced:
                 self._trim()
                 return self.view()
+            if not _env_url() and not captions_process.url():
+                # The app's own helper is still loading (L-general-579): keep
+                # the audio and answer at once; never wait on the spawn here.
+                failed = captions_process.take_start_error()
+                if failed:
+                    raise CaptionsError(failed)
+                if captions_process.starting:
+                    return self.view(starting=True)
             busy = self.inflight
             window, closing = self._plan()
             if window is None:
@@ -425,7 +433,13 @@ def begin(keep_audio: bool = False, sealed: bool = False) -> Session:
     info = status()
     if not info["available"]:
         raise CaptionsError(info["hint"] or NO_HELPER_HINT)
-    _own_helper()  # the first use starts the app's own helper
+    if not _env_url():
+        # The first use starts the app's own helper in the background, so the
+        # start answers at once (L-general-579, 4.9 s before).
+        try:
+            captions_process.start_in_background()
+        except captions_process.HelperError as exc:
+            raise CaptionsError(exc.args[0] if exc.args else NO_HELPER_HINT) from exc
     session = Session(keep_audio=keep_audio, sealed=sealed)
     if keep_audio:
         from tessellate.core import recordings

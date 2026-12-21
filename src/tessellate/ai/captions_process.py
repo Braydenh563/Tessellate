@@ -6,7 +6,8 @@ the pinned model file) put the pieces on disk; this module starts
 `search/searxng_process.py`: a log file, `NO_WINDOW`, terminate on stop.
 
 **Lazy.** Nothing starts at boot or from a status poll. The first
-`captions.begin()` calls `ensure_started()`, which spawns the child, reads the
+`captions.begin()` calls `start_in_background()`, so the start answers at once
+(L-general-579, 4.9 s before); its thread runs `ensure_started()`, which spawns the child, reads the
 port it printed as its first stdout line (it binds port 0, so there is no
 race), then polls `GET /` every 100 ms for up to `START_TIMEOUT` seconds (the
 model loads in about 0.1 s for tiny.en, caption82-1010.md). Meanwhile the page
@@ -72,6 +73,10 @@ _idle_since: float | None = None
 _timer: threading.Timer | None = None
 #: True while a start is in progress, so the status can say "starting".
 starting = False
+#: The background start (L-general-579) and the sentence it failed with, if any.
+_bg_thread: threading.Thread | None = None
+_bg_guard = threading.Lock()
+_start_error = ""
 
 
 def model_path() -> Path | None:
@@ -275,6 +280,47 @@ def ensure_started() -> str:
         return url()
 
 
+def start_in_background() -> str:
+    """The helper's address if it is up; else "" with a start begun in a
+    thread, so `/voice/captions/start` answers at once instead of waiting
+    seconds for the model load (L-general-579). Audio sent meanwhile is
+    held by the session until `url()` answers. Raises `HelperError` at once
+    for what needs no spawn to know (not installed, gave up)."""
+    global _bg_thread, starting, _start_error
+    proc, port = _proc, _port
+    if proc is not None and proc.poll() is None and port:
+        cancel_idle()
+        return url()
+    if gave_up():
+        raise HelperError(STOPPED_HINT)
+    if model_path() is None or not installed():
+        raise HelperError("Install Live captions in Settings, Packages.")
+    with _bg_guard:
+        if _bg_thread is not None and _bg_thread.is_alive():
+            return ""
+        starting, _start_error = True, ""
+        _bg_thread = threading.Thread(target=_start_quietly, name="captions-start", daemon=True)
+        _bg_thread.start()
+    return ""
+
+
+def _start_quietly() -> None:
+    global _start_error, starting
+    try:
+        ensure_started()
+    except HelperError as exc:
+        _start_error = exc.args[0] if exc.args else NOT_STARTED_HINT
+    finally:
+        starting = False
+
+
+def take_start_error() -> str:
+    """The background start's failure, once (the run it served then ends)."""
+    global _start_error
+    error, _start_error = _start_error, ""
+    return error
+
+
 def session_ended(remaining: int) -> None:
     """A session ended; with none left, stop the helper after the idle wait."""
     global _idle_since, _timer
@@ -317,9 +363,11 @@ def stop() -> None:
 
 
 def reset_for_tests() -> None:
-    global starting
+    global starting, _start_error
+    if _bg_thread is not None:
+        _bg_thread.join(timeout=20)
     stop()
-    starting = False
+    starting, _start_error = False, ""
 
 
 #: A reinstall or removal of the engine or the model replaces a file this helper holds open.
