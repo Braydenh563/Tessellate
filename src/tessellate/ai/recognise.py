@@ -781,7 +781,7 @@ def _still_tonight(at: datetime | None, now: datetime, part: str | None) -> date
 
 
 _SCHEDULE_DAY = lazy_compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)day", re.I)
-_SCHEDULE_EVERY = lazy_compile(r"\bevery (?:other )?(?:week|day|month|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b|\b(?:are|were) on (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|^\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*:", re.I)
+_SCHEDULE_EVERY = lazy_compile(r"\bevery (?:other )?(?:week|day|month|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b|\b(?:are|were) on (?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:most|usually|normally|typically) (?:weeks?|days?|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b[^.\n]*\bmost weeks\b|^\s*(?:[-*]\s*)?(?:mon|tues|wednes|thurs|fri|satur|sun)day\s*:", re.I)
 
 
 def recurring_schedule(sentence: str) -> bool:

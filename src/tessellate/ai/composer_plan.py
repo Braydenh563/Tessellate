@@ -501,12 +501,12 @@ def _range_words(start: date, end: date, said: str, today: date) -> str:
 _WEEKDAYS = ("mon", "tues", "wednes", "thurs", "fri", "satur", "sun")
 
 
-def _habit_events(ctx: Ctx, day: date) -> list[Event]:
+def _habit_events(ctx: Ctx, day: date, end: date, found: list[Event]) -> list[Event]:
     """The habits of the notes ("Gym on Monday, Wednesday and Friday at 7am", "every Tuesday") that fall on `day`,
-    for a question about that one day: a habit is no deadline in a week's list, but it is on its days (W8 B14)."""
+    for a question about that one day, not among `found`: no deadline in a week's list, but what usually happens then (W8 B14)."""
     name = re.compile(rf"\b{_WEEKDAYS[day.weekday()]}day|\bevery (?:other )?day\b|\bdaily\b", re.I)
     out: list[Event] = []
-    for note in ctx.notes[:400]:
+    for note in ctx.notes[:400] if day == end else ():
         content = str(note.get("content") or "")
         if not recognise_questions.dated_sentence(content):
             continue
@@ -518,7 +518,7 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
             if name.search(sentence) and 3 <= len(text) <= 160:
                 #: A habit, never a dated note: no "Remind me about Gym plan on 18 December" chip (L-chat-473).
                 out.append(Event(day, text, "habit", note.get("id"), title))
-    return out
+    return [h for h in out if h.text not in {e.text for e in found}]
 
 
 def _ahead(said: str) -> bool:
@@ -531,9 +531,9 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
     start, end, said = win
     today = ctx.now.date()
     found, overdue, late = _events_now(ctx, start, end)
-    if start == end:
-        found = [*found, *(h for h in _habit_events(ctx, start) if h.text not in {e.text for e in found})]
     span = _range_words(start, end, said, today)
+    if (usually := _habit_events(ctx, start, end, found)) and not (found or overdue):
+        return Reply(due_lines.only_usually(span, usually))
     if not found and not overdue:
         # The reminders path answers an empty window: it names a waiting
         # reminder outside it, or the next day the notes give
@@ -546,7 +546,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
         else compose.frame("due_overdue", ctx.mood, span=span)
     head = compose.sentence_case(head)
-    lines = [head, *_grouped(found, today, headed=start != end)]
+    lines = [head, *_grouped(found, today, headed=start != end), *due_lines.usually_lines(usually)]
     if overdue:
         lines += ["", "**Overdue**"] + realise.capped([e.line(overdue=True) for e in overdue], 5)
     if (end - start).days >= 3:

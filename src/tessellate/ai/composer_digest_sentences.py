@@ -786,7 +786,9 @@ def _when_tail(view, fact: str, today: date) -> str:  # noqa: ANN001
     #: A fact that carries its own date ("Her birthday is on 14 March") is not dated again by the day it was written (W8 B11).
     if _WHEN_ASK.get() and composer_ahead.date_in(fact, today) is not None:
         return ""
-    return f", written {_said_day(view.written, today)}" if _TIMED.get() and not _says_day(fact, view.written, today) else ""
+    #: A reminder's day is when it falls due, never when it was written (L-chat-735).
+    verb = "due" if getattr(view, "kind", "note") == "reminder" else "written"
+    return f", {verb} {_said_day(view.written, today)}" if _TIMED.get() and not _says_day(fact, view.written, today) else ""
 
 
 def _from_source(view, fact: str, today: date) -> str:  # noqa: ANN001
