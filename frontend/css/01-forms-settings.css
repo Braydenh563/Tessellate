@@ -3412,6 +3412,9 @@ mark.global-find-hit.global-find-current {
     max-height: none;
     border-radius: 0;
     border-width: 0;
+    /* The head's Guide and close buttons sat in the notch (y 13 to 57 under an inset of 47 or 59,
+       iphone1011.js sheets settings; L-ui-modernisation-1361). */
+    padding-top: calc(var(--card-pad-y) + env(safe-area-inset-top, 0px));
   }
 }
 .modal-body {
