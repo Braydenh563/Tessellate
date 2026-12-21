@@ -161,7 +161,7 @@ def _assist(req: _StreamRequest, prepared: dict) -> None:
             "text": composed["text"],
             "grounding": composed["grounding"],
             #: The same chips as the no-model answer (F5): the frame's questions, none repeated.
-            "next": chat_chips.continue_chips(composed, req.question or "", req.history, prepared["notes"], today, _composer_voice(), _says_cannot),
+            "next": chat_chips.continue_chips(composed, req.question or "", req.history, prepared["notes"], today, _composer_voice(), _says_cannot, chat_chips.week_reader(req.session)),
         }
     if packed and packed["shortened"]:
         prepared["model_notes"] = packed["notes"]

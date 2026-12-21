@@ -62,3 +62,29 @@ def test_a_weekly_routine_is_offered_no_reminder_and_no_week(client, session, mo
     done = _chat(client, "when do I play golf")
     chips = [c for e in done.get("done", []) + done.get("grounding", []) for c in e.get("next", [])]
     assert not [c for c in chips if c.startswith(("Remind me", "What else is on that"))], chips
+
+
+def test_the_week_chip_is_offered_only_when_that_week_holds_something_else(client, session, monkeypatch):
+    """The pressed chip is answered by the agenda over the whole notebook, so its trial reads that agenda: the dentist's
+    week also holds the Harbor decision (offered); the exam's week holds only the exam (not offered)."""
+    import tests._seed_composer_1110 as seed
+    from tests.test_composer_chips_1110 import NOW, _ask
+    from tessellate.core import clock
+    from tests._clock import pin_clock
+
+    pin_clock(monkeypatch, NOW)
+    monkeypatch.setattr(clock, "today", lambda: NOW.date())
+    seed.seed(session)
+    assert composer_chips.WEEK_CHIP in _ask(client, "when is my dentist appointment")["chips"]
+    assert composer_chips.WEEK_CHIP not in _ask(client, "when is the exam")["chips"]
+
+
+def test_the_week_chip_is_not_offered_untried():
+    from datetime import date
+
+    from tessellate.api import chat_chips
+
+    result = {"frame": {"note_ids": [1], "dates": ["2026-12-24"]}, "text": "On 24 December."}
+    assert chat_chips._week_lead(result, date(2026, 12, 20), None) is None
+    assert chat_chips._week_lead(result, date(2026, 12, 20), lambda a, b, shown: False) is None
+    assert chat_chips._week_lead(result, date(2026, 12, 20), lambda a, b, shown: (a, b) == (date(2026, 12, 21), date(2026, 12, 27))) == ""
