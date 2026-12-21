@@ -15666,6 +15666,18 @@ sheet-host.doc-history-dialog {
   border-left: 1px solid var(--divider);
 }
 
+/* The grip is a flex item before the panel (as .doc-prose-resize is) and goes with it. */
+.doc-code-side-resize.sidebar-resize {
+  position: relative;
+  flex: 0 0 var(--space-3);
+  height: auto;
+  align-self: stretch;
+}
+.doc-code-side-resize:has(+ .doc-code-side.hidden),
+.doc-source-wrap:not(.has-code-side) > .doc-code-side-resize {
+  display: none;
+}
+
 .doc-code-side.hidden,
 .doc-code-side-section.hidden {
   display: none;
@@ -17914,6 +17926,11 @@ input[type="color"].wb-mixed {
   color: var(--muted);
 }
 
+:is(.doc-editor, .note-surface) .cm-search :is(button, .kebab-opener):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
 :is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
@@ -17957,6 +17974,11 @@ input[type="color"].wb-mixed {
   position: static;
 }
 
+/* The folded options menu is for a phone; the three toggles and the scope menu are for the rest (L-documents-1346). */
+:is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
+  display: none;
+}
+
 /* A phone's panel is the width of the editor, and its 44px targets do not fit one line: the tools wrap under the field as a unit. */
 @media (max-width: 599.98px) {
   :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top {
@@ -17972,6 +17994,14 @@ input[type="color"].wb-mixed {
     grid-column: 1 / -1;
     flex-wrap: wrap;
     justify-content: flex-end;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools .cm-search-fold {
+    display: inline-block;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-tools :is(.cm-search-toggle, .menu-wrap:not(.cm-search-fold)) {
+    display: none;
   }
 
   :is(.doc-editor, .note-surface) .cm-search .cm-search-acts {
@@ -19584,6 +19614,17 @@ input[type="color"].wb-mixed {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.doc-prose-short {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  .doc-prose-long {
+    display: none;
+  }
+  .doc-prose-short {
+    display: inline;
+  }
 }
 
 /* Rows are 36px with their own inset, so the 4px between them was 40px a row:

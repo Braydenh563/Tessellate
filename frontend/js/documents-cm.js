@@ -942,12 +942,11 @@
     //: - `cm-md-gap-major` / `-minor`: above an h1 or h2 / an h3 to h6, `--space-9` / `--space-8`, so a section starts
     //:   visibly apart from the one before it;
     //: - `cm-md-gap-tight`: under a heading, `--space-3`, so it belongs to the text it introduces;
-    //: - `cm-md-gap-extra`: the second and later blank lines of a run, which the rendered view collapses to one gap.
+    //: - a second and later blank line of a run keeps the plain gap, so every typed empty line stays.
     //:
     //: **By `line-height`, never by `height`**, which is why the caret does not jump. A blank line's only content is
     //: the `<br>`, so its line height *is* its height, and the caret drawn on it is that tall: arrowing through a gap
-    //: moves nothing. The one exception is an extra blank line, zero tall until the caret arrives on it and then the
-    //: plain gap, because a caret with no height is a caret nobody can find.
+    //: moves nothing.
     //:
     //: Never inside a fenced block or the frontmatter, and only in the documents editor: the note editors mount this
     //: plugin too, and a note card is not a page.
@@ -986,9 +985,9 @@
           const line = doc.line(n);
           if (line.from <= fmEnd || fence(line.from)) continue;
           let cls = "cm-md-gap";
-          if (blank(n - 1)) {
-            if (!touched(line.from, line.to)) cls = "cm-md-gap cm-md-gap-extra";
-          } else {
+          //: Every typed blank line keeps the plain gap (L-documents-1342): a run once collapsed
+          //: to zero tall lines the caret could not be steered through.
+          if (!blank(n - 1)) {
             let next = n + 1;
             while (blank(next)) next += 1;
             const below = next <= doc.lines ? headingLevel(doc.line(next).text) : 0;

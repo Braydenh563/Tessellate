@@ -417,6 +417,11 @@
     preview.classList.toggle("doc-body-cols-2", count === 2);
     preview.classList.toggle("doc-body-cols-3", count === 3);
   }
+  //: The same count from a document's text, for the HTML and Word exports (L-documents-1104): 1, 2 or 3.
+  docColumnsApply.ofText = (text) => {
+    const entry = docFrontmatterParse(text)?.entries.find((e) => e.key === "columns");
+    return entry && entry.value ? docColumnsCount(entry.value.text) : 1;
+  };
 
   // -----------------------------------------------------------------------------
   // The page break in Live: a labelled rule instead of `\newpage`
