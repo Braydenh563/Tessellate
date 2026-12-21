@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: a new document titled with a known extension (hello.js) takes that type (L-documents-2049).
 - Code editor: indent guides were already built (cm-indent-nN line classes, documents-cm-theme-rules.js:211); the row was stale (L-documents-2042).
 - Capture hotkey: the X11 grab raised a TypeError restoring Xlib's error handler on the real libX11 (the fake hid it); it is typed as a pointer now, and a test runs the real grab, key press, clash and release against Xvfb (L-general-1100).
 - Titles: the OCR box toggle, Describe button and the filing menu's keep row are names now; the toggle's reason is shown on a press, the category sits in the row's description (L-ui-modernisation-2028).

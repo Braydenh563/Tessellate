@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 14 | 0 | 0 | 54 | 14 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
-| documents | 0 | 21 | 1 | 2 | 2 | 22 |
+| documents | 0 | 20 | 1 | 2 | 2 | 21 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 4 | 1 | 0 | 25 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 13 | 1 | 5 | 52 | 14 |
-| all | 0 | 83 | 3 | 9 | 225 | 86 |
+| all | 0 | 82 | 3 | 9 | 225 | 85 |
 
 ## Dispatch
 
@@ -109,7 +109,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-2046** `documents` open, S: Code editor: place the selection toolbar above the first selected line. From L-documents-1907 ux-auditor 2026-12-21. Evidence: ux-auditor: selection mini-toolbar sits on the selection start and hides lines 2 and 3 on select-all (1440, both themes)
 - [ ] **L-documents-2047** `documents` open, S: Code editor: fold chevron hit area to the target token and a name. From L-documents-1907 ux-auditor 2026-12-21. Evidence: ux-auditor: .cm-foldGutter .cm-gutterElement is 16x24 at 1440 and 13x24 at 390, no title or aria-label
 - [ ] **L-documents-2048** `documents` open, M: Code editor phone: key strip scroll cue and roving focus, reachability of Format, Assistant, Snippets, tab titles. From L-documents-1907 ux-auditor 2026-12-21. Evidence: ux-auditor at 390: .thumb-bar.doc-phone-bar holds 17 44px keys in 766px over 390 visible, one Tab stop, no scroll cue (documents-code.js ~1736, library-lazy.css ~17756); Format, Assistant and Snippets not in the Tab order, check they are reachable; tab strip repeats the same title for two t.js files
-- [ ] **L-documents-2049** `documents` open, S: Documents: the empty-state New document offers a type, or reads the extension. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester: with zero documents the empty-state New document asks only a title, no type caret; titling it hello.js gives a .md doc
 - [ ] **L-documents-2050** `documents` open, S: Code editor: Ctrl+Shift+[ and ] fold and unfold, as other editors do. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester: Ctrl+Shift+[ and ] silently outdent/indent the line (VS Code fold keys); fold is Ctrl+Alt+[ and ]
 - [ ] **L-documents-2051** `documents` open, M: Code editor: phone gutter over long lines, edit lost on leaving within 1s, stale status counts, Ctrl+H from Find. From L-documents-1907 blind-tester 2026-12-21. Evidence: blind-tester at 390: a 600-character line scrolls the editor sideways about 5000px with the line number drawn over the code; gutter not opaque or sticky; leaving within 1s of typing lost the first edit (doc reopened empty); status counts stale for 1-2s after Alt+Down; Ctrl+H in the Find field does not open Replace; unconfirmed: two inline-style CSP errors in one run
 

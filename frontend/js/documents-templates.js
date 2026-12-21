@@ -542,9 +542,13 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     if (currentDoc) return currentDoc;
     if (creatingDocument) return creatingDocument;
     creatingDocument = (async () => {
+      const typed = $("doc-title").value.trim();
+      //: A title that ends in a known extension names the type (L-documents-2049: hello.js made a .md document);
+      //: a type picked on the blank page wins over the name.
+      const named = typed.includes(".") && docFileTypes.find((t) => t.ext !== "md" && typed.toLowerCase().endsWith(`.${t.ext}`));
       const doc = await apiJson("/documents", {
         method: "POST",
-        body: JSON.stringify({ title: $("doc-title").value.trim() || docNextName(), content: "", file_type: docTypeState.pending || "md" }),
+        body: JSON.stringify({ title: typed || docNextName(), content: "", file_type: docTypeState.pending || named?.ext || "md" }),
       });
       await ensureModule("library"); // the list redraw below reaches the files later in the bundle (INBOX 1530 f)
       docTypeState.pending = null;
