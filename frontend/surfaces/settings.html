@@ -5,13 +5,13 @@
           <template data-surface="settings-models">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="models-tabs" aria-label="Models sections">
-              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i>Backend</button>
+              <button type="button" data-target='[data-fold-key="models-model-backend"]'><i class="ph ph-plug pop-tab-glyph ph-lead" aria-hidden="true"></i>Model backend</button>
               <button type="button" data-target='[data-fold-key="models-chat-model"]'><i class="ph ph-chat-circle-text pop-tab-glyph ph-lead" aria-hidden="true"></i>Chat model</button>
-              <button type="button" data-target='[data-fold-key="models-model-per-feature"]'><i class="ph ph-list-bullets pop-tab-glyph ph-lead" aria-hidden="true"></i>Per feature</button>
-              <button type="button" data-target='[data-fold-key="models-advanced-response-settings"]'><i class="ph ph-sliders pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
-              <button type="button" data-target='[data-fold-key="models-installed-models"]'><i class="ph ph-hard-drives pop-tab-glyph ph-lead" aria-hidden="true"></i>Installed</button>
-              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i>Test</button>
-              <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested</button>
+              <button type="button" data-target='[data-fold-key="models-model-per-feature"]'><i class="ph ph-list-bullets pop-tab-glyph ph-lead" aria-hidden="true"></i>Model per feature</button>
+              <button type="button" data-target='[data-fold-key="models-advanced-response-settings"]'><i class="ph ph-sliders pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced response settings</button>
+              <button type="button" data-target='[data-fold-key="models-installed-models"]'><i class="ph ph-hard-drives pop-tab-glyph ph-lead" aria-hidden="true"></i>Installed models</button>
+              <button type="button" data-target='[data-fold-key="models-test-my-models"]'><i class="ph ph-flask pop-tab-glyph ph-lead" aria-hidden="true"></i>Test my models</button>
+              <button type="button" data-target='[data-fold-key="models-suggested-downloads"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Suggested downloads</button>
             </nav>
             <p id="ollama-status" class="status is-checking">Checking the models…</p>
             <!-- One line, and the rest of what used to be here is in the
@@ -551,10 +551,10 @@
           <template data-surface="settings-searchindex">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="searchindex-tabs" aria-label="Search index sections">
-              <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
-              <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Index</button>
-              <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Relevance</button>
-              <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-engine"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search engine</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-index"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>Search index</button>
+              <button type="button" data-target='[data-fold-key="searchindex-search-relevance"]'><i class="ph ph-target pop-tab-glyph ph-lead" aria-hidden="true"></i>Search relevance</button>
+              <button type="button" data-target='[data-fold-key="searchindex-currency-rates"]'><i class="ph ph-currency-circle-dollar pop-tab-glyph ph-lead" aria-hidden="true"></i>Currency rates</button>
             </nav>
             <p id="search-engine-health" class="status"></p>
             <!-- WORLD_CLASS_PLAN section 21 rows 1 and 2: DESIGN.md's notice
@@ -907,9 +907,9 @@
               </div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="personas-tabs" aria-label="Personas sections">
-              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Style</button>
-              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Greeting</button>
-              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
+              <button type="button" data-target='[data-fold-key="personas-answer-style"]'><i class="ph ph-pen-nib pop-tab-glyph ph-lead" aria-hidden="true"></i>Answer style</button>
+              <button type="button" data-target='[data-fold-key="personas-dashboard-greeting"]'><i class="ph ph-hand-waving pop-tab-glyph ph-lead" aria-hidden="true"></i>Dashboard greeting</button>
+              <button type="button" data-target='[data-fold-key="personas-add-your-own"]'><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
               <button type="button" data-target='[data-fold-key="personas-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
             <p class="muted">A persona is Atlas's voice; pick the active one in the Chat tab.</p>
@@ -1122,8 +1122,8 @@
                  goes to it (`ensurePaneTabs`, settings-controls.js). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="skills-tabs" aria-label="Skills sections">
               <button type="button" data-target='[data-fold-key="skills-list"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Your skills<span class="pop-count" id="skills-count">0</span></button>
-              <button type="button" data-target="#skill-add-fold" data-focus="skill-name"><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add</button>
-              <button type="button" data-target="#skill-share"><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
+              <button type="button" data-target='[data-fold-key="skills-add"]' data-focus="skill-name"><i class="ph ph-plus-circle pop-tab-glyph ph-lead" aria-hidden="true"></i>Add your own</button>
+              <button type="button" data-target='[data-fold-key="skills-share"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Share</button>
             </nav>
             <div class="help-body hidden" id="settings-skills-help" role="dialog" aria-label="About skills">
               <p>
@@ -1425,9 +1425,9 @@
               </div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="learned-tabs" aria-label="Learned sections">
-              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>May run</button>
-              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>Worked out</button>
-              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All at once</button>
+              <button type="button" data-target='[data-fold-key="learned-what-may-run"]'><i class="ph ph-toggle-left pop-tab-glyph ph-lead" aria-hidden="true"></i>What may run</button>
+              <button type="button" data-target='[data-fold-key="learned-what-it-worked-out"]'><i class="ph ph-lightbulb pop-tab-glyph ph-lead" aria-hidden="true"></i>What it worked out</button>
+              <button type="button" data-target='[data-fold-key="learned-all-of-it-at-once"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>All of it at once</button>
             </nav>
             <p class="muted">Everything Atlas worked out on its own, yours to correct, delete or switch off.</p>
             <label class="check-row" title="Each night, after Atlas has read your notes, it re-reads what it learned against them. Off: only the button runs it.">
@@ -1548,11 +1548,11 @@
                  one off is said where the switches are. -->
             <p class="muted">What Atlas may do in <strong>Agent mode</strong>; risky changes ask you first.</p>
             <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="tools-tabs" aria-label="Tools sections">
-              <button type="button" data-target="#tools-offered-group"><i class="ph ph-funnel pop-tab-glyph ph-lead" aria-hidden="true"></i>Offered</button>
-              <button type="button" data-target='[data-pane-key="tools-small"]'><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Small model</button>
-              <button type="button" data-target="#tools-budget-group"><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Budget</button>
-              <button type="button" data-target="#tools-allowed-group"><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Allowed</button>
-              <button type="button" data-target="#mcp-config-group"><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Other apps</button>
+              <button type="button" data-target='[data-fold-key="tools-how-many-are-offered-at-once"]'><i class="ph ph-funnel pop-tab-glyph ph-lead" aria-hidden="true"></i>How many are offered at once</button>
+              <button type="button" data-target='[data-fold-key="tools-small-model-mode"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Small model mode</button>
+              <button type="button" data-target='[data-fold-key="tools-run-budget"]'><i class="ph ph-gauge pop-tab-glyph ph-lead" aria-hidden="true"></i>Run budget</button>
+              <button type="button" data-target='[data-fold-key="tools-which-ones-it-may-use"]'><i class="ph ph-list-checks pop-tab-glyph ph-lead" aria-hidden="true"></i>Which ones it may use</button>
+              <button type="button" data-target='[data-fold-key="tools-use-these-tools-from-another-app"]'><i class="ph ph-plugs-connected pop-tab-glyph ph-lead" aria-hidden="true"></i>Use these tools from another app</button>
             </nav>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -1835,11 +1835,11 @@
             <!-- Section buttons, as Skills has (L771): a press opens the fold and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="appearance-tabs" aria-label="Appearance sections">
               <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
-              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
-              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Type</button>
-              <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects</button>
-              <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Faces</button>
-              <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Background</button>
+              <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Theme &amp; colour</button>
+              <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Typography &amp; layout</button>
+              <button type="button" data-target='[data-fold-key="appearance-effects"]'><i class="ph ph-sparkle pop-tab-glyph ph-lead" aria-hidden="true"></i>Effects &amp; accessibility</button>
+              <button type="button" data-target='[data-fold-key="appearance-faces"]'><i class="ph ph-smiley pop-tab-glyph ph-lead" aria-hidden="true"></i>Atlas and faces</button>
+              <button type="button" data-target='[data-fold-key="appearance-background"]'><i class="ph ph-image pop-tab-glyph ph-lead" aria-hidden="true"></i>Animated background</button>
               <button type="button" data-target='[data-fold-key="appearance-statusbar"]'><i class="ph ph-rows pop-tab-glyph ph-lead" aria-hidden="true"></i>Status bar</button>
               <button type="button" data-target='[data-fold-key="appearance-advanced"]'><i class="ph ph-gear-six pop-tab-glyph ph-lead" aria-hidden="true"></i>Advanced</button>
             </nav>
@@ -2986,10 +2986,10 @@
           <template data-surface="settings-shortcuts">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="shortcuts-tabs" aria-label="Shortcuts sections">
-              <button type="button" data-target='[data-fold-key="shortcuts-yours"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Yours</button>
-              <button type="button" data-target='[data-fold-key="shortcuts-always"]'><i class="ph ph-push-pin pop-tab-glyph ph-lead" aria-hidden="true"></i>Always</button>
-              <button type="button" data-target='[data-fold-key="shortcuts-jump"]'><i class="ph ph-arrow-bend-down-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Jump</button>
-              <button type="button" data-target='[data-fold-key="shortcuts-capture-from-anywhere"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Capture</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-yours"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Your shortcuts</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-always"]'><i class="ph ph-push-pin pop-tab-glyph ph-lead" aria-hidden="true"></i>Always available</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-jump"]'><i class="ph ph-arrow-bend-down-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Jump to a tab</button>
+              <button type="button" data-target='[data-fold-key="shortcuts-capture-from-anywhere"]'><i class="ph ph-lightning pop-tab-glyph ph-lead" aria-hidden="true"></i>Capture from anywhere</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="shortcuts-yours" open>
               <summary><h3 class="inline-h3">Your shortcuts</h3></summary>
@@ -3118,9 +3118,9 @@
           <template data-surface="settings-preferences">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="preferences-tabs" aria-label="Preferences sections">
-              <button type="button" data-target='[data-fold-key="preferences-your-look"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Look</button>
-              <button type="button" data-target='[data-fold-key="preferences-your-name"]'><i class="ph ph-user pop-tab-glyph ph-lead" aria-hidden="true"></i>Name</button>
-              <button type="button" data-target='[data-fold-key="preferences-your-profile-data"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Profile data</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-look"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Your look</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-name"]'><i class="ph ph-user pop-tab-glyph ph-lead" aria-hidden="true"></i>Your name</button>
+              <button type="button" data-target='[data-fold-key="preferences-your-profile-data"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Your profile data</button>
             </nav>
             <!-- The profile's head: the person's mark (`nameMark` seeded by
                  `userMarkSeed`, the same mark the chat's own bubbles wear),
@@ -3215,13 +3215,13 @@
           <template data-surface="settings-general">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="general-tabs" aria-label="General sections">
-              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin and dates</button>
+              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin, dates and chat history</button>
               <button type="button" data-target='[data-fold-key="general-notifications"]'><i class="ph ph-bell pop-tab-glyph ph-lead" aria-hidden="true"></i>Notifications</button>
               <button type="button" data-target='[data-fold-key="general-search"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search</button>
               <button type="button" data-target='[data-fold-key="general-microphone"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Microphone</button>
               <button type="button" data-target='[data-fold-key="general-read-aloud"]'><i class="ph ph-speaker-high pop-tab-glyph ph-lead" aria-hidden="true"></i>Read aloud</button>
               <button type="button" data-target='[data-fold-key="general-simple-mode"]'><i class="ph ph-toggle-right pop-tab-glyph ph-lead" aria-hidden="true"></i>Simple mode</button>
-              <button type="button" data-target='[data-fold-key="general-what-you-use"]'><i class="ph ph-chart-bar pop-tab-glyph ph-lead" aria-hidden="true"></i>Usage</button>
+              <button type="button" data-target='[data-fold-key="general-what-you-use"]'><i class="ph ph-chart-bar pop-tab-glyph ph-lead" aria-hidden="true"></i>What you use</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="general-bin" open>
               <summary><h3 class="inline-h3">Bin, dates and chat history</h3></summary>
@@ -3569,9 +3569,9 @@
                 </button></div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
-              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Web search</button>
-              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Engine</button>
-              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>SearXNG</button>
+              <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Let Atlas search the web</button>
+              <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Which engine answers</button>
+              <button type="button" data-target='[data-fold-key="websearch-your-searxng-instance"]'><i class="ph ph-hard-drive pop-tab-glyph ph-lead" aria-hidden="true"></i>Your SearXNG instance</button>
             </nav>
             <p class="muted">The one part of Tessellate that goes online, and it is off by default.</p>
             <div class="help-body hidden" id="websearch-help" role="dialog" aria-label="About web search">
@@ -3754,12 +3754,12 @@
           <section class="settings-section hidden" id="settings-tasks">
           <template data-surface="settings-tasks">
             <nav class="tabs-line popup-kinds pane-tabs" id="tasks-tabs" aria-label="Tasks sections">
-              <button type="button" data-target="#tasks-live-group"><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running<span class="pop-count" id="tasks-count">0</span></button>
-              <button type="button" data-target="#job-runs-group"><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Last runs</button>
-              <button type="button" data-target="#tasks-ai-group"><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Background AI</button>
-              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery</button>
+              <button type="button" data-target='[data-fold-key="tasks-running-now"]'><i class="ph ph-activity pop-tab-glyph ph-lead" aria-hidden="true"></i>Running now<span class="pop-count" id="tasks-count">0</span></button>
+              <button type="button" data-target='[data-fold-key="tasks-background-jobs"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Background jobs</button>
+              <button type="button" data-target='[data-fold-key="tasks-autonomous-background-ai"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Autonomous background AI</button>
+              <button type="button" data-target='[data-fold-key="tasks-battery-efficient-mode"]'><i class="ph ph-battery-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Battery-efficient mode</button>
               <button type="button" data-target='[data-fold-key="tasks-low-power"]'><i class="ph ph-plug-charging pop-tab-glyph ph-lead" aria-hidden="true"></i>Low power</button>
-              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit</button>
+              <button type="button" data-target='[data-fold-key="tasks-quit-tessellate"]'><i class="ph ph-power pop-tab-glyph ph-lead" aria-hidden="true"></i>Quit Tessellate</button>
             </nav>
             <!-- Boxed like the settings-groups below it (§ reported: a live
                  task card visually blended into "Autonomous Background AI"
@@ -4166,14 +4166,20 @@
           <template data-surface="settings-data">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="data-tabs" aria-label="Data sections">
-              <button type="button" data-target='[data-fold-key="data-export-your-data"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Export</button>
-              <button type="button" data-target='[data-fold-key="data-your-settings"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Settings</button>
-              <button type="button" data-target='[data-fold-key="data-sync-between-computers"]'><i class="ph ph-arrows-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Sync</button>
-              <button type="button" data-target='[data-fold-key="data-restore-a-full-backup"]'><i class="ph ph-arrow-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Restore</button>
-              <button type="button" data-target='[data-fold-key="import-markdown"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import</button>
+              <button type="button" data-target='[data-fold-key="data-export-your-data"]'><i class="ph ph-export pop-tab-glyph ph-lead" aria-hidden="true"></i>Export your data</button>
+              <button type="button" data-target='[data-fold-key="data-your-settings"]'><i class="ph ph-sliders-horizontal pop-tab-glyph ph-lead" aria-hidden="true"></i>Your settings</button>
+              <button type="button" data-target='[data-fold-key="data-sync-between-computers"]'><i class="ph ph-arrows-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Sync between computers</button>
+              <button type="button" data-target='[data-fold-key="data-tidy-up-duplicates"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Tidy up duplicates</button>
+              <button type="button" data-target='[data-fold-key="data-restore-a-full-backup"]'><i class="ph ph-arrow-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Restore a full backup</button>
+              <button type="button" data-target='[data-fold-key="import-markdown"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import markdown</button>
+              <button type="button" data-target='[data-fold-key="import-document"]'><i class="ph ph-file-arrow-up pop-tab-glyph ph-lead" aria-hidden="true"></i>Import a document</button>
+              <button type="button" data-target='[data-fold-key="import-app"]'><i class="ph ph-download-simple pop-tab-glyph ph-lead" aria-hidden="true"></i>Import from another app</button>
+              <button type="button" data-target='[data-fold-key="import-web-clip"]'><i class="ph ph-scissors pop-tab-glyph ph-lead" aria-hidden="true"></i>Web clipper</button>
               <button type="button" data-target='[data-fold-key="data-backups"]'><i class="ph ph-archive pop-tab-glyph ph-lead" aria-hidden="true"></i>Backups</button>
-              <button type="button" data-target='[data-fold-key="data-clear-and-forget"]'><i class="ph ph-eraser pop-tab-glyph ph-lead" aria-hidden="true"></i>Clear</button>
-              <button type="button" data-target='[data-fold-key="data-recent-changes"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Recent</button>
+              <button type="button" data-target='[data-fold-key="data-erase-everything"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Delete everything</button>
+              <button type="button" data-target='[data-fold-key="data-app-cache"]'><i class="ph ph-database pop-tab-glyph ph-lead" aria-hidden="true"></i>App cache</button>
+              <button type="button" data-target='[data-fold-key="data-clear-and-forget"]'><i class="ph ph-eraser pop-tab-glyph ph-lead" aria-hidden="true"></i>Clear and forget</button>
+              <button type="button" data-target='[data-fold-key="data-recent-changes"]'><i class="ph ph-clock-counter-clockwise pop-tab-glyph ph-lead" aria-hidden="true"></i>Recent changes</button>
             </nav>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
@@ -4912,14 +4918,16 @@
                 </button></div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="account-tabs" aria-label="Account sections">
-              <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>Notebook</button>
+              <button type="button" data-target='[data-fold-key="account-this-notebook"]'><i class="ph ph-notebook pop-tab-glyph ph-lead" aria-hidden="true"></i>This notebook</button>
               <button type="button" data-target='[data-fold-key="account-signing-in"]'><i class="ph ph-sign-in pop-tab-glyph ph-lead" aria-hidden="true"></i>Signing in</button>
-              <button type="button" data-target='[data-fold-key="account-other-devices"]'><i class="ph ph-devices pop-tab-glyph ph-lead" aria-hidden="true"></i>Devices</button>
-              <button type="button" data-target='[data-fold-key="account-change-your-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Password</button>
-              <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-numpad pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN</button>
-              <button type="button" data-target='[data-fold-key="account-re-encrypt-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Encryption</button>
+              <button type="button" data-target='[data-fold-key="account-other-devices"]'><i class="ph ph-devices pop-tab-glyph ph-lead" aria-hidden="true"></i>Other devices</button>
+              <button type="button" data-target='[data-fold-key="account-address-names"]'><i class="ph ph-identification-card pop-tab-glyph ph-lead" aria-hidden="true"></i>Address names</button>
+              <button type="button" data-target='[data-fold-key="account-change-your-password"]'><i class="ph ph-password pop-tab-glyph ph-lead" aria-hidden="true"></i>Change your password</button>
+              <button type="button" data-target='[data-fold-key="account-pin-for-this-computer"]'><i class="ph ph-numpad pop-tab-glyph ph-lead" aria-hidden="true"></i>PIN for this computer</button>
+              <button type="button" data-target='[data-fold-key="account-re-encrypt-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Re-encrypt private notes</button>
               <button type="button" data-target='[data-fold-key="account-sessions"]'><i class="ph ph-clock pop-tab-glyph ph-lead" aria-hidden="true"></i>Sessions</button>
-              <button type="button" data-target='[data-fold-key="account-recovery-key"]'><i class="ph ph-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Recovery</button>
+              <button type="button" data-target='[data-fold-key="account-recovery-key"]'><i class="ph ph-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Recovery key</button>
+              <button type="button" data-target='[data-fold-key="account-if-you-forget-your-password"]'><i class="ph ph-lifebuoy pop-tab-glyph ph-lead" aria-hidden="true"></i>If you forget your password</button>
             </nav>
             <p class="muted">Tessellate is a single-user app: one notebook, one password.</p>
             <div class="help-body hidden" id="account-help" role="dialog" aria-label="About accounts">
@@ -5524,9 +5532,9 @@
                 </button></div>
             </div>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
-              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Model</button>
-              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Access</button>
-              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>Reach out</button>
+              <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>
+              <button type="button" data-target='[data-fold-key="privacy-who-can-open-this-app"]'><i class="ph ph-lock pop-tab-glyph ph-lead" aria-hidden="true"></i>Who can open this app</button>
+              <button type="button" data-target='[data-fold-key="privacy-what-can-reach-out"]'><i class="ph ph-broadcast pop-tab-glyph ph-lead" aria-hidden="true"></i>What can reach out</button>
             </nav>
             <p class="muted">Every connection this app made, recorded as it happened.</p>
             <p class="muted" id="privacy-your-data">Notes stay on this computer. Copy them with <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button>, or remove them in <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button>.</p>
@@ -5750,7 +5758,7 @@
           <template data-surface="settings-help">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="help-tabs" aria-label="Help sections">
-              <button type="button" data-target='[data-fold-key="help-welcome-and-tours"]'><i class="ph ph-path pop-tab-glyph ph-lead" aria-hidden="true"></i>Tours</button>
+              <button type="button" data-target='[data-fold-key="help-welcome-and-tours"]'><i class="ph ph-path pop-tab-glyph ph-lead" aria-hidden="true"></i>Welcome and tours</button>
               <button type="button" data-target='[data-fold-key="help-credits"]'><i class="ph ph-heart pop-tab-glyph ph-lead" aria-hidden="true"></i>Credits</button>
             </nav>
             <!-- Redesigned (the owner, with a screenshot of this head: "areas
@@ -5856,12 +5864,12 @@
           <template data-surface="settings-about">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="about-tabs" aria-label="About sections">
-              <button type="button" data-target='[data-fold-key="about-running-copies"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Copies</button>
+              <button type="button" data-target='[data-fold-key="about-running-copies"]'><i class="ph ph-copy pop-tab-glyph ph-lead" aria-hidden="true"></i>Running copies</button>
               <button type="button" data-target='[data-fold-key="about-health"]'><i class="ph ph-heartbeat pop-tab-glyph ph-lead" aria-hidden="true"></i>Health</button>
               <button type="button" data-target='[data-fold-key="about-maintenance"]'><i class="ph ph-wrench pop-tab-glyph ph-lead" aria-hidden="true"></i>Maintenance</button>
               <button type="button" data-target='[data-fold-key="about-updates"]'><i class="ph ph-arrow-circle-up pop-tab-glyph ph-lead" aria-hidden="true"></i>Updates</button>
-              <button type="button" data-target='[data-fold-key="about-get-oriented"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Orient</button>
-              <button type="button" data-target='[data-fold-key="about-keyboard-shortcuts"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Keys</button>
+              <button type="button" data-target='[data-fold-key="about-get-oriented"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Get oriented</button>
+              <button type="button" data-target='[data-fold-key="about-keyboard-shortcuts"]'><i class="ph ph-keyboard pop-tab-glyph ph-lead" aria-hidden="true"></i>Keyboard shortcuts</button>
             </nav>
             <!-- Redesigned into the same boxed `.settings-group` shape every
                  other section here uses (Preferences, Appearance, Data): 
