@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10330, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16145, test files 4955, tests 32583, plan headings 683, app scripts 44, boot scripts 59, script files 666.
+Counts: frontend functions 10330, frontend ids 3107, CSS sections 559, backend routes 876, backend modules 16145, test files 4957, tests 32589, plan headings 683, app scripts 44, boot scripts 59, script files 666.
 
 ## Frontend functions (10330)
 
@@ -40055,7 +40055,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32583)
+## Tests (32589)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43929,6 +43929,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_router.py | 15 |
 | tests/test_router_overlays.py | 10 |
 | tests/test_routes_batch.py | 25 |
+| tests/test_routes_mcp_servers_named.py | 3 |
+| tests/test_routes_models_named.py | 3 |
 | tests/test_routes_named.py | 3 |
 | tests/test_routines_not_dated_942.py | 3 |
 | tests/test_row22_drafts_pickup.py | 3 |
