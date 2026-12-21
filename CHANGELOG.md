@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Graph: a costly map (draw over 8 ms) still hot (alpha over 0.3) draws at most four times a second while it settles, a hand on a note never held (L-graph-110, unit-tested; the 2,000-note 4x long-task count is not re-measured)
 - Sweeps: canvasconventions arms the map's Tab as a press on the canvas does (`wbMapKeysArmed`), so Tab on a selected topic is tested the way a person reaches it (L-mindmap-47; the app was right, the sweep never armed the key)
 - Graph: a closed hover card stays closed over empty map and comes back only after the pointer has been on another note (L-graph-132); automatic category colours are the picker's twelve swatches in creation order, then a twelve distinct hues before any repeats, so fifteen categories no longer share four, each 3:1 or better on every ground in both themes (L-graph-133)
 - Atlas: the rest's held-animation list drops loops that ended, so mood changes no longer grow it (L-world-class-1561)

@@ -571,6 +571,12 @@
 
   const GC_COOL_MIN_MS = 16;
 
+  //: **A costly map is drawn four times a second while hot** (L-graph-110: 2,000 notes at 4x, 59 long tasks in
+  //: 30 s): above `GC_COOL_HOT_ALPHA`, a draw costing over `GC_COOL_HOT_COST_MS` waits `GC_COOL_HOT_MS`; a hand never.
+  const GC_COOL_HOT_ALPHA = 0.3;
+  const GC_COOL_HOT_MS = 250;
+  const GC_COOL_HOT_COST_MS = 8;
+
   //: Points every note at the tick's position and answers how far (document
   //: units) the one furthest from where it was last drawn now is.
   function gcAimNodes(s, positions, count) {
@@ -623,9 +629,10 @@
     //: **A frame is owed only to motion the eye can see** (INBOX 1519): a hot
     //: layout that has not moved a note half a pixel (a reheat of a placed map)
     //: is no more drawn than a cooling one. A note in the hand always is.
-    if (!gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
+    const hot = !s.dragNode && s.alpha > GC_COOL_HOT_ALPHA && (s.drawCost || 0) > GC_COOL_HOT_COST_MS;
+    if (!hot && !gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
     if (seen < GC_COOL_MOVE_PX || s.coolTimer) return;
-    const wait = (s.lastTickDraw || 0) + gcCoolGap(s, seen) - now;
+    const wait = (s.lastTickDraw || 0) + (hot ? GC_COOL_HOT_MS : gcCoolGap(s, seen)) - now;
     if (wait <= 0) return gcDrawTick(s, now);
     s.coolTimer = setTimeout(() => {
       s.coolTimer = 0;

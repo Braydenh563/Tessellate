@@ -58,6 +58,43 @@ console.log(JSON.stringify(out));
 
 
 @needs_node
+def test_a_costly_hot_layout_is_drawn_four_times_a_second_not_every_tick_l_graph_110():
+    source = canvas_text()
+    consts = "".join(re.findall(r"^const GC_COOL_\w+ = [\d.]+;\n", source, re.M))
+    funcs = "".join(_fn(source, n) for n in ("gcDrawTick", "gcCoolGap", "gcTickDraw"))
+    out = _node(
+        "const draws = []; const gcRequestDraw = () => draws.push(1); const performance = { now: () => 0 };\n"
+        + "const timers = []; const setTimeout = (fn, ms) => { timers.push(ms); return timers.length; };\n"
+        + consts
+        + funcs
+        + "const gcCooling = (s) => s.alpha < GC_COOL_ALPHA && !s.dragNode;\n"
+        + """
+const out = {};
+const costly = { alpha: 0.9, drawCost: 40, transform: { k: 1 } };
+gcTickDraw(costly, 1000, 5);
+for (let t = 1080; t < 1240; t += 80) gcTickDraw(costly, t, 5);
+out.costly = draws.length;
+out.waits = timers.length;
+const cheap = { alpha: 0.9, drawCost: 2, transform: { k: 1 } };
+const before = draws.length;
+for (let t = 0; t < 4; t++) gcTickDraw(cheap, 1000 + t * 16, 5);
+out.cheap = draws.length - before;
+const warm = { alpha: 0.2, drawCost: 40, transform: { k: 1 } };
+const b2 = draws.length;
+gcTickDraw(warm, 5000, 5); gcTickDraw(warm, 5016, 5);
+out.warm = draws.length - b2;
+const hand = { alpha: 0.9, drawCost: 40, transform: { k: 1 }, dragNode: { id: 1 }, lastTickDraw: 9990 };
+const b3 = draws.length;
+gcTickDraw(hand, 10000, 5);
+out.hand = draws.length - b3;
+console.log(JSON.stringify(out));
+"""
+    )
+    # The first tick draws; the next two, 80 ms apart, wait for one timer (not two draws).
+    assert out == {"costly": 1, "waits": 1, "cheap": 4, "warm": 2, "hand": 1}
+
+
+@needs_node
 def test_a_camera_within_half_a_pixel_of_the_last_frame_is_still():
     source = canvas_text()
     consts = "".join(re.findall(r"^const GC_COOL_MOVE_PX = [\d.]+;\n", source, re.M))
