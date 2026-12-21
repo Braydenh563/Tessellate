@@ -29,7 +29,9 @@ const { boot } = require('./lib.js');
   await page.click('.doc-dock > .dock-nav > button'); await page.waitForTimeout(600);
   // The sheet is the sidebar, whose tabs are the documents list and the
   // outline; the Outline tab is the sheet's own.
-  await page.evaluate(() => showDocSidebarSection('outline')); await page.waitForTimeout(400);
+  await page.evaluate(() => showDocSidebarSection('outline'));
+  // Wait for the sheet itself: a fixed 400ms lost the slide-in on a loaded CI runner.
+  await page.waitForFunction(() => { const a = document.getElementById('doc-sidebar'); return a.classList.contains('sidebar-sheet-open') && Math.round(a.getBoundingClientRect().left) === 0; }, null, { timeout: 5000 }).catch(() => {});
   const outline = await page.evaluate(() => { const a = document.getElementById('doc-sidebar'); const sec = document.getElementById('doc-sidebar-outline'); const w = document.getElementById('doc-outline-wrap'); const vis = (el) => !!el && !el.classList.contains('hidden') && el.getBoundingClientRect().height > 0 && el.getBoundingClientRect().right > 0; return { open: a.classList.contains('sidebar-sheet-open'), left: Math.round(a.getBoundingClientRect().left), outlineShown: vis(sec) && vis(w), headings: w ? [...w.querySelectorAll('li, .doc-outline-item, button')].filter((x) => x.getBoundingClientRect().height > 0).length : 0 }; });
   console.log('outline', JSON.stringify(outline));
   if (!outline.open || outline.left !== 0) findings.push('the sidebar sheet did not open');
