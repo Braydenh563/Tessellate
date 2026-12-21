@@ -163,7 +163,9 @@ MID_LATE_TOPICS.extend(
                 "and Open their page goes back. Make private seals it with your password, as a "
                 "private note is, and a private or binned note is never listed on a contact. "
                 "Search finds a contact by any of its words; contacts are not in the notebook's "
-                "search. Delete removes the contact and its log (with Undo); the notes stay."
+                "search. Delete removes the contact and its log (with Undo); the notes stay. In Chat, add a contact called "
+                "Sarah Lee, phone 0412 555 019 or log a call with Sarah Lee: asked about the lease makes a card that "
+                "waits for Confirm, with or without a model, and Undo takes it back; Chat leaves a private contact alone."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

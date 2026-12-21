@@ -64,6 +64,12 @@ def _edit_chats(a: dict, _n: str | None) -> str:
     return f"{str(act).title()} the chat {_q(a.get('chat'))}"
 
 
+def _edit_contacts(a: dict, _n: str | None) -> str:
+    if a.get("action") == "log":
+        return f"Log with {_q(a.get('contact'))}: {_q(a.get('text'))}"
+    return f"Add the contact {_q(a.get('name'))}"
+
+
 def _edit_goals(a: dict, n: str | None) -> str:
     act = str(a.get("action", "?")).replace("_", " ")
     what = f" {_q(a.get('item'))} in" if a.get("item") else ""
@@ -118,6 +124,7 @@ _LABELS = {
     "add_event": lambda a, n: f"Add the event {_q(a.get('text'))}" + (f" at {_q(a.get('when'))}" if a.get("when") else "") + (f" with {', '.join(map(str, a['people'][:5]))}" if isinstance(a.get("people"), list) and a["people"] else ""),
     "complete_reminder": lambda a, n: f"Mark reminder #{a.get('reminder_id', _NONE)} {'not done' if a.get('done') is False else 'done'}",
     "edit_chats": _edit_chats,
+    "edit_contacts": _edit_contacts,
     "edit_goals": _edit_goals,
     "edit_tasks": lambda a, n: f"Tasks: {str(a.get('action', '?')).replace('_', ' ')} {_q(a.get('task') or a.get('text'))} in {_notes(a, n)}",
     "audit_link_reasons": lambda a, n: f"Check the reasons on up to {a.get('limit', 'all')} note links",

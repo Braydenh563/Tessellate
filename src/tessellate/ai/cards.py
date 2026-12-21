@@ -372,6 +372,7 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "list_tasks": (),  # checklist tasks, which the Tasks tab lists
     "edit_tasks": (),  # a task added, ticked or parked, said in the card's own label
     "edit_goals": (),  # a goal, a line or a tick, said in the card's own label
+    "edit_contacts": (),  # a contact or a log line, said in the card's own label
     "edit_chats": (),  # a sort, a rename or a folder, said in the card's own label
     "save_skill": (),
     "delete_skill": (),

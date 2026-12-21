@@ -329,7 +329,7 @@
       },
       {
         label: "ph:cards Add to review",
-        title: "Ask this note's questions again just before you would forget", description: "Put this note's questions and answers in your review, asked again just before you would forget them",
+        title: "Ask this note's questions again later", description: "Put this note's questions and answers in your review, asked again just before you would forget them",
         run: () => addToReview(entry),
       },
       { label: "ph:paperclip Attach a file", run: () => attachFileTo(entry) },

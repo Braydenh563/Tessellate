@@ -17,7 +17,7 @@ from tessellate.ai.provider import set_write_tools
 # safety net and the skill list (which skills act) read this one list, so they can't disagree.
 WRITE_TOOLS = {
     "audit_link_reasons", "restore_link_reasons",
-    "check_learned", "edit_chats", "edit_goals",
+    "check_learned", "edit_chats", "edit_contacts", "edit_goals",
     "create_note", "edit_note", "tag_note",
     "pin_note", "archive_note", "link_notes", "unlink_notes",
     # `find_similar_notes` is NOT here, though it was added to this set once.
@@ -79,10 +79,9 @@ CHANGE_TOOLS = frozenset({
     "unlink_notes",
     "rename_tag",
     "rename_category",
-    "save_skill",
-    "audit_link_reasons",
+    "save_skill", "audit_link_reasons",
     #: They rename, tick, move or remove things already there (undoable), so they ask first as an edit does.
-    "edit_chats", "edit_goals",
+    "edit_chats", "edit_contacts", "edit_goals",
 }) | _nb.CHANGE
 ADD_TOOLS = frozenset({
     "create_note",
@@ -275,6 +274,7 @@ TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
             "pin chat", "pin this chat", "pin the chat", "rename the chat", "chat folder",
         ),
     ),
+    (("edit_contacts",), ("contact", "address book", "phone number", "log a call", "log a meeting", "add a contact")),
     (("list_goals", "edit_goals"), ("goal", "my lists", "the list", "a list", "checklist", "shopping list", "packing list", "progress")),
     (
         ("list_skills", "run_skill", "save_skill", "delete_skill"),
