@@ -19,6 +19,8 @@
   const BLOCK_GAP = 10;
   const NAME_W = 190;
   const NAME_CUT = 26;
+  const CAPTION_PX = 34;
+  const LABEL_PX = 84;
   const OTHER = "Other categories";
 
   const idText = (n) => String(n.id);
@@ -50,11 +52,20 @@
     return a === b || (a.x === b.x && a.y === b.y) ? [rect(a.x, a.y)] : [rect(a.x, b.y), rect(b.x, a.y)];
   }
 
-  function framePoints(extent) {
-    return [{ x: -NAME_W, y: -NAME_W - 28, corner: true }, { x: extent + 10, y: extent + 10, corner: true }];
+  //: The caption is under the grid, not over the column names (L-graph-2136: at 2,000 notes the names reached
+  //: 86 px above a grid framed for 52, through the caption). It is 12 px text, so its room is screen px
+  //: turned to world by the scale the frame will land near; the names keep the margin they had.
+  //: **The margin is as deep as a name is long on screen** (a group name and its count are about 84 px at 12 px
+  //: text), not a fixed world size: at 0.27 the 190 world units were 51 px and the names ran 66 px past them.
+  function framePoints(extent, width, height, matrix) {
+    const room = Math.min(width || 1200, height || 800);
+    const k = Math.max(0.02, Math.min(1, (room - LABEL_PX - CAPTION_PX - 40) / Math.max(extent, 1)));
+    const margin = Math.max(NAME_W, LABEL_PX / k);
+    if (matrix) matrix.margin = margin;
+    return [{ x: -margin, y: -margin, corner: true }, { x: extent + 10, y: extent + 10 + CAPTION_PX / k, corner: true }];
   }
 
-  function seatCells(order, tree) {
+  function seatCells(order, tree, width, height) {
     let i = 0;
     const bands = [];
     for (const { category, notes } of order) {
@@ -71,11 +82,11 @@
     }
     tree.matrix = { mode: "cells", cell: CELL, n: i, bands, extent: i * CELL };
     tree.useLinks = true;
-    tree.frame = framePoints(i * CELL);
+    tree.frame = framePoints(i * CELL, width, height, tree.matrix);
   }
 
   //: Over the cap: the groups, their blocks along the axis, the notes in a grid in their own block.
-  function seatGroups(order, info, tree) {
+  function seatGroups(order, info, tree, width, height) {
     const groups = order.slice(0, MATRIX_GROUPS - 1).map((g) => ({ category: g.category, notes: g.notes.slice() }));
     const rest = order.slice(MATRIX_GROUPS - 1);
     if (rest.length) groups.push({ category: OTHER, notes: rest.flatMap((g) => g.notes) });
@@ -112,15 +123,15 @@
     const extent = Math.max(0, at - BLOCK_GAP);
     tree.matrix = { mode: "groups", blocks, counts, extent, max: Math.max(1, ...counts.flat()), links: links / 2, cap: MATRIX_CAP };
     tree.useLinks = false;
-    tree.frame = framePoints(extent);
+    tree.frame = framePoints(extent, width, height, tree.matrix);
   }
 
   function layoutMatrix(nodes, width, height, info) {
     const tree = { nodes: [], links: [], matrixLayout: true, ownNames: true, useLinks: false };
-    if (!nodes.length) return Object.assign(tree, { matrix: { mode: "cells", cell: CELL, n: 0, bands: [], extent: 0 }, frame: framePoints(0) });
+    if (!nodes.length) return Object.assign(tree, { matrix: { mode: "cells", cell: CELL, n: 0, bands: [], extent: 0 }, frame: framePoints(0, width, height) });
     const order = matrixOrder(nodes, info);
-    if (nodes.length <= MATRIX_CAP) seatCells(order, tree);
-    else seatGroups(order, info, tree);
+    if (nodes.length <= MATRIX_CAP) seatCells(order, tree, width, height);
+    else seatGroups(order, info, tree, width, height);
     return tree;
   }
 
@@ -233,13 +244,13 @@
   const tree_box = (a, b, cell) => [Math.min(a.x, b.x) - cell / 2, Math.min(a.y, b.y) - cell / 2, Math.max(a.x, b.x) + cell / 2, Math.max(a.y, b.y) + cell / 2];
 
   //: A name cut to the margin the frame leaves it at this zoom (a letter is about 0.55 of the font).
-  const fitName = (text, k, px, max) => cutName(text, Math.max(4, Math.min(max, Math.floor(((NAME_W - 8) * k) / (px * 0.55)))));
+  const fitName = (text, k, px, max, margin = NAME_W) => cutName(text, Math.max(4, Math.min(max, Math.floor(((margin - 8) * k) / (px * 0.55)))));
 
   //: A name at every row and column the screen has room for: every one when a cell is 11px or more,
   //: every nth below that, none under 4px (the category names then say where you are).
   function paintNames(ctx, s, m, k, view) {
     const per = m.cell * k;
-    if (per < 4 || ((NAME_W - 8) * k) / (11 * 0.55) < 8) return paintBandNames(ctx, s, m, k);
+    if (per < 4 || (((m.margin || NAME_W) - 8) * k) / (11 * 0.55) < 8) return paintBandNames(ctx, s, m, k);
     const stride = Math.max(1, Math.ceil(11 / per));
     const byIndex = new Array(m.n);
     for (const n of s.nodes) if (n._matrixIndex !== undefined) byIndex[n._matrixIndex] = n;
@@ -249,7 +260,7 @@
     for (let i = from - (from % stride); i <= to; i += stride) {
       const n = byIndex[i];
       if (!n) continue;
-      const name = fitName(n.preview, k, 11, NAME_CUT);
+      const name = fitName(n.preview, k, 11, NAME_CUT, m.margin);
       const at = (i + 0.5) * m.cell;
       if (at >= view.top && at <= view.bottom) {
         ctx.textAlign = "right";
@@ -274,7 +285,7 @@
     ctx.font = `600 ${12 / k}px ${window.GraphCanvasKit.s.gcTokens.font || "sans-serif"}`;
     for (const band of m.bands) {
       const mid = ((band.from + band.to) / 2) * m.cell;
-      const name = fitName(band.category || "Unfiled", k, 12, 22);
+      const name = fitName(band.category || "Unfiled", k, 12, 22, m.margin);
       ctx.textAlign = "right";
       ctx.fillText(name, -5 / k, mid);
       ctx.save();
@@ -302,7 +313,10 @@
     ctx.font = `600 ${12 / k}px ${tokens.font || "sans-serif"}`;
     for (const b of m.blocks) {
       const mid = (b.from + b.to) / 2;
-      const name = `${fitName(b.category || "Unfiled", k, 12, 20)} (${b.count})`;
+      //: The count is part of the room: cut the category to what is left of the margin after it.
+      const tail = ` (${b.count})`;
+      const room = Math.max(4, Math.floor((((m.margin || NAME_W) - 8) * k) / (12 * 0.55)) - tail.length);
+      const name = `${cutName(b.category || "Unfiled", Math.min(20, room))}${tail}`;
       ctx.textAlign = "right";
       ctx.fillText(name, -5 / k, mid);
       ctx.save();
@@ -316,7 +330,7 @@
     ctx.fillStyle = tokens.muted;
     ctx.font = `${12 / k}px ${tokens.font || "sans-serif"}`;
     const said = matrixLine(s.tree);
-    ctx.fillText(said, -NAME_W, -NAME_W - 14 / k);
+    ctx.fillText(said, -(m.margin || NAME_W), m.extent + 10 + 20 / k);
   }
 
   //: What the map says about itself, on its face when grouped and in the stats line's tooltip always.

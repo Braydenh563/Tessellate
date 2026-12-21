@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 6 | 0 | 0 | 9 | 6 |
+| graph | 0 | 5 | 0 | 0 | 9 | 5 |
 | chat | 0 | 14 | 0 | 0 | 51 | 14 |
 | whiteboard | 0 | 5 | 0 | 1 | 6 | 5 |
 | documents | 0 | 25 | 1 | 1 | 3 | 26 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 64 | 1 |
 | general | 0 | 22 | 2 | 5 | 56 | 24 |
-| all | 0 | 87 | 5 | 7 | 229 | 92 |
+| all | 0 | 86 | 5 | 7 | 229 | 91 |
 
 ## Dispatch
 
@@ -56,7 +56,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-graph-129** `graph` blocked-hardware, M: Graph search keystroke frame still tops 50 ms at 2,000 notes. From L-graph-97 follow-up. Evidence: After L-graph-97, 2,000 notes at 1x, typing 'note 1': 4 long tasks, max 75 ms (was 120). Rest is spread over the canvas frame (gcDrawEdges, gcPlaceLabels, clashes, scan), no single hotspot; target is no task over 50 ms. Worker visual2 2026-12-21 (gsearch.js, 2,000 notes, 1x, typing 'note 1', 3 runs each, idle box): long tasks 6/3/3 (max 81, sums 399/180/155 ms) before L-graph-1506's sort keys, 2/0/2 (max 77, sums 114/0/130) after; 4x unchanged, 9 to 10 tasks of 100 to 300 ms. What is left is the key's own frame (gcDraw, 664 ms over a 6-key profile, drawImage 158 ms self on this box's software raster, L-general-531) and a seating's first step (gcLabelItems with gcLabelRooms, about 45 ms); the 50 ms target needs a measure on a GPU canvas. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
 - [ ] **L-graph-1807** `graph` open, M: Graph on a phone: zoom strip on the New note line, one row less of furniture. From w-uipass-canvas, L-ui-modernisation-1369. Evidence: gphone.js 390x844 light, 40 notes: legend row 346x104 at bottom 117px, zoom strip 198x54 on its own line at bottom 57px, New note FAB 110x44 at y730 (graph-box ends 765); bottom furniture covers about 230 of the 729px panel. Zoom on the FAB's line (left, at 360 and up) would give back 54px; needs the FAB and zoom on one baseline, which the box edge (FAB 9px past it) makes a design call, so not done in the pass
 - [ ] **L-graph-1810** `graph` open, M: Phone graph node popup takes 61% of the viewport; make it a sheet with a peek height. From w-uipass-canvas, L-ui-modernisation-1369 (ux-auditor). Evidence: 390: node popup covers 61% of the viewport height
-- [ ] **L-graph-2136** `graph` open, M: Matrix layout: caption overlaps column headers and the grid uses about 600 of 1,430 px. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-04
 - [ ] **L-graph-2137** `graph` open, M: Phone 390 px at 2,000 notes: overlays cover about 45% of the map; legend hides Research, Travel, Work with no scroll cue. From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2-05
 - [ ] **L-graph-2138** `graph` open, M: Graph first 10 s at 2,000 notes at 4x CPU: 35 long tasks (sum 3.76 s, max 414 ms); 500 notes 12 (1.12 s); first frame 1.73 s; hover p95 67 ms; /graph 1.62 MB; /graph/projection 0.43 s. Remaining graph audit lows and unreached ids (drag, lasso, legend filters, groups, saved views, export, dark theme). From deep-audit 2026-12-21 (w-auditmore-1221). Evidence: findings-graph G2 summary
 - [ ] **L-graph-2600** `graph` open, M: Graph layout switch: the first whole frame of Tree after Radial is one 690 ms task. From w-graph3-1221, row 2134. Evidence: radial to tree switch at 2,000 notes, 1x: one 690 ms task with no script in it (profile: raster of one wide solid edge stroke on the visible canvas, painted whole not in bands); graphlayoutswitch.js
