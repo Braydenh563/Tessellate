@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 8 | 8 |
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
-| documents | 0 | 13 | 0 | 2 | 2 | 13 |
+| documents | 0 | 15 | 0 | 2 | 2 | 15 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
-| ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
+| ui-modernisation | 0 | 7 | 1 | 0 | 25 | 8 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 13 | 2 | 4 | 55 | 15 |
-| all | 0 | 83 | 3 | 8 | 236 | 86 |
+| all | 0 | 84 | 3 | 8 | 236 | 87 |
 
 ## Dispatch
 
@@ -105,6 +105,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1554** `documents` open, S: Documents on a phone: Find is the 4th item of the ... menu and the find panel wraps to 3 rows, about 270 of 844px. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844 touch, Ctrl+F equivalent via menu
 - [ ] **L-documents-1555** `documents` open, S: Code editor on a phone: the line-number gutter takes about 75 of 354px; the symbol bar mixes light and solid blue keys; Python shows twice in the footer. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: 390x844, a Python file
 - [ ] **L-documents-1556** `documents` open, M: Documents: document-wide heading styles (one font, size and colour for every H1 to H3 of a document). From split from L-documents-1544, w-docs11 2026-12-21. Evidence: Built from 1544: Replace in selection and a format painter. Left: document-wide heading styles (needs a place in the frontmatter or page setup, print and export parity). Tracked changes by a person stays L-size and rides on the comments model; drop caps, keep with next and mail merge are left unless asked (owner-call if wanted).
+- [ ] **L-documents-1908** `documents` open, S: Code editor: indent guides. From L-documents-1907. Evidence: section 28 of DOCUMENTS_PLAN: no indentationMarkers/guide extension in frontend/js (grep 2026-12-21), none in the vendored bundle's entry.js
+- [ ] **L-documents-1909** `documents` open, M: Code editor: Alt+click multiple cursors, rename symbol, inline colour picker (measure Alt+click first). From L-documents-1907. Evidence: section 28: grep finds no clickAddsSelectionRange, rename symbol or colour picker in frontend/js; Ctrl+D (select next) works, so the multi-select state is on
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware.
@@ -140,7 +142,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1893** `ui-modernisation` open, S: Notes list and phone bar: touch targets under 44px. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: note-card chips (Category, Add tags, Tag with Atlas) 24px tall, card kebab 44x32, #phone-more-btn 78x43 and #tab-btn-chat bottom 845 in an 844 viewport; outside the chat pass (notes list and phone shell)
 - [ ] **L-ui-modernisation-2028** `ui-modernisation` open, S: Titles built dynamically stay over 40 characters outside the ratchet: status-back, status bar items, privacy-chip, library-ocr-regions.js:177, library-ocr-pages.js:440, entry-card.js:700. Shorten each and extend the ratchet's patterns. From w-uimod6-1221 620 remainder.
 - [ ] **L-ui-modernisation-2029** `ui-modernisation` open, M: Five perches still stand over words at 1093x614 with 52 notes where no clean place exists: dashboard bar sit/peek 87px (scroll 166) and 471px (497), notes bar sit/peek 101px (scroll 0), Library bar stand 536px chosen and 1446px settled (scroll 313). Take the place with the fewest words, or the tuck, and measure with scratchpad/ui-sweeps/perchwords.js (seed 52 notes). From w-uimod6-1221 1360 remainder.
-- [ ] **L-ui-modernisation-2030** `ui-modernisation` open, M: Header width rules as container queries: measured blockers. A container query reads the content box, and the bar's inline padding is 16px at 1100-1279 and 8px from 1280 (iw 1280: 8px/8px; 1100: 16px/16px), so each threshold shifts by 16-32px per band and no single number replaces 1439.98 or 1499; container-type also makes the bar a containing block for position: fixed, which the phone band's #tab-bar uses (so only from 820 up). Needs the padding made one value across 1100-1500 first. From w-uimod6-1221 542.
 
 ## timeline
 

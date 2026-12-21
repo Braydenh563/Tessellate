@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Top bar: the side padding is one 8px value from 820 up (it was 16px at 1200 and below), the bar is a container, and its wordmark clip (1499) and tab-padding band (1439.98) read the bar's own width; at 1200 the bar holds one row (88 to 44px high) (L-ui-modernisation-2030).
 - Tests: fast-check property tests for the app's pure JS helpers (slugify, hexToRgbParts, escapeForFind) run under node's own runner from tests/js_props, seeded; CI installs the one dev dependency with npm ci (L-general-558).
 - Offline lock: a system proxy no longer hides an internet address from it (the lock sets NO_PROXY while on, so the hook sees the real name; DuckDuckGo was reached through a loopback proxy while locked), and a locked web search answers 403 with its reason, not a 502 (L-general-1895).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
