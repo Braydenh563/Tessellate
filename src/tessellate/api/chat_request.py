@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
+from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, frame_refs, librarian, memory, persona_scope, presets, question_noise, questions, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -145,6 +145,8 @@ class ChatRequest(BaseModel):
         #: is "I've", INBOX 1590: a phone keyboard types the curly one); the
         #: model and the saved turn still get what was typed (`raw_question`).
         scanned = bounds.squeeze_blanks(typed).replace("\u2019", "'") if isinstance(typed, str) else typed
+        #: "what i,mages do I have" is "images" to every reader (owner, 2026-12-21): a comma typed inside a word.
+        scanned = question_noise.unwedged(scanned) if isinstance(scanned, str) else scanned
         if isinstance(scanned, str):
             #: "make flashcards from my stats tag" reads as the sentence the study reader knows (L-chat-391).
             scanned = study_say.restate(scanned)

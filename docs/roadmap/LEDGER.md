@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 117 | 0 | 2 | 57 | 117 |
+| chat | 0 | 118 | 0 | 2 | 57 | 118 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
 | ui-modernisation | 0 | 22 | 1 | 2 | 25 | 23 |
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
-| general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 290 | 5 | 10 | 236 | 295 |
+| general | 0 | 92 | 4 | 5 | 52 | 96 |
+| all | 0 | 292 | 5 | 10 | 236 | 297 |
 
 ## Dispatch
 
@@ -188,6 +188,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1650** `chat` open, S: The bench suggestion (L-chat-834) lost its only surface with the welcome's model step: show it in Settings' model section, switch only on a click. From 55c69ca1 one-card welcome. Evidence: tests/test_bench_suggestion_lchat834.py (strict xfail); /models/bench/suggestion has no caller
 - [ ] **L-chat-1651** `chat` open, M: Cited notes list: each card is one truncated line; give it the note's title or first line on two lines, category and date meta, and the cited sentence, like the Matching records card (owner: can the cards be structured better). From owner 2026-12-21 screenshot.
 - [ ] **L-chat-1652** `chat` open, M: Ask without a model: 'what did I shoot' should lead with the fact ('You shot about 130 at Windaroo on Monday 2 November') instead of quoting the whole note. From owner 2026-12-21 which monday. Evidence: src/tessellate/ai/composer_quote.py:79, quote path says the whole note, not the asked fact
+- [ ] **L-chat-1653** `chat` open, M: Chart answer: 'The numbers' dropdown improved and refined (summary styling, readable dates, a capped scroll, totals). From owner 2026-12-21. Evidence: owner screenshot: a chart answer's 'The numbers' details (frontend/js/ask-chart.js:274) is a flat grey bar opening a bare When/Notes table of ISO dates, long and unscrolled
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.
@@ -352,6 +353,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-1774** `general` open, S: Settings, trusted networks: a row's Stop trusting and Forget sit against the name; align the actions right on the row (name and address left), Forget in the danger ghost style, both on the button recipe. From owner 2026-12-20.
 - [ ] **L-general-1775** `general` open, M: Notes formatting: capture and edit bars lack what notes can render (headings, numbered list, quote, equation, symbol); one shared bar component, the note bars showing the markdown subset with the rest under More, document-only tools (align, annotate, underline) left to Documents. From owner 2026-12-20. Evidence: index.html data-md: capture and edit bars have bold, italic, link, list, task (strike, highlight, emoji, code, clear on one); only Documents has headings, numbered list, underline, align, sub/sup, equation, symbol, annotate
 - [ ] **L-general-1776** `general` open, S: Phone dock-fab (z 44) over open-menu cards, and the back-to-top button at 390 in the document editor was not reproduced (button never offered in the sweep). From totop agent 2026-12-20. Evidence: tests/test_global_scope_ratchet.py: 5837 names vs cap 5834 at the hub head without this commit; frontend/js/dock-fab z 44 sits over cards at dock-1 on phone
+- [ ] **L-general-1777** `general` open, S: Clock widget: the timer's length box border is cut off on the left. From owner 2026-12-21. Evidence: owner screenshot: the Clock widget's Timer length input, its left border and focus ring cut off at the pane edge (frontend/js/utility-tools.js clockTimerPane, .clock-length)
 
 ## Owner calls
 

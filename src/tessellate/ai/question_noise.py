@@ -182,14 +182,27 @@ def _rating_words(text: str) -> str:
     return _RATING_SLASH.sub(say, text) if "/" in text else text
 
 
+_WEDGED_COMMA = lazy_compile(r"\b([A-Za-z]+)[,;]([A-Za-z]+)\b")
+
+
+def unwedged(text: str) -> str:
+    """A comma typed inside a word ("i,mages", owner 2026-12-21) dropped when the
+    letters joined are a listed word; "apples,pears" joins to no word and keeps it."""
+    def join(m: re.Match) -> str:
+        whole = m.group(1) + m.group(2)
+        return whole if spelling.is_word(whole.lower(), strict=True) else m.group(0)
+
+    return _WEDGED_COMMA.sub(join, text) if ("," in text or ";" in text) else text
+
+
 def tidy(text: str) -> str:
     """A question as it was meant before anything reads it (INBOX 801): stray
     keys off its edges, runs of spaces made one (line breaks kept, a pasted
     passage keeps its shape), and a sentence typed all in capitals
     ("NOTEBOOK STATS") put in lower case. One capitalised word ("NASA") is a
-    name and stays. Words are never changed here: `repair` does that, for
+    name and stays. A comma wedged inside a word goes (`unwedged`). Words are never changed here: `repair` does that, for
     the readers that want it."""
-    text = _rating_words(strip_strays(text))
+    text = unwedged(_rating_words(strip_strays(text)))
     words = re.findall(r"[A-Za-z]{2,}", text)
     if len(words) >= 2 and len(text) <= 200 and not re.search(r"[a-z]", text):
         text = text.lower()
