@@ -318,13 +318,17 @@
       $("reminder-event-fields").classList.toggle("hidden", !on);
       if (on) $("reminder-date").removeAttribute("min"); else $("reminder-date").min = toLocalInputValue(new Date()).slice(0, 10);
     },
-    fields(startValue) {
+    //: The one builder (the calendar add sheet's Event tab calls it too): `startValue` is a local "YYYY-MM-DDTHH:MM", `people` names by commas.
+    build(startValue, { endDate = "", endTime = "", place = "", people = "" }) {
       const [day, clock] = startValue.split("T");
-      const endClock = $("reminder-end-time").value || (clock && $("reminder-end-date").value ? clock : "");
-      const end = endClock ? new Date(`${$("reminder-end-date").value || day}T${endClock}`) : null;
+      const endClock = endTime || (clock && endDate ? clock : "");
+      const end = endClock ? new Date(`${endDate || day}T${endClock}`) : null;
       if (end && end < new Date(startValue)) throw new Error("The event ends before it starts.");
-      const people = $("reminder-people").value.split(",").map((name) => name.trim()).filter(Boolean);
-      return { kind: "event", end_at: end ? end.toISOString() : null, location: $("reminder-location").value.trim(), people };
+      const names = people.split(",").map((name) => name.trim()).filter(Boolean);
+      return { kind: "event", end_at: end ? end.toISOString() : null, location: place.trim(), people: names };
+    },
+    fields(startValue) {
+      return eventFold.build(startValue, { endDate: $("reminder-end-date").value, endTime: $("reminder-end-time").value, place: $("reminder-location").value, people: $("reminder-people").value });
     },
     reset() {
       $("reminder-is-event").checked = false;

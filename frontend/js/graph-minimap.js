@@ -273,12 +273,20 @@ graphMinimapPaint.arcs = (edgesGroup, arcLinks, toMini) => {
   }
 };
 
+//: A layout that draws its own links (Matrix, Timeline, Subway: `tree.miniPath`) as paths, at most 600.
+graphMinimapPaint.paths = (edgesGroup, tree, toMini) => {
+  if (edgesGroup.dataset.kind !== "own") edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "own";
+  const stride = Math.max(1, Math.ceil(tree.links.length / 600));
+  const shown = tree.links.filter((l, i) => i % stride === 0 && Number.isFinite(l.source?.x) && Number.isFinite(l.target?.x));
+  const paths = graphMinimapChildren(edgesGroup, shown.length, "path", "graph-minimap-edge");
+  for (let i = 0; i < paths.length; i++) graphMinimapSet(paths[i], "d", tree.miniPath(shown[i], toMini));
+};
+
 //: The straight links of the other layouts, at most 600 of them.
 graphMinimapPaint.lines = (edgesGroup, nodes, toMini) => {
-  if (edgesGroup.dataset.kind === "arc") {
-    edgesGroup.replaceChildren();
-    edgesGroup.dataset.kind = "";
-  }
+  if (["arc", "own"].includes(edgesGroup.dataset.kind)) edgesGroup.replaceChildren();
+  edgesGroup.dataset.kind = "";
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const pairs = graphMinimapEdgePairs();
   const edgeStride = Math.max(1, Math.ceil(pairs.length / 600));
@@ -378,10 +386,11 @@ function graphMinimapPaint() {
   //: than drawn to the origin, which is the obvious way for this to produce a
   //: starburst out of the top-left corner.
   const edgesGroup = document.getElementById("graph-minimap-edges");
-  if (edgesGroup && arcs) {
-    graphMinimapPaint.arcs(edgesGroup, arcLinks, toMini);
-  } else if (edgesGroup) {
-    graphMinimapPaint.lines(edgesGroup, nodes, toMini);
+  const own = typeof gcTab !== "undefined" && gcTab.tree?.miniPath ? gcTab.tree : null;
+  if (edgesGroup) {
+    if (own) graphMinimapPaint.paths(edgesGroup, own, toMini);
+    else if (arcs) graphMinimapPaint.arcs(edgesGroup, arcLinks, toMini);
+    else graphMinimapPaint.lines(edgesGroup, nodes, toMini);
   }
 
   // One <circle> per node, over the lines above. Deliberately not reusing the
@@ -622,12 +631,9 @@ function graphMinimapFrame() {
   const [x1, y1] = transform.invert([graphDims.w, graphDims.h]);
   const [fx0, fy0] = toMini(x0, y0);
   const [fx1, fy1] = toMini(x1, y1);
-  // Clamped to the minimap's own box. Zoomed far enough out, the viewport is
-  // wider than every node in the map, so the raw rectangle runs past the edge
-  //, measured at 201x39 inside a 168x112 box. The SVG would clip it anyway,
-  // but a rectangle with two edges off-screen reads as "the frame is broken"
-  // rather than "you are looking at all of it"; clamped, it sits flush with
-  // the border and says the second thing.
+  // Clamped to the minimap's own box. Zoomed far enough out, the raw rectangle runs past the edge (201x39
+  // inside a 168x112 box); clipped, two edges off-screen read as "the frame is broken", while clamped it sits
+  // flush with the border and says "you are looking at all of it".
   const clampedX0 = Math.max(0, Math.min(fx0, fx1));
   const clampedY0 = Math.max(0, Math.min(fy0, fy1));
   const clampedX1 = Math.min(GRAPH_MINIMAP_W, Math.max(fx0, fx1));
@@ -770,9 +776,8 @@ function initGraphToastClearance() {
   let lift = 0;
   watchGraphPopupSize(row, () => apply(lift), () => { lift = row.closest(".tab-page.hidden") ? 0 : read(); });
   onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
-  //: **No read at wiring** (L-general-1107: the lazy graph bundle's top-level call read the legend row's rect as the page
-  //: showed, 127ms of forced style at 4x inside the press). A shown row is measured by the observer's read pass above, which
-  //: reports as soon as the row has a box; a hidden one only has its lift cleared here.
+  //: **No read at wiring** (L-general-1107: reading the legend row's rect as the page showed cost 127ms of forced style at
+  //: 4x); a shown row is measured by the observer's read pass above, a hidden one only has its lift cleared here.
   if (row.closest(".tab-page.hidden")) apply(0);
 }
 

@@ -466,5 +466,6 @@
   }
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
-  Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap, docColumnsRun, docColumnsApply, docColumnsPropsRow, docPageBreakPlugin });
+  Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
+  Object.assign(docColumnsField, { run: docColumnsRun, apply: docColumnsApply, propsRow: docColumnsPropsRow, pageBreak: docPageBreakPlugin });
 })();

@@ -24,7 +24,13 @@ def _transform(selector: str) -> str:
 
 
 def test_the_lids_layer_wears_the_heads_transform():
-    assert _transform(".nm-atlas.atl-layer-lids {") == _transform(".nm-atlas .atl-head {")
+    # 2026-12-21: the transform sits on the inner `.atl-head`, inside `.atl-pose`, exactly as on the head
+    # layer. On the layer root it composed head-then-pose, which differs from pose-then-head whenever an act
+    # turns or leans the body (measured 1.6 to 6 px off the eye in leanedge, skyfloat, kneel, pushups).
+    root = next(ln for ln in CSS.splitlines() if ln.startswith(".nm-atlas.atl-layer-lids {"))
+    assert "transform: translate" not in root and "rotate(" not in root
+    assert not re.search(r"\.atl-layer-lids \.atl-head \{ transform: none", CSS)
+    assert _transform(".nm-atlas .atl-head {")
 
 
 def test_the_lids_layer_turns_about_the_necks_pivot():

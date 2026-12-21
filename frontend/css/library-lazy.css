@@ -608,6 +608,11 @@
   font-size: var(--text-sm);
 }
 
+/* The note typed in the picker (L-general-713): the search field's well, a step under the sentence. */
+.library-create-quick {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
 /* A choice is read in full: at 390 five of the seven descriptions ended in
    an ellipsis (dog3-1026 row 22), so here they wrap to a second line. */
 .library-create-list .rich-picker-about {
@@ -17909,7 +17914,8 @@ input[type="color"].wb-mixed {
   color: var(--muted);
 }
 
-:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover {
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):hover,
+:is(.doc-editor, .note-surface) .cm-search :is(.cm-search-chevron, .cm-search-step, .cm-search-toggle):is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--text);
 }
@@ -20365,4 +20371,12 @@ input[type="color"].wb-mixed {
 #tab-documents.doc-page-view .doc-editor .cm-editor:not(.doc-content-code),
 #tab-documents.doc-page-view #doc-preview:not(.doc-split-pane) {
   max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter));
+}
+
+/* The Documents tab laid out while it is hidden (library-contents-more.js `libraryWarmDocEngine`, L-documents-302): out of flow, never painted. */
+#tab-documents.doc-layout-warm {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
 }

@@ -477,7 +477,7 @@
                   ? "every note a cell, bigger and deeper for more links, named when the name fits; categories are the framed regions."
                   : layoutKind === "map"
                     ? "placed by meaning: notes about the same thing sit together."
-                    : "";
+                    : (window.gcLayouts?.[layoutKind]?.line(s) ?? "");
     //: Notes with nothing joined to them draw as loose dots with no word on
     //: why (dog3-1026 row 17): say so, and say how to join two.
     const unlinked = noteCount > 0 && !edges.some((edge) => edge.kind === "link" || edge.kind === "thread");

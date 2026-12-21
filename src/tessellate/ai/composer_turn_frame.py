@@ -74,9 +74,13 @@ def _place(text: str, today) -> str:  # noqa: ANN001  # a date
 
 def _frame_days(text: str, today) -> list[str]:  # noqa: ANN001  # a date
     lead = text.strip().split("\n\n", 1)[0]
-    found = [when_words.resolve(phrase, datetime.combine(today, time_type(9))) for _s, _e, phrase in when_words.find(lead)]
+    spans = when_words.find(lead)
+    #: "on Monday 2 November" is one day, the date's own: its weekday is a label, never "the coming Monday"
+    #: (a past note's day offered a reminder for next week, owner 2026-12-21).
+    spans = [x for i, x in enumerate(spans) if not (i + 1 < len(spans) and spans[i + 1][0] - x[1] == 1 and re.match(r"(?:on )?[a-z]+day$", x[2], re.I))]
+    found = [when_words.resolve(phrase, datetime.combine(today, time_type(9))) for _s, _e, phrase in spans]
     #: A yearless day `resolve` rolled a year on was this year's, said of the past (L-chat-327).
-    days = [d.replace(year=d.year - 1) if (d.date() - today).days > 300 and not re.search(r"\d{4}", p) else d for d, p in zip(found, [x[2] for x in when_words.find(lead)]) if d]
+    days = [d.replace(year=d.year - 1) if (d.date() - today).days > 300 and not re.search(r"\d{4}", p) else d for d, p in zip(found, [x[2] for x in spans]) if d]
     return list(dict.fromkeys(d.date().isoformat() for d in days))[:FRAME_NOTES]
 
 

@@ -269,6 +269,12 @@ class _UnversionedStatic(StaticFiles):
         return await super().get_response(path, scope)
 
 
+def _tags_of(scope) -> set[str]:  # noqa: ANN001
+    """The entity tags a request's `If-None-Match` lists (weak marks dropped)."""
+    raw = Headers(scope=scope).get("if-none-match", "")
+    return {part.strip().removeprefix("W/") for part in raw.split(",") if part.strip()}
+
+
 class RevalidatedStatic(StaticFiles):
     """The frontend, served so a cache can never hand back yesterday's build.
 
@@ -345,9 +351,14 @@ class RevalidatedStatic(StaticFiles):
             #: lock card shows "Install the certificate" by CSS alone.
             if not netbind.arrived_on_loopback(scope.get("server")):
                 body = body.replace(b"<html ", b'<html data-lan="1" ', 1)
-            response = HTMLResponse(content=body)
-            response.headers["Cache-Control"] = "no-cache"
-            return response
+            #: A validator of the page as served (L-general-674): a hash of this very body, so the stamps and the
+            #: LAN marker are in it and an edited asset can never be confirmed stale. The bypass above stays: the
+            #: tag is computed here from the real body, never from the file's own constant etag.
+            tag = '"' + hashlib.sha256(body).hexdigest()[:32] + '"'
+            headers = {"Cache-Control": "no-cache", "ETag": tag}
+            if tag in _tags_of(scope):
+                return Response(status_code=304, headers=headers)
+            return HTMLResponse(content=body, headers=headers)
         if path in STAMPED_PAGES and scope["method"] in ("GET", "HEAD"):
             response = HTMLResponse(content=await run_in_threadpool(served_offline_html, path))
             response.headers["Cache-Control"] = "no-cache"

@@ -89,7 +89,7 @@ def test_a_paint_moves_the_dots_it_has() -> None:
     graph = _source("graph.js")
     assert 'graphMinimapChildren(edgesGroup, ends.length / 2, "line"' in graph
     assert 'graphMinimapChildren(edgesGroup, arcLinks.length, "path"' in graph
-    assert 'if (edgesGroup.dataset.kind === "arc") {' in graph and 'if (edgesGroup.dataset.kind !== "arc") {' in graph
+    assert '["arc", "own"].includes(edgesGroup.dataset.kind)' in graph and 'if (edgesGroup.dataset.kind !== "arc") {' in graph
     assert "createElementNS" not in paint.split("const here")[0]
     assert "el[key] === value" in _body(_source("graph.js"), "graphMinimapSet")
 

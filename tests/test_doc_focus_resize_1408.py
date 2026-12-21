@@ -39,3 +39,26 @@ def test_the_suggestions_grip_is_placed_in_focus_mode_and_hidden_on_a_phone() ->
     assert "#tab-documents.doc-focus .doc-prose-resize {\n  display: none;" not in css
     js = documents_text()
     assert "applyDocProseDock();" in js.split('tab.classList.toggle("doc-focus", on);')[1][:300]
+
+
+def test_the_grip_stays_in_the_page_and_focus_only_shows_it_l310() -> None:
+    # L-documents-310: inserting and removing the grip under `.doc-main` on each focus toggle was a child-list change, which
+    # invalidated the sibling rules of the whole subtree (about 2,800 elements restyled, 11 to 16 ms). It stays beside the panel and only
+    # its `hidden` class changes.
+    js = documents_text()
+    body = js[js.index("function applyDocProseDock") : js.index("function toggleDocProseDock")]
+    assert "handle.remove()" not in body
+    assert 'handle.classList.toggle("hidden", !focus)' in body
+
+
+def test_focus_mode_declares_no_custom_property_under_its_class_l310() -> None:
+    # L-documents-310: `#tab-documents.doc-focus { --x: ... }` changed an inherited property on the tab with the class, and every one of
+    # its ~2,800 descendants was restyled on each toggle; and a `.doc-sidebar > *` rule under the class made the invalidation whole-subtree.
+    css = _read("frontend", "css", "07-whiteboard-misc.css")
+    for name in ("--doc-focus-prose-w:", "--doc-focus-panel-top:", "--doc-focus-sidebar-w:"):
+        at = css.index(name)
+        assert css[css.rfind("\n", 0, css.rfind("{", 0, at)) + 1 : css.rfind("{", 0, at)].strip() == "#tab-documents", name
+    assert "#tab-documents.doc-focus.doc-focus-sidebar .doc-sidebar > *" not in css
+    assert css.count("#tab-documents .doc-sidebar.doc-sbf > *") == 1
+    js = frontend_text("documents-focus.js")
+    assert 'classList.toggle("doc-sbf"' in js and js.count("syncDocSidebarFocus()") == 3
