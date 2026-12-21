@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
 | chat | 0 | 90 | 0 | 2 | 53 | 90 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
-| documents | 0 | 20 | 0 | 1 | 2 | 20 |
+| documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
 | ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 206 | 5 | 11 | 229 | 211 |
+| all | 0 | 205 | 5 | 11 | 229 | 210 |
 
 ## Dispatch
 
@@ -170,7 +170,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1103** `documents` open, S: Show the detected indent in the code status bar and let it be changed per document. From L-documents-281 split. Evidence: documents-code.js docDetectIndent detects; no status-bar indicator or per-document override yet
 - [ ] **L-documents-1104** `documents` open, S: Columns select without a front matter block. Owner call, recommendation: leave it (the properties strip stays hidden without front matter; the Insert properties menu is the way in, and the select appears with it), since showing the strip on every plain document costs a row of height on each. From docsA2-1220. Evidence: HTML export, Word export and print now carry `columns:` (measured in the app on 8791: Read column-count 2, print 2, saved HTML has `main { column-count: 2 }`); renderDocProperties hides the host when no fm
 - [ ] **L-documents-1105** `documents` open, S: Left from the driven checks: a plain https link to an mp4 stays a link in Live and Read (only `![](/media/x.mp4)` and a lone `[](/media/x.mp4)` line make a player; owner call, recommendation: leave it, a remote video is not ours to embed); page 1 of a page.pdf print showed the tab names ("Refs Sig Print me") above the text, not reproduced through the real Export print path. From docsA2-1220. Evidence: driven on 8791 with Playwright: References and the Cite a source picker work (refs list, no-source row), a mirrored print has the number left on page 2 and right on page 3 with none on page 1; signature lines were one line in Read (fixed, 3 lines now)
-- [ ] **L-documents-1348** `documents` open, S: Documents: Ctrl+B or Ctrl+I with nothing selected leaves empty markers at the end of the document. From blind-tester 2026-12-21 (L-documents-318). Evidence: Ctrl+B, type, Ctrl+B saved 'Some **bold** end****'; Ctrl+I the same with ******
 - [ ] **L-documents-1349** `documents` open, S: Documents phone: the ... menu's last items sit under the format bar and the tab bar while editing. From blind-tester 2026-12-21 (L-documents-318). Evidence: 390: Read aloud y691-735 under the format bar, Delete document y741-785 under the tab bar; list spans 139-792
 - [ ] **L-documents-1350** `documents` open, S: Documents phone: the document card is pushed right, leaving 22% of the width empty. From blind-tester 2026-12-21 (L-documents-318). Evidence: 390: #doc-main x=86 width 291, sidebar at x=-320, .cm-content 276px with an 87px dead strip
 - [ ] **L-documents-1351** `documents` open, S: Documents phone: a new document opens in Read mode with no cue to edit. From blind-tester 2026-12-21 (L-documents-318). Evidence: 390: New document opens in Read with a blank card and no placeholder; desktop opens in Edit

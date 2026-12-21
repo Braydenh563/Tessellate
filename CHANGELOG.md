@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Documents: Ctrl+B or Ctrl+I pressed again just before the closing marker steps out of the run (it wrote a second, empty pair: "**bold** end****"); measured in the app: Ctrl+B, bold, Ctrl+B, " end" saves "Some **bold** end" (L-documents-1348).
 - Documents: Download as .html, Download as .docx and Print or export open the export dialog again (it threw before drawing: the page-number format and the export format shared one setting); the page-number format is now remembered too.
 - Ask: in the default mode (not notes only) an answer that links notes lists them as matching records too; a notes list, the newest note or a greeting came back with links and an empty column.
 - Documents and chat: a picture pasted or dropped in is private to it (not in the Library, not searched, not read) until Add to library; Settings, File pictures pasted into documents and chats in the Library, keeps the old way.

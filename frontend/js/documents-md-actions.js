@@ -570,6 +570,21 @@
       return;
     }
 
+    //: Step out (L-documents-1348): a caret right before a closing marker, with an odd count of that
+    //: marker before it on the line, ends the run: Ctrl+B, type, Ctrl+B, type writes "**bold** end",
+    //: not a second empty pair. Only the caret moves, so there is no edit to finish.
+    const c = marker[0];
+    if (marker && start === end && marker === c.repeat(marker.length) && value.startsWith(marker, start) && value[start + marker.length] !== c && value[start - 1] !== c) {
+      const e = c.replace(/[*^$`]/g, "\\$&");
+      const line = value.slice(value.lastIndexOf("\n", start - 1) + 1, start);
+      const opened = (line.match(new RegExp(`(?<!${e})${e}{${marker.length}}(?!${e})`, "g")) || []).length % 2 === 1;
+      if (opened && !/\s$/.test(line)) {
+        box.selectionStart = box.selectionEnd = start + marker.length;
+        box.focus();
+        return;
+      }
+    }
+
     // With nothing selected, insert the placeholder and select it, so the next
     // keystroke replaces it: pressing Bold on an empty line should give you
     // somewhere to type, not two markers and a caret between them.
