@@ -672,7 +672,7 @@ def _says_asked(said: list[tuple[str, str | None]], facts: str, question: str, e
 
 #: A reply to "nothing matched" (`says_nothing_found`). The figure check above reads numbers, and that answer has none,
 #: so a model saying "here is what I found" over it could not be caught; this one reads the negative itself.
-_NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|\bn't\b|\w+n't\b")
+_NEGATION = re.compile(r"\b(?:no|none|nothing|nowhere|nobody|not|never|neither|nor|without|empty|zero)\b|n't\b")
 _PIVOT = re.compile(r"\b(?:but|however|although|though|except|apart from|other than|instead|meanwhile)\b")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|\n+")
 _APP_WORDS = {"notes", "note", "chat", "library", "tessellate", "settings", "ask", "documents", "reminders", "boards", "search", "i", "i'm", "i've", "i'd", "you", "you'll", "you've"}

@@ -36,7 +36,6 @@ def test_every_voice_still_has_a_goodbye() -> None:
 
 def test_no_thanks_line_splices_an_interjection_before_a_fragment() -> None:
     """"Observe, any time, team." was an interjection comma-spliced to a fragment (L-chat-759, same frames)."""
-    import re
 
     bad = [(names, line) for names in BLENDS for line in persona_smalltalk.lines("thanks", names) if re.match(r"^\w+, any time\b", line, re.I) and not line.startswith("Any time")]
     assert bad == []

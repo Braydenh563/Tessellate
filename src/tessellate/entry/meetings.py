@@ -80,14 +80,15 @@ _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$")
 #: Only the marker is a regex; the words after it are read by hand
 #: (`_rest`), so no pattern ends in a space run that a long line of
 #: tabs and no-break spaces can backtrack through (CodeQL polynomial regex).
-_TASK_HEAD = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
-_BULLET_HEAD = re.compile(r"[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+")
+_TASK_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]")
+_BULLET_HEAD = re.compile(r"(?:[-*+]|\d{1,3}[.)])[ \t]+")
 
 
 def _rest(head: re.Pattern, line: str) -> str | None:
     """The words after a list marker, or None when `line` is not one: they
     start at a non-space and run to the end of the line (a final newline
     is left off, as `$` would)."""
+    line = line.lstrip(" \t")  # the indent by hand: a leading `[ \t]*` backtracked (CodeQL)
     found = head.match(line)
     if not found:
         return None
@@ -233,7 +234,7 @@ def action_items(content: str) -> list[dict]:
             {
                 "line": index,
                 "text": task,
-                "done": _TASK_HEAD.match(lines[index]).group(1) in "xX",
+                "done": _TASK_HEAD.match(lines[index].lstrip(" \t")).group(1) in "xX",
                 "owner": owner.group(1) if owner else None,
                 "cited": task != raw,
             }

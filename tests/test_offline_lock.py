@@ -46,8 +46,8 @@ def test_unlocking_lets_the_lookup_reach_the_resolver_again(monkeypatch):
         socket.getaddrinfo("invalid.invalid", 80)
     except egress.OfflineLockError:  # pragma: no cover
         pytest.fail("the lock refused after it was turned off")
-    except OSError:
-        pass
+    except OSError as exc:  # no network in the sandbox: a resolver error, not the lock, is the pass
+        assert not isinstance(exc, egress.OfflineLockError)
 
 
 def test_the_preference_turns_the_lock_on_and_back_off(client):
