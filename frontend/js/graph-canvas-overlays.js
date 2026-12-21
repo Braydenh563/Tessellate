@@ -511,17 +511,27 @@
       : narrow || overview
         ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
         : hub && !(s.transform && s.nodes && crowd()) ? 36 : 26;
-    const limit = s.tree || !(room > 0) ? cut0 : gcLabelRoomCut(text, cut0, room);
     const pointed = !s.tree && (node.id === s.hoveredId || node.id === gcKeyboardId(s));
-    const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
-    //: A title another note shares says where this one is filed, or, filed
-    //: together, when it was written (INBOX 1300 C41).
-    if (!s.dupTitles || !s.dupTitles.has(text)) return pointed ? cut : gcLabelTail(text, cut, limit, s);
-    //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
-    const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
-    const at = Date.parse(node.created_at || "");
-    const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
-    return `${cut} (${where})`;
+    //: **A name is worked out once for what it is made from** (L-graph-129: the cut, the room's cut and the shared-prefix
+    //: tail were 30 ms a frame of a search at 2,000 notes, the same names every key). The titles' set (`gcDupTitles`)
+    //: is replaced by each render, which is also when the prefix counts are.
+    const kept = node._labelKept;
+    if (kept && kept.s === s && kept.dup === s.dupTitles && kept.text === text && kept.cut0 === cut0 && kept.room === room && kept.pointed === pointed) return kept.out;
+    const made = () => {
+      const limit = s.tree || !(room > 0) ? cut0 : gcLabelRoomCut(text, cut0, room);
+      const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
+      //: A title another note shares says where this one is filed, or, filed
+      //: together, when it was written (INBOX 1300 C41).
+      if (!s.dupTitles || !s.dupTitles.has(text)) return pointed ? cut : gcLabelTail(text, cut, limit, s);
+      //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
+      const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
+      const at = Date.parse(node.created_at || "");
+      const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
+      return `${cut} (${where})`;
+    };
+    const out = made();
+    node._labelKept = { s, dup: s.dupTitles, text, cut0, room, pointed, out };
+    return out;
   }
 
   //: The trace overlay. Drawn from the `graphTrace`/`graphTraceRoutes` state
