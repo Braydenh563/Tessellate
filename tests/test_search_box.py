@@ -207,7 +207,9 @@ def _text(name: str) -> str:
 
 def test_the_box_is_lazy_and_opened_through_a_stand_in():
     app = _text("app.js")
-    assert 'search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/search.js", "/js/search-kinds.js"]' in app
+    # The module's file list grew (notes-list-view-late.js, sheets-selects-late.js moved in as lazy
+    # dependencies of the finder); the intent, search.js and its CSS load with the module, is unchanged.
+    assert 'search: ["/css/search-lazy.css", "/js/chat-attach-late.js", "/js/notes-list-view-late.js", "/js/search.js", "/js/sheets-selects-late.js", "/js/search-kinds.js"]' in app
     entry = re.search(r"search: \[([^\]]*)\],\n", app[app.index("const LAZY_ENTRY_POINTS") :])
     assert entry and '"openFinder"' in entry.group(1)
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
