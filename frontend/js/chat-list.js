@@ -98,7 +98,7 @@ loadConversationList.menuItems = function conversationMenuItems(conversation) {
   );
   items.push(
     makeMenuItem("ph:trash Delete", "Delete this chat", async () => {
-      if (!(await confirmDialog("Delete this saved chat?"))) return;
+      if (!(await confirmDialog(`Delete the chat “${conversation.title || "Untitled"}”?`))) return;
       const gone = await apiJson(`/conversations/${conversation.id}`, { method: "DELETE" });
       if (chatConv.id === conversation.id) newChatConversation();
       loadConversationList();

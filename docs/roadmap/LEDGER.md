@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
-| chat | 0 | 72 | 0 | 2 | 53 | 72 |
+| chat | 0 | 73 | 0 | 2 | 53 | 73 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
 | documents | 0 | 19 | 0 | 1 | 2 | 19 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
+| ui-modernisation | 0 | 14 | 1 | 2 | 25 | 15 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 58 | 4 | 6 | 52 | 62 |
-| all | 0 | 183 | 5 | 11 | 229 | 188 |
+| all | 0 | 184 | 5 | 11 | 229 | 189 |
 
 ## Dispatch
 
@@ -134,6 +134,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1653** `chat` open, M: Route 'do I need a model' to the Models Guide topic. From L-chat-743 remainder, worker chat1 2026-12-21. Evidence: 'do I need a model?' -> 'I found no mention of “model”. Which note might it be in?' (a subject-miss reader answers before the help register; help_chat.names_app needs a second keyword hit)
 - [ ] **L-chat-1671** `chat` open, M: Chat: pick-up offer with a model running, and its chips measured in the browser. From worker chat5, L-chat-1603, 2026-12-21. Evidence: plain bullets now walk (chat_service_walk.open_items); still open: a model-on greeting carries no pick-up tip (greeting_events runs only on the composed path, chat_service_offline.py:393), and the Open it, Go through it, Not now chips are tested over the stream, not measured in the browser
 - [ ] **L-chat-1657** `chat` open, M: Drop or keep the hobby hedge (owner call), and re-check the miss naming a verb. From L-chat-754 remainder, worker chat1 2026-12-21. Evidence: insights.py:353 and composer_insight_tables.py:21 say 'that may be a hobby forming' (tests/test_insight_verdicts.py:153, test_patterns_g12_1110.py:50, test_composer_timing_1461.py:254 assert it); the 'These notes say nothing about “teaches”' miss did not reproduce on a small notebook
+- [ ] **L-chat-1892** `chat` open, S: Phone composer: attach buttons are the last Tab stops though drawn first on the row. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: #chat-input, mic, send, persona, Agent, more, then #attach-note and #attach-image, which draw on the same row at y713 left of them (WCAG 2.4.3); CSS order, not DOM order
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134. Worker graph9 2026-12-21: judge-rung matrix and audit passes not run (settled build still pending). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.
@@ -184,6 +185,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1360** `ui-modernisation` open, M: The companion stays on a window-bar perch that a scroll has put over words. From L-ui-modernisation-645 sweep triage, worker w-ui642 2026-12-20. Evidence: scratchpad/ui-sweeps/perchwords.js: 1 bad of 8 on fresh data, 3 of 24 with 52 notes; dashboard, perch kind bar on footer#status-bar, 126 to 4,240 px over words; avatars-place.js nameMarkBuddyStillGood (about line 289) checks controls but never re-measures words after a scroll; a beat-only words check had no effect, the chooser has to re-run; worker w-uimod-1221 2026-12-21: a words check in nameMarkBuddyStillGood and a look-through of #status-bar in nameMarkBuddyWordsUnder (avatars-shape.js:484) each left perchwords at 9 bad of 38 settled, identical to base: the stand perch at 153,519 is bad at scroll 0 too (637 px over notes text), so wordsUnder and the sweep disagree about which words count
 - [ ] **L-ui-modernisation-1366** `ui-modernisation` open, M: A Settings pane switch is 118 to 143 ms median at 4x CPU: native restyle of the shown pane and pushState. From L-ui-modernisation-505, w-uimod4 2026-12-21. Evidence: setswitch sweep at 4x CPU, 21 panes: median 118 to 143 ms, style 1.6 to 2.0 s over 21 switches (native restyle of the shown pane), history.pushState 15 ms each (router.js routerOnVisit); 1x median 28 ms
 - [ ] **L-ui-modernisation-1367** `ui-modernisation` open, S: Library card redraws on menu close; notekeys chip steps stale. From L-ui-modernisation-513 sweep, worker w-uimod4-1221 2026-12-21. Evidence: surfaceconventions.js at 1440: the Library card's kebab opener is a new element after Escape closes its menu (redrawn true; Notes, Documents and Chat keep theirs); the focus lands on the redrawn card's opener with the same label, so the user sees no loss, but a screen reader re-announces and any state on the old node is dropped. Also notekeys.js step 'Tab to category chip' matches the old label ': change'; the chip now reads 'Category X: show notes, move or manage' and opens a menu, not the chooser sheet: the sweep needs its two steps rewritten
+- [ ] **L-ui-modernisation-1893** `ui-modernisation` open, S: Notes list and phone bar: touch targets under 44px. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: note-card chips (Category, Add tags, Tag with Atlas) 24px tall, card kebab 44x32, #phone-more-btn 78x43 and #tab-btn-chat bottom 845 in an 844 viewport; outside the chat pass (notes list and phone shell)
 
 ## timeline
 - [ ] **L-timeline-1720** `timeline` open, S: ICS import reads DTEND and LOCATION back (end_at makes an event, location), telling a real end from the 15 minute stand-in. From L-timeline-1526 import half. Evidence: src/tessellate/core/ics_import.py:159 _apply reads no DTEND or LOCATION; own exports write a 15 minute stand-in DTEND, so reading DTEND naively would turn every reminder into an event

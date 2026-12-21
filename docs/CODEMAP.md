@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10128, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31635, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10129, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31635, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
-## Frontend functions (10128)
+## Frontend functions (10129)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1044,45 +1044,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `initDockFolding` | frontend/js/phone-dock-folding.js:348 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:76 |
 
-### frontend/js/phone-shell.js (39)
+### frontend/js/phone-shell.js (40)
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:958 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1069 |
-| `dockChatTools` | frontend/js/phone-shell.js:1127 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:968 |
+| `closePhoneSheetOnChoose` | frontend/js/phone-shell.js:932 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1079 |
+| `dockChatTools` | frontend/js/phone-shell.js:1137 |
 | `dockPhoneStatus` | frontend/js/phone-shell.js:825 |
 | `dockTabBar` | frontend/js/phone-shell.js:664 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1671 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1681 |
 | `focusTabPage` | frontend/js/phone-shell.js:384 |
 | `initBottomTabBar` | frontend/js/phone-shell.js:695 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:553 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1586 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1596 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:588 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1027 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1191 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1037 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1201 |
 | `initPhoneHeaderMore` | frontend/js/phone-shell.js:739 |
 | `initPhoneStatus` | frontend/js/phone-shell.js:861 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1697 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1707 |
 | `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:895 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:991 |
-| `openSheet` | frontend/js/phone-shell.js:1251 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1539 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1504 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1048 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:1001 |
+| `openSheet` | frontend/js/phone-shell.js:1261 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1549 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1514 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1058 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:212 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:249 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1203 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1213 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1548 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1513 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1558 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1523 |
 | `tabFromTop` | frontend/js/phone-shell.js:485 |
 | `tabPageScroller` | frontend/js/phone-shell.js:400 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
@@ -43753,12 +43754,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:264 |
+| Needs hardware | docs/roadmap/LEDGER.md:266 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:255 |
+| Owner calls | docs/roadmap/LEDGER.md:257 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -43941,7 +43942,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:507 |
+| Plan session briefs | docs/roadmap/LEDGER.md:509 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -43999,25 +44000,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:63 |
-| chat | docs/roadmap/LEDGER.md:523 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:607 |
-| documents | docs/roadmap/LEDGER.md:145 |
-| documents | docs/roadmap/LEDGER.md:547 |
-| general | docs/roadmap/LEDGER.md:198 |
+| chat | docs/roadmap/LEDGER.md:525 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:609 |
+| documents | docs/roadmap/LEDGER.md:146 |
+| documents | docs/roadmap/LEDGER.md:549 |
+| general | docs/roadmap/LEDGER.md:200 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:511 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:619 |
+| graph | docs/roadmap/LEDGER.md:513 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:621 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
-| mindmap | docs/roadmap/LEDGER.md:166 |
-| mindmap | docs/roadmap/LEDGER.md:559 |
-| timeline | docs/roadmap/LEDGER.md:188 |
-| timeline | docs/roadmap/LEDGER.md:583 |
-| ui-modernisation | docs/roadmap/LEDGER.md:170 |
-| ui-modernisation | docs/roadmap/LEDGER.md:571 |
-| whiteboard | docs/roadmap/LEDGER.md:138 |
-| whiteboard | docs/roadmap/LEDGER.md:535 |
-| world-class | docs/roadmap/LEDGER.md:192 |
-| world-class | docs/roadmap/LEDGER.md:595 |
+| mindmap | docs/roadmap/LEDGER.md:167 |
+| mindmap | docs/roadmap/LEDGER.md:561 |
+| timeline | docs/roadmap/LEDGER.md:190 |
+| timeline | docs/roadmap/LEDGER.md:585 |
+| ui-modernisation | docs/roadmap/LEDGER.md:171 |
+| ui-modernisation | docs/roadmap/LEDGER.md:573 |
+| whiteboard | docs/roadmap/LEDGER.md:139 |
+| whiteboard | docs/roadmap/LEDGER.md:537 |
+| world-class | docs/roadmap/LEDGER.md:194 |
+| world-class | docs/roadmap/LEDGER.md:597 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
