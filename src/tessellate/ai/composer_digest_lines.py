@@ -71,6 +71,7 @@ _PLANNED = lazy_compile(r"\b(plan|routine|schedule|goals?|budget|timetable|syste
 #: A note-to-self ("Read chapters 1 to 3 before next week"), said as the
 #: task the person set: what to do, and to what.
 _TASK = lazy_compile(r"^(read|watch|finish|review|revise|redo|practise|practice|learn|write|do|study|listen to)\s+(.+?)(\s+(?:before|by|until|for|on)\s+.+)?$", re.I)
+_PARTICLE_OBJ = lazy_compile(r"^(?:about|for|up|out|on|to|with|at|in|of|over|through|into|down|off|from)\b", re.I)
 _DOING = lazy_compile(r"^(?:ask|call|email|text|book|buy|order|check|remember to|pay|send|bring|look up|try|go|get|sort|plan|start)\b", re.I)
 #: The note's own asides, dropped when its words are said back (the owner,
 #: 2026-10-11: "You just bought a new gaming mouse ... haha" is "you bought a
@@ -800,6 +801,10 @@ def _clause(body: str, frame: str, i: int, first: bool) -> str:
         #: (audit 1029 C13): a need is a clause of its own, not an object.
         return f"you {body[0].lower() + body[1:]}"
     task = _TASK.match(body)
+    if task and _PARTICLE_OBJ.match(task.group(2)):
+        #: "Write about sourdough" is not a thing set ("you set yourself about
+        #: sourdough to write", L-chat-2237 C-01): the verb keeps its phrase.
+        return f"{_pick('meant', i)} {body[0].lower() + body[1:]}"
     if task:
         verb, obj, when = task.group(1).lower(), task.group(2), task.group(3) or ""
         return _pick("set_task", i).format(obj=obj, verb=verb) + when
