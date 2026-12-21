@@ -538,6 +538,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("add_event", r"^(?:add|log|record) (?:an? )?(?:calendar )?(?:event|meeting)\b"),
     ("list_events", r"^(?:what|which|list|show)\b.*\b(?:calendar )?events\b"),
     ("list_reminders", r"(?!.*\breminders? (?:tab|page|screen|section|feature)\b)\b(?:what|which|list|show)\b.*\b(?:reminders|alarms)\b|^any reminders\b"
+     #: "update on my reminders" asks where they stand, not for notes about the word (L-chat-1576).
+     r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
      #: "what's my next reminder" reads the reminders, not notes that say "reminder" (L-chat-480).
      r"|^(?:what|when|which)(?:'s|s| is)? (?:my |the )?(?:next|upcoming|first|soonest|latest|last) (?:reminder|alarm)\b"
      r"|^(?:what|which|list|show)(?: me)?(?: are)?(?: all)? (?:my |the )?(?:open |outstanding )?(?:tasks|to-?dos)\b(?! (?:on|for|in|from|about) )"

@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat: update on my reminders (and any updates, status of) lists the reminders instead of searching the notes for the word; list my people is a new row (L-chat-1576).
 - Chat: what is the vet's name answers from the note about the vet; a note holding only the word name is no longer a member of the answer (L-chat-1575).
 - Chat: oldest note about X answers from the topic, not the notebook's oldest note (L-chat-1574).
 - Chat: export my notes tagged X as a zip (or in a category, or about a topic) is an act with or without a model; the card names the selection and Confirm saves one markdown zip in the exports folder (L-chat-1647).

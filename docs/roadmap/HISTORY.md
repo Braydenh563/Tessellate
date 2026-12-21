@@ -57290,6 +57290,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-chat-1576** `chat` open, M: update on my reminders and list my people answer negatively though records exist. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962 Built: update-on-reminders fixed; list my people split to a new row, needs an Atlas read tool
 - [x] **L-chat-1575** `chat` open, M: what is the vet's name answers from the Wifi note. From chatCD worker 2026-12-20. Evidence: composer read, found while building L-chat-962 Built: members skip a note that holds only the asked property word
 - [x] **L-chat-1574** `chat` open, M: Oldest note about X: the inferred slash pattern ignores the topic. From chatCD worker 2026-12-20. Evidence: src/tessellate/ai/slash.py _INFERRED Built: inferred oldest pattern skips a sentence with a topic
 - [x] **L-chat-1647** `chat` open, S: A bulk export act: export my notes tagged X as a zip, with or without a model (decision 75). From act parity recheck of export_notes, 2026-12-20 (L-general-1765). Evidence: export_notes zips many notes (by tag, category, or all); the only export act, note_export, saves one note, so no act says it in words (test_act_parity_l288) Built: notes_export act reads tag, category or topic and runs the export_notes step; typo-safe

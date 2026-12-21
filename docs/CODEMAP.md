@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10048, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15339, test files 4640, tests 31312, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10048, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15339, test files 4641, tests 31313, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10048)
 
@@ -17846,13 +17846,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Act` | src/tessellate/ai/act_registry.py:99 |
 | `_listing` | src/tessellate/ai/act_registry.py:473 |
-| `act_topic` | src/tessellate/ai/act_registry.py:637 |
+| `act_topic` | src/tessellate/ai/act_registry.py:639 |
 | `app_verb` | src/tessellate/ai/act_registry.py:367 |
 | `app_verb_line` | src/tessellate/ai/act_registry.py:378 |
 | `ask_line` | src/tessellate/ai/act_registry.py:390 |
 | `capability_line` | src/tessellate/ai/act_registry.py:338 |
 | `capability_short` | src/tessellate/ai/act_registry.py:351 |
-| `cued_tool` | src/tessellate/ai/act_registry.py:605 |
+| `cued_tool` | src/tessellate/ai/act_registry.py:607 |
 | `guide_topic` | src/tessellate/ai/act_registry.py:420 |
 | `guide_topic_boards` | src/tessellate/ai/act_registry.py:436 |
 | `palette_rows` | src/tessellate/ai/act_registry.py:401 |
@@ -38322,7 +38322,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31312)
+## Tests (31313)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41880,6 +41880,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_reminders_once_879.py | 1 |
 | tests/test_reminders_phone_layout.py | 4 |
 | tests/test_reminders_reschedule.py | 5 |
+| tests/test_reminders_update_lchat1576.py | 1 |
 | tests/test_reminders_with_model.py | 2 |
 | tests/test_remote_image_note_1029.py | 5 |
 | tests/test_rename_keeps_body_l729.py | 1 |
