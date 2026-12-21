@@ -538,6 +538,11 @@
         settle(GC_SCENE_SETTLE_MS);
       }
     }
+    //: **A warm part-way through the rest layer is left to its bands** (L-graph-1505): the first frame after a
+    //: settle finished all of them at once, a 146 ms task at 1x on 2,000 notes. While nothing asks for the layers
+    //: (no hover, search or dimming) the frame is drawn directly, as it was while the map settled.
+    const asked = s.hoveredId != null || s.dimA > 0 || s.warmDim || gcSearchOver(s);
+    if (!scene && !asked && s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm)) return false;
     if (!scene && gcWarmFinish(s, "rest")) scene = s.scene;
     if (!scene) {
       const old = s.scene;

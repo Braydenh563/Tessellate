@@ -48,3 +48,12 @@ def test_a_band_is_held_by_a_clip_that_is_dropped_with_the_layer():
     assert "ctx.save();" in paint and "ctx.restore();" in paint
     draw = _between("function gcDraw(s = gcTab) {", "const hl = gcHighlight(s)")
     assert "ctx.clip();" in draw and "s.paintBand" in draw
+
+
+def test_a_first_frame_leaves_a_part_way_rest_warm_to_its_bands():
+    # L-graph-1505: the first frame after a settle finished every rest band at once, a 146 ms task
+    # at 1x on 2,000 notes (first visit, 3 runs: long-task sums 306/283/252 ms before, 211/159/218 after)
+    composed = _between("function gcDrawComposed(s) {", "const hovering")
+    guard = 'if (!scene && !asked && s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm)) return false;'
+    assert guard in composed
+    assert composed.index(guard) < composed.index('gcWarmFinish(s, "rest")')
