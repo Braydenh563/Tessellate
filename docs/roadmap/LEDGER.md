@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 13 | 0 | 0 | 7 | 13 |
-| chat | 0 | 110 | 0 | 2 | 57 | 110 |
+| chat | 0 | 104 | 0 | 2 | 57 | 104 |
 | whiteboard | 0 | 8 | 0 | 0 | 6 | 8 |
 | documents | 0 | 23 | 0 | 1 | 3 | 23 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 249 | 5 | 11 | 236 | 254 |
+| all | 0 | 243 | 5 | 11 | 236 | 248 |
 
 ## Dispatch
 
@@ -140,13 +140,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1604** `chat` open, S: Two more document sort phrasings answer from nothing. From L-chat-708, worker chatB3 2026-12-20. Evidence: 'list my documents by number of words, highest to lowest' says no document matches (kinds find route); 'my documents from most words to fewest' says nothing found
 - [ ] **L-chat-1605** `chat` open, S: Find anything kind counts cap at the first page of results. From L-chat-724, worker chatB3 2026-12-20. Evidence: finder chip counts come from the first ranked page (about 31 hits), so a kind's count caps near 30
 - [ ] **L-chat-1606** `chat` open, S: Measure the template picker row after the glyph moved inside the name. From L-chat-720, worker chatB3 2026-12-20. Evidence: note-templates.js noteTemplateRow: the glyph moved inside the name after the boot CSS cap; not measured in the browser, nor the picker at 360 px
-- [ ] **L-chat-1440** `chat` open, S: First run: the first-steps card offers a model connection and ticks the name live. From L-chat-956 build, chatD 2026-12-20. Evidence: 55c69ca1 took Download a starter model and Connect a model off the welcome (frontend/js/onboarding.js); Bring notes in, the sample notebook and the tour are on the first-steps menu (frontend/js/first-run.js:192-198), a model is not; after the name is saved on the welcome the card ticks '1. Your name' only after a reload
 - [ ] **L-chat-1460** `chat` open, M: Measure follow-up trimming on a real model: shorten the last answer on no-retrieval follow-ups without breaking 'save that as a note'. From L-chat-825 follow-up. Evidence: Notes shortened (followup_context.py); answer clipping left at 600/4000, needs scratchpad/llama-dev.sh serve and pytest -m evals
 - [ ] **L-chat-1461** `chat` open, M: Chats older than the newest 40 are recalled by words only; give past chats a stored embedding index if that bites. From L-chat-838 follow-up. Evidence: ai/chat_recall.py RECENT_CHATS; on-the-fly vectors, no index
 - [ ] **L-chat-1466** `chat` open, M: First-run model suggestion with no bench report: bench the installed models on the example notes, or offer Test my models from the welcome. From L-chat-834 build, 2026-12-20. Evidence: src/tessellate/ai/bench.py:suggestion needs a finished report; a fresh notebook has none (bench.too_few needs filed notes)
 - [ ] **L-chat-1467** `chat` open, M: Agent event tools (add_event, list_events) need an event store first: decide whether a dated Reminder or a new table is the model. From L-chat-827 build, 2026-12-20. Evidence: src/tessellate/core/database.py has no event or calendar model (a dated item is a Reminder; ics export is routes_reminders.py:414)
-- [ ] **L-chat-1462** `chat` open, S: Carry pinned notes into conversational (non-notebook) chat turns. From L-chat-846 build. Evidence: src/tessellate/ai/librarian.py build_conversational_messages: no notes, so a pinned note does not ride a non-notebook message
-- [ ] **L-chat-1463** `chat` open, S: Let the agent read archived memories when the person asks, and choose a tier when it proposes one. From L-chat-845 build. Evidence: src/tessellate/ai/memory.py recalled_for; no tool reads the archive tier
 - [ ] **L-chat-1464** `chat` open, S: Real-model check that pinned notes and recalled memories change an answer (scratchpad/llama-dev.sh, pytest -m evals). From L-chat-845/846 build. Evidence: every provider test runs a fake transport
 - [ ] **L-chat-1642** `chat` open, M: Companion blend reads after the go's writes inside the RO callback (forced restyle 77 ms at 4x). From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-go.js:6-28 nameMarkBuddyGo writes (Limbs, Travel, Tilt) then nameMarkBuddyAct('') reaches nameMarkBuddyBlend (avatars-work.js:299), whose getAnimations and getComputedStyle reads force a style recalc of the rig inside the shared RO callback: 3 UpdateLayoutTree of 77 ms each (232 ms) at 4x, 2586x1530 dsf 2, tab switches with a poof running; fix is to read before the writes or skip the ease when this fn wrote, tests companionblend
 - [ ] **L-chat-1643** `chat` open, M: Companion's shared size observer runs about 40 callbacks a tab switch while an act runs. From L-chat-992 (c), viewer builder 2026-12-20. Evidence: avatars-travel.js:12 nameMarkBuddyObserver: 1705 callbacks in 42 tab switches (about 40 a switch) with a poof run each switch, max 300 to 350 ms, 2755 to 3043 ms total at 4x; 56 to 62 forced layouts of 359 to 417 ms, all in nameMarkBuddyBlend and nameMarkBuddyWordsUnder rootWords acceptNode checkVisibility (avatars-state.js:92)
@@ -535,9 +532,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-chat-922** `chat` blocked-hardware, M: Run the composer with a real embedder, a screen reader and a de-DE locale. From BACKLOG audit 2026-12-19, BL-device-and-owner-73, area chat-ai, impact 2. Evidence: Real 1.5B driven at seven widths; needs an embedding GGUF, NVDA or VoiceOver; L821b, L842b
 - [ ] **L-chat-923** `chat` blocked-hardware, S: Open the app on an iPad and an Android tablet and check the chat input and Send with the keyboard up. From BACKLOG audit 2026-12-19, BL-device-and-owner-74, area mobile, impact 2. Evidence: Headless touch at four tablet sizes showed no overflow; L841b
 - [ ] **L-chat-925** `chat` blocked-hardware, L: Run the 26 built-in skills and 78 fixture cases on a real model, quiet machine, and write skill_rates.json. From BACKLOG audit 2026-12-19, BL-device-and-owner-76, area chat-ai, impact 2. Evidence: Needs hours of a quiet machine; L830b, L849b, L250b
-- [ ] **L-chat-1560** `chat` open, S: The reminder Confirm card shows the fields it picked up, and 'with Name' reads a person only. From worker sec 2026-12-20, left from L-general-750 and 751. Evidence: the Confirm card shows the words and time only; 'fix the bug with Docker' reads Docker as a person
-- [ ] **L-chat-1561** `chat` open, S: A formal hello (good morning, good afternoon) no longer keeps the welcome: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_composer_remark_1749.py::test_a_formal_hello_keeps_the_welcome[good morning|Good afternoon]
-- [ ] **L-chat-1562** `chat` open, S: A miss answers with a bare nothing in the notes: test red on base. From worker chatB2 2026-12-20, fails on base a4a74986. Evidence: tests/test_chat_measures_l219.py::test_no_miss_is_a_bare_nothing_in_the_notes
 - [ ] **L-chat-1563** `chat` owner-call, S: L-chat-715 wording call: the date in 'as you told me on' is the day the insight was confirmed, and the eval requires the clause. From L-chat-715, worker chatB2 2026-12-20. Evidence: composer_body.py:774 _confirmed_lead; tests/_composer_eval.py:211 requires ', as you told me on '
 - [ ] **L-general-767** `general` blocked-hardware, M: Watch package-download progress and the splash Minimise and Close on a real Windows 11 install. From BACKLOG audit 2026-12-19, BL-device-and-owner-77, area desktop-packaging, impact 3. Evidence: installer.iss writes pending-extras.txt; tests/test_installer_progress_l587.py is fake only; L587b
 - [ ] **L-general-768** `general` blocked-hardware, S: Print the manual on paper, check iOS zoom on the name field and record real-model eval rates. From BACKLOG audit 2026-12-19, BL-device-and-owner-78, area shell-settings, impact 1. Evidence: tests/test_manual_print_output.py covers a Chromium PDF; needs a printer, an iPhone and a model; L915b, L974b, L975b

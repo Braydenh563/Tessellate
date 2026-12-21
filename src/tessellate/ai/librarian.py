@@ -454,7 +454,7 @@ def build_conversational_messages(
     persona_prompt: str | None = None,
     mode: str | None = None,
     images: list[str] | None = None,
-    context: str = "",
+    context: str = "", pinned: list[dict] | None = None,  # pinned: L-chat-1462
 ) -> list[dict]:
     """Prompt for a message that isn't about the notebook.
 
@@ -478,7 +478,7 @@ def build_conversational_messages(
     messages = [
         {
             "role": "system",
-            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}",
+            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
         }
     ]
     messages.extend(history_messages(history))
