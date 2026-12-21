@@ -246,7 +246,7 @@ for this computer" and captions use the Voice notes engine.
 
 ## Docker
 
-For a server or a NAS. From the repository root, `TESSELLATE_FIRST_PASSWORD=choose-one docker compose -f docker/compose.yaml up -d`, then open `http://localhost:8000`.
+For a server or a NAS. From the repository root, `docker compose up -d --build`, then open `http://localhost:8000` and set a password there (or start with `TESSELLATE_FIRST_PASSWORD=choose-one`).
 
 - `TESSELLATE_BIND` is the address inside the container (the image sets `0.0.0.0`; a plain launch stays on `127.0.0.1`). `TESSELLATE_PORT` is the port (8000).
 - `TESSELLATE_FIRST_PASSWORD` is used only while no password is set, is never logged and is removed from the process once read. Take it out of your compose file after the first start.

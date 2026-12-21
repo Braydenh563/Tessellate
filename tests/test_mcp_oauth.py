@@ -219,7 +219,7 @@ def test_the_grant_count_is_shared_with_the_tokens(client, monkeypatch):
 
 
 def test_the_docker_bridge_counts_as_this_computer_only_when_compose_says_so(client, monkeypatch):
-    """docker/compose.yaml publishes on the host's loopback and sets the switch:
+    """compose.yaml publishes on the host's loopback and sets the switch:
     the host then arrives from the bridge's private address. A public address
     is never trusted that way, and without the switch the bridge is another device."""
     from tessellate.api.app import create_app

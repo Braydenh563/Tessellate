@@ -80,6 +80,7 @@
     { key: "smart_model_routing_enabled", id: "pref-smart-model-routing" },
     { key: "pick_model_by_task", id: "pref-pick-model-by-task" },
     { key: "local_only_ai", id: "local-only-ai" },
+    { key: "offline_lock", id: "privacy-offline-lock" },
     { key: "tool_focus", id: "tool-focus-auto", radio: "tool-focus" },
     { key: "small_model_mode", id: "small-model-mode" },
     { key: "run_budget_tokens", id: "run-budget-tokens" },

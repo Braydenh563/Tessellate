@@ -1765,10 +1765,10 @@ def main() -> None:
     parser.add_argument(
         "--mcp",
         action="store_true",
-        help="serve this notebook's tools, notes and skills to an MCP client "
-        "(Claude Desktop) over standard input and output, then exit when it "
-        "closes; Settings, Tools it can use shows the config to paste",
+        help="serve this notebook's tools, notes and skills to an MCP client over "
+        "standard input and output; Settings, Tools it can use shows the config",
     )
+    parser.add_argument("--print-config", action="store_true", help="with --mcp: print the client config JSON, then exit")
     parser.add_argument(
         "--reset-password",
         action="store_true",
@@ -1820,7 +1820,7 @@ def main() -> None:
         raise SystemExit(_capture())
     if args.mcp:
         _close_bootloader_splash()
-        raise SystemExit(_run_mcp())
+        raise SystemExit(_run_mcp(print_config=args.print_config))
     if args.export:
         _close_bootloader_splash()
         raise SystemExit(_export_markdown(args.export))

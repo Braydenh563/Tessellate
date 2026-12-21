@@ -51,7 +51,7 @@ NOT_HERE = "The tool server answers only on this computer. Turn on LAN mode in S
 NO_TOKEN = "This needs a tool server token from Settings, Tools it can use, sent as Authorization: Bearer, or an OAuth sign-in approved there."
 
 
-#: Set by docker/compose.yaml, which publishes the port on the host's loopback
+#: Set by compose.yaml, which publishes the port on the host's loopback
 #: only: there a request from the host arrives from the bridge's private
 #: gateway address, never from loopback (docs/DOCKER.md, L-world-class-560).
 PUBLISHED_ENV = "TESSELLATE_PUBLISHED_ON_LOOPBACK"

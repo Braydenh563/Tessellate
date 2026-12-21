@@ -165,6 +165,42 @@ def token() -> str:
     return value
 
 
+def client_setup(token_value: str | None = None) -> dict:
+    """Everything a client needs to start this server: the snippet Settings,
+    Tools it can use shows and `--print-config` prints, from one place so the
+    two cannot differ. This interpreter (a client's own `python` rarely has
+    the app's packages) and this notebook's folder, so it opens the same
+    notes; the packaged app answers with its own `--mcp` flag, since its exe
+    is the interpreter and takes only its own flags."""
+    from tessellate.core.config import resolved_data_dir
+
+    env = {"TESSELLATE_DATA_DIR": str(resolved_data_dir()), TOKEN_ENV: token() if token_value is None else token_value}
+    data_dir = env["TESSELLATE_DATA_DIR"]
+    if getattr(sys, "frozen", False):
+        return {
+            "installed": True,
+            "command": "Tessellate --mcp",
+            "config": {"command": sys.executable, "args": ["--mcp"], "env": env},
+            "skill": skill_md([sys.executable], data_dir),
+        }
+    return {
+        "installed": True,
+        "command": "python -m tessellate.mcp_server",
+        "config": {"command": sys.executable, "args": ["-m", "tessellate.mcp_server"], "env": env},
+        "skill": skill_md([sys.executable, "-m", "tessellate"], data_dir),
+    }
+
+
+def print_config(out: TextIO) -> int:
+    """`--print-config`: the JSON to paste into a client's `mcpServers`, with
+    the real paths and this notebook's token, then exit. Nothing is served and
+    nothing leaves this computer; the token is made on the first ask, as
+    Settings does (the output is a secret: keep it out of a shared screen)."""
+    deps.init_app_state()
+    out.write(json.dumps({"mcpServers": {"tessellate": client_setup()["config"]}}, indent=2) + "\n")
+    return 0
+
+
 def _check_token(given: str) -> str:
     """Empty when `given` is this notebook's token, else what to tell the client."""
     expected = str(deps.get_config().get_preference("mcp_token", "") or "")
@@ -604,6 +640,8 @@ def cli(argv: list[str], out: TextIO) -> int:
 
 
 if __name__ == "__main__":
+    if "--print-config" in sys.argv[1:]:
+        raise SystemExit(print_config(sys.stdout))
     serve()
 
 

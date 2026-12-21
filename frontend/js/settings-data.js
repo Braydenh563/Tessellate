@@ -178,19 +178,16 @@
     if (typeof renderLanAddresses === "function") renderLanAddresses(where, listening.other_devices ? listening : {});
     else where?.classList.add("hidden");
 
-    const switches = $("privacy-switches");
-    switches.replaceChildren();
-    for (const item of receipt.switches || []) {
-      //: The Account facts shape: a label column and a value column.
+    //: The Account facts shape, a label column and a value column: the switches, then what only a press reaches.
+    const facts = (id, items, words) => $(id).replaceChildren(...(items || []).map((item) => {
       const li = document.createElement("li");
-      const name = document.createElement("span");
-      name.className = "account-fact-label";
-      name.textContent = item.label;
-      const value = document.createElement("span");
-      value.textContent = `${item.on ? "On" : "Off"}. ${item.reaches}`;
-      li.append(name, value);
-      switches.appendChild(li);
-    }
+      const name = Object.assign(document.createElement("span"), { className: "account-fact-label", textContent: item.label });
+      li.append(name, Object.assign(document.createElement("span"), { textContent: words(item) }));
+      return li;
+    }));
+    facts("privacy-switches", receipt.switches, (item) => `${item.on ? "On" : "Off"}. ${item.reaches}`);
+    facts("privacy-on-request", receipt.on_request, (item) => item.reaches);
+    $("privacy-offline-lock").checked = Boolean(receipt.offline_lock);
   }
 
   //: **Where the disk went** (BACKLOG section 26, the owner: "can the user see a

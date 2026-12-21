@@ -94,6 +94,12 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # GitHub's own releases API for the latest tag; nothing about the
     # notebook itself is ever sent.
     "update_check_enabled": False,
+    # The master lock (L-general-1892): when on, the process refuses every
+    # connection and name lookup that would leave this computer or this network
+    # (`core/egress.py`), whatever feature asked and whatever else is switched
+    # on. Off by default: the opt-ins above already default to off, so a fresh
+    # notebook reaches nothing; this is the switch that makes it a guarantee.
+    "offline_lock": False,
     # Separate from update_check_enabled on purpose: "tell me a new version
     # exists" and "download and run an installer without me clicking
     # anything in a browser" are different sizes of consequence, asked for

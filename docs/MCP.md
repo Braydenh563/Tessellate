@@ -63,6 +63,15 @@ With default settings the server offers **37 tools**, all of them reads. The ten
 
 The list follows the registry, so it grows as the app does: `tools/list` from your own install is the exact answer, and Settings, Tools it can use shows what is on.
 
+## Set up in one step
+
+1. Settings, Tools it can use, then **Copy** under "Use these tools from another app". The JSON has this install's real interpreter, data folder and token filled in.
+2. Merge it into the client's config (below) and restart the client.
+
+No app window? `python -m tessellate.mcp_server --print-config` (a packaged app: `Tessellate --mcp --print-config`) prints the same JSON and exits. It contains your notebook's token, so keep it out of screenshots.
+
+Nothing listens until a client launches the server, and the server answers nothing without that token. It makes no network connection of its own.
+
 ## Start it
 
 You do not normally start it by hand: the client launches it. It speaks stdio, one JSON-RPC message per line, and uses the same notebook as the app (set `TESSELLATE_DATA_DIR` to the same folder).

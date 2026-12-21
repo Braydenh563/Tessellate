@@ -153,6 +153,7 @@
     }
   });
 
+  wire("privacy-offline-lock").addEventListener("change", (e) => setPreference("offline_lock", e.target.checked));
   wire("privacy-refresh").addEventListener("click", () => renderPrivacyReceipt().catch(() => {}));
 
   wire("backup-retention").addEventListener("change", async (e) => {
