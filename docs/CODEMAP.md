@@ -6897,27 +6897,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `cachedRoute` | frontend/js/graph-subway.js:411 |
+| `cachedRoute` | frontend/js/graph-subway.js:417 |
 | `chainOrder` | frontend/js/graph-subway.js:24 |
 | `channelGrid` | frontend/js/graph-subway.js:260 |
-| `channelSearch` | frontend/js/graph-subway.js:296 |
+| `channelSearch` | frontend/js/graph-subway.js:302 |
 | `crossings` | frontend/js/graph-subway.js:184 |
 | `cutName` | frontend/js/graph-subway.js:18 |
 | `groupLines` | frontend/js/graph-subway.js:47 |
 | `hits` | frontend/js/graph-subway.js:165 |
-| `hooks` | frontend/js/graph-subway.js:422 |
+| `hooks` | frontend/js/graph-subway.js:428 |
 | `idKey` | frontend/js/graph-subway.js:17 |
 | `interchanges` | frontend/js/graph-subway.js:121 |
 | `layoutSubway` | frontend/js/graph-subway.js:135 |
 | `nameBand` | frontend/js/graph-subway.js:105 |
-| `paintLines` | frontend/js/graph-subway.js:464 |
-| `polyDistance` | frontend/js/graph-subway.js:396 |
-| `rounded` | frontend/js/graph-subway.js:376 |
+| `paintLines` | frontend/js/graph-subway.js:470 |
+| `polyDistance` | frontend/js/graph-subway.js:402 |
+| `rounded` | frontend/js/graph-subway.js:382 |
 | `route` | frontend/js/graph-subway.js:211 |
 | `seat` | frontend/js/graph-subway.js:65 |
 | `simplify` | frontend/js/graph-subway.js:191 |
-| `stationPoints` | frontend/js/graph-subway.js:454 |
-| `subwayLine` | frontend/js/graph-subway.js:502 |
+| `stationPoints` | frontend/js/graph-subway.js:460 |
+| `subwayLine` | frontend/js/graph-subway.js:508 |
 
 ### frontend/js/graph-tessellate.js (25)
 
@@ -18096,23 +18096,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_address_rx` | src/tessellate/ai/address.py:148 |
+| `_address_rx` | src/tessellate/ai/address.py:155 |
 | `_match_set` | src/tessellate/ai/address.py:79 |
-| `addressed` | src/tessellate/ai/address.py:162 |
+| `addressed` | src/tessellate/ai/address.py:169 |
 | `answer` | src/tessellate/ai/address.py:72 |
 | `asks` | src/tessellate/ai/address.py:64 |
 | `clean` | src/tessellate/ai/address.py:54 |
-| `dashboard_append` | src/tessellate/ai/address.py:233 |
-| `greet` | src/tessellate/ai/address.py:131 |
-| `name_fits` | src/tessellate/ai/address.py:225 |
+| `dashboard_append` | src/tessellate/ai/address.py:240 |
+| `greet` | src/tessellate/ai/address.py:134 |
+| `name_fits` | src/tessellate/ai/address.py:232 |
 | `name_of` | src/tessellate/ai/address.py:60 |
-| `one_address` | src/tessellate/ai/address.py:177 |
-| `one_comma_fits` | src/tessellate/ai/address.py:195 |
+| `one_address` | src/tessellate/ai/address.py:184 |
+| `one_comma_fits` | src/tessellate/ai/address.py:202 |
 | `plan` | src/tessellate/ai/address.py:107 |
 | `read_set` | src/tessellate/ai/address.py:90 |
-| `reads_with_name` | src/tessellate/ai/address.py:213 |
+| `reads_with_name` | src/tessellate/ai/address.py:220 |
 | `run_step` | src/tessellate/ai/address.py:118 |
-| `unaddressed` | src/tessellate/ai/address.py:168 |
+| `unaddressed` | src/tessellate/ai/address.py:175 |
 
 ### src/tessellate/ai/agent.py (43)
 
