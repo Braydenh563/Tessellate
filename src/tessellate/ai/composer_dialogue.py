@@ -518,8 +518,13 @@ _BARE_AND_THING = lazy_compile(r"^(?:the|my|our|his|her|their)\s+[a-z][\w'-]*(?:
 
 
 def _statement_not_ask(swap: Any, text: str) -> bool:
-    """A swap with a side but no "?" is a statement, unless the side is a bare thing ("and the dentist")."""
-    return swap.group("y") is not None and not text.rstrip().endswith("?") and not _BARE_AND_THING.match(swap.group("y").strip())
+    """A swap with a side but no "?" is a statement, unless the side is a bare thing ("and the dentist"); "what about his birthday" is no swap at all."""
+    return _person_thing(text) or (swap.group("y") is not None and not text.rstrip().endswith("?") and not _BARE_AND_THING.match(swap.group("y").strip()))
+
+
+def _person_thing(text: str) -> bool:
+    """"what about his birthday" swaps no subject: the pronoun is the person the turn before named (L-chat-2234)."""
+    return bool(_PERSON_THING.match(text.strip().rstrip("?.! ")))
 
 
 def _swap_reading(text: str, previous: str) -> Any:
@@ -529,9 +534,6 @@ def _swap_reading(text: str, previous: str) -> Any:
     if not swap:
         return _NOT_THIS
     other = (swap.group("x") or swap.group("y") or "").rstrip(" \t?.!").strip()
-    #: "what about his birthday" swaps no subject: the pronoun is the person the turn before named (L-chat-2234).
-    if _PERSON_THING.match(text.strip().rstrip("?.! ")):
-        return _NOT_THIS
     subject = _asked_span(previous, subject_terms(previous))
     #: Only a question with a shape of its own is asked again of the
     #: new subject; "what about X" after a plain "what" is its own
