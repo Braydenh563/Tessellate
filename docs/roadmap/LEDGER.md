@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 0 | 6 | 4 |
 | documents | 0 | 13 | 0 | 1 | 2 | 13 |
 | mindmap | 0 | 1 | 1 | 0 | 6 | 2 |
-| ui-modernisation | 0 | 20 | 1 | 0 | 25 | 21 |
+| ui-modernisation | 0 | 17 | 1 | 0 | 25 | 18 |
 | timeline | 0 | 1 | 0 | 0 | 6 | 1 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 44 | 4 | 3 | 52 | 48 |
-| all | 0 | 144 | 6 | 5 | 229 | 150 |
+| all | 0 | 141 | 6 | 5 | 229 | 147 |
 
 ## Dispatch
 
@@ -158,10 +158,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-1366** `ui-modernisation` open, M: A Settings pane switch is 118 to 143 ms median at 4x CPU: native restyle of the shown pane and pushState. From L-ui-modernisation-505, w-uimod4 2026-12-21. Evidence: setswitch sweep at 4x CPU, 21 panes: median 118 to 143 ms, style 1.6 to 2.0 s over 21 switches (native restyle of the shown pane), history.pushState 15 ms each (router.js routerOnVisit); 1x median 28 ms
 - [ ] **L-ui-modernisation-1367** `ui-modernisation` open, S: Library card redraws on menu close; notekeys chip steps stale. From L-ui-modernisation-513 sweep, worker w-uimod4-1221 2026-12-21. Evidence: surfaceconventions.js at 1440: the Library card's kebab opener is a new element after Escape closes its menu (redrawn true; Notes, Documents and Chat keep theirs); the focus lands on the redrawn card's opener with the same label, so the user sees no loss, but a screen reader re-announces and any state on the old node is dropped. Also notekeys.js step 'Tab to category chip' matches the old label ': change'; the chip now reads 'Category X: show notes, move or manage' and opens a menu, not the chooser sheet: the sweep needs its two steps rewritten
 - [ ] **L-ui-modernisation-1369** `ui-modernisation` open, L: App-wide professional UI pass: one loading recipe, sizing, spacing, hierarchy, motion, every surface. From owner 2026-12-21. Evidence: owner: loading bars should be consistent app wide; full in-depth pass over every UI element, animation, sizing, spacing, hierarchy; documents editor workspace feels small
-- [ ] **L-ui-modernisation-1371** `ui-modernisation` open, S: Loading: a lazy tab page fades in under its outline and its tabpanel carries no aria-busy. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: tab-library opacity 0.4 at 50ms (1440), 0.79 (390) from the page's enter fade, 07-whiteboard-misc.css:15395; tabpanel has no aria-busy while its placeholder shows
-- [ ] **L-ui-modernisation-1372** `ui-modernisation` open, S: Loading: drive the unreached waits (documents, boards, import, chat thinking) under a 1.5s delay and measure. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: not reached by the audit: documents tab, boards, connections, update/releases pane, import bars, chat thinking at runtime; static review only
-- [ ] **L-ui-modernisation-1373** `ui-modernisation` open, S: Loading: .status.busy says busy by colour alone; give it the ring in its label. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: search-engine-health busy is rgb(251,191,36) text only, no ring; 01-forms-settings.css:1081
-- [ ] **L-ui-modernisation-1374** `ui-modernisation` open, S: Loading: a status line inserted with its words may not be announced; add the words after insertion or use a standing region. From ux-auditor, w-uipass-loading 2026-12-21. Evidence: loadingLine and tabPlaceholder insert a role=status node already holding its words; live regions are announced reliably only when text changes inside an existing region
+- [ ] **L-ui-modernisation-1375** `ui-modernisation` open, M: Loading: drive boards, import bars, connections and the update pane under a 1.5s hold and measure. From w-general16-1221. Evidence: w/wait2.js: boards, import bars, connections, update/releases pane not reached under a 1.5s hold
 
 ## timeline
 - [ ] **L-timeline-30** `timeline` open, S: Companion on Timeline: hanging from the top bar it covers a day button of the day strip. From perchall at 1440x900, worker e2eb 2026-12-20. Evidence: Two of two full local runs (deepflows seed): timeline hang/hang on the top bar at 364,39 reads over button.ghost.small, a .timeline-day button of the day strip (strip box 360,121 1058x44, button top 125.4). A probe at rest found the hang shape ending at y 120 and the seven day buttons inside nmb.covers, so nameMarkBuddyHits (4px gap) passes while the sweep sees over 2px of overlap: the drawn shape at the sweep's read is longer than the one the placement used. CI passed perchall on 579646a, so the seed's week matters. Worker graph9 2026-12-21: perchall ONLY=timeline at 1440x900 on a fresh deepflows seed PASSES (hang on header#top-bar, gap 0, no control covered); not reproduced, left open.

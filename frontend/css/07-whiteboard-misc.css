@@ -15386,7 +15386,8 @@ input[type="file"]:active::file-selector-button {
 }
 
 @starting-style {
-  .tab-page:not(.hidden) {
+  /* Not while its outline is up: the outline and its words were drawn at the page's 0.4 (L-ui-modernisation-1371). */
+  .tab-page:not(.hidden, .tab-loading) {
     opacity: 0.4;
     translate: 0 var(--space-1);
   }
