@@ -173,6 +173,11 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
+  //: The width the cells are laid out in: Tessellation and Treemap leave the minimap's corner free (L-graph-1501).
+  function gcCellsWidth(s, width, height) {
+    return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width;
+  }
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
@@ -330,7 +335,7 @@ function gcKeepStraight(s, nodes) {
 
     const [width, height] = [s.dims.w, s.dims.h];
     s.layoutKind = graphLayout();
-    const cells = s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width; // the corner's room (L-graph-1501)
+    const cells = gcCellsWidth(s, width, height);
     s.tree =
       s.layoutKind === "force"
         ? null
