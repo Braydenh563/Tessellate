@@ -393,8 +393,9 @@
       ".cm-activeLine": { backgroundColor: "transparent" },
       "&.cm-focused .cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--hover-veil) 50%, transparent)" },
       ".cm-selectionMatch": { backgroundColor: "var(--accent-soft)" },
+      //: One fill per match while finding: the others a faint accent, the current one a clear accent, no outline.
       ".cm-searchMatch": { backgroundColor: "var(--accent-soft)" },
-      ".cm-searchMatch.cm-searchMatch-selected": { outline: "1px solid var(--accent)" },
+      ".cm-searchMatch.cm-searchMatch-selected": { backgroundColor: "color-mix(in srgb, var(--accent) 45%, transparent)" },
       //: The empty page's words, on their layer (`docCmPlaceholder`), which sets where and how
       //: wide: absolute and never in a line, so a three-line placeholder never makes the empty
       //: line, or the caret, three lines tall (the owner, Capture: "the caret is 3 lines tall").

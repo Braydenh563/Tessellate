@@ -285,6 +285,7 @@
             key: "Mod-h",
             run: (view) => {
               CM.search.openSearchPanel(view);
+              view.dom.querySelector(".cm-search")?.docFindReplace(true);
               view.dom.querySelector(".cm-search input[name=replace]")?.focus();
               return true;
             },
@@ -293,7 +294,7 @@
         ]
       : [];
     return [
-      ...(finds ? [CM.search.search({ top: true })] : []),
+      ...(finds ? [docCmSearch(CM)] : []),
       host.noteReadOnlySlot.of(host.noteReadOnlyExtensions(host.readOnly)),
       //: The same whole-line copy and cut the document has (INBOX 652).
       CM.state.Prec.high(docLineClipboardExtension(CM)),

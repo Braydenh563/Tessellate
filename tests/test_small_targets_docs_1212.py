@@ -42,14 +42,14 @@ def test_find_puts_focus_in_its_field():
     assert 'querySelector(".cm-search input[name=search]")' in toggle and ".focus()" in toggle
 
 
-def test_the_find_panel_folds_to_one_row_on_a_phone():
-    """L-documents-235: 348 of the editor's 443 px at 390; Options opens the rest."""
+def test_the_find_panel_wraps_as_a_unit_on_a_phone():
+    """L-documents-235: 348 of the editor's 443 px at 390 with the library's panel. The compact panel (owner, 2026-12-20) has
+    no Options fold: its tools wrap under the field as one unit, and it floats over the editor instead of taking its height."""
     load = _js("documents-cm-load.js")
-    assert 'name: "more"' in load and 'panel.classList.add("cm-search-folded")' in load
+    assert 'name: "more"' not in load and "cm-search-folded" not in load
     css = _css("library-lazy.css")
-    media = css.split("@media (max-width: 599.98px) {\n  :is(.doc-editor, .note-surface) .cm-search .cm-search-more")[1].split("\n}\n")[0]
-    assert ".cm-search.cm-search-folded > :not(" in media and "display: none;" in media
-    assert "display: none;" in _rule(css, ":is(.doc-editor, .note-surface) .cm-search .cm-search-more")
+    media = css.split("@media (max-width: 599.98px) {\n  :is(.doc-editor, .note-surface) .cm-panels.cm-panels-top")[1].split("\n}\n")[0]
+    assert "grid-column: 1 / -1;" in media and "flex-wrap: wrap;" in media
 
 
 def test_a_typed_fence_opens_the_language_menu_but_a_closing_fence_or_a_paste_does_not():

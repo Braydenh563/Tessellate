@@ -27,7 +27,7 @@ def _body(name: str) -> str:
 def test_the_edit_box_mounts_the_search_panel():
     body = _body("noteSurfaceExtensions")
     assert '"entry-edit-content"' in body and '"graph-popup-content"' in body
-    assert "CM.search.search({ top: true })" in body
+    assert "docCmSearch(CM)" in body
     assert "CM.search.searchKeymap" in body
 
 

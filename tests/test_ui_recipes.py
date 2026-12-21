@@ -9402,3 +9402,15 @@ def test_every_library_tab_stands_on_one_card_glass_panel():
     css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert not re.search(r"#tab-library \.library-controls\s*\{", css)
     assert not re.search(r"library-controls\s*\{\s*display: contents", css)
+
+
+def test_a_find_panel_is_the_compact_recipe() -> None:
+    """Owner, 2026-12-20: an editor's find is `docCmSearch`, the one floating panel, never the library's default
+    (three rows, 270px, the document pushed down)."""
+    js = ROOT / "frontend" / "js"
+    for path in sorted(js.glob("*.js")):
+        text = path.read_text(encoding="utf-8")
+        if path.name == "documents-cm-load.js":
+            assert "createPanel: (view) => docFindPanel(" in text
+            continue
+        assert "CM.search.search({ top: true })" not in text, f"{path.name}: use docCmSearch(CM)"

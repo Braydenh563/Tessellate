@@ -204,7 +204,7 @@ def test_the_find_panel_reaches_the_every_document_find_and_replace():
     docs = documents_text()
     code = with_pieces("documents-code.js")
     replace = unwrapped((JS_DIR / "documents-replace.js").read_text(encoding="utf-8"))
-    assert 'name: "all-documents"' in docs and "docFindInDocuments(asked().search)" in docs
+    assert "Find in all documents" in docs and "docFindInDocuments(asked().search)" in docs
     assert "openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord })" in docs
     assert "return docReplaceOpen(carry);" in docs
     opener = replace[replace.index("async function docReplaceOpen(") : replace.index("async function docReplaceScan(")]

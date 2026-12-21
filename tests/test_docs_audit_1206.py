@@ -75,17 +75,16 @@ def test_the_find_panel_speaks_the_apps_words_and_refuses_a_bad_pattern():
     "Next | Previous | All | Match case | Regular expression | Whole word | ... | Replace all", the close button
     "Close find" 28x28, and "Not a valid pattern" with aria-invalid="true" until the pattern parses."""
     cm = _read("documents-cm-load.js")
-    phrases = cm[cm.index("const DOC_CM_PHRASES = {") :]
-    phrases = phrases[: phrases.index("};")]
-    for word in ('"match case": "Match case"', 'regexp: "Regular expression"', '"by word": "Whole word"', 'close: "Close find"'):
-        assert word in phrases
+    #: The words are the compact panel's own labels now (docFindPanel), no longer the library's phrase table.
+    panel = cm[cm.index("function docFindToggles(") : cm.index("function docFindPanel(")] + cm[cm.index("function docFindPanel(") :]
+    for word in ('"Aa", "Match case"', '".*", "Regular expression"', '"ab", "Whole word"', '"close", "Close find"'.replace('"close", ', 'docFindButton("close", ')):
+        assert word in panel, word
     replace = (JS.parent / "index.html").read_text(encoding="utf-8")
     for label in ("Regular expression", "Match case", "Whole word"):
         assert f"<span>{label}</span>" in replace  # the every-document dialog uses the same words
-    count = cm[cm.index("function docCmSearchCount(CM)") :]
-    assert count.index("CM.state.EditorState.phrases.of(DOC_CM_PHRASES)") < count.index("ViewPlugin.fromClass")
+    count = panel
     assert 'if (!query.valid) return "Not a valid pattern";' in cm
-    assert 'field?.setAttribute("aria-invalid", "true")' in count and 'field?.removeAttribute("aria-invalid")' in count
+    assert 'search.setAttribute("aria-invalid", "true")' in count and 'search.removeAttribute("aria-invalid")' in count
     css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
     close = css[css.index(':is(.doc-editor, .note-surface) .cm-search button[name="close"] {') :]
     close = close[: close.index("}")]
