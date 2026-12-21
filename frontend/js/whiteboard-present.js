@@ -32,14 +32,10 @@
 
   //: The steps: a board's frames, or a map's branches (MINDMAP_PLAN decision
   //: 21). Each step answers its box live (a title's strip included), so a
-  //: frame deleted or a branch folded mid-run is followed, not remembered.
+  //: frame deleted or a branch folded mid-run is followed, not remembered. No frames: the whole board is one slide (L-whiteboard-1579).
   function wbPresentSteps() {
     if (!wbIsMap()) {
-      //: A board with no frames is one slide: all of it, fitted (L-whiteboard-1579); an empty board still asks for a frame.
-      if (!wbFramesInOrder().length && wbContentBounds()) {
-        const whole = () => wbContentBounds();
-        return [{ frameId: null, title: () => "Whole board", box: () => whole() && { x: whole().minX, y: whole().minY, w: whole().width, h: whole().height } }];
-      }
+      if (!wbFramesInOrder().length && wbContentBounds()) return [{ frameId: null, title: () => "Whole board", box: () => { const b = wbContentBounds(); return b && { x: b.minX, y: b.minY, w: b.width, h: b.height }; } }];
       return wbFramesInOrder().map((f) => {
         const frame = () => (wbState.objects || []).find((o) => o.id === f.id);
         return {
@@ -58,7 +54,7 @@
   function wbStartPresenting({ from = "selection" } = {}) {
     const steps = wbPresentSteps();
     if (!steps.length) {
-      //: Insert, Frame names the way on a phone too, where there is no F key (blind test, L-ui-modernisation-1369).
+      //: Insert, Frame names the way on a phone too (L-ui-modernisation-1369).
       toast(wbIsMap() ? "This map has no topics to present." : "Add a frame first (Insert, Frame, or F): each frame is one step of the presentation.");
       return;
     }
@@ -73,8 +69,7 @@
       wasFull: host.classList.contains("wb-fullscreen"),
       camera: d3.zoomTransform(container),
       focus: document.activeElement,
-      //: The tool's cursor is inline (`updateWbCursor`), which no sheet rule passes; lifted
-      //: while presenting so the slide's own cursor rules apply, and put back after.
+      //: The tool's cursor is inline (`updateWbCursor`), which no sheet rule passes; lifted while presenting, put back after.
       cursor: container.style.cursor,
     };
     container.style.cursor = "";
@@ -181,11 +176,7 @@
     const k = Math.max(0.1, Math.min(4, (rect.width - side - pad * 2) / w, room / h));
     const cx = box.x + w / 2, cy = box.y + h / 2;
     const target = d3.zoomIdentity.translate((rect.width - side) / 2 - k * cx, pad + room / 2 - k * cy).scale(k);
-    //: A slide that fits at under half size on a portrait phone reads at about 5px (L-whiteboard-1578); a wider screen is the fix that is on offer.
-    if (k < WB_BOARD_PHONE_MIN_SCALE && rect.width <= WB_MAP_PHONE_MAX_WIDTH && rect.height > rect.width && !wbPresent.turnHint) {
-      wbPresent.turnHint = true;
-      toast("Turn your phone sideways to read this slide.");
-    }
+    if (k < WB_BOARD_PHONE_MIN_SCALE && rect.width <= WB_MAP_PHONE_MAX_WIDTH && rect.height > rect.width && !wbPresent.turnHint) toast("Turn your phone sideways to read this slide."), (wbPresent.turnHint = true);
     const reduce = reducedMotionWanted();
     const sel = d3.select(container);
     (reduce ? sel : sel.transition().duration(320)).call(wbZoom.transform, target);

@@ -120,7 +120,7 @@ def test_the_board_selection_bar_goes_below_when_above_would_lie_on_another_topi
     # L-mindmap-53: measured at zoom 0.35 with Child 2 edited, above put the bar
     # at 164 to 202 over Child 1 (150 to 170); below it is 228 to 266, overlap 0.
     bar = frontend_text("editor-selection-bar.js")
-    assert "if (y < margin || covers(y)) y = range.bottom + gap;" in bar
+    assert "above < margin || covers(above) ? range.bottom + gap : above" in bar
 
 
 def test_the_fold_chevron_names_its_key_beside_tab_and_enter_on_the_strip():
@@ -135,7 +135,7 @@ def test_a_map_png_centres_topic_words_in_the_card():
     # L-mindmap-1910: baseline was fixed at 22 in every card; measured 44px card
     # now 26.9 (one 14px line centred), Z 56px card 35.7.
     export = frontend_text("whiteboard-export.js")
-    assert "labelTop = size.h / 2 - ((lines.length - 1) * leading) / 2 + level * 0.35;" in export
+    assert "return height / 2 - ((count - 1) * Math.round(size * 1.2)) / 2 + size * 0.35;" in export
 
 
 def test_a_board_with_no_frames_presents_as_one_slide_and_a_small_phone_slide_hints_to_turn():
