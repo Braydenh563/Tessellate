@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 3 | 0 | 0 | 8 | 3 |
 | chat | 0 | 18 | 0 | 0 | 54 | 18 |
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
-| documents | 0 | 10 | 0 | 2 | 2 | 10 |
+| documents | 0 | 9 | 0 | 2 | 2 | 9 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
 | ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 76 | 3 | 8 | 235 | 79 |
+| all | 0 | 75 | 3 | 8 | 235 | 78 |
 
 ## Dispatch
 
@@ -89,7 +89,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
 - [ ] **L-documents-1545** `documents` open, M: Documents: fold the crumbs row into the tab row and the Python runner banner into a status-bar chip. From w-uipass-docs ux audit, L-ui-modernisation-1369. Evidence: 1440 prose: dock 35, tabs 28, crumbs 22 plus gaps = 114px above the text; editor 1130x644 (56%). Python runner banner adds 59px above a code file (2 lines at 390)
-- [ ] **L-documents-1550** `documents` open, S: Code editor: typing a closing triple quote in Python steps over none of the auto-inserted quotes. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: Python file: typing """Say hi.""" gives """Say hi.""""" and a lint dot on a later line
 - [ ] **L-documents-1551** `documents` open, S: Documents: New Python file skips the title prompt that New markdown asks for. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: Library, Documents, arrow beside New document, Python: makes Untitled document N at once; typed title went nowhere visible
 - [ ] **L-documents-1552** `documents` open, S: Find and replace: the first Replace click only selects the match and says nothing. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: Ctrl+F fox (3), replace cat, Replace: text unchanged; second click replaced one; Replace all fine
 - [ ] **L-documents-1553** `documents` open, S: Code editor: no shortcut list (F1, Ctrl+/, Shift+?) and the help popover leads with markdown view text in a Python file. From w-uipass-docs blind test, L-ui-modernisation-1369. Evidence: (?) popover buries Format Shift+Alt+F, Run Ctrl+Shift+Enter, Go to line Ctrl+G in its third paragraph
