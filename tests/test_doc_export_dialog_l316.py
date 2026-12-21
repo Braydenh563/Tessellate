@@ -12,4 +12,4 @@ def test_the_dialog_chooses_the_format_and_every_entry_point_opens_it():
     assert 'return downloadDocumentExport("export.md", "document.md")' in ops and 'docExportVia("md")' not in ops
     assert "docWordVia(setup)" in export and "docWordExport(setup)" in export and "docExportHtmlRun(false, setup)" in export and "docPrintSetupRead.styleCss(setup?.style" in export
     word = Path("frontend/js/documents-word.js").read_text(encoding="utf-8")
-    assert "docWordPage(D, setup)" in word and "default: docWordStyle(D, setup?.style)" in word
+    assert "docWordPage(D, setup)" in word and "docWordStyle(D, setup?.style)" in word

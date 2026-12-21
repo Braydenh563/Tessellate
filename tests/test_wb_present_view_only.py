@@ -76,7 +76,7 @@ def test_a_soft_ring_follows_the_pointer_and_the_tab_key_toggled_and_kept():
     assert "(O)" in HTML.split('id="wb-present-ring"')[1].split(">")[0]
     assert 'const WB_PRESENT_RING_KEY = "wb-present-ring"' in JS
     assert 'prefs.get(WB_PRESENT_RING_KEY, "1") === "1"' in JS  # on unless turned off
-    assert 'event.key === "o" || event.key === "O"' in JS
+    assert "o: wbPresentRingToggle" in JS and "letters[event.key.toLowerCase()]()" in JS  # the letters table (54559259)
     assert 'event.key === "Tab"' in JS and "wbPresentRingWalk(" in JS
     assert "wbAnnounce(" in JS[JS.index("function wbPresentRingWalk"):]
     _, ring = _rule_with(".wb-present-ring {")

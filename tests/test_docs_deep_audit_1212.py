@@ -159,8 +159,8 @@ def test_the_document_title_field_holds_what_the_server_keeps():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     field = re.search(r'<input id="doc-title"[^>]*>', html, re.S).group(0)
     routes = (ROOT / "src" / "tessellate" / "api" / "routes_documents.py").read_text(encoding="utf-8")
-    body = routes.split("class DocumentBody(BaseModel):")[1].split("\n\n")[0]
-    patch = routes.split("class DocumentPatch(BaseModel):")[1].split("\n\n")[0]
+    body = routes.split("class DocumentBody(bounds.NulFree):")[1].split("\n\n")[0]
+    patch = routes.split("class DocumentPatch(bounds.NulFree):")[1].split("\n\n")[0]
     cap = re.search(r"title: str = Field\([^)]*max_length=(\d+)\)", body).group(1)
     assert f'maxlength="{cap}"' in field
     assert f"title: bounds.name_of({cap})" in patch
