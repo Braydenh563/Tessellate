@@ -453,6 +453,8 @@
     box.dataset.atlTail = "live";
     atlasTailWake(box);
   }
+  //: States that keep one tail act: `happy` and the `hem_kick` it spells for 2.5 s of every 12 are the same gladness to the tail.
+  atlasTailPick.same = (a, b) => a === b || ((a === "happy" || a === "hem_kick") && (b === "happy" || b === "hem_kick"));
   function atlasTailPick(tail, state, now) {
     const moody = state === "idle" || state === "sit" ? atlasTailPick.byMood[tail.box.dataset.atlasMood] : null;
     const list = moody || ATLAS_TAIL_BY_STATE[state] || ATLAS_TAIL_BY_STATE.idle;
@@ -590,7 +592,7 @@
     //: are all this beat does.
     //: **The desk window sways the tail whole, awake too** (L744, the owner 2026-11-29): any state rests once settled and holds until the state changes; an act running out draws nothing new there.
     const desk = document.body.classList.contains("desk-page");
-    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
+    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasTailPick.same(atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box), tail.state) && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
     if (tail.resting && !holds) atlasTailUnrest(tail);
     //: And the chest's breath (`atlasBreathFrame`), at the rate of the moment.
     atlasBreathFrame(box, live);
@@ -640,6 +642,8 @@
     if (live) {
       const buddy = box.closest("#nm-buddy, #desk-pet");
       const state = atlasRigLower.spell(buddy, box);
+      //: A glad figure's hem kick comes and goes twice every 12 s; the tail it has keeps swinging through that (L-world-class-1562).
+      if (state !== tail.state && now < tail.until && atlasTailPick.same(state, tail.state)) tail.state = state;
       if (state !== tail.state || now >= tail.until) atlasTailPick(tail, state, now);
       const goal = tail.goal || ATLAS_TAIL_ACTS[tail.act];
       //: Critically damped springs: a flick comes in fast, the rest ease.

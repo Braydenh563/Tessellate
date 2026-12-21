@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4849, tests 32174, plan headings 681, app scripts 44, boot scripts 59, script files 665.
+Counts: frontend functions 10238, frontend ids 3074, CSS sections 559, backend routes 842, backend modules 15812, test files 4849, tests 32175, plan headings 681, app scripts 44, boot scripts 59, script files 665.
 
 ## Frontend functions (10238)
 
@@ -2035,25 +2035,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `ATLAS_MOVING` | frontend/js/atlas-life.js:500 |
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1069 |
-| `atlasCornerCovered` | frontend/js/atlas-life.js:560 |
-| `atlasFrameBudget` | frontend/js/atlas-life.js:508 |
-| `atlasIdleTimed` | frontend/js/atlas-life.js:504 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1379 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1354 |
+| `ATLAS_MOVING` | frontend/js/atlas-life.js:502 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1073 |
+| `atlasCornerCovered` | frontend/js/atlas-life.js:562 |
+| `atlasFrameBudget` | frontend/js/atlas-life.js:510 |
+| `atlasIdleTimed` | frontend/js/atlas-life.js:506 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1383 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1358 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
-| `atlasTailCalm` | frontend/js/atlas-life.js:711 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1005 |
+| `atlasTailCalm` | frontend/js/atlas-life.js:715 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:1009 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
-| `atlasTailFrame` | frontend/js/atlas-life.js:563 |
+| `atlasTailFrame` | frontend/js/atlas-life.js:565 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
-| `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:962 |
+| `atlasTailPick` | frontend/js/atlas-life.js:458 |
+| `atlasTailRest` | frontend/js/atlas-life.js:966 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:983 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:987 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -39338,7 +39338,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32174)
+## Tests (32175)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39574,7 +39574,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_stars.py | 7 |
 | tests/test_atlas_stipple_l742.py | 3 |
 | tests/test_atlas_suggest_shape.py | 2 |
-| tests/test_atlas_tail_lower_c_1108.py | 10 |
+| tests/test_atlas_tail_lower_c_1108.py | 11 |
 | tests/test_atlas_thinking_pupil_413.py | 1 |
 | tests/test_atlas_two_brows.py | 2 |
 | tests/test_atlas_vitals_1719.py | 4 |
@@ -44598,12 +44598,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:603 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:515 |
 | Morning summary | docs/roadmap/HANDOVER.md:1 |
-| Needs hardware | docs/roadmap/LEDGER.md:183 |
+| Needs hardware | docs/roadmap/LEDGER.md:182 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:538 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:174 |
+| Owner calls | docs/roadmap/LEDGER.md:173 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:573 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:457 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:627 |
@@ -44786,7 +44786,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:412 |
+| Plan session briefs | docs/roadmap/LEDGER.md:411 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:521 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -44844,27 +44844,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:65 |
-| chat | docs/roadmap/LEDGER.md:428 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:512 |
+| chat | docs/roadmap/LEDGER.md:427 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:511 |
 | documents | docs/roadmap/LEDGER.md:94 |
 | documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:452 |
+| documents | docs/roadmap/LEDGER.md:451 |
 | general | docs/roadmap/LEDGER.md:153 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:416 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:524 |
+| graph | docs/roadmap/LEDGER.md:415 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:523 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:527 |
 | mindmap | docs/roadmap/LEDGER.md:109 |
 | mindmap | docs/roadmap/LEDGER.md:129 |
-| mindmap | docs/roadmap/LEDGER.md:464 |
+| mindmap | docs/roadmap/LEDGER.md:463 |
 | timeline | docs/roadmap/LEDGER.md:145 |
-| timeline | docs/roadmap/LEDGER.md:488 |
+| timeline | docs/roadmap/LEDGER.md:487 |
 | ui-modernisation | docs/roadmap/LEDGER.md:134 |
-| ui-modernisation | docs/roadmap/LEDGER.md:476 |
+| ui-modernisation | docs/roadmap/LEDGER.md:475 |
 | whiteboard | docs/roadmap/LEDGER.md:86 |
-| whiteboard | docs/roadmap/LEDGER.md:440 |
+| whiteboard | docs/roadmap/LEDGER.md:439 |
 | world-class | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:500 |
+| world-class | docs/roadmap/LEDGER.md:499 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |
