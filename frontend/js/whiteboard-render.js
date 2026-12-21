@@ -437,7 +437,9 @@ async function initWhiteboard() {
   // the toggle button's own icon/active-state and the arrow-style control's
   // relevance can both key off it without drifting apart.
   const WB_SHAPE_TOOLS = new Set(["line", "arrow", "rect", "circle", "triangle", "diamond", ...Object.keys(WB_MORE_SHAPES)]);
-  let lastShapeTool = "line"; // what a plain click on the toggle (not the caret) selects
+  //: What a plain click on the toggle (not the caret) selects; null until a shape has been picked, so the first click
+  //: opens the list of shapes rather than the line-style bar of a tool nobody chose (L-whiteboard-1586).
+  let lastShapeTool = null;
   const shapeToggle = document.getElementById("wb-shape-toggle");
   const shapeToggleIcon = document.getElementById("wb-shape-toggle-icon");
   const shapeMenu = document.getElementById("wb-shape-menu");

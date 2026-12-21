@@ -231,8 +231,14 @@
         } else {
           //: A press on the control that opened the list shuts it (INBOX 681), and
           //: still picks the tool the button shows.
+          const last = getLastTool();
+          if (!last) {
+            if (menu.classList.contains("hidden")) wbOpenDockedMenu(menu, toggle);
+            else wbCloseDockedMenu(menu, toggle);
+            return;
+          }
           if (!menu.classList.contains("hidden")) wbCloseDockedMenu(menu, toggle);
-          selectWbTool(getLastTool());
+          selectWbTool(last);
         }
       });
       toggle.addEventListener("dblclick", (e) => {
