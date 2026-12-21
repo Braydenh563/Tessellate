@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 17 | 0 | 0 | 7 | 17 |
-| chat | 0 | 114 | 0 | 2 | 57 | 114 |
+| chat | 0 | 113 | 0 | 2 | 57 | 113 |
 | whiteboard | 0 | 7 | 0 | 0 | 6 | 7 |
 | documents | 0 | 25 | 0 | 1 | 3 | 25 |
 | mindmap | 0 | 3 | 0 | 0 | 7 | 3 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 0 | 6 | 3 |
 | world-class | 0 | 5 | 0 | 0 | 73 | 5 |
 | general | 0 | 91 | 4 | 5 | 52 | 95 |
-| all | 0 | 287 | 5 | 10 | 236 | 292 |
+| all | 0 | 286 | 5 | 10 | 236 | 291 |
 
 ## Dispatch
 
@@ -120,8 +120,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-847** `chat` open, M: Harness: per-line provenance, per-turn budget with rollback, consume half of MCP expose. From BACKLOG audit 2026-12-19, BL-116-5, area harness, impact 3. Evidence: A4 ai/skill_folder.py and A7 expose (mcp_server.py) built; A3 A5 A7-consume not verified
 - [ ] **L-chat-858** `chat` open, S: Palette command mode: Ctrl+slash and Open in chat. From BACKLOG audit 2026-12-19, BL-the-2026-10-12-s-16, area shell-settings, impact 2. Evidence: cmdPaletteAsk frontend/js/palette.js:910 exists; rest not verified
 - [ ] **L-chat-869** `chat` open, M: Composer and AI read, add and log contacts with consent (decision 75). From BACKLOG audit 2026-12-19, BL-contact-book-own-6, area chat-ai, impact 2. Evidence: no contacts feature
-- [ ] **L-chat-870** `chat` open, M: Brief me on request: reminders, changed notes, open questions in Chat. From BACKLOG audit 2026-12-19, BL-morning-briefing-1, area chat-ai, impact 3. Evidence: only act_synonyms.py brief me on
-- [ ] **L-chat-871** `chat` open, S: Store each briefing as a chat or note. From BACKLOG audit 2026-12-19, BL-morning-briefing-3, area chat-ai, impact 2. Evidence: not found
 - [ ] **L-chat-872** `chat` open, M: Extract times, people, location and description from free text. From BACKLOG audit 2026-12-19, BL-reminders-detail-2, area composer, impact 3. Evidence: not found
 - [ ] **L-chat-873** `chat` open, L: One-click llama-server download and managed lifecycle like the captions helper. From BACKLOG audit 2026-12-19, BL-llama-cpp-one-cl-1, area chat-ai, impact 3. Evidence: not built; HISTORY mention only
 - [ ] **L-chat-924** `chat` open, M: Keep an act sentence on the engine path on tiny and small model tiers so its card shows in under 1 s. From BACKLOG audit 2026-12-19, BL-device-and-owner-75, area chat-ai, impact 3. Evidence: api/chat_service.py:310 _plan_turn hands every act to the agent when a model is up; 'Remind me on Friday' took 110 s on the 1.5B; no tier check; not in LEDGER; L826b
@@ -185,6 +183,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-1649** `chat` open, M: Chat: 'show me smth cool' answers 'Can you say a little more?' with a list that says nothing; add a show-me-something act (an unexpected link, a forgotten note, on this day), and the chip 'Open the note about Test table note' doubles 'note'. From owner 2026-12-20. Evidence: composer_suggest.py:333, 344, 366
 - [ ] **L-chat-1650** `chat` open, S: The bench suggestion (L-chat-834) lost its only surface with the welcome's model step: show it in Settings' model section, switch only on a click. From 55c69ca1 one-card welcome. Evidence: tests/test_bench_suggestion_lchat834.py (strict xfail); /models/bench/suggestion has no caller
 - [ ] **L-chat-1651** `chat` open, M: Cited notes list: each card is one truncated line; give it the note's title or first line on two lines, category and date meta, and the cited sentence, like the Matching records card (owner: can the cards be structured better). From owner 2026-12-21 screenshot.
+- [ ] **L-chat-1652** `chat` open, M: Briefing: add open questions (notes with an unanswered question) to the scheduled and on-request briefing. From L-chat-870. Evidence: src/tessellate/ai/briefing.py _lines: due, overdue and changed only
 
 ## whiteboard
 - [ ] **L-whiteboard-128** `whiteboard` open, M: INBOX 1922 (i): Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and . From INBOX 1922 (i), owner 2026-12-16. Evidence: Before building (judge rung): the same feature matrix as 1921 (i) for boards and maps against everyday whiteboard and mind-map tools (align and distribute, snapping guides, grouping, locking, layers, templates, connectors that reroute, presentation, export, keyboard placement, resizable and dockable panels), each row built, broken or missing; then `ux-auditor` and `blind-tester` passes. The code editor gets the same matrix (the owner: "more utiity and stuff liek with the documents and code editor"). Worker wba 2026-12-20: Not run: the feature-matrix judge, ux-auditor and blind-tester passes need a settled build; run after 121, 127 and 134.

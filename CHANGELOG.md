@@ -4,6 +4,7 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Chat writes the briefing on request: 'brief me', 'give me a briefing' or 'my daily briefing' answers with what is due today, what is overdue and the notes changed in the last day, with no model; 'brief me on X' stays a summary of X, and the answer is a turn of the chat, so it is stored with the conversation as the scheduled one is (L-chat-870, L-chat-871; `tests/test_brief_me_870.py`)
 - The model's on-screen context names the space the person is in (never a private space, never All spaces), so 'what is in this space' has an anchor; the awareness reads it without counting as awareness by itself (L-chat-868; `tests/test_space_name_context_868.py`)
 - Chat chips follow the conversation: 'bye' and 'what's up' offer none (they offered the last answer's next asks), and a miss offers questions about the notebook's own subjects instead of the generic trio (L-chat-951; `tests/test_chips_signoff_951.py`)
 - Switching a diagram back to a flowchart opens on the three-box starter, like every other kind; CI leg 1 repointed to the split helpers, three two-comma greetings rewritten, a logged sensitive-rules fallback, the bench suggestion's lost surface logged (L-chat-1650).
