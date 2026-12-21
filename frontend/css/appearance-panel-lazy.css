@@ -279,6 +279,10 @@
 #appearance-panel .setting-hint-row {
   animation: ui-fade var(--ui-fast) var(--ease-out);
 }
+#appearance-panel .settings-group .mic-controls label.check-row:has(> input[type="checkbox"]) {
+  margin-inline: 0;
+  padding-inline: 0;
+}
 #appearance-panel :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
   margin-inline-start: var(--space-2);
 }
