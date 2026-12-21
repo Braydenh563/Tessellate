@@ -3,6 +3,8 @@ on "mages"". A comma typed inside a word, with no space either side, is a slip
 when the letters joined make a word; a list typed without spaces
 ("apples,pears") and a number ("1,000") keep theirs."""
 
+import pytest
+
 from tessellate.ai import question_noise
 
 
@@ -15,9 +17,6 @@ def test_a_list_and_a_number_keep_their_commas():
     assert question_noise.tidy("apples,pears") == "apples,pears"
     assert question_noise.tidy("I spent 1,000 dollars") == "I spent 1,000 dollars"
     assert question_noise.tidy("hi, how are you") == "hi, how are you"
-
-
-import pytest
 
 
 @pytest.mark.parametrize("QUESTION", ["what images do I have?", "what i,mages do I have?"])
