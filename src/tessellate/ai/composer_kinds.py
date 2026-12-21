@@ -730,7 +730,7 @@ def listed(session: Session, typed: str, now: datetime, titled: bool = False, *,
     if (holding := composer_holding.answer(session, typed)) is not None:
         return holding
     today = now.date()
-    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), surprised(session, typed, now), composer_show.show_something(session, typed, now), about(session, typed)):
+    for said in (ranked(session, typed, today), inventory(session, typed, today), picked(session, typed, now), composer_show.show_something(session, typed, now), surprised(session, typed, now), about(session, typed)):
         if said is not None:
             return [{"type": "answer", "delta": said}]
     return find(session, typed, today, titled) if finds else None
