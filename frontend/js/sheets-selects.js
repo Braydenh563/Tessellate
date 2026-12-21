@@ -1164,8 +1164,7 @@ function editedMarker() {
   const tag = document.createElement("span");
   tag.className = "edited-marker muted";
   tag.textContent = "edited by you";
-  tag.title = "Changed after the model wrote it";
-  tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
+  tag.title = "Changed after the model wrote it"; tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
   return tag;
 }
 

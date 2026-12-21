@@ -891,11 +891,8 @@
       askQuestion(pick);
     };
     //: The hint is the chip's title; `chip`'s second argument is its class, and the sentence once went there.
-    for (const pick of picks) {
-      const el = Object.assign(chip(pick, "", () => ask(pick)), { title: "Ask this next" });
-      el.setAttribute("aria-description", "Ask this next, keeping the answer above as context");
-      strip.appendChild(el);
-    }
+    //: appendChild hands back the chip, so its long sentence goes on as a description (L-ui-modernisation-620).
+    for (const pick of picks) strip.appendChild(Object.assign(chip(pick, "", () => ask(pick)), { title: "Ask this next" })).setAttribute("aria-description", "Ask this next, keeping the answer above as context");
     window.AnswerKit.askableQuotes($("ai-answer"), picks, ask);
     strip.classList.remove("hidden");
     $("ask-answer-foot")?.classList.remove("hidden");
@@ -937,8 +934,7 @@
     const summary = document.createElement("summary");
     summary.className = "fold-summary";
     setLabel(summary, "ph:note From your notes");
-    summary.title = "The answer quoted, with no AI";
-    summary.setAttribute("aria-description", "The answer quoted from your notes, with no AI");
+    summary.title = "The answer quoted, with no AI"; summary.setAttribute("aria-description", "The answer quoted from your notes, with no AI");
     const body = document.createElement("div");
     body.className = "answer answer-composed from-notes-body";
     fold.append(summary, body);

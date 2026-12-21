@@ -297,8 +297,7 @@
     open.type = "button";
     open.className = "ghost quiet small reply-panel-open";
     setLabel(open, "ph:arrow-square-out Open Statistics");
-    open.title = "Open the Statistics page";
-    open.setAttribute("aria-description", "The Statistics page: notebook, reminders and usage, counted");
+    open.title = "Open the Statistics page"; open.setAttribute("aria-description", "The Statistics page: notebook, reminders and usage, counted");
     open.addEventListener("click", () => openStatistics());
     head.appendChild(open);
     const grid = document.createElement("div");
@@ -442,8 +441,7 @@
     open.type = "button";
     open.className = "ghost quiet small reply-panel-open";
     setLabel(open, "ph:arrow-square-out Open the calculator");
-    open.title = "Rework or convert units";
-    open.setAttribute("aria-description", "Work it out again, change it, or convert units");
+    open.title = "Rework or convert units"; open.setAttribute("aria-description", "Work it out again, change it, or convert units");
     open.addEventListener("click", () => openCalculator(event.input || ""));
     head.appendChild(open);
     // "/calc" with nothing after it asks for the calculator itself.
@@ -881,8 +879,7 @@
       button.className = "ghost small disclosure-row record-links-toggle record-around";
       button.textContent = "Around this note";
       button.setAttribute("aria-expanded", "false");
-      button.title = "Show linked and similar notes";
-      button.setAttribute("aria-description", "Show the notes linked to this one and the notes like it, here");
+      button.title = "Show linked and similar notes"; button.setAttribute("aria-description", "Show the notes linked to this one and the notes like it, here");
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         ensureModule("askCompose").then(() => digestMore.around(li, button)).catch(() => {});
