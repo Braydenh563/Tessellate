@@ -238,8 +238,8 @@
   opacity: 0;
   scale: 0.96;
   pointer-events: none;
-  transition: opacity var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out),
-    display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), scale var(--ui-fast) var(--ease-in),
+    display var(--ui-fast) linear allow-discrete;
 }
 /* The rule that hid the agent's wand and the Guide's '?' on phones is gone
    with the buttons: measured at 390 with them in the header, the bar's

@@ -184,7 +184,7 @@
   inset: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity calc(var(--ui-slow) * 2) var(--ease-out);
+  transition: opacity var(--ui-slow) var(--ease-out);
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 12%, transparent), transparent) center / min(70%, 32rem) min(70%, 32rem) no-repeat;
 }
 #graph-box.graph-arriving::after {
@@ -400,10 +400,10 @@
    (the owner, 2026-12-21: "it kinda just appears there"; it was a 120 ms fade).
    `scale` is its own property, so it composes with the `transform` that places
    the card; the origin is the dot (`gcHoverCardFrame`). It leaves faster, over
-   `--ui-exit`, `display` held as a discrete transition with no pointer on it.
+   `--ui-fast` on `--ease-in`, `display` held as a discrete transition with no pointer on it.
    Opacity and scale only: composited, no layout or repaint per frame. */
 .graph-hovercard {
-  transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
 }
 .graph-hovercard:not([hidden]) {
   animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;

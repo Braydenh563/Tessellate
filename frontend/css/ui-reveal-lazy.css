@@ -52,7 +52,7 @@
    menu recipe (10-responsive.css) because they are not `.action-menu`; they
    take the same two keyframes out of the corner nearest their opener, and
    leave the way an action menu does (a fade and a shrink back over
-   `--ui-exit`, `display` held as a discrete transition, no pointer on it). */
+   `--ui-fast` on `--ease-in`, `display` held as a discrete transition, no pointer on it). */
 :where(.wb-board-menu):is(.wb-board-menu, .doc-dock-menu[open] > .doc-dock-menu-list):not(.hidden, [hidden]),
 :where(.wb-map-strip-menu):is(.wb-map-strip-menu, .doc-dock-menu[open] > .doc-dock-menu-list):not(.hidden, [hidden]),
 :where(.wb-shape-menu):is(.wb-shape-menu, .doc-dock-menu[open] > .doc-dock-menu-list):not(.hidden, [hidden]),
@@ -64,27 +64,27 @@
   --menu-origin-x: 100%;
   --menu-origin-y: 0%;
   transform-origin: var(--menu-origin-x) var(--menu-origin-y);
-  animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-spring) 1ms;
+  animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;
 }
 :is(.wb-board-menu, .wb-map-strip-menu, .wb-shape-menu, .wb-colour-menu, .sp-menu).hidden {
   opacity: 0;
   scale: 0.96;
   pointer-events: none;
-  transition: opacity var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out),
-    display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), scale var(--ui-fast) var(--ease-in),
+    display var(--ui-fast) linear allow-discrete;
 }
 
 /* A `<details>` menu has no `.hidden` to hang the exit on (Reminders' Quick set, the documents
    dock's lists): closing hid the list between two frames. `navigation.js` puts `.is-leaving` on it for
    the close (its `toggle` handler), which keeps the box and the list drawn while the entry's two steps run out over
-   `--ui-exit`, the action menu's leave (new names, or the finished entry animations are reused); no press lands on it as it goes. */
+   `--ui-fast` on `--ease-in`, the action menu's leave (new names, or the finished entry animations are reused); no press lands on it as it goes. */
 .doc-dock-menu.is-leaving:not([open])::details-content {
   content-visibility: visible;
 }
 .doc-dock-menu.is-leaving:not([open]) > .doc-dock-menu-list {
   display: flex;
   pointer-events: none;
-  animation: ui-fade-out var(--ui-exit) var(--ease-out) forwards, ui-shrink var(--ui-exit) var(--ease-out) forwards;
+  animation: ui-fade-out var(--ui-fast) var(--ease-in) forwards, ui-shrink var(--ui-fast) var(--ease-in) forwards;
 }
 @keyframes ui-fade-out {
   to {
@@ -102,7 +102,7 @@
 .wb-sidebar-panel.hidden {
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
 }
 
 /* --- motion: a hover card leaves as it came --------------------------------
@@ -111,7 +111,7 @@
    its exit costs a click nothing. */
 .graph-hovercard[hidden] {
   opacity: 0;
-  transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete;
 }
 
 /* --- motion: a dialog element arrives and leaves like the popup recipe ------
@@ -119,8 +119,8 @@
    fading with it, `display` and `overlay` held for the exit so the top layer
    keeps it until it has faded. */
 dialog.space-dialog {
-  transition: opacity var(--ui-exit) var(--ease-out), translate var(--ui-exit) var(--ease-out),
-    display var(--ui-exit) linear allow-discrete, overlay var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), translate var(--ui-fast) var(--ease-in),
+    display var(--ui-fast) linear allow-discrete, overlay var(--ui-fast) linear allow-discrete;
 }
 dialog.space-dialog:not([open]) {
   opacity: 0;
@@ -131,8 +131,8 @@ dialog.space-dialog[open] {
   animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;
 }
 dialog.space-dialog::backdrop {
-  transition: opacity var(--ui-exit) var(--ease-out), display var(--ui-exit) linear allow-discrete,
-    overlay var(--ui-exit) linear allow-discrete;
+  transition: opacity var(--ui-fast) var(--ease-in), display var(--ui-fast) linear allow-discrete,
+    overlay var(--ui-fast) linear allow-discrete;
 }
 dialog.space-dialog:not([open])::backdrop {
   opacity: 0;

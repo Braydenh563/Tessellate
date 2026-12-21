@@ -431,7 +431,7 @@
       //: Cut, not faded, for a reader who asked for less motion (Brief 100:
       //: "reduced motion keeps everything instant"); the token alone follows
       //: Interface animations, which play under the system hint.
-      s.canvas.style.transition = gcStill() ? "none" : "opacity calc(var(--ui-slow) * 2) var(--ease-out)";
+      s.canvas.style.transition = gcStill() ? "none" : "opacity var(--ui-slow) var(--ease-out)";
       s.canvas.style.opacity = "";
       gcRequestDraw(s);
     }

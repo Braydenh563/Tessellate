@@ -883,9 +883,8 @@ function toastStack(box, change) {
   if (box.id === "toast-box") toastLift();
   if (box.id === "toast-box") toastClear();
   const cs = getComputedStyle(box);
-  const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
+  const { duration: ms, easing: ease } = uiTiming("base");
   if (!ms || toastReduced()) return;
-  const ease = cs.getPropertyValue("--ease-out");
   let shift = 0;
   for (const [t, at] of was) {
     if (!t.isConnected || !shown(t)) continue;

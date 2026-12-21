@@ -151,7 +151,9 @@
     const el = wbInstances.query(`.wb-object[data-id="${frame.id}"]`);
     const still = reducedMotionWanted();
     if (el && !still) {
-      el.style.transition = "transform 150ms ease-out, width 150ms ease-out, height 150ms ease-out";
+      //: A frame that fits its contents is a box changing size with a label in it: `scale` would squash the
+      //: label, so width and height run, on one absolutely placed box (no layout outside it), on the tokens.
+      el.style.transition = ["transform", "width", "height"].map((p) => `${p} var(--motion-fast) var(--ease-out)`).join(", ");
       el.style.transform = wbItemTransform(frame);
       el.style.width = `${frame.width}px`;
       el.style.height = `${frame.height}px`;

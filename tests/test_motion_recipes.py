@@ -167,7 +167,8 @@ def test_every_strip_glides_on_the_compositor_in_every_engine():
     #: every keyframe property in the animate call must still be `transform`.
     frames = re.search(r"strip\.animate\(\[(.*?)\], \{", init).group(1)
     assert re.findall(r"\{ (\w+): ", frames) == ["transform", "transform"], "the glide animates something other than transform"
-    assert '"--ui-slow"' in init, "the glide does not read the Interface animations token"
+    # Through `uiTiming` since the 2026-12-21 motion pass: the same scale, 0 with Interface animations off.
+    assert 'uiTiming("slow")' in init, "the glide does not read the Interface animations token"
     assert "prefers-reduced-motion" not in init and "dataset.motion" not in init, (
         "the glide asks reduced motion; Interface animations decides it"
     )

@@ -692,7 +692,7 @@
     if (typeof el.animate !== "function" || root.motion === "reduced" || root.progressMotion === "still") return;
     const from = rise ? { opacity: 0, transform: "translateY(2px)" } : { opacity: 0 };
     progressFades.get(el)?.cancel(); // not `getAnimations()`: that settles style first
-    progressFades.set(el, el.animate([from, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }));
+    progressFades.set(el, el.animate([from, { opacity: 1, transform: "none" }], uiTiming("slow")));
   }
 
   function progressLine(initial = null, opts = {}) {

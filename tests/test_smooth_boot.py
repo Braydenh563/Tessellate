@@ -131,7 +131,7 @@ def test_the_small_popups_and_the_hover_card_arrive_on_the_menu_recipe():
     join the shared fade and grow (no per-surface rule). The graph's hover card
     fades and grows from its dot (the owner, 2026-12-21: "it kinda just appears
     there"; it faded alone over `--ui-fast` before) by the `scale` property, which
-    composes with the `transform` that places it, and leaves over `--ui-exit`."""
+    composes with the `transform` that places it, and leaves over `--ui-fast` on `--ease-in`."""
     resp = sheets(*FORMER_10)
     at = resp.index(".action-menu:not(.hidden),\n.dock-menu[open]")
     head = resp[at : resp.index("{", at)]
@@ -142,7 +142,7 @@ def test_the_small_popups_and_the_hover_card_arrive_on_the_menu_recipe():
     rule = rule[: rule.index("}")]
     assert "animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;" in rule
     assert "transform" not in rule and "spring" not in rule
-    assert "display var(--ui-exit) linear allow-discrete" in graph
+    assert "display var(--ui-fast) linear allow-discrete" in graph
     hidden = graph[graph.index(".graph-hovercard[hidden] {") :].split("}")[0]
     assert "pointer-events: none;" in hidden and "opacity: 0;" in hidden
     assert "card.style.transformOrigin = `${Math.round(sx - left)}px ${Math.round(sy - top)}px`;" in (ROOT / "frontend" / "js" / "graph-canvas-card.js").read_text(encoding="utf-8")
@@ -158,7 +158,7 @@ def test_every_popup_has_one_way_in():
     flat = " ".join(block.split())
     # The cards are named by class, not `& > *` (2026-11-21, test_css_invalidation).
     assert "@starting-style { opacity: 0; & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) { translate: 0 var(--space-2); scale: 0.985; }" in flat
-    assert "var(--ui-base)" in block and "var(--ui-slow)" in block and "var(--ui-exit)" in block
+    assert "var(--ui-base)" in block and "var(--ui-slow)" in block and "var(--ui-fast)" in block
 
 
 def test_a_heavy_tab_shows_its_shape_while_its_code_loads():

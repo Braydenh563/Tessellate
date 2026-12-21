@@ -609,7 +609,7 @@
       g.remove();
       if (s.themeGhost === g) s.themeGhost = null;
     };
-    if (g.animate) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-out" }).onfinish = done;
+    if (g.animate) g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: uiTiming("exit").easing }).onfinish = done;
     else done();
   }
 

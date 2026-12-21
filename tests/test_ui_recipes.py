@@ -4675,11 +4675,11 @@ def test_a_menu_fades_out_through_the_one_class_every_close_path_sets() -> None:
     close paths."""
     css = sheets(*FORMER_10)
     # The motion pass (2026-10-05): the exit runs on Interface animations'
-    # `--ui-exit` and shrinks back as it fades; on the closed state only.
+    # `--ui-fast` on `--ease-in` and shrinks back as it fades; on the closed state only.
     at = css.index(".action-menu.hidden {\n  opacity: 0;\n  scale: 0.96;\n  pointer-events: none;")
     block = css[at : css.index("}", at)]
-    assert "opacity var(--ui-exit) var(--ease-out)" in block
-    assert "display var(--ui-exit) linear allow-discrete" in block
+    assert "opacity var(--ui-fast) var(--ease-in)" in block
+    assert "display var(--ui-fast) linear allow-discrete" in block
     menus = (ROOT / "frontend" / "js" / "menus.js").read_text(encoding="utf-8")
     assert "restoreEscapedMenuAfterExit(menu);" in menus[menus.index("function closeActionMenus()") :][:900]
     assert "const exit = menuExitMs(menu);" in menus, "the escape observer must wait for the exit too"
@@ -4700,13 +4700,13 @@ def test_floating_panels_open_and_close_on_the_menu_recipe() -> None:
     # Each panel is its own selector, filed under its class (L342).
     enter = css.index(":where(.space-menu):is(.space-menu, #status-clock-detail):not(.hidden),")
     enter_block = css[enter : css.index("}", enter)]
-    assert "animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-spring) 1ms;" in enter_block
+    assert "animation: ui-fade var(--ui-base) var(--ease-out), ui-grow var(--ui-slow) var(--ease-out) 1ms;" in enter_block
     assert ":not(.hidden)" in enter_block.split("{")[0]
     leave = css.index(").hidden {\n  opacity: 0;\n  scale: 0.96;", enter)
     head = css[css.rindex(":is(", 0, leave) : leave]
     leave_block = css[leave : css.index("}", leave)]
-    assert "opacity var(--ui-exit) var(--ease-out)" in leave_block
-    assert "display var(--ui-exit) linear allow-discrete" in leave_block
+    assert "opacity var(--ui-fast) var(--ease-in)" in leave_block
+    assert "display var(--ui-fast) linear allow-discrete" in leave_block
     assert "pointer-events: none;" in leave_block
     for sel in FLOATING_PANELS:
         assert sel in enter_block.split("{")[0], f"{sel} must grow in with the menu recipe"
@@ -7242,11 +7242,12 @@ def test_the_motion_vocabulary_is_one_set() -> None:
     y1 = float(springs[0].split(",")[1])
     assert 1.1 <= y1 <= 1.4, f"the overshoot is gentle, not {y1}"
 
-    # A menu: grows on the spring, its first eight rows arrive a step apart, no more.
+    # A menu: grows on the arriving curve (the spring until the owner's two-curve pass,
+    # 2026-12-21), its first eight rows arrive a step apart, no more.
     # In 10-responsive.css until UI plan 13b moved the menu recipe beside the
     # menus (07) and its keyframes to 09's closing block.
     responsive = css["07-whiteboard-misc.css"] + css["09-editor.css"]
-    assert "ui-grow var(--ui-slow) var(--ease-spring) 1ms" in responsive
+    assert "ui-grow var(--ui-slow) var(--ease-out) 1ms" in responsive
     # No `:not(.hidden)` on the menu (2026-11-21): it made every `hidden` toggle restyle a
     # whole subtree (test_css_invalidation), and a shown menu starts its rows' animations anyway.
     assert ".action-menu > :nth-child(-n + 8)" in responsive
@@ -9562,3 +9563,69 @@ def test_no_surface_keeps_its_own_loading_motion():
     offenders = [f"{p.name}:{text[: m.start()].count(chr(10)) + 1}" for p in JS
                  for text in [p.read_text(encoding="utf-8")] for m in plain.finditer(text)]
     assert not offenders, offenders
+
+
+#: The companion, Atlas and the faces, the screensaver's walker and the board's flowing connector keep their own
+#: timing (DESIGN.md, Motion: the large decorative motion); every other script-run animation is interface motion.
+_DECORATIVE_JS = re.compile(r"^(avatars|atlas|companion|nm-|screensaver|whiteboard-paint|diagram-)")
+_KEYFRAME_STEP = re.compile(r"^(?:from|to|[\d.]+%)(?:\s*,\s*(?:from|to|[\d.]+%))*$")
+
+
+def _call_args(text: str, start: int) -> str:
+    depth, i = 0, start
+    while i < len(text):
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        if depth == 0 and text[i] == ")":
+            return text[start : i + 1]
+        i += 1
+    return text[start:]
+
+
+def test_interface_motion_is_two_curves_and_three_durations() -> None:
+    """The owner, 2026-12-21: "every animation done right, professionally and in a modern way", hovers "cheap
+    though and consistent". The interface moves on three durations (`--motion-fast`, `-base`, `-slow`: 120, 180
+    and 240ms; a leaving is `--ui-fast` on `--ease-in`, the fast one) and two curves: `--ease-out` for whatever arrives, changes
+    or travels, `--ease-in` for whatever leaves. Before this pass a menu grew on a spring, the tab indicator
+    travelled on an in-out curve, exits decelerated like entrances, three `display` exits ran on `ease`, and
+    script-run fades named 200, 240 and `ease-out` of their own. Loops (spinners, progress) and the decorative
+    set are outside it."""
+    from tests.test_motion_tokens import DECORATIVE, EFFECT_SELECTORS, _rules_with_selectors, _split_top
+
+    tokens = re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8"), flags=re.S)
+    assert "--ui-exit" not in tokens, "a leaving runs on --ui-fast with --ease-in, not on a fourth duration token"
+    assert re.search(r"--ease-in:\s*cubic-bezier\(0\.4, 0, 1, 1\);", tokens), "the leaving curve is a token"
+    raw_curve = re.compile(r"\b(?:ease-in-out|ease-out|ease-in|ease)\b(?![-\w(])|cubic-bezier\(|var\(--ease-(?:in-out|spring)\)")
+    offenders = []
+    for where, selector, body in _rules_with_selectors():
+        if DECORATIVE.search(selector) or EFFECT_SELECTORS.search(selector) or _KEYFRAME_STEP.match(selector):
+            continue
+        for prop, value in re.findall(r"(?<![-\w])(transition|animation|transition-timing-function|animation-timing-function)\s*:\s*([^;]+)", body):
+            for item in _split_top(value):
+                item = item.strip()
+                if "infinite" in item or "!important" in item:
+                    continue
+                why = []
+                if raw_curve.search(re.sub(r"var\(--ease-(?:out|in)\)", "", item)):
+                    why.append("a curve other than --ease-out or --ease-in")
+                if re.search(r"calc\(var\(--(?:ui|motion)-\w+\)\s*\*", item):
+                    why.append("a duration off the scale")
+                if "var(--ease-in)" in item and "var(--ui-fast)" not in item:
+                    why.append("--ease-in off the fast duration (a leaving is --ui-fast)")
+                if prop == "transition" and re.match(r"outline(?:-color)?\b", item):
+                    why.append("a focus ring that fades in (it shows at once: the 2026-12-21 audit read alpha 0 at 14ms)")
+                if prop == "transition" and re.search(r"var\(--(?:ui|motion)-", item) and not re.search(r"var\(--ease-|\blinear\b|steps\(", item):
+                    why.append("no curve (runs on `ease`)")
+                if why:
+                    offenders.append(f"{where} {selector[:50]}: {item[:70]} ({', '.join(why)})")
+    for path in JS:
+        if _DECORATIVE_JS.match(path.name):
+            continue
+        text = path.read_text(encoding="utf-8")
+        for m in re.finditer(r"\.animate\(", text):
+            args = _call_args(text, m.end() - 1)
+            if re.search(r"\bduration:\s*\d", args) or re.search(r"\beasing:\s*[\"'`]", args):
+                offenders.append(f"{path.name}:{text.count(chr(10), 0, m.start()) + 1}: a script animation names its own timing (use uiTiming)")
+        for m in re.finditer(r"\.style\.transition\s*=\s*([^;]+);", text):
+            if re.search(r"\d+m?s\b|\bease(?:-in|-out|-in-out)?\b(?![-\w])|cubic-bezier", re.sub(r"var\(--[\w-]+\)", "", m.group(1))):
+                offenders.append(f"{path.name}:{text.count(chr(10), 0, m.start()) + 1}: a script transition names its own timing")
+    assert not offenders, "Interface motion runs on the scale and the two curves (DESIGN.md, Motion):\n" + "\n".join(offenders)
