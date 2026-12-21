@@ -184,6 +184,8 @@
     const legend = document.getElementById("graph-legend");
     if (!legend) return;
     legend.replaceChildren();
+    //: The phone's one sideways row says what lies behind its edge (L-graph-2137; DESIGN.md, the scroll row).
+    if (typeof edgeFadeWire === "function") edgeFadeWire(legend);
     if (s.hiddenIds.size) {
       const hidden = document.createElement("button");
       hidden.className = "legend-item legend-toggle legend-off";
