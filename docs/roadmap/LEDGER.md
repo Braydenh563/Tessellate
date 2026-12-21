@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 12 | 0 | 2 | 6 | 12 |
 | documents | 0 | 13 | 0 | 2 | 2 | 13 |
 | mindmap | 0 | 9 | 0 | 0 | 8 | 9 |
-| ui-modernisation | 0 | 8 | 1 | 0 | 25 | 9 |
+| ui-modernisation | 0 | 6 | 1 | 0 | 25 | 7 |
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 72 | 2 |
 | general | 0 | 14 | 2 | 4 | 54 | 16 |
-| all | 0 | 84 | 3 | 8 | 235 | 87 |
+| all | 0 | 82 | 3 | 8 | 235 | 85 |
 
 ## Dispatch
 
@@ -134,8 +134,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 ## ui-modernisation
 - [ ] **L-ui-modernisation-643** `ui-modernisation` partly, M: Run the browser sweeps the W34 list left unconfirmed, each at 390 and 1440: Chat Sources rows, template map at 390, consent open and 30 minute cards, diagram offer at 79 percent zoom, Library d3 mousemove layout, desk popups, Add tags popover from a search card, composed answer node count, graph open forced layout, coarse-pointer targets, whiteboard placement tooltip, code editor Esc then Tab hint, Settings head jump between sections, Put it back button, retry countdown, recording-finished notice after a reload. From L-general-694 triage, worker g2b2 2026-12-20. Evidence: see HISTORY 'A named test or sweep' list; BROWSER and UNSURE verdicts in the triage Worker w-ui642 2026-12-20 (92354a71, 17d3a2e0; `node scratchpad/ui-sweeps/w34-sweeps.js <slug>`): 11 of 16 measured at 390 and 1440: Chat Sources (a 42px overshoot at 390 fixed), template map, consent, diagram offer (Keep 19px out of its row at 1440 fixed), board mousemove at 4x CPU (the 757ms layout did not reproduce: 45 to 91ms), desk popups, Add tags popover (L-ui-modernisation-1363), composed answer nodes, graph open, coarse targets (L-ui-modernisation-1364), keyboard placement (every new board sticky was a 422: wb_model.py declared `sticky` twice, fixed with tests/test_wb_sticky_field.py). Left: code editor Esc then Tab hint, Settings head jump, Put it back, retry countdown, recording notice after reload; dark theme and real touch not run
 - [ ] **L-ui-modernisation-1421** `ui-modernisation` open, S: First open of the Library tab is a 50 to 210ms long task. From w-uipass-motion-2026-12-21. Evidence: MODE=app animcost.js at 1440, 1x: first Library tab open was one long task of 51ms (base) and 191 to 211ms (two later runs, same code path; not a motion cost: no animation runs in it). The ux audit read notes 53, chat 59 and library 50ms first opens. The graph first open (60 to 138ms) is L-graph-110.
-- [ ] **L-ui-modernisation-1422** `ui-modernisation` open, S: Whiteboard frame fit glide animates width and height. From w-uipass-motion-2026-12-21. Evidence: whiteboard-frames.js sets transition on transform, width and height (var(--motion-fast) var(--ease-out)) for a frame that resizes to fit; a scale would squash its label, so it keeps layout properties with a reason comment. A compositor version needs the label counter-scaled or drawn outside the box.
-- [ ] **L-ui-modernisation-1423** `ui-modernisation` open, S: Measure interface motion at 390 (menus, row expand, phone tab dock). From w-uipass-motion-2026-12-21. Evidence: The 2026-12-21 ux audit ran the motion checks at 1440 in both themes; at 390x844 settings, the kebab menu, row expand and four tabs were not reached (display none at that width), so phone motion (phone tab dock height transition, 10-responsive.css) is unmeasured.
 - [ ] **L-ui-modernisation-1904** `ui-modernisation` open, M: Loading: drive boards, import bars, connections and the update pane under a 1.5s hold and measure. From w-general16-1221. Evidence: w/wait2.js: boards, import bars, connections, update/releases pane not reached under a 1.5s hold
 - [ ] **L-ui-modernisation-1893** `ui-modernisation` open, S: Notes list and phone bar: touch targets under 44px. From chatpass ux-auditor 2026-12-21. Evidence: 390 touch: note-card chips (Category, Add tags, Tag with Atlas) 24px tall, card kebab 44x32, #phone-more-btn 78x43 and #tab-btn-chat bottom 845 in an 844 viewport; outside the chat pass (notes list and phone shell)
 - [ ] **L-ui-modernisation-2028** `ui-modernisation` open, S: Titles built dynamically stay over 40 characters outside the ratchet: status-back, status bar items, privacy-chip, library-ocr-regions.js:177, library-ocr-pages.js:440, entry-card.js:700. Shorten each and extend the ratchet's patterns. From w-uimod6-1221 620 remainder.

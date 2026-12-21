@@ -4,6 +4,8 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+- Motion at 390: `animcost.js` takes PHONE=1 (More sheet, dock recede, tabs in the dock) and its two init-order errors are fixed; measured 0 long tasks and at most 21 layouts / 11.9ms a step, the dock height the only layout animation (L-ui-modernisation-1423).
+- Whiteboard frame fit glide kept on width and height: one-shot 170ms on one absolute box, 9 to 11 layouts / 11 to 15ms at 4x on a 60-object board against 1 / 1.3 to 1.8ms without it (L-ui-modernisation-1422).
 - UI sweeps: doctoolbarstate counts only strip buttons, not the Style menu's Heading 1 to 3 rows that L-documents-1354 added.
 - Boot bytes: the selection menu's save, append, remind, highlight-wrap and clamp helpers move from selection.js into the lazy selection-popup.js (boot scripts 251,254 to 250,113 gzipped, cap 250,450).
 - Graph: `gcDrawComposed` splits its two frame checks into `gcShownAsIs` and `gcWarmLeftToBands` (complexity 84 to 78); the October UX audit notes (scratchpad/audit1005/ux.md, unreferenced, its findings in the plans) retire for the scratchpad cap.
