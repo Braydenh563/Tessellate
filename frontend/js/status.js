@@ -812,7 +812,7 @@ function toastLayout(box) {
   const count = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
   open.replaceChildren(count("toast-more-rest", `+${rest} more`), count("toast-more-folded", folded.length ? `+${folded.length} more` : "All notifications"));
   open.title = "Open the notifications";
-  open.setAttribute("aria-label", `${nounCount(rest, "more notification", "more notifications")}. Open the notifications`);
+  open.setAttribute("aria-label", `${nounCount(rest, "more notification")}. Open the notifications`);
   if (toastAtTop(box)) box.append(more);
   else box.prepend(more);
 }

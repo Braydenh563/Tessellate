@@ -4,7 +4,17 @@ All notable changes to Tessellate (formerly MemoryMap AI) are recorded here. The
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
+<<<<<<< HEAD
 - Tests: the six routes no test named (`DELETE /mcp-servers/{name}`, `POST /mcp-servers/{name}/refresh`, `PUT /mcp-servers/{name}/tools`, the blind vote, `POST /models/llama-server/start`, `POST /review/{card_id}/restore`) are each called with a success and a refusal; none was dead (each has a frontend caller).
+=======
+- Scratchpad: six one-off sweeps (docfocus, docoutline, doctaskbox, gate13, guidepanel, idecreate) are deleted, their findings being in this file and HISTORY; none is in stable.txt, gate.sh or a workflow.
+- Chat: the due answer's Next chips moved from `composer_plan.py` to `composer_due_lines.py`, and `_due` is split by step (`_empty_window`, `_due_listing`) so it is under the complexity bar.
+- Scratchpad: the one-off `ocrdefer2053.js` sweep is deleted (its numbers are in the Library boot-bytes line above); 766 tracked files.
+- Boot JS: the fold count noun uses the default plural, the chat welcome fact reads `said?.` once, and the note meta fit measures the edited width with `?? 0` (app scripts 250,469 to under the 250,450 gzipped cap, cap unchanged).
+- Desk companion: the tray menu redraw marshalling moved from `desk_companion.py` (1988 lines) to `desk_companion_tray.py`; the line cap holds again.
+- Chat: the persona small talk and tapped-hello lines moved from `chat_extra.py` (813 lines) to `chat_greeting.py`; the 800-line bar holds again.
+- Library: the OCR reader's live-text and region-list helpers moved from `library-ocr-reads.js` (909 lines) to `library-ocr-live.js` (295), in the same lazy lists; the 800-line bar holds again.
+>>>>>>> worktree-agent-a198e9543fe95dc4b
 - Boards: a freehand stroke's end no longer calls the live-outline helper out of its scope (a ReferenceError on every smoothed stroke); the helper is passed in.
 - Code scanning: the CodeQL alerts of PR 391 are fixed at the cause (an assert with a side effect, two unclosed files, the Offline lock refusal built as a fixed sentence and logged rather than the exception text, dead names and a silent except explained).
 - Documents: word suggestions tune themselves to each writer, on the device. A word taken rises, a word typed past falls, a word taken and put back falls further; small decayed weights (at most 300, each within 4) are kept in the data folder as the `word_tune` preference, and Settings, General, Writing has Reset word suggestions with help and Undo. A simulated user's first-row hit rate rose from 0.25 to 1.0 over eight short sessions (L-documents-314).

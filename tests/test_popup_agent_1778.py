@@ -38,3 +38,10 @@ def test_the_plan_card_is_placed_before_an_empty_answer_box() -> None:
     start = js.index("onPlan: (event) => {")
     body = js[start : js.index("onStep:", start)]
     assert "placeStep(card)" in body and 'classList.contains("step-plan")' in body
+
+
+def test_the_popup_agent_draws_its_glyph_once():
+    """Owner 2026-12-21: the head's chip, its title and the input row each drew the agent glyph (3 before, 1 after)."""
+    html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+    card = html[html.index('id="command-palette-overlay"') : html.index('id="command-palette-results"')]
+    assert len(re.findall(r"ph-strategy", re.sub(r"<!--.*?-->", "", card, flags=re.S))) == 1

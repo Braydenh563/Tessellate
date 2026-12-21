@@ -365,7 +365,7 @@ function renderChatEmptyState() {
   fact.textContent = "\u00a0";
   empty.append(emblem, title, blurb, fact);
   apiJson("/chat/welcome").catch(() => null).then((said) => {
-    const text = said ? [said.line, said.fact].filter(Boolean).join(" ") : "";
+    const text = [said?.line, said?.fact].filter(Boolean).join(" ");
     if (text) fact.textContent = text;
     else fact.remove();
   });

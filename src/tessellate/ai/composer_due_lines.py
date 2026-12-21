@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from datetime import date, timedelta
 
-from tessellate.ai import study
+from tessellate.ai import realise, study
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -93,6 +94,25 @@ def later_lines(later: list, found: list, short) -> list[str]:  # noqa: ANN001
     shown = {e.text for e in found}
     more = [e for e in later if e.text not in shown and (e.kind in ("reminder", "goal") or _DUE_WORDED.search(e.text))][:3]
     return ["", "**Due later**", *[f"- {e.text} ({short(e.day)})" for e in more]] if more else []
+
+
+def item_chips(found: list, today: date, limit: int) -> list[str]:
+    """The Next chips an answer's own items give (audit 1028 E67): open the
+    first note listed, and set a reminder for the first dated note line. Each
+    is a sentence the app acts on; a reminder item already is one."""
+    named = next((e for e in found[:limit] if e.kind in ("note", "reminder") and e.note_id is not None and chip_title(e.title)), None)
+    if named is None:
+        return []
+    title = chip_title(named.title)
+    when = "today" if named.day == today else "tomorrow" if named.day == today + timedelta(days=1) else f"on {realise.say_day(named.day, weekday=False)}"
+    return [f"Open the {title} note", *([] if named.kind == "reminder" else [f"Remind me about {title} {when}"])]  #: a reminder is already one
+
+
+def chip_title(title: str) -> str:
+    """A note's name as a chip says it, or "" when it is cut short or holds a
+    mark the ask would trip on."""
+    title = " ".join((title or "").split())
+    return "" if not title or title.endswith("…") or len(title) > 40 or re.search(r"[\"“”‘’\[\]#]", title) else title
 
 
 def cites(found: list) -> list[dict]:

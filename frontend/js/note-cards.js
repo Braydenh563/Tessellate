@@ -424,7 +424,7 @@ noteMetaFit.measure = (line, right, before) => {
     fitAt,
     natural: scroll > fitAt ? scroll : null,
     edited,
-    editedWidth: edited ? edited.getBoundingClientRect().width : 0,
+    editedWidth: edited?.getBoundingClientRect().width ?? 0,
     spans: folds.map((el) => right(el) - before(el)),
     first,
     gap: first && folds.length ? gap(first) - gap(more) : 0,
@@ -494,7 +494,7 @@ function fitNoteMetas(metas) {
   //: sweep): measure from its parent's left edge instead.
   const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
   const span = (el) => right(el) - before(el);
-  const foldNoun = (fold) => (fold.some((el) => el.dataset.offer) ? nounCount(fold.length, "more suggestion", "more suggestions") : nounCount(fold.length, "more tag", "more tags"));
+  const foldNoun = (fold) => nounCount(fold.length, fold.some((el) => el.dataset.offer) ? "more suggestion" : "more tag");
   //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
   //: Those are left alone (one shared read), and only the rest are refitted.
   //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
