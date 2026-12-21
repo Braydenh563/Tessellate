@@ -57,7 +57,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock
-from tessellate.search import title_rank
+from tessellate.search import index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
     _SOURCES,
@@ -86,10 +86,10 @@ ENTRY_KINDS = ("note", "board", "map")
 #: nodes carry an id of something indexed in its own right.
 _WORDED_OBJECT_KINDS = ("text", "topic")
 
-#: The FTS5 table's columns, in order. The first three are indexed (they are
-#: what a query matches against); the rest are UNINDEXED, which in FTS5 means
-#: "stored and readable, but not searchable": they are filters and payload, and
-#: indexing them would let a note about "the file" match `has:file`.
+#: A row's columns, in order, as `search_rows` reads them back. The first three
+#: are the FTS5 table's (what a query matches against); the rest live only in
+#: `search_docs` (`index_store`): they are filters and payload, and indexing
+#: them would let a note about "the file" match `has:file`.
 _COLUMNS = (
     "title",
     "body",
@@ -141,20 +141,11 @@ def ensure_table(connection) -> bool:  # noqa: ANN001  # a SQLAlchemy Connection
 
     Called from `DatabaseManager.__init__` beside `_ensure_fts5`, the same
     additive convention every other schema change here follows.
+    An index of the shape before L-general-1564 is converted on the spot (the
+    Alembic migration does the same; this covers a start where it did not run).
     """
-    existed = connection.exec_driver_sql(
-        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='search_index'"
-    ).scalar()
-    if existed:
-        return False
-    columns = ", ".join(
-        column if column in ("title", "body", "tags") else f"{column} UNINDEXED"
-        for column in _COLUMNS
-    )
-    connection.exec_driver_sql(
-        f"CREATE VIRTUAL TABLE search_index USING fts5({columns}, tokenize='porter unicode61')"
-    )
-    return True
+    index_store.convert(connection)
+    return index_store.create(connection)
 
 
 def _rowid(source: Source, ref_id: int) -> int:
@@ -169,24 +160,22 @@ def _write(connection, source: Source, ref_id: int, row: Row | None) -> None:  #
     private" without branching.
     """
     rowid = _rowid(source, ref_id)
-    connection.exec_driver_sql("DELETE FROM search_index WHERE rowid = ?", (rowid,))
+    index_store.delete(connection, [rowid])
     if row is None:
         return
-    connection.exec_driver_sql(
-        f"INSERT INTO search_index(rowid, {', '.join(_COLUMNS)}) "
-        f"VALUES ({', '.join('?' * (len(_COLUMNS) + 1))})",
-        (
-            rowid,
-            row.title,
-            row.body,
-            row.tags,
-            source.kind,
-            int(ref_id),
-            source.name,
-            row.space,
-            row.flags,
-            row.written,
-        ),
+    index_store.insert(
+        connection,
+        rowid,
+        title=row.title,
+        body=row.body,
+        tags=row.tags,
+        kind=source.kind,
+        ref_id=int(ref_id),
+        source=source.name,
+        space=row.space,
+        flags=row.flags,
+        written=row.written,
+        entry_text=row.entry_text,
     )
 
 
@@ -376,7 +365,7 @@ def reconcile_boards(session: Session) -> bool:
         existing = {
             int(ref_id): (title, body, tags, space, flags, written)
             for ref_id, title, body, tags, space, flags, written in connection.exec_driver_sql(
-                "SELECT ref_id, title, body, tags, space, flags, written FROM search_index "
+                "SELECT ref_id, title, body, tags, space, flags, written FROM search_rows "
                 "WHERE rowid >= ? AND rowid < ?",
                 (low, high),
             ).all()
@@ -430,18 +419,9 @@ def forget(session: Session, model: type, ids: Iterable[int]) -> int:
     if not wanted or _table_missing(session):
         return 0
     rowids = [_rowid(source, ref_id) for source in _BY_MODEL.get(model, ()) for ref_id in wanted]
-    removed = 0
-    connection = session.connection()
-    # In chunks: SQLite's default bound-parameter ceiling is 999 on older
-    # builds, and a bin can hold more notes than that.
-    for start in range(0, len(rowids), 500):
-        chunk = rowids[start : start + 500]
-        result = connection.exec_driver_sql(
-            f"DELETE FROM search_index WHERE rowid IN ({', '.join('?' * len(chunk))})",
-            tuple(chunk),
-        )
-        removed += max(result.rowcount or 0, 0)
-    return removed
+    # In chunks inside: SQLite's default bound-parameter ceiling is 999 on
+    # older builds, and a bin can hold more notes than that.
+    return index_store.delete(session.connection(), rowids)
 
 
 #: When the index was last rebuilt from scratch in this process, and with how
@@ -474,10 +454,7 @@ def rebuild(session: Session, only: str | None = None) -> dict[str, int]:
     for source in _SOURCES.values():
         if only and source.name != only:
             continue
-        connection.exec_driver_sql(
-            "DELETE FROM search_index WHERE rowid >= ? AND rowid < ?",
-            (source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE),
-        )
+        index_store.delete_range(connection, source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE)
         for ref_id, row in source.scan(session):
             _write(connection, source, ref_id, row)
             written[source.kind] += 1
@@ -493,7 +470,7 @@ def counts(session: Session) -> dict[str, int]:
     tally = {kind: 0 for kind in KINDS}
     if _table_missing(session):
         return tally
-    rows = session.execute(text("SELECT kind, count(*) FROM search_index GROUP BY kind")).all()
+    rows = session.execute(text("SELECT kind, count(*) FROM search_docs GROUP BY kind")).all()
     for kind, count in rows:
         if kind in tally:
             tally[kind] = int(count)
@@ -620,6 +597,7 @@ def _entry_row(entry, *, want: str) -> Row | None:  # noqa: ANN001
     return Row(
         title=_first_line(content),
         body=body,
+        entry_text=content,
         tags=_tagstext(getattr(entry, "tags", "[]")),
         space=getattr(entry, "workspace_id", "default") or "default",
         flags=" ".join(flags),
@@ -914,7 +892,7 @@ def reconcile_sources(session: Session) -> bool:
         source = _SOURCES[name]
         low, high = source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE
         held = connection.exec_driver_sql(
-            "SELECT 1 FROM search_index WHERE rowid >= ? AND rowid < ? LIMIT 1", (low, high)
+            "SELECT 1 FROM search_docs WHERE rowid >= ? AND rowid < ? LIMIT 1", (low, high)
         ).first()
         if held is not None or session.scalars(select(source.model.id).limit(1)).first() is None:
             continue
@@ -942,7 +920,7 @@ def reconcile_note_files(session: Session) -> bool:
     for owner in owners:
         entry = session.get(Entry, owner)
         row = source.read(entry) if entry is not None else None
-        held = connection.exec_driver_sql("SELECT body FROM search_index WHERE rowid = ?", (_rowid(source, owner),)).first()
+        held = connection.exec_driver_sql("SELECT body FROM search_rows WHERE rowid = ?", (_rowid(source, owner),)).first()
         if row is not None and held is not None and held[0] != row.body:
             _write(connection, source, owner, row)
             changed = True
@@ -975,7 +953,7 @@ def reconcile_private_files(session: Session) -> bool:
         held = {
             int(ref_id)
             for (ref_id,) in connection.exec_driver_sql(
-                "SELECT ref_id FROM search_index WHERE rowid >= ? AND rowid < ?", (low, high)
+                "SELECT ref_id FROM search_docs WHERE rowid >= ? AND rowid < ?", (low, high)
             ).all()
         }
         for ref_id in held & private:

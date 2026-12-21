@@ -72,7 +72,7 @@ def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dic
         return None
     #: "sour dough" is the title's "sourdough": two typed words that run together are one more word, covering both.
     joined = {a + b: (a, b) for a, b in zip(said, said[1:])}
-    rows = session.execute(text("SELECT kind, ref_id, title FROM search_index ORDER BY rowid DESC LIMIT :n"), {"n": MAX_TITLES}).all()
+    rows = session.execute(text("SELECT kind, ref_id, title FROM search_docs ORDER BY rowid DESC LIMIT :n"), {"n": MAX_TITLES}).all()
     related = {word: _reach(word, related_terms.related(word)) for word in words}
     best, best_key = None, (0.0, 0)
     for kind, ref_id, title in rows:
