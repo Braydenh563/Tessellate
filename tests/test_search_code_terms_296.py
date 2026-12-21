@@ -57,3 +57,23 @@ def test_found_and_hits_agree_for_a_symbol_query(client, conf):
     got = client.get("/search", params={"q": "x = 1"}).json()
     assert got["found"]["code"] == len([h for h in got["hits"] if h["kind"] == "code"]) == 1
     assert got["hits"][0]["snippet"] == "x = 1" and got["hits"][0]["type"] == "Python"
+
+
+def test_a_code_hit_names_its_line_and_quotes_it_whole_l_documents_2126(client, session):
+    from tessellate.core.database import Document
+
+    body = "\n".join(f"line {i}" for i in range(1, 6001)) + "\n    result = zorbfind(a, b)  # why\nlast\n"
+    doc = Document(title="big.py", content=body, file_type="py")
+    session.add(doc)
+    session.commit()
+    for q in ("zorbfind", "result = zorbfind"):
+        hit = next(h for h in client.get("/search", params={"q": q, "kind": "code"}).json()["hits"] if h["id"] == doc.id)
+        assert hit.get("line") == 6001, (q, {k: hit[k] for k in ("snippet", "source")})
+        assert hit["snippet"] == "result = zorbfind(a, b)  # why", q
+
+
+def test_the_finder_opens_a_code_hit_on_its_line_l_documents_2126():
+    from tests._app_js import JS_DIR
+
+    text = (JS_DIR / "search.js").read_text(encoding="utf-8")
+    assert "hit.line && jumpToDocLine(hit.line - 1)" in text

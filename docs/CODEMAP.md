@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10276, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32437, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10276, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32439, plan headings 682, app scripts 44, boot scripts 59, script files 664.
 
 ## Frontend functions (10276)
 
@@ -9395,35 +9395,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeFinder` | frontend/js/search.js:644 |
-| `finderActions` | frontend/js/search.js:132 |
-| `finderFeatureOffer` | frontend/js/search.js:409 |
-| `finderGroupAt` | frontend/js/search.js:428 |
-| `finderMove` | frontend/js/search.js:597 |
-| `finderOffer` | frontend/js/search.js:354 |
-| `finderOverlay` | frontend/js/search.js:127 |
-| `finderRender` | frontend/js/search.js:435 |
-| `finderRenderEmpty` | frontend/js/search.js:299 |
-| `finderRenderFilters` | frontend/js/search.js:424 |
-| `finderRenderNothing` | frontend/js/search.js:328 |
-| `finderResultsRole` | frontend/js/search.js:293 |
-| `finderSavedAs` | frontend/js/search.js:660 |
-| `finderSearch` | frontend/js/search.js:157 |
-| `finderSorted` | frontend/js/search.js:275 |
-| `finderSpellingOffer` | frontend/js/search.js:396 |
-| `finderSpellings` | frontend/js/search.js:384 |
-| `finderUse` | frontend/js/search.js:363 |
-| `finderWhyNothing` | frontend/js/search.js:346 |
-| `finderWordlist` | frontend/js/search.js:373 |
-| `forgetSavedFind` | frontend/js/search.js:775 |
-| `openFinder` | frontend/js/search.js:625 |
-| `persistSavedFinds` | frontend/js/search.js:736 |
-| `renameSavedFind` | frontend/js/search.js:766 |
-| `renderSavedFinds` | frontend/js/search.js:784 |
-| `saveFinderSearch` | frontend/js/search.js:745 |
-| `savedFinds` | frontend/js/search.js:732 |
-| `syncFinderStar` | frontend/js/search.js:664 |
-| `wireFinder` | frontend/js/search.js:674 |
+| `closeFinder` | frontend/js/search.js:645 |
+| `finderActions` | frontend/js/search.js:133 |
+| `finderFeatureOffer` | frontend/js/search.js:410 |
+| `finderGroupAt` | frontend/js/search.js:429 |
+| `finderMove` | frontend/js/search.js:598 |
+| `finderOffer` | frontend/js/search.js:355 |
+| `finderOverlay` | frontend/js/search.js:128 |
+| `finderRender` | frontend/js/search.js:436 |
+| `finderRenderEmpty` | frontend/js/search.js:300 |
+| `finderRenderFilters` | frontend/js/search.js:425 |
+| `finderRenderNothing` | frontend/js/search.js:329 |
+| `finderResultsRole` | frontend/js/search.js:294 |
+| `finderSavedAs` | frontend/js/search.js:661 |
+| `finderSearch` | frontend/js/search.js:158 |
+| `finderSorted` | frontend/js/search.js:276 |
+| `finderSpellingOffer` | frontend/js/search.js:397 |
+| `finderSpellings` | frontend/js/search.js:385 |
+| `finderUse` | frontend/js/search.js:364 |
+| `finderWhyNothing` | frontend/js/search.js:347 |
+| `finderWordlist` | frontend/js/search.js:374 |
+| `forgetSavedFind` | frontend/js/search.js:776 |
+| `openFinder` | frontend/js/search.js:626 |
+| `persistSavedFinds` | frontend/js/search.js:737 |
+| `renameSavedFind` | frontend/js/search.js:767 |
+| `renderSavedFinds` | frontend/js/search.js:785 |
+| `saveFinderSearch` | frontend/js/search.js:746 |
+| `savedFinds` | frontend/js/search.js:733 |
+| `syncFinderStar` | frontend/js/search.js:665 |
+| `wireFinder` | frontend/js/search.js:675 |
 
 ### frontend/js/selection-popup.js (9)
 
@@ -39164,13 +39164,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stats` | src/tessellate/search/chunks.py:390 |
 | `vector_from_blob` | src/tessellate/search/chunks.py:43 |
 
-### src/tessellate/search/code_literal.py (3)
+### src/tessellate/search/code_literal.py (2)
 
 | Name | File:line |
 |---|---|
-| `_line` | src/tessellate/search/code_literal.py:61 |
-| `find` | src/tessellate/search/code_literal.py:31 |
-| `wanted` | src/tessellate/search/code_literal.py:21 |
+| `find` | src/tessellate/search/code_literal.py:32 |
+| `wanted` | src/tessellate/search/code_literal.py:22 |
 
 ### src/tessellate/search/derived_is.py (5)
 
@@ -39187,80 +39186,80 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Hit` | src/tessellate/search/engine.py:99 |
-| `_Matrix` | src/tessellate/search/engine.py:146 |
-| `_asks_for_something` | src/tessellate/search/engine.py:1462 |
-| `_backend_id` | src/tessellate/search/engine.py:523 |
-| `_by_category` | src/tessellate/search/engine.py:1214 |
-| `_by_flags_and_title` | src/tessellate/search/engine.py:1300 |
-| `_by_group` | src/tessellate/search/engine.py:1225 |
-| `_by_tag_count` | src/tessellate/search/engine.py:1245 |
-| `_by_tags` | src/tessellate/search/engine.py:1312 |
-| `_candidate_rows` | src/tessellate/search/engine.py:1264 |
-| `_candidates` | src/tessellate/search/engine.py:861 |
-| `_compact` | src/tessellate/search/engine.py:690 |
-| `_cosine_scores` | src/tessellate/search/engine.py:1679 |
-| `_explain` | src/tessellate/search/engine.py:1022 |
-| `_filter_only` | src/tessellate/search/engine.py:894 |
-| `_filter_rows` | src/tessellate/search/engine.py:1322 |
-| `_flag_filters` | src/tessellate/search/engine.py:1073 |
-| `_forget` | src/tessellate/search/engine.py:652 |
-| `_forget_from` | src/tessellate/search/engine.py:661 |
-| `_has_attachment_ids` | src/tessellate/search/engine.py:1080 |
-| `_has_ids` | src/tessellate/search/engine.py:1110 |
-| `_having` | src/tessellate/search/engine.py:1293 |
-| `_hit_for` | src/tessellate/search/engine.py:1363 |
-| `_hops_from` | src/tessellate/search/engine.py:978 |
-| `_in_scope` | src/tessellate/search/engine.py:1185 |
-| `_keep_matrix_in_step` | src/tessellate/search/engine.py:562 |
-| `_keyword_pass` | src/tessellate/search/engine.py:932 |
-| `_like` | src/tessellate/search/engine.py:1421 |
-| `_literal_terms` | src/tessellate/search/engine.py:1409 |
-| `_live_matrix` | src/tessellate/search/engine.py:547 |
-| `_load_all_vectors` | src/tessellate/search/engine.py:274 |
-| `_match_expression` | src/tessellate/search/engine.py:731 |
-| `_matrix_key` | src/tessellate/search/engine.py:244 |
-| `_meaning_rows` | src/tessellate/search/engine.py:1655 |
-| `_mentions` | src/tessellate/search/engine.py:924 |
-| `_narrow` | src/tessellate/search/engine.py:807 |
-| `_nearest_by_meaning` | src/tessellate/search/engine.py:1621 |
-| `_own_snippet` | src/tessellate/search/engine.py:1349 |
-| `_plan_terms` | src/tessellate/search/engine.py:1170 |
-| `_put` | src/tessellate/search/engine.py:606 |
-| `_rank_rows` | src/tessellate/search/engine.py:1385 |
-| `_ranked` | src/tessellate/search/engine.py:1466 |
-| `_reach_count` | src/tessellate/search/engine.py:1547 |
-| `_readable` | src/tessellate/search/engine.py:343 |
-| `_reads_by_limit` | src/tessellate/search/engine.py:1492 |
-| `_reconcile` | src/tessellate/search/engine.py:453 |
-| `_remember` | src/tessellate/search/engine.py:584 |
-| `_row_has` | src/tessellate/search/engine.py:1146 |
-| `_row_ids` | src/tessellate/search/engine.py:264 |
-| `_search_space` | src/tessellate/search/engine.py:1210 |
-| `_session_space` | src/tessellate/search/engine.py:787 |
-| `_snippet` | src/tessellate/search/engine.py:1054 |
-| `_space_clause` | src/tessellate/search/engine.py:767 |
-| `_substring_rows` | src/tessellate/search/engine.py:968 |
-| `_table_fingerprint` | src/tessellate/search/engine.py:249 |
-| `_term_groups` | src/tessellate/search/engine.py:708 |
-| `_title_terms` | src/tessellate/search/engine.py:723 |
-| `_unit` | src/tessellate/search/engine.py:363 |
-| `_warm_matrix` | src/tessellate/search/engine.py:1604 |
-| `_with_meaning` | src/tessellate/search/engine.py:1567 |
-| `_without` | src/tessellate/search/engine.py:1342 |
-| `_without_categories` | src/tessellate/search/engine.py:1253 |
-| `cached_similar_pairs` | src/tessellate/search/engine.py:1784 |
-| `current_matrix` | src/tessellate/search/engine.py:392 |
-| `forget_vector` | src/tessellate/search/engine.py:638 |
-| `index_counts` | src/tessellate/search/engine.py:703 |
-| `match_ids` | src/tessellate/search/engine.py:1425 |
-| `related` | src/tessellate/search/engine.py:1714 |
-| `rows_for` | src/tessellate/search/engine.py:427 |
-| `search` | src/tessellate/search/engine.py:1497 |
-| `search_with_reach` | src/tessellate/search/engine.py:1522 |
-| `stats` | src/tessellate/search/engine.py:1830 |
-| `vector_view` | src/tessellate/search/engine.py:503 |
-| `vectors_by_id` | src/tessellate/search/engine.py:1738 |
-| `warm_vectors` | src/tessellate/search/engine.py:370 |
+| `_Matrix` | src/tessellate/search/engine.py:149 |
+| `_asks_for_something` | src/tessellate/search/engine.py:1468 |
+| `_backend_id` | src/tessellate/search/engine.py:526 |
+| `_by_category` | src/tessellate/search/engine.py:1217 |
+| `_by_flags_and_title` | src/tessellate/search/engine.py:1303 |
+| `_by_group` | src/tessellate/search/engine.py:1228 |
+| `_by_tag_count` | src/tessellate/search/engine.py:1248 |
+| `_by_tags` | src/tessellate/search/engine.py:1315 |
+| `_candidate_rows` | src/tessellate/search/engine.py:1267 |
+| `_candidates` | src/tessellate/search/engine.py:864 |
+| `_compact` | src/tessellate/search/engine.py:693 |
+| `_cosine_scores` | src/tessellate/search/engine.py:1685 |
+| `_explain` | src/tessellate/search/engine.py:1025 |
+| `_filter_only` | src/tessellate/search/engine.py:897 |
+| `_filter_rows` | src/tessellate/search/engine.py:1325 |
+| `_flag_filters` | src/tessellate/search/engine.py:1076 |
+| `_forget` | src/tessellate/search/engine.py:655 |
+| `_forget_from` | src/tessellate/search/engine.py:664 |
+| `_has_attachment_ids` | src/tessellate/search/engine.py:1083 |
+| `_has_ids` | src/tessellate/search/engine.py:1113 |
+| `_having` | src/tessellate/search/engine.py:1296 |
+| `_hit_for` | src/tessellate/search/engine.py:1366 |
+| `_hops_from` | src/tessellate/search/engine.py:981 |
+| `_in_scope` | src/tessellate/search/engine.py:1188 |
+| `_keep_matrix_in_step` | src/tessellate/search/engine.py:565 |
+| `_keyword_pass` | src/tessellate/search/engine.py:935 |
+| `_like` | src/tessellate/search/engine.py:1427 |
+| `_literal_terms` | src/tessellate/search/engine.py:1415 |
+| `_live_matrix` | src/tessellate/search/engine.py:550 |
+| `_load_all_vectors` | src/tessellate/search/engine.py:277 |
+| `_match_expression` | src/tessellate/search/engine.py:734 |
+| `_matrix_key` | src/tessellate/search/engine.py:247 |
+| `_meaning_rows` | src/tessellate/search/engine.py:1661 |
+| `_mentions` | src/tessellate/search/engine.py:927 |
+| `_narrow` | src/tessellate/search/engine.py:810 |
+| `_nearest_by_meaning` | src/tessellate/search/engine.py:1627 |
+| `_own_snippet` | src/tessellate/search/engine.py:1352 |
+| `_plan_terms` | src/tessellate/search/engine.py:1173 |
+| `_put` | src/tessellate/search/engine.py:609 |
+| `_rank_rows` | src/tessellate/search/engine.py:1391 |
+| `_ranked` | src/tessellate/search/engine.py:1472 |
+| `_reach_count` | src/tessellate/search/engine.py:1553 |
+| `_readable` | src/tessellate/search/engine.py:346 |
+| `_reads_by_limit` | src/tessellate/search/engine.py:1498 |
+| `_reconcile` | src/tessellate/search/engine.py:456 |
+| `_remember` | src/tessellate/search/engine.py:587 |
+| `_row_has` | src/tessellate/search/engine.py:1149 |
+| `_row_ids` | src/tessellate/search/engine.py:267 |
+| `_search_space` | src/tessellate/search/engine.py:1213 |
+| `_session_space` | src/tessellate/search/engine.py:790 |
+| `_snippet` | src/tessellate/search/engine.py:1057 |
+| `_space_clause` | src/tessellate/search/engine.py:770 |
+| `_substring_rows` | src/tessellate/search/engine.py:971 |
+| `_table_fingerprint` | src/tessellate/search/engine.py:252 |
+| `_term_groups` | src/tessellate/search/engine.py:711 |
+| `_title_terms` | src/tessellate/search/engine.py:726 |
+| `_unit` | src/tessellate/search/engine.py:366 |
+| `_warm_matrix` | src/tessellate/search/engine.py:1610 |
+| `_with_meaning` | src/tessellate/search/engine.py:1573 |
+| `_without` | src/tessellate/search/engine.py:1345 |
+| `_without_categories` | src/tessellate/search/engine.py:1256 |
+| `cached_similar_pairs` | src/tessellate/search/engine.py:1790 |
+| `current_matrix` | src/tessellate/search/engine.py:395 |
+| `forget_vector` | src/tessellate/search/engine.py:641 |
+| `index_counts` | src/tessellate/search/engine.py:706 |
+| `match_ids` | src/tessellate/search/engine.py:1431 |
+| `related` | src/tessellate/search/engine.py:1720 |
+| `rows_for` | src/tessellate/search/engine.py:430 |
+| `search` | src/tessellate/search/engine.py:1503 |
+| `search_with_reach` | src/tessellate/search/engine.py:1528 |
+| `stats` | src/tessellate/search/engine.py:1836 |
+| `vector_view` | src/tessellate/search/engine.py:506 |
+| `vectors_by_id` | src/tessellate/search/engine.py:1744 |
+| `warm_vectors` | src/tessellate/search/engine.py:373 |
 
 ### src/tessellate/search/explain_words.py (3)
 
@@ -39701,13 +39700,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `getpwuid` | src/tessellate/search/searxng_settings.py:202 |
 | `settings_path` | src/tessellate/search/searxng_settings.py:264 |
 
-### src/tessellate/search/snippet.py (3)
+### src/tessellate/search/snippet.py (4)
 
 | Name | File:line |
 |---|---|
-| `_flat` | src/tessellate/search/snippet.py:13 |
-| `clip_words` | src/tessellate/search/snippet.py:17 |
-| `window_words` | src/tessellate/search/snippet.py:32 |
+| `_flat` | src/tessellate/search/snippet.py:15 |
+| `clip_words` | src/tessellate/search/snippet.py:19 |
+| `code_line` | src/tessellate/search/snippet.py:60 |
+| `window_words` | src/tessellate/search/snippet.py:34 |
 
 ### src/tessellate/search/title_rank.py (7)
 
@@ -39790,7 +39790,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32437)
+## Tests (32439)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43705,7 +43705,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sealed_writes_670.py | 12 |
 | tests/test_search_box.py | 23 |
 | tests/test_search_boxes_debounce_l_general_512.py | 3 |
-| tests/test_search_code_terms_296.py | 7 |
+| tests/test_search_code_terms_296.py | 9 |
 | tests/test_search_engine.py | 57 |
 | tests/test_search_engine_spec.py | 5 |
 | tests/test_search_every_kind.py | 13 |
@@ -45317,7 +45317,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:594 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:359 |
+| Plan session briefs | docs/roadmap/LEDGER.md:358 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:523 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
@@ -45375,27 +45375,27 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:58 |
-| chat | docs/roadmap/LEDGER.md:375 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:459 |
+| chat | docs/roadmap/LEDGER.md:374 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:458 |
 | documents | docs/roadmap/LEDGER.md:76 |
 | documents | docs/roadmap/LEDGER.md:84 |
-| documents | docs/roadmap/LEDGER.md:399 |
+| documents | docs/roadmap/LEDGER.md:398 |
 | general | docs/roadmap/LEDGER.md:99 |
 | graph | docs/roadmap/LEDGER.md:54 |
-| graph | docs/roadmap/LEDGER.md:363 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:471 |
+| graph | docs/roadmap/LEDGER.md:362 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:470 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:529 |
 | mindmap | docs/roadmap/LEDGER.md:80 |
 | mindmap | docs/roadmap/LEDGER.md:86 |
-| mindmap | docs/roadmap/LEDGER.md:411 |
+| mindmap | docs/roadmap/LEDGER.md:410 |
 | timeline | docs/roadmap/LEDGER.md:92 |
-| timeline | docs/roadmap/LEDGER.md:435 |
+| timeline | docs/roadmap/LEDGER.md:434 |
 | ui-modernisation | docs/roadmap/LEDGER.md:88 |
-| ui-modernisation | docs/roadmap/LEDGER.md:423 |
+| ui-modernisation | docs/roadmap/LEDGER.md:422 |
 | whiteboard | docs/roadmap/LEDGER.md:72 |
-| whiteboard | docs/roadmap/LEDGER.md:387 |
+| whiteboard | docs/roadmap/LEDGER.md:386 |
 | world-class | docs/roadmap/LEDGER.md:94 |
-| world-class | docs/roadmap/LEDGER.md:447 |
+| world-class | docs/roadmap/LEDGER.md:446 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:303 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:309 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:315 |

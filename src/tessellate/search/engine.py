@@ -69,7 +69,7 @@ from tessellate.search import query as query_understanding
 from tessellate.search import related_pass, rerank, search_manager, title_rank
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
-from tessellate.search.snippet import clip_words, window_words
+from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:
     # Annotation-only: see ai/embeddings.py's own TYPE_CHECKING import for
@@ -116,6 +116,8 @@ class Hit:
     space: str = "default"
     written: str = ""
     flags: str = ""
+    #: A code file's matched line, counted from 1 (L-documents-2126); 0 for every other hit.
+    line: int = 0
 
     def as_dict(self) -> dict:
         return {
@@ -130,6 +132,7 @@ class Hit:
             "space": self.space,
             "written": self.written,
             "flags": self.flags.split() if self.flags else [],
+            **({"line": self.line} if self.line else {}),
         }
 
 
@@ -1367,12 +1370,15 @@ def _hit_for(scored: Scored, terms: list) -> Hit:
     explanation are the dear half of ranking, and writing them for all 200
     candidates to hand back 21 was over a third of a search."""
     row = scored.row
+    #: A code file quotes the line it matched, with its own spacing, and says which line that is.
+    found = code_line(row["body"], terms) if row["source"] == "code_files" else None
     return Hit(
         kind=row["kind"],
         ref_id=row["ref_id"],
         source=row["source"],
         title=row["title"] or _snippet(row["body"], terms, 60),
-        snippet=_own_snippet(row, terms),
+        snippet=found[1] if found and found[1] else _own_snippet(row, terms),
+        line=found[0] if found else 0,
         scores=scored.scores,
         score=scored.score,
         explain=_explain(scored.scores, row, terms, scored.hop),
