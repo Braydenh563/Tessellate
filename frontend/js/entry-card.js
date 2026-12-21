@@ -701,7 +701,7 @@
             [
               {
                 label: "ph:sparkle File by meaning now",
-                title: "Stop waiting for Atlas and file it by what it's about",
+                title: "File it by meaning now", description: "Stop waiting for Atlas and file it by what it's about",
                 run: stop("fallback", (category) => `Filed under “${category}” by meaning.`),
               },
               {
@@ -711,7 +711,7 @@
               },
               {
                 label: "ph:folder-simple File it myself",
-                title: "Stop filing, then pick its category yourself",
+                title: "Stop filing and pick a category", description: "Stop filing, then pick its category yourself",
                 run: stop(
                   "keep",
                   () => "Filing stopped. Drag it onto a category in the sidebar, or edit it to pick one."
@@ -1280,7 +1280,7 @@
           if (link.reason) {
             items.push({ label: "ph:eraser Clear the reason", title: "Keep the link, drop its reason", run: clearReason, group: "reason" });
           }
-          items.push({ label: "ph:tag Kind and properties…", title: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
+          items.push({ label: "ph:tag Kind and properties…", title: "Link kind and properties", description: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
           items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
           connection.appendChild(linkKebab(items, `Actions for the link to ${label || "a note without a title"}`));
         }

@@ -1519,7 +1519,7 @@ function dashMoreItems(entries) {
     const preview = clipText(notePreviewText(last.content || "").replace(/\s+/g, " ").trim(), 30) || "your last note";
     items.push({
       label: `ph:arrow-u-up-left Continue: ${preview}`,
-      title: "Opens the note you opened or edited most recently",
+      title: "Open your latest note", description: "Opens the note you opened or edited most recently",
       group: "resume",
       run: () => flashEntry(last.id),
     });
@@ -1528,7 +1528,7 @@ function dashMoreItems(entries) {
   if (drafts.length) {
     items.push({
       label: `ph:pencil-simple-line Drafts: ${drafts.length} waiting`,
-      title: "Notes you saved as drafts, newest first, to finish later",
+      title: "Notes saved as drafts", description: "Notes you saved as drafts, newest first, to finish later",
       group: "resume",
       run: () => openDrafts(),
     });
@@ -1572,7 +1572,7 @@ function dashCustomiseItems() {
   items.push({ label: "ph:squares-four Widgets\u2026", title: "Add, remove or widen any widget", group: "page", run: () => $("dash-widgets-open").click() });
   items.push({
     label: dashEditMode ? "ph:check Done editing" : "ph:arrows-out-cardinal Edit layout",
-    title: "Move, widen and remove the widgets on this page",
+    title: "Move, widen and remove widgets", description: "Move, widen and remove the widgets on this page",
     group: "page",
     run: () => $("dash-edit").click(),
   });
@@ -1580,26 +1580,26 @@ function dashCustomiseItems() {
   if (prefs.get("getStartedHidden", null) === "1" || prefs.get("getStartedDone", null) === "1") {
     items.push({
       label: "ph:list-checks Show first steps",
-      title: "The first steps card and button, as they were",
+      title: "Show the first steps card", description: "The first steps card and button, as they were",
       group: "page",
       run: () => lazyScript("/js/first-run.js").then(() => getStartedShow()),
     });
   }
-  items.push({ label: "ph:pencil-simple Edit quick access", title: "Add, remove and reorder the Quick access tiles", group: "quick", run: () => { quickEditing = true; renderQuickLinks(); } });
+  items.push({ label: "ph:pencil-simple Edit quick access", title: "Edit the Quick access tiles", description: "Add, remove and reorder the Quick access tiles", group: "quick", run: () => { quickEditing = true; renderQuickLinks(); } });
   //: The colours alone, keeping the tiles (INBOX 603, the owner: "reset the
   //: highlights on the quick access back to default or at least the first
   //: one being auto highlighted"). Only when one has been chosen.
   if (Object.keys(prefsCache?.dashboard_quick_tints || {}).length) {
     items.push({
       label: "ph:palette Reset highlights",
-      title: "No colours chosen: the first tile is highlighted again",
+      title: "Reset the tile highlights", description: "No colours chosen: the first tile is highlighted again",
       group: "quick",
       run: async () => { await saveQuickTints({}); renderQuickLinks(); renderDashMore(); },
     });
   }
   items.push({
     label: "ph:arrow-counter-clockwise Reset quick access",
-    title: "Back to New note, Ask your notes, Sketch, Remind me and New meeting, the first highlighted",
+    title: "Reset the Quick access tiles", description: "Back to New note, Ask your notes, Sketch, Remind me and New meeting, the first highlighted",
     group: "quick",
     run: async () => { await saveQuickAccess([]); await saveQuickTints({}); renderQuickLinks(); },
   });

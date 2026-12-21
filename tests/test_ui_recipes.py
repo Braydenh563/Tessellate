@@ -9681,9 +9681,9 @@ def test_every_search_input_sits_in_a_search_field_well() -> None:
 # JS-built dialog fields not yet on the recipe (LEDGER row L-ui-modernisation-1368, filed with
 # L-ui-modernisation-486): each is a hand-made box in a lazy dialog. The set only shrinks.
 JS_SEARCH_FIELD_EXCEPTIONS = {
-    "categories-panel.js:64", "tag-manager.js:462",  # `.manage-cat-search` span with its own icon and clear
-    "diagram-multi.js:202", "diagram-style.js:165",  # `search-field` put on the input itself, not on a well
-    "entity-page.js:299", "lightbox-doc.js:87", "quick-access.js:261",  # a bare `.type = "search"` box
+    # The lightbox is a media viewer on its own dark ground (DESIGN.md: "a picture is not a card"), and its find
+    # input is shown and hidden by class from eight places, so it keeps its own light-on-dark box.
+    "lightbox-doc.js:87",
 }
 
 

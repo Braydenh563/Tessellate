@@ -622,7 +622,8 @@ function renderLibraryFilters() {
     // place to remember, not a better one.
     if (kind.key === "activity") {
       button.classList.add("library-chip-activity");
-      button.title = "What you did: a record, not a kind of thing you made";
+      button.title = "What you did, not a thing made";
+      button.setAttribute("aria-description", "What you did: a record, not a kind of thing you made");
     }
     const icon = document.createElement("span");
     setLabel(icon, kind.icon);

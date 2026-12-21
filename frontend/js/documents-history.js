@@ -503,7 +503,8 @@
     changes.type = "button";
     changes.className = "ghost small";
     changes.textContent = "Changes";
-    changes.title = "What changed between this version and the one after it";
+    changes.title = "Show what changed";
+    changes.setAttribute("aria-description", "What changed between this version and the one after it");
     changes.setAttribute("aria-expanded", "false");
     changes.addEventListener("click", () => toggleDocHistoryDiff(entry, row, changes, diffBox));
 
@@ -511,7 +512,8 @@
     view.type = "button";
     view.className = "ghost small";
     view.textContent = "View";
-    view.title = "Read this version without changing anything";
+    view.title = "Read this version";
+    view.setAttribute("aria-description", "Read this version without changing anything");
     view.addEventListener("click", async () => {
       const full = await apiJson(
         `/documents/${currentDoc.id}/revisions/${entry.id}`

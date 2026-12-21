@@ -11,7 +11,8 @@ function contentsWireTopicHeading(heading, key) {
   const names = contentsTopicNames();
   const topic = (contentsTopics?.topics || []).find((t) => names.get(t.id) === key);
   if (!topic) return;
-  heading.title = "F2 or right-click to rename this topic or show it on the graph";
+  heading.title = "Rename or show on the graph";
+  heading.setAttribute("aria-description", "F2 or right-click to rename this topic or show it on the graph");
   heading.addEventListener("keydown", (event) => {
     if (event.key !== "F2") return;
     event.preventDefault();
@@ -39,7 +40,8 @@ function contentsRenameTopic(heading, topic) {
   field.className = "graph-topic-rename";
   field.value = topic.name;
   field.setAttribute("aria-label", `Rename the topic ${topic.name}`);
-  field.title = "Enter to save, Escape to keep the name; empty brings the found name back";
+  field.title = "Enter to save, Escape to keep name";
+  field.setAttribute("aria-description", "Enter to save, Escape to keep the name; empty brings the found name back");
   //: Save and Cancel beside the field, as on the graph's topic card; their
   //: mousedown is kept off the field so its blur (which saves) does not fire
   //: before the press that means Cancel.

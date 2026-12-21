@@ -350,7 +350,8 @@
       askAi.type = "button";
       askAi.className = "doc-suggest-item doc-suggest-ai";
       setLabel(askAi, "ph:sparkle Ask Atlas for wordings\u2026");
-      askAi.title = "Have the local model suggest two or three other ways to put this";
+      askAi.title = "Suggest other ways to put this";
+      askAi.setAttribute("aria-description", "Have the local model suggest two or three other ways to put this");
       askAi.addEventListener("click", async () => {
         if (!currentDoc || !currentDoc.id) return toast("Save the document first.", "info");
         setLabel(askAi, "ph:hourglass Thinking\u2026");

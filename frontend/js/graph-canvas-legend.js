@@ -187,7 +187,7 @@
     if (s.hiddenIds.size) {
       const hidden = document.createElement("button");
       hidden.className = "legend-item legend-toggle legend-off";
-      hidden.title = "Show the notes hidden from this map again";
+      hidden.title = "Show the hidden notes again"; hidden.setAttribute("aria-description", "Show the notes hidden from this map again");
       hidden.textContent = `${s.hiddenIds.size} hidden on this map. Show`;
       hidden.addEventListener("click", () => {
         s.hiddenIds.clear();
@@ -413,7 +413,7 @@
     if (!legend || !words) return;
     const key = document.createElement("span");
     key.className = "legend-item legend-edge-key legend-size-key";
-    if (!tess) key.title = "Change what size means under Size, in the graph's options";
+    if (!tess) { key.title = "Change what size means"; key.setAttribute("aria-description", "Change what size means under Size, in the graph's options"); }
     //: Styled here, not in boot CSS (at its byte cap): the muted ink, the
     //: first dot at six tenths of the second.
     for (const scale of [0.6, 1]) {
@@ -547,7 +547,7 @@
     const play = document.getElementById("graph-time-play");
     if (play) {
       play.disabled = !(max > min);
-      if (play.disabled) play.title = "Every note has the same date, so there is nothing to play through";
+      if (play.disabled) { play.title = "Nothing to play: all dates the same"; play.setAttribute("aria-description", "Every note has the same date, so there is nothing to play through"); }
       else if (play.getAttribute("aria-pressed") !== "true") play.title = "Play through time";
     }
     const say = (value) => {

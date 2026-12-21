@@ -160,7 +160,7 @@
   function workspaceRows() {
     const list = saved();
     return [
-      ...list.map((w) => ({ label: `ph:layout ${w.name}`, title: "Open the panels this workspace was saved with", current: w.name === current, run: () => useWorkspace(w.name) })),
+      ...list.map((w) => ({ label: `ph:layout ${w.name}`, title: "Open this workspace's panels", description: "Open the panels this workspace was saved with", current: w.name === current, run: () => useWorkspace(w.name) })),
       { label: "ph:floppy-disk Save the open panels as a workspace…", group: "manage", run: () => saveWorkspace() },
       ...list.map((w) => ({ label: `ph:trash Delete ${w.name}`, group: "manage", danger: true, run: () => removeWorkspace(w.name) })),
     ];

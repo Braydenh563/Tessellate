@@ -1545,7 +1545,8 @@
   //: says why rather than just refusing.
   function tourDisable(button) {
     button.disabled = true;
-    button.title = "The guided tour is being fixed and is turned off for now.";
+    button.title = "Guided tour is turned off for now";
+    button.setAttribute("aria-description", "The guided tour is being fixed and is turned off for now.");
     button.setAttribute("aria-label", button.title);
   }
 

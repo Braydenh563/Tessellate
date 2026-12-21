@@ -575,7 +575,8 @@
     chip.className = `library-chip bookmark-folder-chip${active ? " active" : ""}`;
     withLook(chip, look.color);
     chip.setAttribute("aria-pressed", active ? "true" : "false");
-    chip.title = "Press to filter. Double-click or F2 to rename. Drag onto another folder to nest it.";
+    chip.title = "Press to filter; F2 to rename";
+    chip.setAttribute("aria-description", "Press to filter. Double-click or F2 to rename. Drag onto another folder to nest it.");
     const icon = document.createElement("span");
     icon.className = "bookmark-folder-icon";
     icon.setAttribute("aria-hidden", "true");

@@ -226,7 +226,8 @@ def test_the_manager_is_one_list_you_check_drag_and_save_once():
     assert 'type = "checkbox"' in manage and "note-picker-check" in manage
     assert "draggable" in manage and "dragover" in manage and "dragend" in manage
     assert "event.altKey" in manage and '"ArrowUp"' in manage and '"ArrowDown"' in manage
-    assert 'type = "search"' in manage and "QUICK_ACCESS_MAX" in manage
+    # The search box is built inside its .search-field well (L-ui-modernisation-2027), so it is markup, not a `.type =` line.
+    assert 'type="search"' in manage and "QUICK_ACCESS_MAX" in manage
     # Nothing is saved until Done: one commit in the whole manager, and it is Done's.
     assert manage.count("quickAccessCommit(") == 1
     assert "closes the picker and adds" not in manage

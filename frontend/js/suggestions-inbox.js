@@ -292,7 +292,7 @@
     };
     const dismiss = {
       label: "ph:x",
-      title: "Not the same: never suggest this pair again",
+      title: "Not the same: never suggest again", description: "Not the same: never suggest this pair again",
       run: () => {
         inboxCorrection("dismiss_merge", { a: m.keep_id, b: m.merge_id, signals }, "Dismissed a name merge");
         inboxDone("names", row);
@@ -348,7 +348,7 @@
     };
     const dismiss = {
       label: "ph:x",
-      title: "Not this type: never suggest it for this link again",
+      title: "Not this type: never suggest again", description: "Not this type: never suggest it for this link again",
       run: () => {
         inboxCorrection("dismiss_link_type", { link_id: t.link_id, link_type: t.link_type, signals: [t.link_type] }, "Dismissed a link type suggestion");
         inboxDone("types", row);
@@ -560,7 +560,7 @@
     };
     const backfill = {
       label: "ph:lightbulb Explain your existing links",
-      title: "For links you've already made elsewhere: work out why each one exists, first from how alike the notes are, then by asking Atlas to name the actual connection. Doesn't touch the suggestions below, which aren't links yet.",
+      title: "Explain your existing links", description: "For links you've already made elsewhere: work out why each one exists, first from how alike the notes are, then by asking Atlas to name the actual connection. Doesn't touch the suggestions below, which aren't links yet.",
       run: async () => {
         working("Explaining your links…");
         const result = await apiJson("/entries/links/backfill-reasons", { method: "POST", body: JSON.stringify({ ai: true }) }).catch((e) => {
@@ -606,7 +606,7 @@
     };
     const suggestReasons = {
       label: "ph:sparkle Suggest reasons",
-      title: "Ask Atlas to guess why each note pair below might be connected, and fill in any empty reason with its answer, still yours to edit or clear before linking.",
+      title: "Ask Atlas to guess the reasons", description: "Ask Atlas to guess why each note pair below might be connected, and fill in any empty reason with its answer, still yours to edit or clear before linking.",
       run: async () => {
         const targets = rowReasons.filter((r) => r.input.isConnected && !r.input.value.trim());
         if (!targets.length) {

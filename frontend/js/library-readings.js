@@ -109,7 +109,8 @@ function buildFileReadingSummary(image, summary, images) {
   //: say how: this opens the *document* with its reading under it (the
   //: lightbox), that opens the workspace where a page is read, corrected and
   //: re-read. Both were asked for; neither replaces the other.
-  open.title = "Open the file with its reading, page by page";
+  open.title = "Open the file with its reading";
+  open.setAttribute("aria-description", "Open the file with its reading, page by page");
   open.addEventListener("click", (event) => {
     event.stopPropagation();
     //: The same items the tile's own click builds, so both doors open the same
@@ -249,7 +250,8 @@ async function bulkDeleteLibraryMedia() {
     {
       checkbox: {
         label: "Also remove them from the notes that show them",
-        title: "Takes the ![image](…) out of every note that embeds these files. Links to them are left alone.",
+        title: "Take the images out of the notes",
+        description: "Takes the ![image](…) out of every note that embeds these files. Links to them are left alone.",
         checked: true,
       },
     },

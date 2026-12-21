@@ -517,7 +517,8 @@
     }
     rows.push({
       label: "ph:eye-slash Remove topic",
-      title: "Ungroup these notes: none is deleted, and Undo or a reset brings the topic back",
+      title: "Ungroup these notes, none deleted",
+      description: "Ungroup these notes: none is deleted, and Undo or a reset brings the topic back",
       run: () => gcTopicEditUndo(`Removed the topic “${topic.name}”`, gcTopicPost("/graph/topics/remove", topic.ids)),
     });
     return rows;
@@ -565,7 +566,8 @@
     field.className = "graph-topic-rename";
     field.value = topic.name;
     field.setAttribute("aria-label", `Rename the topic ${topic.name}`);
-    field.title = "Enter to save, Escape to keep the name; empty brings the found name back";
+    field.title = "Enter to save, Escape to keep";
+    field.setAttribute("aria-description", "Enter to save, Escape to keep the name; empty brings the found name back");
     if (anchor) {
       anchor.classList.add("hidden");
       anchor.after(field);

@@ -242,7 +242,8 @@
         undo.type = "button";
         undo.className = "ghost small";
         undo.textContent = "Undo";
-        undo.title = "Undo the last change on this board (Ctrl+Z)";
+        undo.title = "Undo the last change (Ctrl+Z)";
+        undo.setAttribute("aria-description", "Undo the last change on this board (Ctrl+Z)");
         const hint = document.createElement("span");
         hint.className = "muted";
         hint.textContent = "Drag a bar to move its dates.";

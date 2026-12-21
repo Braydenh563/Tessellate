@@ -52,6 +52,7 @@ function insightVerdicts(insight, onDone, send = insightSend) {
     button.type = "button";
     button.className = `insight-verdict is-${item.verdict}`;
     if (item.title) button.title = item.title;
+    if (item.description) button.setAttribute("aria-description", item.description);
     setLabel(button, item.label);
     button.addEventListener("click", () =>
       send(insight, item.verdict)

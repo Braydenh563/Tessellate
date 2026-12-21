@@ -1386,8 +1386,8 @@
       const none = surface.selectionStart === surface.selectionEnd;
       const group = "Selection";
       return [
-        { label: "New note from selection", group, disabled: none, title: "Start a note from the selected text, linked back here", run: () => docSelectionToNote(surface, "new") },
-        { label: "Add to note\u2026", group, disabled: none, title: "Append the selected text to a note you choose, linked back here", run: () => docSelectionToNote(surface, "add") },
+        { label: "New note from selection", group, disabled: none, title: "Start a note from the selection", description: "Start a note from the selected text, linked back here", run: () => docSelectionToNote(surface, "new") },
+        { label: "Add to note\u2026", group, disabled: none, title: "Add the selection to a note", description: "Append the selected text to a note you choose, linked back here", run: () => docSelectionToNote(surface, "add") },
       ];
     }
 
@@ -1420,7 +1420,7 @@
         })),
       },
       ...docSelectionNoteItems(docSurface()),
-      { label: "Turn into", group: "Block", title: "Change the block to a heading, list, quote or code", run: () => docTurnIntoMenu("doc-content", x, y) },
+      { label: "Turn into", group: "Block", title: "Change the block type", description: "Change the block to a heading, list, quote or code", run: () => docTurnIntoMenu("doc-content", x, y) },
       {
         label: "Select all",
         group: "Block",

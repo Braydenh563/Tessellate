@@ -280,7 +280,7 @@
       title: "Take this question off Ask again",
       run: () => forgetRecentQuestion(question),
     }));
-    items.push({ label: "ph:trash Clear question history", title: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
+    items.push({ label: "ph:trash Clear question history", title: "Clear all but pinned questions", description: "Clear every question you asked here (pinned ones are kept)", run: clearAskHistory });
     box.appendChild(kebabMenu(items, "Ask again options"));
   }
 

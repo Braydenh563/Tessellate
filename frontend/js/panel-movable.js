@@ -534,7 +534,8 @@
         btn.type = "button";
         btn.className = "icon-only ghost small dialog-head-btn panel-reset";
         btn.setAttribute("aria-label", "Put back in the middle");
-        btn.title = "Put back in the middle. Double-clicking the title bar does the same. Settings, Appearance, Panels open where you left them, turns remembering off.";
+        btn.title = "Put back in the middle";
+        btn.setAttribute("aria-description", "Put back in the middle. Double-clicking the title bar does the same. Settings, Appearance, Panels open where you left them, turns remembering off.");
         const icon = document.createElement("i");
         icon.className = "ph ph-arrow-counter-clockwise";
         icon.setAttribute("aria-hidden", "true");
@@ -550,7 +551,8 @@
         push.type = "button";
         push.className = "icon-only ghost small dialog-head-btn panel-push";
         push.setAttribute("aria-label", "Move the app aside while docked");
-        push.title = "Move the app aside while this panel is docked to a side";
+        push.title = "Move the app aside";
+        push.setAttribute("aria-description", "Move the app aside while this panel is docked to a side");
         push.hidden = true;
         const pushIcon = document.createElement("i");
         pushIcon.className = "ph ph-columns";
@@ -585,7 +587,8 @@
       grip.type = "button";
       grip.className = "panel-grip";
       grip.setAttribute("aria-label", "Move or resize this panel");
-      grip.title = "Drag to resize. Double-click resets the size. Arrow keys move, Shift and arrow keys resize, Home resets.";
+      grip.title = "Drag to resize";
+      grip.setAttribute("aria-description", "Drag to resize. Double-click resets the size. Arrow keys move, Shift and arrow keys resize, Home resets.");
       panel.appendChild(grip);
       st.grip = grip;
       panelGripRoom(grip, pad);

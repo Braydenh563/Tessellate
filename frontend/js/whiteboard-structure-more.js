@@ -321,7 +321,8 @@
     select.id = "wb-search-tag";
     select.className = "wb-search-tag";
     select.setAttribute("aria-label", "Show only items with this tag");
-    select.title = "Show only items with this tag; the rest is dimmed";
+    select.title = "Show only items with this tag";
+    select.setAttribute("aria-description", "Show only items with this tag; the rest is dimmed");
     fillTagSelect(select);
     select.addEventListener("focus", () => fillTagSelect(select));
     select.addEventListener("mousedown", () => fillTagSelect(select));

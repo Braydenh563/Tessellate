@@ -130,7 +130,8 @@ function graphSyncFocusChip() {
     exit.type = "button";
     exit.id = "graph-focus-exit";
     exit.className = "ghost small";
-    exit.title = "The graph is showing only the notes near one note (Focus, in the gear, sets how far). Show every note again.";
+    exit.title = "Show every note again";
+    exit.setAttribute("aria-description", "The graph is showing only the notes near one note (Focus, in the gear, sets how far). Show every note again.");
     const icon = document.createElement("i");
     icon.className = "ph ph-x ph-lead";
     icon.setAttribute("aria-hidden", "true");

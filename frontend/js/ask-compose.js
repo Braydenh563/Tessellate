@@ -693,32 +693,32 @@
           },
           {
             label: "ph:file-text Save as a document",
-            title: "Keep this answer in Documents, titled with the question",
+            title: "Keep this answer in Documents", description: "Keep this answer in Documents, titled with the question",
             run: () => askKeepAsDocument(),
           },
           {
             label: "ph:graph Make a mind map of its notes",
-            title: "A mind map of the notes this answer cites",
+            title: "Mind map of the cited notes", description: "A mind map of the notes this answer cites",
             run: () => askKeepAsMap(),
           },
           {
             label: "ph:cards Make flashcards",
-            title: "Questions and answers from this answer's own words, saved as a document",
+            title: "Questions and answers document", description: "Questions and answers from this answer's own words, saved as a document",
             run: () => askKeepAsFlashcards(),
           },
           {
             label: "ph:alarm Remind me about this",
-            title: "A reminder tomorrow at 9 to come back to this question",
+            title: "Remind me tomorrow at 9", description: "A reminder tomorrow at 9 to come back to this question",
             run: () => askRemindAboutAnswer(),
           },
           {
             label: "ph:thumbs-up Good answer",
-            title: "Add this answer to your local set of good answers",
+            title: "Add to your good answers", description: "Add this answer to your local set of good answers",
             run: () => askRateAnswer(true),
           },
           {
             label: "ph:thumbs-down Not a good answer",
-            title: "Mark this answer as not good; it shows in the weekly gallery",
+            title: "Mark this answer as not good", description: "Mark this answer as not good; it shows in the weekly gallery",
             run: () => askRateAnswer(false),
           },
         ],
@@ -891,7 +891,11 @@
       askQuestion(pick);
     };
     //: The hint is the chip's title; `chip`'s second argument is its class, and the sentence once went there.
-    for (const pick of picks) strip.appendChild(Object.assign(chip(pick, "", () => ask(pick)), { title: "Ask this next, keeping the answer above as context" }));
+    for (const pick of picks) {
+      const el = Object.assign(chip(pick, "", () => ask(pick)), { title: "Ask this next" });
+      el.setAttribute("aria-description", "Ask this next, keeping the answer above as context");
+      strip.appendChild(el);
+    }
     window.AnswerKit.askableQuotes($("ai-answer"), picks, ask);
     strip.classList.remove("hidden");
     $("ask-answer-foot")?.classList.remove("hidden");
@@ -933,7 +937,8 @@
     const summary = document.createElement("summary");
     summary.className = "fold-summary";
     setLabel(summary, "ph:note From your notes");
-    summary.title = "The answer quoted from your notes, with no AI";
+    summary.title = "The answer quoted, with no AI";
+    summary.setAttribute("aria-description", "The answer quoted from your notes, with no AI");
     const body = document.createElement("div");
     body.className = "answer answer-composed from-notes-body";
     fold.append(summary, body);

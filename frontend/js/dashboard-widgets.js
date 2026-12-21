@@ -314,8 +314,8 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
         }, 60);
       };
       items.push(
-        { label: "ph:arrow-left Move left", title: "Move this widget to the column on its left", run: across(-1) },
-        { label: "ph:arrow-right Move right", title: "Move this widget to the column on its right", run: across(1) },
+        { label: "ph:arrow-left Move left", title: "Move to the left column", description: "Move this widget to the column on its left", run: across(-1) },
+        { label: "ph:arrow-right Move right", title: "Move to the right column", description: "Move this widget to the column on its right", run: across(1) },
       );
       if (at > 0) items.push({ label: "ph:arrow-up Move earlier", title: "Move this widget earlier", run: move(-1) });
       if (at < layout.order.length - 1) items.push({ label: "ph:arrow-down Move later", title: "Move this widget later", run: move(1) });

@@ -326,7 +326,7 @@
   //: popover is `display: contents` and its groups sit on the bar.
   function buildColours() {
     const wells = h("div", { class: "sp-group sp-colours sp-wells", role: "group", "aria-label": "Colours", "data-sp": "wells", "data-rove": "" },
-      h("button", { type: "button", class: "sp-well sp-well-ink active", "data-sp": "well-ink", title: "Ink colour: lines, text, fill and outlines", "aria-label": "Ink colour", "aria-pressed": "true", onclick: () => setWell("ink") }),
+      h("button", { type: "button", class: "sp-well sp-well-ink active", "data-sp": "well-ink", title: "Ink colour", "aria-description": "Ink colour: lines, text, fill and outlines", "aria-label": "Ink colour", "aria-pressed": "true", onclick: () => setWell("ink") }),
       h("button", { type: "button", class: "sp-well sp-well-fill", "data-sp": "well-fill", title: "Fill colour: the inside of shapes", "aria-label": "Fill colour", "aria-pressed": "false", onclick: () => setWell("fill") }),
       iconButton("arrows-left-right", "Swap ink and fill", swapColours, { key: "X", extra: "sp-swap", data: { sp: "swap" } }),
       iconButton("sliders-horizontal", "Colour, size and style", () => toggleStyle(), { extra: "sp-style-toggle", data: { sp: "style-toggle" } }));

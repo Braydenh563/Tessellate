@@ -406,7 +406,7 @@ function wbMapPaintExtras(node, data) {
         const live = () => wbMapLiveDatum({ id: Number(node.dataset.id) });
         wrap.append(chip, kebabMenu([
           { label: "Remove one", title: "Takes one off the count", run: () => wbMapStampSet(live(), name, "one") },
-          { label: "Clear all", title: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbMapStampSet(live(), name, "all") },
+          { label: "Clear all", title: "Every count; Ctrl+Z restores them", description: "Every count of this stamp; Ctrl+Z brings them back", danger: true, run: () => wbMapStampSet(live(), name, "all") },
         ], `${said} stamp options`));
         return wrap;
       }));

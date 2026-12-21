@@ -685,7 +685,8 @@
     open.type = "button";
     open.className = "linklike md-mermaid-as";
     open.textContent = "Open as a diagram";
-    open.title = "Make a diagram document of this and edit it as blocks";
+    open.title = "Edit this as a diagram document";
+    open.setAttribute("aria-description", "Make a diagram document of this and edit it as blocks");
     open.addEventListener("click", async () => {
       open.disabled = true;
       try {

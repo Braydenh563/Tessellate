@@ -766,7 +766,8 @@
       block.classList.add("dgm-kept");
       block.dataset.key = `k:${row.uid}`;
       block.setAttribute("aria-label", `Kept line: ${row.line}`);
-      block.title = "Blocks cannot edit this line. It stays in the source where it is.";
+      block.title = "Blocks cannot edit this line";
+      block.setAttribute("aria-description", "Blocks cannot edit this line. It stays in the source where it is.");
       const card = kit.el("div", "dgm-card");
       const said = keptWords(S, row.line);
       if (said) {

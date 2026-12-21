@@ -319,7 +319,8 @@ wbMapCache.make = function (node, name) {
       //: The one resize grip, on the topic's bottom right corner (INBOX 610);
       //: shown by CSS on hover and selection, so it is made by those.
       e = button({
-        title: "Drag to resize this topic. Hold Shift to scale its text with it",
+        title: "Drag to resize this topic",
+        "aria-description": "Drag to resize this topic. Hold Shift to scale its text with it",
         "aria-label": "Resize this topic",
       });
       e.hidden = false;

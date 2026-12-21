@@ -174,7 +174,8 @@ function renderWebPanelMenu(engine) {
     if (engine.state === "installing") {
       items.push({
         label: "ph:hourglass Installing SearXNG",
-        title: "SearXNG is installing; Settings, Web search shows its progress",
+        title: "SearXNG is installing",
+        description: "SearXNG is installing; Settings, Web search shows its progress",
         disabled: true,
         run: () => openSettingsModal("websearch"),
       });
@@ -197,18 +198,21 @@ function renderWebPanelMenu(engine) {
   }
   items.push({
     label: "ph:gear-six Web search settings",
-    title: "Choose the engine and manage SearXNG in Settings",
+    title: "Choose the engine, manage SearXNG",
+    description: "Choose the engine and manage SearXNG in Settings",
     run: () => openSettingsModal("websearch"),
   });
   items.push({
     label: "ph:bookmark-simple Clip a page from your browser",
-    title: "Keep a page you are reading elsewhere as a note: Settings, Import & export, Web clipper",
+    title: "Keep a page from your browser as a note",
+    description: "Keep a page you are reading elsewhere as a note: Settings, Import & export, Web clipper",
     run: () => openSettingsModal("data", "web-clip-box"),
   });
   if (hasHistory) {
     items.push({
       label: "ph:clock-counter-clockwise Clear recent searches",
-      title: "Forget the searches listed under the field",
+      title: "Forget the recent searches",
+      description: "Forget the searches listed under the field",
       run: clearWebSearchHistory,
     });
   }

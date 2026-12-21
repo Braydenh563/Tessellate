@@ -1440,14 +1440,8 @@ header#top-bar h1 {
    The logo stays, so the bar still says whose it is; the name is in the
    window title and the logo's own label. */
 @media (max-width: 1439.98px) and (min-width: 1100px) {
-  header#top-bar h1 {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  /* And the tabs' sides close in by a step (16px to 12px a side, the 36px
+  /* (The wordmark's clip below 1500 is in 07-whiteboard-misc.css; this block
+     used to repeat it.) And the tabs' sides close in by a step (16px to 12px a side, the 36px
      height and 16px labels kept): 1280 was still 56px short of one row. */
   header#top-bar #tab-bar button {
     padding-inline: var(--space-5);

@@ -685,12 +685,7 @@ const CARD_MIN_REM = 17;
 function showEntrySkeletons() {
   const list = document.getElementById("entry-list");
   if (!list || list.children.length > 0) return; // only ever on a truly empty list
-  for (let i = 0; i < 3; i++) {
-    const li = document.createElement("li");
-    li.className = "skeleton";
-    li.setAttribute("aria-hidden", "true");
-    list.appendChild(li);
-  }
+  showSkeletons(list, 3, "li");
   noteWindow.masonry?.changed();
 }
 

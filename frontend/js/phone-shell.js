@@ -757,7 +757,8 @@ function initPhoneHeaderMore() {
       { label: "ph:lock Lock", title: "Lock the app", run: () => lockNow(), group: "app" },
       {
         label: "ph:power Quit Tessellate",
-        title: "Quit Tessellate: stops the app and its server",
+        title: "Quit Tessellate and its server",
+        description: "Quit Tessellate: stops the app and its server",
         run: () => quitApp(),
         danger: true,
         group: "app",

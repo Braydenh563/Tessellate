@@ -1291,7 +1291,8 @@
       //: The words, then why: one drawing of a finding, shared with the menu's
       //: own head (`docFindingLine`).
       jump.appendChild(docFindingLine(finding, "row"));
-      jump.title = "Show me this in the document, and what can be done about it";
+      jump.title = "Show this in the document";
+      jump.setAttribute("aria-description", "Show me this in the document, and what can be done about it");
       //: `event.detail === 0` is a press that came from Enter or Space rather
       //: than from a pointer: see `docProseRowAnswers` for what hangs off it.
       jump.addEventListener("click", (event) =>

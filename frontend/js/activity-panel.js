@@ -255,9 +255,9 @@
   {
     const slot = $("activity-more");
     const menu = kebabMenu([
-      { label: "ph:stop-circle Stop the model", title: "Stop any answer and unload the model from memory", run: stopActivityModel },
+      { label: "ph:stop-circle Stop the model", title: "Stop answers, unload the model", description: "Stop any answer and unload the model from memory", run: stopActivityModel },
       { label: "ph:stop Stop everything", title: "Stop every job that can stop part way", run: stopAllActivity },
-      { label: "ph:terminal-window Show the log", title: "The agent's log lines, on the Agent runs tab", group: "runs", run: () => {
+      { label: "ph:terminal-window Show the log", title: "Agent log lines, on Agent runs", description: "The agent's log lines, on the Agent runs tab", group: "runs", run: () => {
         setActivityTab("runs");
         setAgentMonitorLogVisible(true);
       } },

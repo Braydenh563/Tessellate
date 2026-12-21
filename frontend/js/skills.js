@@ -122,7 +122,8 @@ async function loadChatSkills() {
   const label = document.createElement("span");
   label.className = "muted chat-skill-mark";
   setLabel(label, "ph:lightning");
-  label.title = "Skills: saved jobs you can run over your notes";
+  label.title = "Skills: saved jobs";
+  label.setAttribute("aria-description", "Skills: saved jobs you can run over your notes");
 
   const select = document.createElement("select");
   select.className = "small-select chat-skill-select";
@@ -170,7 +171,8 @@ async function loadChatSkills() {
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-controls", "chat-skills-panel");
-  trigger.title = "Skills: saved jobs you can run over your notes";
+  trigger.title = "Skills: saved jobs";
+  trigger.setAttribute("aria-description", "Skills: saved jobs you can run over your notes");
   setLabel(trigger, "ph:lightning Skills");
   //: B8: a skill file dropped into the skills folder is in the list the next
   //: time the menu opens, without a restart, so opening it asks again.

@@ -81,7 +81,8 @@
     connectIcon.className = "ph ph-link ph-lead";
     connectIcon.setAttribute("aria-hidden", "true");
     connect.append(connectIcon, "Find links to add");
-    connect.title = "Look for notes worth connecting, and approve them one by one";
+    connect.title = "Look for notes worth connecting";
+    connect.setAttribute("aria-description", "Look for notes worth connecting, and approve them one by one");
     connect.addEventListener("click", () => openSuggestionsInbox("links"));
     //: And the other half of "no link and no tag" (INBOX 162): the filtered
     //: Notes list, where every card carries its own "No tags yet" chip.
@@ -92,7 +93,8 @@
     tagIcon.className = "ph ph-tag ph-lead";
     tagIcon.setAttribute("aria-hidden", "true");
     tagIt.append(tagIcon, "Show untagged notes");
-    tagIt.title = "The Notes list, filtered to notes with no tags";
+    tagIt.title = "Notes with no tags";
+    tagIt.setAttribute("aria-description", "The Notes list, filtered to notes with no tags");
     tagIt.addEventListener("click", () => showNotesFilter("is:untagged"));
     const actions = document.createElement("div");
     actions.className = "row dash-loose-actions";

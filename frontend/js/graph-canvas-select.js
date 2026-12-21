@@ -445,7 +445,7 @@
       },
       {
         label: "ph:selection-all Select all",
-        title: "Select every note on the map: the selection bar then acts on all of them",
+        title: "Select every note on the map", description: "Select every note on the map: the selection bar then acts on all of them",
         run: () => {
           for (const n of notes) s.selected.add(n.id);
           gcSelectionChanged(s);
@@ -498,7 +498,7 @@
     if (isNote) {
       items.push({
         label: "ph:crosshair Focus on this note",
-        title: "Show only this note and what it connects to",
+        title: "Show only this note and its links", description: "Show only this note and what it connects to",
         run: () => {
           graphFocusModeId = node.id;
           renderGraph();
@@ -507,7 +507,7 @@
     }
     items.push({
       label: selected ? "ph:selection-slash Remove from selection" : "ph:selection-plus Add to selection",
-      title: "The selection bar acts on every note in it at once",
+      title: "Selection acts on all its notes", description: "The selection bar acts on every note in it at once",
       run: () => {
         if (s.selected.has(node.id)) s.selected.delete(node.id);
         else s.selected.add(node.id);
@@ -517,7 +517,7 @@
     });
     items.push({
       label: "ph:eye-slash Hide on this map",
-      title: "Take this note off the map for this visit",
+      title: "Hide this note on the map", description: "Take this note off the map for this visit",
       run: () => {
         s.hiddenIds.add(node.id);
         s.selected.delete(node.id);

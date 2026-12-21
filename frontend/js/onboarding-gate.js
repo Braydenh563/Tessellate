@@ -43,7 +43,8 @@ onDomReady(() => {
     const aboutTour = $("about-take-tour");
     if (aboutTour) {
       aboutTour.disabled = true;
-      aboutTour.title = "The guided tour is being fixed and is turned off for now.";
+      aboutTour.title = "The guided tour is turned off";
+      aboutTour.setAttribute("aria-description", "The guided tour is being fixed and is turned off for now.");
       aboutTour.setAttribute("aria-label", aboutTour.title);
     }
   }
