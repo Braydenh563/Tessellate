@@ -184,7 +184,7 @@
   function docThreadReopenEdit(text, thread) {
     const body = typeof text === "string" ? text : "";
     const remark = `%%${thread.text}%%`;
-    const skip = docCommentSkipMask(body);
+    const skip = docCommentStrip.skipMask(body);
     if (thread.target) {
       let at = body.indexOf(thread.target);
       while (at !== -1 && skip[at] === 1) at = body.indexOf(thread.target, at + 1);

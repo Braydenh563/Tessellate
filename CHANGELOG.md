@@ -47,6 +47,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph on a phone (360 to 599): the zoom strip stands at the map's bottom-left on the New note button's line and the legend steps down with it, about 51px of furniture back (L-graph-1807).
 - Documents: dock order measured (prose and code share slots, Run closes the row) and the phone debug lane stays 44px so the first Run moves nothing; no change (L-documents-2055, L-documents-2056).
 - Documents: the tabs and the heading trail share one row (editor 644 to 673px at 1440) and the missing Python runner is a status-bar chip, not a 59px banner above the code (L-documents-1545).
+- Graph timeline: a notebook whose notes all fall in December is labelled with its own year, not the next one.
+- Skip to the list: on chat, graph, timeline and reminders it focuses the tab panel instead of doing nothing.
+- Boards: Present no longer draws resize and rotate handles on a hovered frame (the select hover rule outranked it), and a double press on New board makes one board.
+- Documents: HTML, Word and slides export, the table menu's Sum/Average/Count and reopening a resolved comment threw a ReferenceError (private functions of wrapped files called bare from another); each is reached through an exported neighbour now. A NUL in a title or text is refused (422); the template dialog is named.
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).
