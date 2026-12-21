@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10128, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15424, test files 4739, tests 31647, plan headings 677, app scripts 44, boot scripts 59, script files 660.
+Counts: frontend functions 10129, frontend ids 3051, CSS sections 559, backend routes 823, backend modules 15424, test files 4740, tests 31651, plan headings 677, app scripts 44, boot scripts 59, script files 660.
 
-## Frontend functions (10128)
+## Frontend functions (10129)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5355,15 +5355,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPropsTypeRows` | frontend/js/documents-props.js:571 |
 | `renderDocProperties` | frontend/js/documents-props.js:756 |
 
-### frontend/js/documents-prose-check.js (41)
+### frontend/js/documents-prose-check.js (42)
 
 | Name | File:line |
 |---|---|
 | `closeDocProsePanel` | frontend/js/documents-prose-check.js:1021 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1478 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1499 |
 | `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1444 |
-| `docAutocorrectHere` | frontend/js/documents-prose-check.js:1459 |
-| `docAutocorrectOffList` | frontend/js/documents-prose-check.js:1452 |
+| `docAutocorrectHere` | frontend/js/documents-prose-check.js:1480 |
+| `docAutocorrectLang` | frontend/js/documents-prose-check.js:1459 |
+| `docAutocorrectOffList` | frontend/js/documents-prose-check.js:1473 |
 | `docCodeProseMask` | frontend/js/documents-prose-check.js:398 |
 | `docCodeSpellFindings` | frontend/js/documents-prose-check.js:434 |
 | `docCodeWindow` | frontend/js/documents-prose-check.js:693 |
@@ -5390,14 +5391,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docProseSideView` | frontend/js/documents-prose-check.js:969 |
 | `docProseSkipMask` | frontend/js/documents-prose-check.js:162 |
 | `docProseWindow` | frontend/js/documents-prose-check.js:707 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1568 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1590 |
 | `docSpellConfident` | frontend/js/documents-prose-check.js:49 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
 | `docSpellLookup` | frontend/js/documents-prose-check.js:81 |
 | `docSpellTransposed` | frontend/js/documents-prose-check.js:71 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1560 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1649 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1578 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1582 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1671 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1600 |
 | `renderDocProse` | frontend/js/documents-prose-check.js:749 |
 | `renderDocProsePanel` | frontend/js/documents-prose-check.js:1045 |
 
@@ -38588,7 +38589,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31647)
+## Tests (31651)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -40114,6 +40115,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_ask_mode_persists.py | 2 |
 | tests/test_doc_assist_no_model.py | 5 |
 | tests/test_doc_assist_phase_l127.py | 2 |
+| tests/test_doc_autocorrect_lang.py | 4 |
 | tests/test_doc_backlinks.py | 18 |
 | tests/test_doc_base.py | 11 |
 | tests/test_doc_blank_lines_kept.py | 2 |
