@@ -18,7 +18,7 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.ai import composer_money_goal, composer_money_scan
-from tessellate.ai.composer_money_window import _in_month, _in_window, _month_asked, _month_dates, _months_of, _note_month, _Win, _window_asked, _year_of  # noqa: F401
+from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
 #: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
 

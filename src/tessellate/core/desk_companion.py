@@ -52,7 +52,7 @@ from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported
     TODAY_SCRIPT,
     WALK_SCRIPT,
 )
-from tessellate.core.desk_companion_tray import WM_TRAY_MENU, tray_marshal  # noqa: F401  (re-exported: __main__ and tests read them here)
+from tessellate.core import desk_companion_tray as _tray
 from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported: callers and tests read them here)
     HWND_TOPMOST,
     LOOK_SCRIPT,
@@ -74,6 +74,10 @@ from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported:
     to_logical,
     window_handle,
 )
+
+#: Read here by __main__ and the tests; the tray code lives in desk_companion_tray.
+tray_marshal = _tray.tray_marshal
+WM_TRAY_MENU = _tray.WM_TRAY_MENU
 
 logger = logging.getLogger(__name__)
 

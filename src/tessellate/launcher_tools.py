@@ -375,25 +375,24 @@ def _run_mcp(print_config: bool = False) -> int:
     an MCP client launches the exe with pipes on those descriptors. If they
     are not there the client gets a message on stderr and a non-zero exit
     instead of a hang. Live behaviour of a windowed exe is "needs device"."""
-    from contextlib import ExitStack
+    # Both descriptors open in one `with`, so each is closed however the block ends;
+    # an OSError from the opens themselves means no client is on the other end.
+    opened = False
+    try:
+        with open(0, encoding="utf-8", closefd=False) as stdin, open(1, "w", encoding="utf-8", newline="\n", closefd=False) as stdout:
+            opened = True
+            from tessellate import mcp_server
 
-    # One stack closes whichever of the two opened, even if the second open raises.
-    with ExitStack() as stack:
-        try:
-            stdin = stack.enter_context(open(0, encoding="utf-8", closefd=False))
-            stdout = stack.enter_context(open(1, "w", encoding="utf-8", newline="\n", closefd=False))
             if print_config:  # `--mcp --print-config`: the client's JSON, then exit (no stdin needed)
-                from tessellate import mcp_server
-
                 code = mcp_server.print_config(stdout)
                 stdout.flush()
                 return code
-        except OSError:
-            print("Tessellate --mcp needs standard input and output from an MCP client.", file=sys.stderr)
-            return 2
-        from tessellate import mcp_server
-
-        mcp_server.serve(stdin=stdin, stdout=stdout)
+            mcp_server.serve(stdin=stdin, stdout=stdout)
+    except OSError:
+        if opened:
+            raise
+        print("Tessellate --mcp needs standard input and output from an MCP client.", file=sys.stderr)
+        return 2
     return 0
 
 

@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import importlib
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt, adapt_sources  # noqa: F401  # the route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle
+from tessellate.ai import adapt
 from tessellate.core.deps import get_session
+
+# The route owns loading the built-in sources: `adapt` imports none, so the registry closes no import cycle.
+importlib.import_module("tessellate.ai.adapt_sources")
 
 router = APIRouter(prefix="/adapt", tags=["adapt"])
 

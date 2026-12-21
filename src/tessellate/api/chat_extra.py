@@ -16,7 +16,7 @@ from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
-from tessellate.api.chat_loaders import NOTE_LIMIT, _POOL_MEMO, _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders, _shaped, _tags  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.api.chat_loaders import _POOL_MEMO, _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import categories as categories_repo

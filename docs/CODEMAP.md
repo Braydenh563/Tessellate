@@ -17412,7 +17412,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_tags` | src/tessellate/api/routes_tags.py:41 |
 |  | GET | `list_tasks` | src/tessellate/api/routes_note_tasks.py:75 |
 |  | GET | `list_types` | src/tessellate/api/routes_relations.py:43 |
-|  | GET | `overview` | src/tessellate/api/routes_adapt.py:34 |
+|  | GET | `overview` | src/tessellate/api/routes_adapt.py:39 |
 |  | GET | `read` | src/tessellate/api/routes_kept_words.py:65 |
 |  | GET | `read_meta` | src/tessellate/api/routes_library_meta.py:44 |
 |  | GET | `search` | src/tessellate/api/routes_search.py:102 |
@@ -18008,7 +18008,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/summary` | GET | `summary` | src/tessellate/api/routes_review.py:73 |
 | `/summary` | POST | `summary` | src/tessellate/api/routes_usage.py:35 |
 | `/support-bundle` | GET | `support_bundle` | src/tessellate/api/routes_settings_audit.py:423 |
-| `/switch` | PUT | `switch` | src/tessellate/api/routes_adapt.py:39 |
+| `/switch` | PUT | `switch` | src/tessellate/api/routes_adapt.py:44 |
 | `/switches` | GET | `get_switches` | src/tessellate/api/routes_learned.py:284 |
 | `/switches` | PUT | `put_switches` | src/tessellate/api/routes_learned.py:290 |
 | `/sync/file` | GET | `sync_file` | src/tessellate/api/routes_sync.py:77 |
@@ -18057,7 +18057,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/turned-down/offer-again` | POST | `offer_tag_again` | src/tessellate/api/routes_tags.py:150 |
 | `/types/accept` | POST | `accept_type` | src/tessellate/api/routes_inbox.py:151 |
 | `/undo` | POST | `undo` | src/tessellate/api/routes_learned_audit.py:52 |
-| `/undo/{token}` | POST | `undo_change` | src/tessellate/api/routes_adapt.py:54 |
+| `/undo/{token}` | POST | `undo_change` | src/tessellate/api/routes_adapt.py:59 |
 | `/undo/{undo_id}` | POST | `tidy_undo` | src/tessellate/api/routes_tidy.py:99 |
 | `/unforget` | POST | `unforget_everything` | src/tessellate/api/routes_learned.py:325 |
 | `/unkeep` | POST | `unkeep` | src/tessellate/api/routes_learned_audit.py:73 |
@@ -18256,9 +18256,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{run_id}` | PUT | `keep_run` | src/tessellate/api/routes_activity_runs.py:58 |
 | `/{session_id}/audio` | POST | `audio` | src/tessellate/api/routes_captions.py:127 |
 | `/{session_id}/stop` | POST | `stop` | src/tessellate/api/routes_captions.py:152 |
-| `/{source}/reset` | POST | `reset_source` | src/tessellate/api/routes_adapt.py:60 |
-| `/{source}/{item}` | DELETE | `remove_item` | src/tessellate/api/routes_adapt.py:49 |
-| `/{source}/{item}` | PATCH | `edit_item` | src/tessellate/api/routes_adapt.py:44 |
+| `/{source}/reset` | POST | `reset_source` | src/tessellate/api/routes_adapt.py:65 |
+| `/{source}/{item}` | DELETE | `remove_item` | src/tessellate/api/routes_adapt.py:54 |
+| `/{source}/{item}` | PATCH | `edit_item` | src/tessellate/api/routes_adapt.py:49 |
 | `/{turn_id}` | DELETE | `delete_ask_turn` | src/tessellate/api/routes_ask_history.py:166 |
 | `/{turn_id}` | GET | `get_ask_turn` | src/tessellate/api/routes_ask_history.py:81 |
 | `/{turn_id}/pin` | PUT | `pin_ask_turn` | src/tessellate/api/routes_ask_history.py:158 |
@@ -30673,15 +30673,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `SwitchBody` | src/tessellate/api/routes_adapt.py:19 |
-| `TextBody` | src/tessellate/api/routes_adapt.py:15 |
-| `_run` | src/tessellate/api/routes_adapt.py:23 |
-| `edit_item` | src/tessellate/api/routes_adapt.py:45 |
-| `overview` | src/tessellate/api/routes_adapt.py:35 |
-| `remove_item` | src/tessellate/api/routes_adapt.py:50 |
-| `reset_source` | src/tessellate/api/routes_adapt.py:61 |
-| `switch` | src/tessellate/api/routes_adapt.py:40 |
-| `undo_change` | src/tessellate/api/routes_adapt.py:55 |
+| `SwitchBody` | src/tessellate/api/routes_adapt.py:24 |
+| `TextBody` | src/tessellate/api/routes_adapt.py:20 |
+| `_run` | src/tessellate/api/routes_adapt.py:28 |
+| `edit_item` | src/tessellate/api/routes_adapt.py:50 |
+| `overview` | src/tessellate/api/routes_adapt.py:40 |
+| `remove_item` | src/tessellate/api/routes_adapt.py:55 |
+| `reset_source` | src/tessellate/api/routes_adapt.py:66 |
+| `switch` | src/tessellate/api/routes_adapt.py:45 |
+| `undo_change` | src/tessellate/api/routes_adapt.py:60 |
 
 ### src/tessellate/api/routes_ask_history.py (12)
 
@@ -34338,61 +34338,61 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `DeskApi` | src/tessellate/core/desk_companion.py:602 |
-| `DeskCompanion` | src/tessellate/core/desk_companion.py:675 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1869 |
-| `_clock_text` | src/tessellate/core/desk_companion.py:1931 |
-| `_config` | src/tessellate/core/desk_companion.py:170 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1753 |
-| `_drawable_look` | src/tessellate/core/desk_companion.py:249 |
-| `_figure_unsettled` | src/tessellate/core/desk_companion.py:220 |
-| `_follow` | src/tessellate/core/desk_companion.py:1811 |
-| `_linux_areas` | src/tessellate/core/desk_companion.py:293 |
-| `_lively_pref` | src/tessellate/core/desk_companion.py:596 |
-| `_locked_look` | src/tessellate/core/desk_companion.py:254 |
-| `_log_placed` | src/tessellate/core/desk_companion.py:566 |
-| `_look_in_force` | src/tessellate/core/desk_companion.py:264 |
-| `_look_label` | src/tessellate/core/desk_companion.py:231 |
-| `_motion_label` | src/tessellate/core/desk_companion.py:237 |
-| `_motion_of` | src/tessellate/core/desk_companion.py:201 |
-| `_pref` | src/tessellate/core/desk_companion.py:183 |
-| `_read_back` | src/tessellate/core/desk_companion.py:554 |
-| `_refresh_tray` | src/tessellate/core/desk_companion.py:1921 |
-| `_screen_area` | src/tessellate/core/desk_companion.py:385 |
-| `_set_pref` | src/tessellate/core/desk_companion.py:195 |
-| `attach` | src/tessellate/core/desk_companion.py:1773 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1848 |
-| `clean_size` | src/tessellate/core/desk_companion.py:584 |
-| `companion_options` | src/tessellate/core/desk_companion.py:144 |
-| `enabled` | src/tessellate/core/desk_companion.py:191 |
-| `figure_key` | src/tessellate/core/desk_companion.py:211 |
-| `monitor_areas` | src/tessellate/core/desk_companion.py:337 |
-| `mouse_down` | src/tessellate/core/desk_companion.py:417 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1736 |
-| `place_on_screen` | src/tessellate/core/desk_companion.py:497 |
-| `place_physical` | src/tessellate/core/desk_companion.py:523 |
-| `press_outside` | src/tessellate/core/desk_companion.py:421 |
-| `raise_on_desktop` | src/tessellate/core/desk_companion.py:437 |
-| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1916 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1885 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1893 |
-| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1936 |
-| `work_area` | src/tessellate/core/desk_companion.py:315 |
+| `DeskApi` | src/tessellate/core/desk_companion.py:606 |
+| `DeskCompanion` | src/tessellate/core/desk_companion.py:679 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1873 |
+| `_clock_text` | src/tessellate/core/desk_companion.py:1935 |
+| `_config` | src/tessellate/core/desk_companion.py:174 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1757 |
+| `_drawable_look` | src/tessellate/core/desk_companion.py:253 |
+| `_figure_unsettled` | src/tessellate/core/desk_companion.py:224 |
+| `_follow` | src/tessellate/core/desk_companion.py:1815 |
+| `_linux_areas` | src/tessellate/core/desk_companion.py:297 |
+| `_lively_pref` | src/tessellate/core/desk_companion.py:600 |
+| `_locked_look` | src/tessellate/core/desk_companion.py:258 |
+| `_log_placed` | src/tessellate/core/desk_companion.py:570 |
+| `_look_in_force` | src/tessellate/core/desk_companion.py:268 |
+| `_look_label` | src/tessellate/core/desk_companion.py:235 |
+| `_motion_label` | src/tessellate/core/desk_companion.py:241 |
+| `_motion_of` | src/tessellate/core/desk_companion.py:205 |
+| `_pref` | src/tessellate/core/desk_companion.py:187 |
+| `_read_back` | src/tessellate/core/desk_companion.py:558 |
+| `_refresh_tray` | src/tessellate/core/desk_companion.py:1925 |
+| `_screen_area` | src/tessellate/core/desk_companion.py:389 |
+| `_set_pref` | src/tessellate/core/desk_companion.py:199 |
+| `attach` | src/tessellate/core/desk_companion.py:1777 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1852 |
+| `clean_size` | src/tessellate/core/desk_companion.py:588 |
+| `companion_options` | src/tessellate/core/desk_companion.py:148 |
+| `enabled` | src/tessellate/core/desk_companion.py:195 |
+| `figure_key` | src/tessellate/core/desk_companion.py:215 |
+| `monitor_areas` | src/tessellate/core/desk_companion.py:341 |
+| `mouse_down` | src/tessellate/core/desk_companion.py:421 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1740 |
+| `place_on_screen` | src/tessellate/core/desk_companion.py:501 |
+| `place_physical` | src/tessellate/core/desk_companion.py:527 |
+| `press_outside` | src/tessellate/core/desk_companion.py:425 |
+| `raise_on_desktop` | src/tessellate/core/desk_companion.py:441 |
+| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1920 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1889 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1897 |
+| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1940 |
+| `work_area` | src/tessellate/core/desk_companion.py:319 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
 
 | Name | File:line |
 |---|---|
-| `_SnoozeTimer` | src/tessellate/core/desk_companion_screen.py:251 |
+| `_SnoozeTimer` | src/tessellate/core/desk_companion_screen.py:250 |
 | `_look_answer` | src/tessellate/core/desk_companion_screen.py:39 |
 | `_system_dpi` | src/tessellate/core/desk_companion_screen.py:72 |
 | `clamp_corner` | src/tessellate/core/desk_companion_screen.py:94 |
 | `companion_ex_style` | src/tessellate/core/desk_companion_screen.py:172 |
-| `hit_script` | src/tessellate/core/desk_companion_screen.py:235 |
+| `hit_script` | src/tessellate/core/desk_companion_screen.py:234 |
 | `monitor_for` | src/tessellate/core/desk_companion_screen.py:116 |
 | `panel_corner` | src/tessellate/core/desk_companion_screen.py:103 |
 | `panel_placement` | src/tessellate/core/desk_companion_screen.py:128 |
-| `physical_rect` | src/tessellate/core/desk_companion_screen.py:218 |
+| `physical_rect` | src/tessellate/core/desk_companion_screen.py:217 |
 | `pick_area` | src/tessellate/core/desk_companion_screen.py:82 |
 | `to_logical` | src/tessellate/core/desk_companion_screen.py:53 |
 | `window_handle` | src/tessellate/core/desk_companion_screen.py:199 |
@@ -38505,11 +38505,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_close_bootloader_splash` | src/tessellate/launcher_tools.py:59 |
 | `_close_launch_splash` | src/tessellate/launcher_tools.py:118 |
 | `_console_window_targets` | src/tessellate/launcher_tools.py:317 |
-| `_export_markdown` | src/tessellate/launcher_tools.py:400 |
+| `_export_markdown` | src/tessellate/launcher_tools.py:399 |
 | `_finish_splash_start_step` | src/tessellate/launcher_tools.py:147 |
-| `_password_exists` | src/tessellate/launcher_tools.py:439 |
-| `_repair_install` | src/tessellate/launcher_tools.py:523 |
-| `_reset_password` | src/tessellate/launcher_tools.py:453 |
+| `_password_exists` | src/tessellate/launcher_tools.py:438 |
+| `_repair_install` | src/tessellate/launcher_tools.py:522 |
+| `_reset_password` | src/tessellate/launcher_tools.py:452 |
 | `_run_mcp` | src/tessellate/launcher_tools.py:368 |
 | `_splash_status` | src/tessellate/launcher_tools.py:44 |
 | `_start_frozen_splash` | src/tessellate/launcher_tools.py:77 |

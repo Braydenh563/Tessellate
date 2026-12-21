@@ -48,7 +48,7 @@ def test_the_card_window_is_see_through_keyed_and_unframed(prefs):  # noqa: F811
 def test_a_missing_native_handle_is_a_warning_once(monkeypatch, caplog):
     from tessellate.core import desk_companion_screen as scr
 
-    monkeypatch.setattr(scr, "_NO_HANDLE_LOGGED", False, raising=False)
+    monkeypatch.setattr(scr, "_NO_HANDLE_LOGGED", set(), raising=False)
     window = types.SimpleNamespace()
     with caplog.at_level(logging.WARNING):
         assert scr.window_handle(window) is None
