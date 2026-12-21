@@ -19,9 +19,9 @@ def test_a_slow_reload_marks_the_count_busy_and_clears_it():
     #: To the failure branch, however long the read line grows (L-graph-58 made it share the dashboard's read).
     block = JS[start : JS.index("if (!data)", start) + 10]
     assert 'setAttribute("aria-busy", "true"), 400)' in block
-    assert "clearTimeout(slow);" in block and 'stats?.removeAttribute("aria-busy");' in block
+    assert "clearTimeout(slow);" in block and "gcStatsIdle(stats);" in block
     # Cleared before either outcome is handled, so a failed read clears it too.
-    assert block.index('removeAttribute("aria-busy")') < block.index("if (!data)")
+    assert block.index("gcStatsIdle(stats)") < block.index("if (!data)")
 
 
 def test_the_line_is_thin_and_holds_still_for_less_motion():

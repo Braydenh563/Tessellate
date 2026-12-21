@@ -1,4 +1,4 @@
-"""L-graph-2135: a radial's balance may go below the dot-fit's 0.25 floor so it opens whole."""
+"""Source text: the framing needs a canvas; the numbers are in HISTORY. L-graph-2135: a radial's balance may go below the dot-fit's 0.25 floor so it opens whole."""
 
 from pathlib import Path
 
@@ -17,6 +17,6 @@ def test_floor_is_a_parameter_not_a_literal():
 def test_radial_balance_uses_the_whole_floor():
     a = JS.index("function gcBalanceFit(")
     body = JS[a : JS.index("\n  }\n", a)]
-    assert "s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR" in body
+    assert "gcFitFloor(s)" in body and "s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR" in APP
     assert "graphFitFrame(box, W, H, insets, over, floor)" in body
     assert "GRAPH_WHOLE_FLOOR = 0.05" in APP

@@ -32,7 +32,7 @@ def test_a_map_name_has_the_web_places_and_keeps_off_lines() -> None:
 
 def test_a_line_between_map_groups_is_fainter_past_the_floor() -> None:
     assert "alpha *= s.tree?.map ? (bucket.quiet ? 0.3 : 0.6) : 1;" in FRAME
-    assert "path: new Path2D(), quiet };" in FRAME
+    assert "path: new Path2D(), quiet, len: 0 };" in FRAME
 
 
 def test_a_map_note_stands_in_its_group() -> None:

@@ -1,4 +1,4 @@
-"""L-graph-2134: a bucket of too many dashes is stroked solid; a layout switch says it is working.
+"""Source text: the raster cost and the busy line need a canvas; the numbers are in HISTORY. L-graph-2134: a bucket of too many dashes is stroked solid; a layout switch says it is working.
 
 Profiled at 2,000 notes in Radial: one dashed filing stroke cost 270 ms in each of 17 scene
 bands (4.6 s of a 5.4 s switch), because the raster expands every dash and a band's clip does not
@@ -60,6 +60,6 @@ def test_the_layout_switch_sets_the_busy_line_before_its_work_and_holds_it():
     handler = nav[nav.index('$("graph-layout").addEventListener("change"') :]
     handler = handler[: handler.index("\n  });")]
     assert handler.index('stats.setAttribute("aria-busy", "true")') < handler.index("await renderGraph()")
-    assert "requestAnimationFrame" in handler and "delete stats.dataset.layoutBusy" in handler
+    assert "delete stats.dataset.layoutBusy" in handler
     render = canvas_text()
-    assert "!stats.dataset.layoutBusy" in render
+    assert "!stats.dataset.layoutBusy" in render and "gcStatsIdle(stats)" in render

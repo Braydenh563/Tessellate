@@ -42,4 +42,4 @@ def test_the_legend_is_the_scroll_row_recipe_and_wired() -> None:
     html = (ROOT / "frontend/surfaces/graph.html").read_text()
     assert 'id="graph-legend" class="recent edge-fade scroll-row"' in html
     js = (ROOT / "frontend/js/graph-canvas-legend.js").read_text()
-    assert "edgeFadeWire(legend)" in js
+    assert "edgeFadeWire(legend)" in js and "graphLegendWire(document" in (ROOT / "frontend/js/graph-canvas-render.js").read_text()

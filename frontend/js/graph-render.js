@@ -528,6 +528,9 @@ const GRAPH_FIT_MAX_ZOOM = 2.5;
 //: to the zoom range's own floor (L-graph-2135: at 2,000 notes the balance lifted it to 0.25, 11 of 2,011 in view).
 const GRAPH_FIT_FLOOR = 0.25;
 const GRAPH_WHOLE_FLOOR = 0.05;
+function gcFitFloor(s) {
+  return s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR;
+}
 
 //: Room for a name beside a dot, in screen pixels, before the drawn names
 //: are measured (`gcBalanceFit`): names keep their size under a zoom.

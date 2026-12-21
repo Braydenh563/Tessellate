@@ -78,7 +78,7 @@
     if (s.tree?.arc) return GC.gcBalanceArc(s, placed, W, H, t);
     const insets = gcFitInsets(s);
     const shown = s.nodes.filter((n) => Number.isFinite(at(n).x) && GC.gcVisibleAtTime(n, s)).map(at);
-    const floor = s.tree?.radial ? GRAPH_WHOLE_FLOOR : GRAPH_FIT_FLOOR;
+    const floor = gcFitFloor(s);
     const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over, floor), box, W, H, insets, over, shown, (n) => n.r || 6, floor);
     if (!graphMinimapFinite(x, y, k)) return;
     //: Within a pixel and a percent is already balanced: no motion for nothing.

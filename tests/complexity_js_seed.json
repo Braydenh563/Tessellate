@@ -151,7 +151,7 @@
  "graph-canvas-pane.js::gcBalanceArc#0": 34,
  "graph-canvas-pane.js::gcFrameArc#0": 31,
  "graph-canvas-pointer.js::gcPointerHover#0": 41,
- "graph-canvas-render.js::renderGraphCanvas#0": 97,
+ "graph-canvas-render.js::renderGraphCanvas#0": 96,
  "graph-canvas-scene.js::gcDrawComposed#0": 78,
  "graph-canvas-scene.js::gcDrawLight#0": 31,
  "graph-canvas.js::gcPlaceLabels#0": 33,

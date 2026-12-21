@@ -178,6 +178,11 @@ function gcKeepStraight(s, nodes) {
     return s.layoutKind === "treemap" || s.layoutKind === "tessellation" ? GC.gcTreemapWidth(width, height, GC.gcFitInsets(s, false)) : width;
   }
 
+  //: A layout switch holds the busy line to its own end (navigation-scroll.js); a fetch's clearing leaves it.
+  function gcStatsIdle(stats) {
+    if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy");
+  }
+
   async function renderGraphCanvas(s = gcTab) {
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
@@ -220,7 +225,7 @@ function gcKeepStraight(s, nodes) {
     gcSpawnWorker(s);
     const data = await (endpoint === "/graph?slim=1" ? fetchDashGraph(true).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
     clearTimeout(slow);
-    if (stats && !stats.dataset.layoutBusy) stats.removeAttribute("aria-busy"); //: a layout switch holds it to its own end (navigation-scroll.js)
+    gcStatsIdle(stats);
     s.refitPending = false;
     if (!data) {
       GC.gcArriving(s, false);
@@ -286,7 +291,7 @@ function gcKeepStraight(s, nodes) {
       return ruleColour(gcRuleKey(colourMode, node));
     };
     graphRenderLegend(data, colourMode, colour, clusterColour, ruleColour, groups, s);
-    graphLegendRove(document.getElementById("graph-legend"));
+    graphLegendWire(document.getElementById("graph-legend"));
     gcLegendEdgeKey(data);
     gcLegendSizeKey();
     gcSelectionChanged(s);

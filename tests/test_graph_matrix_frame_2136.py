@@ -1,4 +1,4 @@
-"""L-graph-2136: the Matrix caption sits under the grid and the margin holds a group name and its count."""
+"""Source text: the margin and caption need a canvas; the numbers are in HISTORY. L-graph-2136: the Matrix caption sits under the grid and the margin holds a group name and its count."""
 
 import json
 import shutil
