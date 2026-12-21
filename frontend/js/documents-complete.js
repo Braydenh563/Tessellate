@@ -30,9 +30,6 @@
         add(word, 1);
       }
     }
-    for (const doc of typeof docList !== "undefined" && Array.isArray(docList) ? docList : []) {
-      for (const word of String(doc.title || "").match(/[A-Za-z][A-Za-z'-]{2,}/g) || []) add(word, 2);
-    }
     docCompleteWords = [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }
   //: The half-typed word immediately before the caret, or null. Deliberately not
