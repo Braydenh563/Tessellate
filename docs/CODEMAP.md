@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10273, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4926, tests 32435, plan headings 682, app scripts 44, boot scripts 59, script files 664.
+Counts: frontend functions 10275, frontend ids 3096, CSS sections 559, backend routes 867, backend modules 16019, test files 4927, tests 32438, plan headings 683, app scripts 44, boot scripts 59, script files 664.
 
-## Frontend functions (10273)
+## Frontend functions (10275)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2447,32 +2447,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyRoomSoon` | frontend/js/avatars-notice.js:476 |
 | `nameMarkBuddySound` | frontend/js/avatars-notice.js:337 |
 
-### frontend/js/avatars-place.js (22)
+### frontend/js/avatars-place.js (23)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:570 |
-| `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:167 |
-| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:349 |
-| `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:144 |
-| `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:170 |
-| `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:306 |
-| `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:136 |
-| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:566 |
-| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:503 |
-| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:555 |
-| `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:289 |
-| `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:93 |
-| `nameMarkBuddySupported` | frontend/js/avatars-place.js:30 |
-| `nameMarkBuddyWheel` | frontend/js/avatars-place.js:110 |
-| `nameMarkBuddyWordsMove` | frontend/js/avatars-place.js:330 |
-| `nmbCalmLoops` | frontend/js/avatars-place.js:203 |
-| `nmbChurnClear` | frontend/js/avatars-place.js:269 |
-| `nmbChurnGate` | frontend/js/avatars-place.js:272 |
-| `nmbTick` | frontend/js/avatars-place.js:245 |
-| `nmbTickArm` | frontend/js/avatars-place.js:224 |
+| `nameMarkBuddyBeat` | frontend/js/avatars-place.js:590 |
+| `nameMarkBuddyBehindCover` | frontend/js/avatars-place.js:187 |
+| `nameMarkBuddyCheck` | frontend/js/avatars-place.js:369 |
+| `nameMarkBuddyCoverCheck` | frontend/js/avatars-place.js:164 |
+| `nameMarkBuddyCoverWatch` | frontend/js/avatars-place.js:190 |
+| `nameMarkBuddyFaceControls` | frontend/js/avatars-place.js:326 |
+| `nameMarkBuddyLockSync` | frontend/js/avatars-place.js:156 |
+| `nameMarkBuddyMenuOpen` | frontend/js/avatars-place.js:586 |
+| `nameMarkBuddyPerchGone` | frontend/js/avatars-place.js:523 |
+| `nameMarkBuddyQueuePlace` | frontend/js/avatars-place.js:575 |
+| `nameMarkBuddySpotAtOwnSize` | frontend/js/avatars-place.js:20 |
+| `nameMarkBuddyStillGood` | frontend/js/avatars-place.js:309 |
+| `nameMarkBuddySupportSoon` | frontend/js/avatars-place.js:113 |
+| `nameMarkBuddySupported` | frontend/js/avatars-place.js:50 |
+| `nameMarkBuddyWheel` | frontend/js/avatars-place.js:130 |
+| `nameMarkBuddyWordsMove` | frontend/js/avatars-place.js:350 |
+| `nmbCalmLoops` | frontend/js/avatars-place.js:223 |
+| `nmbChurnClear` | frontend/js/avatars-place.js:289 |
+| `nmbChurnGate` | frontend/js/avatars-place.js:292 |
+| `nmbTick` | frontend/js/avatars-place.js:265 |
+| `nmbTickArm` | frontend/js/avatars-place.js:244 |
 | `placeNameMarkBuddy` | frontend/js/avatars-place.js:9 |
-| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:525 |
+| `queueNameMarkBuddyCheck` | frontend/js/avatars-place.js:545 |
 
 ### frontend/js/avatars-ride.js (18)
 
@@ -2566,25 +2567,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:110 |
-| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:415 |
+| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:416 |
 | `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:224 |
 | `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:194 |
 | `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:213 |
 | `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:244 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:511 |
-| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:494 |
-| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:484 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:512 |
+| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:495 |
+| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:485 |
 | `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:265 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:606 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:607 |
 | `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:270 |
 | `nameMarkBuddyObserver` | frontend/js/avatars-travel.js:12 |
 | `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:210 |
-| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:546 |
-| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:653 |
+| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:547 |
+| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:654 |
 | `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:258 |
 | `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:51 |
-| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:641 |
-| `nmbArmKeys` | frontend/js/avatars-travel.js:590 |
+| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:642 |
+| `nmbArmKeys` | frontend/js/avatars-travel.js:591 |
 
 ### frontend/js/avatars-views.js (16)
 
@@ -9315,16 +9316,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `sound` | frontend/js/screen-driver.js:21 |
 | `theirs` | frontend/js/screen-driver.js:52 |
 
-### frontend/js/screensaver.js (7)
+### frontend/js/screensaver.js (8)
 
 | Name | File:line |
 |---|---|
 | `lockCovered` | frontend/js/screensaver.js:17 |
-| `onInput` | frontend/js/screensaver.js:74 |
-| `onVisible` | frontend/js/screensaver.js:81 |
-| `screensaverHide` | frontend/js/screensaver.js:47 |
-| `screensaverShow` | frontend/js/screensaver.js:90 |
-| `screensaverStep` | frontend/js/screensaver.js:24 |
+| `onInput` | frontend/js/screensaver.js:92 |
+| `onVisible` | frontend/js/screensaver.js:99 |
+| `propX` | frontend/js/screensaver.js:26 |
+| `screensaverHide` | frontend/js/screensaver.js:65 |
+| `screensaverShow` | frontend/js/screensaver.js:108 |
+| `screensaverStep` | frontend/js/screensaver.js:32 |
 | `still` | frontend/js/screensaver.js:21 |
 
 ### frontend/js/scroll-row.js (1)
@@ -39787,7 +39789,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (32435)
+## Tests (32438)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -43249,6 +43251,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_pending_note_rows.py | 5 |
 | tests/test_people_places_filters_199.py | 2 |
 | tests/test_per_model_context_window.py | 8 |
+| tests/test_perch_fit_peek_2029.py | 2 |
 | tests/test_perch_owner_1692n.py | 11 |
 | tests/test_perch_soiled_marked_1360.py | 4 |
 | tests/test_perf2_1031.py | 6 |
@@ -43681,7 +43684,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_scratchpad_size.py | 1 |
 | tests/test_screen_driver.py | 8 |
 | tests/test_screen_places.py | 9 |
-| tests/test_screensaver_264.py | 6 |
+| tests/test_screensaver_264.py | 7 |
 | tests/test_script_counts_1031.py | 3 |
 | tests/test_script_paths.py | 6 |
 | tests/test_scroll_edge_owner.py | 2 |
@@ -44720,7 +44723,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_zoom_wheel_delta.py | 3 |
 | tests/test_zoom_wrap_1717.py | 21 |
 
-## Plan headings (682)
+## Plan headings (683)
 
 Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, except the HISTORY.md archive. Sorted by heading.
 
@@ -45008,6 +45011,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:649 |
 | Brief L-mindmap-46: boundaries as frames, a sticky on a topic (2026-12-20) | docs/roadmap/MINDMAP_PLAN.md:1799 |
 | Brief, L-general-695: the janitor's second category | docs/roadmap/WORLD_CLASS_PLAN.md:3180 |
+| Brief: the home scene's activity set (L-general-562, 2026-12-21) | docs/roadmap/DOCUMENTS_PLAN.md:1518 |
 | Bugs | docs/roadmap/CHAT_PLAN.md:769 |
 | Bugs | docs/roadmap/DOCUMENTS_PLAN.md:1217 |
 | Bugs | docs/roadmap/UI_MODERNISATION_PLAN.md:896 |
