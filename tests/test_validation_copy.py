@@ -90,3 +90,17 @@ def test_a_fault_inside_a_list_item_names_the_list_l_chat_786():
     said, fields = validation_copy.describe([{"loc": ("body", "history", 0, "question"), "type": "missing"}])
     assert said == "In history, item 1: the question is missing."
     assert fields[0]["field"] == "history.0.question"
+
+
+def test_a_category_merge_names_a_category_not_a_tag_l_general_1121(client):
+    merged = client.post("/categories/1/merge", json={"into": "x"})
+    assert merged.status_code == 422
+    assert "category to merge into" in merged.text and "tag name" not in merged.text, merged.text
+
+
+def test_a_nul_in_a_category_name_or_an_imported_file_is_refused_l_general_1120(client):
+    made = client.post("/categories", json={"name": "a\x00b"})
+    assert made.status_code == 422 and "null character" in made.text, made.text
+    files = [("files", ("n.md", "hello\x00world".encode(), "text/markdown"))]
+    got = client.post("/import/markdown", files=files)
+    assert got.json()["imported"] == 0 and got.json()["skipped"], got.text

@@ -33,6 +33,8 @@ LABELS: dict[str, str] = {
     "new": "new tag name",
     "old": "tag name",
     "into": "tag name to merge into",
+    #: `into` on a category merge is a category id, not a tag name (L-general-1121).
+    "category_into": "category to merge into",
     "due_at": "due time",
     "remind_at": "reminder time",
     "starts_at": "start time",
@@ -166,7 +168,7 @@ def sentence(kind: str, field: str, ctx: dict | None = None) -> str:
     return f"Check the {name} and try again."
 
 
-def describe(errors: list[dict]) -> tuple[str, list[dict]]:
+def describe(errors: list[dict], path: str = "") -> tuple[str, list[dict]]:
     """The one `detail` sentence and the `fields` list for a list of pydantic
     errors. The input a caller sent is never read, so it is never echoed."""
     fields = []
@@ -175,7 +177,8 @@ def describe(errors: list[dict]) -> tuple[str, list[dict]]:
         field = ".".join(loc)
         ctx = error.get("ctx") or {}
         if field or (error.get("type") == "value_error" and isinstance(ctx.get("error"), Said)):
-            text = sentence(str(error.get("type", "")), field, ctx)
+            said = "category_into" if field == "into" and "/categories/" in path else field
+            text = sentence(str(error.get("type", "")), said, ctx)
         else:
             text = "That was not accepted. Check what you entered and try again."
         #: A fault inside a list item names the list and the item (L-chat-786: "The question is missing."
