@@ -2,7 +2,7 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10048, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15339, test files 4641, tests 31313, plan headings 676, app scripts 44, boot scripts 59, script files 650.
+Counts: frontend functions 10048, frontend ids 3043, CSS sections 559, backend routes 821, backend modules 15339, test files 4641, tests 31314, plan headings 676, app scripts 44, boot scripts 59, script files 650.
 
 ## Frontend functions (10048)
 
@@ -29063,20 +29063,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act` | src/tessellate/api/chat_service_walk.py:91 |
-| `_asked_note` | src/tessellate/api/chat_service_walk.py:123 |
+| `_act` | src/tessellate/api/chat_service_walk.py:96 |
+| `_asked_note` | src/tessellate/api/chat_service_walk.py:128 |
 | `_last_frame` | src/tessellate/api/chat_service_walk.py:45 |
 | `_note` | src/tessellate/api/chat_service_walk.py:51 |
-| `_rewritten` | src/tessellate/api/chat_service_walk.py:85 |
-| `_step_events` | src/tessellate/api/chat_service_walk.py:70 |
-| `_titled` | src/tessellate/api/chat_service_walk.py:61 |
-| `_walk_turn` | src/tessellate/api/chat_service_walk.py:132 |
-| `events` | src/tessellate/api/chat_service_walk.py:105 |
-| `greeting_events` | src/tessellate/api/chat_service_walk.py:156 |
+| `_rewritten` | src/tessellate/api/chat_service_walk.py:90 |
+| `_step_events` | src/tessellate/api/chat_service_walk.py:75 |
+| `_titled` | src/tessellate/api/chat_service_walk.py:66 |
+| `_walk_turn` | src/tessellate/api/chat_service_walk.py:137 |
+| `events` | src/tessellate/api/chat_service_walk.py:110 |
+| `greeting_events` | src/tessellate/api/chat_service_walk.py:161 |
 | `offer_chips` | src/tessellate/api/chat_service_walk.py:40 |
-| `open_items` | src/tessellate/api/chat_service_walk.py:56 |
+| `open_items` | src/tessellate/api/chat_service_walk.py:60 |
 | `pickup_frame` | src/tessellate/api/chat_service_walk.py:30 |
-| `rewrite` | src/tessellate/api/chat_service_walk.py:98 |
+| `rewrite` | src/tessellate/api/chat_service_walk.py:103 |
 | `with_pickup` | src/tessellate/api/chat_service_walk.py:34 |
 
 ### src/tessellate/api/chat_turn.py (46)
@@ -38322,7 +38322,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31313)
+## Tests (31314)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -41633,7 +41633,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_phrase_filters.py | 5 |
 | tests/test_phrasing_real_1111.py | 5 |
 | tests/test_pick_model_by_task_l280.py | 8 |
-| tests/test_pickup_walk_l700.py | 13 |
+| tests/test_pickup_walk_l700.py | 14 |
 | tests/test_picture_options_in_previews.py | 4 |
 | tests/test_pill_menu_inset_107.py | 1 |
 | tests/test_pin_unlock.py | 22 |
