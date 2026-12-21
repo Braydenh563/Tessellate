@@ -40,20 +40,20 @@
   const STACKED_LAYOUT = "(max-width: 819.98px)";
 
   //: **A fold ends the peek under the pointer** (L-documents-1548): the toggle sits inside the aside, so a pointer
-//: resting on it after the click matched `:hover` at once and the 260px flyout stood over the title it had just
-//: made room for. The aside takes no pointer for the moment (`.sidebar-peek-held`), so the page under it is the
-//: hover target; the first move of 8px or more gives the hover peek back.
-function holdPeekOff(aside, event) {
-  aside.classList.add("sidebar-peek-held");
-  const at = { x: event.clientX, y: event.clientY };
-  const release = (move) => {
-    if (Math.hypot(move.clientX - at.x, move.clientY - at.y) < 8) return;
-    aside.classList.remove("sidebar-peek-held");
-    document.removeEventListener("pointermove", release);
-  };
-  document.addEventListener("pointermove", release);
-}
-function layoutIsStacked() {
+  //: resting on it after the click matched `:hover` at once and the 260px flyout stood over the title it had just
+  //: made room for. The aside takes no pointer for the moment (`.sidebar-peek-held`), so the page under it is the
+  //: hover target; the first move of 8px or more gives the hover peek back.
+  function holdPeekOff(aside, event) {
+    aside.classList.add("sidebar-peek-held");
+    const release = (move) => {
+      if (Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) < 8) return;
+      aside.classList.remove("sidebar-peek-held");
+      document.removeEventListener("pointermove", release);
+    };
+    document.addEventListener("pointermove", release);
+  }
+
+  function layoutIsStacked() {
     return window.matchMedia(STACKED_LAYOUT).matches;
   }
 
@@ -420,7 +420,7 @@ function layoutIsStacked() {
     collapseBtn.setAttribute("aria-expanded", "true");
     collapseBtn.setAttribute("aria-controls", aside.id);
     //: A flex button, so the markup carries no whitespace between its icons.
-    collapseBtn.innerHTML = `<svg class="icon-expanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg><svg class="icon-collapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg><i class="ph ph-push-pin icon-peek" aria-hidden="true"></i>`;
+    collapseBtn.innerHTML = `<svg class="icon-expanded" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg><svg class="icon-collapsed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg><i class="ph ph-push-pin icon-peek" aria-hidden="true"></i>`;
     //: The peek's icon is a pin, "keep it open": it was drawn as a bell, the
     //: notifications glyph (INBOX 432).
     collapseBtn.addEventListener("click", (event) => {

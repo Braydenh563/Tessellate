@@ -46,39 +46,6 @@
     return { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 };
   }
 
-  //: The straight segments of a path, for hit-testing a ray against a drawn
-  //: shape. Curves (the circle tool's arcs) contribute their endpoints only;
-  //: the bbox fallback in `wbEdgePoint` covers a shape with no usable segment.
-  function wbPathPolyline(d) {
-    const tokens = (d || "").match(/[MLCHVAZmlchvaz]|-?\d*\.?\d+(?:[eE]-?\d+)?/g);
-    if (!tokens) return [];
-    const segs = [];
-    let i = 0, px = 0, py = 0, sx = 0, sy = 0, cmd = "";
-    const num = () => parseFloat(tokens[i++]);
-    const lineTo = (x, y) => { segs.push([px, py, x, y]); px = x; py = y; };
-    while (i < tokens.length) {
-      if (/^[A-Za-z]$/.test(tokens[i])) cmd = tokens[i++];
-      if (i >= tokens.length && cmd !== "Z" && cmd !== "z") break;
-      switch (cmd) {
-        case "M": px = num(); py = num(); sx = px; sy = py; cmd = "L"; break;
-        case "m": px += num(); py += num(); sx = px; sy = py; cmd = "l"; break;
-        case "L": lineTo(num(), num()); break;
-        case "l": { const x = px + num(); lineTo(x, py + num()); break; }
-        case "H": lineTo(num(), py); break;
-        case "h": lineTo(px + num(), py); break;
-        case "V": lineTo(px, num()); break;
-        case "v": lineTo(px, py + num()); break;
-        case "C": i += 4; lineTo(num(), num()); break;
-        case "c": { i += 4; const x = px + num(); lineTo(x, py + num()); break; }
-        case "A": i += 5; lineTo(num(), num()); break;
-        case "a": { i += 5; const x = px + num(); lineTo(x, py + num()); break; }
-        case "Z": case "z": lineTo(sx, sy); cmd = ""; break;
-        default: i += 1;
-      }
-    }
-    return segs;
-  }
-
   //: Where a line from an item's centre toward (towardX, towardY) leaves the
   //: item: on its rotated border for a card or text box, on its own outline
   //: for a drawn shape.
@@ -185,7 +152,7 @@
     const closed = /[Zz]\s*$/.test(String(d).trim());
     if (!closed && !shaped) return null;
     if (!curved) {
-      const segs = wbPathPolyline(d).filter(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1) > 0.5);
+      const segs = wbRoundedPathD.flat(d).filter(([x1, y1, x2, y2]) => Math.hypot(x2 - x1, y2 - y1) > 0.5);
       if (segs.length >= 3 && segs.length <= 12) {
         const out = [];
         const add = (p) => {

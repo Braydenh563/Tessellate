@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10251, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32263, plan headings 682, app scripts 44, boot scripts 59, script files 663.
+Counts: frontend functions 10250, frontend ids 3073, CSS sections 559, backend routes 842, backend modules 15829, test files 4891, tests 32263, plan headings 682, app scripts 44, boot scripts 59, script files 663.
 
-## Frontend functions (10251)
+## Frontend functions (10250)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -4445,28 +4445,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `DOC_CSS_COLORS` | frontend/js/documents-code-css.js:19 |
-| `docBalanceRange` | frontend/js/documents-code-css.js:304 |
-| `docCssColorFormat` | frontend/js/documents-code-css.js:395 |
-| `docCssInBlock` | frontend/js/documents-code-css.js:732 |
-| `docCssValueContext` | frontend/js/documents-code-css.js:227 |
-| `docCssValueOptions` | frontend/js/documents-code-css.js:268 |
-| `docCssValueTable` | frontend/js/documents-code-css.js:239 |
-| `docEmmetAt` | frontend/js/documents-code-css.js:164 |
-| `docEmmetExpansion` | frontend/js/documents-code-css.js:199 |
-| `docEmmetIntended` | frontend/js/documents-code-css.js:124 |
-| `docEmmetPlace` | frontend/js/documents-code-css.js:722 |
-| `docEmmetSnippets` | frontend/js/documents-code-css.js:107 |
-| `docEmmetWrapText` | frontend/js/documents-code-css.js:325 |
-| `docGhostSuffix` | frontend/js/documents-code-css.js:286 |
-| `docHoverLine` | frontend/js/documents-code-css.js:645 |
-| `docHtmlTextAt` | frontend/js/documents-code-css.js:696 |
-| `docJsxChildAt` | frontend/js/documents-code-css.js:707 |
-| `docLoadEmmet` | frontend/js/documents-code-css.js:676 |
-| `docRgbToHex` | frontend/js/documents-code-css.js:385 |
-| `docTagRename` | frontend/js/documents-code-css.js:336 |
-| `docXmlOpenedBy` | frontend/js/documents-code-css.js:359 |
-| `docXmlTextAt` | frontend/js/documents-code-css.js:717 |
-| `docXmlUnclosed` | frontend/js/documents-code-css.js:366 |
+| `docBalanceRange` | frontend/js/documents-code-css.js:287 |
+| `docCssColorFormat` | frontend/js/documents-code-css.js:372 |
+| `docCssInBlock` | frontend/js/documents-code-css.js:704 |
+| `docCssValueContext` | frontend/js/documents-code-css.js:214 |
+| `docCssValueOptions` | frontend/js/documents-code-css.js:255 |
+| `docCssValueTable` | frontend/js/documents-code-css.js:226 |
+| `docEmmetAt` | frontend/js/documents-code-css.js:156 |
+| `docEmmetExpansion` | frontend/js/documents-code-css.js:186 |
+| `docEmmetIntended` | frontend/js/documents-code-css.js:119 |
+| `docEmmetPlace` | frontend/js/documents-code-css.js:693 |
+| `docEmmetSnippets` | frontend/js/documents-code-css.js:105 |
+| `docEmmetWrapText` | frontend/js/documents-code-css.js:307 |
+| `docGhostSuffix` | frontend/js/documents-code-css.js:271 |
+| `docHoverLine` | frontend/js/documents-code-css.js:620 |
+| `docHtmlTextAt` | frontend/js/documents-code-css.js:668 |
+| `docJsxChildAt` | frontend/js/documents-code-css.js:678 |
+| `docLoadEmmet` | frontend/js/documents-code-css.js:648 |
+| `docRgbToHex` | frontend/js/documents-code-css.js:363 |
+| `docTagRename` | frontend/js/documents-code-css.js:316 |
+| `docXmlOpenedBy` | frontend/js/documents-code-css.js:338 |
+| `docXmlTextAt` | frontend/js/documents-code-css.js:688 |
+| `docXmlUnclosed` | frontend/js/documents-code-css.js:345 |
 
 ### frontend/js/documents-code-debug.js (13)
 
@@ -11243,64 +11243,63 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTakesComments` | frontend/js/whiteboard-comments.js:14 |
 | `wbTakesLink` | frontend/js/whiteboard-comments.js:52 |
 
-### frontend/js/whiteboard-connectors.js (54)
+### frontend/js/whiteboard-connectors.js (53)
 
 | Name | File:line |
 |---|---|
-| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:226 |
-| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:211 |
-| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:1016 |
-| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:477 |
-| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:493 |
+| `wbAnchorPoint` | frontend/js/whiteboard-connectors.js:193 |
+| `wbAnchorPositions` | frontend/js/whiteboard-connectors.js:178 |
+| `wbApplyLineJumps` | frontend/js/whiteboard-connectors.js:983 |
+| `wbArrowCandidateAt` | frontend/js/whiteboard-connectors.js:444 |
+| `wbBoundArrowData` | frontend/js/whiteboard-connectors.js:460 |
 | `wbBoxCenter` | frontend/js/whiteboard-connectors.js:45 |
-| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:342 |
-| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1209 |
-| `wbCubicAt` | frontend/js/whiteboard-connectors.js:865 |
-| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:875 |
-| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:847 |
-| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:265 |
-| `wbEdgePoint` | frontend/js/whiteboard-connectors.js:85 |
-| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:720 |
-| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:811 |
-| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1076 |
-| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1060 |
-| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:731 |
-| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:826 |
-| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:751 |
-| `wbElbowSide` | frontend/js/whiteboard-connectors.js:714 |
-| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:297 |
-| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:419 |
-| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1143 |
-| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1150 |
-| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:127 |
+| `wbBoxRayIntersection` | frontend/js/whiteboard-connectors.js:309 |
+| `wbClearAnchorHints` | frontend/js/whiteboard-connectors.js:1176 |
+| `wbCubicAt` | frontend/js/whiteboard-connectors.js:832 |
+| `wbCurvePathD` | frontend/js/whiteboard-connectors.js:842 |
+| `wbCurveThroughSegs` | frontend/js/whiteboard-connectors.js:814 |
+| `wbEdgeNormal` | frontend/js/whiteboard-connectors.js:232 |
+| `wbEdgePoint` | frontend/js/whiteboard-connectors.js:52 |
+| `wbElbowCrosses` | frontend/js/whiteboard-connectors.js:687 |
+| `wbElbowDetour` | frontend/js/whiteboard-connectors.js:778 |
+| `wbElbowEnds` | frontend/js/whiteboard-connectors.js:1043 |
+| `wbElbowFloat` | frontend/js/whiteboard-connectors.js:1027 |
+| `wbElbowLeg` | frontend/js/whiteboard-connectors.js:698 |
+| `wbElbowPathD` | frontend/js/whiteboard-connectors.js:793 |
+| `wbElbowRoute` | frontend/js/whiteboard-connectors.js:718 |
+| `wbElbowSide` | frontend/js/whiteboard-connectors.js:681 |
+| `wbEllipseRayIntersection` | frontend/js/whiteboard-connectors.js:264 |
+| `wbForgetLinkItems` | frontend/js/whiteboard-connectors.js:386 |
+| `wbGapEnd` | frontend/js/whiteboard-connectors.js:1110 |
+| `wbGapEnds` | frontend/js/whiteboard-connectors.js:1117 |
+| `wbItemEdgeDir` | frontend/js/whiteboard-connectors.js:94 |
 | `wbItemRotation` | frontend/js/whiteboard-connectors.js:31 |
-| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1126 |
-| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:929 |
-| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:517 |
-| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:440 |
-| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:602 |
-| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:289 |
-| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:529 |
-| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1134 |
-| `wbLinkItem` | frontend/js/whiteboard-connectors.js:423 |
-| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:625 |
-| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1105 |
-| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1113 |
-| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:237 |
-| `wbPathPolyline` | frontend/js/whiteboard-connectors.js:52 |
-| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:307 |
-| `wbPointInItem` | frontend/js/whiteboard-connectors.js:465 |
-| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1086 |
-| `wbPortFractions` | frontend/js/whiteboard-connectors.js:147 |
-| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:179 |
-| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:556 |
+| `wbJumpSize` | frontend/js/whiteboard-connectors.js:1093 |
+| `wbLineJumpsD` | frontend/js/whiteboard-connectors.js:896 |
+| `wbLinkCandidateAt` | frontend/js/whiteboard-connectors.js:484 |
+| `wbLinkCandidates` | frontend/js/whiteboard-connectors.js:407 |
+| `wbLinkCaps` | frontend/js/whiteboard-connectors.js:569 |
+| `wbLinkEnd` | frontend/js/whiteboard-connectors.js:256 |
+| `wbLinkEndpoints` | frontend/js/whiteboard-connectors.js:496 |
+| `wbLinkGap` | frontend/js/whiteboard-connectors.js:1101 |
+| `wbLinkItem` | frontend/js/whiteboard-connectors.js:390 |
+| `wbLinkPathD` | frontend/js/whiteboard-connectors.js:592 |
+| `wbLinkRouteName` | frontend/js/whiteboard-connectors.js:1072 |
+| `wbLinkShape` | frontend/js/whiteboard-connectors.js:1080 |
+| `wbNearestAnchor` | frontend/js/whiteboard-connectors.js:204 |
+| `wbPillRayIntersection` | frontend/js/whiteboard-connectors.js:274 |
+| `wbPointInItem` | frontend/js/whiteboard-connectors.js:432 |
+| `wbPolylineAt` | frontend/js/whiteboard-connectors.js:1053 |
+| `wbPortFractions` | frontend/js/whiteboard-connectors.js:114 |
+| `wbPortsForPath` | frontend/js/whiteboard-connectors.js:146 |
+| `wbResolveLinkEndpoints` | frontend/js/whiteboard-connectors.js:523 |
 | `wbRotatePoint` | frontend/js/whiteboard-connectors.js:37 |
-| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:913 |
-| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:977 |
-| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1173 |
-| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:378 |
-| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:894 |
-| `wbWithDir` | frontend/js/whiteboard-connectors.js:281 |
+| `wbSegmentCross` | frontend/js/whiteboard-connectors.js:880 |
+| `wbShaftPoints` | frontend/js/whiteboard-connectors.js:944 |
+| `wbShowAnchorHints` | frontend/js/whiteboard-connectors.js:1140 |
+| `wbSketchIsDrawable` | frontend/js/whiteboard-connectors.js:345 |
+| `wbWaypointInsert` | frontend/js/whiteboard-connectors.js:861 |
+| `wbWithDir` | frontend/js/whiteboard-connectors.js:248 |
 
 ### frontend/js/whiteboard-convert.js (9)
 

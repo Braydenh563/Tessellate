@@ -2,9 +2,9 @@
 // Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
 // DOC-COMPLETE-BEGIN (tests/test_code_completion.py runs this region in node)
-//: The element names of HTML's living standard (and `svg`), which is the test
-//: for whether a bare word on its own line is an element being written or a
-//: word of the page's text. Emmet itself would expand any word into a tag.
+//: The element names of HTML's living standard (and `svg`), which is the test for whether a bare word on its
+//: own line is an element being written or a word of the page's text. Emmet itself would expand any word into
+//: a tag.
 const DOC_HTML_TAGS = new Set((
   "a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption " +
   "cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption " +
@@ -14,8 +14,8 @@ const DOC_HTML_TAGS = new Set((
   "sub summary sup table tbody td template textarea tfoot th thead time title tr track u ul var video wbr svg"
 ).split(" "));
 
-//: CSS's named colours, for any property whose value is a colour. Emmet's
-//: table gives `color` a `#000` placeholder and no names.
+//: CSS's named colours, for any property whose value is a colour. Emmet's table gives `color` a `#000`
+//: placeholder and no names.
 const DOC_CSS_COLORS = (
   "transparent currentcolor aliceblue antiquewhite aqua aquamarine azure beige bisque black " +
   "blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue " +
@@ -41,12 +41,10 @@ const DOC_CSS_COLOR_PROPERTY = /(^|-)color$|^(fill|stroke|background|border(-(to
 //: The four every property takes, offered last.
 const DOC_CSS_GLOBALS = ["inherit", "initial", "unset", "revert"];
 
-//: **What Emmet's table is missing, and what in it is dead.** Its rows are
-//: the abbreviations it expands, not a reference, so it predates `sticky`,
-//: `flow-root` and `fit-content`, has no list at all for `width` or
-//: `font-size`, and still carries IE's `hand` cursor and the pre-standard
-//: `lr-tb` writing modes. Measured against its 2.4.11 table; each row here is
-//: added after that property's own.
+//: **What Emmet's table is missing, and what in it is dead.** Its rows are the abbreviations it expands, not
+//: a reference, so it predates `sticky`, `flow-root` and `fit-content`, has no list at all for `width` or
+//: `font-size`, and still carries IE's `hand` cursor and the pre-standard `lr-tb` writing modes. Measured
+//: against its 2.4.11 table; each row here is added after that property's own.
 const DOC_CSS_VALUES_EXTRA = {
   position: "sticky",
   display: "flow-root",
@@ -100,8 +98,8 @@ const DOC_CSS_VALUES_EXTRA = {
 
 const DOC_CSS_VALUES_DEAD = new Set(["time", "hand", "no-clip", "lr-tb", "lr-bt", "rl-tb", "rl-bt", "tb-rl", "tb-lr", "bt-lr", "bt-rl"]);
 
-//: Emmet's snippet table for "markup" or "stylesheet", resolved once per
-//: bundle: it is read on every keystroke that could be an abbreviation.
+//: Emmet's snippet table for "markup" or "stylesheet", resolved once per bundle: it is read on every
+//: keystroke that could be an abbreviation.
 const docEmmetSnippetCache = new Map();
 
 function docEmmetSnippets(E, type) {
@@ -112,15 +110,12 @@ function docEmmetSnippets(E, type) {
   return snippets;
 }
 
-//: Whether `abbr` reads as an abbreviation someone meant, rather than a word
-//: Emmet would happily make a tag of. Markup: it starts with an element name,
-//: one of Emmet's own snippet names (`link:css`, `!`), or an operator that
-//: only means Emmet (`.card`, `#main`, `(`, `[`, `{`). CSS: one of Emmet's
-//: shorthands of two letters or more that expand to a declaration with a
-//: value (`df`, `bgc`, `m10`, `p10-20`). A property name being typed (`col`,
-//: `pos`, the start of the property it becomes) is left to the language's
-//: own list, which does it better, and so is anything Emmet can only turn
-//: into an empty `columns: ;`.
+//: Whether `abbr` reads as an abbreviation someone meant, rather than a word Emmet would happily make a tag
+//: of. Markup: it starts with an element name, one of Emmet's own snippet names (`link:css`, `!`), or an
+//: operator that only means Emmet (`.card`, `#main`, `(`, `[`, `{`). CSS: one of Emmet's shorthands of two
+//: letters or more that expand to a declaration with a value (`df`, `bgc`, `m10`, `p10-20`). A property name
+//: being typed (`col`, `pos`, the start of the property it becomes) is left to the language's own list, which
+//: does it better, and so is anything Emmet can only turn into an empty `columns: ;`.
 function docEmmetIntended(abbr, syntax, E, anywhere = false) {
   if (!abbr || /^\d/.test(abbr)) return false;
   if (syntax === "css" || syntax === "sass" || syntax === "stylus") {
@@ -135,32 +130,29 @@ function docEmmetIntended(abbr, syntax, E, anywhere = false) {
     const declaration = { css: /^([a-z-]+): (.+);$/, sass: /^([a-z-]+): (.+)$/, stylus: /^([a-z-]+) (.+)$/ }[syntax].exec(out);
     return Boolean(declaration) && !declaration[1].startsWith(abbr.toLowerCase());
   }
-  //: XML has no vocabulary to check a name against, so on typing only an
-  //: operator says "Emmet" (`item>name`, `row*3`); Tab on a bare name is a
-  //: request and makes the pair.
+  //: XML has no vocabulary to check a name against, so on typing only an operator says "Emmet" (`item>name`,
+  //: `row*3`); Tab on a bare name is a request and makes the pair.
   if (syntax === "xml") {
     if (!/^[a-zA-Z_]/.test(abbr)) return false;
     return anywhere || /[>+*^[{(]/.test(abbr);
   }
   const snippets = docEmmetSnippets(E, "markup");
   const name = (/^[a-zA-Z][\w-]*(?::[\w-]+)*/.exec(abbr) || [""])[0];
-  //: JSX: an HTML element or a component (a capital), never `!`, which is a
-  //: whole page and has no place inside a component.
+  //: JSX: an HTML element or a component (a capital), never `!`, which is a whole page and has no place
+  //: inside a component.
   if (!name) return syntax === "jsx" ? /^[.#([]/.test(abbr) : /^[.#!([{]/.test(abbr);
   if (syntax === "jsx" && /^[A-Z]/.test(name)) return true;
   return DOC_HTML_TAGS.has(name.toLowerCase()) || (syntax === "html" && Object.hasOwn(snippets, name));
 }
 
-//: The abbreviation that ends at column `col` of `line`, as `{ abbr, start,
-//: end }` in the line's own columns, or null. `end` can pass `col`: the
-//: closers `closeBrackets` typed ahead of the caret (`a[href|]`) are part of
-//: what was written, and Emmet's `lookAhead` takes them in.
+//: The abbreviation that ends at column `col` of `line`, as `{ abbr, start, end }` in the line's own columns,
+//: or null. `end` can pass `col`: the closers `closeBrackets` typed ahead of the caret (`a[href|]`) are part
+//: of what was written, and Emmet's `lookAhead` takes them in.
 //:
-//: **Where, as well as what.** On typing (`anywhere` false) an abbreviation
-//: is offered only where markup starts a line or follows a tag (`<p>ul>li`),
-//: and in CSS only where a declaration starts; mid-sentence in a paragraph,
-//: every "a" and "p" would open a list and Enter would take it. Tab passes
-//: `anywhere`, because a Tab on a word is a request.
+//: **Where, as well as what.** On typing (`anywhere` false) an abbreviation is offered only where markup
+//: starts a line or follows a tag (`<p>ul>li`), and in CSS only where a declaration starts; mid-sentence in a
+//: paragraph, every "a" and "p" would open a list and Enter would take it. Tab passes `anywhere`, because a
+//: Tab on a word is a request.
 function docEmmetAt(line, col, syntax, E, anywhere) {
   if (/^[\w$-]/.test(line.slice(col))) return null;
   const css = syntax === "css" || syntax === "sass" || syntax === "stylus";
@@ -180,22 +172,17 @@ function docEmmetAt(line, col, syntax, E, anywhere) {
   return { abbr: found.abbreviation, start: found.start, end: Math.max(found.end, col) };
 }
 
-//: An abbreviation's expansion twice over: `preview`, the text as it will
-//: read (for the row's detail pane), and `template`, the same text in
-//: CodeMirror's snippet syntax so Tab walks Emmet's own stops. Null when
-//: Emmet cannot read it. The parser takes `${n}` and `#{n}` as fields and
-//: `\{` `\}` as braces, so every brace that is text is escaped first and
-//: the fields are written after, from markers no text contains.
+//: An abbreviation's expansion twice over: `preview`, the text as it will read (for the row's detail pane),
+//: and `template`, the same text in CodeMirror's snippet syntax so Tab walks Emmet's own stops. Null when
+//: Emmet cannot read it. The parser takes `${n}` and `#{n}` as fields and `\{` `\}` as braces, so every brace
+//: that is text is escaped first and the fields are written after, from markers no text contains.
 //:
-//: **A default inside an attribute is text, not a stop.** Emmet's `!` makes
-//: the viewport's `device-width` and `1.0` its first two stops, so Enter
-//: left `device-width` selected and the title third; nobody writing a page
-//: starts there. An empty attribute (`a[href]`) keeps its stop, because
-//: that is the thing to fill in.
+//: **A default inside an attribute is text, not a stop.** Emmet's `!` makes the viewport's `device-width` and
+//: `1.0` its first two stops, so Enter left `device-width` selected and the title third; nobody writing a
+//: page starts there. An empty attribute (`a[href]`) keeps its stop, because that is the thing to fill in.
 //:
-//: `text`, when given, is what the abbreviation wraps (Wrap with
-//: abbreviation): a string goes in whole, an array of lines one per repeat
-//: (`ul>li*` makes a list item of each line).
+//: `text`, when given, is what the abbreviation wraps (Wrap with abbreviation): a string goes in whole, an
+//: array of lines one per repeat (`ul>li*` makes a list item of each line).
 function docEmmetExpansion(E, abbr, syntax, text) {
   const type = syntax === "css" || syntax === "sass" || syntax === "stylus" ? "stylesheet" : "markup";
   const config = type === "markup" ? { type, syntax } : syntax === "css" ? { type } : { type, syntax };
@@ -221,9 +208,9 @@ function docEmmetExpansion(E, abbr, syntax, text) {
   }
 }
 
-//: The property a value is being typed for, and the word typed so far, from
-//: the text before the caret; null anywhere but a value. Whether the caret
-//: is inside a rule at all is the tree's question, asked by the caller.
+//: The property a value is being typed for, and the word typed so far, from the text before the caret; null
+//: anywhere but a value. Whether the caret is inside a rule at all is the tree's question, asked by the
+//: caller.
 function docCssValueContext(before) {
   const cut = Math.max(before.lastIndexOf("{"), before.lastIndexOf(";"), before.lastIndexOf("}"));
   const match = /^\s*(-{0,2}[a-zA-Z][\w-]*)\s*:\s*([^:]*)$/.exec(before.slice(cut + 1));
@@ -231,9 +218,9 @@ function docCssValueContext(before) {
   return { property: match[1].toLowerCase(), word: /[\w-]*$/.exec(match[2])[0] };
 }
 
-//: Property to its keyword values, read once per bundle out of Emmet's CSS
-//: table, whose rows are `property:value|value|...` (a row with a field in
-//: it, `color:${1:#000}`, is a placeholder and has no keywords to give).
+//: Property to its keyword values, read once per bundle out of Emmet's CSS table, whose rows are
+//: `property:value|value|...` (a row with a field in it, `color:${1:#000}`, is a placeholder and has no
+//: keywords to give).
 let docCssValueTableCache = null;
 
 function docCssValueTable(E) {
@@ -263,26 +250,24 @@ function docCssValueTable(E) {
   return table;
 }
 
-//: The rows for a property's value: its own keywords first, then colours
-//: where it takes one, then the four global keywords, each once.
+//: The rows for a property's value: its own keywords first, then colours where it takes one, then the four
+//: global keywords, each once.
 function docCssValueOptions(property, table) {
   const labels = [...(table.get(property) || [])];
   if (DOC_CSS_COLOR_PROPERTY.test(property)) labels.push(...DOC_CSS_COLORS);
   labels.push(...DOC_CSS_GLOBALS);
   const own = new Set(table.get(property) || []);
-  //: Boosts, because the list sorts by match and then by name: a
-  //: property's own words first, then `currentcolor` and `transparent`
-  //: above the named colours, the global four last.
+  //: Boosts, because the list sorts by match and then by name: a property's own words first, then
+  //: `currentcolor` and `transparent` above the named colours, the global four last.
   const boost = (label) =>
     own.has(label) ? 2 : label === "currentcolor" || label === "transparent" ? 1 : DOC_CSS_GLOBALS.includes(label) ? -2 : 0;
   return [...new Set(labels)].map((label) => ({ label, boost: boost(label) }));
 }
 
-//: The ghost text for the chosen row: the rest of `label` after the part of
-//: it already typed, or "". Only when the caret ends a word (`after` does
-//: not continue it), only when what was typed is the start of `label` from
-//: the start of a word (a fuzzy match, `bgc` for `background-color`, has no
-//: "rest"), and never for a row of more than one line.
+//: The ghost text for the chosen row: the rest of `label` after the part of it already typed, or "". Only
+//: when the caret ends a word (`after` does not continue it), only when what was typed is the start of
+//: `label` from the start of a word (a fuzzy match, `bgc` for `background-color`, has no "rest"), and never
+//: for a row of more than one line.
 function docGhostSuffix(before, after, label) {
   if (!label || label.includes("\n") || /^[\w$-]/.test(after)) return "";
   for (let k = Math.min(label.length - 1, before.length); k >= 1; k -= 1) {
@@ -295,12 +280,10 @@ function docGhostSuffix(before, after, label) {
   return "";
 }
 
-//: Balance, VS Code's "Emmet: Balance": the next selection out from (or in
-//: to) `from`..`to`, given the tags around the caret as the matcher lists
-//: them (`{ open: [a, b], close: [c, d] }`, innermost first going out,
-//: outermost first going in). Each tag offers its content, then itself, so
-//: repeated presses step content, element, parent's content, parent. Null
-//: at the edge.
+//: Balance, VS Code's "Emmet: Balance": the next selection out from (or in to) `from`..`to`, given the tags
+//: around the caret as the matcher lists them (`{ open: [a, b], close: [c, d] }`, innermost first going out,
+//: outermost first going in). Each tag offers its content, then itself, so repeated presses step content,
+//: element, parent's content, parent. Null at the edge.
 function docBalanceRange(tags, from, to, inward) {
   const spans = [];
   for (const tag of tags) {
@@ -317,22 +300,19 @@ function docBalanceRange(tags, from, to, inward) {
   return null;
 }
 
-//: The text Wrap hands Emmet: lines after the first lose the first line's
-//: indentation, because the snippet puts it back (every line of a snippet is
-//: indented to the line it starts on) and the wrapped block would otherwise
-//: drift one level right each time. An array when the abbreviation repeats
-//: without a count (`ul>li*`), so each line becomes one item.
+//: The text Wrap hands Emmet: lines after the first lose the first line's indentation, because the snippet
+//: puts it back (every line of a snippet is indented to the line it starts on) and the wrapped block would
+//: otherwise drift one level right each time. An array when the abbreviation repeats without a count
+//: (`ul>li*`), so each line becomes one item.
 function docEmmetWrapText(text, indent, abbr) {
   const lines = text.split("\n").map((line, i) => (i && line.startsWith(indent) ? line.slice(indent.length) : line));
   return lines.length > 1 && /\*(?!\d)/.test(abbr) ? lines.filter((l) => l.trim()) : lines.join("\n");
 }
 
-//: **Rename the matching tag** (VS Code's linked editing): an edit inside
-//: one tag's name, made to `oldText` as `fromA`..`toA` becoming `insert`,
-//: and the same rename for its partner, as `{ from, to, insert }` in the
-//: edited document's positions; null when the edit is not inside a paired
-//: tag's name, or makes something that is no longer a name (a space starts
-//: the attributes, and the partner is then left alone).
+//: **Rename the matching tag** (VS Code's linked editing): an edit inside one tag's name, made to `oldText`
+//: as `fromA`..`toA` becoming `insert`, and the same rename for its partner, as `{ from, to, insert }` in the
+//: edited document's positions; null when the edit is not inside a paired tag's name, or makes something that
+//: is no longer a name (a space starts the attributes, and the partner is then left alone).
 function docTagRename(E, oldText, fromA, toA, insert, xml) {
   let tag = null;
   try {
@@ -353,16 +333,15 @@ function docTagRename(E, oldText, fromA, toA, insert, xml) {
   return { from: partner[0] + shift, to: partner[1] + shift, insert: name };
 }
 
-//: XML's auto-close, which the stream mode does not have and HTML's and
-//: JSX's grammars do: the name of the tag a `>` typed now would open, or
-//: null (a self-closing `/>`, a comment, a declaration, a closing tag).
+//: XML's auto-close, which the stream mode does not have and HTML's and JSX's grammars do: the name of the
+//: tag a `>` typed now would open, or null (a self-closing `/>`, a comment, a declaration, a closing tag).
 function docXmlOpenedBy(before) {
   const match = /<([A-Za-z_][\w:.-]*)(?:\s[^<>]*)?$/.exec(before);
   return match && !before.endsWith("/") ? match[1] : null;
 }
 
-//: The innermost unclosed element at the end of `before`, for `</`: the
-//: close it should be finished with, or null.
+//: The innermost unclosed element at the end of `before`, for `</`: the close it should be finished with, or
+//: null.
 function docXmlUnclosed(before) {
   const stack = [];
   const tags = /<(\/?)([A-Za-z_][\w:.-]*)(?:\s[^<>]*?)?(\/?)>/g;
@@ -379,19 +358,17 @@ function docXmlUnclosed(before) {
   return stack.length ? stack[stack.length - 1] : null;
 }
 
-//: A computed colour (`rgb(1, 2, 3)` or `rgba(1, 2, 3, 0.5)`, which is what
-//: the browser answers for any colour) as `#rrggbb`, the only form the
-//: native picker takes; null for anything else.
+//: A computed colour (`rgb(1, 2, 3)` or `rgba(1, 2, 3, 0.5)`, which is what the browser answers for any
+//: colour) as `#rrggbb`, the only form the native picker takes; null for anything else.
 function docRgbToHex(rgb) {
   const match = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(rgb || "");
   if (!match) return null;
   return `#${match.slice(1, 4).map((n) => Math.min(255, Number(n)).toString(16).padStart(2, "0")).join("")}`;
 }
 
-//: The picker's `#rrggbb`, written back in the form the value was in, as
-//: VS Code does: a hex stays hex (its case and its alpha kept), `rgb()` and
-//: `rgba()` stay functions (comma or space syntax, the alpha kept); `hsl()`
-//: and a named colour become hex, because the picker has no other answer.
+//: The picker's `#rrggbb`, written back in the form the value was in, as VS Code does: a hex stays hex (its
+//: case and its alpha kept), `rgb()` and `rgba()` stay functions (comma or space syntax, the alpha kept);
+//: `hsl()` and a named colour become hex, because the picker has no other answer.
 function docCssColorFormat(original, hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const hash = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(original);
@@ -411,11 +388,10 @@ function docCssColorFormat(original, hex) {
   return hex;
 }
 
-//: **One line on what a name is for** (INBOX 402, hover docs), written here
-//: for this app rather than lifted: the packages ship names but no prose, and
-//: the prose VS Code shows is MDN's, under CC-BY-SA, which this AGPL project
-//: does not take in quietly. `name|line`, one per row; an element's row
-//: says what it is, a property's what it sets, an attribute's what it means.
+//: **One line on what a name is for** (INBOX 402, hover docs), written here for this app rather than lifted:
+//: the packages ship names but no prose, and the prose VS Code shows is MDN's, under CC-BY-SA, which this
+//: AGPL project does not take in quietly. `name|line`, one per row; an element's row says what it is, a
+//: property's what it sets, an attribute's what it means.
 const DOC_HOVER_HTML = `
 a|A link to another page, a place on this one, a file or an address.
 abbr|An abbreviation; its title attribute gives the full form.
@@ -639,9 +615,8 @@ aspect-ratio|The preferred ratio of width to height.
 
 const docHoverTables = {};
 
-//: The line for `name` of `kind` ("html", "attr" or "css"), or null. A CSS
-//: property's line is followed by the keywords it takes, from the same
-//: table the value list uses, so the hover and the list cannot disagree.
+//: The line for `name` of `kind` ("html", "attr" or "css"), or null. A CSS property's line is followed by the
+//: keywords it takes, from the same table the value list uses, so the hover and the list cannot disagree.
 function docHoverLine(kind, name, valueTable) {
   const source = { html: DOC_HOVER_HTML, attr: DOC_HOVER_HTML_ATTRS, css: DOC_HOVER_CSS }[kind];
   if (!source) return null;
@@ -658,21 +633,18 @@ function docHoverLine(kind, name, valueTable) {
 }
 // DOC-COMPLETE-END
 
-//: Where Emmet comes from. Loaded the first time a document it serves is
-//: opened, never at boot, as the editor bundle is; like it, the vendor URL
-//: carries no `?v=` stamp (the version is the pin in package.json there).
+//: Where Emmet comes from. Loaded the first time a document it serves is opened, never at boot, as the editor
+//: bundle is; like it, the vendor URL carries no `?v=` stamp (the version is the pin in package.json there).
 const DOC_EMMET_BUNDLE = "/vendor/emmet/emmet.min.js";
 
-//: The file types Emmet serves, and the dialect for each (INBOX 402). A
-//: `.js` file is mounted with JSX, so there it is `className` and only
-//: inside JSX; TypeScript is mounted without JSX and gets none. SCSS, Less
-//: and SVG are not file types here, so they are not in the list. Sass and
-//: Stylus are (L-documents-76): their own Emmet output forms, no braces.
+//: The file types Emmet serves, and the dialect for each (INBOX 402). A `.js` file is mounted with JSX, so
+//: there it is `className` and only inside JSX; TypeScript is mounted without JSX and gets none. SCSS, Less
+//: and SVG are not file types here, so they are not in the list. Sass and Stylus are (L-documents-76): their
+//: own Emmet output forms, no braces.
 const DOC_EMMET_SYNTAX = { html: "html", css: "css", xml: "xml", js: "jsx", sass: "sass", styl: "stylus" };
 
-//: Fire and forget. The sources read `window.EMMET` when they are asked, so
-//: nothing has to be reconfigured when it lands; until then the lists are
-//: the language's own, and if it never loads they stay that way.
+//: Fire and forget. The sources read `window.EMMET` when they are asked, so nothing has to be reconfigured
+//: when it lands; until then the lists are the language's own, and if it never loads they stay that way.
 function docLoadEmmet() {
   if (window.EMMET) return Promise.resolve(true);
   if (docEmmetLoad) return docEmmetLoad;
@@ -690,9 +662,9 @@ function docLoadEmmet() {
   return docEmmetLoad;
 }
 
-//: Whether the caret is where markup's text goes, rather than inside a tag,
-//: an attribute, a comment or a doctype. Inside `<script>` and `<style>` the
-//: source is not asked at all: it is mounted on HTML's own language data.
+//: Whether the caret is where markup's text goes, rather than inside a tag, an attribute, a comment or a
+//: doctype. Inside `<script>` and `<style>` the source is not asked at all: it is mounted on HTML's own
+//: language data.
 function docHtmlTextAt(CM, state, pos) {
   for (let node = CM.language.syntaxTree(state).resolveInner(pos, -1); node; node = node.parent) {
     if (/Tag$|^(TagName|Attribute|AttributeName|AttributeValue|Comment|DoctypeDecl|ProcessingInst)$/.test(node.name)) return false;
@@ -700,10 +672,9 @@ function docHtmlTextAt(CM, state, pos) {
   return true;
 }
 
-//: The same question in JSX: inside an element's children, and not in a
-//: tag, an attribute or a `{...}` expression (which is JavaScript again).
-//: Everywhere else in a `.js` file the answer is no, because `a`, `b`, `i`,
-//: `p` and `s` are the commonest names in JavaScript and every one is a tag.
+//: The same question in JSX: inside an element's children, and not in a tag, an attribute or a `{...}`
+//: expression (which is JavaScript again). Everywhere else in a `.js` file the answer is no, because `a`,
+//: `b`, `i`, `p` and `s` are the commonest names in JavaScript and every one is a tag.
 function docJsxChildAt(CM, state, pos) {
   for (let node = CM.language.syntaxTree(state).resolveInner(pos, -1); node; node = node.parent) {
     if (/^JSX(OpenTag|CloseTag|SelfClosingTag|Attribute|AttributeValue|Escape|FragmentTag)$/.test(node.name)) return false;
@@ -712,8 +683,8 @@ function docJsxChildAt(CM, state, pos) {
   return false;
 }
 
-//: XML is a stream mode here, with no tree to ask: outside a tag is after
-//: the last `>` rather than the last `<`.
+//: XML is a stream mode here, with no tree to ask: outside a tag is after the last `>` rather than the last
+//: `<`.
 function docXmlTextAt(state, pos) {
   const before = state.sliceDoc(Math.max(0, pos - 4000), pos);
   return before.lastIndexOf("<") <= before.lastIndexOf(">");
@@ -721,7 +692,8 @@ function docXmlTextAt(state, pos) {
 
 function docEmmetPlace(CM, state, pos, syntax) {
   if (syntax === "css") return docCssInBlock(CM, state, pos);
-  //: Indented Sass and Stylus have no highlighter, so no block node: a declaration starts a line (docEmmetAt).
+  //: Indented Sass and Stylus have no highlighter, so no block node: a declaration starts a line
+  //: (docEmmetAt).
   if (syntax === "sass" || syntax === "stylus") return true;
   if (syntax === "jsx") return docJsxChildAt(CM, state, pos);
   if (syntax === "xml") return docXmlTextAt(state, pos);
@@ -742,9 +714,9 @@ function docCssInBlock(CM, state, pos) {
 // Read at run time by `docCodeEditing` (documents-code.js) and `docCodeTools` (documents-code-run.js), both after the
 // documents bundle has loaded, so this file loads with them and adds one name to the shared scope.
 
-//: **The indent, shown and changed per document** (L-documents-1103): VS Code's "Spaces: 4" in the
-//: status bar. The file's own indent is read (`docDetectIndent`); a choice made from the button is kept
-//: for that document in this browser (one prefs map, the 200 most recent), and Detect drops it.
+//: **The indent, shown and changed per document** (L-documents-1103): VS Code's "Spaces: 4" in the status
+//: bar. The file's own indent is read (`docDetectIndent`); a choice made from the button is kept for that
+//: document in this browser (one prefs map, the 200 most recent), and Detect drops it.
 const docIndent = {
   KEY: "doc-indents",
   read() {
@@ -795,9 +767,10 @@ const docIndent = {
     opener.title = "Indentation: change or detect";
     return unit;
   },
-  //: **A closing triple quote steps over the three the opener inserted** (L-documents-1550). CodeMirror inserts `""""""` for
-  //: `"""` but only steps over a closer it tracked, so `"""Say hi."""` left two extra quotes. Here with the indent because it is
-  //: the same kind of typing help and a method adds no name to the shared scope.
+  //: **A closing triple quote steps over the three the opener inserted** (L-documents-1550). CodeMirror
+  //: inserts `""""""` for `"""` but only steps over a closer it tracked, so `"""Say hi."""` left two extra
+  //: quotes. Here with the indent because it is the same kind of typing help and a method adds no name to the
+  //: shared scope.
   tripleQuoteStep(CM) {
     return CM.view.EditorView.inputHandler.of((view, from, to, ch) => {
       if (from !== to || (ch !== '"' && ch !== "'")) return false;
