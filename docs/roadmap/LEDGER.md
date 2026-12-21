@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 0 | 0 | 9 | 5 |
-| chat | 0 | 15 | 0 | 0 | 51 | 15 |
+| chat | 0 | 16 | 0 | 0 | 51 | 16 |
 | whiteboard | 0 | 3 | 0 | 1 | 6 | 3 |
 | documents | 0 | 12 | 0 | 0 | 2 | 12 |
 | mindmap | 0 | 1 | 0 | 0 | 8 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 6 | 0 |
 | world-class | 0 | 2 | 0 | 0 | 64 | 2 |
 | general | 0 | 8 | 2 | 5 | 56 | 10 |
-| all | 0 | 48 | 3 | 6 | 228 | 51 |
+| all | 0 | 49 | 3 | 6 | 228 | 52 |
 
 ## Dispatch
 
@@ -69,6 +69,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-2236** `chat` open, S: Short answers carry the whole list; fall-through copy misleads. From audit-1221-composer. Evidence: 'how much is Netflix' returns the whole list line; Also panel repeats the rest of the same list; fall-through 'five newest notes' and the meaning-search hint on every refusal (C-16, C-17)
 - [ ] **L-chat-2237** `chat` open, M: Composer clause grammar and count/filler contradictions. From audit-1221-composer. Evidence: C-01 set_task clause grammar ('You set yourself about sourdough'), C-02 lead count disagrees with the list, C-03/C-04 filler and 'Nothing yet on' contradicting the note (composer.md)
 - [ ] **L-chat-2238** `chat` open, M: Adaptive 5: answer defaults learned, when the person keeps asking shorter, longer or plainer the default moves after three alike asks and says so once (undo), plus reminder times suggested from when they act on or snooze reminders. From owner-2026-12-21-adaptive. Evidence: style_asks.py, chat_directives, model picker
+- [ ] **L-chat-2239** `chat` open, L: Interactive forms and artifacts in chat answers (composer and model). From owner 2026-12-21 verbatim: can this be a more active process with the composer to fill out?? like the composer and ai can add form elements the user can fill out and submit. custom forms and other artifacts should be added to the chat composer and ai as well. Evidence: Hub design (standing order 3): the composer and the model emit a declarative form spec (JSON fields: text, long text, date, time, choice, multi-choice, checkbox, number; labels, defaults from notes), never HTML; the chat renders it with the app's form recipes as an inline card; Submit sends the values as the next turn's structured input and runs the matching act (Plan my week: one row per task with a free-day picker and a time, submit creates reminders and a week note; due answers: done or snooze per item). Other artifacts by the same spec: checklist, table, small board. Model on and off parity (CHAT_PLAN decision 75); spec validated server-side; values never run as code. Tests: schema, render, submit act, keyboard, phone.
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` owner-call, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.
