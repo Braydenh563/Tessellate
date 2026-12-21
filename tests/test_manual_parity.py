@@ -132,7 +132,8 @@ def test_the_categories_panel_is_a_managed_list_with_the_reference_head():
     assert 'head.classList.add("dialog-head");' in notes
     # A grid since INBOX 433 (an option may not hold its ⋯; a grid cell may).
     assert 'list.setAttribute("role", "grid");' in notes and 'list.setAttribute("aria-multiselectable", "true");' in notes
-    assert "function wireManageCategoryKeys(list, state, redraw)" in notes
+    # L-general-1768: a selection change repaints in place, so the keys no longer take `redraw`
+    assert "function wireManageCategoryKeys(list, state)" in notes
     assert "function drawManageCategoryFooter(footer, state, redraw)" in notes
     assert 'filter.placeholder = "Filter categories";' in notes
 
