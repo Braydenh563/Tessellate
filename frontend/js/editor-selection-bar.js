@@ -249,13 +249,13 @@ function selectionBarHide() {
 //: **Below the line, and a selection that runs on goes under its last line** (L-documents-2046):
 //: below the first line the bar hid lines 2 and 3 of a select-all, text the selection was made to
 //: act on. Under the last line it lies on the tail padding or on text that is not selected, kept on screen.
-function selectionBarBelow(textarea, top, lineHeight, height, margin) {
+selectionBarState.below = function (textarea, top, lineHeight, height, margin) {
   const y = top + (lineHeight || 20) + 6;
   if (!(textarea.selectionEnd > textarea.selectionStart) || typeof textarea.coordsAt !== "function") return y;
   const end = textarea.coordsAt(textarea.selectionEnd);
   if (end.offscreen || end.top <= top) return y;
   return Math.min(end.top + (end.lineHeight || lineHeight || 20) + 6, Math.max(y, window.innerHeight - height - margin));
-}
+};
 
 function selectionBarShow(textarea) {
   //: The menu code (editor.js) arrives with the first selection; the bar is drawn once it has (L-general-153).
@@ -347,7 +347,7 @@ function selectionBarShow(textarea) {
   //: bar belonging to the selection. Below the line in that case: it covers
   //: the next line of the note instead, which is text you can scroll to and
   //: not a control you might press by mistake.
-  if (y < Math.max(margin, boxTop)) y = selectionBarBelow(textarea, top, lineHeight, size.height, margin);
+  if (y < Math.max(margin, boxTop)) y = selectionBarState.below(textarea, top, lineHeight, size.height, margin);
   let x = Math.max(margin, Math.min(left, window.innerWidth - size.width - margin));
   //: **A board's text is placed against the selection itself** (INBOX 817,
   //: the owner: the bar "stays where it opened" when the map pans, and can
