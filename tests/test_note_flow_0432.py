@@ -433,3 +433,28 @@ process.stdout.write(JSON.stringify([t({ user_filed: true, ai_confidence: 80 }),
     assert out.returncode == 0, out.stderr[-800:]
     assert json.loads(out.stdout) == ["You filed it here", "Filed from your words, 59% sure", "Filed by Atlas, 70% sure", "Waiting for a category", "Filed without a score"]
     assert re.search(r"\[\n\s+\{ label: `ph:info \$\{categoryWhyHere\(entry\)\}`", src), "the why row leads the menu"
+
+
+def test_a_waiting_note_says_so_on_its_card() -> None:
+    """L-general-615: a held or unsure note's card read "Uncategorised" like any other; it now carries a Needs a category chip."""
+    src = _read("notes-list.js")
+    start = src.index("function entryNeedsReview(entry) {")
+    helper = src[start : src.index("\n}\n", src.index("function needsCategoryChip(entry) {")) + 3]
+    code = "const REVIEW_THRESHOLD = 60; const picked = [];\n" \
+        "function chip(label, cls, run) { return { label, cls, run, title: '' }; }\n" \
+        "function chooseNoteCategory(ids, cur) { picked.push([ids, cur]); }\n" + helper + """
+const t = (e) => { const c = needsCategoryChip({ id: 7, tags: [], ...e }); return c && c.label; };
+const out = [t({ category: "Uncategorised" }), t({ category: "Uncategorised", user_filed: true }), t({ category: "Work", ai_confidence: 30 }),
+  t({ category: "Uncategorised", filing_state: "pending" }), t({ category: "Uncategorised", deleted_at: "x" }), t({ category: "" })];
+needsCategoryChip({ id: 7, category: "Uncategorised" }).run({ stopPropagation() {} });
+process.stdout.write(JSON.stringify([out, picked]));
+"""
+    import json
+    import subprocess
+
+    res = subprocess.run(["node", "-e", code], capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr[-800:]
+    label = "ph:folder-simple Needs a category"
+    assert json.loads(res.stdout) == [[label, None, None, None, None, label], [[[7], "Uncategorised"]]]
+    card = _read("entry-card.js")
+    assert "const flag = confidenceChip || (options.actions && needsCategoryChip(entry));" in card, "the card places it beside the category"
