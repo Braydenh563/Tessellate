@@ -526,15 +526,66 @@ const CATEGORY_PALETTE = {
   red: "#da5252", orange: "#ba6d36", amber: "#9e7c17", lime: "#6d8a14", green: "#15952b", teal: "#159172",
   cyan: "#178ca3", blue: "#387fe3", indigo: "#6a74ea", violet: "#9b63e9", magenta: "#d332e2", pink: "#ce5591",
 };
-//: The automatic colour is the category's place in the order made, not a hash (L-graph-133): the
-//: twelve swatches above, spread apart in hue, then they repeat; each is 3:1 on every ground
-//: (tests/test_category_colour.py). A name not in the list (a note type) hashes into the first ring.
-const CATEGORY_AUTO_COLOURS = [
-  "#387fe3", "#ba6d36", "#15952b", "#d332e2", "#178ca3", "#9e7c17",
-  "#9b63e9", "#da5252", "#159172", "#6d8a14", "#ce5591", "#6a74ea",
-];
-const categoryAutoDot = (name) =>
-  CATEGORY_AUTO_COLOURS[(categoryMeta.get(name)?.rank ?? Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0)) % 12];
+//: **The automatic colours** (L-graph-1806; the owner's 41-note map showed three near-identical
+//: blues, a muddy gold and two olives from a fixed list of twelve). A ring made for the number of
+//: categories there are: one OKLCH lightness, 0.60, the one that clears 3:1 on every ground of both
+//: themes; one chroma, 0.16, less only where sRGB cannot reach it; hues from 135 (green) round to 62
+//: (orange), skipping the band where a hue this dark is olive or mustard; spaced 30% by angle and
+//: 70% by how far apart they look (OKLab distance), so cyan, where the gamut is thin, gets more
+//: degrees. The nth category made takes the nth hue; Uncategorised, a lack of one, is grey; a name
+//: with no row (a note type) hashes into the ring of twelve. tests/test_category_colour.py runs it.
+const categoryRing = (() => {
+  const L = 0.6, C = 0.16, FROM = 135, SPAN = 287, BAND = 73, ANGLE = 0.3;
+  const rgb = (a, b) => {
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  };
+  const fits = (v) => v.every((x) => x >= -1e-4 && x <= 1 + 1e-4);
+  //: The most chroma up to C that sRGB holds at this hue, as an OKLab point.
+  const point = (hue) => {
+    const [cos, sin] = [Math.cos(hue * Math.PI / 180), Math.sin(hue * Math.PI / 180)];
+    let lo = 0, hi = C;
+    if (fits(rgb(C * cos, C * sin))) lo = C;
+    else for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (fits(rgb(mid * cos, mid * sin))) lo = mid; else hi = mid; }
+    return [lo * cos, lo * sin];
+  };
+  const hex = ([a, b]) => "#" + rgb(a, b).map((x) => {
+    const v = Math.min(1, Math.max(0, x));
+    return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, "0");
+  }).join("");
+  const points = Array.from({ length: SPAN + 1 }, (_, i) => point(FROM + i));
+  const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const run = [0];
+  for (let i = 1; i <= SPAN; i++) run.push(run[i - 1] + far(points[i - 1], points[i]));
+  const total = run[SPAN];
+  //: Where each degree sits on the blended scale, 0 to 1, and the width of the skipped band on it.
+  const at = run.map((r, i) => ANGLE * i / SPAN + (1 - ANGLE) * r / total);
+  const gap = ANGLE * BAND / SPAN + (1 - ANGLE) * far(points[SPAN], points[0]) / total;
+  const rings = new Map();
+  return (n) => {
+    if (!rings.has(n)) {
+      //: Evenly along the scale, as far apart as fits: the last hue stops at 62 when the band is
+      //: already wider than one step, or the ring closes across the band when it is not.
+      const step = Math.min(1 / Math.max(n - 1, 1), (1 + gap) / n);
+      let k = 0;
+      rings.set(n, Array.from({ length: n }, (_, i) => {
+        while (k < SPAN && at[k + 1] - i * step < i * step - at[k]) k++;
+        return hex(points[k]);
+      }));
+    }
+    return rings.get(n);
+  };
+})();
+const CATEGORY_NONE_DOT = "#7b8189"; // the ring's lightness, all but no chroma
+let categoryCount = 0; // the categories with a place in the ring (`loadCategories`)
+const categoryAutoDot = (name) => {
+  if (name === "Uncategorised") return CATEGORY_NONE_DOT;
+  const rank = categoryMeta.get(name)?.rank;
+  if (rank != null) return categoryRing(Math.max(categoryCount, rank + 1))[rank];
+  return categoryRing(12)[Array.from(`${name}`).reduce((h, c) => h * 31 + c.charCodeAt() >>> 0, 0) % 12];
+};
 function categoryColour(name, automatic = null) {
   const chosen = categoryMeta.get(name)?.colour;
   if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;
@@ -564,12 +615,16 @@ async function loadCategories() {
   //: overwrite it, so the panel said "Work, 0 notes" and renamed the wrong
   //: one). The other is still there in its own space's view.
   categoryMeta = new Map();
-  rows.slice().sort((a, b) => a.id - b.id).forEach((r, i) => r.rank = i);
+  //: The ring's places, in the order the categories were made; Uncategorised is grey, not a place.
+  const placed = rows.filter((r) => r.name !== "Uncategorised").sort((a, b) => a.id - b.id);
+  placed.forEach((r, i) => r.rank = i);
+  const wasCount = categoryCount;
+  categoryCount = placed.length;
   for (const row of rows) if (!categoryMeta.has(row.name)) categoryMeta.set(row.name, row);
   renderSidebar();
-  //: Only when a colour moved: this runs after every category change, and the
-  //: map and the dashboard redraw when told.
-  if (rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+  //: Only when a colour moved: this runs after every category change, and the map and the dashboard
+  //: redraw when told. A category made or removed moves the ring, so that counts as a move.
+  if (categoryCount !== wasCount || rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
 }
 
 //: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
