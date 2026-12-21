@@ -168,7 +168,7 @@ AGENT_ICON = "strategy"
 #: Where the agent glyph is drawn, by file. Each is the agent itself or one of
 #: its runs; a new place is a decision, so it is a line here.
 AGENT_ICON_PLACES = {
-    "index.html": 7,  # the popup agent's head and input, Agent mode (toggle, segment), the Activity popup's Agent runs tab and its This session card (INBOX 1478); Activity wears ph-activity (decision 70)
+    "index.html": 5,  # the popup agent's head (once, owner 2026-12-21), Agent mode (toggle, segment), the Activity popup's Agent runs tab and its This session card (INBOX 1478); Activity wears ph-activity (decision 70)
     "agent-activity.js": 1,  # the status bar's runs
     "chat-turn-stream.js": 1,  # an agent turn's run in the activity panel
     "answer-kit.js": 1,  # a past turn answered in Agent mode (chat.js's bubble meta line, moved)
