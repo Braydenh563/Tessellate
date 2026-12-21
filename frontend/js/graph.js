@@ -1480,6 +1480,10 @@ onSurface("graph", () => {
   });
   // Node popup: edit a note in place on the map.
   $("graph-popup-close").addEventListener("click", () => closeGraphPopup());
+  $("graph-popup-grow").addEventListener("click", () => {
+    graphLate.sheetFull = !graphLate.sheetFull;
+    placeGraphPopup();
+  });
   $("graph-popup-save").addEventListener("click", () => saveGraphPopup());
   // "Open in Notes" now lives in the popup's action row (renderGraphPopupActions).
   // Clicking empty canvas dismisses the popups.

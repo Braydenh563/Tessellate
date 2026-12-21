@@ -31,6 +31,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Offline lock: now refuses the SearXNG image pull, source install, extras installs and browser page reads, names itself in web-address errors; SearXNG image is pinned by digest (L-general-2200, 2201, 2211, 2214, 2217).
 - OAuth client registration is rate limited; manual update check is for this computer only; a background note poll no longer keeps an idle session alive; the clip page keeps its opener (L-general-2202, 2216, 2213, 2212).
 - A failed schema update shows in /health and Settings, About; read_url and browser_open with an untyped query wait for a card; Statistics caches word counts; chat fold reads batched (L-general-2203, 2204, 2205, 2207, 2208).
+- Graph on a phone: the node sheet opens at a peek (314px, 37% of the screen, was 467px) with a Show more button for full height; Open, Link and the menu stay pinned (L-graph-1810).
+- Graph on a phone (360 to 599): the zoom strip stands at the map's bottom-left on the New note button's line and the legend steps down with it, about 51px of furniture back (L-graph-1807).
+- Documents: dock order measured (prose and code share slots, Run closes the row) and the phone debug lane stays 44px so the first Run moves nothing; no change (L-documents-2055, L-documents-2056).
+- Documents: the tabs and the heading trail share one row (editor 644 to 673px at 1440) and the missing Python runner is a status-bar chip, not a 59px banner above the code (L-documents-1545).
 - Phone sidebar sheet: a lazy surface build re-ran the stacked mode and shut a sheet the user had just opened (phonedocs.js failed on CI about half the runs, passes 7 of 7 after); the sheet now closes only on arrival in the stacked band.
 - Property tests for the undo diff range and graph cooling rate (graph layout and search highlight left as L-general-2083) (L-general-2041).
 - OCR: a picture Tesseract read and found nothing in is stored as empty, so a restart does not read it again (L-general-2054).

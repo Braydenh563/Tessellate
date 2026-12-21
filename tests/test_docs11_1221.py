@@ -51,3 +51,27 @@ def test_find_in_selection_and_format_painter_1544():
 def test_print_hides_the_open_tabs_row_1105():
     css = _t("css/library-lazy.css")
     assert "body.printing-doc #doc-tabs-row," in css
+
+
+def test_tabs_and_crumbs_share_one_row_and_python_banner_is_a_chip_1545():
+    html = _t("index.html")
+    row = html[html.index('class="doc-trail-row"') :]
+    assert row.index('id="doc-tabs-row"') < row.index('id="doc-crumbs"') < row.index("doc-panes")
+    css = _t("css/library-lazy.css")
+    assert ".doc-trail-row:not(:has(> :not(.hidden)))" in css
+    assert 'id="doc-py-chip"' in html
+    tools = _t("js/documents-code-tools.js")
+    assert 'revealFeature("extra-row", "pyodide")' in tools
+
+
+def test_phone_graph_zoom_shares_the_new_note_line_1807():
+    css = re.sub(r"\s+", " ", _t("css/03-dashboard-widgets.css"))
+    i = css.index("#tab-graph:has(.dock-fab) .graph-zoom { right: auto; left: var(--space-3); bottom: clamp(var(--space-1), calc((343px - 100vw) * 1000)")
+    assert ".graph-legend-row { bottom: clamp( calc(" in css[i : i + 700]
+
+
+def test_phone_node_sheet_opens_at_a_peek_1810():
+    more = _t("js/graph-popup-more.js")
+    assert "(full ? 0.75 : 0.45)" in more and "graphLate.popupDragged = graphLate.sheetFull = false" in more
+    assert 'id="graph-popup-grow"' in _t("index.html")
+    assert "graphLate.sheetFull = !graphLate.sheetFull" in _t("js/graph.js")

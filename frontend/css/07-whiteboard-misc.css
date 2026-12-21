@@ -9602,6 +9602,10 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     row-gap: var(--space-3);
   }
 }
+/* The peek sheet's grow button (L-graph-1810): a phone sheet only. */
+.graph-popup:not(.graph-popup-sheet) #graph-popup-grow {
+  display: none;
+}
 /* The worded row (Open, Focus, Pin, Link, ⋯; on a phone Open, Link, ⋯;
    `renderGraphPopupActions`, INBOX 1400): one line at any
    width that gets it, the ⋯ at the far end so the two worded buttons sit
