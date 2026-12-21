@@ -13542,7 +13542,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 }
 
 /* A new map's offer (`wbRenderMapTemplates`): the map templates as tiles,
-   each its picture over its name on one line, in a row that scrolls. */
+   each its picture over its name on at most two lines, in a row that scrolls. */
 .wb-map-template-tile.ghost {
   display: flex;
   flex: 0 0 5.5rem;
@@ -13569,13 +13569,17 @@ button.ghost.doc-template-choice.wb-template-choice {
   color: var(--ink);
 }
 
+/* Two lines, not one: at one line six of twelve names were cut mid-word
+   ("Pros and c...", "Goal break...", measured 1440, L-ui-modernisation-1369). */
 .wb-map-template-name {
+  display: -webkit-box;
   overflow: hidden;
   font-size: var(--text-xs);
   line-height: 1.3;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* --- The OCR workspace tool row (INBOX 717). Here rather than in the boot
@@ -18591,13 +18595,17 @@ input[type="color"].wb-mixed {
    past the left half's 7.5rem; the More menu already carries "Format panel",
    so on a phone the button goes (`wbPhoneCarries` reads this rule). The three
    menu toggles drop their carets and keep only the floor gap, which gives the name the
-   room the carets used (82px before, about 110px). */
+   room the carets used (82px before, about 110px).
+   Present went the same way when it came to the bar (L-ui-modernisation-1369:
+   two rows and 104px again at 390, the right half 236px beside the left's
+   120px in 341); More carries "Present frames" and "Present branches". */
 @media (max-width: 599.98px) {
   .wb-topbar #wb-format-btn,
+  .wb-topbar #wb-present-btn,
   .wb-topbar .wb-menu-toggle .wb-menu-caret {
     display: none;
   }
-  /* The space-1 floor, not 0: Insert, Edit, View, Present and More met edge
+  /* The space-1 floor, not 0: Insert, Edit, View and More met edge
      to edge, each hover fill touching the next (spacing.js, 390 touch). Under
      360 the header's own rule still takes it to 0. */
   .wb-topbar .wb-topbar-right {

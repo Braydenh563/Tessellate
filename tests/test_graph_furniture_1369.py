@@ -53,3 +53,19 @@ def test_every_automatic_colour_on_the_map_and_a_board_map_is_the_category_ring(
     assert "graphCalmScheme(domain.length)" in legend
     look = (JS / "whiteboard-map-look.js").read_text(encoding="utf-8")
     assert look.count("wbMapCategoryColour(name) || quiet") == 2 and "return categoryDotColour(name);" in look
+
+
+def test_a_map_template_name_takes_two_lines_not_an_ellipsis() -> None:
+    """At one line 15 of 27 names were cut mid-word ("Pros and c..."); 0 at two (tmpl.js, 1440)."""
+    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    rule = _rule(lazy, ".wb-map-template-name")
+    assert "-webkit-line-clamp: 2;" in rule and "nowrap" not in rule
+
+
+def test_the_phone_board_bar_is_one_row_with_present_in_more() -> None:
+    """Present's 44px put the bar back to two rows, 104px at 390; 54px in one without it (wbtop2.js)."""
+    lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    start = lazy.index("  .wb-topbar #wb-format-btn,\n  .wb-topbar #wb-present-btn,")
+    assert "display: none" in lazy[start : lazy.index("}", start)]
+    commands = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    assert 'id: "present", group: "View"' in commands and "run: () => wbStartPresenting()" in commands
