@@ -18,13 +18,14 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "tessellate"
 
 #: The migrator, its index step and its permanent-ids rebuild (core), the model file (its docstrings name
 #: `create_all`), and the search index, which owns its own FTS5 table in its own
-#: file (search/index.py, not the notes database).
+#: file (search/index.py and its store, search/index_store.py, split out of it; not the notes database).
 HOMES = {
     "core/database.py",
     "core/database_manager.py",
     "core/database_indexes.py",
     "core/database_ids.py",
     "search/index.py",
+    "search/index_store.py",
 }
 
 _DDL = re.compile(
