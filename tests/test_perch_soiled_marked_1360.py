@@ -46,5 +46,5 @@ def test_a_scroll_makes_the_beat_look_at_the_words_again() -> None:
 def test_every_last_resort_takes_the_fewest_words() -> None:
     tail = SPOTS[SPOTS.index("function nameMarkBuddyChoose") :]
     assert "if (soiled) return soiled;" not in tail, "the covered perch competes on words, it does not win by order"
-    assert "smallSoiled" in tail and "nameMarkBuddyFewest(rest)" in tail
+    assert "smallSoiled" in tail and "nameMarkBuddyFewest(tab, rest)" in tail
     assert "nameMarkBuddyWordsUnder" in SPOTS[SPOTS.index("function nameMarkBuddyFewest(") :][:400]
