@@ -54,7 +54,7 @@ _DOCUMENT = re.compile(
     rf"{_LEAD}(?:write|create|make|start|draft)\s+(?:me\s+)?(?:a |the )?(?:new )?(?:document|doc|report|essay|write-?up)\s+(?:called|named|titled|about|on)\s+(?P<t>[^:]+?)\s*:\s*(?P<b>.+)$", re.I)
 _BLANK_DOCUMENT = re.compile(
     rf"{_LEAD}(?:create|make|start|new)\s+(?:me\s+)?(?:a |an |the )?(?:new |blank |empty )*(?:document|doc)\s+(?:called|named|titled)\s+[\"“]?(?P<t>[^:\"”]+?)[\"”]?\W*$", re.I)
-_SKILL = re.compile(rf"{_LEAD}save\s+(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
+_SKILL = re.compile(rf"{_LEAD}(?:save|make|create|add)\s+(?:me\s+)?(?:a |the )?(?:new )?skill\s+(?:called|named)\s+(?P<n>.+?)\s+(?:that|which|to)\s+(?P<p>.+)$", re.I)
 _CHECK = re.compile(rf"{_LEAD}(?:check|audit|re-?read)\s+what\s+(?:you|it|atlas)(?:['’]ve| have| has| had)?\s+learned$", re.I)
 _STEP = 200
 _SPLIT = re.compile(r"\s*(?:,|;|\band\b)\s*", re.I)

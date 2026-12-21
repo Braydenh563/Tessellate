@@ -37,6 +37,19 @@ def _remind(arg: str) -> str | None:
     return f"remind me to {what}" if what else None
 
 
+def _skill(arg: str) -> str | None:
+    """`/skill Tidy: tidies my notes`, or `/skill Tidy that tidies my notes`."""
+    name, colon, what = arg.partition(":")
+    if colon:
+        return f"save a skill called {name.strip()} that {what.strip()}" if name.strip() and what.strip() else None
+    return f"save a skill called {arg}" if re.search(r"\s(?:that|which|to)\s", arg) else None
+
+
+def _clip(arg: str) -> str | None:
+    link = arg.strip("<> ")
+    return f"clip {link}" if re.match(r"https?://\S+$", link, re.I) else None
+
+
 SAID: dict[str, Callable[[str], str | None]] = {
     "note": _called("create a note called"),
     "quick": lambda arg: f"create a note: {arg}" if arg else None,
@@ -50,6 +63,19 @@ SAID: dict[str, Callable[[str], str | None]] = {
     "category": _called("create a category called"),
     "tag": _tag,
     "link": _link,
+    "idea": lambda arg: f"create a note: {arg} tagged idea" if arg else None,
+    "template": _called("make a template called"),
+    "event": lambda arg: f"add an event {arg}" if arg else None,
+    "skill": _skill,
+    "folder": _called("create a folder called"),
+    "clip": _clip,
+}
+#: The ones that open a place, whole with no words (L-chat-1112): `place_acts` reads each sentence.
+PLACED: dict[str, Callable[[str], str | None]] = {
+    "journal": lambda arg: "open today's note",
+    "daily": lambda arg: "open today's note",
+    "dictate": lambda arg: "start dictation",
+    "undo": lambda arg: "undo that",
 }
 _WAITS = "Nothing is made until you confirm."
 GUIDE = {
@@ -60,9 +86,15 @@ GUIDE = {
     "remind": f"Say what and when: /remind call mum tomorrow at 9am. {_WAITS}",
     "board": f"Say the board's name: /board Trip. {_WAITS}",
     "map": f"Say the mind map's name: /map Trip. {_WAITS}",
-    "doc": "Say the document's title: /doc Budget. Writing one needs a model.",
+    "doc": "Say the document's title: /doc Budget. It starts blank, once you press Create.",
     "goal": f"Say the goal: /goal Run 5k. {_WAITS}",
     "category": f"Say the category's name: /category Errands. {_WAITS}",
     "tag": f"Say the note, then the tag: /tag dentist health. {_WAITS}",
     "link": f"Say the two notes: /link dentist to haircut. {_WAITS}",
+    "idea": f"Say the idea: /idea a garden by the shed. It is kept as a note tagged idea. {_WAITS}",
+    "template": f"Say the template's name, and its sections if you like: /template Weekly with sections Wins, Misses. {_WAITS}",
+    "event": f"Say what and when: /event gym Friday at 3pm. {_WAITS}",
+    "skill": f"Say the skill's name, a colon, then what it does: /skill Tidy: sort my notes into categories. {_WAITS}",
+    "folder": f"Say the folder's name: /folder Errands. Folders are categories here. {_WAITS}",
+    "clip": "Say the page's address: /clip https://example.com. The page is read only once you say so, with the web on in Settings.",
 }
