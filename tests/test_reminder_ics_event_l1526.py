@@ -11,14 +11,14 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tessellate.api import routes_reminders
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
 
 
 @pytest.fixture(autouse=True)
 def fixed_clock(monkeypatch):
-    monkeypatch.setattr(routes_reminders, "utcnow", lambda: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 def _lines(client, reminder_id: int) -> list[str]:

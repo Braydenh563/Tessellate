@@ -38,8 +38,13 @@ def test_a_poke_hop_restarts_with_a_layout_read_only_when_one_is_playing() -> No
 
 def test_a_speech_bubble_is_measured_a_frame_on_not_in_the_poke_task() -> None:
     body = _body(_src(), "function nameMarkSay(")
-    assert body.index("afterFrames(") < body.index("getBoundingClientRect"), "the edge shift is read before the frame is drawn, not in the caller's task"
+    #: L-chat-1655 (2026-12-21) added `fitInCard`, a helper that reads rects; it is only called from inside the frame
+    #: callback, so the rule stands: no rect is read before the frame helper, outside that helper's own body.
+    head = body[: body.index("afterFrames(")]
+    helper = head[head.index("const fitInCard") : head.index("if (!anchor) return;")]
+    assert "getBoundingClientRect" not in head.replace(helper, ""), "the edge shift is read before the frame is drawn, not in the caller's task"
+    assert "fitInCard(" not in head.replace(helper, ""), "the card fit runs in the frame callback only"
     assert "requestAnimationFrame" not in body, "the file's own frame helper, not a new wake source (test_frontend_wake_sources.py)"
     assert "}, 1);" in body, "one frame: the first, which runs before it paints"
     assert "if (!bubble.isConnected) return;" in body, "a bubble already replaced or removed is not measured"
-    assert body.count("getBoundingClientRect") == 1
+    assert body[body.index("afterFrames("):].count("getBoundingClientRect") == 1

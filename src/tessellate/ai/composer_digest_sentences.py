@@ -12,12 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache, wraps
 from tessellate.ai import (
-    composer,
-    composer_ahead,
-    composer_ask,
-    composer_frame,
-    composer_property,
-    composer_subject,
+    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject,
     factgraph, filed_name,
     realise,
     recognise as recogniser, recognise_questions,
@@ -1144,6 +1139,8 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         text = f"{text[:found.start]}{said}{text[found.end:]}"
     return text
 
+
+composer_answer.PIN_WEEKDAYS.append(_pin_weekdays)
 
 _COPULA_PAST = {"is": "was", "are": "were", "am": "was", "'s": " was", "'re": " were"}
 

@@ -88,7 +88,7 @@ def _hello_reply(req: _StreamRequest, seed: str, recent: list[str]) -> str:
     how = composer_smalltalk.hello_how(req.question, _composer_voice(), [welcome, *recent], seed)
     if said := _persona_hello(req, welcome, how or asks, sees, recent, seed):
         return said
-    welcome = address.greet(welcome, "" if _composer_voice() == "professional" else address.name_of(deps.get_config()), req.history)  # first hello only (G7); not in Neutral
+    welcome = address.greet(welcome, "" if _composer_voice() == "professional" else address.name_of(deps.get_config()), req.history, welcome=True)  # first hello only (G7); not in Neutral
     return "\n\n".join(p for p in (" ".join(p for p in (welcome, how or asks) if p), sees) if p)
 
 

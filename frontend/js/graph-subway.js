@@ -274,14 +274,20 @@
     const cols = Math.ceil(x1 / GRID) + 8 - left + 1;
     const rows = Math.ceil(y1 / GRID) + 8 - top + 1;
     const shut = new Uint8Array(cols * rows); // bit 1: the edge to the right, bit 2: the edge below
-    for (const r of labels)
-      for (let j = Math.max(0, Math.floor(r[1] / GRID) - top); j <= Math.min(rows - 1, Math.ceil(r[3] / GRID) - top); j++)
-        for (let i = Math.max(0, Math.floor(r[0] / GRID) - left); i <= Math.min(cols - 1, Math.ceil(r[2] / GRID) - left); i++) {
+    for (const r of labels) {
+      //: One division a line: a line with two reads as a regex literal to the one-reader scan (tests/test_one_reader.py).
+      const j0 = Math.max(0, Math.floor(r[1] / GRID) - top);
+      const j1 = Math.min(rows - 1, Math.ceil(r[3] / GRID) - top);
+      const i0 = Math.max(0, Math.floor(r[0] / GRID) - left);
+      const i1 = Math.min(cols - 1, Math.ceil(r[2] / GRID) - left);
+      for (let j = j0; j <= j1; j++)
+        for (let i = i0; i <= i1; i++) {
           const x = (i + left) * GRID;
           const y = (j + top) * GRID;
           if (hits([x, y], [x + GRID, y], r)) shut[j * cols + i] |= 1;
           if (hits([x, y], [x, y + GRID], r)) shut[j * cols + i] |= 2;
         }
+    }
     //: A corner on or inside a block costs three a cell to pass, one in the gutters.
     const slow = new Uint8Array(cols * rows);
     for (const b of labels.boxes || [])
