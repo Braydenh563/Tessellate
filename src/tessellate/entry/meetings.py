@@ -472,3 +472,24 @@ def already_written(content: str, section: str, text: str) -> bool:
         if len(words & have) >= 0.75 * len(words):
             return True
     return False
+
+
+#: The line that sets a recording's words apart from the bullets typed while it ran.
+TRANSCRIPT_LABEL = "**Transcript**"
+
+
+def merge_transcript(content: str, lines: list[str]) -> list[str]:
+    """The lines to add under Notes for a recording's transcript (L-general-710).
+
+    Bullets typed during the recording stay where they are, first. The transcript follows under a
+    label, and a transcript sentence a typed bullet already says (`already_written`: three in four
+    of its words) is left out of it, so the same point is not in the note twice. The recording keeps
+    its whole transcript. With no typed bullets the lines come back as they were."""
+    if not section_items(content, NOTES):
+        return list(lines)
+    kept: list[str] = []
+    for line in lines:
+        said = [s for s in _sentences(line) if not already_written(content, NOTES, s)]
+        if said:
+            kept.append(" ".join(said))
+    return [TRANSCRIPT_LABEL, *kept] if kept else []
