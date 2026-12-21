@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 8 | 0 | 0 | 7 | 8 |
 | chat | 0 | 90 | 0 | 2 | 53 | 90 |
 | whiteboard | 0 | 5 | 0 | 0 | 6 | 5 |
-| documents | 0 | 16 | 0 | 1 | 2 | 16 |
+| documents | 0 | 15 | 0 | 1 | 2 | 15 |
 | mindmap | 0 | 2 | 0 | 0 | 6 | 2 |
 | ui-modernisation | 0 | 13 | 1 | 2 | 25 | 14 |
 | timeline | 0 | 2 | 0 | 0 | 6 | 2 |
 | world-class | 0 | 3 | 0 | 0 | 72 | 3 |
 | general | 0 | 63 | 4 | 6 | 52 | 67 |
-| all | 0 | 202 | 5 | 11 | 229 | 207 |
+| all | 0 | 201 | 5 | 11 | 229 | 206 |
 
 ## Dispatch
 
@@ -176,7 +176,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-1355** `documents` open, M: Documents: image resize handles and a text line above and below a picture. From L-documents-252 split, w-docs8 2026-12-21. Evidence: Owner 2026-12-16 (INBOX 1921 m): pasted images are hard to size, select and type above or below. Recipe: image widget with corner handles snapping to 25/50/75/100% (written as a width in the image's markdown title), Enter or Up/Down from a selected image opens a text line above or below
 - [ ] **L-documents-1356** `documents` open, M: Documents: wrap the selected text in columns. From L-documents-252 split, w-docs8 2026-12-21. Evidence: Owner 2026-12-16 (INBOX 1921 m): columns for highlighted text only, not just the whole document; /two col exists for a new block (L-documents-1104 covers whole-document)
 - [ ] **L-documents-1357** `documents` open, S: Documents: an emoji picker from the Insert menu. From L-documents-252 split, w-docs8 2026-12-21. Evidence: Owner 2026-12-16 (INBOX 1921 m): emoji buttons in the formatting bar; the slash menu has none. Recipe: kebabMenu-style picker from the Insert menu, not a new bar button (toolbar width)
-- [ ] **L-documents-1542** `documents` open, M: Writing desk Continue keeps the draft word for word: append the model's new writing in code. From L-documents-307 real-model run 2026-12-21. Evidence: Qwen2.5-1.5B: Continue reworded the settled draft in 2 of 3 runs (getting ready to well underway; 14 March to March 14th). Recommendation: ask the model for the new writing only and append it to the draft in code (drafter.CONTINUE, compose and compose_stream, writing-desk.js)
 
 ## mindmap
 - [ ] **L-mindmap-35** `mindmap` open, M: Trace the map's first pan step with the companion on and cut the spike. From BACKLOG audit 2026-12-19, BL-11-13, area performance, impact 2. Evidence: Measured 52 to 77 ms vs 32 to 36 ms off; L-mindmap-24 not open Traced 2026-12-20: first pan step median 112 ms on vs 67 off; JS task equal (29 vs 34 ms); the cost is the companion in layerize (16.4 vs 3.0 ms), hit tests (19.5 vs 4.7) and paint lifecycle (25 vs 9) over the first 150 ms; next: contain or content-visibility on its figure, pointer-events none during the gesture, or fewer layers. Tried 2026-12-21 (mapperf.js, 200 topics, 4x, BUDDY=atlas, INJECT_CSS): pan median 61 to 76 ms with the companion vs 43 off; `#nm-buddy{contain:layout style}`, `{contain:layout style paint}` and `{visibility:hidden}` all stayed at 60 to 62, `content-visibility:auto` worse (140), so the cost is not the `#nm-buddy` box or its style scope; run-to-run noise at 4x is about 15 ms, trace the layerize of the atlas figure's children next. Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change.

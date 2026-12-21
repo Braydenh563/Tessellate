@@ -98,12 +98,30 @@ TITLE_PROMPT = (
 #: text would be a coin toss with the user's writing on it.
 CONTINUE = (
     "Carry on from where the draft below stops, in the same voice.\n"
-    "- Return the COMPLETE piece: what is already there, unchanged, word for "
-    "word, followed by the new writing.\n"
-    "- Do not rewrite, reorder, summarise or tidy anything that is already "
-    "written. The user's wording is settled.\n"
+    "- Write only the new writing that comes next. Do not repeat, rewrite, "
+    "reorder or summarise anything already written: the app keeps the draft "
+    "word for word and adds your writing after it.\n"
     "- Use their facts only. Do not invent details, examples, or numbers."
 )
+
+
+#: **Continue is appended in code** (L-documents-1542): asked for the complete piece, Qwen2.5-1.5B reworded
+#: the settled draft in 2 of 3 runs ("getting ready" to "well underway", "14 March" to "March 14th"). The
+#: model writes the next part only; a reply that starts by repeating the draft has the repeat dropped.
+def _continue_join(draft: str) -> str:
+    """What goes between the draft and the new writing: a space mid-sentence, else a new paragraph."""
+    end = draft.rstrip()
+    return " " if end and end[-1].isalnum() or end.endswith(",") else "\n\n"
+
+
+def _continued(draft: str, reply: str) -> str:
+    """The draft unchanged, then the model's new writing."""
+    kept = draft.rstrip()
+    new = reply.strip()
+    if new.startswith(kept):
+        new = new[len(kept) :].strip()
+    return kept + _continue_join(kept) + new if new else draft
+
 
 REWRITE = (
     "Rewrite the draft below so it says the same things in a different "
@@ -360,7 +378,14 @@ def compose(
     if not text:
         # An empty reply must not wipe the draft the user already has.
         return (draft or ""), reply.get("thinking")
+    if _appends(kind, draft):
+        return _continued(draft, text), reply.get("thinking")
     return text, reply.get("thinking")
+
+
+def _appends(kind: str, draft: str | None) -> bool:
+    """A Continue on a draft: the model's reply is added after the draft, never put in its place."""
+    return (kind or "").strip().lower() == "continue" and bool((draft or "").strip())
 
 
 def compose_stream(
@@ -404,6 +429,8 @@ def compose_stream(
     messages = build_messages(thoughts, draft, instruction, kind, tone, length, sources)
     pieces: list[str] = []
     thinking: list[str] = []
+    appends = _appends(kind, draft)
+    sent = ""
     try:
         for piece in ollama.chat_stream(model, messages):
             thought = piece.get("thinking_delta")
@@ -413,6 +440,14 @@ def compose_stream(
             delta = piece.get("content_delta")
             if delta:
                 pieces.append(delta)
+                if appends:
+                    #: The box shows draft plus new writing as it comes; held until the reply is past any repeat of the draft.
+                    so_far = "".join(pieces).strip()
+                    shown = draft if draft.strip().startswith(so_far) else _continued(draft, so_far)
+                    if shown.startswith(sent) and len(shown) > len(sent):
+                        yield {"type": "delta", "text": shown[len(sent) :]}
+                        sent = shown
+                    continue
                 yield {"type": "delta", "text": delta}
     except OllamaError as error:
         # The liveness check above passed, so this is not "Ollama is not
@@ -429,6 +464,8 @@ def compose_stream(
         return
 
     text = "".join(pieces).strip()
+    if appends and text:
+        text = _continued(draft, text)
     yield {
         "type": "done",
         # An empty reply must not wipe the draft the user already has, the
