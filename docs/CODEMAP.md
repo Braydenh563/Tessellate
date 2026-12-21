@@ -2,9 +2,9 @@
 
 Generated 2026-12-21 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 10127, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4739, tests 31633, plan headings 677, app scripts 44, boot scripts 59, script files 658.
+Counts: frontend functions 10129, frontend ids 3049, CSS sections 559, backend routes 823, backend modules 15443, test files 4740, tests 31637, plan headings 677, app scripts 44, boot scripts 59, script files 658.
 
-## Frontend functions (10127)
+## Frontend functions (10129)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2890,14 +2890,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `filedByText` | frontend/js/capture-save.js:251 |
-| `filingChoices` | frontend/js/capture-save.js:129 |
-| `filingOutcomeText` | frontend/js/capture-save.js:204 |
-| `heldOffline` | frontend/js/capture-save.js:284 |
+| `filedByText` | frontend/js/capture-save.js:253 |
+| `filingChoices` | frontend/js/capture-save.js:131 |
+| `filingOutcomeText` | frontend/js/capture-save.js:206 |
+| `heldOffline` | frontend/js/capture-save.js:286 |
 | `offerJumpToNewNote` | frontend/js/capture-save.js:9 |
-| `saveEntry` | frontend/js/capture-save.js:300 |
-| `saveEntryAsDraft` | frontend/js/capture-save.js:425 |
-| `settleCaptureStatus` | frontend/js/capture-save.js:161 |
+| `saveEntry` | frontend/js/capture-save.js:302 |
+| `saveEntryAsDraft` | frontend/js/capture-save.js:429 |
+| `settleCaptureStatus` | frontend/js/capture-save.js:163 |
 | `watchFiling` | frontend/js/capture-save.js:49 |
 
 ### frontend/js/capture-stage.js (11)
@@ -3283,16 +3283,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkViewerNear` | frontend/js/companion-menu.js:562 |
 | `openNameMarkViewer` | frontend/js/companion-menu.js:35 |
 
-### frontend/js/companion-remark.js (6)
+### frontend/js/companion-remark.js (8)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyRemark` | frontend/js/companion-remark.js:62 |
-| `nameMarkRemarkAct` | frontend/js/companion-remark.js:36 |
-| `nameMarkRemarkAsk` | frontend/js/companion-remark.js:118 |
+| `nameMarkBuddyFiled` | frontend/js/companion-remark.js:69 |
+| `nameMarkBuddyRemark` | frontend/js/companion-remark.js:85 |
+| `nameMarkRemarkAct` | frontend/js/companion-remark.js:50 |
+| `nameMarkRemarkAsk` | frontend/js/companion-remark.js:141 |
 | `nameMarkRemarkMay` | frontend/js/companion-remark.js:31 |
 | `nameMarkRemarkPick` | frontend/js/companion-remark.js:26 |
-| `nameMarkRemarkShow` | frontend/js/companion-remark.js:94 |
+| `nameMarkRemarkShow` | frontend/js/companion-remark.js:117 |
+| `nameMarkSayChip` | frontend/js/companion-remark.js:37 |
 
 ### frontend/js/companion-settings.js (15)
 
@@ -38604,7 +38606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (31633)
+## Tests (31637)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39373,6 +39375,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_fall_split_1463.py | 3 |
 | tests/test_companion_far_201.py | 7 |
 | tests/test_companion_far_rest_l367.py | 3 |
+| tests/test_companion_filed_say_l1103.py | 4 |
 | tests/test_companion_go_blend_lchat1642.py | 3 |
 | tests/test_companion_hangwalk_1698.py | 2 |
 | tests/test_companion_head_box_l367.py | 2 |
