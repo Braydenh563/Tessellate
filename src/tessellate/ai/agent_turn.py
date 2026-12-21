@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import context, fence, librarian, memory, tools
+from tessellate.ai import context, fence, librarian, memory, tools, toolwords
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
     TURN_ROW_WRAP_UP,
@@ -923,9 +923,12 @@ def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     skill's turn, and only the first round: what follows is the model's call.
     """
     text = (question or "").strip()
-    if plan.permitted is not None or not text or text.endswith("?"):
+    if plan.permitted is not None or not text:
         return False
-    if not _IMPERATIVE.match(text):
+    #: Asked for the web outright, even as a question: the same 1.5B answered from memory (L-chat-826).
+    if toolwords.asks_web(text) and any(t["function"]["name"] == "web_search" for t in plan.offered):
+        return True
+    if text.endswith("?") or not _IMPERATIVE.match(text):
         return False
     offered = {t["function"]["name"] for t in plan.offered}
     return bool(offered & _WRITE_TOOLS)
@@ -984,6 +987,8 @@ def _names_an_existing_category(session: Session, question: str) -> bool:
 
 def _forced_round_keep(question: str, session: Session | None) -> set[str]:
     """The tool names a forced first round keeps: the writes and the finders, less what the request makes wrong."""
+    if toolwords.asks_web(question):  # a web ask's forced round is the search, nothing else to reach for
+        return {"web_search", "read_url"}
     keep = _WRITE_TOOLS | _LOCATING_TOOLS
     #: "Put 'buy stamps' in my shopping note" names a note that exists:
     #: forced, the 3B made a new one instead (2 of 2). The edit and the
