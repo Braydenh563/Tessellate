@@ -3,7 +3,7 @@
 (() => {
   const K = window.AvatarKit;
   const kst = K.st;
-  const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
+  const { NMB_FEET, NMB_FIT_SCALE, NMB_GRIP, NMB_GUTTER, NMB_H, NMB_SEAT, NMB_W, NMB_WORDS_PX, nameMarkBuddyCovers, nameMarkBuddyDenseWords, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyPerchShown, nameMarkBuddyPerches, nameMarkBuddyShape, nameMarkBuddyShown, nameMarkBuddyWordsUnder, nmb } = K;
   //: The best free perch: never over a control, then the least text hidden,
   //: then the tab's preference, then the right-hand end. The perch it is on
   //: already wins a close call, so a page that shifts a little does not send
@@ -67,7 +67,7 @@
       scored += 1;
       if (!best || perch.score > best.score) {
         //: Clean by the samples; measured before it may win.
-        const words = nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs);
+        const words = Math.max(nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs), nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs));
         if (words > NMB_WORDS_PX) {
           perch.score = ceiling - 25 - Math.min(120, words / 20);
           perch.words = words;
@@ -131,10 +131,27 @@
     if (settling) {
       kst.nmbCoverCache = new Map();
       const pool = near ? [...fallbacks].sort((a, b) => Math.abs(a.x - near[0]) - Math.abs(b.x - near[0])) : fallbacks;
-      const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX;
+      //: **Clean by every line of the page, not by samples** (L-ui-modernisation-2029): a candidate the samples call
+      //: clean can sit over 24 to 303 square px of words; the tuck, the window's small perch and the tab's own card
+      //: are tried in that order and the first with no words under it by the dense count wins.
+      const bare = (spot) => nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX;
+      const fits = (spot) => spot.legs === "peek" && !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs) && nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX && bare(spot);
       const tuck = pool.find((spot) => !nmb.rectHits(spot.x, spot.y, obstacles) && fits(spot)) || pool.find(fits);
+      const fit = tuck ? null : nmb.windowFit(tab, obstacles);
+      let clean = tuck || fit;
+      if (fit) {
+        const own = nmb.scale;
+        nmb.scale = NMB_FIT_SCALE;
+        try {
+          if (!bare(fit)) clean = null;
+        } finally {
+          nmb.scale = own;
+        }
+      }
+      if (!clean && bare(best)) clean = best;
       kst.nmbCoverCache = null;
-      return tuck || nmb.windowFit(tab, obstacles) || best;
+      //: Nothing clean anywhere: the tuck over the fewest words, which the caller hides when it is still over words.
+      return clean || nameMarkBuddyFewest(tab, [...pool.filter((spot) => spot.legs === "peek"), best]) || best;
     }
     const corner = { kind: "corner", pose: "stand", legs: "", x: innerWidth - NMB_GUTTER - NMB_W, y: (bottom ? bottom.top : innerHeight) - NMB_FEET - NMB_GUTTER };
     fallbacks.push(corner);
@@ -144,7 +161,7 @@
     const clear = (spot) => !nameMarkBuddyHits(spot.x, spot.y, spot.pose, obstacles, spot.legs);
     for (const spot of [...fallbacks.filter((f) => !nmb.rectHits(f.x, f.y, obstacles)), ...fallbacks]) {
       if (!clear(spot)) continue;
-      if (nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX) return spot;
+      if (nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX && nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs) <= NMB_WORDS_PX) return spot;
     }
     //: **Never the corner over a control** (INBOX 443): on the phone's Chat,
     //: with an answer filling the pane down to the dock, there was no clean
@@ -154,7 +171,13 @@
     //: **Nothing clean: the fewest words** (the owner's rule, L-ui-modernisation-1360): the covered perch, the clear peeks and the
     //: corner compete on the words under them, not on the order they were found in.
     const rest = [...(soiled ? [soiled] : []), ...(smallSoiled ? [smallSoiled] : []), ...fallbacks.filter((spot) => spot.legs === "peek" && clear(spot)), ...(clear(corner) ? [corner] : [])];
-    if (soiled || smallSoiled) return nameMarkBuddyFewest(rest);
+    if (soiled || smallSoiled) {
+      const fewest = nameMarkBuddyFewest(tab, rest);
+      //: **A clean place the budget never reached beats the fewest words** (L-ui-modernisation-2029, Library at 1093x614:
+      //: the 180 hit tests ended on the bar, and clean card perches stood unread further down the list): over words, it
+      //: reads on, hit-free perches only, for the first one with none under it by every line of the page.
+      return nameMarkBuddyWordsAt(tab, fewest) > NMB_WORDS_PX ? nameMarkBuddyCleanAnywhere(tab, obstacles) || fewest : fewest;
+    }
     //: None clear: never under a button floating over the page (the list
     //: scrolls out from under it, New note does not), then the least share
     //: of any control hidden.
@@ -162,17 +185,50 @@
     const under = (spot, boxes) => nameMarkBuddyShape(spot.x, spot.y, spot.pose, spot.legs).reduce((sum, p) => sum + boxes.reduce((s, b) => s + Math.max(0, Math.min(p.right, b.right) - Math.max(p.left, b.left)) * Math.max(0, Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)) / Math.max(1, (b.right - b.left) * (b.bottom - b.top)), 0), 0);
     const harm = (spot) => (under(spot, floating) > 0 ? 100 : 0) + under(spot, over);
     const lowest = Math.min(...fallbacks.filter((spot) => spot.legs === "peek").map(harm));
-    const tucked = nameMarkBuddyFewest(fallbacks.filter((spot) => spot.legs === "peek" && harm(spot) <= lowest + 0.05));
-    return nameMarkBuddyFewest([tucked, ...(smallSoiled ? [smallSoiled] : []), ...(clear(corner) ? [corner] : [])].filter(Boolean)) || corner;
+    const tucked = nameMarkBuddyFewest(tab, fallbacks.filter((spot) => spot.legs === "peek" && harm(spot) <= lowest + 0.05));
+    return nameMarkBuddyFewest(tab, [tucked, ...(smallSoiled ? [smallSoiled] : []), ...(clear(corner) ? [corner] : [])].filter(Boolean)) || corner;
+  }
+
+  //: Every line of the page under a spot at the size it would take (`spot.fit`).
+  function nameMarkBuddyWordsAt(tab, spot) {
+    const own = nmb.scale;
+    if (spot.fit) nmb.scale = spot.fit;
+    try {
+      return Math.max(nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs), nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs));
+    } finally {
+      nmb.scale = own;
+    }
+  }
+
+  //: The first perch in the tab's own order that is clear of controls and has no words under it by the dense count, at
+  //: its own size and then the small one; no budget (the page's lines are read once), 300 perches at most for each size.
+  function nameMarkBuddyCleanAnywhere(tab, obstacles) {
+    const saved = nmb.scale || 1;
+    try {
+      for (const scale of saved > NMB_FIT_SCALE + 0.05 ? [saved, NMB_FIT_SCALE] : [saved]) {
+        nmb.scale = scale;
+        let seen = 0;
+        for (const perch of nameMarkBuddyPerches(tab, null, true)) {
+          if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
+          if (++seen > 300) break;
+          if (perch.legs === "peek" && nmb.rectHits(perch.x, perch.y, obstacles)) continue;
+          if (nameMarkBuddyHits(perch.x, perch.y, perch.pose, obstacles, perch.legs)) continue;
+          if (nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs) <= NMB_WORDS_PX) return scale === saved ? perch : { ...perch, fit: NMB_FIT_SCALE };
+        }
+      }
+    } finally {
+      nmb.scale = saved;
+    }
+    return null;
   }
 
   //: The spot with the fewest words under it, each measured at the size it would take (`spot.fit`, a small perch).
-  function nameMarkBuddyFewest(list) {
+  function nameMarkBuddyFewest(tab, list) {
     const words = (spot) => {
       const own = nmb.scale;
       if (spot.fit) nmb.scale = spot.fit;
       try {
-        return nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs);
+        return Math.max(nameMarkBuddyWordsUnder(spot.x, spot.y, spot.pose, spot.legs), nameMarkBuddyDenseWords(tab, spot.x, spot.y, spot.pose, spot.legs));
       } finally {
         nmb.scale = own;
       }

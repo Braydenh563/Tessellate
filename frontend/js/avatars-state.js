@@ -208,7 +208,7 @@
           if (perch.x < 0 || perch.y < 0 || perch.y + NMB_H > innerHeight + 2) continue;
           if (++tried[perch.kind] > 60) continue;
           if (K.nameMarkBuddyHits(perch.x, perch.y, perch.pose, obstacles, perch.legs)) continue;
-          if (K.nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX) return { ...perch, fit: K.NMB_FIT_SCALE };
+          if (K.nameMarkBuddyWordsUnder(perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX && K.nameMarkBuddyDenseWords(tab, perch.x, perch.y, perch.pose, perch.legs) <= K.NMB_WORDS_PX) return { ...perch, fit: K.NMB_FIT_SCALE };
         }
         return null;
       } finally {
