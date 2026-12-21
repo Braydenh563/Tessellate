@@ -24,7 +24,8 @@
         //: After the first paint and the boot fetches, not during them: the
         //: emblem is drawn while the shell boots, and a dynamic script is off
         //: the parser's path but still on the network's.
-        const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 800));
+        //: A deadline (L-general-583): a busy dashboard was not idle for 2 to 3 s, so p5's fetch started that late.
+        const later = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 300 }) : (fn) => setTimeout(fn, 800);
         const start = () =>
           later(() => {
             const script = document.createElement("script");
