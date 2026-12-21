@@ -736,7 +736,7 @@ function docCssInBlock(CM, state, pos) {
   return false;
 }
 
-//: Folded in from documents-code-indent.js (one request per file in the bundle); read at run time by `docCodeEditing` (documents-code.js) and `docCodeTools` (documents-code-run.js).
+// Folded in whole from documents-code-indent.js (one request per file in the bundle); read at run time by `docCodeEditing` (documents-code.js) and `docCodeTools` (documents-code-run.js).
 // documents-code-indent.js: the indent of a code document, shown and changed from its status bar (L-documents-1103).
 //
 // Read at run time by `docCodeEditing` (documents-code.js) and `docCodeTools` (documents-code-run.js), both after the

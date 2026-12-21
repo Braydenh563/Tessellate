@@ -469,7 +469,7 @@
   };
 })();
 
-//: Folded in from whiteboard-shapes-js.js (the boards pack is one request per file); its own closure.
+// Folded in whole from whiteboard-shapes-js.js (the boards pack is one request per file); its own closure.
 (() => {
   // whiteboard-shapes-js.js: Insert, Polygon (click the corners, double-click or Enter to close, Escape to cancel) and the
   // JS-drawn shape classes (WHITEBOARD_PLAN section 11). Held on `wbFmtState.shapesJs`, so no new global name is added.

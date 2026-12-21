@@ -254,7 +254,7 @@ function valueField(host, opts = {}) {
   window.valueField = valueField;
 })();
 
-//: Folded in from media-busy.js (one request per file): the chip on a file a job is reading or captioning; its own closure, the viewer and the Library list draw both.
+// Folded in whole from media-busy.js (one request per file): the chip on a file a job is reading or captioning; its own closure, the viewer and the Library list draw both.
 // media-busy.js: the chip on a file a job is reading or captioning. Lazy: the Library list and the image viewer
 // load it (app.js LAZY_MODULES); it left lightbox.js, a boot script, for the boot gzip cap.
 

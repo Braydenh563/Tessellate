@@ -1478,7 +1478,7 @@ TAIL_TOPICS.extend(
                 " (Force, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway), "
                 "Shape (Organic, Clusters or Galaxy; Force only, dimmed elsewhere), Skin (Night sky or Sea chart), Colour, Size, Match "
                 "strength (with Similarity on: higher is closer), Trace (click a start, then an end), "
-                "and Legend, which hides the key. Then Physics (Unpin all, "
+                "and Legend (hides the key). Then Physics (Unpin all, "
                 "Reshuffle layout, Gravity, Spread, Tidy spacing; More graph controls has the rest),"
                 " the Show switches (Similarity, Entities, Documents, Boards, Tags, Attachments, "
                 "Unwritten links, Hide unlinked), Display (Labels, Label backgrounds, Curved links, "

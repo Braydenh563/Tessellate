@@ -45,6 +45,9 @@ RUNTIME_IDS = {
     #: The lock card's Windows Hello button, built by hello-unlock.js `button`
     #: on the first lock screen that offers it (INBOX 1727; the boot element cap).
     "lock-hello",
+    #: The greeting's one-true-fact line, made by dashboard-cards.js `paintFact` on first use
+    #: (L-chat-954; the boot element cap).
+    "dash-fact",
     #: Confirmed patterns, built by settings-controls.js `confirmedHost` on the
     #: first draw of What it remembers (CHAT_PLAN B9; the boot element cap).
     "memory-confirmed-list",
